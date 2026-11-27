@@ -102,6 +102,7 @@ export type OfflineRetrievalEvaluationV1 = {
 
 export type RetrievalObservabilitySnapshotV1 = {
   schema: 'RetrievalObservabilitySnapshot/v1';
+  namespaceId?: string;
   workspaceId: string;
   receipts: RetrievalReceiptV1[];
   slo: RetrievalSloV1;

@@ -1209,7 +1209,64 @@
       "storage-budget": "インデックス公開の容量予算を超えています。",
       "index-lag": "一部のソース変更はインデックス待ちです。",
       "dense-unavailable": "このプロファイルの埋め込みまたはベクトル検索を利用できません。",
-      "rerank-unavailable": "このプロファイルの再ランキングを利用できません。"
+      "rerank-unavailable": "このプロファイルの再ランキングを利用できません。",
+      "embedding-space-unavailable": "埋め込みモデルの有効な空間がありません。",
+      "vector-generation-unavailable": "現在の埋め込み空間に有効なベクトル世代がありません。",
+      "embedding-space-mismatch": "ベクトル世代が現在の埋め込み空間と一致しません。",
+      "rerank-failed": "このリクエストの再ランキングに失敗しました。",
+      "rerank-timeout": "このリクエストの再ランキングがタイムアウトしました。"
+    },
+    "savedProfile": "保存済みの検索方式",
+    "components": {
+      "embedding": "埋め込みモデル",
+      "vector": "ベクトル索引",
+      "rerank": "再ランキング"
+    },
+    "configured": "設定済み",
+    "componentReadFailed": "ランタイムがこのコンポーネントの状態を取得できませんでした。",
+    "details": "実行状態と直近の検索",
+    "lastRetrieval": "このセッションの直近の検索",
+    "loadingReceipt": "検索記録を読み込み中…",
+    "receiptUnavailable": "検索記録を取得できません。",
+    "noReceipt": "このセッションの検索記録はありません。",
+    "notObserved": "未観測",
+    "none": "なし",
+    "fallbackRecorded": "このリクエストでフォールバックが記録されました。",
+    "fields": {
+      "namespace": "ソース名前空間",
+      "session": "セッション世代",
+      "embeddingModel": "埋め込みモデル",
+      "dimensions": "ベクトル次元数",
+      "space": "埋め込み空間",
+      "vectorGeneration": "有効なベクトル世代",
+      "vectorRows": "索引内のベクトル数",
+      "backendRequested": "設定済みベクトルバックエンド",
+      "backendEffective": "有効なベクトルバックエンド",
+      "rerankModel": "設定済み再ランキングモデル",
+      "request": "リクエスト",
+      "observedAt": "観測日時",
+      "requestedProfile": "要求された方式",
+      "effectiveProfile": "実際の検索経路",
+      "result": "リクエスト結果",
+      "sourceDomains": "ソース領域",
+      "retainedSources": "DCS が保持したソース数",
+      "rerank": "観測された再ランキング"
+    },
+    "paths": {
+      "local": "ローカル",
+      "quality": "品質",
+      "research": "リサーチ",
+      "hybrid": "ハイブリッド",
+      "lexical": "字句検索",
+      "exact": "厳密なソース",
+      "none": "検索なし"
+    },
+    "retrievalStates": {
+      "complete": "完了",
+      "partial": "一部完了",
+      "unavailable": "利用不可",
+      "cancelled": "キャンセル済み",
+      "skipped": "スキップ済み"
     }
   }
 }

@@ -231,17 +231,19 @@ export function registerMemoryWikiGatewayMethods(params: {
         const identity = readIdentity(request, client);
         if (!identity?.workspaceId || !identity.sessionId || !params.projection)
           throw new Error("Retrieval operations require an active backend-owned workspace/session");
-        const current = async <T>(read: () => T | Promise<T>): Promise<T | undefined> => {
+        const componentReadFailures: NonNullable<RetrievalCapabilitySnapshotV1['componentReadFailures']> = [];
+        const current = async <T>(component: 'embedding' | 'vector' | 'rerank', read: () => T | Promise<T>): Promise<T | undefined> => {
           try {
             return await read();
           } catch {
+            componentReadFailures.push(component);
             return undefined;
           }
         };
         const [embedding, vector, rerank] = await Promise.all([
-          current(() => params.embedding?.status(identity)),
-          current(() => params.vector?.status(identity)),
-          current(() => params.rerank?.status(identity)),
+          current('embedding', () => params.embedding?.status(identity)),
+          current('vector', () => params.vector?.status(identity)),
+          current('rerank', () => params.rerank?.status(identity)),
         ]);
         const index = params.projection.status(identity);
         const reasons: string[] = [];
@@ -251,8 +253,14 @@ export function registerMemoryWikiGatewayMethods(params: {
         if (index.storage.budgetExceeded) reasons.push("storage-budget");
         if (index.lagCount) reasons.push("index-lag");
         if (config.retrieval.profile !== "local") {
-          if (embedding?.status !== "ready" || vector?.status !== "ready")
+          if (embedding?.status !== "ready" || vector?.status !== "ready" || !embedding.spaceId
+            || !vector.generation || vector.generation.spaceId !== embedding.spaceId)
             reasons.push("dense-unavailable");
+          if (embedding?.status === "ready" && !embedding.spaceId) reasons.push("embedding-space-unavailable");
+          if (vector?.status === "ready" && !vector.generation
+            || vector?.reason === "vector_generation_unavailable") reasons.push("vector-generation-unavailable");
+          if (embedding?.spaceId && vector?.generation && vector.generation.spaceId !== embedding.spaceId)
+            reasons.push("embedding-space-mismatch");
           if (rerank?.status !== "ready") reasons.push("rerank-unavailable");
         }
         const snapshot: RetrievalCapabilitySnapshotV1 = {
@@ -261,12 +269,14 @@ export function registerMemoryWikiGatewayMethods(params: {
             namespaceId: memoryWikiNamespaceId(config),
             workspaceId: identity.workspaceId,
             sessionId: identity.sessionId,
+            sessionKey: identity.agentSessionKey,
           },
           config: config.retrieval,
           index,
           embedding,
           vector,
           rerank,
+          componentReadFailures,
           reasons,
           status: ["disabled", "stopped"].includes(index.status)
             ? "disabled"

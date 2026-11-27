@@ -1209,7 +1209,64 @@
       "storage-budget": "The index publication budget has been exceeded.",
       "index-lag": "Some source changes are awaiting indexing.",
       "dense-unavailable": "Embedding or vector retrieval is unavailable for this profile.",
-      "rerank-unavailable": "Reranking is unavailable for this profile."
+      "rerank-unavailable": "Reranking is unavailable for this profile.",
+      "embedding-space-unavailable": "The embedding service has no active vector space.",
+      "vector-generation-unavailable": "No active vector generation exists for the current embedding space.",
+      "embedding-space-mismatch": "The vector generation belongs to a different embedding space.",
+      "rerank-failed": "Reranking failed for this request.",
+      "rerank-timeout": "Reranking timed out for this request."
+    },
+    "savedProfile": "Saved retrieval profile",
+    "components": {
+      "embedding": "Embedding",
+      "vector": "Vector index",
+      "rerank": "Reranking"
+    },
+    "configured": "Configured",
+    "componentReadFailed": "The runtime could not read this component status.",
+    "details": "Runtime details and latest retrieval",
+    "lastRetrieval": "Latest retrieval in this session",
+    "loadingReceipt": "Loading retrieval record…",
+    "receiptUnavailable": "The retrieval record is unavailable.",
+    "noReceipt": "No retrieval record for this session.",
+    "notObserved": "Not observed",
+    "none": "None",
+    "fallbackRecorded": "The request recorded a fallback.",
+    "fields": {
+      "namespace": "Source namespace",
+      "session": "Session generation",
+      "embeddingModel": "Embedding model",
+      "dimensions": "Vector dimensions",
+      "space": "Embedding space",
+      "vectorGeneration": "Active vector generation",
+      "vectorRows": "Indexed vectors",
+      "backendRequested": "Configured vector backend",
+      "backendEffective": "Active vector backend",
+      "rerankModel": "Configured reranking model",
+      "request": "Request",
+      "observedAt": "Observed at",
+      "requestedProfile": "Requested profile",
+      "effectiveProfile": "Actual retrieval path",
+      "result": "Request result",
+      "sourceDomains": "Source domains",
+      "retainedSources": "Sources retained by DCS",
+      "rerank": "Observed reranking"
+    },
+    "paths": {
+      "local": "Local",
+      "quality": "Quality",
+      "research": "Research",
+      "hybrid": "Hybrid",
+      "lexical": "Lexical",
+      "exact": "Exact source",
+      "none": "No retrieval"
+    },
+    "retrievalStates": {
+      "complete": "Complete",
+      "partial": "Partial",
+      "unavailable": "Unavailable",
+      "cancelled": "Cancelled",
+      "skipped": "Skipped"
     }
   }
 }

@@ -194,6 +194,21 @@ function seedSource(
 }
 
 describe("vector activation ownership", () => {
+  it("reports unavailable until the replacement embedding space has an active generation", async () => {
+    const { service, identity, embedding, config } = fixture();
+    seedSource(config);
+    await service.enable(identity, "sqlite-flat");
+    await service.idle(identity);
+    expect((await service.status(identity)).status).toBe("ready");
+    const previous = embedding.status(identity);
+    if (previous.capability?.status !== "ready") throw new Error("Fixture embedding is unavailable");
+    const replacement = createEmbeddingSpace({ ...previous.capability.space, modelRevision: "replacement" });
+    embedding.status = () => ({ ...previous, capability: { ...previous.capability!, status: "ready", space: replacement } });
+    expect(await service.status(identity)).toMatchObject({ status: "unavailable", generation: null, reason: "vector_generation_unavailable" });
+    embedding.status = () => previous;
+    expect(await service.status(identity)).toMatchObject({ status: "ready", generation: { spaceId: previous.capability.space.spaceId } });
+  });
+
   it("repairs a native generation whose IDs changed without changing its row count", async () => {
     const { service, identity, embedding, config } = fixture();
     seedSource(config);

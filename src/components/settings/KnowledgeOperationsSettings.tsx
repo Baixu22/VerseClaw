@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { hostApi } from "@/lib/host-api";
 import { useWorkspacesStore } from "@/stores/workspaces";
+import { KnowledgeOperationsDiagnostics } from './KnowledgeOperationsDiagnostics';
 import {
   PROJECT_RAG_DEFAULTS,
   type ProjectRagConfigInput,
@@ -19,6 +20,7 @@ const configKey = (value: ProjectRagConfigV2) =>
 export function KnowledgeOperationsSettings() {
   const { t } = useTranslation("settings");
   const workspaceId = useWorkspacesStore((state) => state.activeWorkspaceId);
+  const sessionKey = useWorkspacesStore((state) => state.activeWorkspace?.activeSessionKey);
   const [snapshot, setSnapshot] = useState<RetrievalCapabilitySnapshotV1>();
   const [form, setForm] = useState<ProjectRagConfigInput>(PROJECT_RAG_DEFAULTS);
   const [busy, setBusy] = useState(false);
@@ -47,7 +49,8 @@ export function KnowledgeOperationsSettings() {
         if (
           !result.success ||
           !result.operations ||
-          (workspaceId && result.operations.owner.workspaceId !== workspaceId)
+          (workspaceId && result.operations.owner.workspaceId !== workspaceId) ||
+          (sessionKey && result.operations.owner.sessionKey && result.operations.owner.sessionKey !== sessionKey)
         ) {
           setSnapshot(undefined);
           setError(true);
@@ -83,10 +86,11 @@ export function KnowledgeOperationsSettings() {
       epoch.current = token + 1;
       window.clearInterval(timer);
     };
-  }, [workspaceId]);
+  }, [workspaceId, sessionKey]);
 
   const run = async (operation: () => Promise<KnowledgeIndexResult>) => {
     const token = epoch.current;
+    statusVersion.current += 1;
     setBusy(true);
     try {
       const result = await operation();
@@ -94,7 +98,13 @@ export function KnowledgeOperationsSettings() {
       setError(!result.success);
       if (result.success) {
         const next = await hostApi.knowledge.operationsStatus();
-        if (epoch.current === token && next.success) setSnapshot(next.operations);
+        if (epoch.current === token) {
+          const valid = next.success && next.operations
+            && (!workspaceId || next.operations.owner.workspaceId === workspaceId)
+            && (!sessionKey || !next.operations.owner.sessionKey || next.operations.owner.sessionKey === sessionKey);
+          setSnapshot(valid ? next.operations : undefined);
+          setError(!valid);
+        }
       }
     } catch {
       if (epoch.current === token) setError(true);
@@ -214,6 +224,7 @@ export function KnowledgeOperationsSettings() {
           {t(`operations.reasons.${reason}`)}
         </p>
       ))}
+      {snapshot && <KnowledgeOperationsDiagnostics key={JSON.stringify(snapshot.owner)} snapshot={snapshot} />}
       <div className="flex flex-wrap gap-2">
         <Button
           data-testid="index-enable"

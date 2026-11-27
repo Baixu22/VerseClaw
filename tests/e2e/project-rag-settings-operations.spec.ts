@@ -110,6 +110,13 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
     await expect(page.getByTestId("operations-owner")).toHaveAttribute("data-owner", owner.id);
     await expect(panel.getByRole("link")).toHaveAttribute("href", "#/knowledge");
     await expect(page.getByTestId("operations-profile")).toHaveValue("local");
+    for (const component of ['embedding', 'vector', 'rerank']) {
+      await expect(page.getByTestId(`operations-component-${component}`)).toHaveAttribute('data-state', 'disabled');
+    }
+    await page.getByTestId('operations-details').locator('summary').click();
+    await expect(page.getByTestId('operations-last-retrieval')).toContainText('No retrieval record for this session.');
+    await expect(page.getByTestId('operations-field-embeddingModel')).toHaveText('Unavailable');
+    steps.unconfiguredComponentsVisible = true;
     await expect(page.getByTestId("operations-answer-mode")).toHaveValue("strict");
     steps.canonicalDefaults = true;
     await page.getByTestId("index-enable").click();
@@ -155,6 +162,17 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
       profile: "local",
     });
     expect(JSON.stringify(retrieved)).toContain("RAG12_UI_UPDATED_WHILE_STOPPED");
+    const retrieval = retrieved.retrieval as { plan: { requestId: string }; effectiveProfile: string };
+    await page.getByTestId('operations-details').evaluate((details: HTMLDetailsElement) => {
+      if (!details.open) details.querySelector('summary')?.click();
+    });
+    await expect(page.getByTestId('operations-last-retrieval')).toContainText(retrieval.plan.requestId, { timeout: 15000 });
+    const observed = await host(page, 'knowledge', 'observabilityStatus');
+    receipt.retrievalDiagnostics = observed;
+    expect(JSON.stringify(observed)).toContain(retrieval.plan.requestId);
+    await expect(page.getByTestId('operations-retained-sources')).toHaveText('Not observed');
+    steps.ownerBoundRetrievalVisible = true;
+    await panel.screenshot({ path: testInfo.outputPath('rag12-runtime-details.png') });
     steps.resumeUpdatedOwnerBytes = true;
 
     await writeFile(file, raw(4, "RAG12_UI_UPDATED_WHILE_STOPPED", "acl:\n  read: [someone-else]\n"));
@@ -205,6 +223,11 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
     );
     await panel.screenshot({ path: testInfo.outputPath("rag12-quality-degraded.png") });
     steps.configPersistedAndCapabilitiesDegraded = true;
+    await expect(page.getByTestId('operations-saved-profile')).toContainText('Quality');
+    for (const component of ['embedding', 'vector', 'rerank']) {
+      await expect(page.getByTestId(`operations-component-${component}`)).toHaveAttribute('data-state', 'disabled');
+    }
+    steps.savedProfileSeparatedFromComponentReadiness = true;
     await page.evaluate(() => {
       window.location.hash = "#/?knowledge=ask";
     });

@@ -23,6 +23,8 @@ Chat Preflight 已使用统一的 owner 检索计划：FTS / dense 按 lane rank
 
 Research 逐项判断子问题的证据支持。某个子问题存在冲突或缺证时，保留其他已获支持的问题，整体显示部分完成与未解决的缺口。请求预算与来源复验见 [Research 合同](../dev/project-rag/RESEARCH-CONTRACT.md)。
 
+设置 → 模型与服务 → 知识运维分别显示已保存方案、向量模型、向量索引和重排配置。展开运行详情可查看当前空间与索引代际，以及当前会话最近请求的实际检索路径、降级和 DCS 保留数量。切换知识库命名空间、工作区或会话后，旧诊断会失效。
+
 ## 2. 页面分区
 
 `src/pages/Knowledge/index.tsx` 当前有两个主入口：**Library** 和 **Review Queue**。

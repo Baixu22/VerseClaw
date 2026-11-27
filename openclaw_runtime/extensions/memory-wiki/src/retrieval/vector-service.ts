@@ -470,11 +470,13 @@ export function createMemoryWikiVectorService(options: {
         ? store.active(namespaceId, identity.workspaceId!, space.spaceId)
         : undefined;
       return {
-        status: phase,
+        status: phase === "ready" && !active ? "unavailable" : phase,
         requestedBackend: selected?.backend ?? null,
         effectiveBackend: active?.backend ?? effective,
         capability,
-        reason: reason ?? null,
+        reason: phase === "ready" && !active
+          ? space ? "vector_generation_unavailable" : "embedding_space_unavailable"
+          : reason ?? null,
         generation: active ?? null,
         indexing: Boolean(pending),
       };
