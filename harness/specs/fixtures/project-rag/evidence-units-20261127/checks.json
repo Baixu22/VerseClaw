@@ -1,0 +1,92 @@
+{
+  "actor": "codex-rag-optimization",
+  "driven_by": "agent",
+  "candidate": "74d3d79688a9a9c6d531e0883cbd491f01e7abd8",
+  "startedAt": "2026-11-27T12:41:09.874412+00:00",
+  "steps": [
+    {
+      "id": "unit",
+      "exitCode": 0,
+      "logSha256": "51c1f6d172102c21ddc62cc725153b9178a3b8325eaf064938b331bb3c9b4c2b"
+    },
+    {
+      "id": "types",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "lint",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "runtimeLint",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "contract",
+      "exitCode": 0,
+      "logSha256": "1da8e86468137f802419573013ae77adf92a595f8e982ff4c80fb8c78c35cc52"
+    },
+    {
+      "id": "harness",
+      "exitCode": 0,
+      "logSha256": "e6a0494ed1f61ef813d2c1783ac77f4841d4004e58497b93bbe86e0f065cb8a2"
+    },
+    {
+      "id": "dryRun",
+      "exitCode": 0,
+      "logSha256": "31eb7870c8e8436b595b32d4289d6993aafbd70cb77ffad2d570701545a5464d"
+    },
+    {
+      "id": "replay",
+      "exitCode": 0,
+      "logSha256": "ba79802c18f4116f8cd68710c5eb2272298ecde3f66281c28cdf87a7a12f8a2a"
+    },
+    {
+      "id": "compare",
+      "exitCode": 0,
+      "logSha256": "56e6467bdcd8bca83ffc9dbdc45327f81312035254874d05a30a399a374d4da0"
+    },
+    {
+      "id": "retention",
+      "exitCode": 0,
+      "logSha256": "0764199bed5b78de2f22a68d76d65447cf95aea474747f7fc3d7f812a7572820"
+    },
+    {
+      "id": "experiment",
+      "exitCode": 0,
+      "logSha256": "f2eb9ad074e411cf8c320c64978ccf9e21af16913ef6b14beb6b60941858b68e"
+    }
+  ],
+  "status": "passed",
+  "tests": 29,
+  "files": 4,
+  "clean": true,
+  "endCandidate": "74d3d79688a9a9c6d531e0883cbd491f01e7abd8",
+  "finishedAt": "2026-11-27T12:42:01.094911+00:00",
+  "baselineCandidate": "d6049a58d0b05f8399fec9ba97d13a3cbb482874",
+  "testSuites": [
+    {
+      "file": "project-rag-citation-locator.test.ts",
+      "tests": 10,
+      "passed": 10
+    },
+    {
+      "file": "project-rag-evidence-units.test.ts",
+      "tests": 9,
+      "passed": 9
+    },
+    {
+      "file": "ir.test.ts",
+      "tests": 2,
+      "passed": 2
+    },
+    {
+      "file": "chunker.test.ts",
+      "tests": 8,
+      "passed": 8
+    }
+  ]
+}
