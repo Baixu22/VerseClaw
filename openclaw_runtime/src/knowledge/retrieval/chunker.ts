@@ -324,6 +324,7 @@ export function chunkKnowledgeDocument(
   const parentId = sourceParentId(document);
   const headingStack: Array<{ level: number; text: string; startLine: number }> = [];
   const chunks: KnowledgeChunkV2[] = [];
+  let previousListStart: number | undefined;
 
   const fits = (
     startChar: number,
@@ -427,7 +428,7 @@ export function chunkKnowledgeDocument(
         throw new Error("chunk budget was exceeded");
       }
       const source = sourceForRange(document, startChar, quote);
-      chunks.push({
+      const chunk: KnowledgeChunkV2 = {
         schema: "KnowledgeChunk/v2",
         chunkId: knowledgeChunkId(source, profile),
         parentId,
@@ -442,7 +443,40 @@ export function chunkKnowledgeDocument(
         searchTokens: searchTokensFor([...headingPath, quote].join("\n\n")),
         tokenCount,
         chunker: structuredClone(profile),
-      });
+      };
+      const previous = chunks.at(-1);
+      if (
+        profile.version === "markdown-adjacent-structure-v1" &&
+        previous?.sectionId === sectionId &&
+        previous.kind === chunk.kind &&
+        ["paragraph", "list", "step"].includes(chunk.kind) &&
+        (chunk.kind === "paragraph" || block.listStartLine !== undefined && block.listStartLine === previousListStart) &&
+        previous.source.locator.endByteExclusive === source.locator.startByte &&
+        codepointLength(previous.quote) + codepointLength(quote) <= profile.maxChars
+      ) {
+        const combinedQuote = previous.quote + quote;
+        const combinedRetrieval = retrievalFor(headingPath, combinedQuote, chunk.kind);
+        if (codepointLength(combinedRetrieval) <= profile.maxChars) {
+          const combinedTokens = countTokens(combinedRetrieval);
+          if (combinedTokens <= profile.targetTokens) {
+            const combinedSource = {
+              ...previous.source,
+              locator: { ...previous.source.locator, endByteExclusive: source.locator.endByteExclusive,
+                endLine: source.locator.endLine },
+            };
+            chunks[chunks.length - 1] = {
+              ...previous, source: combinedSource, quote: combinedQuote,
+              chunkId: knowledgeChunkId(combinedSource, profile), chunkDigest: digestOwnerReadContent(combinedQuote),
+              retrievalText: combinedRetrieval, searchTokens: searchTokensFor([...headingPath, combinedQuote].join("\n\n")),
+              tokenCount: combinedTokens,
+            };
+            startChar = endChar;
+            continue;
+          }
+        }
+      }
+      chunks.push(chunk);
+      previousListStart = block.listStartLine;
       startChar = endChar;
     }
   }

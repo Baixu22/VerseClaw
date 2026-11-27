@@ -66,6 +66,23 @@ describe('Project RAG real-owner chunk citations', () => {
     expect(await reopen(chunk)).toMatchObject({ status: 'invalid', reason: 'not_found' });
   });
 
+  it('reopens coalesced facts as one raw owner range and invalidates them on policy change', async () => {
+    const content = '# Settings\r\n\r\n- overlap=0\r\n- 前缀不能进入引用正文。\r\n';
+    await save(page('', content));
+    const selected = { ...profile, version: 'markdown-adjacent-structure-v1' };
+    const result = await readMemoryWikiRetrievalChunks({ config: config(), lookup: 'concepts/source.md', profile: selected, tokenizer });
+    if (result.status !== 'admitted') throw Error(result.reason);
+    const chunk = result.chunks.find(row => row.kind === 'list')!;
+    expect(result.chunks.filter(row => row.kind === 'list')).toHaveLength(1);
+    expect(await reopen(chunk)).toEqual({ status: 'exact-match', quote: '- overlap=0\r\n- 前缀不能进入引用正文。\r\n' });
+    const changedPolicy = citationLocatorForChunk(chunk);
+    changedPolicy.chunker.version = profile.version;
+    expect(await readMemoryWikiChunkCitation({ config: config(), lookup: 'concepts/source.md', locator: changedPolicy }))
+      .toMatchObject({ status: 'invalid', reason: 'chunk_identity_mismatch' });
+    await save(page('acl:\r\n  read: [other]\r\n', content));
+    expect(await reopen(chunk)).toMatchObject({ status: 'invalid', reason: 'acl_denied' });
+  });
+
   it('denies revoked, private and cancelled content before producing chunks', async () => {
     await save(page().replace('status: active', 'status: revoked'));
     expect(await read()).toMatchObject({ status: 'denied', reason: 'revoked' });

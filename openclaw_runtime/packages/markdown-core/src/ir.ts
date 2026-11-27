@@ -168,6 +168,8 @@ export type MarkdownSourceBlock = {
   endLine: number;
   headingLevel?: number;
   headingText?: string;
+  /** The enclosing Markdown list, distinguishing nested lists and marker changes. */
+  listStartLine?: number;
 };
 
 // markdown-it list maps can absorb separator blanks; expose only the block's contributor lines.
@@ -188,7 +190,7 @@ export function parseMarkdownSourceBlocks(markdown: string): MarkdownSourceBlock
   const tokens = md.parse(markdown ?? "", {}) as MarkdownToken[];
   const sourceLines = (markdown ?? "").split(/\r\n|\n|\r/);
   const blocks: MarkdownSourceBlock[] = [];
-  const listKinds: Array<"list" | "step"> = [];
+  const listKinds: Array<{ kind: "list" | "step"; startLine?: number }> = [];
   let listItemDepth = 0;
   let opaqueContainerDepth = 0;
   let pendingHeading: MarkdownSourceBlock | undefined;
@@ -201,7 +203,7 @@ export function parseMarkdownSourceBlocks(markdown: string): MarkdownSourceBlock
     }
 
     if (token.type === "ordered_list_open" || token.type === "bullet_list_open") {
-      listKinds.push(token.type === "ordered_list_open" ? "step" : "list");
+      listKinds.push({ kind: token.type === "ordered_list_open" ? "step" : "list", startLine: token.map?.[0] });
       continue;
     }
     if (token.type === "ordered_list_close" || token.type === "bullet_list_close") {
@@ -227,8 +229,8 @@ export function parseMarkdownSourceBlocks(markdown: string): MarkdownSourceBlock
     const base = { startLine: lineMap[0], endLine: lineMap[1] };
 
     if (token.type === "list_item_open") {
-      const kind = listKinds.at(-1);
-      if (kind) blocks.push({ kind, ...base });
+      const list = listKinds.at(-1);
+      if (list) blocks.push({ kind: list.kind, ...base, ...(list.startLine === undefined ? {} : { listStartLine: list.startLine }) });
       listItemDepth += 1;
       continue;
     }
