@@ -1,0 +1,21 @@
+{
+  "driven_by": "agent",
+  "candidate": "37cacf6591394c1c64b85dbf2c1c77de1035c159",
+  "red": {
+    "source": "pre-implementation tests on f4eebff90",
+    "tests": 14,
+    "failed": 3,
+    "reportDigest": "sha256:7157eedfcd79720805dab998fa3b038ecbd1de603dc9457a190dbfba5aa029eb",
+    "failures": [
+      "Project RAG source-deduplicated prompt preserves the full source JSON, citation identifier and exact body while removing duplicate fields",
+      "Project RAG source-deduplicated prompt keeps all six ranked chunks at exactly 6000 characters and drops the last whole chunk at 5999",
+      "Project RAG source-deduplicated prompt requires an owner snapshot while the default formatter still supports a manual reference"
+    ]
+  },
+  "green": {
+    "tests": 36,
+    "failed": 0,
+    "reportDigest": "sha256:78e7a6a82b041fbef9d5dfe0caa9961a1390665513edeca7c3176dce23f1dda8"
+  },
+  "typeRepair": "Narrow AgentMessage to text before test assertions; original and new assertions preserved."
+}

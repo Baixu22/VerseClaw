@@ -1,0 +1,222 @@
+{
+  "actor": "codex-rag-optimization",
+  "driven_by": "agent",
+  "candidate": "37cacf6591394c1c64b85dbf2c1c77de1035c159",
+  "startedAt": "2026-11-27T13:39:26.034526+00:00",
+  "steps": [
+    {
+      "id": "unit",
+      "exitCode": 0,
+      "logSha256": "b5c4f841d1f32974fcf00a898b2ea6c2ffed283ee8d4f6d5c2fb62dff8320cfe"
+    },
+    {
+      "id": "types",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "lint",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "runtimeLint",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "format",
+      "exitCode": 0,
+      "logSha256": "f256bf1b6d394eef6d58c1b0b3d9f0d486bb7ed8d24a1e51bad794cbe3886438"
+    },
+    {
+      "id": "contract",
+      "exitCode": 0,
+      "logSha256": "1da8e86468137f802419573013ae77adf92a595f8e982ff4c80fb8c78c35cc52"
+    },
+    {
+      "id": "harness",
+      "exitCode": 0,
+      "logSha256": "5cfd18f84bd49beee3a18300beb0d0ebd1ea76ee3de9ad78103c2a6316db7ac7"
+    },
+    {
+      "id": "dryRun",
+      "exitCode": 0,
+      "logSha256": "31eb7870c8e8436b595b32d4289d6993aafbd70cb77ffad2d570701545a5464d"
+    },
+    {
+      "id": "replay",
+      "exitCode": 0,
+      "logSha256": "9e1709b064e4d438fde0d262508e8206277e58172710d1014c16c4fe0199f007"
+    },
+    {
+      "id": "compare",
+      "exitCode": 0,
+      "logSha256": "982f4919837c36388030c53318f625a6d60ee7a02c482ef3e8dbb038635fd7f1"
+    },
+    {
+      "id": "retention",
+      "exitCode": 0,
+      "logSha256": "adade45c629025caf76eb91034239b3d1fc70011c10bfd51f53165307d566fc3"
+    },
+    {
+      "id": "experiment",
+      "exitCode": 0,
+      "logSha256": "421427d44e4cbe207b9a4464cbd9352832278c7ea9821c0263ff45a5cce91c3e"
+    }
+  ],
+  "status": "passed",
+  "tests": 36,
+  "files": 3,
+  "clean": true,
+  "endCandidate": "37cacf6591394c1c64b85dbf2c1c77de1035c159",
+  "finishedAt": "2026-11-27T13:41:13.634422+00:00",
+  "baselineCandidate": "f4eebff90e7d9fe7d4bdd1dd261ef3f00dd4f50b",
+  "testSuites": [
+    {
+      "file": "chat-knowledge-intent.test.ts",
+      "tests": 7,
+      "passed": 7
+    },
+    {
+      "file": "project-rag-owner-adapters.test.ts",
+      "tests": 14,
+      "passed": 14
+    },
+    {
+      "file": "project-rag-packing.test.ts",
+      "tests": 15,
+      "passed": 15
+    }
+  ],
+  "originalTerminalDigest": "sha256:c43bab06d4a4b7fbbe05180e016bef8c3400155669df622163b79de71c225904",
+  "validationPlan": {
+    "actor": "codex-rag-optimization",
+    "driven_by": "agent",
+    "steps": [
+      {
+        "id": "unit",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "--max-old-space-size=512",
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "--config",
+          "<evidence-root>\\vitest-o4.mts",
+          "--reporter=json",
+          "--outputFile=<evidence-root>\\o4-development-37cacf659\\unit.json"
+        ]
+      },
+      {
+        "id": "types",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "node_modules/@typescript/native-preview/bin/tsgo",
+          "-p",
+          "<evidence-root>\\tsconfig.o4.json",
+          "--pretty",
+          "false"
+        ]
+      },
+      {
+        "id": "lint",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "--max-old-space-size=256",
+          "node_modules/eslint/bin/eslint.js",
+          "scripts/knowledge-rag-evidence-units.ts",
+          "--max-warnings",
+          "0"
+        ]
+      },
+      {
+        "id": "runtimeLint",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "node_modules/oxlint/bin/oxlint",
+          "--deny-warnings",
+          "src/context-engine/chat-knowledge-intent.ts",
+          "src/context-engine/project-rag-packing.ts",
+          "src/context-engine/project-rag-packing.test.ts"
+        ]
+      },
+      {
+        "id": "format",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "node_modules/oxfmt/bin/oxfmt",
+          "--check",
+          "--threads=1",
+          "src/context-engine/chat-knowledge-intent.ts",
+          "src/context-engine/project-rag-packing.ts",
+          "src/context-engine/project-rag-packing.test.ts"
+        ]
+      },
+      {
+        "id": "contract",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/contract-check.mjs"
+        ]
+      },
+      {
+        "id": "harness",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "harness/src/cli.mjs",
+          "validate",
+          "--spec",
+          "harness/specs/tasks/project-rag-paired-policy-optimization.md"
+        ]
+      },
+      {
+        "id": "dryRun",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "harness/src/cli.mjs",
+          "run",
+          "--spec",
+          "harness/specs/tasks/project-rag-paired-policy-optimization.md",
+          "--dry-run"
+        ]
+      },
+      {
+        "id": "replay",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/comms/replay.mjs"
+        ]
+      },
+      {
+        "id": "compare",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/comms/compare.mjs"
+        ]
+      },
+      {
+        "id": "retention",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/check-repository-artifacts.mjs"
+        ]
+      },
+      {
+        "id": "experiment",
+        "argv": [
+          "C:/Program Files/nodejs/node.exe",
+          "--max-old-space-size=512",
+          "openclaw_runtime/node_modules/tsx/dist/cli.mjs",
+          "--tsconfig",
+          "openclaw_runtime/tsconfig.json",
+          "scripts/knowledge-rag-evidence-units.ts",
+          "D:/tmp/g2-tf0946-20261125-01a21178",
+          "<evidence-root>\\o4-development-37cacf659\\experiment",
+          "sha256:f50405357241698c6673c333d6aedc5fa56f8f3d956c8d28d84986bf813ebf13",
+          "<evidence-root>\\o3-development-74d3d7968\\experiment\\report.json",
+          "sha256:46607a92128e076fc83227ed0ee3b0a44253d35200eaf06959cf344d7b8366a6"
+        ]
+      }
+    ]
+  }
+}
