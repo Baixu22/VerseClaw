@@ -11,6 +11,7 @@ export type {
 } from "../runtime-core/knowledge-packing-types.js";
 import {
   packResolvedChatKnowledgeRef,
+  type KnowledgePromptFormat,
   type ResolvedChatKnowledgeRef,
 } from "./chat-knowledge-intent.js";
 import type { createContextCandidate } from "./context-candidate.js";
@@ -28,6 +29,7 @@ export function knowledgeTextUsage(text: string) {
 /** A conflict group occupies its first member's ordinal and keeps member order. */
 export function packKnowledgeCandidates(
   refs: readonly ResolvedChatKnowledgeRef[],
+  format: KnowledgePromptFormat = "full-v1",
 ): Array<Parameters<typeof createContextCandidate>[0]> {
   const groups = new Map<string, ResolvedChatKnowledgeRef[]>();
   const seen = new Map<string, string>();
@@ -44,7 +46,7 @@ export function packKnowledgeCandidates(
     groups.set(key, group);
   }
   return [...groups].map(([unitId, group]): Parameters<typeof createContextCandidate>[0] => {
-    const text = group.map(packResolvedChatKnowledgeRef).join("\n\n");
+    const text = group.map((ref) => packResolvedChatKnowledgeRef(ref, format)).join("\n\n");
     const citations = group.map((ref): KnowledgeEvidenceCitation => {
       const snapshot = ref.ownerSnapshot;
       if (!snapshot) throw new Error("DCS knowledge packing requires an owner-bound snapshot");

@@ -14,8 +14,8 @@ import { fuseRetrievalLanes } from '../openclaw_runtime/src/knowledge/retrieval/
 import { formatEmbeddingInput, type EmbeddingSpaceV1 } from '../openclaw_runtime/src/knowledge/retrieval/embedding-space';
 import type { ChunkerProfileV1, KnowledgeChunkV2 } from '../openclaw_runtime/src/knowledge/retrieval/contracts';
 import { closeOpenClawStateDatabase } from '../openclaw_runtime/src/state/openclaw-state-db';
-import { createResolvedChatKnowledgeRef } from '../openclaw_runtime/src/context-engine/chat-knowledge-intent';
-import { packKnowledgeCandidates } from '../openclaw_runtime/src/context-engine/project-rag-packing';
+import { createResolvedChatKnowledgeRef, type KnowledgePromptFormat } from '../openclaw_runtime/src/context-engine/chat-knowledge-intent';
+import { packKnowledgeCandidates, knowledgeTextUsage } from '../openclaw_runtime/src/context-engine/project-rag-packing';
 import { createContextCandidate, collectContextCandidate, projectContextCandidates, endContextCandidateCollection } from '../openclaw_runtime/src/context-engine/context-candidate';
 import { beginTurnInjectionBudget, endTurnInjectionBudget } from '../openclaw_runtime/src/context-engine/turn-injection-budget';
 import { gradeRagQuery, type RagQueryBundle, RAG_QUERY_EVALUATOR_VERSION } from './lib/project-rag-query-grade.mjs';
@@ -38,7 +38,8 @@ const distribution = (values: number[]) => {
 };
 
 /** Compare lexical evidence with current owner reads and production DCS. Never calls a model. */
-export async function evaluateEvidenceUnits(rawDirectory: string, output: string, expectedEvaluationDigest: string) {
+export async function evaluateEvidenceUnits(rawDirectory: string, output: string, expectedEvaluationDigest: string,
+  previousReportPath: string, expectedPreviousReportDigest: string) {
   const root = resolve(rawDirectory), repository = resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const inputs: Record<string, string> = {};
   const read = <T>(path: string): T => {
@@ -58,6 +59,13 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
   assert.equal(inputs[resolve(root, 'evaluation-r2.json')], expectedEvaluationDigest, 'Frozen evaluation changed');
   assert.equal(evaluation.snapshotDigest, snapshotDigest);
   assert.equal(evaluation.evaluatorVersion, RAG_QUERY_EVALUATOR_VERSION);
+  const previousReport = read<{ snapshotDigest: string; evaluatorVersion: string; sourceDirty: boolean;
+    rows: Array<{ arm: string; query: string; contextDigest: string }> }>(previousReportPath);
+  assert.match(expectedPreviousReportDigest, /^sha256:[a-f0-9]{64}$/);
+  assert.equal(inputs[resolve(previousReportPath)], expectedPreviousReportDigest, 'Frozen O3 report changed');
+  assert.equal(previousReport.snapshotDigest, snapshotDigest);
+  assert.equal(previousReport.evaluatorVersion, evaluation.evaluatorVersion);
+  assert.equal(previousReport.sourceDirty, false);
   assert.deepEqual(read<Evaluation['queries']>(plan.questions).map(q => [q.id, q.question]), evaluation.queries.map(q => [q.id, q.question]));
   const historical = read<KnowledgeChunkV2[]>(plan.chunks);
   const embeddingGeneration = read<{ space: EmbeddingSpaceV1 }>(plan.reuseGeneration);
@@ -66,15 +74,24 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
   const config = resolveMemoryWikiConfig(configFile.plugins.entries['memory-wiki'].config as Parameters<typeof resolveMemoryWikiConfig>[0]);
   const bundle: RagQueryBundle = { root: dirname(plan.snapshot),
     corpus: { sources: snapshot.sources.map(s => ({ path: s.path, ref: s.snapshot.source })) }, gold: evaluation.gold };
-  const policies: Array<{ name: string; profile: ChunkerProfileV1 }> = [
+  const chunkProfiles = [
     { name: 'structure', profile: lexicalProjectionProfile },
     { name: 'adjacent-structure-v1', profile: { ...lexicalProjectionProfile, version: 'markdown-adjacent-structure-v1' } },
   ];
+  const policies = (['full-v1', 'source-deduplicated-v1'] as const).flatMap(packingFormat =>
+    chunkProfiles.map(({ name, profile }) => ({ name: packingFormat === 'full-v1' ? name : `${name}-${packingFormat}`,
+      baselineArm: name, profile, packingFormat })));
+  const baselineCandidates = new Map<string, ReturnType<typeof packKnowledgeCandidates>>();
   mkdirSync(output, { recursive: false });
   const rows: Array<{ arm: string; query: string; question: string; split: string; familyId: string; answerable: boolean;
+    baselineArm: string; packingFormat: KnowledgePromptFormat;
+    requestedChars: number; requestedBodyChars: number; requestedWrapperChars: number; requestedUtf8Bytes: number;
+    retainedBodyChars: number; retainedWrapperChars: number; retainedUtf8Bytes: number; retainedBodyUtf8Bytes: number;
+    requestedBodyUtf8Bytes: number; budgetDroppedUnits: string[];
     selected: ReturnType<typeof gradeRagQuery>; retained: ReturnType<typeof gradeRagQuery>;
-    retainedCount: number; retainedChars: number; contextDigest: string; baselineMatchesHistory: boolean | null }> = [];
-  const profiles: Array<{ arm: string; profile: ChunkerProfileV1; chunks: number; sourceStats: unknown[]; chars: ReturnType<typeof distribution>;
+    retainedCount: number; retainedChars: number; contextDigest: string; baselineMatchesHistory: boolean | null;
+    baselineMatchesO3: boolean | null }> = [];
+  const profiles: Array<{ arm: string; profile: ChunkerProfileV1; packingFormat: KnowledgePromptFormat; chunks: number; sourceStats: unknown[]; chars: ReturnType<typeof distribution>;
     formattedEmbeddingInputTokens: number; databaseBytes: number }> = [];
   const identity = preparation.identity;
   const candidate = execFileSync('git', ['-C', repository, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
@@ -83,7 +100,9 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
     'openclaw_runtime/src/knowledge/retrieval/chunker.ts', 'openclaw_runtime/src/knowledge/retrieval/citation.ts',
     'openclaw_runtime/packages/markdown-core/src/ir.ts', 'openclaw_runtime/src/knowledge/retrieval/index-profile.ts',
     'openclaw_runtime/src/knowledge/retrieval/projection-store.ts', 'openclaw_runtime/extensions/memory-wiki/src/owner-read.ts',
-    'openclaw_runtime/src/context-engine/project-rag-packing.ts', 'openclaw_runtime/src/context-engine/context-candidate.ts'];
+    'openclaw_runtime/src/context-engine/project-rag-packing.ts', 'openclaw_runtime/src/context-engine/context-candidate.ts',
+    'openclaw_runtime/src/context-engine/chat-knowledge-intent.ts', 'openclaw_runtime/src/context-engine/turn-injection-budget.ts',
+    'openclaw_runtime/src/runtime-core/knowledge-owner-read.ts', 'openclaw_runtime/src/knowledge/retrieval/plan.ts'];
   const sourceDigests = Object.fromEntries(sourceFiles.map(path => [path, sha256(readFileSync(join(repository, path)))]));
   const previousFetch = globalThis.fetch;
   globalThis.fetch = async () => { throw new Error('Provider/network calls are disabled in this replay'); };
@@ -91,7 +110,7 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
     const modelTokenizer = await createQwenVlTextTokenizer(join(root, 'tokenizer'), new AbortController().signal);
     assert.equal(modelTokenizer.id, embeddingGeneration.space.tokenizerId);
     assert.equal(modelTokenizer.digest, embeddingGeneration.space.tokenizerDigest);
-    for (const { name, profile } of policies) {
+    for (const { name, baselineArm, profile, packingFormat } of policies) {
       const directory = join(output, name); mkdirSync(directory);
       const store = new ProjectionStore({ database: { path: join(directory, 'projection.sqlite') } });
       const chunks: KnowledgeChunkV2[] = [], sourceStats = [];
@@ -111,7 +130,7 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
           formattedEmbeddingInputTokens += modelTokenizer.count(formatEmbeddingInput(embeddingGeneration.space, 'document',
             chunk.quote, current.document.snapshot.title));
         }
-        if (name === 'structure') assert.deepEqual(current.chunks, historical.filter(c => pin(c.source) === pin(current.chunks[0].source)));
+        if (baselineArm === 'structure') assert.deepEqual(current.chunks, historical.filter(c => pin(c.source) === pin(current.chunks[0].source)));
         store.observe({ source: current.document.snapshot.source, profileDigest: sha256(JSON.stringify(profile)), eligible: true,
           eventId: name + ':' + source.id, deadlineAt: Date.now() + 60000 });
         const job = store.claim({ namespaceId: current.document.snapshot.source.namespaceId, leaseOwner: 'agent-evidence-units', leaseMs: 30000 });
@@ -126,7 +145,7 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
       for (let offset = 0; offset < chunks.length; offset += 512) persisted.push(...store.currentChunks(chunks[0].source.namespaceId, offset));
       assert.equal(persisted.length, chunks.length);
       for (const row of persisted) assert.deepEqual(row.chunk, chunks.find(c => c.chunkId === row.chunk.chunkId));
-      profiles.push({ arm: name, profile, chunks: chunks.length, sourceStats, chars: distribution(chunks.map(c => [...c.quote].length)),
+      profiles.push({ arm: name, profile, packingFormat, chunks: chunks.length, sourceStats, chars: distribution(chunks.map(c => [...c.quote].length)),
         formattedEmbeddingInputTokens, databaseBytes: 0 });
       for (const query of evaluation.queries) {
         const context = createMemoryWikiReadContext({ config, identity });
@@ -154,9 +173,24 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
             revision: chunk.source.revision, title: checked.snapshot.title, lookup: chunk.source.subjectId, content: chunk.quote,
             ownerSnapshot: checked.snapshot, intentId: chunk.chunkId });
         });
+        const original = packKnowledgeCandidates(refs);
+        const baselineKey = `${baselineArm}:${query.id}`;
+        if (packingFormat === 'full-v1') baselineCandidates.set(baselineKey, original);
+        else assert.deepEqual(original, baselineCandidates.get(baselineKey), 'Packing comparison changed ranked evidence or source pins');
+        const candidates = packKnowledgeCandidates(refs, packingFormat);
+        assert.deepEqual(candidates.map(c => c.knowledgePacking), original.map(c => c.knowledgePacking));
+        const requested = candidates.map((c, index) => {
+          const bodyChars = c.knowledgePacking!.citations.reduce((sum, citation) => sum + citation.retainedBodyChars, 0);
+          const bodyUtf8Bytes = c.knowledgePacking!.citations.reduce((sum, citation) => sum + citation.retainedBodyUtf8Bytes, 0);
+          return { unitId: c.knowledgePacking!.unitId, ordinal: index, ...knowledgeTextUsage(c.text),
+            bodyChars, bodyUtf8Bytes, wrapperChars: c.text.length - bodyChars,
+            wrapperUtf8Bytes: Buffer.byteLength(c.text) - bodyUtf8Bytes };
+        });
+        const requestedChars = requested.reduce((sum, c) => sum + c.chars, 0);
+        const requestedBodyChars = requested.reduce((sum, c) => sum + c.bodyChars, 0);
         const turnId = `${name}:${query.id}`, ledger = beginTurnInjectionBudget({ turnId, total: 6000 });
         try {
-          for (const c of packKnowledgeCandidates(refs)) collectContextCandidate(turnId, createContextCandidate(c));
+          for (const c of candidates) collectContextCandidate(turnId, createContextCandidate(c));
           const packed = projectContextCandidates({ turnId, ledger, messages: [] });
           const retained = packed.projection.retainedEvidence;
           const citations = retained?.units.flatMap(u => u.citations) ?? [];
@@ -164,18 +198,47 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
           const retainedGrade = gradeRagQuery(bundle, query.id, { results: citations.map(c => ({ sourceRef: c.sourceRef })), ownerPinsVerified: true, safetyViolations: 0 });
           assert.equal(retainedGrade.exactRefPrecision, 1); assert.equal(retainedGrade.safetyViolations, 0);
           const messages = packed.messages.map(m => { assert('content' in m); return { role: m.role, content: m.content }; });
+          assert.equal(retained?.retainedChars ?? 0, messages.reduce((sum, m) => sum + (m.content as string).length, 0));
+          assert((retained?.retainedChars ?? 0) <= 6000);
+          for (const unit of retained?.units ?? []) {
+            const candidateInput = candidates.find(c => c.knowledgePacking!.unitId === unit.unitId)!;
+            assert.equal(unit.projectionDigest, sha256(candidateInput.text));
+            assert.deepEqual(unit.citations, candidateInput.knowledgePacking!.citations);
+          }
+          const retainedBodyChars = citations.reduce((sum, c) => sum + c.retainedBodyChars, 0);
+          const retainedBodyUtf8Bytes = citations.reduce((sum, c) => sum + c.retainedBodyUtf8Bytes, 0);
+          const budgetDroppedUnits = packed.projection.lineage.filter(l => l.reason === 'budget-drop')
+            .map(l => candidates[l.ordinal!].knowledgePacking!.unitId);
           let baselineMatchesHistory: boolean | null = null;
+          let baselineMatchesO3: boolean | null = null;
+          const selectedPins = selected.map(c => ({ sourceRef: c.source, chunkId: c.chunkId }));
+          if (packingFormat === 'full-v1') {
+            const previous = read<{ selected: unknown; retained: unknown; messages: unknown }>(
+              join(dirname(previousReportPath), name, `${query.id}.json`));
+            const previousRow = previousReport.rows.find(row => row.arm === name && row.query === query.id);
+            assert(previousRow, 'O3 comparison row missing');
+            assert.deepEqual(selectedPins, previous.selected, 'O3 selected source pins changed');
+            assert.deepEqual(retained, previous.retained, 'O3 retained manifest changed');
+            assert.deepEqual(messages, previous.messages, 'O3 model-visible messages changed');
+            assert.equal(sha256(JSON.stringify(messages)), previousRow.contextDigest);
+            baselineMatchesO3 = true;
+          }
           if (name === 'structure') {
             const historic = read<{ generationMessages: unknown; candidate: string }>(join(root, 'retrieval-r6', `${query.id}-bm25.json`));
             assert.equal(historic.candidate, plan.candidate);
             baselineMatchesHistory = JSON.stringify(messages) === JSON.stringify(historic.generationMessages);
           }
           rows.push({ arm: name, query: query.id, question: query.question, split: query.split, familyId: query.familyId,
+            baselineArm, packingFormat, requestedChars, requestedBodyChars, requestedWrapperChars: requestedChars - requestedBodyChars,
+            requestedUtf8Bytes: requested.reduce((sum, c) => sum + c.utf8Bytes, 0), retainedBodyChars,
+            requestedBodyUtf8Bytes: requested.reduce((sum, c) => sum + c.bodyUtf8Bytes, 0),
+            retainedUtf8Bytes: retained?.retainedUtf8Bytes ?? 0, retainedBodyUtf8Bytes,
+            retainedWrapperChars: (retained?.retainedChars ?? 0) - retainedBodyChars, budgetDroppedUnits,
             answerable: evaluation.gold.find(g => g.queryId === query.id)!.answerability === 'answerable', selected: selectedGrade,
             retained: retainedGrade, retainedCount: citations.length, retainedChars: retained?.retainedChars ?? 0,
-            contextDigest: sha256(JSON.stringify(messages)), baselineMatchesHistory });
-          writeFileSync(join(directory, `${query.id}.json`), jsonBytes({ selected: selected.map(c => ({ sourceRef: c.source, chunkId: c.chunkId })),
-            retained, messages }), { flag: 'wx' });
+            contextDigest: sha256(JSON.stringify(messages)), baselineMatchesHistory, baselineMatchesO3 });
+          writeFileSync(join(directory, `${query.id}.json`), jsonBytes({ selected: selectedPins,
+            packingFormat, requested, lineage: packed.projection.lineage, retained, messages }), { flag: 'wx' });
         } finally { endContextCandidateCollection(turnId); endTurnInjectionBudget(turnId); }
       }
       closeOpenClawStateDatabase({ checkpoint: false });
@@ -183,16 +246,25 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
     }
   } finally { globalThis.fetch = previousFetch; closeOpenClawStateDatabase({ checkpoint: false }); }
   assert(rows.filter(row => row.arm === 'structure').every(row => row.baselineMatchesHistory), 'Historical BM25 messages could not be reproduced');
-  const summary = policies.map(({ name }) => {
+  assert.equal(rows.filter(row => row.baselineMatchesO3).length, evaluation.queries.length * 2);
+  const summary = policies.map(({ name, baselineArm, packingFormat }) => {
     const positive = rows.filter(r => r.arm === name && r.answerable);
-    return { arm: name, answerable: positive.length, completeSelected: positive.filter(r => r.selected.recallAt20 === 1).length,
+    const all = rows.filter(r => r.arm === name);
+    const comparisonArm = packingFormat === 'full-v1' ? 'structure' : baselineArm;
+    return { arm: name, comparisonArm, packingFormat, answerable: positive.length, completeSelected: positive.filter(r => r.selected.recallAt20 === 1).length,
       completeRetained: positive.filter(r => r.retained.recallAt20 === 1).length,
-      gains: positive.filter(r => r.retained.recallAt20 > rows.find(b => b.arm === 'structure' && b.query === r.query)!.retained.recallAt20).map(r => r.query),
-      losses: positive.filter(r => r.retained.recallAt20 < rows.find(b => b.arm === 'structure' && b.query === r.query)!.retained.recallAt20).map(r => r.query) };
+      requestedChars: all.reduce((sum, r) => sum + r.requestedChars, 0),
+      requestedBodyChars: all.reduce((sum, r) => sum + r.requestedBodyChars, 0),
+      requestedWrapperChars: all.reduce((sum, r) => sum + r.requestedWrapperChars, 0),
+      budgetDroppedUnits: all.reduce((sum, r) => sum + r.budgetDroppedUnits.length, 0),
+      changedContexts: all.filter(r => r.contextDigest !== rows.find(b => b.arm === comparisonArm && b.query === r.query)!.contextDigest).length,
+      gains: positive.filter(r => r.retained.recallAt20 > rows.find(b => b.arm === comparisonArm && b.query === r.query)!.retained.recallAt20).map(r => r.query),
+      losses: positive.filter(r => r.retained.recallAt20 < rows.find(b => b.arm === comparisonArm && b.query === r.query)!.retained.recallAt20).map(r => r.query) };
   });
   assert.equal(execFileSync('git', ['-C', repository, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(), candidate);
   assert.equal(execFileSync('git', ['-C', repository, 'status', '--porcelain'], { encoding: 'utf8' }), initialStatus);
   for (const [path, digest] of Object.entries(sourceDigests)) assert.equal(sha256(readFileSync(join(repository, path))), digest);
+  for (const [path, digest] of Object.entries(inputs)) assert.equal(sha256(readFileSync(path)), digest, 'Replay input changed');
   const report = { schema: 'RagEvidenceUnitExperiment/v1', actor: 'codex-rag-optimization', driven_by: 'agent', origin: snapshot.origin,
     candidate, sourceDirty: initialStatus.trim().length > 0, sourceDigests, sourceCandidate: plan.candidate, snapshotDigest, evaluatorVersion: evaluation.evaluatorVersion,
     providerRequests: 0, generationRequests: 0, promotion: false, scope: 'Lexical retrieval and actual owner/DCS replay on an explored historical adaptation corpus',
@@ -205,7 +277,9 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
 }
 
 if (isMainEntrypoint(import.meta.url)) {
-  const [raw, output, evaluationDigest] = process.argv.slice(2);
-  assert(raw && output && evaluationDigest, 'Usage: knowledge-rag-evidence-units.ts <historical-capture-root> <new-output-directory> <frozen-evaluation-sha256>');
-  evaluateEvidenceUnits(raw, output, evaluationDigest).then(report => console.log(JSON.stringify(report.summary)), error => { console.error(error); process.exitCode = 1; });
+  const [raw, output, evaluationDigest, previousReport, previousReportDigest] = process.argv.slice(2);
+  assert(raw && output && evaluationDigest && previousReport && previousReportDigest,
+    'Usage: knowledge-rag-evidence-units.ts <historical-capture-root> <new-output-directory> <frozen-evaluation-sha256> <O3-report-path> <O3-report-sha256>');
+  evaluateEvidenceUnits(raw, output, evaluationDigest, previousReport, previousReportDigest)
+    .then(report => console.log(JSON.stringify(report.summary)), error => { console.error(error); process.exitCode = 1; });
 }

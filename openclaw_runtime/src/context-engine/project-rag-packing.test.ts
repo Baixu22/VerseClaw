@@ -1,10 +1,12 @@
 import { afterEach, describe, expect, it } from "vitest";
+import type { AgentMessage } from "../agents/runtime/index.js";
 import {
   createOwnerReadSnapshot,
   digestOwnerReadContent,
 } from "../runtime-core/knowledge-owner-read.js";
 import {
   createResolvedChatKnowledgeRef,
+  packResolvedChatKnowledgeRef,
   resolveChatKnowledgeIntent,
 } from "./chat-knowledge-intent.js";
 import {
@@ -74,16 +76,143 @@ function ref(id: string, content: string, conflictGroupId?: string) {
   };
 }
 
-function project(turnId: string, refs: ReturnType<typeof ref>[], total = 6000) {
+function project(
+  turnId: string,
+  refs: ReturnType<typeof ref>[],
+  total = 6000,
+  format: "full-v1" | "source-deduplicated-v1" = "full-v1",
+) {
   const ledger = beginTurnInjectionBudget({ turnId, total });
-  for (const input of packKnowledgeCandidates(refs))
+  for (const input of packKnowledgeCandidates(refs, format))
     collectContextCandidate(turnId, createContextCandidate(input));
   return { ledger, ...projectContextCandidates({ turnId, ledger, messages: [] }) };
+}
+
+function messageText(message: AgentMessage) {
+  if (!("content" in message) || typeof message.content !== "string")
+    throw new Error("Expected a projected text message");
+  return message.content;
 }
 
 afterEach(() => {
   resetContextCandidateCollectionsForTests();
   resetTurnInjectionBudgetsForTests();
+});
+
+describe("Project RAG source-deduplicated prompt", () => {
+  const format = "source-deduplicated-v1";
+
+  it("preserves the full source JSON, citation identifier and exact body while removing duplicate fields", () => {
+    const source = ref('source "name"', "中文 💡\r\nowner: text; revision: stays\r\n");
+    const original = packKnowledgeCandidates([source])[0];
+    const compact = packKnowledgeCandidates([source], format)[0];
+    expect(packKnowledgeCandidates([source], "full-v1")).toEqual([original]);
+    expect(original.text).toBe(
+      [
+        `[Knowledge reference: ${source.title} (${source.lookup})]`,
+        `refId: ${source.intentId}`,
+        `owner: ${source.owner}; subjectId: ${source.subjectId}; revision: ${source.revision}; digest: ${source.contentDigest}`,
+        `source: ${JSON.stringify(source.ownerSnapshot!.source)}`,
+        "---",
+        source.content,
+      ].join("\n"),
+    );
+    expect(compact.text).toBe(
+      [
+        `[Knowledge reference: ${source.title} (${source.lookup})]`,
+        `refId: ${source.intentId}`,
+        `digest: ${source.contentDigest}`,
+        `source: ${JSON.stringify(source.ownerSnapshot!.source)}`,
+        "---",
+        source.content,
+      ].join("\n"),
+    );
+    expect(compact.knowledgePacking).toEqual(original.knowledgePacking);
+    expect(createContextCandidate(compact).candidateId).not.toBe(
+      createContextCandidate(original).candidateId,
+    );
+  });
+
+  it("keeps all six ranked chunks at exactly 6000 characters and drops the last whole chunk at 5999", () => {
+    const sources = Array.from({ length: 6 }, (_, i) => ref(`rank-${i}`, "完整原文💡\r\n"));
+    sources[5] = ref("rank-5", "完整原文💡\r\n" + "x".repeat(1000));
+    const initialCost = packKnowledgeCandidates(sources, format).reduce(
+      (sum, c) => sum + c.text.length,
+      0,
+    );
+    expect(initialCost).toBeLessThan(6000);
+    const last = sources.at(-1)!;
+    sources[5] = ref(last.refId, last.content + "x".repeat(6000 - initialCost));
+    expect(
+      packKnowledgeCandidates(sources, format).reduce((sum, c) => sum + c.text.length, 0),
+    ).toBe(6000);
+    const original = project("full-budget", sources);
+    const compact = project("compact-budget", sources, 6000, format);
+    expect(original.projection.retainedEvidence?.units).toHaveLength(5);
+    expect(compact.projection.retainedEvidence?.units.map((u) => u.citations[0].refId)).toEqual(
+      sources.map((s) => s.refId),
+    );
+    expect(compact.projection.retainedEvidence?.retainedChars).toBe(6000);
+    expect(
+      project("compact-short", sources, 5999, format).projection.retainedEvidence?.units,
+    ).toHaveLength(5);
+    expect(summarizeTurnInjection(compact.ledger).charsTruncated).toBe(0);
+  });
+
+  it("preserves atomic conflict groups and binds receipts to the compact UTF-8 projection", () => {
+    const a = ref("a", "端口8080\r\n", "port"),
+      b = ref("b", "端口9090💡\r\n", "port");
+    const input = packKnowledgeCandidates([a, b, a], format)[0];
+    expect(
+      project("compact-conflict-drop", [a, b, a], input.text.length - 1, format).messages,
+    ).toEqual([]);
+    const result = project("compact-conflict", [a, b, a], input.text.length, format);
+    const unit = result.projection.retainedEvidence!.units[0];
+    expect(unit.citations).toEqual(packKnowledgeCandidates([a, b])[0].knowledgePacking!.citations);
+    expect(unit.projectionDigest).toBe(digestOwnerReadContent(input.text));
+    expect(unit.retainedUtf8Bytes).toBe(Buffer.byteLength(input.text));
+    expect(messageText(result.messages[0])).toBe(input.text);
+    reopenContextCandidateCollection("compact-conflict");
+    const removed = projectContextCandidates({
+      turnId: "compact-conflict",
+      ledger: result.ledger,
+      messages: [],
+    });
+    expect(removed.projection.retainedEvidence?.units).toEqual([]);
+  });
+
+  it("requires an owner snapshot while the default formatter still supports a manual reference", () => {
+    const manual = { ...ref("manual", "body"), ownerSnapshot: undefined };
+    expect(packResolvedChatKnowledgeRef(manual)).toContain("owner: memory-wiki");
+    expect(() => packResolvedChatKnowledgeRef(manual, format)).toThrow("owner-bound");
+    expect(() => packKnowledgeCandidates([manual], format)).toThrow("owner-bound");
+  });
+
+  it("rejects inconsistent identity instead of hiding it with deduplication", () => {
+    const source = ref("identity", "body");
+    for (const mismatch of [
+      { ...source, owner: "native-memory" as const },
+      { ...source, subjectId: "another-source" },
+      { ...source, revision: "2" },
+    ])
+      expect(() => packKnowledgeCandidates([mismatch], format)).toThrow("matching owner-bound");
+  });
+
+  it.each(["full-v1", "source-deduplicated-v1"] as const)(
+    "rechecks owner state and content before %s formatting",
+    (currentFormat) => {
+      const source = ref("verified", "owner evidence");
+      const expired = structuredClone(source);
+      expired.ownerSnapshot!.context.expiresAt = "2000-01-01T00:00:00.000Z";
+      const revoked = structuredClone(source);
+      revoked.ownerSnapshot!.policy.status = "revoked";
+      for (const invalid of [expired, revoked, { ...source, content: "tampered" }]) {
+        expect(() => packKnowledgeCandidates([invalid], currentFormat)).toThrow(
+          "no longer admitted",
+        );
+      }
+    },
+  );
 });
 describe("Project RAG atomic DCS packing", () => {
   it("retains the admitted ordinal rather than source identifiers, while preserving channel precedence", () => {
@@ -106,7 +235,7 @@ describe("Project RAG atomic DCS packing", () => {
       collectContextCandidate("order", createContextCandidate(input));
     }
     const result = projectContextCandidates({ turnId: "order", ledger, messages: [] });
-    expect(result.messages.map((message) => message.content)).toEqual([
+    expect(result.messages.map(messageText)).toEqual([
       expect.stringContaining("first evidence"),
       expect.stringContaining("second evidence"),
       "tool metadata",
@@ -149,8 +278,8 @@ describe("Project RAG atomic DCS packing", () => {
     expect(
       result.projection.retainedEvidence?.units[0].citations.map((citation) => citation.intentId),
     ).toEqual(["a", "b"]);
-    expect(result.messages[0].content).toContain("port 8080");
-    expect(result.messages[0].content).toContain("port 9090");
+    expect(messageText(result.messages[0])).toContain("port 8080");
+    expect(messageText(result.messages[0])).toContain("port 9090");
   });
   it("rejects ambiguous group membership instead of silently retaining half a group", () => {
     const source = ref("a", "body", "first");
@@ -162,7 +291,7 @@ describe("Project RAG atomic DCS packing", () => {
   it("binds source, chunk and projection digests to the actual retained UTF-8 bytes", () => {
     const source = ref("multilingual", "知识 💡 evidence\n");
     const result = project("digests", [source]);
-    const text = result.messages[0].content as string;
+    const text = messageText(result.messages[0]);
     const manifest = result.projection.retainedEvidence!;
     const unit = manifest.units[0],
       citation = unit.citations[0];

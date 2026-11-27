@@ -6,6 +6,8 @@ DCS 将 owner 复核后的知识范围装配为 KnowledgeCandidatePacking/v2。�
 
 每个单元的头部、引用标识和正文一起计入已有的共享字符预算。单元放不下时全部丢弃，后续更小的单元仍可使用剩余空间。Owner 读取返回的原始范围保持完整，DCS 不再截取一个字符前缀。现有默认总预算为 6000 个 JavaScript 字符单元。
 
+离线比较可显式选择 `source-deduplicated-v1` 提示格式。它保留标题与 lookup、引用 ID、chunk digest、完整 SourceRef JSON 和原文；只省去已由 JSON 提供的 owner、subjectId 和 revision 重复展示。选择该格式须有有效 owner snapshot，且三个身份字段与 snapshot 一致。默认 `full-v1` 继续生成原提示文本。两种格式共用准入、顺序、预算和 manifest；投影摘要按实际文本重新计算。实验入口与结果见[证据单元实验](EVIDENCE-UNIT-EXPERIMENTS.md)。
+
 | 字段 | 对应内容 |
 |---|---|
 | sourceDigest | 整份原文的 UTF-8 digest，来自 SourceRef/v2 |
