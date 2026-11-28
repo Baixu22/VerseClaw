@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "title": "[P2] Compute retained-history integrity after persistence redaction",
+      "body": "The digest is computed from the original opportunity, but KnowledgeStore.create_trajectory passes its metadata through sanitizeTrajectoryForPersistence before committing. A valid evidenceRefs value such as \"https://example.test/receipt?token=abc\" is therefore stored with redacted bytes while opportunityDigest retains the original hash. The immediate readback throws EXPERIENCE_OPPORTUNITY_STORAGE_CHANGED after the row has committed, and every subsequent preparation with empty supplied history throws on that same row. Preflight must reject unsupported transformations before writing, or integrity must cover a canonical persistence-safe representation while preserving secret redaction.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts",
+        "line": 94
+      }
+    },
+    {
+      "title": "[P2] Preserve conflicting receipt order as unknown in the collector",
+      "body": "The collector reconstructs sequence with condition?.sequence ?? selection?.sequence without checking agreement between the two receipts. For condition sequence 0 and selection sequence 1, production reopenExperienceOpportunities returns sequence=null, while this verifier assigns sequence=0 and only makes selected unknown. A later complete window can then clear uncertainty in the collector, although production must retain unknown-history-order because the earlier request has no consistent owner-proven sequence. This lets independent recomputation validate a false convergence. Apply the same safe-integer, nonnegative, and receipt-agreement requirements when independently reconstructing order.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-cooldown.mts",
+        "line": 67
+      }
+    },
+    {
+      "title": "[P2] Include retained-reference writes in maintenance accounting",
+      "body": "Preparation persists supplied references through retainExperienceOpportunities before initializing maintenance.opportunityWrites. Consequently, importing three new references creates three experience-cooldown trajectories while the returned write ledger remains empty until automatic request observations occur. The collector reinforces this omission by requiring the ledger length to equal only generated experience-opportunity rows. Although aggregate preparation duration includes retention, the reported write count and individual write durations omit that work. Instrument retention writes and reconcile both trajectory types in the collector.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 158
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Retained history can become persistently unreadable when normal SEKB redaction changes an accepted reference. The evidence collector also reconstructs conflicting order differently from production, and maintenance accounting omits reference-retention writes. These affect history recovery and the accuracy of the requested evidence.",
+  "overall_confidence": 0.98
+}

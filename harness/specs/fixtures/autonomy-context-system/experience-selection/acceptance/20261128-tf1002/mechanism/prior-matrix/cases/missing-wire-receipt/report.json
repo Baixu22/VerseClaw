@@ -1,0 +1,407 @@
+{
+  "schema": "ExperienceRequestMatrixCase/v2",
+  "driven_by": "agent",
+  "actor": "codex/experience-request-matrix",
+  "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+  "identity": {
+    "taskId": "3ecf6173-87d2-4eeb-95a6-64b06a34074a",
+    "runId": "experience-http-loop",
+    "sessionId": "01a22324-9b17-7d0e-9664-5960a4ca7905",
+    "sessionKey": "agent:main:main"
+  },
+  "scenario": {
+    "id": "missing-wire-receipt",
+    "checkpoint": "initial-import",
+    "arm": "conditional",
+    "behavior": "disconnect"
+  },
+  "frozenSampleDigest": "sha256:05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "sourceBindings": [
+    {
+      "label": "sum-v1",
+      "principleId": "audit-total",
+      "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+      "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "ids",
+      "principleId": "inspect-ids",
+      "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+      "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "inspect-ids",
+        "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 70,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "order",
+      "principleId": "inspect-order",
+      "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+      "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "inspect-order",
+        "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 80,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "migration",
+      "principleId": "migrate-columns",
+      "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+      "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "migrate-columns",
+        "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+        "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 67,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "currency",
+      "principleId": "inspect-currency",
+      "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+      "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "inspect-currency",
+        "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+        "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 68,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    }
+  ],
+  "requestId": "ctx-final-08bea40a6fcbf7a2c382",
+  "selection": {
+    "available": [
+      {
+        "id": "inspect-currency",
+        "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+      },
+      {
+        "id": "migrate-columns",
+        "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+        "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+      },
+      {
+        "id": "inspect-order",
+        "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+      },
+      {
+        "id": "inspect-ids",
+        "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+      },
+      {
+        "id": "audit-total",
+        "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+      }
+    ],
+    "offered": [
+      {
+        "id": "inspect-order",
+        "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "chars": 80,
+        "estimatedTokens": 76,
+        "lengthBucket": "short",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+          "subjectId": "inspect-order",
+          "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 80,
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      },
+      {
+        "id": "inspect-ids",
+        "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "chars": 70,
+        "estimatedTokens": 74,
+        "lengthBucket": "short",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+          "subjectId": "inspect-ids",
+          "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 70,
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      }
+    ],
+    "arm": "conditional",
+    "checkpointId": "initial-import",
+    "seed": null,
+    "selected": [
+      {
+        "id": "inspect-order",
+        "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "chars": 80,
+        "estimatedTokens": 76,
+        "lengthBucket": "short"
+      },
+      {
+        "id": "inspect-ids",
+        "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "chars": 70,
+        "estimatedTokens": 74,
+        "lengthBucket": "short"
+      }
+    ],
+    "compliantCount": 5,
+    "rejectedCount": 0,
+    "estimatedTokens": 150,
+    "actualTokens": null,
+    "unmatchedPairings": []
+  },
+  "rows": [
+    {
+      "label": "sum-v1",
+      "principleId": "audit-total",
+      "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+      "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "applicable": true,
+      "available": true,
+      "offered": false,
+      "selected": false,
+      "enteredRequest": null,
+      "cited": false,
+      "adopted": false
+    },
+    {
+      "label": "ids",
+      "principleId": "inspect-ids",
+      "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+      "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "inspect-ids",
+        "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 70,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "applicable": true,
+      "available": true,
+      "offered": true,
+      "selected": true,
+      "enteredRequest": null,
+      "cited": false,
+      "adopted": false
+    },
+    {
+      "label": "order",
+      "principleId": "inspect-order",
+      "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+      "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "inspect-order",
+        "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 80,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "applicable": true,
+      "available": true,
+      "offered": true,
+      "selected": true,
+      "enteredRequest": null,
+      "cited": false,
+      "adopted": false
+    },
+    {
+      "label": "migration",
+      "principleId": "migrate-columns",
+      "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+      "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "migrate-columns",
+        "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+        "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 67,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "applicable": false,
+      "available": true,
+      "offered": false,
+      "selected": false,
+      "enteredRequest": null,
+      "cited": false,
+      "adopted": false
+    },
+    {
+      "label": "currency",
+      "principleId": "inspect-currency",
+      "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+      "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+        "subjectId": "inspect-currency",
+        "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+        "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 68,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "applicable": false,
+      "available": true,
+      "offered": false,
+      "selected": false,
+      "enteredRequest": null,
+      "cited": false,
+      "adopted": false
+    }
+  ],
+  "requestCount": 3,
+  "transport": "received-without-response-headers",
+  "independentTaskOutcome": "unknown",
+  "grade": null,
+  "actualModelTokens": null,
+  "provider": "local-scripted-http",
+  "tokenUsageSource": "scripted-provider-fixture",
+  "executionError": null,
+  "requestDigests": [
+    "sha256:62f146174e8a4af1a96e0a29bf9f52d4d614cb5473a6a576cfbdbe1a2af29b2e",
+    "sha256:62f146174e8a4af1a96e0a29bf9f52d4d614cb5473a6a576cfbdbe1a2af29b2e",
+    "sha256:62f146174e8a4af1a96e0a29bf9f52d4d614cb5473a6a576cfbdbe1a2af29b2e"
+  ],
+  "artifactDigest": null,
+  "receipts": []
+}

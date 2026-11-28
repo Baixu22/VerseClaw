@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "body": "History is retained only from `control.cooldown.opportunities`; this production path never creates condition/selection receipts or assigns executor sequences from completed catalog sessions. As a result, ordinary sessions cannot accumulate cooldown history and reach the recovery threshold unless a caller manually supplies prior receipts. The new session test constructs those receipts immediately before the session, so it does not exercise that missing production capture path.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 94
+      },
+      "confidence": 0.9,
+      "priority": "P1",
+      "title": "[P1] Capture opportunities from completed sessions"
+    }
+  ],
+  "overall_confidence": 0.9,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The patch reads and retains supplied history but does not connect completed catalog sessions to a producer for new sequence-bound opportunity receipts, so cooldown cannot accumulate in normal production use."
+}

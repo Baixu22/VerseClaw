@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "body": "The transaction scans only automatic `experience-opportunity` rows, while its imported-history minimum comes from the catalog's preparation-time snapshot. Prepare catalog A with empty history, then prepare catalog B in the same workspace/session with verified imported sequences 0\u20132, and finally deliver A's HTTP response. A still supplies minimum=-1, so this transaction assigns sequence 0 to a different request. Subsequent preparation detects duplicate sequences and permanently suppresses the source as unknown. Maintain the verified high-water mark across imported and automatic history at allocation time.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/knowledge-store.ts",
+        "line": 371
+      },
+      "confidence": 0.97,
+      "priority": "P2",
+      "title": "Allocate sequence numbers against current retained history"
+    },
+    {
+      "body": "A complete later window clears `uncertain` only when every selection is false. With minimum/window=3, consider four ordered, applicable, offered opportunities whose selections are [null, true, false, false]. No possible value of the first unknown permits three consecutive misses, and the last three opportunities form a complete verified window. Nevertheless, this implementation returns inactive `unknown-opportunity-history`, because the known selection prevents this branch from clearing uncertainty. Settle uncertainty from a complete later window while preserving any independently established cooldown state and the historical unknown count.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts",
+        "line": 248
+      },
+      "confidence": 0.94,
+      "priority": "P2",
+      "title": "Let complete windows containing a selection settle earlier uncertainty"
+    },
+    {
+      "body": "The verifier checks the source revision and digest only against `capture.original`, which comes from the same capture. It never binds that principle to `plan.source` in the frozen sample, or checks the pin's subject against the original principle ID and namespace against `raw.namespaceId`. A capture consistently using sum-v2 or another principle can therefore satisfy all mode expectations and receive acceptance for the frozen sum-v1 plan. Pass the frozen source into case recomputation and validate its identity/content plus the complete owner pin before grading.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-cooldown.mts",
+        "line": 42
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "Bind evidence recomputation to the frozen source"
+    }
+  ],
+  "overall_confidence": 0.95,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The patch can allocate conflicting history sequences, retain suppression despite a conclusive later window, and accept evidence for a source different from the frozen plan. Review used read-only inspection; no tests were run."
+}

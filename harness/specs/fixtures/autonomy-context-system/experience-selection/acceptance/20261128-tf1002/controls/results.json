@@ -1,0 +1,81 @@
+{
+  "driven_by": "agent",
+  "passed": true,
+  "results": [
+    {
+      "kind": "summary",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-summary-drift\n+ actual - expected\n\n  {\n    actualModelTokens: null,\n+   cooldownMisses: 0,\n-   cooldownMisses: 1,\n    monetaryCostUsd: null,\n    oppositeConditionMisuse: 0,\n    provider: 'local-scripted-http',\n    recoveredAdoptions: 1,\n    requests: 41,\n"
+    },
+    {
+      "kind": "history",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-history-coverage\n+ actual - expected\n\n  [\n    '6b411d2c78951dabb86426984c17116e1239dd02f604235b3bc6837eb5c47cbe',\n-   '98ec6ae3ed126edb2b3931d844be10bbea60912a36efeea2582cfe7678085e66',\n    'e7895051158a5dff5686d77af41f26d2a7883e459f35923d738225e8b1c649dd',\n    'f52d924ba316e57b0c5104a528d7ede4f5b1074b73c126b48f4be1798cbd55f7'\n  ]\n"
+    },
+    {
+      "kind": "operation",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(events.some(row => row.evidence.trigger === 'operation' && row.evidence.operation?.toolCallId === event.evidence.operation?.toolCallId && row.evidence.operation?.observed && row.evidence.operation?.succeeded))\n"
+    },
+    {
+      "kind": "cost",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== null\n"
+    },
+    {
+      "kind": "owner-body",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-mutated-owner\n+ actual - expected\n... Skipped lines\n\n  {\n    action: 'Compare the imported total with the invoice sum.',\n    adoption_count: 0,\n    condition: 'During verification when total-mismatch is observed',\n    context_tags: [\n...\n    embedding: null,\n+   full_content: 'Compare the imported total with the invoice sum. A mismatch can survive row-count checks.',\n-   full_content: 'Changed advice',\n    metadata: {\n      actor: 'codex/experience-request-matrix',\n      catalogCondition: {\n        phase: 'verification',\n        symptom: 'total-mismatch'\n"
+    },
+    {
+      "kind": "generated",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: production-opportunity-coverage\n\n2 !== 3\n"
+    },
+    {
+      "kind": "duplicate-request",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: production-opportunity-bijection\n\n0 !== 1\n"
+    },
+    {
+      "kind": "checkpoint",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: production-opportunity-task-scope\n+ actual - expected\n\n  {\n    attemptId: 'sha256:538203d34b718f99f6384c6a0532e69bb00feb8f7df788defa104e94ed5c301c',\n+   checkpointId: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n-   checkpointId: 'sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978',\n    requestId: 'ctx-final-aa03e87e5ca63c36a6af',\n    runId: 'experience-http-loop',\n    sessionId: '01a22324-212b-78d4-8a75-3248081b47da',\n    taskId: '9ef3fbaa-a70b-4a4f-b17e-6f2ea35c27c7'\n  }\n"
+    },
+    {
+      "kind": "attempt",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: production-opportunity-task-scope\n+ actual - expected\n\n  {\n+   attemptId: 'sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',\n-   attemptId: 'sha256:538203d34b718f99f6384c6a0532e69bb00feb8f7df788defa104e94ed5c301c',\n    checkpointId: 'sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978',\n    requestId: 'ctx-final-aa03e87e5ca63c36a6af',\n    runId: 'experience-http-loop',\n    sessionId: '01a22324-212b-78d4-8a75-3248081b47da',\n    taskId: '9ef3fbaa-a70b-4a4f-b17e-6f2ea35c27c7'\n"
+    },
+    {
+      "kind": "sequence",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: production-opportunity-order"
+    },
+    {
+      "kind": "conflicting-order",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-projection-drift\n+ actual - expected\n... Skipped lines\n\n  {\n+   active: true,\n-   active: false,\n    actualRecoveryTokens: null,\n+   opportunityCount: 3,\n+   recovered: true,\n-   opportunityCount: 0,\n-   recovered: false,\n    source: {\n      authorityId: 'sekb',\n      domain: 'experience',\n      locator: {\n        coordinateSpace: 'raw-source-utf8-v1',\n...\n    },\n+   track: 'recovered-on-reappearing-condition',\n+   unknownOpportunityCount: 0\n-   track: 'unknown-opportunity-history',\n-   unknownOpportunityCount: 1\n  }\n"
+    },
+    {
+      "kind": "retention-cost",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n0 !== 4\n"
+    },
+    {
+      "kind": "frozen-source",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-frozen-source-action\n+ actual - expected\n\n+ 'Use a different frozen principle'\n- 'Compare the imported total with the invoice sum.'\n"
+    },
+    {
+      "kind": "protection-kind",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-protection-kind\n+ actual - expected\n\n+ 'fact'\n- 'procedural'\n"
+    },
+    {
+      "kind": "handle-mode",
+      "rejected": true,
+      "error": "AssertionError [ERR_ASSERTION]: cooldown-history-coverage\n+ actual - expected\n\n  [\n+   '0d1aa609d449bd9baafee70ab2cea00ced92f0eb87a1504ab6de5e3e0391da70',\n-   '5853a397f64dcfe88b08aa18faa3c19c37c4f3de48e66eafe555ad59245a7a69',\n    '6b411d2c78951dabb86426984c17116e1239dd02f604235b3bc6837eb5c47cbe',\n+   '98ec6ae3ed126edb2b3931d844be10bbea60912a36efeea2582cfe7678085e66',\n    'e7895051158a5dff5686d77af41f26d2a7883e459f35923d738225e8b1c649dd',\n-   'f52d924ba316e57b0c5104a528d7ede4f5b1074b73c126b48f4be1798cbd55f7'\n  ]\n"
+    }
+  ]
+}

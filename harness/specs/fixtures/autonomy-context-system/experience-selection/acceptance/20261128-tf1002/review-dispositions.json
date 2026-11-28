@@ -1,0 +1,27 @@
+{
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-01a21c8d",
+  "review": "review-r3.json",
+  "findings": [
+    {
+      "title": "Preserve dispatch when there are no managed opportunities",
+      "disposition": "fixed",
+      "reason": "The catalog exposes no opportunity callback when it has no managed, owner-admitted entries."
+    },
+    {
+      "title": "Allow later complete history to resolve missing-order unknowns",
+      "disposition": "rejected",
+      "reason": "When both owner order receipts are unavailable, a complete window cannot be proven later than that observation. Treating caller order or array order as authoritative would invent evidence. The spec and regression now explicitly preserve suppression until order receipts are restored. Known-order unknown values still converge through a verified later complete window."
+    },
+    {
+      "title": "Continue opportunity capture after a source is deleted",
+      "disposition": "fixed",
+      "reason": "A fresh active-owner inventory skips deleted entries while preserving observations for surviving sources."
+    },
+    {
+      "title": "Verify a bijection between requests and captured opportunities",
+      "disposition": "fixed",
+      "reason": "The verifier enforces one record per source/request and independently recomputes complete scope from captured Task owner revision, checkpoint and claim attempt."
+    }
+  ]
+}

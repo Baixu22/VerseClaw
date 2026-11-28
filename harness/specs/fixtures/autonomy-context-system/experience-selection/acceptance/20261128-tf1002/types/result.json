@@ -1,0 +1,27 @@
+{
+  "schema": "TF1002FinalVerification/v1",
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+    "tree": "98c96117959923806f2896944f7fba752d8c7870",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "types",
+      "args": [
+        "node_modules/@typescript/native-preview/bin/tsgo.js",
+        "--project",
+        "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\tsconfig.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-28T17:12:59.049Z",
+      "endedAt": "2026-11-28T17:13:51.184Z",
+      "durationMs": 52133.8277,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

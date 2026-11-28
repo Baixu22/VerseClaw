@@ -1,0 +1,83 @@
+{
+  "schema": "ExperienceRequestMatrix/v1",
+  "driven_by": "agent",
+  "actor": "codex/experience-request-matrix",
+  "sample": "frozen-opportunities.json",
+  "seed": "tf1001-request-matrix-v1",
+  "tokenBudget": 1024,
+  "smallDirectoryItems": 2,
+  "scenarios": [
+    {
+      "id": "initial-none",
+      "checkpoint": "initial-import",
+      "arm": "no-experience",
+      "behavior": "adopt"
+    },
+    {
+      "id": "initial-full",
+      "checkpoint": "initial-import",
+      "arm": "full-compliant",
+      "behavior": "adopt"
+    },
+    {
+      "id": "initial-conditional",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "adopt"
+    },
+    {
+      "id": "initial-random",
+      "checkpoint": "initial-import",
+      "arm": "random-matched",
+      "behavior": "adopt"
+    },
+    {
+      "id": "revised-none",
+      "checkpoint": "after-advice-revision",
+      "arm": "no-experience",
+      "behavior": "adopt"
+    },
+    {
+      "id": "revised-full",
+      "checkpoint": "after-advice-revision",
+      "arm": "full-compliant",
+      "behavior": "adopt"
+    },
+    {
+      "id": "revised-conditional",
+      "checkpoint": "after-advice-revision",
+      "arm": "conditional",
+      "behavior": "adopt"
+    },
+    {
+      "id": "revised-random",
+      "checkpoint": "after-advice-revision",
+      "arm": "random-matched",
+      "behavior": "adopt"
+    },
+    {
+      "id": "citation-only",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "cite"
+    },
+    {
+      "id": "missing-wire-receipt",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "disconnect"
+    },
+    {
+      "id": "revoked-before-send",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "revoke"
+    },
+    {
+      "id": "offered-not-selected",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "budget"
+    }
+  ]
+}

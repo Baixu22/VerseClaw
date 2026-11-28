@@ -1,0 +1,218 @@
+{
+  "schema": "TF1002Verification/v1",
+  "candidate": {
+    "commit": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+    "tree": "98c96117959923806f2896944f7fba752d8c7870",
+    "dirty": false
+  },
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-01a21c8d",
+  "counts": {
+    "unit": 91,
+    "capture": 17,
+    "priorMatrix": 14,
+    "runtime": 36,
+    "controls": 15
+  },
+  "summary": {
+    "scenarios": 15,
+    "requests": 41,
+    "cooldownMisses": 1,
+    "recoveredAdoptions": 1,
+    "oppositeConditionMisuse": 0,
+    "actualModelTokens": null,
+    "monetaryCostUsd": null,
+    "provider": "local-scripted-http"
+  },
+  "commands": {
+    "mechanism": [
+      {
+        "name": "unit",
+        "args": [
+          "--max-old-space-size=768",
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "tests/unit/autonomy-context-cooldown.test.ts",
+          "tests/unit/autonomy-context-experience-catalog-runtime.test.ts",
+          "tests/unit/autonomy-context-experience-selection.test.ts",
+          "tests/unit/rsi-adoption-attribution.test.ts",
+          "tests/unit/project-rag-sekb-attribution.test.ts",
+          "tests/unit/sekb-trajectory-redaction-p3-001.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--reporter=json",
+          "--outputFile=D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\unit.json"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:10:41.994Z",
+        "endedAt": "2026-11-28T17:11:20.629Z",
+        "durationMs": 38633.0603,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "capture",
+        "args": [
+          "--max-old-space-size=192",
+          "--import",
+          "./openclaw_runtime/node_modules/tsx/dist/loader.mjs",
+          "scripts/run-experience-cooldown.mts",
+          "--output-dir",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\capture"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:11:20.629Z",
+        "endedAt": "2026-11-28T17:11:46.416Z",
+        "durationMs": 25786.379800000002,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "controls",
+        "args": [
+          "--max-old-space-size=192",
+          "--import",
+          "./openclaw_runtime/node_modules/tsx/dist/loader.mjs",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\controls.mts",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\capture",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\controls"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:11:46.416Z",
+        "endedAt": "2026-11-28T17:11:47.332Z",
+        "durationMs": 916.4844000000085,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "prior-matrix",
+        "args": [
+          "--max-old-space-size=128",
+          "scripts/run-experience-request-matrix.mjs",
+          "--output-dir",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\prior-matrix"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:11:47.332Z",
+        "endedAt": "2026-11-28T17:12:15.677Z",
+        "durationMs": 28344.5273,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "selection-replay",
+        "args": [
+          "--max-old-space-size=192",
+          "scripts/replay-experience-selection.mjs"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:12:15.677Z",
+        "endedAt": "2026-11-28T17:12:15.738Z",
+        "durationMs": 61.03500000000349,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "selection-outputs",
+        "args": [
+          "--max-old-space-size=192",
+          "scripts/replay-experience-selection.mjs",
+          "--task-outputs",
+          "harness/specs/fixtures/autonomy-context-system/experience-selection/task-outputs"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:12:15.738Z",
+        "endedAt": "2026-11-28T17:12:15.838Z",
+        "durationMs": 99.84540000000561,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "catalog-replay",
+        "args": [
+          "--max-old-space-size=384",
+          "--import",
+          "./node_modules/tsx/dist/loader.mjs",
+          "../scripts/replay-experience-catalog-arms.ts",
+          "--output-dir",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\catalog-replay"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+        "startedAt": "2026-11-28T17:12:15.838Z",
+        "endedAt": "2026-11-28T17:12:18.425Z",
+        "durationMs": 2587.006500000003,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "runtime",
+        "args": [
+          "scripts/run-vitest.mjs",
+          "src/knowledge/sekb/experience-block-bridge.test.ts",
+          "src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "src/knowledge/sekb/session-cascade-delete.test.ts",
+          "--maxWorkers=1",
+          "--no-file-parallelism",
+          "--reporter=json",
+          "--outputFile=D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\mechanism-final-r2\\runtime.json"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+        "startedAt": "2026-11-28T17:12:18.425Z",
+        "endedAt": "2026-11-28T17:12:49.459Z",
+        "durationMs": 31034.175500000012,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "checks",
+        "args": [
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\checks.mjs",
+          "mechanism-final-r2"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:12:49.459Z",
+        "endedAt": "2026-11-28T17:12:53.798Z",
+        "durationMs": 4338.377000000008,
+        "exitCode": 0,
+        "error": null
+      }
+    ],
+    "types": [
+      {
+        "name": "types",
+        "args": [
+          "node_modules/@typescript/native-preview/bin/tsgo.js",
+          "--project",
+          "D:\\tmp\\tf1002-cooldown-20261128-01a21c8d\\tsconfig.json"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:12:59.049Z",
+        "endedAt": "2026-11-28T17:13:51.184Z",
+        "durationMs": 52133.8277,
+        "exitCode": 0,
+        "error": null
+      }
+    ],
+    "build": [
+      {
+        "name": "runtime-build",
+        "args": [
+          "scripts/build-openclaw-runtime.mjs"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+        "startedAt": "2026-11-28T17:16:02.322Z",
+        "endedAt": "2026-11-28T17:16:40.573Z",
+        "durationMs": 38249.6272,
+        "exitCode": 0,
+        "error": null
+      }
+    ]
+  },
+  "recovery": {
+    "rawDirectory": "D:/tmp/tf1002-cooldown-20261128-01a21c8d",
+    "mechanism": "mechanism-final-r2",
+    "types": "types-final-r2",
+    "build": "build-final-r3",
+    "review": "r11"
+  }
+}

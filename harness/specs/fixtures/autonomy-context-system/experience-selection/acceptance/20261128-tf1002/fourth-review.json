@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "title": "[P2] Reject conflicting request histories before persisting them",
+      "body": "The preflight checks individual row shape but does not detect conflicts against the batch or retained history. Two readable receipt pairs with the same scope/source/sequence but different known selection values therefore receive different digest-based trajectory IDs and are both committed. `projectExperienceCooldown` subsequently throws `EXPERIENCE_OPPORTUNITY_CONFLICT`, after persistence has finished. Every later preparation with empty or corrected supplied history reloads both immutable rows and throws again, preventing that session's enabled catalog from preparing. Validate the reopened combined history for conflicts before committing new references, so rejected input does not poison subsequent requests.",
+      "priority": "P2",
+      "confidence": 0.97,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts",
+        "line": 93
+      }
+    },
+    {
+      "title": "[P2] Check owner namespace before retaining supplied opportunities",
+      "body": "This filter accepts history solely by `subjectId`; `retainExperienceOpportunities` subsequently checks SourceRef shape but never requires the current SEKB authority/namespace. An imported opportunity from another owner namespace with the same principle ID is consequently persisted under the current owner's history key. If its receipts cannot establish order, the genuine source's projector correctly ignores the foreign pin, but `historyOrderKnown` still includes it and disables automatic capture for the catalog. Supplying empty history does not recover capture, and a valid current-owner duplicate cannot repair the foreign row because repair requires identical sources. Enforce the current experience/SEKB namespace before retention and before using rows to gate sequence allocation.",
+      "priority": "P2",
+      "confidence": 0.96,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 97
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The production observer now records opportunities, including empty projections, but history ingestion still has two persistent failure paths: conflicting verified references are committed before rejection, and foreign-owner references can disable local automatic capture. Both survive later preparations with empty supplied history.",
+  "overall_confidence": 0.96
+}

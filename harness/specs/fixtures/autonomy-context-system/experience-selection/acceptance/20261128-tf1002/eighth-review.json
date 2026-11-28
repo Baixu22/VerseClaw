@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "title": "Suspend automatic capture when verified sequences collide",
+      "body": "Readiness checks only whether each request has an integer sequence. Two distinct requests for the same source can therefore carry verified sequence 0: projectExperienceCooldown correctly reports unknown-opportunity-history, but this check persists ready=true and historyOrderKnown also enables the callback. The next automatic observation receives sequence 1 despite the unresolved ordering. If the earlier conflicting receipt is subsequently repaired to sequence 1, it now collides with that immutable automatic observation, preventing recovery using the corrected history. After merging equivalent request duplicates, require an unambiguous, unique sequence for every distinct request before marking readiness or enabling automatic allocation.",
+      "priority": "P2",
+      "confidence": 0.96,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 176
+      }
+    },
+    {
+      "title": "Validate the ContextHandle expansion contract during evidence verification",
+      "body": "The collector considers a receipt readable using only its content checksum and size limits, whereas production expansion also validates the handle identity, scope, owner, permitted expansion mode, selector, and freshness. For a concrete counterexample, changing allowedExpansion.modes to [\"aggregate\"] in both captured history copies leaves the collector's reconstructed reads and report unchanged; after refreshing the integrity manifest, --verify still accepts the cooldown evidence. Production requests excerpt expansion and rejects those same handles, producing unknown observations. Validate the captured handles against the original expansion contract, including excerpt permission, before treating their contents as verified evidence.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-cooldown.mts",
+        "line": 69
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Automatic allocation can resume while retained sequence collisions leave request ordering unresolved. Separately, the independent collector can certify receipt histories that production ContextHandle expansion would reject. These defects affect recovery correctness and evidence integrity.",
+  "overall_confidence": 0.96
+}

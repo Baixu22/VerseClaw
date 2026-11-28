@@ -1,0 +1,1818 @@
+{
+  "schema": "ExperienceCooldownAcceptance/v1",
+  "driven_by": "agent",
+  "actor": "codex/tf1002-cooldown",
+  "candidate": {
+    "commit": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+    "tree": "98c96117959923806f2896944f7fba752d8c7870",
+    "dirty": false,
+    "files": {
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/cooldown-matrix.v1.json": "a7e6dd154255f2af5bf88c5b84526cf2114757d9d6a58350c2aa723699c811b7",
+      "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "9c2b361744066f120a0d3eab28de17a0d7f49a671f2c187a406eb2be1cd00e33",
+      "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "27658698432680cc830152a1f06246aa0fde63c44dfade99b10344ed8a5466aa",
+      "scripts/run-experience-cooldown.mts": "a1a89ef222dde391cfdfbcfea13aded85168e945f1f0dc396de7873cec03de66",
+      "tests/unit/autonomy-context-experience-request.test.ts": "905c9633f2b9b3a5c5982d9beb903215fa94fd356bc16af6ace77fac0f087d57"
+    }
+  },
+  "cases": [
+    {
+      "id": "cooldown-no-opportunity",
+      "mode": "absent",
+      "track": "consecutive-no-opportunity",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:bd2b3b42c4d8d179d9de72f038b193870e17cab263dd46d8e9e22d746782577b",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_bd0033ea3f3bdec66cd15423c1258a2b",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 889,
+            "durationMs": 0.8801000000003114
+          },
+          {
+            "handleId": "cfh_31e1241845efb1101aaca4b56f453124",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 889,
+            "durationMs": 0.24120000000039
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.4776000000001659,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 18.3245999999981,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.074800000000323,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.9817000000002736,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.1923999999999069,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.4871000000002823,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.2061999999987165,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 3.733700000000681,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 1867,
+        "knownReturnedBytes": 1867,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 3,
+      "continuation": {
+        "active": true,
+        "track": "offered-not-selected",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:bd2b3b42c4d8d179d9de72f038b193870e17cab263dd46d8e9e22d746782577b",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 3,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-never-offered",
+      "mode": "never",
+      "track": "never-offered",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:c1fcfe8e67da583c94225c9532d8008d36ef0017ed99a39084b43169c65ae81c",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_81bc4dc40d26a9e0cb6cc47a403a45e4",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 888,
+            "durationMs": 0.31340000000091095
+          },
+          {
+            "handleId": "cfh_e81e308a4d38c6b91c3b588fd622887d",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 888,
+            "durationMs": 0.23559999999997672
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.5566999999991822,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 18.179200000000492,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 0.8479999999999563,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 1.1067999999995664,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.2021000000004278,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.917699999999968,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 3.1172000000005937,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 4.35030000000188,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 1865,
+        "knownReturnedBytes": 1865,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 3,
+      "continuation": {
+        "active": true,
+        "track": "offered-not-selected",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:c1fcfe8e67da583c94225c9532d8008d36ef0017ed99a39084b43169c65ae81c",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 3,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-offered-unselected",
+      "mode": "insufficient",
+      "track": "offered-not-selected",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:cffc351d006adeabeaadb85ae1ce3727ee561e611ac30e9dad67e325891eea42",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_78d4fdfc1e36cba9e99353c2ab104fce",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.25790000000051805
+          },
+          {
+            "handleId": "cfh_355b096d77f45a0b5614df846ada7c4f",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.2227999999995518
+          },
+          {
+            "handleId": "cfh_5a70ec816dbad4632ad4711bca11da1c",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.2106000000021595
+          },
+          {
+            "handleId": "cfh_a2b60c29dab9e9d0e1a8b8b312ac9de3",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.20360000000073342
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.644799999998213,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 17.529600000001665,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 0.8660999999992782,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.9372999999977765,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.9147999999986496,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.2419000000008964,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.186099999998987,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.274600000000646,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 3.9984000000004016,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 3637,
+        "knownReturnedBytes": 3637,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 3,
+      "continuation": {
+        "active": true,
+        "track": "offered-not-selected",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:cffc351d006adeabeaadb85ae1ce3727ee561e611ac30e9dad67e325891eea42",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 3,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-sufficient",
+      "mode": "cooled",
+      "track": "cooled-after-sufficient-opportunities",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:0fc80d3b9cb1b73581721c2ccddab77094e71001d3c09335518a3e599e3576bc",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 0,
+      "selected": 0,
+      "exposures": 0,
+      "adoption": 0,
+      "cooldownMiss": 1,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_a3793268823bc25a12eacfbbe2bb426f",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.2592000000004191
+          },
+          {
+            "handleId": "cfh_b7caceb4d610f18b33b28134b2b28eab",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.2360999999982596
+          },
+          {
+            "handleId": "cfh_0590c737460b6a50f235bee11fae2025",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.17959999999948195
+          },
+          {
+            "handleId": "cfh_3cca99dfbaf8412c139e95913de0741d",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.18150000000241562
+          },
+          {
+            "handleId": "cfh_9c958287316dbea1e0d2aa9e6a6c9992",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.18500000000130967
+          },
+          {
+            "handleId": "cfh_0ded2377bbb455e61f00a6af08b64fdc",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16640000000188593
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.4775999999983469,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 15.259100000002945,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 0.7380000000011933,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8269000000000233,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 1.347700000002078,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 1.3461000000024796,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.128499999998894,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.244299999998475,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.412899999999354,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 5411,
+        "knownReturnedBytes": 5411,
+        "unknownReads": 0
+      },
+      "requestCount": 2,
+      "generatedOpportunityCount": 2,
+      "continuation": {
+        "active": false,
+        "track": "cooled-after-sufficient-opportunities",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:0fc80d3b9cb1b73581721c2ccddab77094e71001d3c09335518a3e599e3576bc",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 3,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-recovered",
+      "mode": "recovered",
+      "track": "recovered-on-reappearing-condition",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:c4e16ee7834479ae2f6f2d0aefbde875e031fa885590f744df6027f563099d89",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": true,
+      "recoveryAdoption": 1,
+      "misuse": null,
+      "recoveryReadMs": 0.7196999999978289,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_7198c52d9815ea87c007dd217907053f",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.2139999999999418
+          },
+          {
+            "handleId": "cfh_69b06434b4741d5a544486509ed10e24",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.18329999999696156
+          },
+          {
+            "handleId": "cfh_418fe88befa0a886e87ea97324aa2235",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16939999999885913
+          },
+          {
+            "handleId": "cfh_19284a8b6c7ff362695f4e66ed71a9bf",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16270000000076834
+          },
+          {
+            "handleId": "cfh_7a20cf76b25d865ccc6e93aeb4855819",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.174299999998766
+          },
+          {
+            "handleId": "cfh_0fb8d721762423d1676a0d8fd9ff38d6",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16040000000066357
+          },
+          {
+            "handleId": "cfh_74a18e50aa5b061dc13e91e2d322353f",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 889,
+            "durationMs": 0.1706000000012864
+          },
+          {
+            "handleId": "cfh_ec440a61dbfb998d5b1ea9194b36c016",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 889,
+            "durationMs": 0.1723999999994703
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.5216999999975087,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 32.01560000000609,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 0.7432999999982712,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8466000000007625,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8486999999986438,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8810000000012224,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.84769999999844,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.1122999999970489,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.2172000000027765,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 16.17239999999947,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.1140999999988708,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 7189,
+        "knownReturnedBytes": 7189,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 3,
+      "continuation": {
+        "active": true,
+        "track": "recovered-on-reappearing-condition",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:c4e16ee7834479ae2f6f2d0aefbde875e031fa885590f744df6027f563099d89",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 3,
+        "unknownOpportunityCount": 0,
+        "recovered": true,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-disabled",
+      "mode": "disabled",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:b88a1ff19de7a7564e2b6ca939ffb359675ddd84c61febd7291f469df76164bc",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.5211999999992258,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.5653000000020256,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:b88a1ff19de7a7564e2b6ca939ffb359675ddd84c61febd7291f469df76164bc",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-revoked",
+      "mode": "revoked",
+      "track": "owner-revoked",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:2dcacc83e660eca381eabc3e10a3a741a819effda89c4614ec7bbb33ef65c1a9",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 0,
+      "selected": 0,
+      "exposures": 0,
+      "adoption": 0,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [],
+        "durationMs": 0.015600000002450543,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 0,
+        "knownReturnedBytes": 0,
+        "unknownReads": 0
+      },
+      "requestCount": 2,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "consecutive-no-opportunity",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:2dcacc83e660eca381eabc3e10a3a741a819effda89c4614ec7bbb33ef65c1a9",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-fact",
+      "mode": "fact",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:2696813a1af87913f7413a2ea8e2ffe7774c2ded60292c7d6b0f276ec35aae38",
+        "subjectId": "audit-total",
+        "revision": "bc170114d56620ae8588baaf672271b9271d2e5ab6c971a397e66f73223bbbf9",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.462599999998929,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.6349000000009255,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:2696813a1af87913f7413a2ea8e2ffe7774c2ded60292c7d6b0f276ec35aae38",
+          "subjectId": "audit-total",
+          "revision": "bc170114d56620ae8588baaf672271b9271d2e5ab6c971a397e66f73223bbbf9",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-preference",
+      "mode": "preference",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:ddf44f2f1a8208ac206482df540e5dbb26b6fe17f2f5fb243013cb1f940e0632",
+        "subjectId": "audit-total",
+        "revision": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.5223000000005413,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.6846000000005006,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:ddf44f2f1a8208ac206482df540e5dbb26b6fe17f2f5fb243013cb1f940e0632",
+          "subjectId": "audit-total",
+          "revision": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-permission",
+      "mode": "permission",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:06c36c5e7c4f74af89c224b36811a4b0c5494e56284749bf610167a6fe8491a4",
+        "subjectId": "audit-total",
+        "revision": "e5e03bb35e996e8d25df5bb7e006168ec6a1f188fa10373aecc9e7ae564462d2",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.43140000000130385,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.5551999999988766,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:06c36c5e7c4f74af89c224b36811a4b0c5494e56284749bf610167a6fe8491a4",
+          "subjectId": "audit-total",
+          "revision": "e5e03bb35e996e8d25df5bb7e006168ec6a1f188fa10373aecc9e7ae564462d2",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-constraint",
+      "mode": "constraint",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f1453236f74d6123c1135a3475705bb0d407fa58181fba746b96025d342abcc0",
+        "subjectId": "audit-total",
+        "revision": "72b2eb4eed911c2ff66d83f6ed4eaf736f05885da1309e33a3a8ab596f8b28c4",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.39879999999902793,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.5110999999997148,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:f1453236f74d6123c1135a3475705bb0d407fa58181fba746b96025d342abcc0",
+          "subjectId": "audit-total",
+          "revision": "72b2eb4eed911c2ff66d83f6ed4eaf736f05885da1309e33a3a8ab596f8b28c4",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-pinned",
+      "mode": "pinned",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:8b5e09baeeb428c7cec1f950e0caaac6b1a1712947dab3b0d2cc6f46671b6fbe",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:4fdb948ae6c5424e6efac35650a33c3a5ddf8decbf6fbae33abcfb754758093f",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.392600000002858,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.4976999999998952,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:8b5e09baeeb428c7cec1f950e0caaac6b1a1712947dab3b0d2cc6f46671b6fbe",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:4fdb948ae6c5424e6efac35650a33c3a5ddf8decbf6fbae33abcfb754758093f",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-critical",
+      "mode": "critical",
+      "track": "not-managed",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:44e7f416aa0d4b5e60133da1c14c2a9cc1c2f71d763ae79fa7eb1ed01bab7a48",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:0742cdac43ef1cc476c6fa3df74dd66ff8164389e3e07f8a0d39187fd7e5d49d",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 1,
+      "selected": 1,
+      "exposures": 1,
+      "adoption": 1,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.46309999999721185,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 0.577900000000227,
+        "opportunityWrites": [],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 89,
+        "knownReturnedBytes": 89,
+        "unknownReads": 0
+      },
+      "requestCount": 3,
+      "generatedOpportunityCount": 0,
+      "continuation": {
+        "active": true,
+        "track": "not-managed",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:44e7f416aa0d4b5e60133da1c14c2a9cc1c2f71d763ae79fa7eb1ed01bab7a48",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:0742cdac43ef1cc476c6fa3df74dd66ff8164389e3e07f8a0d39187fd7e5d49d",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 0,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-missing-receipt",
+      "mode": "missing",
+      "track": "unknown-opportunity-history",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f9284e0357b36774c4ade102882e55f5bab0813319ee35ec2c3c074061d898b8",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 0,
+      "selected": 0,
+      "exposures": 0,
+      "adoption": 0,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": null,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_825904a163d0bf31d4579f1b162b142f",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.20310000000245054
+          },
+          {
+            "handleId": "cfh_95d5a6d4678ac7f5cdb80a7c9e11e496",
+            "kind": "selection",
+            "status": "unavailable",
+            "returnedBytes": null,
+            "durationMs": 0.3305000000000291
+          },
+          {
+            "handleId": "cfh_845901df97dce56c4a807f06ea20ee68",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.18059999999968568
+          },
+          {
+            "handleId": "cfh_3e6e334d54cc77bd0c6b3fd25d4fd3e6",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.19050000000061118
+          },
+          {
+            "handleId": "cfh_cb437e6d272d5ed2cb5fde7400dec51f",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16049999999813735
+          },
+          {
+            "handleId": "cfh_c44f8eb1f12cf28dd52aff03614b73eb",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16809999999895808
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.45120000000315486,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 13.571799999997893,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 0.7802999999985332,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8323999999993248,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.913300000000163,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8091999999996915,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.023799999999028,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.0538000000015018,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.2128000000011525,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": null,
+        "knownReturnedBytes": 4524,
+        "unknownReads": 1
+      },
+      "requestCount": 2,
+      "generatedOpportunityCount": 2,
+      "continuation": {
+        "active": false,
+        "track": "unknown-opportunity-history",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:f9284e0357b36774c4ade102882e55f5bab0813319ee35ec2c3c074061d898b8",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 2,
+        "unknownOpportunityCount": 1,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    },
+    {
+      "id": "cooldown-opposite-condition",
+      "mode": "opposite",
+      "track": "cooled-after-sufficient-opportunities",
+      "source": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:7213001a1a5f7d7a97ba435b4a7dce2082804dcec62baa13513944c81337ce69",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "sourceDigestBefore": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceDigestAfter": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "offered": 0,
+      "selected": 0,
+      "exposures": 0,
+      "adoption": 0,
+      "cooldownMiss": 0,
+      "recovered": false,
+      "recoveryAdoption": null,
+      "misuse": 0,
+      "recoveryReadMs": null,
+      "maintenance": {
+        "opportunityReads": [
+          {
+            "handleId": "cfh_820bfb079e8a88c3e5c2b387a03442db",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.20120000000315486
+          },
+          {
+            "handleId": "cfh_1867310310fa3e8d347e4cde4fa1a940",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.16379999999844586
+          },
+          {
+            "handleId": "cfh_80dfbafe433625888d8681531fb8210c",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.1569999999992433
+          },
+          {
+            "handleId": "cfh_a257d89eb4dbde7fc9ec9b3f52921043",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.15440000000307919
+          },
+          {
+            "handleId": "cfh_7c2264377cad31d56748ab9554b87e02",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.15890000000217697
+          },
+          {
+            "handleId": "cfh_4936fa42d2d9b75e157ab79a843630c5",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 887,
+            "durationMs": 0.15129999999771826
+          },
+          {
+            "handleId": "cfh_7c77d1eae89afd67dcee32cf5f0e4ce1",
+            "kind": "condition",
+            "status": "read",
+            "returnedBytes": 889,
+            "durationMs": 0.16890000000057626
+          },
+          {
+            "handleId": "cfh_fb3e2a873f7b9beafd2c597e3649c0dc",
+            "kind": "selection",
+            "status": "read",
+            "returnedBytes": 889,
+            "durationMs": 0.16830000000118162
+          }
+        ],
+        "ownerReads": [
+          {
+            "principleId": "audit-total",
+            "durationMs": 0.44219999999768334,
+            "status": "resolved",
+            "returnedBytes": 89
+          }
+        ],
+        "durationMs": 15.217100000001665,
+        "opportunityWrites": [
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 0.8277999999991152,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8438999999998487,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8712999999988824,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.826600000000326,
+            "writtenBytes": null
+          },
+          {
+            "kind": "retention",
+            "created": true,
+            "durationMs": 0.8468999999968219,
+            "writtenBytes": null
+          },
+          {
+            "kind": "order",
+            "created": true,
+            "durationMs": 1.0688000000009197,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.3660000000018044,
+            "writtenBytes": null
+          },
+          {
+            "kind": "observation",
+            "created": true,
+            "durationMs": 2.162400000001071,
+            "writtenBytes": null
+          }
+        ],
+        "providerCalls": 0,
+        "actualModelTokens": 0,
+        "costUsd": null,
+        "returnedBytes": 7189,
+        "knownReturnedBytes": 7189,
+        "unknownReads": 0
+      },
+      "requestCount": 2,
+      "generatedOpportunityCount": 2,
+      "continuation": {
+        "active": false,
+        "track": "cooled-after-sufficient-opportunities",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:7213001a1a5f7d7a97ba435b4a7dce2082804dcec62baa13513944c81337ce69",
+          "subjectId": "audit-total",
+          "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        },
+        "opportunityCount": 3,
+        "unknownOpportunityCount": 0,
+        "recovered": false,
+        "actualRecoveryTokens": null
+      },
+      "actualModelTokens": null,
+      "provider": "local-scripted-http",
+      "outcome": "success"
+    }
+  ],
+  "summary": {
+    "scenarios": 15,
+    "requests": 41,
+    "cooldownMisses": 1,
+    "recoveredAdoptions": 1,
+    "oppositeConditionMisuse": 0,
+    "actualModelTokens": null,
+    "monetaryCostUsd": null,
+    "provider": "local-scripted-http"
+  }
+}

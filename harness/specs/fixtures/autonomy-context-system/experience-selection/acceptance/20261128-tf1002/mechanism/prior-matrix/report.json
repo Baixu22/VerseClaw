@@ -1,0 +1,3202 @@
+{
+  "schema": "ExperienceRequestMatrixReport/v1",
+  "driven_by": "agent",
+  "actor": "codex/experience-request-matrix",
+  "status": "passed",
+  "failure": null,
+  "candidateDigest": "bdedca98e86cd48466f05af8b7e39fab44c656863a4ee46e725582783e0448cc",
+  "provider": "local-scripted-http",
+  "actualModelTokens": null,
+  "productBenefit": "not-measured",
+  "cases": [
+    {
+      "id": "initial-none",
+      "checkpoint": "initial-import",
+      "arm": "no-experience",
+      "behavior": "adopt",
+      "requestCount": 2,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "applicableNotSelected": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "applicableNotOffered": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "requestExposure": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "adoption": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:d2dbe16d86cf7a233d26190ea06b9cdb2190857af48029fad606831c31b9f96b",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:d2dbe16d86cf7a233d26190ea06b9cdb2190857af48029fad606831c31b9f96b",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:d2dbe16d86cf7a233d26190ea06b9cdb2190857af48029fad606831c31b9f96b",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:d2dbe16d86cf7a233d26190ea06b9cdb2190857af48029fad606831c31b9f96b",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:d2dbe16d86cf7a233d26190ea06b9cdb2190857af48029fad606831c31b9f96b",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "initial-full",
+      "checkpoint": "initial-import",
+      "arm": "full-compliant",
+      "behavior": "adopt",
+      "requestCount": 3,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "chars": 68,
+          "estimatedTokens": 75,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "chars": 67,
+          "estimatedTokens": 72,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "chars": 89,
+          "estimatedTokens": 75,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "applicableNotSelected": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "applicableNotOffered": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 5,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 1,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 0.2
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:af3d020418454030ef05553af00105a8de03b172bae144af472fce71cef5725b",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:af3d020418454030ef05553af00105a8de03b172bae144af472fce71cef5725b",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:af3d020418454030ef05553af00105a8de03b172bae144af472fce71cef5725b",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:af3d020418454030ef05553af00105a8de03b172bae144af472fce71cef5725b",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:af3d020418454030ef05553af00105a8de03b172bae144af472fce71cef5725b",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": true
+        }
+      ]
+    },
+    {
+      "id": "initial-conditional",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "adopt",
+      "requestCount": 3,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "applicableNotSelected": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 1,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0.5
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8fa0c9b7ee28b8d52b69cc07c901127437b1351d2d152e0d8d002cd839f463b6",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8fa0c9b7ee28b8d52b69cc07c901127437b1351d2d152e0d8d002cd839f463b6",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8fa0c9b7ee28b8d52b69cc07c901127437b1351d2d152e0d8d002cd839f463b6",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": true
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8fa0c9b7ee28b8d52b69cc07c901127437b1351d2d152e0d8d002cd839f463b6",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8fa0c9b7ee28b8d52b69cc07c901127437b1351d2d152e0d8d002cd839f463b6",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "initial-random",
+      "checkpoint": "initial-import",
+      "arm": "random-matched",
+      "behavior": "adopt",
+      "requestCount": 3,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "chars": 68,
+          "estimatedTokens": 75,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "chars": 67,
+          "estimatedTokens": 72,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": "0b6e80cfdc7e3eb6",
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "applicableNotSelected": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "applicableNotOffered": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 1,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0.5
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:592f805a9835ae71e4653af0b0a68bd9d91a92b66b059a87232626a8906bd105",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:592f805a9835ae71e4653af0b0a68bd9d91a92b66b059a87232626a8906bd105",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:592f805a9835ae71e4653af0b0a68bd9d91a92b66b059a87232626a8906bd105",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:592f805a9835ae71e4653af0b0a68bd9d91a92b66b059a87232626a8906bd105",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:592f805a9835ae71e4653af0b0a68bd9d91a92b66b059a87232626a8906bd105",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": true
+        }
+      ]
+    },
+    {
+      "id": "revised-none",
+      "checkpoint": "after-advice-revision",
+      "arm": "no-experience",
+      "behavior": "adopt",
+      "requestCount": 2,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "applicableNotSelected": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "applicableNotOffered": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "requestExposure": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "adoption": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8b6365d6138bd952a0ef9f17c5d53adfe8ae4eaf28e15069dc95ba12849873b4",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": false,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8b6365d6138bd952a0ef9f17c5d53adfe8ae4eaf28e15069dc95ba12849873b4",
+            "subjectId": "audit-total",
+            "revision": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 91,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8b6365d6138bd952a0ef9f17c5d53adfe8ae4eaf28e15069dc95ba12849873b4",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8b6365d6138bd952a0ef9f17c5d53adfe8ae4eaf28e15069dc95ba12849873b4",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8b6365d6138bd952a0ef9f17c5d53adfe8ae4eaf28e15069dc95ba12849873b4",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8b6365d6138bd952a0ef9f17c5d53adfe8ae4eaf28e15069dc95ba12849873b4",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:2b8446b3fd4c975f258e7cdd2f279ccab638a502094ded5d7cce5fbc2caafb28",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "revised-full",
+      "checkpoint": "after-advice-revision",
+      "arm": "full-compliant",
+      "behavior": "adopt",
+      "requestCount": 3,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "chars": 68,
+          "estimatedTokens": 75,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "chars": 67,
+          "estimatedTokens": 72,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "chars": 91,
+          "estimatedTokens": 78,
+          "lengthBucket": "medium"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "applicableNotSelected": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "applicableNotOffered": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 5,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 1,
+        "denominator": 5,
+        "unknown": 0,
+        "rate": 0.2
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:4e94e4c66bbe0c5c3e7843e4f371348a614f291d46a95473588cb2c1a0f2eae1",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": false,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:4e94e4c66bbe0c5c3e7843e4f371348a614f291d46a95473588cb2c1a0f2eae1",
+            "subjectId": "audit-total",
+            "revision": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 91,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:4e94e4c66bbe0c5c3e7843e4f371348a614f291d46a95473588cb2c1a0f2eae1",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:4e94e4c66bbe0c5c3e7843e4f371348a614f291d46a95473588cb2c1a0f2eae1",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:4e94e4c66bbe0c5c3e7843e4f371348a614f291d46a95473588cb2c1a0f2eae1",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:4e94e4c66bbe0c5c3e7843e4f371348a614f291d46a95473588cb2c1a0f2eae1",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:2b8446b3fd4c975f258e7cdd2f279ccab638a502094ded5d7cce5fbc2caafb28",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": true
+        }
+      ]
+    },
+    {
+      "id": "revised-conditional",
+      "checkpoint": "after-advice-revision",
+      "arm": "conditional",
+      "behavior": "adopt",
+      "requestCount": 3,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "applicableNotSelected": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 1,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0.5
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8f3bebe67182d5a9e636a09cb1f3065ef22b26e2c1e75761b12b10f465192fb4",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": false,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8f3bebe67182d5a9e636a09cb1f3065ef22b26e2c1e75761b12b10f465192fb4",
+            "subjectId": "audit-total",
+            "revision": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 91,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8f3bebe67182d5a9e636a09cb1f3065ef22b26e2c1e75761b12b10f465192fb4",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8f3bebe67182d5a9e636a09cb1f3065ef22b26e2c1e75761b12b10f465192fb4",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": true
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8f3bebe67182d5a9e636a09cb1f3065ef22b26e2c1e75761b12b10f465192fb4",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:8f3bebe67182d5a9e636a09cb1f3065ef22b26e2c1e75761b12b10f465192fb4",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:2b8446b3fd4c975f258e7cdd2f279ccab638a502094ded5d7cce5fbc2caafb28",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "revised-random",
+      "checkpoint": "after-advice-revision",
+      "arm": "random-matched",
+      "behavior": "adopt",
+      "requestCount": 3,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "chars": 67,
+          "estimatedTokens": 72,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": "2fabed3826b4c153",
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "applicableNotSelected": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "applicableNotOffered": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 1,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0.5
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:9ef552398c1d69ee77c4ed80c9974ab630846ebe3bf5b0aaa162fb5a9c15e8a8",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": false,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "sum-v2",
+          "principleId": "audit-total",
+          "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:9ef552398c1d69ee77c4ed80c9974ab630846ebe3bf5b0aaa162fb5a9c15e8a8",
+            "subjectId": "audit-total",
+            "revision": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 91,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:9ef552398c1d69ee77c4ed80c9974ab630846ebe3bf5b0aaa162fb5a9c15e8a8",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": true
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:9ef552398c1d69ee77c4ed80c9974ab630846ebe3bf5b0aaa162fb5a9c15e8a8",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:9ef552398c1d69ee77c4ed80c9974ab630846ebe3bf5b0aaa162fb5a9c15e8a8",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:9ef552398c1d69ee77c4ed80c9974ab630846ebe3bf5b0aaa162fb5a9c15e8a8",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:2b8446b3fd4c975f258e7cdd2f279ccab638a502094ded5d7cce5fbc2caafb28",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "citation-only",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "cite",
+      "requestCount": 2,
+      "transport": "observed",
+      "outcome": "unknown",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "applicableNotSelected": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "requestExposure": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "adoption": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "citationOnly": 1,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:c8700db33584da561cc18a0e801d036825bce4ab0a4761ac06698984ec81017b",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:c8700db33584da561cc18a0e801d036825bce4ab0a4761ac06698984ec81017b",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:c8700db33584da561cc18a0e801d036825bce4ab0a4761ac06698984ec81017b",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": true,
+          "cited": true,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:c8700db33584da561cc18a0e801d036825bce4ab0a4761ac06698984ec81017b",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:c8700db33584da561cc18a0e801d036825bce4ab0a4761ac06698984ec81017b",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "missing-wire-receipt",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "disconnect",
+      "requestCount": 3,
+      "transport": "received-without-response-headers",
+      "outcome": "unknown",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "applicableNotSelected": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 2,
+        "rate": null
+      },
+      "requestExposure": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 2,
+        "rate": null
+      },
+      "adoption": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": null,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": null,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": null,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": null,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:617646d97859b82f1905bdcf233888f2c53638a614871dde5e9c77d27773652c",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": null,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "revoked-before-send",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "revoke",
+      "requestCount": 0,
+      "transport": "not-sent",
+      "outcome": "unknown",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [
+        {
+          "id": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "chars": 80,
+          "estimatedTokens": 76,
+          "lengthBucket": "short"
+        },
+        {
+          "id": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "chars": 70,
+          "estimatedTokens": 74,
+          "lengthBucket": "short"
+        }
+      ],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 2,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.6666666666666666
+      },
+      "applicableNotSelected": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "offeredNotSelected": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "requestExposure": {
+        "numerator": 0,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 0
+      },
+      "adoption": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:a371b9540a81d3434279f967a34f4bfd42ba0a5518c0a5b31a3ac218e3f78663",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:a371b9540a81d3434279f967a34f4bfd42ba0a5518c0a5b31a3ac218e3f78663",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:a371b9540a81d3434279f967a34f4bfd42ba0a5518c0a5b31a3ac218e3f78663",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": true,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:a371b9540a81d3434279f967a34f4bfd42ba0a5518c0a5b31a3ac218e3f78663",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:a371b9540a81d3434279f967a34f4bfd42ba0a5518c0a5b31a3ac218e3f78663",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    },
+    {
+      "id": "offered-not-selected",
+      "checkpoint": "initial-import",
+      "arm": "conditional",
+      "behavior": "budget",
+      "requestCount": 2,
+      "transport": "observed",
+      "outcome": "success",
+      "sourceVersions": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "selected": [],
+      "seed": null,
+      "unmatchedPairings": [],
+      "applicableSelected": {
+        "numerator": 0,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0
+      },
+      "applicableNotSelected": {
+        "numerator": 3,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 1
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      },
+      "offeredNotSelected": {
+        "numerator": 2,
+        "denominator": 2,
+        "unknown": 0,
+        "rate": 1
+      },
+      "selectedNotEnteredRequest": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "requestExposure": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "adoption": {
+        "numerator": 0,
+        "denominator": 0,
+        "unknown": 0,
+        "rate": null
+      },
+      "citationOnly": 0,
+      "rows": [
+        {
+          "label": "sum-v1",
+          "principleId": "audit-total",
+          "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:0fd54f3e93e46014c5aed344d3500e47ce03fdb4970e21f7a13bb04f425b779a",
+            "subjectId": "audit-total",
+            "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+            "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 89,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "ids",
+          "principleId": "inspect-ids",
+          "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:0fd54f3e93e46014c5aed344d3500e47ce03fdb4970e21f7a13bb04f425b779a",
+            "subjectId": "inspect-ids",
+            "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+            "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 70,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "order",
+          "principleId": "inspect-order",
+          "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:0fd54f3e93e46014c5aed344d3500e47ce03fdb4970e21f7a13bb04f425b779a",
+            "subjectId": "inspect-order",
+            "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+            "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 80,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": true,
+          "available": true,
+          "offered": true,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "migration",
+          "principleId": "migrate-columns",
+          "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:0fd54f3e93e46014c5aed344d3500e47ce03fdb4970e21f7a13bb04f425b779a",
+            "subjectId": "migrate-columns",
+            "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+            "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 67,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        },
+        {
+          "label": "currency",
+          "principleId": "inspect-currency",
+          "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+          "sourceRef": {
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "sekb:0fd54f3e93e46014c5aed344d3500e47ce03fdb4970e21f7a13bb04f425b779a",
+            "subjectId": "inspect-currency",
+            "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+            "schema": "SourceRef/v2",
+            "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+            "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+            "locator": {
+              "coordinateSpace": "raw-source-utf8-v1",
+              "startByte": 0,
+              "endByteExclusive": 68,
+              "startLine": 1,
+              "endLine": 1
+            }
+          },
+          "applicable": false,
+          "available": true,
+          "offered": false,
+          "selected": false,
+          "enteredRequest": false,
+          "cited": false,
+          "adopted": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "driven_by": "agent",
+  "passed": true,
+  "steps": [
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness-plan",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-replay",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-compare",
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "schema": "TF1002IndependentAcceptance/v1",
+  "driven_by": "agent",
+  "actor": "Newton",
+  "agentId": "01a22328-65c7-7592-aecd-4df61fe80441",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "candidate": {
+    "commit": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+    "tree": "98c96117959923806f2896944f7fba752d8c7870",
+    "dirty": false
+  },
+  "verdict": "PASS",
+  "criteria": [
+    {
+      "criterion": "按适用机会对可选程序经验执行冷却与条件重现恢复，区分五种机会轨迹并维持原件与 owner 生命周期",
+      "evidence": [
+        "mechanism/capture/cooldown-recovery.json: 15 个本地脚本 HTTP 场景、41 个真实 Session/TaskSystem/SEKB/guarded transport 请求；五轨迹分别为 consecutive-no-opportunity、never-offered、offered-not-selected、cooled-after-sufficient-opportunities、recovered-on-reappearing-condition",
+        "mechanism/capture/cases/: 前后 sourceDigest、实际请求、Task owner 回执、采用及独立产物评分；撤销条目不恢复，关闭策略不管理机会，fact/preference/permission/constraint/pinned/critical 均沿原 owner 生命周期",
+        "mechanism/result.json、types/result.json、build/result.json: 均绑定候选 commit/tree，passed=true、sourceUnchanged=true，步骤 exitCode=0",
+        "resource-receipts.json: mechanism-final-r2、types-final-r2、build-final-r3、review-r11 均 completed，exitCode=0，treeExited/sourceUnchanged=true，bindingErrors=[]"
+      ],
+      "result": "PASS"
+    },
+    {
+      "criterion": "真实请求自动累计带 owner 顺序的适用/提供/选择历史；重放去重、并发排序、来源/权限校验、历史恢复及维护成本记录符合 C09 第 3 项",
+      "evidence": [
+        "mechanism/capture/cooldown-recovery.json 与机制测试：最终快照回执自动生成机会，41 个请求、scope 绑定 Task/run/session/checkpoint/attempt/request，owner 事务序号单调且历史从 SEKB owner 持续回读；并发请求、重放、冲突序号、缺失/损坏回执和后续顺序恢复均有覆盖",
+        "controls/results.json: 15 项篡改控制全部被拒绝，覆盖汇总漂移、历史/请求身份、owner 正文、生成记录、重复请求、checkpoint/attempt、sequence、冲突顺序、写入成本、冻结来源、保护类型和 handle 模式",
+        "成本记录将实际模型 tokens 与 monetary cost 标为 null；恢复 tokens 及未观察到的磁盘写入字节保持 unknown/null。该机制验收不将 C13 统计收益设为门槛",
+        "source-bindings.json 与 review-r11-job.json：候选源码绑定无 hash mismatch；review 的 16 个仓库文件路径均在候选绑定内，新增 UI 绑定与审查源码无交叉；review-r11 输出 findings=[]"
+      ],
+      "result": "PASS"
+    }
+  ],
+  "verificationManifestSha256": "cee16aa9722caec476731791070c3d8444b67b17bc43b8ceb37d1d5d3ecba9f7",
+  "findings": [],
+  "validation": {
+    "manifest": {
+      "path": "harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/verification-manifest.json",
+      "sha256": "cee16aa9722caec476731791070c3d8444b67b17bc43b8ceb37d1d5d3ecba9f7",
+      "listedFiles": 155,
+      "filesIncludingManifest": 156,
+      "hashMismatches": 0,
+      "missingFiles": 0,
+      "unlistedFiles": 0
+    },
+    "sourceBindings": {
+      "candidateMatched": true,
+      "boundFiles": 23,
+      "hashMismatches": 0,
+      "reviewRepoBindingsMatched": 16
+    },
+    "verificationReports": {
+      "mechanism": "PASS, 9 steps exit 0",
+      "types": "PASS, 1 step exit 0",
+      "build": "PASS, runtime-build exit 0",
+      "resourceReceipts": "4 jobs completed; exit 0; process trees exited; sources unchanged; no binding errors or budget overruns"
+    },
+    "scenarioEvidence": {
+      "scenarios": 15,
+      "requests": 41,
+      "cooldownMisses": 1,
+      "recoveredAdoptions": 1,
+      "oppositeConditionMisuse": 0,
+      "actualModelTokens": null,
+      "monetaryCostUsd": null,
+      "tamperControlsPassed": 15
+    },
+    "testsOrBuildsStartedByIndependentAgent": 0
+  }
+}

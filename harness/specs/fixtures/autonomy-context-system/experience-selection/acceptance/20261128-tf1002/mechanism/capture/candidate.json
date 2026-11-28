@@ -1,0 +1,12 @@
+{
+  "commit": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+  "tree": "98c96117959923806f2896944f7fba752d8c7870",
+  "dirty": false,
+  "files": {
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/cooldown-matrix.v1.json": "a7e6dd154255f2af5bf88c5b84526cf2114757d9d6a58350c2aa723699c811b7",
+    "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "9c2b361744066f120a0d3eab28de17a0d7f49a671f2c187a406eb2be1cd00e33",
+    "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "27658698432680cc830152a1f06246aa0fde63c44dfade99b10344ed8a5466aa",
+    "scripts/run-experience-cooldown.mts": "a1a89ef222dde391cfdfbcfea13aded85168e945f1f0dc396de7873cec03de66",
+    "tests/unit/autonomy-context-experience-request.test.ts": "905c9633f2b9b3a5c5982d9beb903215fa94fd356bc16af6ace77fac0f087d57"
+  }
+}

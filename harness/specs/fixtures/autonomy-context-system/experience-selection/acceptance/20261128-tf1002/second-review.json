@@ -1,0 +1,51 @@
+{
+  "findings": [
+    {
+      "body": "With cooldown enabled, attempt.ts supplies recordOpportunity even when observedEntries is empty, such as when the library is empty, archived, or entirely pinned/nonprocedural. This changed branch then reaches the Task credential requirement despite having no projection or opportunity to record. An ordinary session without a Task binding now fails with EXPERIENCE_REQUEST_TASK_REQUIRED where it previously dispatched successfully. Omit the opportunity callback when no managed entries exist, or preserve the bypass for that case.",
+      "category": "regression",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts",
+        "line": 241
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "Preserve dispatch when there are no managed opportunities"
+    },
+    {
+      "body": "If both receipts for an old opportunity become unavailable, reopening assigns sequence=null. This unconditional return suppresses the source before examining any later complete window, including sufficient verified misses followed by a verified condition gap. Because retention restores the old row on every preparation, suppression persists indefinitely. The documented later-window convergence currently works only for unknown booleans whose sequence remains readable. Preserve the unknown count while allowing a subsequent provably ordered complete window to establish state.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts",
+        "line": 201
+      },
+      "confidence": 0.94,
+      "priority": "P2",
+      "title": "Allow later complete history to resolve missing-order unknowns"
+    },
+    {
+      "body": "get_principle throws when a source has been hard-deleted after preparation. For an unselected or cooled source, dispatch validation does not catch that deletion because it validates retained projection sources only. The exception here aborts the entire observation loop and is swallowed by provider-transport-fetch's observation handler, so remaining valid sources lose their opportunities for an otherwise successful request. Treat a deleted source as an entry to skip without discarding observations for the rest of the catalog.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 187
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "Continue opportunity capture after a source is deleted"
+    },
+    {
+      "body": "The collector checks total row count and unique sequences, but each row merely has to reference some snapshot. In a two-request capture, two rows referencing the first snapshot can pass while the second request has no opportunity, provided their sequences differ and their evidenceRefs match the first snapshot. checkpointId and attemptId are also never independently checked. Consequently --verify can approve incomplete or incorrectly scoped production capture. Require exactly one row per expected source/request pair and bind the complete scope to captured Task-owner evidence.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-cooldown.mts",
+        "line": 99
+      },
+      "confidence": 0.99,
+      "priority": "P2",
+      "title": "Verify a bijection between requests and captured opportunities"
+    }
+  ],
+  "overall_confidence": 0.96,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The production callback is wired, but empty unmanaged catalogs can now block dispatch, deleted sources interrupt capture, and missing-order history prevents later-window convergence. The evidence verifier also accepts duplicate request coverage with missing opportunities. Findings are based on read-only source inspection; no tests were run."
+}
