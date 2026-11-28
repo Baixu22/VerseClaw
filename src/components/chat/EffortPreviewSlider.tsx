@@ -260,16 +260,17 @@ function AnimatedEffortLabel({ label, index, reducedMotion }: { label: string; i
 const PREVIEW_CSS = `
   .effort-preview {
     --effort-preview-ring: hsl(var(--border));
-    --effort-preview-shadow: drop-shadow(0 1px 3px color-mix(in oklab, hsl(var(--foreground)) 10%, transparent)) drop-shadow(0 1px 1px color-mix(in oklab, hsl(var(--foreground)) 10%, transparent));
+    --effort-preview-track: var(--color-background-elevated-secondary-opaque);
+    --effort-preview-shadow: drop-shadow(0 1px 3px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1px rgb(0 0 0 / 0.1));
   }
-  .dark .effort-preview { --effort-preview-ring: transparent; }
-  .effort-preview .effort-track-surface { background: hsl(var(--muted)); }
-  .effort-preview-progress { background: linear-gradient(to right, color-mix(in oklab, hsl(var(--foreground)) 16%, hsl(var(--muted))), color-mix(in oklab, hsl(var(--foreground)) 10%, hsl(var(--muted)))); }
-  .dark .effort-preview-progress { background: linear-gradient(to right, color-mix(in oklab, hsl(var(--foreground)) 28%, hsl(var(--muted))), color-mix(in oklab, hsl(var(--foreground)) 18%, hsl(var(--muted)))); }
+  .dark .effort-preview { --effort-preview-ring: transparent; --effort-preview-shadow: drop-shadow(0 1px 1px rgb(0 0 0 / 0.1)) drop-shadow(0 6px 12px rgb(0 0 0 / 0.08)); }
+  .effort-preview .effort-track-surface { background: var(--effort-preview-track); }
+  .effort-preview-progress { background: linear-gradient(to right, color-mix(in oklab, var(--color-text-foreground) 16%, var(--effort-preview-track)), color-mix(in oklab, var(--color-text-foreground) 10%, var(--effort-preview-track))); }
+  .dark .effort-preview-progress { background: linear-gradient(to right, color-mix(in oklab, var(--color-text-foreground) 28%, var(--effort-preview-track)), color-mix(in oklab, var(--color-text-foreground) 18%, var(--effort-preview-track))); }
   .effort-preview-tick { background: hsl(var(--foreground)); }
   .effort-preview-tooltip { width: max-content; background: hsl(var(--surface-modal)); }
-  .effort-preview-thumb { background: hsl(var(--surface-modal)); box-shadow: 0 1px 4px hsl(var(--foreground) / 0.12), 0 0 0 1px hsl(var(--border)); }
-  .dark .effort-preview-thumb { background: hsl(var(--foreground)); }
+  .effort-preview-thumb { border-radius: 3px; background: hsl(var(--surface-modal)); box-shadow: 0 1px 4px rgb(0 0 0 / 0.12), 0 0 0 1px hsl(var(--border)); }
+  .dark .effort-preview-thumb { background: color-mix(in oklab, hsl(var(--foreground)) 85%, var(--effort-preview-track)); }
   .effort-preview-thumb--focused { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
   .effort-preview-input { appearance: none; -webkit-appearance: none; }
 `;
