@@ -11,6 +11,7 @@ touchedAreas:
   - openclaw_runtime/src/knowledge/retrieval/**
   - openclaw_runtime/src/plugin-sdk/knowledge-retrieval.ts
   - openclaw_runtime/src/agents/provider-spend-budget.ts
+  - openclaw_runtime/src/gateway/server-methods/sessions.run-control.ts
   - openclaw_runtime/src/plugins/*embedding*.ts
   - openclaw_runtime/extensions/memory-wiki/**
   - electron/services/knowledge*.ts
@@ -67,3 +68,5 @@ docs:
 ---
 
 对应 TF-0974。主线的实际合入和原 G2 的 Windows 完整验收分别按磁盘产物记录。
+
+集成前置修复使用现有 `normalizeRunScope` 构造会话协作收据的 RunId，覆盖 `sessions.run-control.ts`，并随本候选执行类型检查。
