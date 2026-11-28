@@ -1,0 +1,11 @@
+{
+  "driven_by": "agent",
+  "failures": [
+    { "attempt": "capture-r1", "stage": "module-import", "reason": "sessions.js is a directory entry; corrected to sessions/index.js", "upstreamRequests": 0 },
+    { "attempt": "capture-r2", "stage": "readback", "reason": "Task trace records are in costs.records. Raw response also exposed zero-placeholder cache normalization bug.", "upstreamRequests": 3 },
+    { "attempt": "unit-r3", "stage": "regression", "reason": "192 MiB JavaScript heap exhausted while loading the broader OpenResponses test; focused 17-test run passed separately." },
+    { "attempt": "autoreview-r1", "stage": "bundle", "reason": "Windows GBK decoding failed; rerun with PYTHONUTF8=1." },
+    { "attempt": "autoreview-r2", "stage": "dispatch", "reason": "Historical untracked evidence made the input exceed the 1048576-character limit; no review verdict was produced." },
+    { "attempt": "lint-r2", "stage": "config-import", "reason": "Windows ESM absolute import required a file URL; corrected in temporary lint configuration." }
+  ]
+}

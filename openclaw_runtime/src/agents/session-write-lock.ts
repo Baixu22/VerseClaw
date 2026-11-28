@@ -4,6 +4,7 @@
  * Uses lock files with owner metadata, stale detection, signal cleanup, and watchdog checks to serialize writes.
  */
 import "../infra/fs-safe-defaults.js";
+import { lstatSync, readFileSync } from "node:fs";
 import type fsSync from "node:fs";
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -23,6 +24,64 @@ type LockFilePayload = {
   starttime?: number;
   maxHoldMs?: number;
 };
+
+type LockFileSnapshot = {
+  dev: bigint;
+  ino: bigint;
+  size: bigint;
+  mtimeNs: bigint;
+  ctimeNs: bigint;
+  raw: string;
+};
+
+function readLockFileSnapshotSync(lockPath: string): LockFileSnapshot | undefined {
+  try {
+    const before = lstatSync(lockPath, { bigint: true });
+    if (!before.isFile()) {
+      return undefined;
+    }
+    const raw = readFileSync(lockPath, "utf8");
+    const after = lstatSync(lockPath, { bigint: true });
+    if (
+      !after.isFile() ||
+      before.dev !== after.dev ||
+      before.ino !== after.ino ||
+      before.size !== after.size ||
+      before.mtimeNs !== after.mtimeNs ||
+      before.ctimeNs !== after.ctimeNs ||
+      BigInt(Buffer.byteLength(raw)) !== after.size
+    ) {
+      return undefined;
+    }
+    return {
+      dev: after.dev,
+      ino: after.ino,
+      size: after.size,
+      mtimeNs: after.mtimeNs,
+      ctimeNs: after.ctimeNs,
+      raw,
+    };
+  } catch {
+    // Ownership cannot be proven when the cross-process sidecar is unreadable.
+    return undefined;
+  }
+}
+
+function sameLockFileSnapshot(
+  left: LockFileSnapshot | undefined,
+  right: LockFileSnapshot | undefined,
+): boolean {
+  return Boolean(
+    left &&
+    right &&
+    left.dev === right.dev &&
+    left.ino === right.ino &&
+    left.size === right.size &&
+    left.mtimeNs === right.mtimeNs &&
+    left.ctimeNs === right.ctimeNs &&
+    left.raw === right.raw,
+  );
+}
 
 function isValidLockNumber(value: unknown): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= 0;
@@ -887,6 +946,7 @@ export async function acquireSessionWriteLock(params: {
   allowReentrant?: boolean;
 }): Promise<{
   release: () => Promise<void>;
+  isOwned?: () => boolean;
 }> {
   registerCleanupHandlers();
   const allowReentrant = params.allowReentrant ?? false;
@@ -987,7 +1047,43 @@ export async function acquireSessionWriteLock(params: {
           );
         },
       });
-      return { release: lock.release };
+      const heldEntry = SESSION_LOCKS.heldEntries().find(
+        (held) =>
+          held.normalizedTargetPath === lock.normalizedTargetPath &&
+          held.lockPath === lock.lockPath,
+      );
+      const acquiredAt = heldEntry?.acquiredAt;
+      const acquiredMaxHoldMs =
+        typeof heldEntry?.metadata.maxHoldMs === "number"
+          ? heldEntry.metadata.maxHoldMs
+          : maxHoldMs;
+      const lockFileSnapshot = readLockFileSnapshotSync(lock.lockPath);
+      let released = false;
+      return {
+        // The watchdog can force-release this manager entry while callers still hold this handle.
+        isOwned: () => {
+          if (released || acquiredAt === undefined || Date.now() - acquiredAt > acquiredMaxHoldMs) {
+            return false;
+          }
+          const isCurrentManagerEntry = SESSION_LOCKS.heldEntries().some(
+            (held) =>
+              held.normalizedTargetPath === lock.normalizedTargetPath &&
+              held.lockPath === lock.lockPath &&
+              held.acquiredAt === acquiredAt,
+          );
+          return (
+            isCurrentManagerEntry &&
+            sameLockFileSnapshot(lockFileSnapshot, readLockFileSnapshotSync(lock.lockPath))
+          );
+        },
+        release: async () => {
+          if (released) {
+            return;
+          }
+          released = true;
+          await lock.release();
+        },
+      };
     } catch (err) {
       if (!isFileLockError(err, "file_lock_timeout") && !isFileLockError(err, "file_lock_stale")) {
         throw err;

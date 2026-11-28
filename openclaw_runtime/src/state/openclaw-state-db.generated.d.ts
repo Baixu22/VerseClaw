@@ -282,6 +282,38 @@ export interface ContextBlocks {
   valid_at: number;
 }
 
+export interface ContextProjectionCleanup {
+  delete_scope: Generated<string>;
+  ownership_token: string;
+  session_id: string;
+  session_key: string;
+  state: Generated<string>;
+}
+
+export interface ContextProjectionHeads {
+  digest: string;
+  projection_json: string;
+  revision: number;
+  scope_key: string;
+  session_id: string;
+  session_key: string;
+}
+
+export interface ContextProjectionRevisions {
+  digest: string;
+  identity_json: string;
+  initial_projection_digest: string | null;
+  initial_projection_json: string | null;
+  operation_id: string;
+  projection_json: string;
+  receipt_json: string;
+  request_digest: string;
+  revision: number;
+  scope_key: string;
+  session_id: string;
+  session_key: string;
+}
+
 export interface CronJobs {
   agent_id: string | null;
   anchor_ms: number | null;
@@ -1540,6 +1572,9 @@ export interface DB {
   commitments: Commitments;
   config_health_entries: ConfigHealthEntries;
   context_blocks: ContextBlocks;
+  context_projection_cleanup: ContextProjectionCleanup;
+  context_projection_heads: ContextProjectionHeads;
+  context_projection_revisions: ContextProjectionRevisions;
   cron_jobs: CronJobs;
   cron_run_logs: CronRunLogs;
   current_conversation_bindings: CurrentConversationBindings;

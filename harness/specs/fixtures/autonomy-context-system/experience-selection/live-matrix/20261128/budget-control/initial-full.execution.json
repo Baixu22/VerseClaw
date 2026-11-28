@@ -1,0 +1,5 @@
+{
+  "code": 0,
+  "signal": null,
+  "output": "{\"id\":\"initial-full\",\"outcome\":\"missing\",\"calls\":1,\"tokens\":null,\"issues\":[\"call-without-wire:experience-live-1795847180397:initial-full:model:2\"]}\n"
+}

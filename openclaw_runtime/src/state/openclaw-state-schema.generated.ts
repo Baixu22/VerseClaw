@@ -1642,6 +1642,41 @@ CREATE INDEX IF NOT EXISTS idx_block_type_source
 CREATE INDEX IF NOT EXISTS idx_invalid
   ON context_blocks(invalid_at) WHERE invalid_at IS NULL;
 
+CREATE TABLE IF NOT EXISTS context_projection_heads (
+  scope_key TEXT NOT NULL PRIMARY KEY,
+  session_key TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  digest TEXT NOT NULL,
+  projection_json TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS context_projection_revisions (
+  scope_key TEXT NOT NULL,
+  session_key TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  revision INTEGER NOT NULL,
+  operation_id TEXT NOT NULL,
+  request_digest TEXT NOT NULL,
+  digest TEXT NOT NULL,
+  projection_json TEXT NOT NULL,
+  receipt_json TEXT NOT NULL,
+  identity_json TEXT NOT NULL,
+  initial_projection_json TEXT,
+  initial_projection_digest TEXT,
+  PRIMARY KEY (scope_key, revision),
+  UNIQUE (scope_key, operation_id)
+);
+
+CREATE TABLE IF NOT EXISTS context_projection_cleanup (
+  session_key TEXT NOT NULL,
+  session_id TEXT NOT NULL,
+  ownership_token TEXT NOT NULL,
+  delete_scope TEXT NOT NULL DEFAULT 'session' CHECK (delete_scope IN ('session', 'generation')),
+  state TEXT NOT NULL DEFAULT 'owned' CHECK (state IN ('owned', 'pending')),
+  PRIMARY KEY (session_key, session_id)
+);
+
 CREATE TABLE IF NOT EXISTS migration_runs (
   id TEXT NOT NULL PRIMARY KEY,
   started_at INTEGER NOT NULL,

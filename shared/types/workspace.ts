@@ -288,6 +288,8 @@ export interface WorkspaceProfile {
   activeSessionKey: string;
   agentBindings?: Record<string, WorkspaceAgentBinding>;
   permissionMode: WorkspacePermissionMode;
+  /** Original Workspace owner epoch for the explicit context-edit pilot. */
+  contextPermissionRevision?: number;
   createdAt: number;
   updatedAt: number;
   lastOpenedAt: number;

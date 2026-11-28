@@ -1,0 +1,2264 @@
+{
+  "actor": "codex/context-relay-01a21bcc",
+  "driven_by": "agent",
+  "candidateBase": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+  "candidateSourceCommit": "c29df73ef162f4e2d4c8e3a8dbc783588839c04f",
+  "schema": "CurrentViewUnresolvedGaps/v1",
+  "results": [
+    {
+      "scenario": "bounds archive excerpts by original UTF8 content rather than wrapper metadata",
+      "case": "result",
+      "result": {
+        "state": "partial",
+        "reason": "selector_partially_read",
+        "gapId": "gap_6fa9865465ed59a6bea72aaec492b41ce61377a27385485166943fe13aab5243",
+        "requestId": "read-c05-view-1",
+        "byteCount": 6,
+        "wireObserved": false,
+        "content": "证据",
+        "selector": "full",
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "read-c05-view-1",
+          "gapId": "gap_6fa9865465ed59a6bea72aaec492b41ce61377a27385485166943fe13aab5243",
+          "credential": {
+            "taskNodeId": "5a62a86c-9eea-446f-8fa8-7d654b802125",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 6,
+          "admittedAt": 1795765341339,
+          "budgetOwnerRef": "TaskSystem/c05-view",
+          "outcome": {
+            "status": "partial",
+            "byteCount": 6,
+            "elapsedMs": 10,
+            "diagnosticCodes": [],
+            "contentDigest": "sha256:d883c636d3f8913e51a7cbbbd649757dccc142d4b4cc9d9a7cae9c2982826c3b"
+          },
+          "settledAt": 1795765341348
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "5a62a86c-9eea-446f-8fa8-7d654b802125",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "c03bba93-383b-4834-a98d-94be5e874141",
+              "worktree": "d:/tmp/c05-view-3clhzw",
+              "contractRevision": 1,
+              "expiresAt": 1795765461231,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:fa29b3ad5525879d4416f52d2523567a02f78ac74f18de0d7d790a4588266e2b",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 6,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 1000,
+            "contentDigest": "gap_6fa9865465ed59a6bea72aaec492b41ce61377a27385485166943fe13aab5243"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 4
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 4
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 4
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 4
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: selector_partially_read",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_6fa9865465ed59a6bea72aaec492b41ce61377a27385485166943fe13aab5243"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:fa29b3ad5525879d4416f52d2523567a02f78ac74f18de0d7d790a4588266e2b"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf4-8c43-7d7f-ac2b-cfd4867cb535/observation/fixture-file",
+          "revision": "sha256:a921ed178d293661e64f0b502b132caadd8c0bd687ac8ab5940753aa32e7d82a",
+          "digest": "sha256:a921ed178d293661e64f0b502b132caadd8c0bd687ac8ab5940753aa32e7d82a",
+          "offset": 0,
+          "length": 5
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "rejects an old working view before reading",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "working_view_changed",
+        "gapId": "gap_c55d85f17007bf667d15a68b94421571c221668e11cddca66d8c34aa9d93f042",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: working_view_changed",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_c55d85f17007bf667d15a68b94421571c221668e11cddca66d8c34aa9d93f042"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:db67cd72efa7f2279c3a4e4b38806811189d5ff1904c395ee46fb8b9f0d925b2"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf4-cfa7-7296-9fdc-17215fbdeea2/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "rejects a revoked source permission before reading",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "permission_denied",
+        "gapId": "gap_fc9888230692e87aa1d1fcc0a6a969bfd56afb674ecad0da4789d0e98903639c",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: permission_denied",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_fc9888230692e87aa1d1fcc0a6a969bfd56afb674ecad0da4789d0e98903639c"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:3137d6b4cfe2531c206134800df82721853d9b8753b9f7564ae4ecb3fa2c5b46"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf4-e61d-7e1d-a96a-0804e9172023/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "rejects a changed original source digest",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "pin_stale",
+        "gapId": "gap_423751ccf1f1d0a772decadef7a492b0dfeda8bf12d2729427038bdd3cc701c9",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: pin_stale",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_423751ccf1f1d0a772decadef7a492b0dfeda8bf12d2729427038bdd3cc701c9"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:7972acddbfa771f57c437bf77b00448fd3e795a89777e8e80f029c9e3285ad81"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf4-fe75-795a-aeec-781be98e29cf/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "keeps the original Task revision authoritative",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "execution_task_changed",
+        "gapId": "gap_b1282739d7600382244a4a0f22a4ae4093929cfe305c2d9d6f07a88f048f2802",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: execution_task_changed",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_b1282739d7600382244a4a0f22a4ae4093929cfe305c2d9d6f07a88f048f2802"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:c59d9d645aa08f016a00697a6f654a537b6ffd4b7c8bee09cf5ecd32222dee4e"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-145e-72f8-b0bb-d80685b906db/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "rejects another runtime session even with the same logical key",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "working_view_scope_mismatch",
+        "gapId": "gap_294a88e609d5665b7ea1d224dd2cc3afd038fce003fd45cb3de682d4fe88acd1",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: working_view_scope_mismatch",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_294a88e609d5665b7ea1d224dd2cc3afd038fce003fd45cb3de682d4fe88acd1"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:f797bf8af70d56dc5c8554cda6cdc123e6951496cbc18ab1025427a4c9dba7c8"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-2c96-7ddd-b687-fde5ef6fa784/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "does not let a changed gap ID reset the original budget",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "working_view_gap_invalid",
+        "gapId": "gap_18c7bcabafbc6aee1460f112b97c1ab936b570099e26ff1e8a0204d3eb009959-alternate",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: working_view_gap_invalid",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_18c7bcabafbc6aee1460f112b97c1ab936b570099e26ff1e8a0204d3eb009959-alternate"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:1061e74adf13cb329b0718f2d82bb509617e4775f399f7ec7ca63691ba55bf62"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-4d74-7b33-88cf-63bcaee98bc6/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "shares the two-read allowance through view and archive changes",
+      "case": "result3",
+      "result": {
+        "state": "unresolved",
+        "reason": "readback_budget_exceeded",
+        "gapId": "gap_10518682788a6f34613b314a42a15db0ab947e08c17888f2a170dd6fd7899820",
+        "requestId": "read-3",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: readback_budget_exceeded",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_10518682788a6f34613b314a42a15db0ab947e08c17888f2a170dd6fd7899820"
+          ]
+        },
+        "workingView": {
+          "revision": 3,
+          "digest": "sha256:6cf0707e2efccb401aff59cfd691ee5854591e32dead033174f70907944bc71d"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-69a1-76ae-b19f-87c334d8990c/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "keeps partial reads unresolved and stops at the shared byte allowance",
+      "case": "result1",
+      "result": {
+        "state": "partial",
+        "reason": "selector_partially_read",
+        "gapId": "gap_46f954ce212f401403700496320beaec7dcfaa430e13e81ffdc2535b639e0303",
+        "requestId": "large-1",
+        "byteCount": 20000,
+        "wireObserved": false,
+        "content": "negative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nnegative evidence\nne",
+        "selector": "C0+36000",
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "large-1",
+          "gapId": "gap_46f954ce212f401403700496320beaec7dcfaa430e13e81ffdc2535b639e0303",
+          "credential": {
+            "taskNodeId": "b5482aac-215c-4c7a-a431-59d2af665122",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 20000,
+          "admittedAt": 1795765408032,
+          "budgetOwnerRef": "TaskSystem/c05-view",
+          "outcome": {
+            "status": "partial",
+            "byteCount": 20000,
+            "elapsedMs": 13,
+            "diagnosticCodes": [],
+            "contentDigest": "sha256:c2215953cd20befa3f2a7a5d39f1a575f5ce51e080c45fda50d7d7f1ed5328a8"
+          },
+          "settledAt": 1795765408043
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "b5482aac-215c-4c7a-a431-59d2af665122",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "38d57a43-c500-4f29-9dd3-018f12f92ee0",
+              "worktree": "d:/tmp/c05-view-lgrrql",
+              "contractRevision": 1,
+              "expiresAt": 1795765527967,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:2474bcec7ecd258d3742e591c8b8e7e06b737b49ec4cec1c3ad3f9fd244ac74d",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 20000,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 1000,
+            "contentDigest": "gap_46f954ce212f401403700496320beaec7dcfaa430e13e81ffdc2535b639e0303"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 3
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 3
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 3
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 3
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: selector_partially_read",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_46f954ce212f401403700496320beaec7dcfaa430e13e81ffdc2535b639e0303"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:2474bcec7ecd258d3742e591c8b8e7e06b737b49ec4cec1c3ad3f9fd244ac74d"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-90ef-7bb0-b4c4-67ced97b432c/observation/fixture-file",
+          "revision": "sha256:acd08fc42902c6f8bee9a8328b8ea631e6c2c6c8051238d1af5c13fd84b5b974",
+          "digest": "sha256:acd08fc42902c6f8bee9a8328b8ea631e6c2c6c8051238d1af5c13fd84b5b974",
+          "offset": 0,
+          "length": 36000
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "keeps partial reads unresolved and stops at the shared byte allowance",
+      "case": "result2",
+      "result": {
+        "state": "unresolved",
+        "reason": "readback_budget_exceeded",
+        "gapId": "gap_46f954ce212f401403700496320beaec7dcfaa430e13e81ffdc2535b639e0303",
+        "requestId": "large-2",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: readback_budget_exceeded",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_46f954ce212f401403700496320beaec7dcfaa430e13e81ffdc2535b639e0303"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:2474bcec7ecd258d3742e591c8b8e7e06b737b49ec4cec1c3ad3f9fd244ac74d"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-90ef-7bb0-b4c4-67ced97b432c/observation/fixture-file",
+          "revision": "sha256:acd08fc42902c6f8bee9a8328b8ea631e6c2c6c8051238d1af5c13fd84b5b974",
+          "digest": "sha256:acd08fc42902c6f8bee9a8328b8ea631e6c2c6c8051238d1af5c13fd84b5b974",
+          "offset": 0,
+          "length": 36000
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "retains bytes already read when the final owner check revokes permission",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "permission_unavailable",
+        "gapId": "gap_d5521d6818fe3d8ae1f5b7e35150bda08318ba531ade425617b7bc117d5baaf2",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "read-c05-view-1",
+          "gapId": "gap_d5521d6818fe3d8ae1f5b7e35150bda08318ba531ade425617b7bc117d5baaf2",
+          "credential": {
+            "taskNodeId": "db673863-6642-4cf2-80e9-c6b3a2215c02",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 8192,
+          "admittedAt": 1795765414569,
+          "budgetOwnerRef": "TaskSystem/c05-view",
+          "outcome": {
+            "status": "failed",
+            "byteCount": 55,
+            "contentDigest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+            "elapsedMs": 8,
+            "diagnosticCodes": [
+              "permission_unavailable"
+            ]
+          },
+          "settledAt": 1795765414576
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "db673863-6642-4cf2-80e9-c6b3a2215c02",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "5c7bf40b-bf90-4542-9ed1-814585315f63",
+              "worktree": "d:/tmp/c05-view-juf9xa",
+              "contractRevision": 1,
+              "expiresAt": 1795765534506,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:4fd15f5499219015aa1f85a73eb6ed071f738607db5738152c9b62d4ad5874bb",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 8192,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 1000,
+            "contentDigest": "gap_d5521d6818fe3d8ae1f5b7e35150bda08318ba531ade425617b7bc117d5baaf2"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 7
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 7
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 7
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 7
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: permission_unavailable",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_d5521d6818fe3d8ae1f5b7e35150bda08318ba531ade425617b7bc117d5baaf2"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:4fd15f5499219015aa1f85a73eb6ed071f738607db5738152c9b62d4ad5874bb"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-aa7f-7021-a51e-489a2711a3e2/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "leaves an in-flight archive read reserved after timeout",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "readback_timeout",
+        "gapId": "gap_2b96f15057cafcf9c8eb9668acacc08e48ae5489c7d962c3934a2993982eeaee",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "read-c05-view-1",
+          "gapId": "gap_2b96f15057cafcf9c8eb9668acacc08e48ae5489c7d962c3934a2993982eeaee",
+          "credential": {
+            "taskNodeId": "1dd0bb64-151e-404d-ab53-5dd826a5ed19",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 8192,
+          "admittedAt": 1795765420164,
+          "budgetOwnerRef": "TaskSystem/c05-view"
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "1dd0bb64-151e-404d-ab53-5dd826a5ed19",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "9833db2d-895e-4a5e-bc3d-c53ab064c9ab",
+              "worktree": "d:/tmp/c05-view-uuguwr",
+              "contractRevision": 1,
+              "expiresAt": 1795765540059,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:0aaf88b9262751d0dda2ed3997709d98ad55d72fc5e8500f5538852163307dc8",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 8192,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 5,
+            "contentDigest": "gap_2b96f15057cafcf9c8eb9668acacc08e48ae5489c7d962c3934a2993982eeaee"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 6
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 6
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: readback_timeout",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_2b96f15057cafcf9c8eb9668acacc08e48ae5489c7d962c3934a2993982eeaee"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:0aaf88b9262751d0dda2ed3997709d98ad55d72fc5e8500f5538852163307dc8"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-c030-717d-85c8-eaef20c32f8f/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "reports an archive verification failure without falling back to old content",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "stale_checksum",
+        "gapId": "gap_fbfc4c35ea26c8af0d832c35635a850f37653cb05758e8c0093ca9ae8566b594",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "read-c05-view-1",
+          "gapId": "gap_fbfc4c35ea26c8af0d832c35635a850f37653cb05758e8c0093ca9ae8566b594",
+          "credential": {
+            "taskNodeId": "7a221599-0e38-4309-a3a2-f2d9580281db",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 8192,
+          "admittedAt": 1795765425573,
+          "budgetOwnerRef": "TaskSystem/c05-view",
+          "outcome": {
+            "status": "failed",
+            "byteCount": 0,
+            "elapsedMs": 11,
+            "diagnosticCodes": [
+              "stale_checksum"
+            ],
+            "contentDigest": null
+          },
+          "settledAt": 1795765425581
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "7a221599-0e38-4309-a3a2-f2d9580281db",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "2317216f-4a04-4cf6-903f-8e66a21cebd4",
+              "worktree": "d:/tmp/c05-view-nizmfd",
+              "contractRevision": 1,
+              "expiresAt": 1795765545502,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:abf2e4481cca5abe89a1171a8d83d60c01e02acbc83d4e90c09b5c4dc48af7ae",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 8192,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 1000,
+            "contentDigest": "gap_fbfc4c35ea26c8af0d832c35635a850f37653cb05758e8c0093ca9ae8566b594"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 4
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 4
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 4
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 4
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: stale_checksum",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_fbfc4c35ea26c8af0d832c35635a850f37653cb05758e8c0093ca9ae8566b594"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:abf2e4481cca5abe89a1171a8d83d60c01e02acbc83d4e90c09b5c4dc48af7ae"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-d570-71ff-8428-6b0d2b7b7cda/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "rejects a view change during real archive verification",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "working_view_changed",
+        "gapId": "gap_87b8050726a27cd5d392faa9288aea701857a911262d9df8b8efae5169ceb7f3",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "read-c05-view-1",
+          "gapId": "gap_87b8050726a27cd5d392faa9288aea701857a911262d9df8b8efae5169ceb7f3",
+          "credential": {
+            "taskNodeId": "f7e68cc8-b038-4e12-b7f4-b89642d868d7",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 8192,
+          "admittedAt": 1795765432520,
+          "budgetOwnerRef": "TaskSystem/c05-view",
+          "outcome": {
+            "status": "failed",
+            "byteCount": 55,
+            "contentDigest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+            "elapsedMs": 39,
+            "diagnosticCodes": [
+              "working_view_changed"
+            ]
+          },
+          "settledAt": 1795765432556
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "f7e68cc8-b038-4e12-b7f4-b89642d868d7",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "f0ab1ad6-e1dc-42c3-9106-3e1647206710",
+              "worktree": "d:/tmp/c05-view-pjaml1",
+              "contractRevision": 1,
+              "expiresAt": 1795765552449,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:f6d69ef82fa65bd25428348315a8ba9eeb36c05493a0ca1e1093d19f7cec978c",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 8192,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 1000,
+            "contentDigest": "gap_87b8050726a27cd5d392faa9288aea701857a911262d9df8b8efae5169ceb7f3"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 4
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 4
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 4
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 4
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: working_view_changed",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_87b8050726a27cd5d392faa9288aea701857a911262d9df8b8efae5169ceb7f3"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:f6d69ef82fa65bd25428348315a8ba9eeb36c05493a0ca1e1093d19f7cec978c"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf5-f094-750c-8ace-0883bc646660/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    },
+    {
+      "scenario": "charges a completed archive read when its source permission is revoked",
+      "case": "result",
+      "result": {
+        "state": "unresolved",
+        "reason": "permission_denied",
+        "gapId": "gap_8f918441ca74cfb4540f309f66659e0384169e5ddbe5f5efef673e7c31997bd7",
+        "requestId": "read-c05-view-1",
+        "byteCount": 0,
+        "wireObserved": false,
+        "receipt": {
+          "schema": "TaskContextReadbackReceipt/v1",
+          "requestId": "read-c05-view-1",
+          "gapId": "gap_8f918441ca74cfb4540f309f66659e0384169e5ddbe5f5efef673e7c31997bd7",
+          "credential": {
+            "taskNodeId": "0f7a29bd-57c1-41ee-b21b-356bea626958",
+            "sessionKey": "agent:main:c05-view",
+            "generation": "g-c05-view",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "taskDigest": "bb3f4bcb1ab8e6bbfa6bc8e653fb43a9b2ed7e9569b39966bf88e3c13bbfac23",
+          "requestedBytes": 8192,
+          "admittedAt": 1795765440009,
+          "budgetOwnerRef": "TaskSystem/c05-view",
+          "outcome": {
+            "status": "failed",
+            "byteCount": 55,
+            "contentDigest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+            "elapsedMs": 17,
+            "diagnosticCodes": [
+              "permission_denied"
+            ]
+          },
+          "settledAt": 1795765440023
+        },
+        "decision": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05-view",
+          "identity": {
+            "scope": {
+              "workspaceId": "ws-c05-view",
+              "projectId": "project-c05-view",
+              "sessionKey": "agent:main:c05-view",
+              "sessionGeneration": "g-c05-view"
+            },
+            "credential": {
+              "taskNodeId": "0f7a29bd-57c1-41ee-b21b-356bea626958",
+              "sessionKey": "agent:main:c05-view",
+              "generation": "g-c05-view",
+              "epoch": 1,
+              "attemptId": "f1e34da6-ee40-4615-bad9-5698d8597125",
+              "worktree": "d:/tmp/c05-view-ubqxek",
+              "contractRevision": 1,
+              "expiresAt": 1795765559930,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "backend-fixture"
+          },
+          "sourceDigest": "sha256:105c10c7084ccd8c2c373dd1f8024f36448c85210438bdcbd3b9f89421469a5f",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 8192,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 1000,
+            "contentDigest": "gap_8f918441ca74cfb4540f309f66659e0384169e5ddbe5f5efef673e7c31997bd7"
+          },
+          "window": {
+            "ownerRef": "fixture-effective-model",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 6
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 6
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 5
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: permission_denied",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_8f918441ca74cfb4540f309f66659e0384169e5ddbe5f5efef673e7c31997bd7"
+          ]
+        },
+        "workingView": {
+          "revision": 1,
+          "digest": "sha256:105c10c7084ccd8c2c373dd1f8024f36448c85210438bdcbd3b9f89421469a5f"
+        },
+        "sourcePin": {
+          "itemId": "ctx:01a21bf6-0dd0-7032-942b-c1fcb0d906b0/observation/fixture-file",
+          "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "offset": 0,
+          "length": 55
+        },
+        "projectionApplied": false
+      }
+    }
+  ],
+  "undeclaredLosses": {
+    "gaps": [],
+    "detectionBasis": "declared-working-view-pins",
+    "unassessedLosses": "unknown"
+  }
+}

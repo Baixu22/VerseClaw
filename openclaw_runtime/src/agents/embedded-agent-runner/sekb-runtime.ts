@@ -10,6 +10,19 @@
  * through explicit host-side confirmation.
  */
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
+import { TaskSystemStore } from "../../../../shared/task-system/store.js";
+import { createExecutionTaskGuard } from "../execution-task-guard.js";
+import type { StreamFn } from "../runtime/index.js";
+import {
+  listContextFinalSnapshots,
+  matchesContextFinalSnapshot,
+} from "../../context-engine/context-final-snapshot.js";
+import {
+  runWithExperienceRequest,
+  type ExperienceRequestExposure,
+} from "../../context-engine/experience-request.js";
+import { digestOwnerReadContent, type SourceRefV2 } from "../../runtime-core/knowledge-owner-read.js";
+import { ContextWorkingViewRejectedError } from "../../context-engine/context-working-view-request.js";
 import { DistillationTool } from "../../knowledge/sekb/distillation-tool.js";
 import {
   isSekbBatchDistillationAssistantEnabled as resolveSekbBatchDistillationAssistantEnabled,
@@ -142,6 +155,7 @@ export function installEmbeddedSekbHarnessHooks(
   lineage?: RuntimeLineage | (() => RuntimeLineage | undefined),
   identity?: InstallSekbHarnessHooksOptions["identity"],
   retainedExperience?: InstallSekbHarnessHooksOptions["retainedExperience"],
+  requestExposure?: InstallSekbHarnessHooksOptions["requestExposure"],
 ): () => void {
   if (!runtime) {
     return () => {};
@@ -153,6 +167,7 @@ export function installEmbeddedSekbHarnessHooks(
     store: runtime.store,
     ...(identity ? { identity } : {}),
     ...(retainedExperience ? { retainedExperience } : {}),
+    ...(requestExposure ? { requestExposure } : {}),
     ...(lineage ? { lineage } : {}),
     onError: (error) => {
       log.warn(`sekb harness hook failed: ${String(error)}`);
@@ -176,4 +191,93 @@ export function createSekbBatchDistillationAssistant(params: {
       params.runtime.distiller.suggest_principles_from_trajectories(trajectoryIds, minClusterSize),
     ...params.options,
   });
+}
+
+/** Bind optional observations to the same finalized call and Task owner as C06. */
+export function createEmbeddedSekbRequestObserver(input: {
+  validate?: (sources: readonly SourceRefV2[]) => void;
+  cfg?: OpenClawConfig;
+  runtime?: EmbeddedSekbRuntime;
+  workspaceDir: string;
+  sessionId: string;
+  sessionKey?: string;
+  runId: string;
+  turnId: string;
+  attemptIndex: number;
+}) {
+  if (!input.runtime || input.cfg?.runtime?.contextFamily?.workingView?.enabled !== true)
+    return undefined;
+  let current: ExperienceRequestExposure[] = [];
+  return {
+    exposures: () => structuredClone(current),
+    wrap(stream: StreamFn): StreamFn {
+      return (model, context, options) => {
+        current = [];
+        const snapshot = listContextFinalSnapshots(input.runId)
+          .filter(
+            (item) => item.attemptIndex === input.attemptIndex && item.turnId === input.turnId,
+          )
+          .at(-1);
+        if ((!snapshot || !matchesContextFinalSnapshot(snapshot, context)) && input.validate)
+          throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_REQUEST_SNAPSHOT_MISMATCH"));
+        if (!snapshot || !matchesContextFinalSnapshot(snapshot, context))
+          return stream(model, context, options);
+        const projections = (snapshot.budget.retainedEvidence?.units ?? []).flatMap((unit) => {
+          const message = context.messages.find(
+            (item) =>
+              item.role === "user" &&
+              typeof item.content === "string" &&
+              digestOwnerReadContent(item.content) === unit.projectionDigest,
+          );
+          const sources = unit.citations
+            .map((citation) => citation.sourceRef)
+            .filter((ref) => ref.domain === "experience" && ref.authorityId === "sekb");
+          return message && typeof message.content === "string" && sources.length
+            ? [{ text: message.content, sources }]
+            : [];
+        });
+        if (!projections.length) return stream(model, context, options);
+        const guard = createExecutionTaskGuard(
+          input.workspaceDir,
+          input.sessionKey,
+          input.sessionId,
+          input.runId,
+        );
+        if (!guard?.credential && input.validate)
+          throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_REQUEST_TASK_REQUIRED"));
+        if (!guard?.credential) return stream(model, context, options);
+        const task = new TaskSystemStore(guard.domain, undefined, guard.access);
+        let scope;
+        try {
+          const view = task.assertOwner(guard.credential);
+          if (!view.claim) return stream(model, context, options);
+          scope = {
+            taskId: view.contract.taskNodeId,
+            runId: input.runId,
+            sessionId: input.sessionId,
+            checkpointId: digestOwnerReadContent(
+              JSON.stringify([view.contract.revision, view.checkpoint]),
+            ),
+            attemptId: digestOwnerReadContent(
+              JSON.stringify([view.claim.attemptId, input.attemptIndex]),
+            ),
+            requestId: snapshot.snapshotId,
+          };
+        } finally {
+          task.close();
+        }
+        return runWithExperienceRequest(
+          {
+            scope,
+            projections,
+            check: input.validate ? () => input.validate!(projections.flatMap(item => item.sources)) : undefined,
+            observe: (exposures) => {
+              current = exposures;
+            },
+          },
+          () => stream(model, context, options),
+        );
+      };
+    },
+  };
 }

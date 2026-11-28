@@ -88,6 +88,7 @@ export const SEKB_ATTRIBUTION_SCHEMA = "RsiExperienceAttribution/v1" as const;
 export type SekbAdoptionTrigger =
   | "ui-exposure"
   | "context-exposure"
+  | "request-exposure"
   | "retrieved"
   | "operation"
   | "cited"
@@ -104,6 +105,12 @@ export type SekbRunIdentity = {
 };
 
 export type SekbAdoptionEvidence = SekbRunIdentity & {
+  request?: Pick<
+    import("../../../../shared/knowledge/experience.js").ExperienceRequestScope,
+    "checkpointId" | "attemptId" | "requestId"
+  >;
+  sourceDigest?: string;
+  wireDigest?: string;
   schemaVersion: typeof SEKB_ATTRIBUTION_SCHEMA;
   principleVersion: string;
   trajectoryId: string | null;
@@ -148,6 +155,18 @@ export function getPrincipleVersion(principle: Principle): string {
         principle.full_content,
         normalizeTags(principle.task_types),
         normalizeTags(principle.context_tags),
+        ...(principle.metadata?.catalogCondition !== undefined ||
+        principle.metadata?.experienceKind !== undefined
+          ? [
+              [
+                principle.metadata.experienceKind ?? null,
+                (principle.metadata.catalogCondition as { phase?: unknown } | undefined)?.phase ??
+                  null,
+                (principle.metadata.catalogCondition as { symptom?: unknown } | undefined)
+                  ?.symptom ?? null,
+              ],
+            ]
+          : []),
       ]),
     )
     .digest("hex");

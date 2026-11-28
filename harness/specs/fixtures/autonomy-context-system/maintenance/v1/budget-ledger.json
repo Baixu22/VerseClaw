@@ -1,0 +1,1024 @@
+{
+  "schema": "ContextMaintenanceEvidence/v1",
+  "actor": "codex/context-c04-01a2136f",
+  "driven_by": "agent",
+  "observations": [
+    {
+      "decision": {
+        "mode": "maintain",
+        "reason": "boundary_budget_available",
+        "trigger": "pressure",
+        "ownerRef": "TaskSystemStore/task-c04",
+        "identity": {
+          "scope": {
+            "workspaceId": "workspace-c04",
+            "projectId": "project-c04",
+            "sessionKey": "agent:main:c04",
+            "sessionGeneration": "g-c04"
+          },
+          "credential": {
+            "taskNodeId": "task-c04",
+            "sessionKey": "agent:main:c04",
+            "generation": "g-c04",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "provider": "fixture",
+          "model": "model-c04",
+          "backendGeneration": "backend-1"
+        },
+        "sourceDigest": "source-c04",
+        "phase": "diagnose",
+        "request": {
+          "actions": 1,
+          "readbacks": 0,
+          "readbackBytes": 0,
+          "additionalPromptTokens": 50,
+          "estimatedCostUsd": 0.1,
+          "estimatedWallMs": 20,
+          "contentDigest": "view-c04"
+        },
+        "window": {
+          "ownerRef": "effective-model/c04",
+          "totalTokens": 1000,
+          "promptTokens": 600,
+          "contractTokens": 50,
+          "bootstrapTokens": 100,
+          "toolSchemaTokens": 150,
+          "outputReserveTokens": 100,
+          "basis": "tokenizer",
+          "additionalTokens": 50,
+          "componentSubtotal": 300,
+          "componentsKnown": true,
+          "remainingTokens": 300,
+          "projectedTokens": 750,
+          "fits": true
+        },
+        "costs": {
+          "total": {
+            "inputTokens": 40,
+            "outputTokens": 20,
+            "cacheReadTokens": 60,
+            "cacheWriteTokens": 10,
+            "costUsd": 0.2,
+            "wallMs": 10
+          },
+          "knownSubtotal": {
+            "inputTokens": 40,
+            "outputTokens": 20,
+            "cacheReadTokens": 60,
+            "cacheWriteTokens": 10,
+            "costUsd": 0.2,
+            "wallMs": 10
+          },
+          "unknownCells": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "wallMs": 0
+          },
+          "calls": 1,
+          "duplicateObservations": 0,
+          "conflicts": [],
+          "unknownPhaseCalls": 0,
+          "byPhase": {
+            "execution": {
+              "total": {
+                "inputTokens": 40,
+                "outputTokens": 20,
+                "cacheReadTokens": 60,
+                "cacheWriteTokens": 10,
+                "costUsd": 0.2,
+                "wallMs": 10
+              },
+              "knownSubtotal": {
+                "inputTokens": 40,
+                "outputTokens": 20,
+                "cacheReadTokens": 60,
+                "cacheWriteTokens": 10,
+                "costUsd": 0.2,
+                "wallMs": 10
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 1
+            },
+            "organization": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            },
+            "readback": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            },
+            "failure": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            },
+            "retry": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            }
+          }
+        },
+        "actionsAvailable": 2,
+        "injection": {
+          "unit": "characters",
+          "total": 6000,
+          "used": 100,
+          "remaining": 5900
+        }
+      },
+      "accounting": {
+        "turnId": "c04",
+        "maintenance": {
+          "mode": "maintain",
+          "reason": "boundary_budget_available",
+          "trigger": "pressure",
+          "ownerRef": "TaskSystemStore/task-c04",
+          "identity": {
+            "scope": {
+              "workspaceId": "workspace-c04",
+              "projectId": "project-c04",
+              "sessionKey": "agent:main:c04",
+              "sessionGeneration": "g-c04"
+            },
+            "credential": {
+              "taskNodeId": "task-c04",
+              "sessionKey": "agent:main:c04",
+              "generation": "g-c04",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "model-c04",
+            "backendGeneration": "backend-1"
+          },
+          "sourceDigest": "source-c04",
+          "phase": "diagnose",
+          "request": {
+            "actions": 1,
+            "readbacks": 0,
+            "readbackBytes": 0,
+            "additionalPromptTokens": 50,
+            "estimatedCostUsd": 0.1,
+            "estimatedWallMs": 20,
+            "contentDigest": "view-c04"
+          },
+          "window": {
+            "ownerRef": "effective-model/c04",
+            "totalTokens": 1000,
+            "promptTokens": 600,
+            "contractTokens": 50,
+            "bootstrapTokens": 100,
+            "toolSchemaTokens": 150,
+            "outputReserveTokens": 100,
+            "basis": "tokenizer",
+            "additionalTokens": 50,
+            "componentSubtotal": 300,
+            "componentsKnown": true,
+            "remainingTokens": 300,
+            "projectedTokens": 750,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 40,
+                  "outputTokens": 20,
+                  "cacheReadTokens": 60,
+                  "cacheWriteTokens": 10,
+                  "costUsd": 0.2,
+                  "wallMs": 10
+                },
+                "knownSubtotal": {
+                  "inputTokens": 40,
+                  "outputTokens": 20,
+                  "cacheReadTokens": 60,
+                  "cacheWriteTokens": 10,
+                  "costUsd": 0.2,
+                  "wallMs": 10
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 2,
+          "injection": {
+            "unit": "characters",
+            "total": 6000,
+            "used": 100,
+            "remaining": 5900
+          }
+        },
+        "total": 6000,
+        "charsApplied": 100,
+        "charsRequested": 100,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 5900,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {
+          "working_memory": {
+            "requested": 100,
+            "applied": 100,
+            "disposition": "applied"
+          }
+        },
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      }
+    },
+    {
+      "report": {
+        "total": {
+          "inputTokens": 200,
+          "outputTokens": 100,
+          "cacheReadTokens": 300,
+          "cacheWriteTokens": 50,
+          "costUsd": 1,
+          "wallMs": 50
+        },
+        "knownSubtotal": {
+          "inputTokens": 200,
+          "outputTokens": 100,
+          "cacheReadTokens": 300,
+          "cacheWriteTokens": 50,
+          "costUsd": 1,
+          "wallMs": 50
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "calls": 5,
+        "duplicateObservations": 1,
+        "conflicts": [],
+        "unknownPhaseCalls": 0,
+        "byPhase": {
+          "execution": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "organization": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "readback": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "failure": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "retry": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          }
+        }
+      },
+      "unknown": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 160,
+          "outputTokens": 80,
+          "cacheReadTokens": 240,
+          "cacheWriteTokens": 40,
+          "costUsd": 0.8,
+          "wallMs": 40
+        },
+        "unknownCells": {
+          "inputTokens": 1,
+          "outputTokens": 1,
+          "cacheReadTokens": 1,
+          "cacheWriteTokens": 1,
+          "costUsd": 1,
+          "wallMs": 1
+        },
+        "calls": 5,
+        "duplicateObservations": 0,
+        "conflicts": [],
+        "unknownPhaseCalls": 0,
+        "byPhase": {
+          "execution": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "organization": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "calls": 1
+          },
+          "readback": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "failure": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "retry": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          }
+        }
+      }
+    },
+    {
+      "ownerPath": "d:\\tmp\\c04-owner-3rqhnf\\.verse-claw\\task-ledger.sqlite3",
+      "records": [
+        {
+          "call": {
+            "callId": "original-call",
+            "runId": "run-owner",
+            "provider": "fixture",
+            "model": "fixture",
+            "credential": {
+              "taskNodeId": "c4d978e8-34b2-48e4-a44c-fe9ebdfa9013",
+              "sessionKey": "agent:main:c04",
+              "generation": "g-c04",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "6d56b58c4182ea338cd8cdb5d352504f6122e680b859b7ef2624f85c61b9bbd5",
+            "startedAt": 100,
+            "actorRole": "assigned"
+          },
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 40,
+              "output": 20,
+              "cacheRead": 60,
+              "cacheWrite": 10,
+              "total": 130
+            },
+            "costUsd": 0.2,
+            "priceVersion": "price-c04",
+            "endedAt": 110,
+            "toolCallIdHashes": []
+          },
+          "phase": "organization"
+        }
+      ],
+      "report": {
+        "total": {
+          "inputTokens": 40,
+          "outputTokens": 20,
+          "cacheReadTokens": 60,
+          "cacheWriteTokens": 10,
+          "costUsd": 0.2,
+          "wallMs": 10
+        },
+        "knownSubtotal": {
+          "inputTokens": 40,
+          "outputTokens": 20,
+          "cacheReadTokens": 60,
+          "cacheWriteTokens": 10,
+          "costUsd": 0.2,
+          "wallMs": 10
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "calls": 1,
+        "duplicateObservations": 0,
+        "conflicts": [],
+        "unknownPhaseCalls": 0,
+        "byPhase": {
+          "execution": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 0
+          },
+          "organization": {
+            "total": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 40,
+              "outputTokens": 20,
+              "cacheReadTokens": 60,
+              "cacheWriteTokens": 10,
+              "costUsd": 0.2,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1
+          },
+          "readback": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 0
+          },
+          "failure": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 0
+          },
+          "retry": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 0
+          }
+        }
+      }
+    }
+  ],
+  "providerCalls": 0,
+  "measurementBasis": "production-functions-with-agent-driven-owner-fixtures"
+}

@@ -1,0 +1,676 @@
+{
+  "schema": "ContextModelCallManifest/v1",
+  "driven_by": "agent",
+  "actor": "codex/context-relay-01a21bcc",
+  "candidateSourceCommit": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+  "candidateBase": "ed3475decbd04ff0153fd072cdf17d6f07a1c85b",
+  "status": "independently-accepted-development",
+  "sourceFiles": [
+    {
+      "path": "README.ja-JP.md",
+      "portableLfSha256": "a6445fda558407cbfee1b8a74e894b24234a24a514f84b1d05a5e4e4bacd9822"
+    },
+    {
+      "path": "README.md",
+      "portableLfSha256": "1b41496beb5fba51b5d3af5215b17a95c21335c4e95ffe2e5caf6ec810acdab0"
+    },
+    {
+      "path": "README.ru-RU.md",
+      "portableLfSha256": "d62a251dba574eae8e2e226a72c0354c3acbe70577caae18896332a1b5e27f85"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "portableLfSha256": "2f881e03fe054da24e7987a86317264b8ef57199dac9e2c988a823beaebbcb4b"
+    },
+    {
+      "path": "docs/modules/context-and-memory.md",
+      "portableLfSha256": "753a6679794495eb84bb17e8df68a04ea68f2ec336f83e0701d74cfe1ac0a68c"
+    },
+    {
+      "path": "electron/services/workspaces-api.ts",
+      "portableLfSha256": "2a84ba4834c452a55d54760e8b12a224f822ae720ba27d6ffb7b1144050d1234"
+    },
+    {
+      "path": "harness/specs/rules/autonomy-context-system-contract.md",
+      "portableLfSha256": "8bac8e7a2cd8738303de79b05868b0c023befc799cf58f6a586bb512a0fd2332"
+    },
+    {
+      "path": "harness/specs/scenarios/autonomy-context-system.md",
+      "portableLfSha256": "a7ddb4561e113cd4d4b1f904f38727822f0ac6d04dfaa4e49d9e213d432edde3"
+    },
+    {
+      "path": "harness/specs/tasks/autonomy-context-c06.md",
+      "portableLfSha256": "b21035453d9ae1eb1c43dd00d62daa1833c7900278a960e7253595f1b7a08516"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/agent-tools.ts",
+      "portableLfSha256": "a5caba23157f59ba9a29e9363ea85a0c695f07dadec3520da5f211e4c49ea105"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/context-working-view-runtime.ts",
+      "portableLfSha256": "2477c41a357e3a898852d61b1c89f9c9267807bb441f39dbb1b827b21b85b315"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+      "portableLfSha256": "5668b50fa5c9e380f504bda151419105253cfd18a53efe6a955c79cc402fd6e2"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+      "portableLfSha256": "3b84d5c30e39cc7d69520ab8e4da09cc6534d796d350d827c27873bd35ed7213"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+      "portableLfSha256": "55f54df9f4ebc31e50ccc6ce230d721cd617d70d4aa40f917caa89d8e1863e7b"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/openai-transport-stream.ts",
+      "portableLfSha256": "1d83c08e6e522f8d0a9a5367fdaff9f4df90c3ec69fbea8254d970d522fd59b7"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/provider-transport-fetch.ts",
+      "portableLfSha256": "7fef277f71616d63f6130937043c4fc24f2e58243cb56640252a52a127c1ac52"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/session-task-scope.ts",
+      "portableLfSha256": "e8526c5d858f37c8aa4b72ea1e2fd5df2a449220540f75590c4b65f5242810b7"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/sessions/extensions/runner.ts",
+      "portableLfSha256": "ecc675b80e6e5b94e41cf11112f206406e20a2d7b380b1395ba9804379e2eb19"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+      "portableLfSha256": "9ba6cc746d504817ea9032fd2ac59ab820cd3c50f02092e06a5454dfa5f5c762"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/transport-stream-shared.ts",
+      "portableLfSha256": "e5133c6f5e5b283d16eb6bcc87d71f3699185ab1fc887acd486985383edfd0b8"
+    },
+    {
+      "path": "openclaw_runtime/src/config/runtime-feature-leaves.ts",
+      "portableLfSha256": "c92b6a6df2877c78d23e41b4041c32bafec245c880739be5579a071f44e2cbb7"
+    },
+    {
+      "path": "openclaw_runtime/src/config/schema.help.ts",
+      "portableLfSha256": "cf48c13732884dfe7b2912cc461c994906a45cb99b6af8d490a840e539e96f80"
+    },
+    {
+      "path": "openclaw_runtime/src/config/schema.labels.ts",
+      "portableLfSha256": "331a67955d7c2c021774ea6805eda82a9286865cbed7d1399c15fd9f8d62e961"
+    },
+    {
+      "path": "openclaw_runtime/src/config/types.openclaw.ts",
+      "portableLfSha256": "e053811661eca7b31de00571f0220f7bc5a9f177d7ee6b9e3e1a7d4e33cdeaa0"
+    },
+    {
+      "path": "openclaw_runtime/src/config/zod-schema.ts",
+      "portableLfSha256": "f2da3caf346477fcae1d8816700ff128f8b4932bc2aad47794dc89ad3ce58b41"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-candidate.ts",
+      "portableLfSha256": "9efcae739126d1e276d49dece1b16590a015e40b192b2905fda6b180bed8dbad"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-final-snapshot.ts",
+      "portableLfSha256": "890cdadee6c4ccdf92bfc08e33c2afd8945e8f719a8de55e35d078b1c3ac6fa4"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+      "portableLfSha256": "84c18372ec947af4961d9dab50540024c293d62e95bb861e7ec841b204ca6473"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-update.ts",
+      "portableLfSha256": "5dc12e7313094fcbc168b480cb4f8deea1dfb24c607874d16aa511b13cea22d7"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-working-view-projection.ts",
+      "portableLfSha256": "d2e3423e937006b2c3419eaef665fdaa92327ce2e977ba8e6763ef57d57c38e7"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-working-view-request.ts",
+      "portableLfSha256": "fe3e7880337db6df0aaba64ba84cb1ff7dbcf77cb75f2744a71642e178c04845"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/prompt-contribution-authority.ts",
+      "portableLfSha256": "c77cd7022b8406ba18dfab8f2cb6b59918e64ec32e8e04cd212126d7366d6b38"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/rc03-seal-hook.ts",
+      "portableLfSha256": "decae58da6457c2960bccf8eca3531d34d0549433c0d6f5d4d4d3c9e75cc6753"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/server-methods/session-task-scope.ts",
+      "portableLfSha256": "fbf949f47159c7d200f8969c7ac5c0972a50231e1d48909f3ac0c7bbd36da40d"
+    },
+    {
+      "path": "openclaw_runtime/src/infra/net/fetch-guard.ts",
+      "portableLfSha256": "04d624debeee7d07f029746431fa055cc33108fb4627b24264a9d634a908f0e2"
+    },
+    {
+      "path": "shared/session-task-scope.ts",
+      "portableLfSha256": "0f1dd2ec2eef131eb7e3ac8f5925e2955eaf6d3e582a56f5b93594c404dda993"
+    },
+    {
+      "path": "shared/task-system/context-authority.ts",
+      "portableLfSha256": "d01766171ece4a9590f9e99c218117372b79dc9ac1e90e4a83585e85f57a65ab"
+    },
+    {
+      "path": "shared/types/workspace.ts",
+      "portableLfSha256": "1d045918db0b3c9f75bacba7f1c931b1422962a57e7260fb65be8a226cead246"
+    },
+    {
+      "path": "tests/unit/autonomy-context-model-call.test.ts",
+      "portableLfSha256": "a6f67786e1ecd8e511ad23d7ac5a555863cfd59281b8162856b7e1a624eb892f"
+    },
+    {
+      "path": "tests/unit/autonomy-context-permission.test.ts",
+      "portableLfSha256": "bd099b2aff66e5bb888e219b3983cbc03e0024761c80fd5f19d1231418a8b176"
+    },
+    {
+      "path": "tests/unit/autonomy-context-runtime-loop.test.ts",
+      "portableLfSha256": "77821899a852d862465f69ef987696ca21b611d3e9a8c00e6b572913cf124df4"
+    }
+  ],
+  "artifacts": [
+    {
+      "path": "c06-final-independent-acceptance-r1.txt",
+      "sha256": "9e87e0a47a563a2344cf4283761d4d9fd696c355b97035193952d6b93d017680",
+      "bytes": 17967
+    },
+    {
+      "path": "c06-final-independent-source-r1.txt",
+      "sha256": "de7afcf93a0cf3516f1d2b1da1d111da6374c68464757f35647309fc5d0623c2",
+      "bytes": 7406
+    },
+    {
+      "path": "c06-final-independent-source-r2.txt",
+      "sha256": "63c577aea679726d501a4f151cbbeba5b76b4ba8444482ea1188c36b1393f256",
+      "bytes": 5145
+    },
+    {
+      "path": "c06-final-receipt-precheck-r1.txt",
+      "sha256": "493b2df41761586988ad9ccc53ed19b0474dd89becc3a3afff929a89dc6e990b",
+      "bytes": 5936
+    },
+    {
+      "path": "c06-harness-baseline-addendum-r1.txt",
+      "sha256": "c87fef95529b911416a5906116f4904aea75dfdad2f229d80ad812b514a6def1",
+      "bytes": 1763
+    },
+    {
+      "path": "c06-package-independent-acceptance-r1.txt",
+      "sha256": "b6f1e4f798fa5e842b8c5e709958a0dc6343b786461ef9d81880c907695979a8",
+      "bytes": 2373
+    },
+    {
+      "path": "changed-r5-tests.json",
+      "sha256": "a0476ada3224a8030cb5fd0e0a4eb9510cb9a094a765e916a32bf1bccfcaef90",
+      "bytes": 71613
+    },
+    {
+      "path": "commands/changed-r5-plan.json",
+      "sha256": "460f3736ceb9d21a4521ef7eec21672e1812a64a41e204a7bf51917cfed4709e",
+      "bytes": 10238
+    },
+    {
+      "path": "commands/desktopbuild-r1-plan.json",
+      "sha256": "2e75acaec02eadb2b6dfa1424a119ee2e565535d2e173188093ff920e5e061ce",
+      "bytes": 10413
+    },
+    {
+      "path": "commands/review-r5-plan.json",
+      "sha256": "279f76f630d1c49d0a9677dfc319a48d89bbd51f31baa7fd7ed0f4b01701de96",
+      "bytes": 10647
+    },
+    {
+      "path": "commands/runtime-r3-plan.json",
+      "sha256": "35e0bf842af3fe06ca82ec3622e5e2cd6d23c247841d8535ba6503d246ce5623",
+      "bytes": 10222
+    },
+    {
+      "path": "commands/runtimebuild-r2-plan.json",
+      "sha256": "d352acc9a67003abdefbb3ec0bc1c5712134b4400795c1367b12f7a191050cf7",
+      "bytes": 9948
+    },
+    {
+      "path": "commands/static-r3-plan.json",
+      "sha256": "3b9e468331195b5f01c82ba9a884ded990955031de2e32f1f7ba944cc902885e",
+      "bytes": 14072
+    },
+    {
+      "path": "commands/types-r8-plan.json",
+      "sha256": "22057dd83f90bf211ca0251c7961c7ea19937a0b8dd19e474eb9e0d3ec72e45c",
+      "bytes": 10082
+    },
+    {
+      "path": "harness-baseline-diagnostic.json",
+      "sha256": "51422fe413b6ccab1e5ed86c31f484e05436e8a22ba4e6a55bbfce0e7f6bb48a",
+      "bytes": 417
+    },
+    {
+      "path": "harnessci-r1-vitest.json",
+      "sha256": "386e942c2930c0959a5373024394a4df20b369c90084ec5e9f6f36cf2e60710e",
+      "bytes": 21157
+    },
+    {
+      "path": "independent-acceptance.json",
+      "sha256": "5a4ad032c100223aefd14b7a678e287f19a63d197cd7da4e9a336030bfdef22d",
+      "bytes": 1109
+    },
+    {
+      "path": "model-call-chain.json",
+      "sha256": "8e75abbf85dc9c3d2ab7bb27b7b58e65ecf3b148138e3211d9d2123d0f663ab3",
+      "bytes": 67930
+    },
+    {
+      "path": "off-parity.json",
+      "sha256": "0b4a29f88122dfbe500553893899e43f8f8ea23902473a9a3cc5ef15da5ead0b",
+      "bytes": 611
+    },
+    {
+      "path": "REPORT.md",
+      "sha256": "e27f63ef0c10526b5711b7cbd0b3f295f05070b893ece538dfc7ce22cad62b6e",
+      "bytes": 1751
+    },
+    {
+      "path": "retained/review-r4.json",
+      "sha256": "b8d2417d586ab98cf8b094f132703b63ba2588ef2de069cfb0153e708fdc4a11",
+      "bytes": 2036
+    },
+    {
+      "path": "retained-attempts.json",
+      "sha256": "062f3b811b7b56e9b3c31a1a90475626c8addd31d36815b5e6fb1352c0fd39d9",
+      "bytes": 69033
+    },
+    {
+      "path": "review.json",
+      "sha256": "3bf70ac1ca2c6a8771ed263bf8a8b2ebe8876785fae3d1558dddb0ba834d1a48",
+      "bytes": 1148
+    },
+    {
+      "path": "review.txt",
+      "sha256": "b95343c666302224831883f608558534602541e4b99e3970204be5aef215e6b5",
+      "bytes": 639
+    },
+    {
+      "path": "runtime/kill-switch-runtime-http.json",
+      "sha256": "d8f2a6a02748728fcfcbe1bd0bc933337589d183c37939b82a791902a3cb5492",
+      "bytes": 69064
+    },
+    {
+      "path": "runtime/omitted-restored-source-runtime-http.json",
+      "sha256": "4d9be969d68a853d2deeb3b670ad9c082dbff61ec76ae8438546bcbfd151c0eb",
+      "bytes": 220869
+    },
+    {
+      "path": "runtime/omitted-summary-runtime-http.json",
+      "sha256": "58c3e04aab3b43338998f118f4a25e05a09588a16226b50b6d7f656c8f7e8d69",
+      "bytes": 69162
+    },
+    {
+      "path": "runtime/optional-extension-error-runtime-http.json",
+      "sha256": "3fe40171296bb379af1e78edea27be4dd035be46d0cb61a3a63dd1c02f58580d",
+      "bytes": 266201
+    },
+    {
+      "path": "runtime/pilot-disabled-runtime-http.json",
+      "sha256": "8f6a2dbaa01faa064294ae9a8715d0e96a11223d29d56640ed5e00fe99f24ab0",
+      "bytes": 69133
+    },
+    {
+      "path": "runtime/pin-before-prepare-runtime-http.json",
+      "sha256": "2dcd42c123f696a0914887e9577cca974393d90ae37af60747e6060f256170f3",
+      "bytes": 58048
+    },
+    {
+      "path": "runtime/replacement-conflict-before-prepare-runtime-http.json",
+      "sha256": "2b259e11228266aa34a4940efba36bdb466e705773e67218f211d4962c837682",
+      "bytes": 58320
+    },
+    {
+      "path": "runtime/restore-runtime-http.json",
+      "sha256": "bb06a0f57bea1544bb88c8ec2aaf08812350e2f4dfd68f3815ed86f96a5cc44e",
+      "bytes": 252323
+    },
+    {
+      "path": "runtime/revoked-before-prepare-runtime-http.json",
+      "sha256": "c8c51b64d29148542b8004459fa1da06b11f7249b02c44b73822dba57156300c",
+      "bytes": 58099
+    },
+    {
+      "path": "runtime/revoked-permission-runtime-http.json",
+      "sha256": "759c60a7e0c2b273bb092243d00ae5432d4791ab596a75ad912922aa7520fd86",
+      "bytes": 69201
+    },
+    {
+      "path": "runtime/sealed-dispatch-checkpoint-change-runtime-http.json",
+      "sha256": "6531ac80580b42def01de6deb729836da9858c9cb773ac5f9f7c4a768ab6f887",
+      "bytes": 130826
+    },
+    {
+      "path": "runtime/sealed-eager-existing-view-runtime-http.json",
+      "sha256": "a5eb7acb3826e67a6cdec2b990ae848af02c74a343afb2339c4694e6a0319e76",
+      "bytes": 463694
+    },
+    {
+      "path": "runtime/sealed-late-checkpoint-change-runtime-http.json",
+      "sha256": "281132ff48ff8e2aaf201b0646dd077823f150687f22b74e08cfe833f02de0c9",
+      "bytes": 130466
+    },
+    {
+      "path": "runtime/sealed-postseal-checkpoint-change-runtime-http.json",
+      "sha256": "f3e8533c45cf1d7f3efeed316201ebb3aaa5ce6cb96583efabc840439593de50",
+      "bytes": 15427
+    },
+    {
+      "path": "runtime/sealed-restore-runtime-http.json",
+      "sha256": "edece37a90a252ad97d602202ba1f7e0aa4203c3e10592f2c8be68988de97b9e",
+      "bytes": 438180
+    },
+    {
+      "path": "runtime/sealed-retry-existing-view-runtime-http.json",
+      "sha256": "7e55ad336b61651252303201e9410585256e8636dd241354cb2ecaa01d5a2637",
+      "bytes": 463694
+    },
+    {
+      "path": "runtime/task-revision-before-prepare-runtime-http.json",
+      "sha256": "6d6e1dbaaa24cd8f1e6393c84fa29a54e678f09f4011131b9ab637598c7c5e21",
+      "bytes": 58156
+    },
+    {
+      "path": "runtime/wire-budget-runtime-http.json",
+      "sha256": "b0cc2bd2144aeaea2b6108a487a75971c3aff0d7b76f9f9f7299fdb74145d510",
+      "bytes": 69088
+    },
+    {
+      "path": "runtime-r3-tests.json",
+      "sha256": "acf08db1ccac566475875437aac4d626c4c15c8c7ca18bd002d59943f8e1b92c",
+      "bytes": 25807
+    },
+    {
+      "path": "task-contract-budget.json",
+      "sha256": "12f71faf7a97a8fee54d61d4f1c21451af7305bda1ad6b3bfefecc8c9dc5b37c",
+      "bytes": 34876
+    },
+    {
+      "path": "validation.json",
+      "sha256": "ce9d8e143c552484a9ae73e4c8fd5559cf2feadea4695df2899ed5ac93b2d2d1",
+      "bytes": 212270
+    },
+    {
+      "path": "wire-readback.json",
+      "sha256": "5e4880e26bc99c80c0689e36a3e00d701739087cea51ddd38bb1dbf6f8e8a77e",
+      "bytes": 44113
+    }
+  ],
+  "encoding": "UTF-8",
+  "newline": "LF",
+  "integrationStatus": "C06 development independently accepted; TF-0950 source increments and combined acceptance remain pending; C07-C14 remain open.",
+  "formalTaskGraphCompletion": "pending-TF0950-integration",
+  "localEvidence": [
+    {
+      "path": "retained/changed-r1-commands.json.0.stderr.log",
+      "sha256": "ffc12df939fe2a7d81419b2b8f559ea404431906e9bd2f9be5ac59d696c4a7f9",
+      "bytes": 1090,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\changed-r1-commands.json.0.stderr.log",
+      "originalSha256": "ffc12df939fe2a7d81419b2b8f559ea404431906e9bd2f9be5ac59d696c4a7f9",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/changed-r1-commands.json.0.stdout.log",
+      "sha256": "85d14189dec793cc79452e71655e27ef23c8fe86b0766d072efa38498fd4a26e",
+      "bytes": 31958,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\changed-r1-commands.json.0.stdout.log",
+      "originalSha256": "85d14189dec793cc79452e71655e27ef23c8fe86b0766d072efa38498fd4a26e",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.0.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.0.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.0.stdout.log",
+      "sha256": "b002795f4947943b198da162c962b178bccc89b9d3f1c1f571b9321e8e527587",
+      "bytes": 21337,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.0.stdout.log",
+      "originalSha256": "b002795f4947943b198da162c962b178bccc89b9d3f1c1f571b9321e8e527587",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.1.stderr.log",
+      "sha256": "c454d325be412eea7f0d7757742a681f3867c689530dce9b6b8896177ef5b442",
+      "bytes": 809,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.1.stderr.log",
+      "originalSha256": "c454d325be412eea7f0d7757742a681f3867c689530dce9b6b8896177ef5b442",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.1.stdout.log",
+      "sha256": "39e2061d76f5b5a46495f4de32850ee6a926690333a8d7a3b0e7a2577e8bcadc",
+      "bytes": 97,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.1.stdout.log",
+      "originalSha256": "39e2061d76f5b5a46495f4de32850ee6a926690333a8d7a3b0e7a2577e8bcadc",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.2.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.2.stdout.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.2.stdout.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.3.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.3.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.3.stdout.log",
+      "sha256": "c8ea432139086a100b31d2e6d4e0651a4cb6cd4fc3ff078ce66b97efe59b62f7",
+      "bytes": 272,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.3.stdout.log",
+      "originalSha256": "c8ea432139086a100b31d2e6d4e0651a4cb6cd4fc3ff078ce66b97efe59b62f7",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.4.stderr.log",
+      "sha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "bytes": 91,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.4.stderr.log",
+      "originalSha256": "01f25de219844d53f81b996d6b73e782203533bfc6eba81e44b98acc0039ad42",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.4.stdout.log",
+      "sha256": "1b22d0d0a4be590daa94402ea5befa67a2d2fdf2cde523806fdf0233f25f3ec2",
+      "bytes": 113,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.4.stdout.log",
+      "originalSha256": "1b22d0d0a4be590daa94402ea5befa67a2d2fdf2cde523806fdf0233f25f3ec2",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.5.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.5.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/development-r1-commands.json.5.stdout.log",
+      "sha256": "c6cbbb1b24055c337893c65518fcd2335b60f8a189f9d4aec1100f6343aa0caf",
+      "bytes": 198,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\development-r1-commands.json.5.stdout.log",
+      "originalSha256": "c6cbbb1b24055c337893c65518fcd2335b60f8a189f9d4aec1100f6343aa0caf",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.0.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.0.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.0.stdout.log",
+      "sha256": "0dccf3387d5f179e41b86f697e8850674ef69dad96eb430df4076387c322a0eb",
+      "bytes": 19709,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.0.stdout.log",
+      "originalSha256": "0dccf3387d5f179e41b86f697e8850674ef69dad96eb430df4076387c322a0eb",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.1.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.1.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.1.stdout.log",
+      "sha256": "5c3de119464d2623b3af3964afd9750f9a0c98079b64882e81864f8e4d57f832",
+      "bytes": 72,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.1.stdout.log",
+      "originalSha256": "5c3de119464d2623b3af3964afd9750f9a0c98079b64882e81864f8e4d57f832",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.2.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.2.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.2.stdout.log",
+      "sha256": "83cb3817250aa5d598bb317a1c541154a1d829694008e3e08801e2a9d0ec8485",
+      "bytes": 79,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.2.stdout.log",
+      "originalSha256": "83cb3817250aa5d598bb317a1c541154a1d829694008e3e08801e2a9d0ec8485",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.3.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.3.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.3.stdout.log",
+      "sha256": "350acda505bbdf630fd520c84c0a232d2dc1bc04a7a1b6619c6d06a1a89c8495",
+      "bytes": 109,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.3.stdout.log",
+      "originalSha256": "350acda505bbdf630fd520c84c0a232d2dc1bc04a7a1b6619c6d06a1a89c8495",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.4.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.4.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/harnessci-r1-commands.json.4.stdout.log",
+      "sha256": "05d3a32900a90caf4f5fcbfb689cf96d4d3b2a39682dea2eb9f2827834601390",
+      "bytes": 94,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\harnessci-r1-commands.json.4.stdout.log",
+      "originalSha256": "05d3a32900a90caf4f5fcbfb689cf96d4d3b2a39682dea2eb9f2827834601390",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/loop-r3-commands.json.0.stderr.log",
+      "sha256": "ed02b5a3b4ab49e5efb9e70a290ca8a8c12c02a6aab8ef788bbabde2db5c3426",
+      "bytes": 1746,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\loop-r3-commands.json.0.stderr.log",
+      "originalSha256": "ed02b5a3b4ab49e5efb9e70a290ca8a8c12c02a6aab8ef788bbabde2db5c3426",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/loop-r3-commands.json.0.stdout.log",
+      "sha256": "f4231633fb2a2c2291a3538f0732b83f28b8905477b2b9116b483e7f5479d4e3",
+      "bytes": 3626,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\loop-r3-commands.json.0.stdout.log",
+      "originalSha256": "f4231633fb2a2c2291a3538f0732b83f28b8905477b2b9116b483e7f5479d4e3",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/review-r3-commands.json.0.stderr.log",
+      "sha256": "a063e14eb6af57caeb2d2afa65b520e46d4ff198f025d0abd35b2e0663c2000d",
+      "bytes": 1804,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\review-r3-commands.json.0.stderr.log",
+      "originalSha256": "2cfe732b4d5b317176c1c9eae303ca71a643d0c59bd4bc973d59d6e2a080285c",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/review-r3-commands.json.0.stdout.log",
+      "sha256": "0b53668908d1fcc961de50054db945c542e6021fa10cce713de9b12a3ea8bfcb",
+      "bytes": 4211,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\review-r3-commands.json.0.stdout.log",
+      "originalSha256": "98220be8bde95ea361c602d271d4ec77cccb874f6907751c05463ff0b209ad5f",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/review-r4-commands.json.0.stderr.log",
+      "sha256": "acbd31963db6ce4f41986ef155744a065ef936621ea72ee8b529f356794bdd0e",
+      "bytes": 1669,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\review-r4-commands.json.0.stderr.log",
+      "originalSha256": "013cd08478147ffe1cd174f406558f6e651e021eaa8cd15e32d2b04b4258f100",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/review-r4-commands.json.0.stdout.log",
+      "sha256": "43e4a49ab7ba194547be22d4a755fdf4e02f0a5445a51ef890e88b369d806650",
+      "bytes": 4325,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\review-r4-commands.json.0.stdout.log",
+      "originalSha256": "9af846968e39817a98971cbbeb8326dda47d1c6302cad66e426453183441a360",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/root-r2-commands.json.0.stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\root-r2-commands.json.0.stderr.log",
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "retained/root-r2-commands.json.0.stdout.log",
+      "sha256": "eb4a8ebd2b348bbeb5af6da9344b869fa1bc401c4cd18fbbb5b6265ce92f584f",
+      "bytes": 23787,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\root-r2-commands.json.0.stdout.log",
+      "originalSha256": "eb4a8ebd2b348bbeb5af6da9344b869fa1bc401c4cd18fbbb5b6265ce92f584f",
+      "retention": "local-only original execution log"
+    },
+    {
+      "path": "spec-lifecycle-current-r1.log",
+      "sha256": "711a355fa3f4e8af29448c46d5a7c2c32315384358090b062604fcab958ba4b9",
+      "bytes": 91,
+      "localPath": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\spec-lifecycle-current-r1.log",
+      "originalSha256": "ea157f57ec69882f34358bd4b474cabdff7100ee2fed6193f4d6500adf0b9739",
+      "retention": "local-only original execution log"
+    }
+  ]
+}

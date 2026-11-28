@@ -61,6 +61,8 @@ export type GuardedFetchMode = (typeof GUARDED_FETCH_MODE)[keyof typeof GUARDED_
 
 export type GuardedFetchOptions = {
   url: string;
+  /** An existing owner can revalidate under its lock after DNS and before each physical dispatch. */
+  dispatchGuard?: (send: () => Promise<Response>) => Promise<Response>;
   fetchImpl?: FetchLike;
   init?: RequestInit;
   capture?:
@@ -580,9 +582,11 @@ async function fetchWithSsrFGuardInternal(
       // because the default global fetch path will not honor per-request
       // dispatchers.
       const shouldUseRuntimeFetch = Boolean(dispatcher) && !supportsDispatcherInit;
-      const response = shouldUseRuntimeFetch
-        ? await fetchWithRuntimeDispatcher(parsedUrl.toString(), init)
-        : await defaultFetch(parsedUrl.toString(), init);
+      const send = () =>
+        shouldUseRuntimeFetch
+          ? fetchWithRuntimeDispatcher(parsedUrl.toString(), init)
+          : defaultFetch(parsedUrl.toString(), init);
+      const response = await (params.dispatchGuard ? params.dispatchGuard(send) : send());
       const capturedByGlobalFetchPatch =
         !shouldUseRuntimeFetch &&
         isAmbientGlobalFetch({

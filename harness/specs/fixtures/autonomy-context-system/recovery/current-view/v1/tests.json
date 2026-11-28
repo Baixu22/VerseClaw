@@ -1,0 +1,904 @@
+{
+  "numTotalTestSuites": 13,
+  "numPassedTestSuites": 13,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 69,
+  "numPassedTests": 69,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1795765292539,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "C05 original Task readback accounting"
+          ],
+          "fullName": "C05 original Task readback accounting serializes simultaneous readback admission across two original Task processes",
+          "status": "passed",
+          "title": "serializes simultaneous readback admission across two original Task processes",
+          "duration": 3666.2523,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 original Task readback accounting"
+          ],
+          "fullName": "C05 original Task readback accounting records verified bounded reads without changing the task or storing its source body",
+          "status": "passed",
+          "title": "records verified bounded reads without changing the task or storing its source body",
+          "duration": 97.59130000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 original Task readback accounting"
+          ],
+          "fullName": "C05 original Task readback accounting replays the original receipt without reading or charging the same request again",
+          "status": "passed",
+          "title": "replays the original receipt without reading or charging the same request again",
+          "duration": 95.69530000000032,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 original Task readback accounting"
+          ],
+          "fullName": "C05 original Task readback accounting preserves per-gap attempts and task-wide maintenance share across store reopen",
+          "status": "passed",
+          "title": "preserves per-gap attempts and task-wide maintenance share across store reopen",
+          "duration": 188.5066999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 original Task readback accounting"
+          ],
+          "fullName": "C05 original Task readback accounting retains pending bytes and releases only the owner's confirmed returned amount",
+          "status": "passed",
+          "title": "retains pending bytes and releases only the owner's confirmed returned amount",
+          "duration": 325.40119999999933,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 original Task readback accounting"
+          ],
+          "fullName": "C05 original Task readback accounting rejects corrupted budget history rather than treating it as unused capacity",
+          "status": "passed",
+          "title": "rejects corrupted budget history rather than treating it as unused capacity",
+          "duration": 78.39999999999964,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 source and owner recovery fences"
+          ],
+          "fullName": "C05 source and owner recovery fences uses the production CVK diagnostics, de-duplicates gaps and preserves unassessed losses",
+          "status": "passed",
+          "title": "uses the production CVK diagnostics, de-duplicates gaps and preserves unassessed losses",
+          "duration": 91.07740000000013,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 source and owner recovery fences"
+          ],
+          "fullName": "C05 source and owner recovery fences keeps disabled policy free of owner reads and receipt writes",
+          "status": "passed",
+          "title": "keeps disabled policy free of owner reads and receipt writes",
+          "duration": 66.1262999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 source and owner recovery fences"
+          ],
+          "fullName": "C05 source and owner recovery fences refuses stale scope, revoked source and mismatched current source pins",
+          "status": "passed",
+          "title": "refuses stale scope, revoked source and mismatched current source pins",
+          "duration": 97.9367999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 source and owner recovery fences"
+          ],
+          "fullName": "C05 source and owner recovery fences uses actual checksum and UTF8 bounds, keeping partial reads unresolved",
+          "status": "passed",
+          "title": "uses actual checksum and UTF8 bounds, keeping partial reads unresolved",
+          "duration": 85.77770000000055,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 source and owner recovery fences"
+          ],
+          "fullName": "C05 source and owner recovery fences withholds an archive's body after the permission owner revokes it during read",
+          "status": "passed",
+          "title": "withholds an archive's body after the permission owner revokes it during read",
+          "duration": 90.3081000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795765454094,
+      "endTime": 1795765458978.308,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/tests/unit/autonomy-context-gap-recovery.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance separates the model window from the 6000 character injection ledger",
+          "status": "passed",
+          "title": "separates the model window from the 6000 character injection ledger",
+          "duration": 7.54340000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance keeps missing window components unknown and refuses inconsistent inclusive counts",
+          "status": "passed",
+          "title": "keeps missing window components unknown and refuses inconsistent inclusive counts",
+          "duration": 1.1008000000000493,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes phase-change immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes phase-change immediately despite the current hot cache",
+          "duration": 0.459699999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes task-revision immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes task-revision immediately despite the current hot cache",
+          "duration": 0.34390000000007603,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes source-change immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes source-change immediately despite the current hot cache",
+          "duration": 0.2781999999999698,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes hard-overflow immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes hard-overflow immediately despite the current hot cache",
+          "duration": 0.252399999999966,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes recovery immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes recovery immediately despite the current hot cache",
+          "duration": 0.27890000000002146,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes explicit-request immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes explicit-request immediately despite the current hot cache",
+          "duration": 0.2538000000000693,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance processes backend-change immediately despite the current hot cache",
+          "status": "passed",
+          "title": "processes backend-change immediately despite the current hot cache",
+          "duration": 0.3834000000000515,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance defers pressure only for a matching current source and model",
+          "status": "passed",
+          "title": "defers pressure only for a matching current source and model",
+          "duration": 0.8899999999999864,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance refuses revoked permission and unsettled effects before cache deferral",
+          "status": "passed",
+          "title": "refuses revoked permission and unsettled effects before cache deferral",
+          "duration": 0.41460000000006403,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance requires fresh scope and dispatch identity after an owner or model change",
+          "status": "passed",
+          "title": "requires fresh scope and dispatch identity after an owner or model change",
+          "duration": 0.43100000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance keeps a normal short task and disabled policy free of extra work",
+          "status": "passed",
+          "title": "keeps a normal short task and disabled policy free of extra work",
+          "duration": 0.2600999999999658,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance reuses only an unchanged recovered view and rereads the current owner",
+          "status": "passed",
+          "title": "reuses only an unchanged recovered view and rereads the current owner",
+          "duration": 0.3870000000000573,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance returns the original path when actions budget is exhausted",
+          "status": "passed",
+          "title": "returns the original path when actions budget is exhausted",
+          "duration": 0.3867000000000189,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance returns the original path when readbacks budget is exhausted",
+          "status": "passed",
+          "title": "returns the original path when readbacks budget is exhausted",
+          "duration": 0.22919999999999163,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance returns the original path when bytes budget is exhausted",
+          "status": "passed",
+          "title": "returns the original path when bytes budget is exhausted",
+          "duration": 0.195699999999988,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance returns the original path when cost budget is exhausted",
+          "status": "passed",
+          "title": "returns the original path when cost budget is exhausted",
+          "duration": 0.16070000000001983,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance returns the original path when time budget is exhausted",
+          "status": "passed",
+          "title": "returns the original path when time budget is exhausted",
+          "duration": 0.18020000000001346,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance returns the original path when tokens budget is exhausted",
+          "status": "passed",
+          "title": "returns the original path when tokens budget is exhausted",
+          "duration": 0.19230000000004566,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance does not reset original counters after revisions or recovery",
+          "status": "passed",
+          "title": "does not reset original counters after revisions or recovery",
+          "duration": 0.7478999999999587,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance preserves unknown receipt costs and de-duplicates original calls",
+          "status": "passed",
+          "title": "preserves unknown receipt costs and de-duplicates original calls",
+          "duration": 1.1709000000000742,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance accounts persisted TaskSystem call receipts after reopening",
+          "status": "passed",
+          "title": "accounts persisted TaskSystem call receipts after reopening",
+          "duration": 287.6773999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance attaches bounded decisions to LoopContextPack without changing its default projection",
+          "status": "passed",
+          "title": "attaches bounded decisions to LoopContextPack without changing its default projection",
+          "duration": 2.2626000000000204,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance keeps started and completed waves unchanged during a budget replan",
+          "status": "passed",
+          "title": "keeps started and completed waves unchanged during a budget replan",
+          "duration": 1.7359000000001288,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C04 owner-derived context maintenance"
+          ],
+          "fullName": "C04 owner-derived context maintenance requires complete cache input usage and includes cache-write cost in the denominator",
+          "status": "passed",
+          "title": "requires complete cache input usage and includes cache-write cost in the denominator",
+          "duration": 0.8162999999999556,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795765459946,
+      "endTime": 1795765460255.8164,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/tests/unit/autonomy-context-maintenance.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery recovers an exact fragment from the current original source without publishing",
+          "status": "passed",
+          "title": "recovers an exact fragment from the current original source without publishing",
+          "duration": 8780.683200000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery reads the real SessionManager tool group with its original pairing",
+          "status": "passed",
+          "title": "reads the real SessionManager tool group with its original pairing",
+          "duration": 9786.9483,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery verifies a real C03 offload archive and retains the complete source pin",
+          "status": "passed",
+          "title": "verifies a real C03 offload archive and retains the complete source pin",
+          "duration": 7392.2402,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery bounds archive excerpts by original UTF8 content rather than wrapper metadata",
+          "status": "passed",
+          "title": "bounds archive excerpts by original UTF8 content rather than wrapper metadata",
+          "duration": 6666.8866999999955,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery recovers a declared source omitted from the current view",
+          "status": "passed",
+          "title": "recovers a declared source omitted from the current view",
+          "duration": 5435.883600000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery deduplicates declared gaps and leaves undeclared losses unassessed",
+          "status": "passed",
+          "title": "deduplicates declared gaps and leaves undeclared losses unassessed",
+          "duration": 6753.148500000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery rejects an old working view before reading",
+          "status": "passed",
+          "title": "rejects an old working view before reading",
+          "duration": 5025.9858000000095,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery rejects a revoked source permission before reading",
+          "status": "passed",
+          "title": "rejects a revoked source permission before reading",
+          "duration": 5742.226799999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery rejects a changed original source digest",
+          "status": "passed",
+          "title": "rejects a changed original source digest",
+          "duration": 6250.940799999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery keeps the original Task revision authoritative",
+          "status": "passed",
+          "title": "keeps the original Task revision authoritative",
+          "duration": 5588.78349999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery rejects another runtime session even with the same logical key",
+          "status": "passed",
+          "title": "rejects another runtime session even with the same logical key",
+          "duration": 6191.015400000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery does not let a changed gap ID reset the original budget",
+          "status": "passed",
+          "title": "does not let a changed gap ID reset the original budget",
+          "duration": 8456.671600000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery shares the two-read allowance through view and archive changes",
+          "status": "passed",
+          "title": "shares the two-read allowance through view and archive changes",
+          "duration": 7299.572199999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery keeps partial reads unresolved and stops at the shared byte allowance",
+          "status": "passed",
+          "title": "keeps partial reads unresolved and stops at the shared byte allowance",
+          "duration": 9959.469899999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery retains bytes already read when the final owner check revokes permission",
+          "status": "passed",
+          "title": "retains bytes already read when the final owner check revokes permission",
+          "duration": 6518.2834,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery leaves an in-flight archive read reserved after timeout",
+          "status": "passed",
+          "title": "leaves an in-flight archive read reserved after timeout",
+          "duration": 5612.355499999991,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery reports an archive verification failure without falling back to old content",
+          "status": "passed",
+          "title": "reports an archive verification failure without falling back to old content",
+          "duration": 5394.979400000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery rejects a view change during real archive verification",
+          "status": "passed",
+          "title": "rejects a view change during real archive verification",
+          "duration": 6984.235299999971,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery charges a completed archive read when its source permission is revoked",
+          "status": "passed",
+          "title": "charges a completed archive read when its source permission is revoked",
+          "duration": 7462.51430000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery keeps transcript resolution unavailable without its injected original owner",
+          "status": "passed",
+          "title": "keeps transcript resolution unavailable without its injected original owner",
+          "duration": 6755.478700000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "C05 current working-view recovery"
+          ],
+          "fullName": "C05 current working-view recovery performs no owner reads or publication when disabled",
+          "status": "passed",
+          "title": "performs no owner reads or publication when disabled",
+          "duration": 6232.800399999978,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795765308740,
+      "endTime": 1795765453031.8003,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/tests/unit/autonomy-context-working-view-recovery.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "context_archive_recall model tool"
+          ],
+          "fullName": "context_archive_recall model tool bounds output and keeps the current session able to recover a masked archive",
+          "status": "passed",
+          "title": "bounds output and keeps the current session able to recover a masked archive",
+          "duration": 6.389100000000326,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "context_archive_recall model tool"
+          ],
+          "fullName": "context_archive_recall model tool rejects a handle owned by another session",
+          "status": "passed",
+          "title": "rejects a handle owned by another session",
+          "duration": 2.280900000001566,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795765508351,
+      "endTime": 1795765508359.281,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/tests/unit/context-archive-recall.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "context_expand registration and the search -> expand read surface"
+          ],
+          "fullName": "context_expand registration and the search -> expand read surface exists only when the flag is on and never inside the frozen DCS tool families",
+          "status": "passed",
+          "title": "exists only when the flag is on and never inside the frozen DCS tool families",
+          "duration": 12.92410000000018,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "context_expand registration and the search -> expand read surface"
+          ],
+          "fullName": "context_expand registration and the search -> expand read surface hands out a scoped handle from context_search and expands it with bounded evidence",
+          "status": "passed",
+          "title": "hands out a scoped handle from context_search and expands it with bounded evidence",
+          "duration": 7.310300000001007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "context_expand registration and the search -> expand read surface"
+          ],
+          "fullName": "context_expand registration and the search -> expand read surface returns the handle without content for aggregate, so a large artifact costs one handle",
+          "status": "passed",
+          "title": "returns the handle without content for aggregate, so a large artifact costs one handle",
+          "duration": 2.202499999999418,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "workspace-file reads stay inside the workspace and the selector"
+          ],
+          "fullName": "workspace-file reads stay inside the workspace and the selector reads a bounded excerpt, a search window and an aggregate of the same handle",
+          "status": "passed",
+          "title": "reads a bounded excerpt, a search window and an aggregate of the same handle",
+          "duration": 7.8620000000009895,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "workspace-file reads stay inside the workspace and the selector"
+          ],
+          "fullName": "workspace-file reads stay inside the workspace and the selector honours an absolute range only inside the handle selector",
+          "status": "passed",
+          "title": "honours an absolute range only inside the handle selector",
+          "duration": 2.050200000001496,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "workspace-file reads stay inside the workspace and the selector"
+          ],
+          "fullName": "workspace-file reads stay inside the workspace and the selector fails closed on stale, missing, ambiguous, traversal, cross-scope and expired references",
+          "status": "passed",
+          "title": "fails closed on stale, missing, ambiguous, traversal, cross-scope and expired references",
+          "duration": 4.412700000000768,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "workspace-file reads stay inside the workspace and the selector"
+          ],
+          "fullName": "workspace-file reads stay inside the workspace and the selector refuses a forged handle id, an over-limit request and a disallowed mode",
+          "status": "passed",
+          "title": "refuses a forged handle id, an over-limit request and a disallowed mode",
+          "duration": 2.7682000000022526,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "workspace-file reads stay inside the workspace and the selector"
+          ],
+          "fullName": "workspace-file reads stay inside the workspace and the selector reports ambiguous and unavailable owners instead of guessing",
+          "status": "passed",
+          "title": "reports ambiguous and unavailable owners instead of guessing",
+          "duration": 1.0501000000003842,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "context-archive reads reuse the owner verifier"
+          ],
+          "fullName": "context-archive reads reuse the owner verifier expands a verified archive for its own session, and refuses drift, strangers and missing payloads",
+          "status": "passed",
+          "title": "expands a verified archive for its own session, and refuses drift, strangers and missing payloads",
+          "duration": 8.470499999999447,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795765490857,
+      "endTime": 1795765490906.4705,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/tests/unit/context-folding-expand.test.ts"
+    }
+  ]
+}

@@ -2,6 +2,7 @@ import type { ElectronApplication } from '@playwright/test';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
+import { OPENCLAW_STATE_SCHEMA_SQL } from '../../openclaw_runtime/src/state/openclaw-state-schema.generated';
 import { closeElectronApp, expect, getStableWindow, test } from './fixtures/electron';
 
 type HostResponse<T> = {
@@ -176,6 +177,77 @@ test('real Host and Gateway archive/restore preserves history and rotates the ph
   } finally {
     await closeElectronApp(app);
   }
+});
+
+test('real Host deletion removes C03 projections without a legacy index', async ({ launchElectronApp }, testInfo) => {
+  test.setTimeout(240_000);
+  const stateRoot = testInfo.outputPath('context-state');
+  const archiveRoot = testInfo.outputPath('context-archive');
+  await mkdir(stateRoot, { recursive: true });
+  const app = await launchElectronApp({ skipSetup: true, skipSeed: true,
+    env: { OPENCLAW_STATE_DIR: stateRoot, OPENCLAW_CONTEXT_ARCHIVE_DIR: archiveRoot } });
+  try {
+    await getStableWindow(app);
+    await ensureGatewayReady(app);
+    await makeActiveWorkspaceWritable(app);
+    const created = await hostInvoke<{ key: string; blocked?: boolean; error?: string }>(app, 'gateway', 'rpc', {
+      method: 'sessions.create', params: { agentId: 'main', label: 'C03 deletion fixture' }, timeoutMs: 60_000,
+    });
+    expect(created.blocked, created.error).not.toBe(true);
+    expect(created.key, JSON.stringify(created)).toMatch(/^agent:main:/);
+    await hostInvoke(app, 'gateway', 'rpc', { method: 'chat.inject',
+      params: { sessionKey: created.key, message: 'C03 deletion transcript', label: 'agent fixture' }, timeoutMs: 30_000 });
+    const described = await hostInvoke<{ session: { sessionId: string } }>(app, 'gateway', 'rpc', {
+      method: 'sessions.describe', params: { key: created.key }, timeoutMs: 30_000,
+    });
+    const sessionId = described.session.sessionId;
+    const seeded = await app.evaluate((_electron, input) => {
+      const fs = process.mainModule!.require('node:fs') as typeof import('node:fs');
+      const path = process.mainModule!.require('node:path') as typeof import('node:path');
+      const os = process.mainModule!.require('node:os') as typeof import('node:os');
+      const { DatabaseSync } = process.mainModule!.require('node:sqlite') as typeof import('node:sqlite');
+      const legacy = path.join(process.env.OPENCLAW_CONFIG_DIR || path.join(os.homedir(), '.openclaw'), 'agents', 'main', 'sessions', 'sessions.json');
+      if (fs.existsSync(legacy)) throw new Error('Expected SQLite-only session metadata');
+      fs.mkdirSync(path.join(input.stateRoot, 'state'), { recursive: true });
+      const db = new DatabaseSync(path.join(input.stateRoot, 'state', 'openclaw.sqlite'));
+      db.exec('PRAGMA busy_timeout=10000');
+      db.exec(input.schema);
+      try {
+        const projection = JSON.stringify({ notes: { blockId: 'c03-fixture-note', content: 'private fixture note' }, items: [] });
+        db.prepare('INSERT INTO context_projection_heads(scope_key,session_key,session_id,revision,digest,projection_json) VALUES (?,?,?,?,?,?)')
+          .run(input.key, input.key, input.sessionId, 1, 'fixture-digest', projection);
+        db.prepare('INSERT INTO context_projection_revisions(scope_key,session_key,session_id,revision,operation_id,request_digest,digest,projection_json,receipt_json,identity_json) VALUES (?,?,?,?,?,?,?,?,?,?)')
+          .run(input.key, input.key, input.sessionId, 1, 'fixture-operation', 'fixture-request', 'fixture-digest', projection, '{}', '{}');
+        db.prepare('INSERT INTO context_projection_cleanup(session_key,session_id,ownership_token,state) VALUES (?,?,?,?)')
+          .run(input.key, input.sessionId, 'fixture-ownership', 'owned');
+      } finally { db.close(); }
+      const directory = path.join(input.archiveRoot, input.sessionId);
+      fs.mkdirSync(directory, { recursive: true });
+      fs.writeFileSync(path.join(directory, 'fixture.context-archive.json'), 'private fixture archive');
+      fs.writeFileSync(path.join(directory, 'fixture.context-archive.json.pending'), 'private fixture pending');
+      return { legacyIndexAbsent: true, heads: 1, revisions: 1, ownershipRows: 1, archiveFiles: 2 };
+    }, { schema: OPENCLAW_STATE_SCHEMA_SQL, stateRoot, archiveRoot, key: created.key, sessionId });
+    const deleted = await hostInvoke<{ success: boolean; error?: string; operationId?: string; sessionId?: string }>(app, 'sessions', 'delete', { id: created.key });
+    expect(deleted.success, deleted.error).toBe(true);
+    expect(deleted.sessionId).toBe(sessionId);
+    const after = await app.evaluate((_electron, input) => {
+      const fs = process.mainModule!.require('node:fs') as typeof import('node:fs');
+      const path = process.mainModule!.require('node:path') as typeof import('node:path');
+      const { DatabaseSync } = process.mainModule!.require('node:sqlite') as typeof import('node:sqlite');
+      const db = new DatabaseSync(path.join(input.stateRoot, 'state', 'openclaw.sqlite'));
+      try {
+        return { rows: ['context_projection_heads', 'context_projection_revisions', 'context_projection_cleanup']
+          .map(table => ({ table, count: (db.prepare(`SELECT count(*) AS count FROM ${table} WHERE session_key=?`).get(input.key) as { count: number }).count })),
+          archiveDirectoryExists: fs.existsSync(path.join(input.archiveRoot, input.sessionId)) };
+      } finally { db.close(); }
+    }, { stateRoot, archiveRoot, key: created.key, sessionId });
+    expect(after.rows.every(row => row.count === 0)).toBe(true);
+    expect(after.archiveDirectoryExists).toBe(false);
+    const receipt = testInfo.outputPath('context-delete-receipt.json');
+    await writeFile(receipt, JSON.stringify({ driven_by: 'agent', actor: 'playwright-c03',
+      transport: 'built Electron host:invoke -> actual Gateway runtime', fixture: 'seeded context rows and archive files', seeded, deleted, after }, null, 2));
+    await testInfo.attach('context-delete-receipt', { path: receipt, contentType: 'application/json' });
+  } finally { await closeElectronApp(app); }
 });
 test('real Host and Gateway owner receipts reclaim a generation-scoped terminal and preserve archive', async ({ launchElectronApp }, testInfo) => {
   test.setTimeout(240_000);

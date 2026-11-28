@@ -17,6 +17,7 @@
  * alert threshold).
  */
 import { dcsObservability } from "./dcs-observability.js";
+import type { SourceRefV2 } from "../runtime-core/knowledge-owner-read.js";
 import type {
   RetainedEvidenceManifestV1,
   RetainedKnowledgeProjection,
@@ -40,6 +41,11 @@ import {
   resolveInjectionBudgetConfig,
   resetInjectionBudgetConfigCache,
 } from "./injection-budget-config-source.js";
+import {
+  planContextMaintenance,
+  type ContextMaintenanceInput,
+  type ContextMaintenanceDecision,
+} from "./context-maintenance-budget.js";
 
 /**
  * Decision 1 — precedence. Lower index charges the budget first, so when the turn
@@ -192,6 +198,15 @@ export type TurnInjectionEntry = {
 };
 
 export type TurnInjectionLedger = {
+  experienceCatalog?: {
+    available: Array<{ id: string; version: string; sourceDigest: string }>;
+    offered: Array<{ id: string; version: string; chars: number; estimatedTokens: number; lengthBucket: string; source: SourceRefV2 }>;
+    arm: string; checkpointId: string; seed: string | null;
+    selected: Array<{ id: string; version: string; chars: number; estimatedTokens: number; lengthBucket: string }>;
+    compliantCount: number; rejectedCount: number; estimatedTokens: number; actualTokens: null;
+    unmatchedPairings: Array<{ principleId: string; reason: string }>;
+  };
+  maintenance?: ContextMaintenanceDecision;
   knowledgeProjections?: RetainedKnowledgeProjection[];
   retainedEvidence?: RetainedEvidenceManifestV1;
   /** Observed prompt writes outside the managed character limit. No raw text is stored. */
@@ -231,6 +246,8 @@ export type TurnInjectionReservation = {
 };
 
 export type TurnInjectionAccounting = {
+  experienceCatalog?: TurnInjectionLedger["experienceCatalog"];
+  maintenance?: ContextMaintenanceDecision;
   retainedEvidence?: RetainedEvidenceManifestV1;
   promptAccounting?: TurnPromptAccounting;
   turnId: string;
@@ -262,6 +279,22 @@ export type TurnInjectionAccounting = {
 };
 
 const ledgers = new Map<string, TurnInjectionLedger>();
+
+/** Keep the existing character ledger separate from the owner-supplied model window. */
+export function evaluateTurnContextMaintenance(
+  ledger: TurnInjectionLedger,
+  input: ContextMaintenanceInput,
+): ContextMaintenanceDecision {
+  const decision = planContextMaintenance(input);
+  decision.injection = {
+    unit: "characters",
+    total: ledger.budget.total,
+    used: ledger.budget.used,
+    remaining: remainingBudget(ledger.budget),
+  };
+  ledger.maintenance = structuredClone(decision);
+  return decision;
+}
 
 export type TurnPromptAccounting = {
   basePromptChars?: number;
@@ -635,6 +668,8 @@ export function summarizeTurnInjection(ledger: TurnInjectionLedger): TurnInjecti
 
   return {
     turnId: ledger.turnId,
+    ...(ledger.experienceCatalog ? { experienceCatalog: structuredClone(ledger.experienceCatalog) } : {}),
+    ...(ledger.maintenance ? { maintenance: structuredClone(ledger.maintenance) } : {}),
     ...(ledger.retainedEvidence
       ? { retainedEvidence: structuredClone(ledger.retainedEvidence) }
       : {}),

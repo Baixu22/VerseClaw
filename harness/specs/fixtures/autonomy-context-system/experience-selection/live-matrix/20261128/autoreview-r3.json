@@ -1,0 +1,51 @@
+{
+  "findings": [
+    {
+      "title": "[P1] Prevent echoed credentials from reaching persisted Session data",
+      "body": "Upstream response bytes are forwarded unchanged; only the separate wire.response copy is redacted afterward. If an authentication error echoes the bearer key, or a successful SSE frame contains it, the production transport receives the secret and Session retains it in messages. experience-live-case.mts then saves those messages and operations directly into raw.json. Redacting executionError and checking the summary report cannot prevent that earlier write. Reject or sanitize credential-bearing responses before they reach Session, including secrets split across response chunks.",
+      "priority": "P1",
+      "confidence": 0.98,
+      "category": "security",
+      "code_location": {
+        "file_path": "scripts/lib/experience-live-evidence.mjs",
+        "line": 78
+      }
+    },
+    {
+      "title": "[P2] Seal an incomplete report before stopping a failed matrix",
+      "body": "Any case with missing usage, cancellation, a provider failure or another reported issue throws here before the matrix report and integrity manifest are written. Child execution failures stop even earlier. Consequently, the advertised incomplete status is never produced for these runs, and --verify cannot inspect the retained attempt because it requires integrity.json and every scenario's report. Finalize the partial capture on failure, explicitly represent unstarted or missing cases, and preserve the nonzero execution outcome after writing verifiable incomplete evidence.",
+      "priority": "P2",
+      "confidence": 1,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-live-matrix.mjs",
+        "line": 115
+      }
+    },
+    {
+      "title": "[P2] Preserve missing exposure receipts as unknown",
+      "body": "A missing request-exposure receipt is converted to exposed:false without adding an issue. The guarded transport explicitly catches experience wire observation failures and continues the request, so valid usage and a correct artifact can coexist with missing exposure evidence. This summarizer then returns issues:[] and the matrix marks the case captured, treating an observation failure as confirmed non-exposure. Reconcile selected retained pins against each request's exposure receipts and preserve missing coverage as unknown or incomplete.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/experience-live-evidence.mjs",
+        "line": 171
+      }
+    },
+    {
+      "title": "[P2] Detect newly changed dependencies during the capture",
+      "body": "The candidate check hashes only the path list computed before the first worker. If an initially clean dependency outside the explicit list, such as openclaw_runtime/src/agents/sessions/agent-session.ts, changes between cases, subsequent workers load the new implementation while HEAD and hashes(paths) remain unchanged. The run can therefore seal results from different Session implementations under one candidate digest. Recheck the complete changed-source path set as well as its hashes before dispatch and after the final worker, or execute from an immutable source snapshot.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-live-matrix.mjs",
+        "line": 96
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The normalization precedence repair correctly handles the supplied mixed cache-usage shape. Source inspection also confirms that the shared ProviderSpend owner enforces the host token ceiling and retains unknown money for zero-price catalog entries. The completed on-disk capture reports 25 requests, 33,226 tokens and eight matching artifacts. However, the increment still permits echoed credentials to enter persisted Session data, cannot finalize verifiable incomplete runs, converts missing exposure evidence into a negative observation, and misses newly changed dependencies during candidate checks. No tests or live endpoint calls were run.",
+  "overall_confidence": 0.98
+}

@@ -1,0 +1,12 @@
+accepted
+
+对象：C05 实现与 current-view/v1 证据。源码候选 c29df73ef162f4e2d4c8e3a8dbc783588839c04f；证据提交 a96b6c29eb3b9362283789c00c0b57bb122a77f7；组合候选 819ac7cddb898e0a0d1e2d801c6d2332bcdc14be。
+
+1. 已完整读取 context-working-view-recovery.ts、context-gap-recovery.ts 与 context-folding/expand.ts。恢复绑定来源 pin、当前视图 revision/digest、任务执行身份与原 owner；归档先经原 verifier 及 verifyContextUpdateArchive 核对，再选取 payload.content，返回原文片段。恢复不会应用投影。源码在组合候选与 C05 源码提交间逐字节一致（上述三个文件）。
+2. 独立从 a96 Git blobs 复算 manifest 的 7 个 artifact SHA-256，并从 c29 Git blobs 复算 47 个 source portableLfSha256，全部匹配。tests.json 实录 69/69 通过；包括归档原文及 UTF-8 截取、撤权、视图变化、来源 pin/任务变化、共享同缺口限额、超时保留预留等案例。gap-detection.json 明确声明样本检测 1/1、未声明样本漏检 1 且 runtimeAssessment=unknown，与实现一致。
+3. 已完成读取先记录 byteCount/contentDigest，再复核 owner/handle；复核拒绝会以 failed outcome 保留实际读取计量。read-accounting-fix 的最终记录为 working_view_changed、failed、55 bytes，与原片段摘要匹配；撤权记录也保留 55 bytes。未知完成或超时读取保留原 reservation。稳定 gapId 不包含视图/归档引用；重复 request 经 reserveContextReadback admission 返回既有 receipt，不再次展开。
+4. 已读取组合 validation：rootPassed=187、runtimePassed=53、electronPassed=1；Windows 不适用的 POSIX file-mode 用例跳过 1。指定模型 ccs-ai/gpt-6.1-sol 审查 findings=[]、confidence=0.94。electron-delete.json 的 deleted.success=true，投影三个表计数均为 0，归档目录已删除。
+
+本次已补齐前两份报告所列的实际读取与实现核对缺口，未发现需要修复的 C05 产品问题。C05 实现独立验收通过；正式 TF-1010 收口由主 agent 将本报告、已独立通过的 C03 组合验收与当前 Task Forest 依赖状态合并核对后执行。本报告未核对当前图，不将 C06 或其 TF-0950 依赖计为完成。
+
+执行方式：agent 驱动；本验收只读源码和既有证据，未重跑测试。

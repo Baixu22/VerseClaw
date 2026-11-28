@@ -1,0 +1,95 @@
+{
+  "schema": "ContextReadbackCoreManifest/v1",
+  "actor": "codex/context-system-01a2136f",
+  "driven_by": "agent",
+  "candidateSourceCommit": "b157c50f50b6b8fecbec6773151a60d89a528f75",
+  "base": "9eccf3626f8ff95c3d5a2a13aabc63f64ad5feeb",
+  "sourceFiles": [
+    {
+      "path": "README.ja-JP.md",
+      "sha256": "8664557b986da4dc22a7af697d1593ffe182d49f6ce8d9547b203f3dc2b35fd3"
+    },
+    {
+      "path": "README.md",
+      "sha256": "dcccf98e097a35176fcea1fc9e8a6c9d2184f00b22c5ef5dfe9b16b95aa67e3d"
+    },
+    {
+      "path": "README.ru-RU.md",
+      "sha256": "29f37426e8729c64ce06deaafa356097730b8e8d38b3cbea4bbbb7b970b5fa6a"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "sha256": "702f5f3419a8855a30b104a37296883ef55f522a4634ed344b1bba6d09da0846"
+    },
+    {
+      "path": "docs/modules/context-and-memory.md",
+      "sha256": "92418e9901438fb7a5fda2b1aabf0e752aa90c8af2a0b87c319704db099b16c9"
+    },
+    {
+      "path": "harness/specs/tasks/autonomy-context-c05.md",
+      "sha256": "9ff3093844cfa86e93d2821721f68c46836c8814431837a2ade0d80b12b7a3cd"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+      "sha256": "03dcf7dc73ab74e4d98d17c3d7af3f8179c183efa8ce79497676b12f6c4dbd48"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+      "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+    },
+    {
+      "path": "shared/task-system/context-readback.ts",
+      "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+    },
+    {
+      "path": "shared/task-system/store.ts",
+      "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+    },
+    {
+      "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+      "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+    },
+    {
+      "path": "tests/unit/fixtures/context-readback-process.mjs",
+      "sha256": "d1e5b62e958f0bd6a7e893539857a0f84ef0ba2d52149fa73a51326718ea795d"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "gap-detection.json",
+      "sha256": "5dd85550894dffc102d7a9d1819536f357da0adac9cab37e23baef1805e30396",
+      "rawPath": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3\\gap-detection.json",
+      "rawSha256": "f474750605a568187058250b93327fb592a15f699e16d068b0a5fd5b937cba87"
+    },
+    {
+      "file": "recall-receipts.json",
+      "sha256": "7c6743df1917ae2b25c2a875173ef2277e44240b5b8f28dfd4999a73e6a57dc8",
+      "rawPath": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3\\recall-receipts.json",
+      "rawSha256": "6c80b9e75dd6a7d19d94a46eaca1ef947ff869b0c01b00fbd061f7ef1d78490c"
+    },
+    {
+      "file": "unresolved-gaps.json",
+      "sha256": "d49721bde293149b518b89bea77288750f3f3d06322d520ed1561c7e9b59435d",
+      "rawPath": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3\\unresolved-gaps.json",
+      "rawSha256": "4deb17c88a24bcee95ae89f3c1d28021c3b04227ab02adad8b4ef2fcb82a3f1b"
+    },
+    {
+      "file": "review.json",
+      "sha256": "a72d531249e63f59d6c127c59df9f260b805db4afcb36a354c47b3cf8feec704",
+      "rawPath": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4.json",
+      "rawSha256": "9f28906a899f8194ae7a1d169839ebfb0724d46c618db9940b2e372744310162"
+    },
+    {
+      "file": "validation.json",
+      "sha256": "cd626390070007c48286f6efcb042e4842b24dfb6027679b1e91e29074212410"
+    }
+  ],
+  "status": "development-verified",
+  "node": "TF-1009",
+  "encoding": "utf-8",
+  "newline": "LF",
+  "recomputationScript": {
+    "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\seal-readback-core.py",
+    "sha256": "17f277e2c78168acf3f866c958329c44c989e6ad176a87d17cc499379bb27f10"
+  }
+}

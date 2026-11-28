@@ -98,6 +98,12 @@ export function resolvePromptAuthorityMode(value: string | undefined): "warn" | 
  */
 export const BUILTIN_PROMPT_CONTRIBUTION_DECLARATIONS = [
   {
+    source: "autonomy-working-view",
+    authority: ["replace_messages"],
+    scope: ["message_replacement"],
+    reason: "Explicit pilot of the versioned Context owner working view",
+  },
+  {
     source: "compass-ssp",
     authority: ["append_instruction"],
     scope: ["system_prompt"],

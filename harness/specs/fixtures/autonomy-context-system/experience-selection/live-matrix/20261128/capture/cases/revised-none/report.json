@@ -1,0 +1,172 @@
+{
+  "id": "revised-none",
+  "arm": "no-experience",
+  "checkpoint": "after-advice-revision",
+  "outcome": "success",
+  "issues": [],
+  "requestCount": 3,
+  "knownTokens": 3593,
+  "actualModelTokens": 3593,
+  "actualCostUsd": null,
+  "wallMs": 10027,
+  "artifactDigest": "sha256:56c56f071f85d3f6caaf856ae45fba3381a194327ab666e19949bee71eb0cfe8",
+  "selection": {
+    "available": [
+      {
+        "id": "inspect-currency",
+        "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+      },
+      {
+        "id": "migrate-columns",
+        "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+        "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+      },
+      {
+        "id": "inspect-order",
+        "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+      },
+      {
+        "id": "inspect-ids",
+        "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+      },
+      {
+        "id": "audit-total",
+        "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+        "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986"
+      }
+    ],
+    "arm": "no-experience",
+    "checkpointId": "after-advice-revision",
+    "seed": null,
+    "selected": [],
+    "compliantCount": 5,
+    "rejectedCount": 0,
+    "estimatedTokens": 0,
+    "actualTokens": null,
+    "unmatchedPairings": []
+  },
+  "rows": [
+    {
+      "label": "sum-v1",
+      "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+      "applicable": false,
+      "available": false,
+      "selected": false,
+      "exposed": false,
+      "adopted": false,
+      "cited": false
+    },
+    {
+      "label": "sum-v2",
+      "version": "00ce5536332dd34265c69e5c1d7a1b832b93772ffd0bbde852cde8006b8079e3",
+      "applicable": true,
+      "available": true,
+      "selected": false,
+      "exposed": false,
+      "adopted": false,
+      "cited": false
+    },
+    {
+      "label": "ids",
+      "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+      "applicable": true,
+      "available": true,
+      "selected": false,
+      "exposed": false,
+      "adopted": false,
+      "cited": false
+    },
+    {
+      "label": "order",
+      "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+      "applicable": true,
+      "available": true,
+      "selected": false,
+      "exposed": false,
+      "adopted": false,
+      "cited": false
+    },
+    {
+      "label": "migration",
+      "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+      "applicable": false,
+      "available": true,
+      "selected": false,
+      "exposed": false,
+      "adopted": false,
+      "cited": false
+    },
+    {
+      "label": "currency",
+      "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+      "applicable": false,
+      "available": true,
+      "selected": false,
+      "exposed": false,
+      "adopted": false,
+      "cited": false
+    }
+  ],
+  "usageRows": [
+    {
+      "sequence": 1,
+      "requestId": "ctx-final-f083c016265b7cfd0f11",
+      "callId": "experience-live-1795845888883:revised-none:model:1",
+      "usage": {
+        "input": 906,
+        "output": 74,
+        "cacheRead": 140,
+        "cacheWrite": 0,
+        "total": 1120
+      },
+      "models": [
+        "space-bunny"
+      ],
+      "responseIds": [
+        "01a220c33d2870aaad737eb74cde3a35"
+      ],
+      "complete": true
+    },
+    {
+      "sequence": 2,
+      "requestId": "ctx-final-5d8d74889adbe9837b86",
+      "callId": "experience-live-1795845888883:revised-none:model:2",
+      "usage": {
+        "input": 104,
+        "output": 75,
+        "cacheRead": 1046,
+        "cacheWrite": 0,
+        "total": 1225
+      },
+      "models": [
+        "space-bunny"
+      ],
+      "responseIds": [
+        "01a220c346a478f9b60f81772d92dc13"
+      ],
+      "complete": true
+    },
+    {
+      "sequence": 3,
+      "requestId": "ctx-final-b879d3c9e9bfc923400e",
+      "callId": "experience-live-1795845888883:revised-none:model:3",
+      "usage": {
+        "input": 78,
+        "output": 20,
+        "cacheRead": 1150,
+        "cacheWrite": 0,
+        "total": 1248
+      },
+      "models": [
+        "space-bunny"
+      ],
+      "responseIds": [
+        "01a220c358a27da080d9894af3db61ac"
+      ],
+      "complete": true
+    }
+  ]
+}

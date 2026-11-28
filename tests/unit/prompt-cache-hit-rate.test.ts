@@ -32,7 +32,7 @@ describe("prompt cache hit-rate metric", () => {
   it("counts cache-served prompt tokens and reports a hit rate", () => {
     const first = recordPromptCacheHitRateSample({
       sessionId: "s1",
-      usage: { input: 100, cacheRead: 900 },
+      usage: { input: 100, cacheRead: 900, cacheWrite: 0 },
     });
     expect(first?.observations).toBe(1);
     expect(first?.cacheReadTokens).toBe(900);
@@ -43,7 +43,7 @@ describe("prompt cache hit-rate metric", () => {
     // Second turn: input 100 uncached + 300 cache-served = 400 prompt tokens.
     const second = recordPromptCacheHitRateSample({
       sessionId: "s1",
-      usage: { input: 100, cacheRead: 300 },
+      usage: { input: 100, cacheRead: 300, cacheWrite: 0 },
     });
     expect(second?.observations).toBe(2);
     expect(second?.cacheReadTokens).toBe(1200);
@@ -51,10 +51,17 @@ describe("prompt cache hit-rate metric", () => {
     expect(second?.hitRate).toBeCloseTo(1200 / 1400, 6);
   });
 
-  it("treats cache-served tokens as the whole prompt when input is absent", () => {
+  it("keeps a missing input or cache-write denominator unknown", () => {
+    expect(
+      recordPromptCacheHitRateSample({ sessionId: "s2", usage: { cacheRead: 500 } }),
+    ).toBeNull();
+    expect(
+      recordPromptCacheHitRateSample({ sessionId: "s2", usage: { input: 0, cacheRead: 500 } }),
+    ).toBeNull();
+    expect(readPromptCacheHitRate({ sessionId: "s2" })).toBeNull();
     const sample = recordPromptCacheHitRateSample({
       sessionId: "s2",
-      usage: { cacheRead: 500 },
+      usage: { input: 0, cacheRead: 500, cacheWrite: 0 },
     });
     expect(sample?.totalPromptTokens).toBe(500);
     expect(sample?.hitRate).toBe(1);
@@ -62,8 +69,12 @@ describe("prompt cache hit-rate metric", () => {
 
   it("ignores samples without a usable cacheRead instead of guessing", () => {
     expect(recordPromptCacheHitRateSample({ sessionId: "s3", usage: { input: 50 } })).toBeNull();
-    expect(recordPromptCacheHitRateSample({ sessionId: "s3", usage: { cacheRead: Number.NaN } })).toBeNull();
-    expect(recordPromptCacheHitRateSample({ sessionId: "s3", usage: { cacheRead: -5 } })).toBeNull();
+    expect(
+      recordPromptCacheHitRateSample({ sessionId: "s3", usage: { cacheRead: Number.NaN } }),
+    ).toBeNull();
+    expect(
+      recordPromptCacheHitRateSample({ sessionId: "s3", usage: { cacheRead: -5 } }),
+    ).toBeNull();
     expect(readPromptCacheHitRate({ sessionId: "s3" })).toBeNull();
   });
 
@@ -74,9 +85,12 @@ describe("prompt cache hit-rate metric", () => {
       sessionId: "s4",
       sessionKey: "session-key",
       promptCacheKey: "shared-cache-key",
-      usage: { input: 10, cacheRead: 90 },
+      usage: { input: 10, cacheRead: 90, cacheWrite: 0 },
     });
-    const byKey = readPromptCacheHitRate({ sessionId: "other", promptCacheKey: "shared-cache-key" });
+    const byKey = readPromptCacheHitRate({
+      sessionId: "other",
+      promptCacheKey: "shared-cache-key",
+    });
     expect(byKey?.observations).toBe(1);
   });
 
@@ -84,7 +98,7 @@ describe("prompt cache hit-rate metric", () => {
     beginPromptCacheObservation({ ...baseParams, sessionId: "s5" });
     const sample = recordPromptCacheHitRateSample({
       sessionId: "s5",
-      usage: { input: 0, cacheRead: 400 },
+      usage: { input: 0, cacheRead: 400, cacheWrite: 0 },
     });
     expect(sample?.provider).toBe("anthropic");
     expect(sample?.modelId).toBe("claude-sonnet-4");
@@ -94,7 +108,10 @@ describe("prompt cache hit-rate metric", () => {
     // Turn 1 establishes a warm cacheRead baseline.
     beginPromptCacheObservation({ ...baseParams, sessionId: "s6" });
     completePromptCacheObservation({ sessionId: "s6", usage: { cacheRead: 10_000 } });
-    recordPromptCacheHitRateSample({ sessionId: "s6", usage: { input: 0, cacheRead: 10_000 } });
+    recordPromptCacheHitRateSample({
+      sessionId: "s6",
+      usage: { input: 0, cacheRead: 10_000, cacheWrite: 0 },
+    });
 
     // Turn 2 changes the prompt prefix and drops cacheRead past the stability
     // ratio (0.95) and the 1000-token floor, which is what attribution flags.
@@ -113,7 +130,7 @@ describe("prompt cache hit-rate metric", () => {
 
     const window = recordPromptCacheHitRateSample({
       sessionId: "s6",
-      usage: { input: 0, cacheRead: 10 },
+      usage: { input: 0, cacheRead: 10, cacheWrite: 0 },
       broke: true,
     });
     expect(window?.breaks).toBe(1);
@@ -121,8 +138,14 @@ describe("prompt cache hit-rate metric", () => {
   });
 
   it("aggregates across distinct keys", () => {
-    recordPromptCacheHitRateSample({ sessionId: "a", usage: { input: 0, cacheRead: 100 } });
-    recordPromptCacheHitRateSample({ sessionId: "b", usage: { input: 100, cacheRead: 100 } });
+    recordPromptCacheHitRateSample({
+      sessionId: "a",
+      usage: { input: 0, cacheRead: 100, cacheWrite: 0 },
+    });
+    recordPromptCacheHitRateSample({
+      sessionId: "b",
+      usage: { input: 100, cacheRead: 100, cacheWrite: 0 },
+    });
     const agg = readAggregatedPromptCacheHitRate();
     expect(agg.observations).toBe(2);
     expect(agg.cacheReadTokens).toBe(200);
@@ -133,13 +156,16 @@ describe("prompt cache hit-rate metric", () => {
   it("stays bounded: clamping caps absurd token counts", () => {
     const sample = recordPromptCacheHitRateSample({
       sessionId: "s7",
-      usage: { input: 0, cacheRead: Number.MAX_SAFE_INTEGER },
+      usage: { input: 0, cacheRead: Number.MAX_SAFE_INTEGER, cacheWrite: 0 },
     });
     expect(sample?.cacheReadTokens).toBeLessThanOrEqual(1_000_000_000);
   });
 
   it("is accounting only: the reset used by attribution clears it too", () => {
-    recordPromptCacheHitRateSample({ sessionId: "s8", usage: { input: 0, cacheRead: 10 } });
+    recordPromptCacheHitRateSample({
+      sessionId: "s8",
+      usage: { input: 0, cacheRead: 10, cacheWrite: 0 },
+    });
     expect(readAggregatedPromptCacheHitRate().observations).toBe(1);
     // resetPromptCacheObservabilityForTest must clear both, otherwise tests
     // would leak metric state across attribution-only resets.

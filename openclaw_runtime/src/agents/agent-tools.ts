@@ -65,14 +65,15 @@ import {
 } from "./agent-tools.read.js";
 import { cleanToolSchemaForGemini, normalizeToolParameters } from "./agent-tools.schema.js";
 import type { AnyAgentTool } from "./agent-tools.types.js";
-import { createPersistentTaskTool } from './tools/persistent-task-tool.js';
-import { createExecutionTaskGuard } from './execution-task-guard.js';
+import { createPersistentTaskTool } from "./tools/persistent-task-tool.js";
+import { createExecutionTaskGuard } from "./execution-task-guard.js";
 import { extractApplyPatchTargetPaths } from "./apply-patch-paths.js";
 import { createApplyPatchTool, parsePatchText } from "./apply-patch.js";
 import { createMemoryQueryTool } from "../runtime-core/memory-query-tool.js";
 import { createMemorySelfEditTools } from "../runtime-core/memory-self-edit-adapter.js";
 import type { BlockStoreApi, ContextBlockSink } from "../context-engine/block.js";
 import { createDcsContextAgentTools } from "./tools/context-agent-tools.js";
+import type { ContextWorkingViewRuntime } from "./embedded-agent-runner/context-working-view-runtime.js";
 import type { WorkspaceFactService } from "../context-engine/factstore/workspace-fact-service.js";
 import {
   isCodingParseOnTouchEnabled,
@@ -611,6 +612,7 @@ export function createOpenClawCodingTools(options?: {
    * When provided with sessionId, registers real context_* agent tools.
    */
   dcsBlockStore?: Pick<BlockStoreApi, "query" | "queryByEntity">;
+  contextWorkingView?: Pick<ContextWorkingViewRuntime, "update" | "inspect">;
   /** DCS Stage 5: sink for context_write notes admissions. */
   dcsContextBlockSink?: ContextBlockSink;
   /** Optional agency role for context_write whitelist (defaults to implementer). */
@@ -1109,6 +1111,7 @@ export function createOpenClawCodingTools(options?: {
   // DCS Stage 5: register context_read / context_search / context_write when
   // attempt/compact supplied BlockStore (+ sink for write) and session id.
   const dcsContextTools = createDcsContextAgentTools({
+    workingView: options?.contextWorkingView,
     sessionId: options?.sessionId,
     archiveRecallRetention:
       options?.config?.runtime?.contextFamily?.archiveRecallRetention?.enabled === true,
@@ -1354,6 +1357,7 @@ export function createOpenClawCodingTools(options?: {
             workspace: workspaceRoot,
             sessionKey: options.sessionKey,
             generation: options.sessionId,
+            runId: options.runId,
             inheritedToolAllowlist: taskReviewToolAllowlist,
             inheritedToolDenylist,
           }),
@@ -1528,7 +1532,14 @@ export function createOpenClawCodingTools(options?: {
     }),
   );
   options?.recordToolPrepStage?.("schema-normalization");
-  const taskGuard = normalized.length ? createExecutionTaskGuard(workspaceRoot ?? codingRoot, options?.sessionKey, options?.sessionId, options?.runId) : null;
+  const taskGuard = normalized.length
+    ? createExecutionTaskGuard(
+        workspaceRoot ?? codingRoot,
+        options?.sessionKey,
+        options?.sessionId,
+        options?.runId,
+      )
+    : null;
   const withHooks = normalized.map((tool) =>
     wrapToolWithBeforeToolCallHook(
       options?.stage4ToolGuard

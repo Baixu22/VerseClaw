@@ -1,0 +1,57 @@
+{
+  "actor": "codex/context-relay-01a21bcc",
+  "driven_by": "agent",
+  "candidateBase": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+  "candidateSourceCommit": "c29df73ef162f4e2d4c8e3a8dbc783588839c04f",
+  "schema": "CurrentViewDetection/v1",
+  "declaredSample": {
+    "expectedGaps": 1,
+    "detectedGaps": 1
+  },
+  "undeclaredSample": {
+    "oracleLosses": 1,
+    "detectedLosses": 0,
+    "missedLosses": 1,
+    "runtimeAssessment": "unknown"
+  },
+  "refusalControls": 9,
+  "incorrectContentRecoveries": 0,
+  "partialReads": 2,
+  "budgetAborts": 2,
+  "observation": {
+    "driven_by": "agent",
+    "detected": {
+      "gaps": [
+        {
+          "taskNodeId": "2f7f5732-1b07-4dfd-baba-cbe26211fbd2",
+          "reason": "source_selector_not_verbatim",
+          "resourceId": "ctx:01a21bf4-bbdc-7c61-85cb-edf7b3846a71/observation/fixture-file",
+          "selector": "C0+55",
+          "checksum": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "sourceRevision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+          "gapId": "gap_53ffb3732c5b9f086f042c5cfad23433cd0eead6e487d3163eb505e1f02fa558",
+          "workingView": {
+            "revision": 1,
+            "digest": "sha256:96eb368f8045ca1557b2acbac942476c4f66199c4d9c91b633e5624d4f603e2e"
+          },
+          "sourcePin": {
+            "itemId": "ctx:01a21bf4-bbdc-7c61-85cb-edf7b3846a71/observation/fixture-file",
+            "revision": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+            "digest": "sha256:91959fd682b3c6a44107a5fe68e1746d4e4ae9de2fbaf06ace2929226be4fb81",
+            "offset": 0,
+            "length": 55
+          }
+        }
+      ],
+      "detectionBasis": "declared-working-view-pins",
+      "unassessedLosses": "unknown"
+    },
+    "undeclared": {
+      "gaps": [],
+      "detectionBasis": "declared-working-view-pins",
+      "unassessedLosses": "unknown"
+    },
+    "externalGraderLosses": 1,
+    "detectedUndeclaredLosses": 0
+  }
+}

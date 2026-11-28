@@ -60,6 +60,14 @@ export type ContextExpandDeps = {
   blockStore?: Pick<BlockStoreApi, "query">;
   workspaceRoot?: string;
   verifyArchive?: typeof verifyContextArchiveHandle;
+  /** Original owner selects readable content after the complete archive payload verifies. */
+  selectArchiveContent?: (verified: Extract<Awaited<ReturnType<typeof verifyContextArchiveHandle>>, { ok: true }>) => string;
+  /** Injected original transcript owner; absent readers preserve the existing refusal. */
+  readTranscript?: (resourceId: string) => {
+    content: string;
+    revision: string;
+    sourceSessionId: string;
+  } | null;
   now?: () => string;
   hash?: ContextHashFn;
 };
@@ -216,7 +224,15 @@ async function resolveArchive(resourceId: string, checksum: string, deps: Contex
   }
   const sourceSessionId = verified.handle.source?.sessionId;
   const payload = verified.payload;
-  const content = typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+  let content: string;
+  try {
+    content = deps.selectArchiveContent
+      ? deps.selectArchiveContent(verified)
+      : typeof payload === "string" ? payload : JSON.stringify(payload, null, 2);
+    if (typeof content !== "string") throw new Error("archive_content_invalid");
+  } catch {
+    return { ok: false, diagnostic: diagnostic("owner_unavailable", "Archive owner could not select readable content.", { resourceId }) };
+  }
   return {
     ok: true,
     content,
@@ -232,6 +248,24 @@ async function resolveResource(
   checksum: string | undefined,
   deps: ContextExpandDeps,
 ): Promise<ResolvedResource> {
+  if (owner === "transcript" && deps.readTranscript) {
+    try {
+      const source = deps.readTranscript(resourceId);
+      if (!source)
+        return { ok: false, diagnostic: diagnostic("missing_resource", "Transcript source is not available.", { resourceId }) };
+      if (
+        typeof source.content !== "string" || typeof source.revision !== "string" || !source.revision ||
+        source.sourceSessionId !== scopeSessionId ||
+        source.sourceSessionId !== deps.requester.sessionId
+      )
+        return { ok: false, diagnostic: diagnostic("session_mismatch", "Transcript source does not match the current owner.", { resourceId }) };
+      if (source.content.length > CONTEXT_EXPAND_MAX_RESOURCE_CHARS)
+        return { ok: false, diagnostic: diagnostic("limit_exceeded", "Transcript source exceeds the owner read limit.", { resourceId }) };
+      return { ok: true, ...source };
+    } catch {
+      return { ok: false, diagnostic: diagnostic("owner_unavailable", "Transcript owner could not be read.", { resourceId }) };
+    }
+  }
   switch (owner) {
     case "workspace-file":
       return resolveWorkspaceFile(resourceId, deps);

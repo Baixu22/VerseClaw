@@ -55,11 +55,32 @@ const NodeHostSchema = z
 
 const RuntimeFeatureSchema = z
   .object({
-    providerBudget: z.object({
-      host: z.object({ maxTokens: z.number().int().nonnegative().optional(), maxCostUsd: z.number().nonnegative().max(9_000_000).optional() }).strict().optional(),
-      project: z.object({ maxTokens: z.number().int().nonnegative().optional(), maxCostUsd: z.number().nonnegative().max(9_000_000).optional() }).strict().optional(),
-      session: z.object({ maxTokens: z.number().int().nonnegative().optional(), maxCostUsd: z.number().nonnegative().max(9_000_000).optional() }).strict().optional(),
-    }).strict().optional(),
+    providerBudget: z
+      .object({
+        host: z
+          .object({
+            maxTokens: z.number().int().nonnegative().optional(),
+            maxCostUsd: z.number().nonnegative().max(9_000_000).optional(),
+          })
+          .strict()
+          .optional(),
+        project: z
+          .object({
+            maxTokens: z.number().int().nonnegative().optional(),
+            maxCostUsd: z.number().nonnegative().max(9_000_000).optional(),
+          })
+          .strict()
+          .optional(),
+        session: z
+          .object({
+            maxTokens: z.number().int().nonnegative().optional(),
+            maxCostUsd: z.number().nonnegative().max(9_000_000).optional(),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict()
+      .optional(),
     handoff: z
       .object({
         enabled: z.boolean().optional(),
@@ -118,7 +139,7 @@ const RuntimeFeatureSchema = z
           })
           .strict()
           .optional(),
-        "compass": z
+        compass: z
           .object({
             enabled: z.boolean().optional(),
           })
@@ -227,6 +248,7 @@ const RuntimeFeatureSchema = z
       .optional(),
     contextFamily: z
       .object({
+        workingView: z.object({ enabled: z.boolean().optional() }).strict().optional(),
         archiveRecallRetention: z.object({ enabled: z.boolean().optional() }).strict().optional(),
         observationMasking: z
           .object({
@@ -288,9 +310,24 @@ const RuntimeFeatureSchema = z
               .object({
                 enabled: z.boolean().optional(),
                 maxRunsPerSession: z.number().int().min(0).max(1000).optional(),
-                maxOutputBytesPerRun: z.number().int().min(1024).max(1024 * 1024 * 1024).optional(),
-                runTtlMs: z.number().int().min(0).max(30 * 24 * 60 * 60 * 1000).optional(),
-                sweepIntervalMs: z.number().int().min(1000).max(24 * 60 * 60 * 1000).optional(),
+                maxOutputBytesPerRun: z
+                  .number()
+                  .int()
+                  .min(1024)
+                  .max(1024 * 1024 * 1024)
+                  .optional(),
+                runTtlMs: z
+                  .number()
+                  .int()
+                  .min(0)
+                  .max(30 * 24 * 60 * 60 * 1000)
+                  .optional(),
+                sweepIntervalMs: z
+                  .number()
+                  .int()
+                  .min(1000)
+                  .max(24 * 60 * 60 * 1000)
+                  .optional(),
               })
               .strict()
               .optional(),
@@ -377,7 +414,7 @@ const RuntimeFeatureSchema = z
         writeJournal: z.object({ enabled: z.boolean().optional() }).strict().optional(),
         autoVerify: z
           .object({
-            enabled: z.union([z.boolean(), z.literal('auto')]).optional(),
+            enabled: z.union([z.boolean(), z.literal("auto")]).optional(),
             timeoutSeconds: z.number().int().min(1).max(90).optional(),
             command: z.string().trim().min(1).max(2000).optional(),
           })

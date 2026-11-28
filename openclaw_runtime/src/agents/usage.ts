@@ -138,11 +138,13 @@ export function normalizeUsage(raw?: UsageLike | null): NormalizedUsage | undefi
   const cacheRead = normalizeTokenCount(
     raw.cacheRead ??
       raw.cache_read ??
-      raw.cache_read_input_tokens ??
+      // OpenAI-compatible relays may also emit zero-filled Anthropic/Kimi aliases.
+      // Read the prompt-cache breakdown before those compatibility placeholders.
       raw.prompt_cache_hit_tokens ??
-      raw.cached_tokens ??
       raw.input_tokens_details?.cached_tokens ??
-      raw.prompt_tokens_details?.cached_tokens,
+      raw.prompt_tokens_details?.cached_tokens ??
+      raw.cache_read_input_tokens ??
+      raw.cached_tokens,
   );
 
   const explicitCacheMiss = raw.prompt_cache_miss_tokens;

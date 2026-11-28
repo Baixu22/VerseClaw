@@ -303,8 +303,8 @@ function clampWindowTokens(value: number): number {
 
 /**
  * Record one turn's cache usage into the bounded hit-rate window for this key.
- * Returns the updated window, or null when the provider reported no usable
- * cacheRead value (in which case nothing is counted rather than guessing).
+ * A hit rate requires all three input categories; incomplete usage cannot be
+ * interpreted as a cache-only request or a known zero cache-write cost.
  */
 export function recordPromptCacheHitRateSample(params: {
   promptCacheKey?: string;
@@ -316,18 +316,21 @@ export function recordPromptCacheHitRateSample(params: {
 }): PromptCacheHitRateWindow | null {
   const cacheRead = params.usage?.cacheRead;
   const input = params.usage?.input;
-  if (typeof cacheRead !== "number" || !Number.isFinite(cacheRead) || cacheRead < 0) {
+  const cacheWrite = params.usage?.cacheWrite;
+  if (
+    ![cacheRead, input, cacheWrite].every(
+      (value) => typeof value === "number" && Number.isFinite(value) && value >= 0,
+    )
+  ) {
     return null;
   }
-  const promptTokens = typeof input === "number" && Number.isFinite(input) && input > 0
-    ? input + cacheRead
-    : cacheRead;
+  const promptTokens = input! + cacheRead! + cacheWrite!;
   if (promptTokens <= 0) return null;
 
   const key = buildTrackerKey(params);
   const previous = hitRateWindows.get(key);
   const next: PromptCacheHitRateAccumulator = {
-    cacheReadTokens: clampWindowTokens((previous?.cacheReadTokens ?? 0) + cacheRead),
+    cacheReadTokens: clampWindowTokens((previous?.cacheReadTokens ?? 0) + cacheRead!),
     totalPromptTokens: clampWindowTokens((previous?.totalPromptTokens ?? 0) + promptTokens),
     observations: (previous?.observations ?? 0) + 1,
     breaks: (previous?.breaks ?? 0) + (params.broke ? 1 : 0),

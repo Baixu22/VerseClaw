@@ -18,6 +18,9 @@ export const pluginSdkDocMetadata = {
   core: {
     category: "core",
   },
+  "knowledge-retrieval": {
+    category: "runtime",
+  },
   health: {
     category: "core",
   },

@@ -1,0 +1,403 @@
+{
+  "driven_by": "agent",
+  "scenario": "sealed-postseal-checkpoint-change",
+  "requests": [],
+  "actualBundles": [
+    {
+      "schema": "ContextBundle/v1",
+      "bundleId": "bundle_e4f48341-784a-414c-814f-c5a663c941e1",
+      "plan": {
+        "schema": "CompilePlan/v1",
+        "planId": "plan_e4f48341-784a-414c-814f-c5a663c941e1",
+        "sessionKey": "agent:main:c06-http",
+        "runId": "c06-http-sealed-postseal-checkpoint-change",
+        "policyDigest": "49ae4fddce0451f75ab207a392c8b51394d39abc9998027a705b29a677ffced1",
+        "preSealProducers": [
+          {
+            "producerId": "compass-ssp",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "cvk-message-replacement",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "dcs-knowledge",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "dcs-working-memory",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "dcs-tool-registry",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "cvk-system-prompt-addition",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "role-memory-injection",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "vtoken-packer",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "memory-pilot-injection",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "compaction-summarizer",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "compass-retrieval",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "role-spawn-memory-pack",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "embedded-system-prompt",
+            "producerVersion": "1",
+            "applied": true
+          },
+          {
+            "producerId": "session-start-injection",
+            "producerVersion": "1",
+            "applied": false
+          },
+          {
+            "producerId": "btw-side-question",
+            "producerVersion": "1",
+            "applied": false
+          }
+        ],
+        "postSealTransformIds": [
+          "transport-cache-boundary-strip",
+          "transport-provider-headers",
+          "transport-wire-serialization"
+        ],
+        "callIndex": {
+          "attemptIndex": 0,
+          "planRevision": 0,
+          "modelCallIndex": 0,
+          "wireAttemptIndex": 0
+        },
+        "createdAt": 1795786090605,
+        "planDigest": "f1c46167103c0a0ea603f212baeb3f810c0675de10d9611ce3cfc5dcf608da85"
+      },
+      "systemPrompt": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n<!-- OPENCLAW_CACHE_BOUNDARY -->\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"a08ccb22-835f-4afc-b517-3cdf4836a148\",\"revision\":1,\"digest\":\"a703ba11ff7eb5cc5bc4dc4d8eceaece657fa3594d3557d89e696197ffd96104\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-v5Lya0\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:a08ccb22-835f-4afc-b517-3cdf4836a148\"}\n</PERSISTENT_TASK_CONTRACT>",
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Follow the local scripted provider through read, inspect, condense and restore."
+            }
+          ],
+          "timestamp": 1795786090598
+        }
+      ],
+      "appliedProducerIds": [
+        "embedded-system-prompt"
+      ],
+      "selectedRefs": [],
+      "omittedRefs": [
+        "ref:context:context-block%3Aknowledge:893b0719796bf818cc016f36564db938aa33ba303445501d71f6c997ad4f5b7e",
+        "ref:context:context-block%3Aworking-memory%3Aworking_memory:0e90ceeb0197e3363b540dfed51aeabed145da25983e874b943cc4d0155e5d15",
+        "ref:context:context-block%3Acvk%3Atool_registry:489aa5964c05295769dcf2754712708f187f9177b0c71497326c2bf52cf1f410"
+      ],
+      "budgetSummary": "{\"unit\":\"chars\",\"charsRequested\":0,\"charsApplied\":0}",
+      "policyDigest": "49ae4fddce0451f75ab207a392c8b51394d39abc9998027a705b29a677ffced1",
+      "sealed": true,
+      "createdAt": 1795786090605,
+      "bundleDigest": "6ea049a5d3b6deda79a13aa4a9db732fe498c1860232aac1916ad372e43f7ca7"
+    }
+  ],
+  "snapshots": [
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-ed4af01b19df31bce5f2",
+      "turnId": "c06-http-sealed-postseal-checkpoint-change-turn",
+      "sessionKey": "agent:main:c06-http",
+      "runId": "c06-http-sealed-postseal-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "sealed": true,
+      "sealCoverage": "enforced",
+      "systemPromptDigest": "sha256:9e9dd235db1f337ab85bf9bfa621e0b19aec95ce988e357e1e1d9cf00dc2c4e6",
+      "messagesDigest": "sha256:55e8e4a13400f076b03768a47f50fb91a33e458a3ae28f5335c8a0fe020f2708",
+      "contextCompositionDigest": "sha256:613bf9bb4943e80a5175c53ff4189c714a96749f89599ff6b67ac3baaffb7bb3",
+      "providerRequestDigest": "sha256:53230c394219ca689912f74cd73e6edfb6e2c74f0834fd581f72b3bfd3b82ed5",
+      "budgetDigest": "sha256:94b45490b7a49683e906d79d1f781f27c5ac0c82b7ad42e856113ab1e4d4d188",
+      "budget": {
+        "turnId": "c06-http-sealed-postseal-checkpoint-change-turn",
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {
+            "persistent-task-contract": {
+              "target": "system_prompt",
+              "charsApplied": 853
+            }
+          },
+          "basePromptChars": 144
+        },
+        "total": 6000,
+        "charsApplied": 0,
+        "charsRequested": 0,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 6000,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {},
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "rc03PlanId": "plan_e4f48341-784a-414c-814f-c5a663c941e1",
+      "bundleDigest": "6ea049a5d3b6deda79a13aa4a9db732fe498c1860232aac1916ad372e43f7ca7",
+      "createdAt": 1795786090607
+    }
+  ],
+  "originalTranscript": [
+    {
+      "type": "model_change",
+      "id": "f1f5660f",
+      "parentId": null,
+      "timestamp": "2026-11-27T13:28:10.597Z",
+      "provider": "openai",
+      "modelId": "c06-local"
+    },
+    {
+      "type": "thinking_level_change",
+      "id": "e019b5fc",
+      "parentId": "f1f5660f",
+      "timestamp": "2026-11-27T13:28:10.597Z",
+      "thinkingLevel": "off"
+    },
+    {
+      "type": "message",
+      "id": "35ea8b81",
+      "parentId": "e019b5fc",
+      "timestamp": "2026-11-27T13:28:10.600Z",
+      "message": {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Follow the local scripted provider through read, inspect, condense and restore."
+          }
+        ],
+        "timestamp": 1795786090598
+      }
+    },
+    {
+      "type": "message",
+      "id": "ffb117ed",
+      "parentId": "35ea8b81",
+      "timestamp": "2026-11-27T13:28:10.616Z",
+      "message": {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": ""
+          }
+        ],
+        "api": "openai-completions",
+        "provider": "openai",
+        "model": "c06-local",
+        "usage": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 0,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "error",
+        "errorMessage": "RC-03 seal rejected provider-system-prompt at post-seal: content-changed",
+        "timestamp": 1795786090616
+      }
+    }
+  ],
+  "diagnostics": {
+    "errors": [],
+    "messages": [
+      {
+        "role": "user",
+        "content": [
+          {
+            "type": "text",
+            "text": "Follow the local scripted provider through read, inspect, condense and restore."
+          }
+        ],
+        "timestamp": 1795786090598
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": ""
+          }
+        ],
+        "api": "openai-completions",
+        "provider": "openai",
+        "model": "c06-local",
+        "usage": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 0,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        },
+        "stopReason": "error",
+        "errorMessage": "RC-03 seal rejected provider-system-prompt at post-seal: content-changed",
+        "timestamp": 1795786090616
+      }
+    ]
+  },
+  "census": {
+    "failedWrites": 1,
+    "acceptanceReady": false,
+    "failures": [
+      {
+        "phase": "context-write",
+        "code": "post-seal-semantic-mutation",
+        "count": 1
+      }
+    ]
+  },
+  "receipts": [
+    {
+      "receipt_id": "rcpt_2749f2c2-d253-4e28-b12d-55261300c8df",
+      "idempotency_key": "ctx:v0:0e32dc049997191c1dd7ebe1fa6ca40f33e367fbd850ee0b3ea118ab42cfd156",
+      "kind": "shadow_context",
+      "runtime_mode": "source",
+      "version": "0",
+      "session_key": "01a21d31-26c4-7dc2-9e7a-bd8114fcb63f",
+      "run_id": "c06-http-sealed-postseal-checkpoint-change",
+      "trace_id": null,
+      "attempt_index": 0,
+      "model_call_index": 0,
+      "wire_attempt_index": 0,
+      "provider_id": "openai",
+      "adapter_id": "openai-completions",
+      "transform_ids_json": null,
+      "selected_json": null,
+      "omitted_json": null,
+      "candidate_decisions_json": null,
+      "budget_json": null,
+      "policy_digest": null,
+      "logical_digest": "2bbb837ca5b09f67143edc59da2ea2fd72fa202a1ba6742e79963d9e7f032e7d",
+      "wire_digest": null,
+      "correlation_digest": "0e32dc049997191c1dd7ebe1fa6ca40f33e367fbd850ee0b3ea118ab42cfd156",
+      "content_digest": "34f6cd3aaabeb14a79e90fbeaaecd3bfdb8f66add35d54120df4314583263279",
+      "created_at": 1795786090614
+    },
+    {
+      "receipt_id": "rcpt_67f06d30-a9e8-484d-93ae-369717e732f8",
+      "idempotency_key": "ctx:v1:6ea049a5d3b6deda79a13aa4a9db732fe498c1860232aac1916ad372e43f7ca7",
+      "kind": "context",
+      "runtime_mode": "source",
+      "version": "1",
+      "session_key": "agent:main:c06-http",
+      "run_id": "c06-http-sealed-postseal-checkpoint-change",
+      "trace_id": null,
+      "attempt_index": 0,
+      "model_call_index": 0,
+      "wire_attempt_index": 0,
+      "provider_id": "dcs",
+      "adapter_id": "dcs-context-engine",
+      "transform_ids_json": null,
+      "selected_json": null,
+      "omitted_json": "[\"ref:context:context-block%3Aknowledge:893b0719796bf818cc016f36564db938aa33ba303445501d71f6c997ad4f5b7e\",\"ref:context:context-block%3Aworking-memory%3Aworking_memory:0e90ceeb0197e3363b540dfed51aeabed145da25983e874b943cc4d0155e5d15\",\"ref:context:context-block%3Acvk%3Atool_registry:489aa5964c05295769dcf2754712708f187f9177b0c71497326c2bf52cf1f410\"]",
+      "candidate_decisions_json": "{\"complete\":true,\"decisions\":[{\"ref\":\"ref:context:context-block%3Aknowledge:893b0719796bf818cc016f36564db938aa33ba303445501d71f6c997ad4f5b7e\",\"sourceId\":\"context-block:knowledge\",\"channel\":\"knowledge\",\"disposition\":\"skip\",\"reason\":\"flag-off\",\"charsRequested\":0,\"charsApplied\":0},{\"ref\":\"ref:context:context-block%3Aworking-memory%3Aworking_memory:0e90ceeb0197e3363b540dfed51aeabed145da25983e874b943cc4d0155e5d15\",\"sourceId\":\"context-block:working-memory:working_memory\",\"channel\":\"working_memory\",\"disposition\":\"skip\",\"reason\":\"flag-off\",\"charsRequested\":0,\"charsApplied\":0},{\"ref\":\"ref:context:context-block%3Acvk%3Atool_registry:489aa5964c05295769dcf2754712708f187f9177b0c71497326c2bf52cf1f410\",\"sourceId\":\"context-block:cvk:tool_registry\",\"channel\":\"tool_registry\",\"disposition\":\"skip\",\"reason\":\"flag-off\",\"charsRequested\":0,\"charsApplied\":0}]}",
+      "budget_json": "{\"unit\":\"chars\",\"charsRequested\":0,\"charsApplied\":0}",
+      "policy_digest": "49ae4fddce0451f75ab207a392c8b51394d39abc9998027a705b29a677ffced1",
+      "logical_digest": "6ea049a5d3b6deda79a13aa4a9db732fe498c1860232aac1916ad372e43f7ca7",
+      "wire_digest": null,
+      "correlation_digest": "6ea049a5d3b6deda79a13aa4a9db732fe498c1860232aac1916ad372e43f7ca7",
+      "content_digest": "5b7117dee727c748a14c18da29edc73d2294a057c61477fe6cb0c225dc8a8e68",
+      "created_at": 1795786090606
+    }
+  ]
+}

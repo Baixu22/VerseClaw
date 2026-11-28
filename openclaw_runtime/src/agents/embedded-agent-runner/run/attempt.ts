@@ -1,9 +1,13 @@
 import { SEKB_ADOPTION_TOOL_NAME } from "../../../knowledge/sekb/harness-integration.js";
+import { createEmbeddedSekbRequestObserver } from "../sekb-runtime.js";
+import { prepareEmbeddedExperienceCatalog } from "../experience-catalog-runtime.js";
+import { listContextFinalSnapshots, recordContextRequestUsage } from "../../../context-engine/context-final-snapshot.js";
 /**
  * Orchestrates one embedded-agent attempt from prompt setup through stream result.
  */
 import { isDiagnosticFlagEnabled } from "../../../infra/diagnostic-flags.js";
 import { recoveryEvalProbe } from "../../../infra/recovery-eval-probe.js";
+import { createContextWorkingViewRuntime } from "../context-working-view-runtime.js";
 import {
   isExecutionPhaseWriterEnabled,
   recordAssistantToolDispatches,
@@ -213,7 +217,7 @@ import {
   registerManualCompactionRequest,
 } from "../../manual-compaction-request.js";
 import { resolveSandboxContext } from "../../sandbox.js";
-import { resolveProjectRuntimeConfig } from '../../project-runtime-policy.js';
+import { resolveProjectRuntimeConfig } from "../../project-runtime-policy.js";
 import { resolveSandboxRuntimeStatus } from "../../sandbox/runtime-status.js";
 import { repairSessionFileIfNeeded } from "../../session-file-repair.js";
 import { guardSessionManager } from "../../session-tool-result-guard-wrapper.js";
@@ -427,8 +431,15 @@ import {
   shouldWarnEmbeddedRunStageSummary,
 } from "./attempt-stage-timing.js";
 import { buildAttemptSystemPrompt } from "./attempt-system-prompt.js";
-import { restoreTaskModelContext, finishPersistentTaskRun, createTaskModelUsageRecorder } from "../../../../../shared/task-system/runtime.js";
-import { createExecutionTaskGuard, wrapReviewerReadConfirmation } from "../../execution-task-guard.js";
+import {
+  restoreTaskModelContext,
+  finishPersistentTaskRun,
+  createTaskModelUsageRecorder,
+} from "../../../../../shared/task-system/runtime.js";
+import {
+  createExecutionTaskGuard,
+  wrapReviewerReadConfirmation,
+} from "../../execution-task-guard.js";
 import { flushEmbeddedAttemptTrajectoryRecorder } from "./attempt-trajectory-flush-cleanup.js";
 import {
   assembleAttemptContextEngine,
@@ -886,7 +897,15 @@ function collectAttemptExplicitToolAllowlistSources(params: {
 export async function runEmbeddedAttempt(
   params: EmbeddedRunAttemptParams,
 ): Promise<EmbeddedRunAttemptResult> {
-  params = { ...params, config: resolveProjectRuntimeConfig(params.config, params.sessionKey, params.sessionId, params.workspaceDir) };
+  params = {
+    ...params,
+    config: resolveProjectRuntimeConfig(
+      params.config,
+      params.sessionKey,
+      params.sessionId,
+      params.workspaceDir,
+    ),
+  };
   const resolvedWorkspace = resolveUserPath(params.workspaceDir);
   const archiveRecallRetention = {
     enabled: params.config?.runtime?.contextFamily?.archiveRecallRetention?.enabled === true,
@@ -1331,6 +1350,7 @@ export async function runEmbeddedAttempt(
     // and later extension factories (task-state). Best-effort; undefined is safe.
     // TASK-P0-04: surface storage failures as degradationNotice (not silent omit).
     const dcsDepsResolution = resolveEmbeddedDcsExtensionDeps({
+      sessionKey: params.sessionKey,
       prompt: params.prompt,
       spawnedBy: params.spawnedBy,
       cfg: params.config,
@@ -1340,6 +1360,26 @@ export async function runEmbeddedAttempt(
       ...(params.writeSet?.length ? { writeSet: [...params.writeSet] } : {}),
     });
     const dcsExtensionDeps = dcsDepsResolution.deps;
+    let workingViewSession:
+      | Parameters<typeof createContextWorkingViewRuntime>[0]["session"]
+      | undefined;
+    const workingViewRuntime = isRawModelRun
+      ? undefined
+      : createContextWorkingViewRuntime({
+          config: params.config,
+          workspaceDir: effectiveWorkspace,
+          sessionKey: params.sessionKey,
+          sessionId: params.sessionId,
+          runId: params.runId,
+          attemptIndex: params.attemptIndex ?? 0,
+          role: params.config?.runtime?.contextBlock?.["context-write"]?.role ?? "implementer",
+          store: dcsExtensionDeps?.workingMemoryStore,
+          signal: runAbortController.signal,
+          session: () => {
+            if (!workingViewSession) throw new Error("CONTEXT_SESSION_OWNER_UNAVAILABLE");
+            return workingViewSession();
+          },
+        });
     // D3 closeout (consumer side): in-memory session↔workspace fingerprint;
     // mismatch invalidates working-memory scope before tools/injection read.
     // The trusted authority fingerprint is forwarded by Gateway chat.send
@@ -1426,6 +1466,7 @@ export async function runEmbeddedAttempt(
             sessionId: params.sessionId,
             runId: params.runId,
             dcsBlockStore: dcsExtensionDeps?.workingMemoryStore,
+            contextWorkingView: workingViewRuntime,
             dcsContextBlockSink: dcsExtensionDeps?.contextBlockSink,
             dcsContextRole: params.config?.runtime?.contextBlock?.["context-write"]?.role,
             dcsFactBudgetChars:
@@ -2144,11 +2185,24 @@ export async function runEmbeddedAttempt(
       // Measurement must never break a turn.
     }
     // TF-0002: single Context Orchestrator entry for memory inject + VToken.
+    const experienceCatalog = isRawModelRun
+      ? undefined
+      : await prepareEmbeddedExperienceCatalog({
+          options: params.experienceCatalog,
+          cfg: params.config,
+          runtime: dcsExtensionDeps?.sekbRuntime,
+          sessionId: params.sessionId,
+          sessionKey: params.sessionKey,
+          workspaceId: params.workspaceId,
+          workspaceDir: effectiveWorkspace,
+          provider: params.provider,
+        });
     const contextOrchestration = await computeContextExtraSystemPrompt(
       params.extraSystemPrompt,
       params.config,
       {
         turnId: injectionTurnId,
+        experienceCatalog: experienceCatalog?.request,
         compassContext: params.compassContext,
         sessionStart: params.sessionStartInjection,
         sessionKey: params.sessionKey,
@@ -2468,6 +2522,10 @@ export async function runEmbeddedAttempt(
         },
       });
       trackSessionManagerAccess(params.sessionFile);
+      if (workingViewRuntime) {
+        const workingViewManager = sessionManager;
+        workingViewSession = () => ({ manager: workingViewManager, lock: sessionLockController });
+      }
 
       await runAttemptContextEngineBootstrap({
         hadSessionFile,
@@ -2535,7 +2593,37 @@ export async function runEmbeddedAttempt(
       // DCS Stage 3 / W3: pass this attempt's real agent tool list so tool_registry
       // can be produced from production tools when the feature flag is on.
       let prepareContextProjection: PrepareEmbeddedContext | undefined;
+      const experienceRequestObserver =
+        isRawModelRun || (params.chatKnowledgeRefs === undefined && !experienceCatalog)
+          ? undefined
+          : createEmbeddedSekbRequestObserver({
+              validate: experienceCatalog?.assertCurrent,
+              cfg: params.config,
+              runtime: dcsExtensionDeps?.sekbRuntime,
+              workspaceDir: effectiveWorkspace,
+              sessionId: params.sessionId,
+              sessionKey: params.sessionKey,
+              runId: params.runId,
+              turnId: injectionTurnId,
+              attemptIndex: params.attemptIndex ?? 0,
+            });
       const extensionFactories = buildEmbeddedExtensionFactories({
+        validateExperienceCatalog: experienceCatalog?.validate,
+        experienceRequestExposure: experienceRequestObserver?.exposures,
+        workingView: workingViewRuntime,
+        prepareSystemPrompt: workingViewRuntime
+          ? (basePrompt) =>
+              restoreTaskModelContext(
+                taskModelGuard,
+                basePrompt,
+                Math.min(
+                  12_000,
+                  Math.floor(
+                    (params.contextWindowInfo?.tokens ?? params.model.contextWindow ?? 48_000) / 4,
+                  ),
+                ),
+              )
+          : undefined,
         registerContextPreparation: (prepare) => {
           prepareContextProjection = prepare;
         },
@@ -2563,7 +2651,9 @@ export async function runEmbeddedAttempt(
         // B-3 v3: write-set coordinate for the child handoff.
         ...(dcsExtensionDeps?.writeSet?.length ? { writeSet: [...dcsExtensionDeps.writeSet] } : {}),
         toolEntries,
-        chatKnowledgeRefs: params.chatKnowledgeRefs,
+        chatKnowledgeRefs: experienceCatalog
+          ? (params.chatKnowledgeRefs ?? []).filter((ref) => ref.owner !== "sekb")
+          : params.chatKnowledgeRefs,
       });
       const resourceLoader = createEmbeddedAgentResourceLoader({
         cwd: effectiveCwd,
@@ -3430,15 +3520,44 @@ export async function runEmbeddedAttempt(
         );
       }
       let diagnosticModelCallSeq = 0;
-      const taskModelGuard = isRawModelRun ? null : createExecutionTaskGuard(effectiveWorkspace, params.sessionKey, params.sessionId, params.runId);
+      const taskModelGuard = isRawModelRun
+        ? null
+        : createExecutionTaskGuard(
+            effectiveWorkspace,
+            params.sessionKey,
+            params.sessionId,
+            params.runId,
+          );
       const taskModelUsage = createTaskModelUsageRecorder(taskModelGuard);
+      const experienceUsageCalls = new Map<string, number>();
       // Diagnostic call sequences restart per attempt; Task receipts keep that original scope.
-      const taskUsageCallKey = (callId: string) => JSON.stringify([params.runId, params.attemptIndex ?? 0, callId]);
-      if(!isRawModelRun){
-        const taskModelStream=wrapReviewerReadConfirmation(activeSession.agent.streamFn,taskModelGuard);
-        activeSession.agent.streamFn=(model,context,options)=>taskModelStream(model,{
-          ...context,systemPrompt:restoreTaskModelContext(taskModelGuard,context.systemPrompt??'',Math.min(12_000,Math.floor((params.contextWindowInfo?.tokens??model.contextWindow??48_000)/4))),
-        },options);
+      const taskUsageCallKey = (callId: string) =>
+        JSON.stringify([params.runId, params.attemptIndex ?? 0, callId]);
+      if (!isRawModelRun) {
+        const reviewerStream = wrapReviewerReadConfirmation(
+          activeSession.agent.streamFn,
+          taskModelGuard,
+        );
+        const experienceStream = experienceRequestObserver?.wrap(reviewerStream) ?? reviewerStream;
+        const taskModelStream = workingViewRuntime?.wrap(experienceStream) ?? experienceStream;
+        activeSession.agent.streamFn = (model, context, options) =>
+          taskModelStream(
+            model,
+            {
+              ...context,
+              systemPrompt: restoreTaskModelContext(
+                taskModelGuard,
+                context.systemPrompt ?? "",
+                Math.min(
+                  12_000,
+                  Math.floor(
+                    (params.contextWindowInfo?.tokens ?? model.contextWindow ?? 48_000) / 4,
+                  ),
+                ),
+              ),
+            },
+            options,
+          );
       }
       activeSession.agent.streamFn = wrapStreamFnWithDiagnosticModelCallEvents(
         activeSession.agent.streamFn,
@@ -3466,13 +3585,38 @@ export async function runEmbeddedAttempt(
             isDiagnosticFlagEnabled("trace.cost-sampling", params.config),
           nextCallId: () => `${params.runId}:model:${(diagnosticModelCallSeq += 1)}`,
           onUsageStarted: ({ callId }) => {
-            try { taskModelUsage.start(taskUsageCallKey(callId), params.provider, params.modelId); }
-            catch (error) { log.warn(`task model usage start unavailable: ${String(error)}`); }
+            if (experienceCatalog) {
+              const snapshot = listContextFinalSnapshots(params.runId).filter(item =>
+                item.turnId === injectionTurnId && item.attemptIndex === (params.attemptIndex ?? 0)).at(-1);
+              if (snapshot) experienceUsageCalls.set(callId, snapshot.modelCallIndex);
+            }
+            try {
+              taskModelUsage.start(taskUsageCallKey(callId), params.provider, params.modelId);
+            } catch (error) {
+              log.warn(`task model usage start unavailable: ${String(error)}`);
+            }
           },
           onUsage: ({ callId, endedAt, snapshot }) => {
-            try { taskModelUsage.finish(taskUsageCallKey(callId), { terminal: snapshot.terminal, usage: snapshot.usage,
-              costUsd: snapshot.costUsd, priceVersion: snapshot.price.version, toolCallIdHashes: snapshot.toolCallIdHashes, endedAt }); }
-            catch (error) { log.warn(`task model usage settlement unavailable: ${String(error)}`); }
+            try {
+              taskModelUsage.finish(taskUsageCallKey(callId), {
+                terminal: snapshot.terminal,
+                usage: snapshot.usage,
+                costUsd: snapshot.costUsd,
+                priceVersion: snapshot.price.version,
+                toolCallIdHashes: snapshot.toolCallIdHashes,
+                endedAt,
+              });
+              const modelCallIndex = experienceUsageCalls.get(callId);
+              if (modelCallIndex !== undefined) {
+                recordContextRequestUsage(params.runId, params.attemptIndex ?? 0, modelCallIndex,
+                  taskUsageCallKey(callId), { terminal: snapshot.terminal, usage: snapshot.usage,
+                    costUsd: snapshot.costUsd, priceVersion: snapshot.price.version,
+                    toolCallIdHashes: snapshot.toolCallIdHashes, endedAt });
+                experienceUsageCalls.delete(callId);
+              }
+            } catch (error) {
+              log.warn(`task model usage settlement unavailable: ${String(error)}`);
+            }
           },
           onStarted: ({ callId }) => {
             const trajectoryStepId = `${params.runId}:attempt:${params.attemptIndex ?? 0}:step:${callId}`;
@@ -4611,9 +4755,14 @@ export async function runEmbeddedAttempt(
             const preparedProjection = await prepareContextProjection?.(activeSession.messages);
             activeSession.agent.state.messages = applyContextMessageReplacement(
               activeSession.messages,
-              preparedProjection?.messageReplacement,
+              preparedProjection?.messageReplacement?.workingView
+                ? undefined
+                : preparedProjection?.messageReplacement,
             );
-            if (preparedProjection?.messageReplacement) {
+            if (
+              preparedProjection?.messageReplacement &&
+              !preparedProjection.messageReplacement.workingView
+            ) {
               markRc03MessageReplacement(params.runId, params.attemptIndex ?? 0, params.config);
             }
             prePromptMessageCount = activeSession.messages.length;
@@ -5341,7 +5490,8 @@ ${addition}`
                 promptToolResultMaxChars * PROMPT_TOOL_RESULT_AGGREGATE_CAP_MULTIPLIER,
               archiveRecallRetention,
               ...(preemptiveCompaction?.route === "observation_masking" &&
-              observationMaskingProjection && observationMaskingProjection.maskedCount > 0
+              observationMaskingProjection &&
+              observationMaskingProjection.maskedCount > 0
                 ? { observationMaskingMessages: observationMaskingProjection.messages }
                 : {}),
             });

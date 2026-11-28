@@ -297,7 +297,8 @@ export async function cleanupContextArchiveArtifacts(params: {
     try {
       const entries = await fsP.readdir(sessionDir);
       await Promise.all(entries.map(async (entry) => {
-        if (!entry.endsWith(CONTEXT_ARCHIVE_FILE_SUFFIX)) return;
+        if (!entry.endsWith(CONTEXT_ARCHIVE_FILE_SUFFIX)
+          && !entry.endsWith(`${CONTEXT_ARCHIVE_FILE_SUFFIX}.pending`)) return;
         const filePath = path.join(sessionDir, entry);
         try {
           await fsP.unlink(filePath);

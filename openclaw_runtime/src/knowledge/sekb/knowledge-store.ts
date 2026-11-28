@@ -105,6 +105,9 @@ function validateAttributionEvidence(principleId: string, evidence: SekbAdoption
     "operation",
     "actor",
     "driven_by",
+    "request",
+    "sourceDigest",
+    "wireDigest",
   ]);
   if (
     Object.keys(evidence).some((key) => !allowed.has(key)) ||
@@ -119,6 +122,7 @@ function validateAttributionEvidence(principleId: string, evidence: SekbAdoption
     ![
       "ui-exposure",
       "context-exposure",
+      "request-exposure",
       "retrieved",
       "operation",
       "cited",
@@ -149,6 +153,31 @@ function validateAttributionEvidence(principleId: string, evidence: SekbAdoption
   ] as const) {
     if (evidence[key] !== null && !boundedId(evidence[key]))
       throw new Error(`Invalid SEKB attribution ${key}`);
+  }
+  if (evidence.request !== undefined) {
+    const request = evidence.request;
+    if (
+      !request ||
+      Object.keys(request).length !== 3 ||
+      ![
+        request.checkpointId,
+        request.attemptId,
+        request.requestId,
+        evidence.taskId,
+        evidence.runId,
+        evidence.sessionId,
+      ].every(boundedId) ||
+      !/^sha256:[a-f0-9]{64}$/u.test(evidence.sourceDigest ?? "")
+    )
+      throw new Error("Invalid SEKB request attribution identity");
+  } else if (evidence.sourceDigest !== undefined || evidence.wireDigest !== undefined) {
+    throw new Error("SEKB request digests require request identity");
+  }
+  if (evidence.trigger === "request-exposure") {
+    if (!evidence.request || !/^sha256:[a-f0-9]{64}$/u.test(evidence.wireDigest ?? ""))
+      throw new Error("SEKB request exposure requires a wire receipt");
+  } else if (evidence.wireDigest !== undefined) {
+    throw new Error("SEKB wire digest belongs to request exposure");
   }
   if (evidence.repeat !== null && (!Number.isSafeInteger(evidence.repeat) || evidence.repeat < 1)) {
     throw new Error("Invalid SEKB attribution repeat");
@@ -217,19 +246,35 @@ function attributionRejection(
   if (evidence.outcomeKind === "task" && !evidence.taskId) return "task-identity-missing";
   if (!principle) return "principle-not-found";
   if (
-    ["ui-exposure", "context-exposure", "retrieved", "cited", "adopted"].includes(evidence.trigger)
+    [
+      "ui-exposure",
+      "context-exposure",
+      "request-exposure",
+      "retrieved",
+      "cited",
+      "adopted",
+    ].includes(evidence.trigger)
   ) {
     if (getPrincipleVersion(principle) !== evidence.principleVersion)
       return "principle-version-mismatch";
     if (principle.status !== "active") return "principle-not-active";
+    if (
+      evidence.request &&
+      evidence.sourceDigest !==
+        `sha256:${createHash("sha256").update(principle.full_content, "utf8").digest("hex")}`
+    )
+      return "principle-digest-mismatch";
   }
   if (
     evidence.trigger !== "retrieved" &&
     evidence.trigger !== "context-exposure" &&
+    evidence.trigger !== "request-exposure" &&
     evidence.trigger !== "ui-exposure" &&
-    !related.some(
-      (receipt) =>
-        receipt.evidence.trigger === "retrieved" || receipt.evidence.trigger === "context-exposure",
+    !related.some((receipt) =>
+      evidence.request
+        ? receipt.evidence.trigger === "request-exposure"
+        : receipt.evidence.trigger === "retrieved" ||
+          receipt.evidence.trigger === "context-exposure",
     )
   ) {
     return "principle-not-exposed";
@@ -619,6 +664,7 @@ export class KnowledgeStore {
       evidence.arm,
       evidence.repeat,
       evidence.runId ? null : evidence.trajectoryId,
+      ...(evidence.request ? [evidence.request, evidence.sourceDigest] : []),
     ]);
     const eventId = attributionDigest([
       runKey,

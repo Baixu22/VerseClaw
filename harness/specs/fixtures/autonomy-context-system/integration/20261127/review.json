@@ -1,0 +1,6 @@
+{
+  "findings": [],
+  "overall_confidence": 0.94,
+  "overall_correctness": "patch is correct",
+  "overall_explanation": "未发现可操作缺陷。SDK 入口登记与现有包导出格式及构建生成逻辑一致；Vitest 别名按 markdown-core 的 exports 映射到源码，`toSorted` 会将 undefined 根别名置于末尾，`ir` 子路径映射正确。删除场景的可写工作区设置和新增 fixture 类型调整也与测试用途相符。"
+}

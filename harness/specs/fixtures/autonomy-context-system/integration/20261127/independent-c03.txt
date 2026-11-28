@@ -1,0 +1,10 @@
+C03 独立证据回读：accepted（当前集成候选 C03 窄验收）
+候选：819ac7cddb898e0a0d1e2d801c6d2332bcdc14be。
+证据目录：D:/ClawX-work/autonomy-context-c04-20261126/harness/specs/fixtures/autonomy-context-system/integration/20261127
+实际回读 validation、manifest、electron-delete、electron-process-cleanup、original-c03-review-binding、original-c03-review、review。逐文件复算 manifest 的17个产物及61个源码 SHA256。
+哈希异常：
+validation 记录 root187通过、runtime53通过、Electron1通过，Windows跳过1项POSIX权限用例。
+Electron回执：built Electron host:invoke 到实际Gateway runtime；删除后三张 context_projection 表count=0，archiveDirectoryExists=false。清理status=passed，remaining/survivors为空。
+原C03审查ccs-ai/gpt-6.1-sol，findings=[]、confidence=0.87；原binding保留原候选及命令，仅用于字节一致实现。当前集成改动另有同模型review.json，findings=[]、confidence=0.94。两份审查按各自范围合用。
+仓库harness:ci基线58通过、1失败：observability-run-reading缺lifecycleStatus，后续串联阶段未执行。应保留为仓库基线失败。
+结论来自最终落盘证据回读和哈希复算，未重新执行测试。C03窄验收可收口；C05使用当前集成候选证据。

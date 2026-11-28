@@ -5,46 +5,46 @@
 // ContextReceipt/v1 when the RC-03 flag is on. Gated by a feature flag
 // (default-off) and the existing enhancement kill switch; when off, it is a
 // no-op and the legacy path is byte-identical.
-import { createHash } from 'node:crypto';
+import { createHash } from "node:crypto";
 
 import {
   ReceiptStore,
   type ReceiptCandidateDecisions,
   type ReceiptCandidateDisposition,
   type ReceiptCandidateReason,
-} from '../agents/receipt-store.js';
-import { createSubsystemLogger } from '../logging/subsystem.js';
+} from "../agents/receipt-store.js";
+import { createSubsystemLogger } from "../logging/subsystem.js";
 import {
   recordShadowCensusFailure,
   type ShadowCensusFailureDiagnostic,
-} from '../agents/shadow-census.js';
-import { createContextBundle, sealContextBundle } from './context-bundle.js';
-import { buildContextReceiptInput } from './dcs-receipts.js';
-import { createCompilePlan, type CompilePlan } from './compile-plan.js';
-import { isContextEnhancementKillSwitchEngaged } from './enhancement-kill-switch.js';
+} from "../agents/shadow-census.js";
+import { createContextBundle, sealContextBundle } from "./context-bundle.js";
+import { buildContextReceiptInput } from "./dcs-receipts.js";
+import { createCompilePlan, type CompilePlan } from "./compile-plan.js";
+import { isContextEnhancementKillSwitchEngaged } from "./enhancement-kill-switch.js";
 import {
   assertSealMutation,
   getSealCoverageMatrix,
   getSealProducer,
   registeredTransportTransformIds,
   SealMutationError,
-} from './seal-registry.js';
-import { stripSystemPromptCacheBoundary } from '../agents/system-prompt-cache-boundary.js';
-import { resolveKillSwitchConfig } from './kill-switch-config-source.js';
+} from "./seal-registry.js";
+import { stripSystemPromptCacheBoundary } from "../agents/system-prompt-cache-boundary.js";
+import { resolveKillSwitchConfig } from "./kill-switch-config-source.js";
 import {
   RC03_PRE_SEAL_PRODUCERS,
   rc03PreSealProducerIds,
   registerRc03SealProducers,
-} from './rc03-producers.js';
-import type { ContextCandidateProjection } from './context-candidate.js';
+} from "./rc03-producers.js";
+import type { ContextCandidateProjection } from "./context-candidate.js";
 
-const receiptLog = createSubsystemLogger('runtime-receipts');
+const receiptLog = createSubsystemLogger("runtime-receipts");
 
-export const RC03_SEAL_FLAG = 'rc03.seal';
-export const RC03_SEAL_ENV = 'OPENCLAW_RC03_SEAL';
+export const RC03_SEAL_FLAG = "rc03.seal";
+export const RC03_SEAL_ENV = "OPENCLAW_RC03_SEAL";
 /** Compile-plan policy digest: sha256("rc03-seal-policy-v1"). */
 export const RC03_SEAL_POLICY_DIGEST =
-  '49ae4fddce0451f75ab207a392c8b51394d39abc9998027a705b29a677ffced1';
+  "49ae4fddce0451f75ab207a392c8b51394d39abc9998027a705b29a677ffced1";
 
 /** Sealed plans per run and model call, so the guarded wire boundary can emit
  *  WireReceipt/v1 correlated to the sealed ContextBundle of the same run and
@@ -57,19 +57,26 @@ const sealedCorrelationDigestsByRun = new Map<string, Map<number, string>>();
 /** Accepted model calls include summaries and periods when enhancement is killed. */
 const modelCallHighWaterByRun = new Map<string, Map<number, number>>();
 
-const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 
 /** Check the actual stream input and the allowed transforms before provider code runs. */
-export function assertRc03SealedSystemPrompt(runId: string | undefined, modelCallIndex: number, systemPrompt: string | undefined): void {
+export function assertRc03SealedSystemPrompt(
+  runId: string | undefined,
+  modelCallIndex: number,
+  systemPrompt: string | undefined,
+): void {
   const plan = getRc03SealPlan(runId, modelCallIndex);
-  if (!plan) throw new SealMutationError('provider-context', 'post-seal', 'unsealed-model-call');
+  if (!plan) throw new SealMutationError("provider-context", "post-seal", "unsealed-model-call");
   for (const producer of plan.preSealProducers) {
-    if (producer.applied) assertSealMutation(producer.producerId, 'pre-seal');
+    if (producer.applied) assertSealMutation(producer.producerId, "pre-seal");
   }
-  for (const id of plan.postSealTransformIds) assertSealMutation(id, 'post-seal');
+  for (const id of plan.postSealTransformIds) assertSealMutation(id, "post-seal");
   const expected = getRc03SealedSystemPromptDigest(runId, modelCallIndex);
-  if (expected !== undefined && sha256(stripSystemPromptCacheBoundary(systemPrompt ?? '')) !== expected) {
-    throw new SealMutationError('provider-system-prompt', 'post-seal', 'content-changed');
+  if (
+    expected !== undefined &&
+    sha256(stripSystemPromptCacheBoundary(systemPrompt ?? "")) !== expected
+  ) {
+    throw new SealMutationError("provider-system-prompt", "post-seal", "content-changed");
   }
 }
 
@@ -131,24 +138,40 @@ export function getRc03SealPlan(
   if (modelCallIndex !== undefined) {
     const plan = byModelCall.get(modelCallIndex);
     return plan && (attemptIndex === undefined || plan.callIndex.attemptIndex === attemptIndex)
-      ? structuredClone(plan) : undefined;
+      ? structuredClone(plan)
+      : undefined;
   }
   // Legacy callers without an index resolve the latest sealed plan of the run.
   const indexes = [...byModelCall.keys()]
-    .filter(index => attemptIndex === undefined || byModelCall.get(index)?.callIndex.attemptIndex === attemptIndex)
+    .filter(
+      (index) =>
+        attemptIndex === undefined ||
+        byModelCall.get(index)?.callIndex.attemptIndex === attemptIndex,
+    )
     .sort((left, right) => right - left);
   const plan = indexes.length > 0 ? byModelCall.get(indexes[0]) : undefined;
   return plan ? structuredClone(plan) : undefined;
 }
 
 /** Normal calls and compaction share the same model-call identity sequence. */
-export function nextRc03ModelCallIndex(runId: string | undefined, attemptIndex: number, requestedIndex: number): number {
+export function nextRc03ModelCallIndex(
+  runId: string | undefined,
+  attemptIndex: number,
+  requestedIndex: number,
+): number {
   const latest = getRc03SealPlan(runId, undefined, attemptIndex);
-  return Math.max(requestedIndex, modelCallHighWaterByRun.get(runId ?? '')?.get(attemptIndex) ?? 0,
-    latest ? latest.callIndex.modelCallIndex + 1 : 0);
+  return Math.max(
+    requestedIndex,
+    modelCallHighWaterByRun.get(runId ?? "")?.get(attemptIndex) ?? 0,
+    latest ? latest.callIndex.modelCallIndex + 1 : 0,
+  );
 }
 
-export function recordRc03ModelCallStarted(runId: string | undefined, attemptIndex: number, modelCallIndex: number): void {
+export function recordRc03ModelCallStarted(
+  runId: string | undefined,
+  attemptIndex: number,
+  modelCallIndex: number,
+): void {
   if (!runId) return;
   let highWater = modelCallHighWaterByRun.get(runId);
   if (!highWater) {
@@ -248,15 +271,17 @@ export function recordRc03SystemPromptContribution(
 /** Registered contributions present in the provider-bound system prompt. */
 export function attributeRc03SystemPromptContributions(
   systemPrompt: string,
-  alreadyProjected: ContextCandidateProjection['systemPromptContributions'] = [],
+  alreadyProjected: ContextCandidateProjection["systemPromptContributions"] = [],
 ): Array<{ producerId: string; chars: number }> {
   const chars = new Map<string, number>();
   for (const { producerId, text } of systemPromptContributions.values()) {
     if (systemPrompt.includes(text)) {
       // Preserve the producer ref across calls, but do not charge text already
       // represented by this call's candidate lineage a second time.
-      const represented = alreadyProjected.some((entry) =>
-        producerIdForLineageSource(entry.sourceId) === producerId && entry.text.trim() === text);
+      const represented = alreadyProjected.some(
+        (entry) =>
+          producerIdForLineageSource(entry.sourceId) === producerId && entry.text.trim() === text,
+      );
       chars.set(producerId, (chars.get(producerId) ?? 0) + (represented ? 0 : text.length));
     }
   }
@@ -292,7 +317,7 @@ export type Rc03SealHookOptions = {
 };
 
 export type Rc03SealHookResult = {
-  sealCoverage: 'disabled' | 'enforced';
+  sealCoverage: "disabled" | "enforced";
   engaged: boolean;
   enforced: boolean;
   bundleSealed: boolean;
@@ -321,15 +346,17 @@ export function resolveRc03SealState(
   let enabled = false;
   try {
     const raw = env[RC03_SEAL_ENV]?.trim().toLowerCase();
-    if (raw === '1' || raw === 'true' || raw === 'yes' || raw === 'on') enabled = true;
-    if (!enabled && cfg && typeof cfg === 'object') {
+    if (raw === "1" || raw === "true" || raw === "yes" || raw === "on") enabled = true;
+    if (!enabled && cfg && typeof cfg === "object") {
       const record = cfg as Record<string, unknown>;
-      const runtime = record.runtime && typeof record.runtime === 'object'
-        ? (record.runtime as Record<string, unknown>)
-        : undefined;
-      const rc03 = runtime?.rc03 && typeof runtime.rc03 === 'object'
-        ? (runtime.rc03 as Record<string, unknown>)
-        : undefined;
+      const runtime =
+        record.runtime && typeof record.runtime === "object"
+          ? (record.runtime as Record<string, unknown>)
+          : undefined;
+      const rc03 =
+        runtime?.rc03 && typeof runtime.rc03 === "object"
+          ? (runtime.rc03 as Record<string, unknown>)
+          : undefined;
       if (rc03?.seal === true) enabled = true;
     }
   } catch {
@@ -339,9 +366,16 @@ export function resolveRc03SealState(
 }
 
 /** Both seal creation and stream enforcement use the same current config. */
-export function resolveCurrentRc03SealState(cfg?: unknown): { enabled: boolean; killed: boolean; configured: boolean } {
+export function resolveCurrentRc03SealState(cfg?: unknown): {
+  enabled: boolean;
+  killed: boolean;
+  configured: boolean;
+} {
   const current = resolveKillSwitchConfig();
-  return { ...resolveRc03SealState(current ?? cfg), configured: current !== undefined || cfg !== undefined };
+  return {
+    ...resolveRc03SealState(current ?? cfg),
+    configured: current !== undefined || cfg !== undefined,
+  };
 }
 
 /** Map a projection lineage source id to its registered pre-seal producer.
@@ -352,70 +386,78 @@ export function resolveCurrentRc03SealState(cfg?: unknown): { enabled: boolean; 
  *  must resolve to registered producers so appliedProducerIdsFromLineage is a
  *  true statement about the real production run, not a shorthand-only mapping. */
 function producerIdForLineageSource(sourceId: string): string | undefined {
-  if (sourceId.startsWith('context-block:')) {
-    const [, sourceSystem, blockType] = sourceId.split(':');
+  if (sourceId.startsWith("context-block:")) {
+    const [, sourceSystem, blockType] = sourceId.split(":");
     switch (blockType) {
-      case 'knowledge':
-        return 'dcs-knowledge';
-      case 'working_memory':
-        return 'dcs-working-memory';
-      case 'tool_registry':
-        return 'dcs-tool-registry';
+      case "knowledge":
+        return "dcs-knowledge";
+      case "working_memory":
+        return "dcs-working-memory";
+      case "tool_registry":
+        return "dcs-tool-registry";
     }
     switch (sourceSystem) {
-      case 'compass':
-        return 'compass-ssp';
-      case 'role-memory':
-        return 'role-memory-injection';
+      case "compass":
+        return "compass-ssp";
+      case "role-memory":
+        return "role-memory-injection";
       default:
         return undefined;
     }
   }
   switch (sourceId) {
-    case 'cvk-message-replacement':
-      return 'cvk-message-replacement';
-    case 'dcs-knowledge':
-    case 'knowledge':
-      return 'dcs-knowledge';
-    case 'working_memory':
-      return 'dcs-working-memory';
-    case 'tool_registry':
-      return 'dcs-tool-registry';
-    case 'cvk_addition':
-    case 'cvk-context-engine':
-      return 'cvk-system-prompt-addition';
-    case 'compass':
-    case 'compass-ssp':
-      return 'compass-ssp';
-    case 'compass-retrieval':
-      return 'compass-retrieval';
-    case 'role_memory':
-      return 'role-memory-injection';
-    case 'vtoken':
-    case 'vtoken-assembly':
-      return 'vtoken-packer';
-    case 'memory-inject-pilot':
-      return 'memory-pilot-injection';
-    case 'compaction-summarizer':
-      return 'compaction-summarizer';
-    case 'session-start':
+    case "cvk-message-replacement":
+      return "cvk-message-replacement";
+    case "dcs-knowledge":
+    case "knowledge":
+      return "dcs-knowledge";
+    case "working_memory":
+      return "dcs-working-memory";
+    case "tool_registry":
+      return "dcs-tool-registry";
+    case "cvk_addition":
+    case "cvk-context-engine":
+      return "cvk-system-prompt-addition";
+    case "compass":
+    case "compass-ssp":
+      return "compass-ssp";
+    case "compass-retrieval":
+      return "compass-retrieval";
+    case "role_memory":
+      return "role-memory-injection";
+    case "vtoken":
+    case "vtoken-assembly":
+      return "vtoken-packer";
+    case "memory-inject-pilot":
+      return "memory-pilot-injection";
+    case "compaction-summarizer":
+      return "compaction-summarizer";
+    case "session-start":
       return RC03_PRE_SEAL_PRODUCERS.sessionStart;
     default:
-      if (sourceId.startsWith('session-start:')) return RC03_PRE_SEAL_PRODUCERS.sessionStart;
-      if (sourceId.startsWith('memory-inject-pilot:')) {
-        return 'memory-pilot-injection';
+      if (sourceId.startsWith("session-start:")) return RC03_PRE_SEAL_PRODUCERS.sessionStart;
+      if (sourceId.startsWith("memory-inject-pilot:")) {
+        return "memory-pilot-injection";
       }
       return undefined;
   }
 }
 
+/** A no-op restore still applies its versioned owner binding without injecting text. */
+function candidateWasApplied(entry: ContextCandidateProjection["lineage"][number]): boolean {
+  return (
+    entry.charsApplied > 0 ||
+    (entry.sourceId === "autonomy-working-view" &&
+      entry.disposition === "applied" &&
+      entry.reason === "applied")
+  );
+}
+
 /** Derive applied producer ids from the real projection lineage. */
-export function appliedProducerIdsFromLineage(
-  projection: ContextCandidateProjection,
-): string[] {
+export function appliedProducerIdsFromLineage(projection: ContextCandidateProjection): string[] {
   const applied = new Set<string>();
   for (const entry of projection.lineage) {
-    if (entry.charsApplied <= 0) continue;
+    if (!candidateWasApplied(entry)) continue;
     const producerId = producerIdForLineageSource(entry.sourceId);
     // Unknown sources must reach admission instead of disappearing from the plan.
     applied.add(producerId ?? entry.sourceId);
@@ -426,52 +468,52 @@ export function appliedProducerIdsFromLineage(
 // Candidate identities include encoded authority paths/versions and can exceed
 // the receipt's 256-character bound. Retain the source label and hash the full
 // identity, so refs stay bounded and do not persist private authority paths.
-function candidateReceiptRef(entry: ContextCandidateProjection['lineage'][number]): string {
+function candidateReceiptRef(entry: ContextCandidateProjection["lineage"][number]): string {
   const source = encodeURIComponent(entry.sourceId).slice(0, 96);
-  const digest = createHash('sha256').update(entry.candidateId).digest('hex');
+  const digest = createHash("sha256").update(entry.candidateId).digest("hex");
   return `ref:context:${source}:${digest}`;
 }
 
 function candidateDisposition(
-  entry: ContextCandidateProjection['lineage'][number],
+  entry: ContextCandidateProjection["lineage"][number],
 ): ReceiptCandidateDisposition {
   const disposition = entry.disposition as ReceiptCandidateDisposition | undefined;
   if (
-    disposition === 'applied' ||
-    disposition === 'truncate' ||
-    disposition === 'drop' ||
-    disposition === 'skip' ||
-    disposition === 'duplicate' ||
-    disposition === 'pending'
+    disposition === "applied" ||
+    disposition === "truncate" ||
+    disposition === "drop" ||
+    disposition === "skip" ||
+    disposition === "duplicate" ||
+    disposition === "pending"
   ) {
     return disposition;
   }
-  return entry.charsApplied > 0 ? 'applied' : 'skip';
+  return entry.charsApplied > 0 ? "applied" : "skip";
 }
 
 function candidateReason(
-  entry: ContextCandidateProjection['lineage'][number],
+  entry: ContextCandidateProjection["lineage"][number],
 ): ReceiptCandidateReason {
   const reason = entry.reason as ReceiptCandidateReason | undefined;
   if (
-    reason === 'collected' ||
-    reason === 'applied' ||
-    reason === 'duplicate' ||
-    reason === 'empty' ||
-    reason === 'budget-truncate' ||
-    reason === 'budget-drop' ||
-    reason === 'flag-off' ||
-    reason === 'kill-switch' ||
-    reason === 'stale-history' ||
-    reason === 'skip-channel'
+    reason === "collected" ||
+    reason === "applied" ||
+    reason === "duplicate" ||
+    reason === "empty" ||
+    reason === "budget-truncate" ||
+    reason === "budget-drop" ||
+    reason === "flag-off" ||
+    reason === "kill-switch" ||
+    reason === "stale-history" ||
+    reason === "skip-channel"
   ) {
     return reason;
   }
-  return entry.charsApplied > 0 ? 'applied' : 'empty';
+  return entry.charsApplied > 0 ? "applied" : "empty";
 }
 
 function candidateDecisionProjection(
-  lineage: ContextCandidateProjection['lineage'],
+  lineage: ContextCandidateProjection["lineage"],
 ): ReceiptCandidateDecisions {
   return {
     complete: lineage.length <= 64,
@@ -487,7 +529,10 @@ function candidateDecisionProjection(
   };
 }
 
-function recordSealFailure(phase: ShadowCensusFailureDiagnostic['phase'], code: ShadowCensusFailureDiagnostic['code']) {
+function recordSealFailure(
+  phase: ShadowCensusFailureDiagnostic["phase"],
+  code: ShadowCensusFailureDiagnostic["code"],
+) {
   recordShadowCensusFailure(phase, code);
 }
 
@@ -509,41 +554,60 @@ export function runRc03SealHook(
   const killed = options.killed === true;
   if (!enabled || killed) {
     clearRc03SealPlan(options.runId);
-    return { sealCoverage: 'disabled', engaged: false, enforced: false, bundleSealed: false, contextReceiptPersisted: false, unregisteredProducers: [], postSealTransformIds: [] };
+    return {
+      sealCoverage: "disabled",
+      engaged: false,
+      enforced: false,
+      bundleSealed: false,
+      contextReceiptPersisted: false,
+      unregisteredProducers: [],
+      postSealTransformIds: [],
+    };
   }
   registerRc03SealProducers();
   const boundary = options.boundaryProducer;
-  const systemPrompt = options.systemPrompt ?? projection.systemPromptAddition ?? '';
-  const attributed = systemPrompt && !boundary
-    ? attributeRc03SystemPromptContributions(systemPrompt, projection.systemPromptContributions)
-    : [];
+  const systemPrompt = options.systemPrompt ?? projection.systemPromptAddition ?? "";
+  const attributed =
+    systemPrompt && !boundary
+      ? attributeRc03SystemPromptContributions(systemPrompt, projection.systemPromptContributions)
+      : [];
   const appliedProducerIds = [
-        ...new Set([
-          ...appliedProducerIdsFromLineage(projection),
-          ...(options.appliedProducerIds ?? []),
-          ...(boundary ? [boundary.id] : []),
-          ...attributed.map((entry) => entry.producerId),
-          ...(systemPrompt && !boundary ? [RC03_PRE_SEAL_PRODUCERS.embeddedSystemPrompt] : []),
-          ...(options.runId &&
-          messageReplacementAttempts.has(`${options.runId}|${options.attemptIndex ?? 0}`)
-            ? [RC03_PRE_SEAL_PRODUCERS.cvkMessageReplacement]
-            : []),
-        ]),
-      ].sort();
-  for (const id of appliedProducerIds) assertSealMutation(id, 'pre-seal');
+    ...new Set([
+      ...appliedProducerIdsFromLineage(projection),
+      ...(options.appliedProducerIds ?? []),
+      ...(boundary ? [boundary.id] : []),
+      ...attributed.map((entry) => entry.producerId),
+      ...(systemPrompt && !boundary ? [RC03_PRE_SEAL_PRODUCERS.embeddedSystemPrompt] : []),
+      ...(options.runId &&
+      messageReplacementAttempts.has(`${options.runId}|${options.attemptIndex ?? 0}`)
+        ? [RC03_PRE_SEAL_PRODUCERS.cvkMessageReplacement]
+        : []),
+    ]),
+  ].sort();
+  for (const id of appliedProducerIds) assertSealMutation(id, "pre-seal");
   // Registered custom producers use the same plan, not a second registry.
-  const preSealIds = [...new Set([...rc03PreSealProducerIds(),
-    ...getSealCoverageMatrix().filter(row => row.phase === 'pre-seal').map(row => row.id)])];
+  const preSealIds = [
+    ...new Set([
+      ...rc03PreSealProducerIds(),
+      ...getSealCoverageMatrix()
+        .filter(
+          (row) =>
+            row.phase === "pre-seal" &&
+            (row.id !== "autonomy-working-view" || appliedProducerIds.includes(row.id)),
+        )
+        .map((row) => row.id),
+    ]),
+  ];
   const preSealProducers = preSealIds.map((id) => {
     const registration = getSealProducer(id);
     return {
       producerId: id,
-      producerVersion: registration?.version ?? 'unknown',
+      producerVersion: registration?.version ?? "unknown",
       applied: appliedProducerIds.includes(id),
     };
   });
   const postSealTransformIds = registeredTransportTransformIds();
-  for (const id of postSealTransformIds) assertSealMutation(id, 'post-seal');
+  for (const id of postSealTransformIds) assertSealMutation(id, "post-seal");
 
   const plan = createCompilePlan({
     sessionKey: options.sessionKey,
@@ -567,13 +631,11 @@ export function runRc03SealHook(
   const selectedRefs = boundary
     ? [`ref:context:boundary:${boundary.id}:${options.modelCallIndex ?? 0}`]
     : [
-        ...projection.lineage
-          .filter((entry) => entry.charsApplied > 0)
-          .map(candidateReceiptRef),
+        ...projection.lineage.filter(candidateWasApplied).map(candidateReceiptRef),
         ...attributedRefs,
       ];
   const omittedRefs = projection.lineage
-    .filter((entry) => entry.charsApplied === 0)
+    .filter((entry) => !candidateWasApplied(entry))
     .map(candidateReceiptRef);
   const charsRequested = boundary
     ? boundary.chars
@@ -590,7 +652,7 @@ export function runRc03SealHook(
       appliedProducerIds,
       selectedRefs,
       omittedRefs,
-      budgetSummary: JSON.stringify({ unit: 'chars', charsRequested, charsApplied }),
+      budgetSummary: JSON.stringify({ unit: "chars", charsRequested, charsApplied }),
     }),
   );
 
@@ -598,9 +660,9 @@ export function runRc03SealHook(
   try {
     const store = options.database ? new ReceiptStore(options.database) : new ReceiptStore();
     const identity = {
-      runtimeMode: 'source' as const,
-      providerId: options.providerId ?? 'dcs',
-      adapterId: 'dcs-context-engine',
+      runtimeMode: "source" as const,
+      providerId: options.providerId ?? "dcs",
+      adapterId: "dcs-context-engine",
       sessionKey: options.sessionKey,
       runId: options.runId,
     };
@@ -623,7 +685,7 @@ export function runRc03SealHook(
     contextReceiptPersisted = false;
   }
   if (!contextReceiptPersisted) {
-    recordSealFailure('context-write', 'receipt-store-write-failed');
+    recordSealFailure("context-write", "receipt-store-write-failed");
   }
   recordRc03SealPlan(
     options.runId,
@@ -633,7 +695,7 @@ export function runRc03SealHook(
   );
 
   return {
-    sealCoverage: 'enforced',
+    sealCoverage: "enforced",
     engaged: true,
     enforced: true,
     bundleSealed: bundle.sealed,

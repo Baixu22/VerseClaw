@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import type { AgentMessage } from "../agents/runtime/index.js";
+import type { ContextWorkingViewBinding } from "./context-working-view-projection.js";
 import { computeNovelty } from "./context-health-monitor.js";
 import {
   knowledgeTextUsage,
@@ -36,6 +37,7 @@ export const CONTEXT_CANDIDATE_AUTHORITIES = {
 export type ContextMessageReplacement = {
   original: AgentMessage[];
   replacement: AgentMessage[];
+  workingView?: ContextWorkingViewBinding;
 };
 
 export type ContextCandidate = {
@@ -69,6 +71,8 @@ export type ContextCandidateLineageReason =
   | "skip-channel";
 
 export type ContextCandidateLineage = {
+  /** Same working-view text remains in the prompt; its prior injection reservation is reused. */
+  reusedBudget?: true;
   promptAuthority?: "declared" | "default-data" | "warned";
   candidateId: string;
   dedupKey: string;
@@ -411,6 +415,21 @@ export function finalizeContextCandidates(params: {
   let noveltySum = 0;
   let noveltyCount = 0;
 
+  // The explicit working-view pilot cannot race another history owner. Reject
+  // before charging either candidate; ordinary callers retain their prior path.
+  const replacements = collection.candidates.filter(
+    (candidate) => candidate.target === "message_replacement",
+  );
+  if (
+    replacements.some((candidate) => candidate.messageReplacement?.workingView) &&
+    (new Set(replacements.map((candidate) => candidate.dedupKey)).size > 1 ||
+      replacements.some(
+        (candidate) =>
+          !isDeepStrictEqual(candidate.messageReplacement, replacements[0]?.messageReplacement),
+      ))
+  )
+    throw new Error("working_view_replacement_conflict");
+
   for (const index of sortedCandidateIndexes(collection)) {
     const candidate = collection.candidates[index]!;
     const lineage = collection.lineage[collection.candidateLineageIndexes[index]!]!;
@@ -429,6 +448,16 @@ export function finalizeContextCandidates(params: {
       continue;
     }
     if (params.priorDedupKeys?.has(candidate.dedupKey)) {
+      if (candidate.messageReplacement?.workingView && !params.ledger.killed) {
+        messageReplacement = candidate.messageReplacement;
+        lineage.disposition = "applied";
+        lineage.reason = "applied";
+        lineage.charsApplied = candidate.text.length;
+        lineage.reusedBudget = true;
+        collection.diagnostics.unique += 1;
+        collection.diagnostics.charsApplied += candidate.text.length;
+        continue;
+      }
       lineage.disposition = "duplicate";
       lineage.reason = "duplicate";
       collection.diagnostics.duplicates += 1;
@@ -468,7 +497,19 @@ export function finalizeContextCandidates(params: {
     collection.diagnostics.charsRequested += lineage.charsRequested;
     collection.diagnostics.charsApplied += lineage.charsApplied;
 
-    if (!charged.text) continue;
+    if (!charged.text) {
+      // A verbatim view binds exact-source evidence without adding any prompt text.
+      if (
+        candidate.messageReplacement?.workingView &&
+        candidate.text === "" &&
+        !params.ledger.killed
+      ) {
+        messageReplacement = candidate.messageReplacement;
+        lineage.disposition = "applied";
+        lineage.reason = "applied";
+      }
+      continue;
+    }
     injectedTexts.push(charged.text);
     if (candidate.target === "message_replacement") {
       messageReplacement = candidate.messageReplacement;
@@ -541,11 +582,30 @@ export function projectContextCandidates(params: {
   const additions = projection.messages.filter(
     (message) => !params.messages.some((previous) => isDeepStrictEqual(previous, message)),
   );
-  const messages = additions.length ? [...params.messages, ...additions] : params.messages;
+  if (
+    projection.messageReplacement?.workingView &&
+    !isDeepStrictEqual(
+      params.messages.slice(0, projection.messageReplacement.original.length),
+      projection.messageReplacement.original,
+    )
+  )
+    throw new Error("working_view_history_changed");
+  const baseMessages = projection.messageReplacement?.workingView
+    ? applyContextMessageReplacement(params.messages, projection.messageReplacement)
+    : params.messages;
+  const messages = additions.length ? [...baseMessages, ...additions] : baseMessages;
   const retainedEvidence = params.ledger.knowledgeProjections
     ? retainedKnowledgeManifest(params.turnId, params.ledger.knowledgeProjections, messages)
     : undefined;
   params.ledger.retainedEvidence = retainedEvidence;
+  const catalog = params.ledger.experienceCatalog;
+  if (catalog) {
+    // Offering a directory does not prove its entries survived final prompt packing.
+    const pins = retainedEvidence?.units.flatMap(unit => unit.citations.map(citation => citation.sourceRef)) ?? [];
+    catalog.selected = catalog.offered
+      .filter(item => pins.some(pin => isDeepStrictEqual(pin, item.source)))
+      .map(({ source: _source, ...item }) => item);
+  }
   return {
     ...(systemPrompt !== undefined ? { systemPrompt } : {}),
     messages,

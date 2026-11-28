@@ -8,6 +8,8 @@ Provider spend limits can be enabled explicitly with `runtime.providerBudget` fo
 
 # Verse Claw
 
+Runtime integrations can plan context maintenance against the task owner's action, time and cost budgets, with the full model window counted separately from managed character injection. Cache hit rates require input, cache-read and cache-write usage. Current-view recovery checks declared source pins and view revisions; completed reads remain charged when content is refused after revocation. Evidence readback uses the original Task receipts to reserve bytes, retain unfinished reads and deduplicate requests. See [Context and memory](docs/modules/context-and-memory.md) for these interfaces.
+
 Activating a project keeps its directory and permission policy aligned with the runtime while preserving the selected model.
 
 An idle task can continue after its lease expires in the same session generation and worktree. Recovery advances its ownership epoch to reject stale credentials; unresolved effects still require reconciliation.
@@ -148,8 +150,9 @@ Important current defaults:
 
 - Workspace Context and read-only DCS context tools are on under their declared health and permission gates.
 - Runtime Memory injection, SEKB automatic writeback and browser private-network access are not default-on.
-- SEKB records explicit use of a principle by its version and run, with operational and independently graded outcomes kept separate. Memory feedback remains diagnostic and does not affect retrieval ranking or retention. See [RSI evidence and boundaries](docs/dev/rsi-capability-and-boundaries.md).
+- SEKB records explicit use of a principle by its version and run, with operational and independently graded outcomes kept separate. The explicit working-view pilot also binds resolved experience references to observed HTTP requests and their originating tool actions by checkpoint and attempt. Memory feedback remains diagnostic and does not affect retrieval ranking or retention. See [RSI evidence and boundaries](docs/dev/rsi-capability-and-boundaries.md).
 - Controlled RSI prompt research records parent versions, training attribution and frozen validation decisions. Staged candidates bind to a separately sealed evaluation plan.
+- Explicit experience-catalog experiments compare no experience, a full compliant catalog, a conditional catalog and a size-matched random catalog. Request reports distinguish offered entries, final retained entries and observed delivery; see the [request capture contract](harness/specs/tasks/autonomy-context-c09.md).
 - VToken is retired; its old environment/config names cannot re-enable production assembly or the sidecar.
 - VerseGit and VerseShell remain default-off; their host integrations retain the boundaries described below.
 - Dreams is retired. Image Generation is developer/test-gated rather than normal product navigation.
@@ -372,6 +375,8 @@ Verse Claw builds on [OpenClaw](https://github.com/openclaw/openclaw) and the Cl
 
 ### Persistent task execution
 
+Cancellation waits for the assigned run and pending effects to finish. Restored sessions retain their task binding after identity validation. Read-only forks can inspect conversation history, and delayed replies keep their original session and workspace.
+
 Worker details show task acceptance from the task owner for the displayed session. Once the task owner accepts the verified evidence, refresh to read the accepted result. Recorded verifier checks and task-owner acceptance are shown separately; worker links in the ledger open their transcript panel.
 
 Task Ledger → Persistent tasks saves objectives, constraints and acceptance checks independently of chat history. Sessions claim tasks in a repository shared by its local Git worktrees. Task execution checks ownership before managed tool calls and restores the current goal before model requests. Configure either an exact file-content check or a command check with declared input files; commands use the existing tool permissions. See [task-system architecture](docs/dev/durable-task-system/PLAN.md).
@@ -410,6 +415,8 @@ System overview in the sidebar reads each registered project independently, incl
 
 Project continuity reads accepted context for the bound tasks and rechecks coordinator identity before sending. Handoffs retain task goals, constraints, pending decisions, progress and artifact references. Missing or changed artifact bytes remain explicit; oversized critical context stops the send with a diagnostic.
 
+Compression and handoff projections preserve each structured record's verification state, negative conclusions, temporary scope and evidence references. Accepted Working Context records keep their owner status; revised constraints retain the links to the records they replace. Turn-scoped records remain historical references when the current turn cannot be confirmed.
+
 System overview can dispatch the next ready task for an explicitly bound project without switching the active workspace. Each request uses that project’s permissions and budget. Global pause blocks new dispatches and managed effects while admitted effects settle; resuming a project cannot override the global pause.
 
 Project configuration supports typed previews for an exclusive project Agent. It may select an existing model with known non-increasing prices, add tool restrictions, or reduce context limits. Applying verifies the loaded Runtime generation; reload failures roll back only the fields changed by that operation. Pending or degraded operations can be recovered from the project card after reopening the app.
@@ -431,6 +438,8 @@ A process holds one turn claim through identity cleanup. If SQLite cannot clear 
 Committed ensure/status identity writes are confirmed from the same ACP row and current Session generation when an acknowledgement is lost. Goal-wake uses the same authority to reconcile the original durable helper and task. It checks the helper nonce and Session epoch, persists terminal task truth before cleanup, and resumes pending waits after restart through the existing Mission CAS without starting another helper.
 
 Manual compression becomes available after the current session's runs and lifecycle operations have finished.
+
+The opt-in `runtime.contextFamily.workingView.enabled` pilot exposes versioned `context_update` operations. Read `context_read` for the current revision and source pins, then edit notes or tool observations for the next model call. The runtime checks the original task and permission owners before dispatch and records projection and wire observations separately. See the [context module](docs/modules/context-and-memory.md) for setup and limits.
 
 Global-session forks and command hooks use the selected agent, or the configured default agent when none is selected.
 

@@ -778,6 +778,7 @@ export class SessionManager {
   private labelsById: Map<string, string> = new Map();
   private labelTimestampsById: Map<string, string> = new Map();
   private leafId: string | null = null;
+  private leafExplicitlySelected = false;
   private recoveredCorruptHeader = false;
 
   private constructor(
@@ -846,6 +847,41 @@ export class SessionManager {
     }
   }
 
+  /** Refresh under the caller's transcript lock without repairing or rewriting source bytes. */
+  refreshFromDisk(): void {
+    if (!this.shouldPersist || !this.sessionFile) {
+      throw new Error("transcript_owner_unavailable");
+    }
+    if (!this.flushed) {
+      throw new Error("transcript_entries_pending");
+    }
+    const entries = loadEntriesFromFile(this.sessionFile);
+    const header = entries[0];
+    if (
+      header?.type !== "session" ||
+      header.id !== this.sessionId ||
+      header.version !== CURRENT_SESSION_VERSION
+    ) {
+      throw new Error("transcript_owner_changed");
+    }
+    const selectedLeaf = this.leafId;
+    const preserveSelection = this.leafExplicitlySelected;
+    if (
+      preserveSelection &&
+      selectedLeaf !== null &&
+      !entries.some((entry) => entry.type !== "session" && entry.id === selectedLeaf)
+    ) {
+      throw new Error("transcript_owner_changed");
+    }
+    this.fileEntries = entries;
+    this.buildIndex();
+    if (preserveSelection) {
+      this.leafId = selectedLeaf;
+      this.leafExplicitlySelected = true;
+    }
+    this.flushed = true;
+  }
+
   newSession(options?: NewSessionOptions): string | undefined {
     this.recoveredCorruptHeader = false;
     this.sessionId = options?.id ?? createSessionId();
@@ -863,6 +899,7 @@ export class SessionManager {
     this.labelsById.clear();
     this.leafId = null;
     this.flushed = false;
+    this.leafExplicitlySelected = false;
 
     if (this.shouldPersist) {
       const fileTimestamp = timestamp.replace(/[:.]/g, "-");
@@ -876,6 +913,7 @@ export class SessionManager {
     this.labelsById.clear();
     this.labelTimestampsById.clear();
     this.leafId = null;
+    this.leafExplicitlySelected = false;
     for (const entry of this.fileEntries) {
       if (entry.type === "session") {
         continue;
@@ -952,6 +990,7 @@ export class SessionManager {
     this.fileEntries.push(entry);
     this.byId.set(entry.id, entry);
     this.leafId = entry.id;
+    this.leafExplicitlySelected = false;
     this.persist(entry);
   }
 
@@ -1293,6 +1332,7 @@ export class SessionManager {
       throw new Error(`Entry ${branchFromId} not found`);
     }
     this.leafId = branchFromId;
+    this.leafExplicitlySelected = true;
   }
 
   /**
@@ -1302,6 +1342,7 @@ export class SessionManager {
    */
   resetLeaf(): void {
     this.leafId = null;
+    this.leafExplicitlySelected = true;
   }
 
   /**

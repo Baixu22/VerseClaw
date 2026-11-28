@@ -1,0 +1,1207 @@
+{
+  "actualBundles": [],
+  "rc03ReceiptRows": [],
+  "driven_by": "agent",
+  "actor": "codex-c06-local-runtime",
+  "scenario": "revoked-permission",
+  "sourceOwner": "SessionManager.inMemory",
+  "serializer": "production:createOpenAICompletionsTransportStreamFn",
+  "transport": "production:buildGuardedModelFetch",
+  "requests": [
+    {
+      "text": "{\"model\":\"c06-local\",\"messages\":[{\"role\":\"system\",\"content\":\"C06_BASE_SYSTEM: execute the scripted local evidence workflow.\\n\\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"4677519e-f820-477a-aa3b-587e9baaf395\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\\\",\\\"objective\\\":\\\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\\\",\\\"target\\\":\\\"D:/tmp/c06-runtime-http-hhdCL7\\\",\\\"constraints\\\":[\\\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\\\"],\\\"acceptance\\\":[{\\\"id\\\":\\\"wire\\\",\\\"description\\\":\\\"Local HTTP request readback\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"c06-local-http\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:4677519e-f820-477a-aa3b-587e9baaf395\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"Follow the local scripted provider through read, inspect, condense and restore.\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"max_tokens\":256,\"tools\":[{\"function\":{\"description\":\"Read the full content of a context block (task_state, tool_registry, experience, notes, etc.). Set include_archived=true to explicitly recall archived blocks back to active memory.\",\"name\":\"context_read\",\"parameters\":{\"properties\":{\"block_type\":{\"description\":\"Context block type to expand (e.g. task_state, tool_registry, experience, notes).\",\"type\":\"string\"},\"category\":{\"description\":\"Optional filter for tool_registry entries by category/kind/title.\",\"type\":\"string\"},\"include_archived\":{\"description\":\"Explicitly recall archived blocks: restore them to active, increment heat, persist, and return them. Defaults to false.\",\"type\":\"boolean\"}},\"required\":[\"block_type\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.\",\"name\":\"context_update\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"baseDigest\":{\"type\":\"string\"},\"baseRevision\":{\"minimum\":0,\"type\":\"integer\"},\"content\":{\"maxLength\":32768,\"type\":\"string\"},\"operation\":{\"enum\":[\"note_replace\",\"keep_exact\",\"condense\",\"offload\",\"restore\"],\"type\":\"string\"},\"operationId\":{\"maxLength\":160,\"type\":\"string\"},\"pins\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"digest\":{\"type\":\"string\"},\"itemId\":{\"type\":\"string\"},\"length\":{\"minimum\":1,\"type\":\"integer\"},\"offset\":{\"minimum\":0,\"type\":\"integer\"},\"revision\":{\"type\":\"string\"}},\"required\":[\"digest\",\"itemId\",\"length\",\"offset\",\"revision\"],\"type\":\"object\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"restoreRevision\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"baseDigest\",\"baseRevision\",\"operation\",\"operationId\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Return isolated original evidence\",\"name\":\"fixture_read\",\"parameters\":{\"properties\":{},\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "payload": {
+        "model": "c06-local",
+        "messages": [
+          {
+            "role": "system",
+            "content": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>"
+          },
+          {
+            "role": "user",
+            "content": "Follow the local scripted provider through read, inspect, condense and restore."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_tokens": 256,
+        "tools": [
+          {
+            "function": {
+              "description": "Read the full content of a context block (task_state, tool_registry, experience, notes, etc.). Set include_archived=true to explicitly recall archived blocks back to active memory.",
+              "name": "context_read",
+              "parameters": {
+                "properties": {
+                  "block_type": {
+                    "description": "Context block type to expand (e.g. task_state, tool_registry, experience, notes).",
+                    "type": "string"
+                  },
+                  "category": {
+                    "description": "Optional filter for tool_registry entries by category/kind/title.",
+                    "type": "string"
+                  },
+                  "include_archived": {
+                    "description": "Explicitly recall archived blocks: restore them to active, increment heat, persist, and return them. Defaults to false.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "block_type"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.",
+              "name": "context_update",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "baseDigest": {
+                    "type": "string"
+                  },
+                  "baseRevision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "content": {
+                    "maxLength": 32768,
+                    "type": "string"
+                  },
+                  "operation": {
+                    "enum": [
+                      "note_replace",
+                      "keep_exact",
+                      "condense",
+                      "offload",
+                      "restore"
+                    ],
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "maxLength": 160,
+                    "type": "string"
+                  },
+                  "pins": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "length": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "revision": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "digest",
+                        "itemId",
+                        "length",
+                        "offset",
+                        "revision"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 16,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "restoreRevision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "baseDigest",
+                  "baseRevision",
+                  "operation",
+                  "operationId"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Return isolated original evidence",
+              "name": "fixture_read",
+              "parameters": {
+                "properties": {},
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "projected": false,
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "text": "{\"model\":\"c06-local\",\"messages\":[{\"role\":\"system\",\"content\":\"C06_BASE_SYSTEM: execute the scripted local evidence workflow.\\n\\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"4677519e-f820-477a-aa3b-587e9baaf395\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\\\",\\\"objective\\\":\\\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\\\",\\\"target\\\":\\\"D:/tmp/c06-runtime-http-hhdCL7\\\",\\\"constraints\\\":[\\\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\\\"],\\\"acceptance\\\":[{\\\"id\\\":\\\"wire\\\",\\\"description\\\":\\\"Local HTTP request readback\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"c06-local-http\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:4677519e-f820-477a-aa3b-587e9baaf395\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"Follow the local scripted provider through read, inspect, condense and restore.\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"fixture-read\",\"type\":\"function\",\"function\":{\"name\":\"fixture_read\",\"arguments\":\"{}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"fixture-read\",\"content\":\"ORIGINAL_C06_NEGATIVE_EVIDENCE: hypothesis A failed with code 17.\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"max_tokens\":256,\"tools\":[{\"function\":{\"description\":\"Read the full content of a context block (task_state, tool_registry, experience, notes, etc.). Set include_archived=true to explicitly recall archived blocks back to active memory.\",\"name\":\"context_read\",\"parameters\":{\"properties\":{\"block_type\":{\"description\":\"Context block type to expand (e.g. task_state, tool_registry, experience, notes).\",\"type\":\"string\"},\"category\":{\"description\":\"Optional filter for tool_registry entries by category/kind/title.\",\"type\":\"string\"},\"include_archived\":{\"description\":\"Explicitly recall archived blocks: restore them to active, increment heat, persist, and return them. Defaults to false.\",\"type\":\"boolean\"}},\"required\":[\"block_type\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.\",\"name\":\"context_update\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"baseDigest\":{\"type\":\"string\"},\"baseRevision\":{\"minimum\":0,\"type\":\"integer\"},\"content\":{\"maxLength\":32768,\"type\":\"string\"},\"operation\":{\"enum\":[\"note_replace\",\"keep_exact\",\"condense\",\"offload\",\"restore\"],\"type\":\"string\"},\"operationId\":{\"maxLength\":160,\"type\":\"string\"},\"pins\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"digest\":{\"type\":\"string\"},\"itemId\":{\"type\":\"string\"},\"length\":{\"minimum\":1,\"type\":\"integer\"},\"offset\":{\"minimum\":0,\"type\":\"integer\"},\"revision\":{\"type\":\"string\"}},\"required\":[\"digest\",\"itemId\",\"length\",\"offset\",\"revision\"],\"type\":\"object\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"restoreRevision\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"baseDigest\",\"baseRevision\",\"operation\",\"operationId\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Return isolated original evidence\",\"name\":\"fixture_read\",\"parameters\":{\"properties\":{},\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "payload": {
+        "model": "c06-local",
+        "messages": [
+          {
+            "role": "system",
+            "content": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>"
+          },
+          {
+            "role": "user",
+            "content": "Follow the local scripted provider through read, inspect, condense and restore."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "fixture-read",
+                "type": "function",
+                "function": {
+                  "name": "fixture_read",
+                  "arguments": "{}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "fixture-read",
+            "content": "ORIGINAL_C06_NEGATIVE_EVIDENCE: hypothesis A failed with code 17."
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_tokens": 256,
+        "tools": [
+          {
+            "function": {
+              "description": "Read the full content of a context block (task_state, tool_registry, experience, notes, etc.). Set include_archived=true to explicitly recall archived blocks back to active memory.",
+              "name": "context_read",
+              "parameters": {
+                "properties": {
+                  "block_type": {
+                    "description": "Context block type to expand (e.g. task_state, tool_registry, experience, notes).",
+                    "type": "string"
+                  },
+                  "category": {
+                    "description": "Optional filter for tool_registry entries by category/kind/title.",
+                    "type": "string"
+                  },
+                  "include_archived": {
+                    "description": "Explicitly recall archived blocks: restore them to active, increment heat, persist, and return them. Defaults to false.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "block_type"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.",
+              "name": "context_update",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "baseDigest": {
+                    "type": "string"
+                  },
+                  "baseRevision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "content": {
+                    "maxLength": 32768,
+                    "type": "string"
+                  },
+                  "operation": {
+                    "enum": [
+                      "note_replace",
+                      "keep_exact",
+                      "condense",
+                      "offload",
+                      "restore"
+                    ],
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "maxLength": 160,
+                    "type": "string"
+                  },
+                  "pins": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "length": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "revision": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "digest",
+                        "itemId",
+                        "length",
+                        "offset",
+                        "revision"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 16,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "restoreRevision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "baseDigest",
+                  "baseRevision",
+                  "operation",
+                  "operationId"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Return isolated original evidence",
+              "name": "fixture_read",
+              "parameters": {
+                "properties": {},
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "projected": false,
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "text": "{\"model\":\"c06-local\",\"messages\":[{\"role\":\"system\",\"content\":\"C06_BASE_SYSTEM: execute the scripted local evidence workflow.\\n\\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"4677519e-f820-477a-aa3b-587e9baaf395\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\\\",\\\"objective\\\":\\\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\\\",\\\"target\\\":\\\"D:/tmp/c06-runtime-http-hhdCL7\\\",\\\"constraints\\\":[\\\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\\\"],\\\"acceptance\\\":[{\\\"id\\\":\\\"wire\\\",\\\"description\\\":\\\"Local HTTP request readback\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"c06-local-http\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:4677519e-f820-477a-aa3b-587e9baaf395\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"Follow the local scripted provider through read, inspect, condense and restore.\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"fixture-read\",\"type\":\"function\",\"function\":{\"name\":\"fixture_read\",\"arguments\":\"{}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"fixture-read\",\"content\":\"ORIGINAL_C06_NEGATIVE_EVIDENCE: hypothesis A failed with code 17.\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"inspect-before\",\"type\":\"function\",\"function\":{\"name\":\"context_read\",\"arguments\":\"{\\\"block_type\\\":\\\"notes\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"inspect-before\",\"content\":\"{\\n  \\\"ok\\\": true,\\n  \\\"block_type\\\": \\\"notes\\\",\\n  \\\"count\\\": 0,\\n  \\\"contents\\\": [],\\n  \\\"supported_block_types\\\": [\\n    \\\"persona\\\",\\n    \\\"task_state\\\",\\n    \\\"working_memory\\\",\\n    \\\"tool_registry\\\",\\n    \\\"knowledge\\\",\\n    \\\"experience\\\",\\n    \\\"environment\\\",\\n    \\\"notes\\\"\\n  ],\\n  \\\"workingView\\\": {\\n    \\\"revision\\\": 0,\\n    \\\"digest\\\": \\\"sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0\\\",\\n    \\\"pins\\\": [\\n      {\\n        \\\"itemId\\\": \\\"ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b\\\",\\n        \\\"revision\\\": \\\"5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d\\\",\\n        \\\"digest\\\": \\\"sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88\\\",\\n        \\\"offset\\\": 0,\\n        \\\"length\\\": 655\\n      }\\n    ]\\n  }\\n}\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"max_tokens\":256,\"tools\":[{\"function\":{\"description\":\"Read the full content of a context block (task_state, tool_registry, experience, notes, etc.). Set include_archived=true to explicitly recall archived blocks back to active memory.\",\"name\":\"context_read\",\"parameters\":{\"properties\":{\"block_type\":{\"description\":\"Context block type to expand (e.g. task_state, tool_registry, experience, notes).\",\"type\":\"string\"},\"category\":{\"description\":\"Optional filter for tool_registry entries by category/kind/title.\",\"type\":\"string\"},\"include_archived\":{\"description\":\"Explicitly recall archived blocks: restore them to active, increment heat, persist, and return them. Defaults to false.\",\"type\":\"boolean\"}},\"required\":[\"block_type\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.\",\"name\":\"context_update\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"baseDigest\":{\"type\":\"string\"},\"baseRevision\":{\"minimum\":0,\"type\":\"integer\"},\"content\":{\"maxLength\":32768,\"type\":\"string\"},\"operation\":{\"enum\":[\"note_replace\",\"keep_exact\",\"condense\",\"offload\",\"restore\"],\"type\":\"string\"},\"operationId\":{\"maxLength\":160,\"type\":\"string\"},\"pins\":{\"items\":{\"additionalProperties\":false,\"properties\":{\"digest\":{\"type\":\"string\"},\"itemId\":{\"type\":\"string\"},\"length\":{\"minimum\":1,\"type\":\"integer\"},\"offset\":{\"minimum\":0,\"type\":\"integer\"},\"revision\":{\"type\":\"string\"}},\"required\":[\"digest\",\"itemId\",\"length\",\"offset\",\"revision\"],\"type\":\"object\"},\"maxItems\":16,\"minItems\":1,\"type\":\"array\"},\"restoreRevision\":{\"minimum\":0,\"type\":\"integer\"}},\"required\":[\"baseDigest\",\"baseRevision\",\"operation\",\"operationId\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Return isolated original evidence\",\"name\":\"fixture_read\",\"parameters\":{\"properties\":{},\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "payload": {
+        "model": "c06-local",
+        "messages": [
+          {
+            "role": "system",
+            "content": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>"
+          },
+          {
+            "role": "user",
+            "content": "Follow the local scripted provider through read, inspect, condense and restore."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "fixture-read",
+                "type": "function",
+                "function": {
+                  "name": "fixture_read",
+                  "arguments": "{}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "fixture-read",
+            "content": "ORIGINAL_C06_NEGATIVE_EVIDENCE: hypothesis A failed with code 17."
+          },
+          {
+            "role": "assistant",
+            "content": null,
+            "tool_calls": [
+              {
+                "id": "inspect-before",
+                "type": "function",
+                "function": {
+                  "name": "context_read",
+                  "arguments": "{\"block_type\":\"notes\"}"
+                }
+              }
+            ]
+          },
+          {
+            "role": "tool",
+            "tool_call_id": "inspect-before",
+            "content": "{\n  \"ok\": true,\n  \"block_type\": \"notes\",\n  \"count\": 0,\n  \"contents\": [],\n  \"supported_block_types\": [\n    \"persona\",\n    \"task_state\",\n    \"working_memory\",\n    \"tool_registry\",\n    \"knowledge\",\n    \"experience\",\n    \"environment\",\n    \"notes\"\n  ],\n  \"workingView\": {\n    \"revision\": 0,\n    \"digest\": \"sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0\",\n    \"pins\": [\n      {\n        \"itemId\": \"ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b\",\n        \"revision\": \"5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d\",\n        \"digest\": \"sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88\",\n        \"offset\": 0,\n        \"length\": 655\n      }\n    ]\n  }\n}"
+          }
+        ],
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "max_tokens": 256,
+        "tools": [
+          {
+            "function": {
+              "description": "Read the full content of a context block (task_state, tool_registry, experience, notes, etc.). Set include_archived=true to explicitly recall archived blocks back to active memory.",
+              "name": "context_read",
+              "parameters": {
+                "properties": {
+                  "block_type": {
+                    "description": "Context block type to expand (e.g. task_state, tool_registry, experience, notes).",
+                    "type": "string"
+                  },
+                  "category": {
+                    "description": "Optional filter for tool_registry entries by category/kind/title.",
+                    "type": "string"
+                  },
+                  "include_archived": {
+                    "description": "Explicitly recall archived blocks: restore them to active, increment heat, persist, and return them. Defaults to false.",
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "block_type"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.",
+              "name": "context_update",
+              "parameters": {
+                "additionalProperties": false,
+                "properties": {
+                  "baseDigest": {
+                    "type": "string"
+                  },
+                  "baseRevision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  "content": {
+                    "maxLength": 32768,
+                    "type": "string"
+                  },
+                  "operation": {
+                    "enum": [
+                      "note_replace",
+                      "keep_exact",
+                      "condense",
+                      "offload",
+                      "restore"
+                    ],
+                    "type": "string"
+                  },
+                  "operationId": {
+                    "maxLength": 160,
+                    "type": "string"
+                  },
+                  "pins": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "digest": {
+                          "type": "string"
+                        },
+                        "itemId": {
+                          "type": "string"
+                        },
+                        "length": {
+                          "minimum": 1,
+                          "type": "integer"
+                        },
+                        "offset": {
+                          "minimum": 0,
+                          "type": "integer"
+                        },
+                        "revision": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "digest",
+                        "itemId",
+                        "length",
+                        "offset",
+                        "revision"
+                      ],
+                      "type": "object"
+                    },
+                    "maxItems": 16,
+                    "minItems": 1,
+                    "type": "array"
+                  },
+                  "restoreRevision": {
+                    "minimum": 0,
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "baseDigest",
+                  "baseRevision",
+                  "operation",
+                  "operationId"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Return isolated original evidence",
+              "name": "fixture_read",
+              "parameters": {
+                "properties": {},
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "projected": false,
+      "wireReceiptsAtArrival": 0
+    }
+  ],
+  "finalContexts": [
+    {
+      "digest": "sha256:a337dd97209a04c28ecd1603008797b9cd014b5983b578e156ab68e305d26c4f",
+      "systemPrompt": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n<!-- OPENCLAW_CACHE_BOUNDARY -->\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>",
+      "toolCount": 3
+    },
+    {
+      "digest": "sha256:b6de7d7a4be86f24ee5c744b577ce3c39473b170fb0e1b09f65a56b71025e35f",
+      "systemPrompt": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n<!-- OPENCLAW_CACHE_BOUNDARY -->\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>",
+      "toolCount": 3
+    },
+    {
+      "digest": "sha256:19be7012a0e9100a127985f35b54518411ce852c2b64581383a2c79a957cbf7b",
+      "systemPrompt": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n<!-- OPENCLAW_CACHE_BOUNDARY -->\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>",
+      "toolCount": 3
+    },
+    {
+      "digest": "sha256:cd2ed75b0a3a95edc940ede06c980669dc2c13099870cd1e3df08431cb80f2fc",
+      "systemPrompt": "C06_BASE_SYSTEM: execute the scripted local evidence workflow.\n<!-- OPENCLAW_CACHE_BOUNDARY -->\nC06_DYNAMIC_SYSTEM: preserve the accepted scope.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"4677519e-f820-477a-aa3b-587e9baaf395\",\"revision\":1,\"digest\":\"8813a78c263e0c1528d194a4644f816c3fc437426d22e4d6d1a41de18123b995\",\"objective\":\"C06_TASK_OBJECTIVE: preserve original rejected evidence through edits\",\"target\":\"D:/tmp/c06-runtime-http-hhdCL7\",\"constraints\":[\"C06_CONTRACT_CONSTRAINT: preserve code 17 and source ownership\"],\"acceptance\":[{\"id\":\"wire\",\"description\":\"Local HTTP request readback\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"c06-local-http\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:4677519e-f820-477a-aa3b-587e9baaf395\"}\n</PERSISTENT_TASK_CONTRACT>",
+      "toolCount": 3
+    }
+  ],
+  "snapshots": [
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-d9b3ee3887282dd0d2ed",
+      "turnId": "c06-http-revoked-permission-turn",
+      "sessionKey": "agent:main:c06-http",
+      "runId": "c06-http-revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:356aef087312c31ce784ceb9e8be795ae0d25ceaa6a0443342e224a9ef8f8820",
+      "messagesDigest": "sha256:22b690eb6035fe8a879b8e7462f83c6c2fb780846ec554f7dc28cd0914243732",
+      "contextCompositionDigest": "sha256:613bf9bb4943e80a5175c53ff4189c714a96749f89599ff6b67ac3baaffb7bb3",
+      "providerRequestDigest": "sha256:6b0c31daa1bb442b0e8b7751f11ca0a560fb5ff50d97729a6bf534cc26c3ab18",
+      "budgetDigest": "sha256:bbd178f7368a88fb6b5ebddecaf2e05b67d6a80c24ebb934c340786e0f243dda",
+      "budget": {
+        "turnId": "c06-http-revoked-permission-turn",
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {}
+        },
+        "total": 6000,
+        "charsApplied": 0,
+        "charsRequested": 0,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 6000,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {},
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795786138740
+    },
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-9d0cdb2a570c137e39b3",
+      "turnId": "c06-http-revoked-permission-turn",
+      "sessionKey": "agent:main:c06-http",
+      "runId": "c06-http-revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:356aef087312c31ce784ceb9e8be795ae0d25ceaa6a0443342e224a9ef8f8820",
+      "messagesDigest": "sha256:bfe6294c5835d8f240f6c0c3d83b801a125df0313a4fc4805740aaf544756a97",
+      "contextCompositionDigest": "sha256:613bf9bb4943e80a5175c53ff4189c714a96749f89599ff6b67ac3baaffb7bb3",
+      "providerRequestDigest": "sha256:d84117cce1cff1cf4e4d2c9f43df056ae3a4d5a2e6262d239bedca3aa3c669c1",
+      "budgetDigest": "sha256:bbd178f7368a88fb6b5ebddecaf2e05b67d6a80c24ebb934c340786e0f243dda",
+      "budget": {
+        "turnId": "c06-http-revoked-permission-turn",
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {}
+        },
+        "total": 6000,
+        "charsApplied": 0,
+        "charsRequested": 0,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 6000,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {},
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795786138965
+    },
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-4b911c3f252dc8f776d6",
+      "turnId": "c06-http-revoked-permission-turn",
+      "sessionKey": "agent:main:c06-http",
+      "runId": "c06-http-revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:356aef087312c31ce784ceb9e8be795ae0d25ceaa6a0443342e224a9ef8f8820",
+      "messagesDigest": "sha256:31716abc8e34f20163fb89863b9509dcd574fb43d24dc54df00c1d454b4cd456",
+      "contextCompositionDigest": "sha256:613bf9bb4943e80a5175c53ff4189c714a96749f89599ff6b67ac3baaffb7bb3",
+      "providerRequestDigest": "sha256:020d26401d454f00bb6fd2bb6f0c8e687f7ea25593f61ccd2c2877e78909c00e",
+      "budgetDigest": "sha256:bbd178f7368a88fb6b5ebddecaf2e05b67d6a80c24ebb934c340786e0f243dda",
+      "budget": {
+        "turnId": "c06-http-revoked-permission-turn",
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {}
+        },
+        "total": 6000,
+        "charsApplied": 0,
+        "charsRequested": 0,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 6000,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {},
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795786139000
+    },
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "workingView": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-e2a5-7e07-b0fc-7ccf6206aa56"
+          },
+          "sessionId": "01a21d31-e2a5-7e07-b0fc-7ccf6206aa56",
+          "credential": {
+            "taskNodeId": "4677519e-f820-477a-aa3b-587e9baaf395",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-e2a5-7e07-b0fc-7ccf6206aa56",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b",
+            "revision": "5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d",
+            "digest": "sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:8a4e191a6b9ad2d2d996283d76bd2114b97610fa7251b6d9f1a5e92f6abfcdc6"
+      },
+      "snapshotId": "ctx-final-90b18a255c18fd9478ee",
+      "turnId": "c06-http-revoked-permission-turn",
+      "sessionKey": "agent:main:c06-http",
+      "runId": "c06-http-revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:356aef087312c31ce784ceb9e8be795ae0d25ceaa6a0443342e224a9ef8f8820",
+      "messagesDigest": "sha256:02dc95185a9df74b5bff891decf5744e2082f7697e1d10185606e005ed5f15f4",
+      "contextCompositionDigest": "sha256:69025f12c44f6e0a8fdc872e5304b67996e6a2277ba24c35b70e0a2f3a95f295",
+      "providerRequestDigest": "sha256:e6420ac0691f5b087f824d5e8fb3b969d8d05516b5e458eddbff11ae9cd44255",
+      "budgetDigest": "sha256:5c41eaaee94caf8da8aae12ddaaa7307ed00652212f479da7f7338527d1f4ef4",
+      "budget": {
+        "turnId": "c06-http-revoked-permission-turn",
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {}
+        },
+        "total": 6000,
+        "charsApplied": 459,
+        "charsRequested": 459,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 5541,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {
+          "working_memory": {
+            "requested": 459,
+            "applied": 459,
+            "disposition": "applied"
+          }
+        },
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "promptAuthority": "declared",
+          "candidateId": "context-candidate:autonomy-working-view:working_memory:message_replacement:sha256%3A477a4549e108681ee4e33d9df6759dab12f3af83673cd5576b30a83f80e6bc9d:1:sha256:ffbce973c8d0e59bb196a06b5b97b5dd7843039e19b6cacb71a32d24fe5bb16d",
+          "dedupKey": "context-authority:sha256%3A477a4549e108681ee4e33d9df6759dab12f3af83673cd5576b30a83f80e6bc9d:1:sha256:ffbce973c8d0e59bb196a06b5b97b5dd7843039e19b6cacb71a32d24fe5bb16d:message_replacement",
+          "sourceId": "autonomy-working-view",
+          "channel": "working_memory",
+          "target": "message_replacement",
+          "disposition": "applied",
+          "charsRequested": 459,
+          "charsApplied": 459,
+          "reason": "applied",
+          "novelty": 1
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795786139070
+    }
+  ],
+  "originalTranscript": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "Follow the local scripted provider through read, inspect, condense and restore."
+        }
+      ],
+      "timestamp": 1795786138737
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "fixture-read",
+          "name": "fixture_read",
+          "arguments": {}
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "c06-local",
+      "usage": {
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1795786138745
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "fixture-read",
+      "toolName": "fixture_read",
+      "content": [
+        {
+          "type": "text",
+          "text": "ORIGINAL_C06_NEGATIVE_EVIDENCE: hypothesis A failed with code 17."
+        }
+      ],
+      "details": {
+        "driven_by": "agent",
+        "source": "local-fixture"
+      },
+      "isError": false,
+      "timestamp": 1795786138945
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "inspect-before",
+          "name": "context_read",
+          "arguments": {
+            "block_type": "notes"
+          }
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "c06-local",
+      "usage": {
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1795786138967
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "inspect-before",
+      "toolName": "context_read",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"ok\": true,\n  \"block_type\": \"notes\",\n  \"count\": 0,\n  \"contents\": [],\n  \"supported_block_types\": [\n    \"persona\",\n    \"task_state\",\n    \"working_memory\",\n    \"tool_registry\",\n    \"knowledge\",\n    \"experience\",\n    \"environment\",\n    \"notes\"\n  ],\n  \"workingView\": {\n    \"revision\": 0,\n    \"digest\": \"sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0\",\n    \"pins\": [\n      {\n        \"itemId\": \"ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b\",\n        \"revision\": \"5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d\",\n        \"digest\": \"sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88\",\n        \"offset\": 0,\n        \"length\": 655\n      }\n    ]\n  }\n}"
+        }
+      ],
+      "details": {
+        "ok": true,
+        "block_type": "notes",
+        "count": 0,
+        "contents": [],
+        "supported_block_types": [
+          "persona",
+          "task_state",
+          "working_memory",
+          "tool_registry",
+          "knowledge",
+          "experience",
+          "environment",
+          "notes"
+        ],
+        "workingView": {
+          "revision": 0,
+          "digest": "sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0",
+          "pins": [
+            {
+              "itemId": "ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b",
+              "revision": "5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d",
+              "digest": "sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88",
+              "offset": 0,
+              "length": 655
+            }
+          ]
+        }
+      },
+      "isError": false,
+      "timestamp": 1795786138986
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "condense-edit",
+          "name": "context_update",
+          "arguments": {
+            "operationId": "condense-c06",
+            "baseRevision": 0,
+            "baseDigest": "sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0",
+            "operation": "condense",
+            "pins": [
+              {
+                "itemId": "ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b",
+                "revision": "5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d",
+                "digest": "sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88",
+                "offset": 0,
+                "length": 655
+              }
+            ],
+            "content": "C06_SUMMARY: hypothesis A rejected; retain failure code 17."
+          }
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "c06-local",
+      "usage": {
+        "input": 100,
+        "output": 20,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 120,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1795786139003
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "condense-edit",
+      "toolName": "context_update",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\n  \"accepted\": true,\n  \"operationId\": \"condense-c06\",\n  \"appliedRevision\": 1,\n  \"projectionDigest\": \"sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f\",\n  \"effectiveFromModelCall\": {\n    \"run\": {\n      \"runId\": \"c06-http-revoked-permission\",\n      \"scope\": {\n        \"workspaceId\": \"ws-c06-http\",\n        \"projectId\": \"ws-c06-http\",\n        \"sessionKey\": \"agent:main:c06-http\"\n      }\n    },\n    \"callId\": \"c06-http-revoked-permission:attempt:0:model:4\",\n    \"attemptIndex\": 0,\n    \"modelCallIndex\": 3\n  },\n  \"wireObserved\": false\n}"
+        }
+      ],
+      "details": {
+        "accepted": true,
+        "operationId": "condense-c06",
+        "appliedRevision": 1,
+        "projectionDigest": "sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "c06-http-revoked-permission",
+            "scope": {
+              "workspaceId": "ws-c06-http",
+              "projectId": "ws-c06-http",
+              "sessionKey": "agent:main:c06-http"
+            }
+          },
+          "callId": "c06-http-revoked-permission:attempt:0:model:4",
+          "attemptIndex": 0,
+          "modelCallIndex": 3
+        },
+        "wireObserved": false
+      },
+      "isError": false,
+      "timestamp": 1795786139050
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "c06-local",
+      "usage": {
+        "input": 0,
+        "output": 0,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 0,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "error",
+      "timestamp": 1795786139100,
+      "errorMessage": "permission_denied",
+      "errorCode": "CONTEXT_WORKING_VIEW_REJECTED"
+    }
+  ],
+  "view": {
+    "revision": 1,
+    "digest": "sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f",
+    "projection": {
+      "notes": null,
+      "items": [
+        {
+          "item": {
+            "id": "ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b",
+            "schemaVersion": 1,
+            "kind": "observation",
+            "lifecycleState": "active",
+            "source": {
+              "type": "tool_call",
+              "sessionId": "01a21d31-e2a5-7e07-b0fc-7ccf6206aa56",
+              "entryId": "5d94b99b",
+              "ownerId": "5d94b99b"
+            },
+            "projection": {
+              "mode": "index_only"
+            },
+            "provenance": {
+              "producer": "session-manager"
+            },
+            "contentHash": "sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88"
+          },
+          "pin": {
+            "itemId": "ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b",
+            "revision": "5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d",
+            "digest": "sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88",
+            "offset": 0,
+            "length": 655
+          },
+          "mode": "summary",
+          "summary": "C06_SUMMARY: hypothesis A rejected; retain failure code 17."
+        }
+      ]
+    },
+    "receipt": {
+      "accepted": true,
+      "operationId": "condense-c06",
+      "appliedRevision": 1,
+      "projectionDigest": "sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f",
+      "effectiveFromModelCall": {
+        "run": {
+          "runId": "c06-http-revoked-permission",
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http"
+          }
+        },
+        "callId": "c06-http-revoked-permission:attempt:0:model:4",
+        "attemptIndex": 0,
+        "modelCallIndex": 3
+      },
+      "wireObserved": false
+    },
+    "permission": {
+      "allowed": true,
+      "decisionRef": "workspace:ws-c06-http:context:0",
+      "policyDigest": "sha256:0f4f509cc7eae59aebd54433826202bca9b49d2752683c80f25f25ac02680863",
+      "revocationEpoch": "0:0"
+    }
+  },
+  "diagnostics": "{\"errors\":[],\"messages\":[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"Follow the local scripted provider through read, inspect, condense and restore.\"}],\"timestamp\":1795786138737},{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"id\":\"fixture-read\",\"name\":\"fixture_read\",\"arguments\":{}}],\"api\":\"openai-completions\",\"provider\":\"openai\",\"model\":\"c06-local\",\"usage\":{\"input\":100,\"output\":20,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":120,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1795786138745},{\"role\":\"toolResult\",\"toolCallId\":\"fixture-read\",\"toolName\":\"fixture_read\",\"content\":[{\"type\":\"text\",\"text\":\"ORIGINAL_C06_NEGATIVE_EVIDENCE: hypothesis A failed with code 17.\"}],\"details\":{\"driven_by\":\"agent\",\"source\":\"local-fixture\"},\"isError\":false,\"timestamp\":1795786138945},{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"id\":\"inspect-before\",\"name\":\"context_read\",\"arguments\":{\"block_type\":\"notes\"}}],\"api\":\"openai-completions\",\"provider\":\"openai\",\"model\":\"c06-local\",\"usage\":{\"input\":100,\"output\":20,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":120,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1795786138967},{\"role\":\"toolResult\",\"toolCallId\":\"inspect-before\",\"toolName\":\"context_read\",\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"ok\\\": true,\\n  \\\"block_type\\\": \\\"notes\\\",\\n  \\\"count\\\": 0,\\n  \\\"contents\\\": [],\\n  \\\"supported_block_types\\\": [\\n    \\\"persona\\\",\\n    \\\"task_state\\\",\\n    \\\"working_memory\\\",\\n    \\\"tool_registry\\\",\\n    \\\"knowledge\\\",\\n    \\\"experience\\\",\\n    \\\"environment\\\",\\n    \\\"notes\\\"\\n  ],\\n  \\\"workingView\\\": {\\n    \\\"revision\\\": 0,\\n    \\\"digest\\\": \\\"sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0\\\",\\n    \\\"pins\\\": [\\n      {\\n        \\\"itemId\\\": \\\"ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b\\\",\\n        \\\"revision\\\": \\\"5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d\\\",\\n        \\\"digest\\\": \\\"sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88\\\",\\n        \\\"offset\\\": 0,\\n        \\\"length\\\": 655\\n      }\\n    ]\\n  }\\n}\"}],\"details\":{\"ok\":true,\"block_type\":\"notes\",\"count\":0,\"contents\":[],\"supported_block_types\":[\"persona\",\"task_state\",\"working_memory\",\"tool_registry\",\"knowledge\",\"experience\",\"environment\",\"notes\"],\"workingView\":{\"revision\":0,\"digest\":\"sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0\",\"pins\":[{\"itemId\":\"ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b\",\"revision\":\"5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d\",\"digest\":\"sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88\",\"offset\":0,\"length\":655}]}},\"isError\":false,\"timestamp\":1795786138986},{\"role\":\"assistant\",\"content\":[{\"type\":\"toolCall\",\"id\":\"condense-edit\",\"name\":\"context_update\",\"arguments\":{\"operationId\":\"condense-c06\",\"baseRevision\":0,\"baseDigest\":\"sha256:47698d2feb2dcf7b89cb37264bf69da885e642929049fb6077c5941d375e3ac0\",\"operation\":\"condense\",\"pins\":[{\"itemId\":\"ctx:01a21d31-e2a5-7e07-b0fc-7ccf6206aa56/observation/5d94b99b\",\"revision\":\"5d94b99b:sha256:598462dca147c05097deb9276731c434b0b55598ab73d056884cdac0e4fec48d\",\"digest\":\"sha256:5f07735939bc89dcf86f0eb726976aefbea147a646ea030a7117579f57468f88\",\"offset\":0,\"length\":655}],\"content\":\"C06_SUMMARY: hypothesis A rejected; retain failure code 17.\"}}],\"api\":\"openai-completions\",\"provider\":\"openai\",\"model\":\"c06-local\",\"usage\":{\"input\":100,\"output\":20,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":120,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"toolUse\",\"timestamp\":1795786139003},{\"role\":\"toolResult\",\"toolCallId\":\"condense-edit\",\"toolName\":\"context_update\",\"content\":[{\"type\":\"text\",\"text\":\"{\\n  \\\"accepted\\\": true,\\n  \\\"operationId\\\": \\\"condense-c06\\\",\\n  \\\"appliedRevision\\\": 1,\\n  \\\"projectionDigest\\\": \\\"sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f\\\",\\n  \\\"effectiveFromModelCall\\\": {\\n    \\\"run\\\": {\\n      \\\"runId\\\": \\\"c06-http-revoked-permission\\\",\\n      \\\"scope\\\": {\\n        \\\"workspaceId\\\": \\\"ws-c06-http\\\",\\n        \\\"projectId\\\": \\\"ws-c06-http\\\",\\n        \\\"sessionKey\\\": \\\"agent:main:c06-http\\\"\\n      }\\n    },\\n    \\\"callId\\\": \\\"c06-http-revoked-permission:attempt:0:model:4\\\",\\n    \\\"attemptIndex\\\": 0,\\n    \\\"modelCallIndex\\\": 3\\n  },\\n  \\\"wireObserved\\\": false\\n}\"}],\"details\":{\"accepted\":true,\"operationId\":\"condense-c06\",\"appliedRevision\":1,\"projectionDigest\":\"sha256:e469ceb14c2987702530c4f93204ae913ab084cca1674771c5465cae440d4f6f\",\"effectiveFromModelCall\":{\"run\":{\"runId\":\"c06-http-revoked-permission\",\"scope\":{\"workspaceId\":\"ws-c06-http\",\"projectId\":\"ws-c06-http\",\"sessionKey\":\"agent:main:c06-http\"}},\"callId\":\"c06-http-revoked-permission:attempt:0:model:4\",\"attemptIndex\":0,\"modelCallIndex\":3},\"wireObserved\":false},\"isError\":false,\"timestamp\":1795786139050},{\"role\":\"assistant\",\"content\":[],\"api\":\"openai-completions\",\"provider\":\"openai\",\"model\":\"c06-local\",\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}},\"stopReason\":\"error\",\"timestamp\":1795786139100,\"errorMessage\":\"permission_denied\",\"errorCode\":\"CONTEXT_WORKING_VIEW_REJECTED\"}]}"
+}

@@ -4,6 +4,7 @@ import { readSystemControl } from './workspaces-api';
 import { existsSync, openSync, closeSync, fstatSync, readFileSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
+import { loadExistingSqliteSessionStoreReadOnly, resolveSqliteSessionStoreDatabasePath } from '../../openclaw_runtime/src/config/sessions/store-sqlite';
 import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import type { RawMessage } from '@shared/chat/types';
 import type { AgentReasoningEffort } from '@shared/types/agent';
@@ -27,6 +28,7 @@ import {
   withSessionDeleteGateLock,
   type SessionDeleteGateRecord,
 } from './session-delete-gate';
+import { normalizeSemanticAtoms } from '../../openclaw_runtime/packages/agent-core/src/harness/compaction/compression-artifact';
 import { buildResumeCheckpoint, renderResumeCheckpointSummary } from '../../shared/types/long-task-control';
 import type {
   LongTaskCheckpointRecord,
@@ -37,7 +39,6 @@ import type {
 import type {
   CompressionArtifact,
   CompressionArtifactQuality,
-  CompressionSemanticAtom,
   SessionCompactionResult,
   SessionContextFoldProjectionPayload,
   SessionContextFoldProjectionResult,
@@ -960,175 +961,11 @@ function mapCompressionQuality(value: unknown): CompressionArtifactQuality | und
   };
 }
 
-const SEMANTIC_ATOM_TYPES = new Set<CompressionSemanticAtom['type']>([
-  'goal',
-  'latest_user_ask',
-  'decision',
-  'constraint',
-  'failed_attempt',
-  'entity',
-  'next_action',
-  'outcome',
-  'safety_boundary',
-]);
-
-const SEMANTIC_ATOM_STATUSES = new Set<CompressionSemanticAtom['status']>([
-  'verified',
-  'unverified',
-  'stale',
-  'superseded',
-]);
-
-const SEMANTIC_ATOM_SEVERITIES = new Set<CompressionSemanticAtom['severity']>([
-  'critical',
-  'important',
-  'nice_to_have',
-]);
-
-const SEMANTIC_ATOM_POLARITIES = new Set<CompressionSemanticAtom['polarity']>([
-  'positive',
-  'negative',
-  'neutral',
-]);
-
-const SEMANTIC_ATOM_SOURCE_KINDS = new Set<NonNullable<CompressionSemanticAtom['source']>['kind']>([
-  'summary',
-  'message',
-  'ledger',
-  'cvk',
-  'archive',
-]);
-
-const SEMANTIC_ATOM_EVIDENCE_TYPES = new Set<NonNullable<CompressionSemanticAtom['evidenceRefs'][number]>['type']>([
-  'session',
-  'trace',
-  'file',
-  'tool',
-  'task_ledger',
-  'clawgraph',
-  'manual',
-  'archive',
-  'cvk',
-  'other',
-]);
-
-function redactSemanticAtomText(value: string): string {
-  return value
-    .replace(
-      /\b([A-Za-z0-9_]*(?:API[_-]?KEY|TOKEN|SECRET|PASSWORD|PASSWD|PRIVATE[_-]?KEY)[A-Za-z0-9_]*)\s*[=:]\s*([^\s"',;]+)/gi,
-      (_match, name: string) => `${name}=[REDACTED]`,
-    )
-    .replace(/\bsk-[A-Za-z0-9_-]{8,}\b/g, '[REDACTED]')
-    .replace(/\b(ghp|github_pat|gsk|xox[baprs]|xapp|pplx|npm|hf|r8)_[A-Za-z0-9_-]{8,}\b/g, '[REDACTED]')
-    .replace(/\bBearer\s+[A-Za-z0-9._\-+=]{18,}\b/gi, 'Bearer [REDACTED]');
-}
-
-function mapSemanticAtomEvidenceRefs(value: unknown): CompressionSemanticAtom['evidenceRefs'] {
-  if (!Array.isArray(value)) return [];
-  return value.flatMap((item) => {
-    if (!isRecord(item)) return [];
-    const ref = typeof item.ref === 'string' ? item.ref.trim().slice(0, 300) : '';
-    if (!ref) return [];
-    const type = typeof item.type === 'string'
-      && SEMANTIC_ATOM_EVIDENCE_TYPES.has(item.type as CompressionSemanticAtom['evidenceRefs'][number]['type'])
-      ? item.type as CompressionSemanticAtom['evidenceRefs'][number]['type']
-      : 'other';
-    return [{
-      type,
-      ref,
-      ...(typeof item.label === 'string' && item.label.trim()
-        ? { label: item.label.trim().slice(0, 120) }
-        : {}),
-    }];
-  }).slice(0, 8);
-}
-
-function mapSemanticAtoms(value: unknown): {
-  atoms?: CompressionSemanticAtom[];
-  warnings: string[];
-} {
-  if (!Array.isArray(value)) return { warnings: [] };
-  const warnings: string[] = [];
-  const atoms = value.flatMap((item) => {
-    if (!isRecord(item)) return [];
-    const type = typeof item.type === 'string' && SEMANTIC_ATOM_TYPES.has(item.type as CompressionSemanticAtom['type'])
-      ? item.type as CompressionSemanticAtom['type']
-      : undefined;
-    if (!type) return [];
-    const id = typeof item.id === 'string' && item.id.trim()
-      ? item.id.trim().slice(0, 120)
-      : `atom-${warnings.length + 1}`;
-    const textRaw = typeof item.text === 'string' ? item.text : '';
-    const text = redactSemanticAtomText(textRaw.replace(/\s+/g, ' ').trim()).slice(0, 240);
-    if (!text) return [];
-    const severity = typeof item.severity === 'string' && SEMANTIC_ATOM_SEVERITIES.has(item.severity as CompressionSemanticAtom['severity'])
-      ? item.severity as CompressionSemanticAtom['severity']
-      : 'nice_to_have';
-    const rawStatus = typeof item.status === 'string' && SEMANTIC_ATOM_STATUSES.has(item.status as CompressionSemanticAtom['status'])
-      ? item.status as CompressionSemanticAtom['status']
-      : 'unverified';
-    const evidenceRefs = mapSemanticAtomEvidenceRefs(item.evidenceRefs);
-    let status = rawStatus;
-    if (severity === 'critical' && evidenceRefs.length === 0) {
-      if (status === 'verified') status = 'unverified';
-      warnings.push('critical_atom_missing_evidence');
-    }
-    const sourceRecord = isRecord(item.source) ? item.source : undefined;
-    let source: CompressionSemanticAtom['source'] | undefined;
-    if (sourceRecord) {
-      const sourceKind = typeof sourceRecord.kind === 'string'
-        && SEMANTIC_ATOM_SOURCE_KINDS.has(sourceRecord.kind as NonNullable<CompressionSemanticAtom['source']>['kind'])
-        ? sourceRecord.kind as NonNullable<CompressionSemanticAtom['source']>['kind']
-        : 'ledger';
-      source = {
-        kind: sourceKind,
-        ref: typeof sourceRecord.ref === 'string' && sourceRecord.ref.trim()
-          ? sourceRecord.ref.trim().slice(0, 240)
-          : 'ledger',
-      };
-    }
-    return [{
-      id,
-      type,
-      canonicalIdentity: typeof item.canonicalIdentity === 'string' && item.canonicalIdentity.trim()
-        ? item.canonicalIdentity.trim().slice(0, 200)
-        : id,
-      severity,
-      confidence: typeof item.confidence === 'number' && Number.isFinite(item.confidence)
-        ? Math.max(0, Math.min(1, item.confidence))
-        : 0,
-      scope: typeof item.scope === 'string' && item.scope.trim()
-        ? item.scope.trim().slice(0, 120)
-        : 'session',
-      polarity: typeof item.polarity === 'string' && SEMANTIC_ATOM_POLARITIES.has(item.polarity as CompressionSemanticAtom['polarity'])
-        ? item.polarity as CompressionSemanticAtom['polarity']
-        : 'neutral',
-      status,
-      text,
-      evidenceRefs,
-      ...(Array.isArray(item.supersedes)
-        ? { supersedes: item.supersedes.filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map((entry) => entry.trim().slice(0, 160)).slice(0, 12) }
-        : {}),
-      ...(Array.isArray(item.conflicts)
-        ? { conflicts: item.conflicts.filter((entry): entry is string => typeof entry === 'string' && Boolean(entry.trim())).map((entry) => entry.trim().slice(0, 160)).slice(0, 12) }
-        : {}),
-      ...(typeof item.updatedAt === 'number' && Number.isFinite(item.updatedAt) && item.updatedAt >= 0
-        ? { updatedAt: Math.floor(item.updatedAt) }
-        : {}),
-      ...(source ? { source } : {}),
-    } satisfies CompressionSemanticAtom];
-  }).slice(0, 48);
-  return {
-    ...(atoms.length ? { atoms } : {}),
-    warnings: [...new Set(warnings)],
-  };
-}
-
 export function mapCompressionArtifact(value: unknown): CompressionArtifact | undefined {
   if (!isRecord(value) || value.schemaVersion !== 1) return undefined;
   const quality = mapCompressionQuality(value.quality);
   if (!quality) return undefined;
-  const mappedAtoms = mapSemanticAtoms(value.semanticAtoms);
+  const mappedAtoms = normalizeSemanticAtoms(value.semanticAtoms);
   const mappedQuality: CompressionArtifactQuality = {
     ...quality,
     warnings: [...new Set([...quality.warnings, ...mappedAtoms.warnings])],
@@ -1136,7 +973,8 @@ export function mapCompressionArtifact(value: unknown): CompressionArtifact | un
   return {
     ...(value as unknown as Omit<CompressionArtifact, 'quality'>),
     schemaVersion: 1,
-    ...(mappedAtoms.atoms ? { semanticAtoms: mappedAtoms.atoms } : {}),
+    // Always replace the raw field, including when every supplied atom is invalid.
+    semanticAtoms: mappedAtoms.atoms.length ? mappedAtoms.atoms : undefined,
     quality: mappedQuality,
   };
 }
@@ -1350,7 +1188,21 @@ async function loadSessionTranscriptByKey(sessionKey: string, limit: number, gat
   }
 }
 
-async function deleteSession(sessionKey: string): Promise<SessionDeleteResult> {
+async function deleteSessionDerivatives(sessionKey: string, sessionId: string): Promise<SessionDeleteResult> {
+  try {
+    const { runHostSessionDerivativeCascade } = await import('./session-cascade-delete');
+    const cascade = await runHostSessionDerivativeCascade(sessionKey, sessionId);
+    if (!cascade.success) {
+      const detail = cascade.errors.map(entry => `${entry.kind}:${entry.id} (${entry.error})`).join('; ');
+      return { success: false, partial: true, error: `Derivative cascade incomplete: ${detail}`, remainingPaths: [] };
+    }
+    return { success: true };
+  } catch (error) {
+    return { success: false, partial: true, error: `Derivative cascade failed: ${String(error)}`, remainingPaths: [] };
+  }
+}
+
+async function deleteSession(sessionKey: string, committedSessionId?: string): Promise<SessionDeleteResult> {
   if (!sessionKey || !sessionKey.startsWith('agent:')) {
     return { success: false, error: `Invalid sessionKey: ${sessionKey}` };
   }
@@ -1361,6 +1213,12 @@ async function deleteSession(sessionKey: string): Promise<SessionDeleteResult> {
   const agentId = parts[1];
   if (!SAFE_SESSION_SEGMENT.test(agentId)) {
     return { success: false, error: `Invalid agentId: ${agentId}` };
+  }
+
+  // A matching Runtime receipt owns cleanup even when the legacy JSON index is absent.
+  if (committedSessionId) {
+    const cascade = await deleteSessionDerivatives(sessionKey, committedSessionId);
+    if (!cascade.success) return cascade;
   }
 
   const sessionsDir = join(getOpenClawConfigDir(), 'agents', agentId, 'sessions');
@@ -1403,33 +1261,9 @@ async function deleteSession(sessionKey: string): Promise<SessionDeleteResult> {
 
   const { resolvedSrcPath, sessionsDirAbs, baseId } = resolution;
   logger.info(`[session:delete] file: ${resolvedSrcPath}`);
-  // KS-02: coordinate derivative cleanup before transcript mutation. If any
-  // derivative residual remains, keep the transcript and the operation
-  // incomplete/retryable instead of reporting best-effort success.
-  try {
-    const { runHostSessionDerivativeCascade } = await import('./session-cascade-delete');
-    const cascade = await runHostSessionDerivativeCascade(sessionKey, baseId);
-    if (!cascade.success) {
-        const detail = cascade.errors
-        .map((entry) => `${entry.kind}:${entry.id} (${entry.error})`)
-        .join('; ');
-      logger.warn(`[session:delete] derivative cascade incomplete retryable=${cascade.retryable}: ${detail}`);
-      return {
-        success: false,
-        partial: true,
-        error: `Derivative cascade incomplete: ${detail}`,
-        remainingPaths: [],
-      };
-    }
-    logger.info(`[session:delete] derivative cascade removed ${cascade.removed.length} item(s)`);
-  } catch (error) {
-    logger.warn(`[session:delete] derivative cascade failed: ${String(error)}`);
-    return {
-      success: false,
-      partial: true,
-      error: `Derivative cascade failed: ${String(error)}`,
-      remainingPaths: [],
-    };
+  if (!committedSessionId) {
+    const cascade = await deleteSessionDerivatives(sessionKey, baseId);
+    if (!cascade.success) return cascade;
   }
   const sweep = await sweepSessionArtefacts(sessionsDirAbs, baseId);
   for (const removedPath of sweep.removed) {
@@ -1793,9 +1627,21 @@ async function permanentDeleteSession(payload: SessionPayload): Promise<{ succes
   const transcriptPath = removed.transcriptPath;
   const sessionsDirAbs = dirname(transcriptPath);
   const baseId = basename(transcriptPath).replace(/\.archived\.jsonl$/, '');
+  const snapshot = removed.sessionsJsonSnapshot;
+  const snapshotSessionId = snapshot && typeof snapshot === 'object' && 'sessionId' in snapshot ? snapshot.sessionId : undefined;
+  const generationId = typeof snapshotSessionId === 'string' && snapshotSessionId.trim() ? snapshotSessionId.trim() : baseId;
+  let cleanupLogicalKey: boolean;
+  try {
+    const storePath = join(dirname(archiveIndexPath), 'sessions.json');
+    const liveStore = existsSync(resolveSqliteSessionStoreDatabasePath(storePath))
+      ? loadExistingSqliteSessionStoreReadOnly(storePath)
+      : existsSync(storePath) ? JSON.parse(readFileSync(storePath, 'utf8')) as Record<string, unknown> : {};
+    // Key-owned legacy derivatives belong to a live owner if the key has been reused.
+    cleanupLogicalKey = !Object.hasOwn(liveStore, sessionKey);
+  } catch (error) { return { success: false, error: `Session generation lookup failed: ${String(error)}` }; }
   try {
     const { runHostSessionDerivativeCascade } = await import('./session-cascade-delete');
-    const cascade = await runHostSessionDerivativeCascade(sessionKey, baseId);
+    const cascade = await runHostSessionDerivativeCascade(sessionKey, generationId, { generationOnly: true, cleanupLogicalKey });
     if (!cascade.success) {
       const detail = cascade.errors.map((entry) => `${entry.kind}:${entry.id} (${entry.error})`).join('; ');
       return { success: false, error: `Derivative cascade incomplete: ${detail}` };
@@ -1804,7 +1650,7 @@ async function permanentDeleteSession(payload: SessionPayload): Promise<{ succes
     return { success: false, error: `Derivative cascade failed: ${String(error)}` };
   }
   const sweep = await sweepSessionArtefacts(sessionsDirAbs, baseId);
-  const archiveCleanup = await cleanupContextArchiveArtifacts({ sessionIds: [baseId] });
+  const archiveCleanup = await cleanupContextArchiveArtifacts({ sessionIds: [generationId, ...(cleanupLogicalKey ? [sessionKey] : [])] });
   for (const removedPath of [...sweep.removed, ...archiveCleanup.removed]) {
     logger.info(`[session:permanentDelete] Unlinked ${removedPath}`);
   }
@@ -1947,7 +1793,7 @@ async function deleteSessionViaRuntime(
     gate = await saveMutationReceipt(gate, { key: sessionKey, operationId: gate.operationId,
       journalState: 'runtime_committed', sessionId: result.sessionId });
     if (gate.localSweepCommitted !== true) {
-      const sweepResult = await deleteSession(sessionKey);
+      const sweepResult = await deleteSession(sessionKey, result.sessionId);
       const legacyStoreAbsent = !sweepResult.success && /Could not read sessions\.json:.*ENOENT/i.test(sweepResult.error ?? '');
       if (!sweepResult.success && !legacyStoreAbsent) {
         return { ...await mutationFailure(gate, sweepResult.error ?? 'Local session sweep incomplete'),
@@ -2052,7 +1898,9 @@ export function createSessionsApi(ctx: {
             : binding.archiveRestorePolicy === 'restore' ? binding.state === 'paused' && binding.invalidationReason === 'archived-restore-requested'
               : binding.state === 'invalid' && binding.invalidationReason === 'archived-retention-none';
         if (!settled) {
-          await observeCoordinatorLifecycle({ type: gate.operationKind, workspaceId: gate.workspaceId, sessionKey: gate.sessionKey }, true);
+          await observeCoordinatorLifecycle({ type: gate.operationKind, workspaceId: gate.workspaceId, sessionKey: gate.sessionKey,
+            ...(gate.operationKind === 'restore' ? { previousSessionGeneration: receipt.previousSessionId,
+              sessionGeneration: receipt.sessionId } : {}) }, true);
           if (gate.operationKind === 'restore' && binding.archiveRestorePolicy === 'restore') {
             const restored = await getPersistedCoordinatorBinding(gate.workspaceId!, gate.sessionKey);
             if (restored?.state !== 'active' || restored.sessionGeneration !== receipt.sessionId || restored.invalidationReason) {

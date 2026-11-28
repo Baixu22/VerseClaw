@@ -1,0 +1,513 @@
+{
+  "driven_by": "agent",
+  "observations": [
+    {
+      "scenario": "hashed-partial-selector",
+      "result": {
+        "accepted": true,
+        "operationId": "op-1",
+        "appliedRevision": 1,
+        "projectionDigest": "sha256:f6a949a3a1bd298af93ab4977816e425fa87ddcca9ed957aca6850d504dd8136",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "run-1",
+            "scope": {
+              "workspaceId": "ws",
+              "projectId": "ws",
+              "sessionKey": "agent:main:c03"
+            }
+          },
+          "callId": "call-2",
+          "modelCallIndex": 2
+        },
+        "wireObserved": false
+      },
+      "digestScope": "full-source",
+      "pin": {
+        "itemId": "ctx:c03/observation/e1",
+        "revision": "r1",
+        "digest": "sha256:6014420cce9f015994a2d017be2189e39b05a46041517fd5d17ad965a03ecb3d",
+        "offset": 9,
+        "length": 12
+      }
+    },
+    {
+      "historical": {
+        "revision": 1,
+        "digest": "sha256:25adacaa4410e4697e17dcd0aa08bed1b76715f5a15eb4d8e5903adb164f7c6e",
+        "projection": {
+          "notes": null,
+          "items": [
+            {
+              "item": {
+                "id": "ctx:c03/observation/e1",
+                "schemaVersion": 1,
+                "kind": "observation",
+                "lifecycleState": "active",
+                "source": {
+                  "type": "transcript",
+                  "sessionId": "session-1",
+                  "entryId": "e1"
+                },
+                "projection": {
+                  "mode": "verbatim"
+                },
+                "provenance": {},
+                "semantic": {
+                  "owner": "compression-artifact",
+                  "sourceStatus": "verified",
+                  "verification": "verified",
+                  "polarity": "negative",
+                  "scope": "task:t1",
+                  "evidenceRefs": [
+                    {
+                      "type": "tool",
+                      "ref": "e1"
+                    }
+                  ],
+                  "supersedes": [],
+                  "conflicts": [],
+                  "sourceVersion": "v1"
+                }
+              },
+              "pin": {
+                "itemId": "ctx:c03/observation/e1",
+                "revision": "r1",
+                "digest": "sha256:6014420cce9f015994a2d017be2189e39b05a46041517fd5d17ad965a03ecb3d",
+                "offset": 0,
+                "length": 49
+              },
+              "mode": "index_only",
+              "archiveHandle": {
+                "uri": "context-archive://session-1/be22298b-5444-4eee-b8a2-85f50327749f.context-archive.json",
+                "checksum": "sha256:ae221fa5f85d318a4c70cb5520625913ef3fb8783f1de26c885d9ea17540a79e",
+                "byteLength": 700,
+                "source": {
+                  "type": "transcript",
+                  "sessionId": "session-1",
+                  "entryId": "e1"
+                },
+                "createdAt": "1970-01-01T00:00:00.000Z"
+              }
+            }
+          ]
+        }
+      },
+      "failed": {
+        "accepted": false,
+        "reason": "interrupted_write"
+      },
+      "success": {
+        "accepted": true,
+        "operationId": "op-4",
+        "appliedRevision": 3,
+        "projectionDigest": "sha256:8cb21eb1b813d86294de584b3910bdaeacd60ca46ff2d02c1f08e1b96e28345c",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "run-1",
+            "scope": {
+              "workspaceId": "ws",
+              "projectId": "ws",
+              "sessionKey": "agent:main:c03"
+            }
+          },
+          "callId": "call-2",
+          "modelCallIndex": 2
+        },
+        "wireObserved": false
+      },
+      "current": {
+        "revision": 3,
+        "digest": "sha256:8cb21eb1b813d86294de584b3910bdaeacd60ca46ff2d02c1f08e1b96e28345c",
+        "projection": {
+          "notes": null,
+          "items": [
+            {
+              "item": {
+                "id": "ctx:c03/observation/e1",
+                "schemaVersion": 1,
+                "kind": "observation",
+                "lifecycleState": "active",
+                "source": {
+                  "type": "transcript",
+                  "sessionId": "session-1",
+                  "entryId": "e1"
+                },
+                "projection": {
+                  "mode": "verbatim"
+                },
+                "provenance": {},
+                "semantic": {
+                  "owner": "compression-artifact",
+                  "sourceStatus": "verified",
+                  "verification": "verified",
+                  "polarity": "negative",
+                  "scope": "task:t1",
+                  "evidenceRefs": [
+                    {
+                      "type": "tool",
+                      "ref": "e1"
+                    }
+                  ],
+                  "supersedes": [],
+                  "conflicts": [],
+                  "sourceVersion": "v1"
+                }
+              },
+              "pin": {
+                "itemId": "ctx:c03/observation/e1",
+                "revision": "r1",
+                "digest": "sha256:6014420cce9f015994a2d017be2189e39b05a46041517fd5d17ad965a03ecb3d",
+                "offset": 0,
+                "length": 49
+              },
+              "mode": "index_only",
+              "archiveHandle": {
+                "uri": "context-archive://session-1/c8506d28-dcd6-4441-935a-9ff734b32345.context-archive.json",
+                "checksum": "sha256:ae221fa5f85d318a4c70cb5520625913ef3fb8783f1de26c885d9ea17540a79e",
+                "byteLength": 700,
+                "source": {
+                  "type": "transcript",
+                  "sessionId": "session-1",
+                  "entryId": "e1"
+                },
+                "createdAt": "1970-01-01T00:00:00.000Z"
+              }
+            }
+          ]
+        }
+      },
+      "retainedBytes": 1047
+    },
+    {
+      "sessionCleanup": {
+        "removed": [
+          "D:\\tmp\\c03-1yfxst\\archive\\session-1\\complete.context-archive.json",
+          "D:\\tmp\\c03-1yfxst\\archive\\session-1\\orphan.context-archive.json.pending"
+        ],
+        "errors": []
+      },
+      "retained": [
+        "unrelated.pending",
+        "unrelated.txt"
+      ]
+    },
+    {
+      "outcomes": [
+        {
+          "accepted": true,
+          "operationId": "op-1",
+          "appliedRevision": 1,
+          "projectionDigest": "sha256:f87f3674166de1ca10dc72762ed8984dff4f840e12eb95801301ef2814aaf12d",
+          "effectiveFromModelCall": {
+            "run": {
+              "runId": "run-1",
+              "scope": {
+                "workspaceId": "ws",
+                "projectId": "ws",
+                "sessionKey": "agent:main:c03"
+              }
+            },
+            "callId": "call-2",
+            "modelCallIndex": 2
+          },
+          "wireObserved": false
+        },
+        {
+          "accepted": true,
+          "operationId": "op-1",
+          "appliedRevision": 1,
+          "projectionDigest": "sha256:f87f3674166de1ca10dc72762ed8984dff4f840e12eb95801301ef2814aaf12d",
+          "effectiveFromModelCall": {
+            "run": {
+              "runId": "run-1",
+              "scope": {
+                "workspaceId": "ws",
+                "projectId": "ws",
+                "sessionKey": "agent:main:c03"
+              }
+            },
+            "callId": "call-2",
+            "modelCallIndex": 2
+          },
+          "wireObserved": false
+        }
+      ],
+      "refused": {
+        "accepted": false,
+        "reason": "archive_read_error",
+        "cleanupFailures": [
+          {
+            "handle": {
+              "uri": "context-archive://session-1/a134c0f6-7200-4494-a01e-d674ff5c7bb6.context-archive.json",
+              "checksum": "sha256:ae221fa5f85d318a4c70cb5520625913ef3fb8783f1de26c885d9ea17540a79e",
+              "byteLength": 700,
+              "source": {
+                "type": "transcript",
+                "sessionId": "session-1",
+                "entryId": "e1"
+              },
+              "createdAt": "1970-01-01T00:00:00.000Z"
+            },
+            "error": "injected_cleanup"
+          }
+        ]
+      },
+      "cleanup": {
+        "removed": [
+          "D:\\tmp\\c03-iQjYrH\\archive\\session-1\\a134c0f6-7200-4494-a01e-d674ff5c7bb6.context-archive.json",
+          "D:\\tmp\\c03-iQjYrH\\archive\\session-1\\ca8e7715-a1b3-4815-9e52-00c59410f5a0.context-archive.json"
+        ],
+        "errors": []
+      }
+    },
+    {
+      "offload": {
+        "accepted": true,
+        "operationId": "op-3",
+        "appliedRevision": 3,
+        "projectionDigest": "sha256:0f0a5ebb4a5f00f169e703589210c1f726fe21b27a423420ed275a90b93ddfd4",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "run-1",
+            "scope": {
+              "workspaceId": "ws",
+              "projectId": "ws",
+              "sessionKey": "agent:main:c03"
+            }
+          },
+          "callId": "call-2",
+          "modelCallIndex": 2
+        },
+        "wireObserved": false
+      },
+      "readback": {
+        "ok": true,
+        "payload": {
+          "content": "negative observation: preserve the failing result",
+          "item": {
+            "id": "ctx:c03/observation/e1",
+            "kind": "observation",
+            "lifecycleState": "active",
+            "projection": {
+              "mode": "verbatim"
+            },
+            "provenance": {},
+            "schemaVersion": 1,
+            "semantic": {
+              "conflicts": [],
+              "evidenceRefs": [
+                {
+                  "ref": "e1",
+                  "type": "tool"
+                }
+              ],
+              "owner": "compression-artifact",
+              "polarity": "negative",
+              "scope": "task:t1",
+              "sourceStatus": "verified",
+              "sourceVersion": "v1",
+              "supersedes": [],
+              "verification": "verified"
+            },
+            "source": {
+              "entryId": "e1",
+              "sessionId": "session-1",
+              "type": "transcript"
+            }
+          },
+          "pin": {
+            "digest": "sha256:6014420cce9f015994a2d017be2189e39b05a46041517fd5d17ad965a03ecb3d",
+            "itemId": "ctx:c03/observation/e1",
+            "length": 49,
+            "offset": 0,
+            "revision": "r1"
+          },
+          "schemaVersion": 1
+        },
+        "handle": {
+          "byteLength": 700,
+          "checksum": "sha256:ae221fa5f85d318a4c70cb5520625913ef3fb8783f1de26c885d9ea17540a79e",
+          "createdAt": "1970-01-01T00:00:00.000Z",
+          "source": {
+            "entryId": "e1",
+            "sessionId": "session-1",
+            "type": "transcript"
+          },
+          "uri": "context-archive://session-1/973c8bb5-1f01-4296-a34f-3c806e874f08.context-archive.json"
+        }
+      },
+      "restored": {
+        "accepted": true,
+        "operationId": "op-5",
+        "appliedRevision": 5,
+        "projectionDigest": "sha256:6af2b0b1326745ca8ec551a7975367c1a0ed0324eebf8b3e021b0899f899c566",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "run-1",
+            "scope": {
+              "workspaceId": "ws",
+              "projectId": "ws",
+              "sessionKey": "agent:main:c03"
+            }
+          },
+          "callId": "call-2",
+          "modelCallIndex": 2
+        },
+        "wireObserved": false
+      },
+      "original": {
+        "revision": 1,
+        "digest": "sha256:6af2b0b1326745ca8ec551a7975367c1a0ed0324eebf8b3e021b0899f899c566",
+        "projection": {
+          "notes": null,
+          "items": [
+            {
+              "item": {
+                "id": "ctx:c03/observation/e1",
+                "schemaVersion": 1,
+                "kind": "observation",
+                "lifecycleState": "active",
+                "source": {
+                  "type": "transcript",
+                  "sessionId": "session-1",
+                  "entryId": "e1"
+                },
+                "projection": {
+                  "mode": "verbatim"
+                },
+                "provenance": {},
+                "semantic": {
+                  "owner": "compression-artifact",
+                  "sourceStatus": "verified",
+                  "verification": "verified",
+                  "polarity": "negative",
+                  "scope": "task:t1",
+                  "evidenceRefs": [
+                    {
+                      "type": "tool",
+                      "ref": "e1"
+                    }
+                  ],
+                  "supersedes": [],
+                  "conflicts": [],
+                  "sourceVersion": "v1"
+                }
+              },
+              "pin": {
+                "itemId": "ctx:c03/observation/e1",
+                "revision": "r1",
+                "digest": "sha256:6014420cce9f015994a2d017be2189e39b05a46041517fd5d17ad965a03ecb3d",
+                "offset": 0,
+                "length": 49
+              },
+              "mode": "verbatim"
+            }
+          ]
+        }
+      },
+      "current": {
+        "revision": 5,
+        "digest": "sha256:6af2b0b1326745ca8ec551a7975367c1a0ed0324eebf8b3e021b0899f899c566",
+        "projection": {
+          "notes": null,
+          "items": [
+            {
+              "item": {
+                "id": "ctx:c03/observation/e1",
+                "schemaVersion": 1,
+                "kind": "observation",
+                "lifecycleState": "active",
+                "source": {
+                  "type": "transcript",
+                  "sessionId": "session-1",
+                  "entryId": "e1"
+                },
+                "projection": {
+                  "mode": "verbatim"
+                },
+                "provenance": {},
+                "semantic": {
+                  "owner": "compression-artifact",
+                  "sourceStatus": "verified",
+                  "verification": "verified",
+                  "polarity": "negative",
+                  "scope": "task:t1",
+                  "evidenceRefs": [
+                    {
+                      "type": "tool",
+                      "ref": "e1"
+                    }
+                  ],
+                  "supersedes": [],
+                  "conflicts": [],
+                  "sourceVersion": "v1"
+                }
+              },
+              "pin": {
+                "itemId": "ctx:c03/observation/e1",
+                "revision": "r1",
+                "digest": "sha256:6014420cce9f015994a2d017be2189e39b05a46041517fd5d17ad965a03ecb3d",
+                "offset": 0,
+                "length": 49
+              },
+              "mode": "verbatim"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "result": {
+        "accepted": false,
+        "reason": "archive_identity_mismatch"
+      }
+    },
+    {
+      "result": {
+        "accepted": false,
+        "reason": "archive_payload_mismatch"
+      },
+      "after": {
+        "heads": [],
+        "revisions": [],
+        "notes": []
+      }
+    },
+    {
+      "result": {
+        "accepted": true,
+        "operationId": "op-1",
+        "appliedRevision": 1,
+        "projectionDigest": "sha256:0e9e079483f15144f6f777761439c31a1351c2119541573be86540536b8d2917",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "run-1",
+            "scope": {
+              "workspaceId": "ws",
+              "projectId": "ws",
+              "sessionKey": "agent:main:c03"
+            }
+          },
+          "callId": "call-2",
+          "modelCallIndex": 2
+        },
+        "wireObserved": false
+      },
+      "sourceBytes": 400000,
+      "projectionBytes": 995
+    },
+    {
+      "interrupted": {
+        "accepted": false,
+        "reason": "prepare_interrupted"
+      },
+      "deleted": {
+        "deleted": 0,
+        "remaining": 0
+      },
+      "reopened": true,
+      "retainedArchives": 0
+    }
+  ]
+}

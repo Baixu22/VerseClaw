@@ -139,7 +139,7 @@ export type RuntimeFeatureConfig = {
     "tool-registry"?: {
       enabled?: boolean;
     };
-    "compass"?: {
+    compass?: {
       enabled?: boolean;
     };
     "role-memory"?: {
@@ -217,7 +217,7 @@ export type RuntimeFeatureConfig = {
   };
   /**
    * Coding FactStore / write-kit / residual isolation flags (CODING-OPTIMIZATION-EDD).
-  * Advanced backends stay opt-in with safe defaults.
+   * Advanced backends stay opt-in with safe defaults.
    */
   coding?: {
     parseOnTouch?: { enabled?: boolean };
@@ -253,6 +253,8 @@ export type RuntimeFeatureConfig = {
   };
   /** Context Family rollout flags. Defaults off unless a promotion spec changes the default. */
   contextFamily?: {
+    /** Explicit pilot: versioned working-view editing. Omitted or false preserves the existing path. */
+    workingView?: { enabled?: boolean };
     /** Opt-in bounded retention of verified archive recall tool-result projections. Defaults off. */
     archiveRecallRetention?: {
       enabled?: boolean;

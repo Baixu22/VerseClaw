@@ -6,9 +6,9 @@ function isReadOnlyExec(command: string): boolean {
 }
 
 describe("git command read-only classification", () => {
-  it('allows waiting for delegated work without claiming the delegated writer', () => {
-    expect(requiresSessionTaskScope('sessions_yield', {})).toBe(false);
-    expect(requiresSessionTaskScope('sessions_spawn', {})).toBe(true);
+  it("allows waiting for delegated work without claiming the delegated writer", () => {
+    expect(requiresSessionTaskScope("sessions_yield", {})).toBe(false);
+    expect(requiresSessionTaskScope("sessions_spawn", {})).toBe(true);
   });
   it("requires a task writer for output-producing modes of otherwise read-only tools", () => {
     for (const command of [
@@ -23,19 +23,63 @@ describe("git command read-only classification", () => {
     expect(requiresSessionTaskScope("exec", { command: "file --check -m magic" })).toBe(false);
   });
   it("treats plain read-only subcommands as read-only", () => {
-    expect(isReadOnlyExec("git status")).toBe(true);
-    expect(isReadOnlyExec("git diff")).toBe(true);
-    expect(isReadOnlyExec("git log --oneline")).toBe(true);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff")).toBe(true);
+    expect(isReadOnlyExec("git log --no-textconv --no-ext-diff --oneline")).toBe(true);
     expect(isReadOnlyExec("git rev-parse HEAD")).toBe(true);
     expect(isReadOnlyExec("git remote -v")).toBe(true);
+  });
+
+  it("requires task scope for git status because it can invoke core.fsmonitor", () => {
+    expect(isReadOnlyExec("git status")).toBe(false);
+    expect(isReadOnlyExec("git --no-pager status")).toBe(false);
+  });
+
+  it("only treats a simple sed print expression as read-only", () => {
+    expect(isReadOnlyExec("sed -n 1p input.txt")).toBe(true);
+    expect(isReadOnlyExec("sed --quiet 1p input.txt")).toBe(true);
+    expect(isReadOnlyExec("sed --quiet '$p' input.txt")).toBe(true);
+    expect(isReadOnlyExec("sed -n -f 1p input.txt")).toBe(false);
+    expect(isReadOnlyExec("sed -nf 1p input.txt")).toBe(false);
+    expect(isReadOnlyExec("sed -e 1p input.txt")).toBe(false);
+    expect(isReadOnlyExec("sed -n 1p -i input.txt")).toBe(false);
+    expect(isReadOnlyExec("sed -n 1p --in-place input.txt")).toBe(false);
+    expect(isReadOnlyExec("sed -n 1p -- -i")).toBe(true);
+    expect(isReadOnlyExec("sed -n 1p $FILES")).toBe(false);
+    expect(isReadOnlyExec("sed -n 1p ^pattern")).toBe(false);
+  });
+
+  it("rejects shell expansion that can inject command options", () => {
+    for (const command of [
+      "rg $FLAGS pattern",
+      "rg --files *.ts",
+      "rg ^pattern",
+      "rg pattern~exclude",
+      "rg pattern#",
+      "git grep %FLAGS% pattern",
+      'git grep "$OPTIONS" pattern',
+      "git grep ^pattern",
+      "sed -n 1p $FILES",
+      'sed -n "$SCRIPT" input.txt',
+      "sed -n 1p *.txt",
+      "sed -n 1p %FILES%",
+      "sed -n 1p ^pattern",
+      "rg @args pattern",
+      "rg '& whoami' pattern",
+      "rg '| whoami' pattern",
+      "rg '>out' pattern",
+    ]) {
+      expect(isReadOnlyExec(command)).toBe(false);
+    }
+    expect(isReadOnlyExec("rg '^pattern$' input.txt")).toBe(true);
+    expect(isReadOnlyExec("git grep '^pattern$' input.txt")).toBe(true);
+    expect(isReadOnlyExec("sed --quiet '$p' input.txt")).toBe(true);
   });
 
   it("resolves the subcommand behind harmless global flags", () => {
     // Previously these read tokens[1] === '--no-pager' and fell through to
     // mutating, so a read-only command was needlessly gated.
-    expect(isReadOnlyExec("git --no-pager status")).toBe(true);
-    expect(isReadOnlyExec("git --no-optional-locks diff")).toBe(true);
-    expect(isReadOnlyExec("git --no-pager log --oneline")).toBe(true);
+    expect(isReadOnlyExec("git --no-optional-locks diff --no-textconv --no-ext-diff")).toBe(true);
+    expect(isReadOnlyExec("git --no-pager log --no-textconv --no-ext-diff --oneline")).toBe(true);
   });
 
   it("rejects config-injection global flags whatever the subcommand", () => {

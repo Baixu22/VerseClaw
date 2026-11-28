@@ -3,6 +3,8 @@ import { MEDIA_AUDIO_FIELD_HELP } from "./media-audio-field-metadata.js";
 import { describeTalkSilenceTimeoutDefaults } from "./talk-defaults.js";
 
 export const FIELD_HELP: Record<string, string> = {
+  "runtime.contextFamily.workingView.enabled":
+    "Explicit desktop pilot for versioned context_update edits. Defaults off; requires current Workspace, Session and Task owners and rechecks permissions before model dispatch.",
   "runtime.handoff.enabled":
     "Opt in to the desktop session relay depth limit. Defaults off; cycles and unreadable ancestry are always rejected.",
   "runtime.handoff.maxDepth":
@@ -1513,7 +1515,7 @@ export const FIELD_HELP: Record<string, string> = {
   "agents.defaults.compaction.notifyUser":
     "When enabled, sends brief compaction notices to the user when compaction starts and when it completes (for example, '🧹 Compacting context...' and '🧹 Compaction complete'). Disabled by default to keep compaction silent and non-intrusive.",
   "agents.defaults.compaction.deferWhileCacheHot":
-    "Defers non-urgent budget compaction while the active provider prompt cache is still inside its contextPruning TTL window. Manual compaction, overflow recovery and timeout recovery remain immediate. Requires contextPruning.mode=\"cache-ttl\" and defaults to false.",
+    'Defers non-urgent budget compaction while the active provider prompt cache is still inside its contextPruning TTL window. Manual compaction, overflow recovery and timeout recovery remain immediate. Requires contextPruning.mode="cache-ttl" and defaults to false.',
   "agents.defaults.compaction.memoryFlush":
     "Pre-compaction memory flush settings that run an agentic memory write before heavy compaction. Keep enabled for long sessions so salient context is persisted before aggressive trimming.",
   "agents.defaults.compaction.memoryFlush.enabled":
@@ -1970,16 +1972,26 @@ export const FIELD_HELP: Record<string, string> = {
     "Master Phase-3 registry pilot switch. Enabling it must only allow diagnostics until a later cutover explicitly changes provider/tool ordering.",
   "runtime.registryPilot.enabled":
     "Enable registry pilot diagnostics while keeping legacy context, tool, and task-loop behavior authoritative (default: false).",
-  "runtime.providerBudget": "Opt-in provider-owner spend reservations in the shared SQLite state database. No limits are enabled when omitted. Counts start with budget admission, not retroactive transcript history. Missing usage remains reserved; all-zero model pricing is unknown.",
-  "runtime.providerBudget.host": "Shared ceilings for all covered model calls using this runtime state database. Separate state directories do not share a host budget.",
-  "runtime.providerBudget.project": "Per-project ceilings, using the owner-supplied workspace/project identity. Requests without that identity are refused while project limits are configured.",
-  "runtime.providerBudget.session": "Per-session-generation ceilings. Session identity comes from the execution owner, not model request payloads.",
-  "runtime.providerBudget.host.maxTokens": "Nonnegative total token ceiling. Input/output model bounds are reserved before dispatch and reconciled from final usage. Unknown attempts retain their reservation.",
-  "runtime.providerBudget.host.maxCostUsd": "Nonnegative USD ceiling (maximum 9000000). Uses conservative model-rate estimates in integer microdollars; unknown pricing or prior unknown costs block new charged calls. Not an invoice reconciliation.",
-  "runtime.providerBudget.project.maxTokens": "Nonnegative total token ceiling. Input/output model bounds are reserved before dispatch and reconciled from final usage. Unknown attempts retain their reservation.",
-  "runtime.providerBudget.project.maxCostUsd": "Nonnegative USD ceiling (maximum 9000000). Uses conservative model-rate estimates in integer microdollars; unknown pricing or prior unknown costs block new charged calls. Not an invoice reconciliation.",
-  "runtime.providerBudget.session.maxTokens": "Nonnegative total token ceiling. Input/output model bounds are reserved before dispatch and reconciled from final usage. Unknown attempts retain their reservation.",
-  "runtime.providerBudget.session.maxCostUsd": "Nonnegative USD ceiling (maximum 9000000). Uses conservative model-rate estimates in integer microdollars; unknown pricing or prior unknown costs block new charged calls. Not an invoice reconciliation.",
+  "runtime.providerBudget":
+    "Opt-in provider-owner spend reservations in the shared SQLite state database. No limits are enabled when omitted. Counts start with budget admission, not retroactive transcript history. Missing usage remains reserved; all-zero model pricing is unknown.",
+  "runtime.providerBudget.host":
+    "Shared ceilings for all covered model calls using this runtime state database. Separate state directories do not share a host budget.",
+  "runtime.providerBudget.project":
+    "Per-project ceilings, using the owner-supplied workspace/project identity. Requests without that identity are refused while project limits are configured.",
+  "runtime.providerBudget.session":
+    "Per-session-generation ceilings. Session identity comes from the execution owner, not model request payloads.",
+  "runtime.providerBudget.host.maxTokens":
+    "Nonnegative total token ceiling. Input/output model bounds are reserved before dispatch and reconciled from final usage. Unknown attempts retain their reservation.",
+  "runtime.providerBudget.host.maxCostUsd":
+    "Nonnegative USD ceiling (maximum 9000000). Uses conservative model-rate estimates in integer microdollars; unknown pricing or prior unknown costs block new charged calls. Not an invoice reconciliation.",
+  "runtime.providerBudget.project.maxTokens":
+    "Nonnegative total token ceiling. Input/output model bounds are reserved before dispatch and reconciled from final usage. Unknown attempts retain their reservation.",
+  "runtime.providerBudget.project.maxCostUsd":
+    "Nonnegative USD ceiling (maximum 9000000). Uses conservative model-rate estimates in integer microdollars; unknown pricing or prior unknown costs block new charged calls. Not an invoice reconciliation.",
+  "runtime.providerBudget.session.maxTokens":
+    "Nonnegative total token ceiling. Input/output model bounds are reserved before dispatch and reconciled from final usage. Unknown attempts retain their reservation.",
+  "runtime.providerBudget.session.maxCostUsd":
+    "Nonnegative USD ceiling (maximum 9000000). Uses conservative model-rate estimates in integer microdollars; unknown pricing or prior unknown costs block new charged calls. Not an invoice reconciliation.",
   "runtime.providerRegistry":
     "Provider registry shadow settings for Phase-3 runtime migration diagnostics.",
   "runtime.providerRegistry.shadow":

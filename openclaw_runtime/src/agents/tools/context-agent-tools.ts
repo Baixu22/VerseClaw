@@ -20,6 +20,11 @@ import {
 } from "../../../../shared/permission-effect-contract.js";
 import { verifyContextArchiveHandle } from "../../context-engine/registry/context-item-registry.js";
 import type {
+  ContextUpdateExecution,
+  ContextUpdateResult,
+} from "../../context-engine/context-update.js";
+import type { ContextWorkingViewRuntime } from "../embedded-agent-runner/context-working-view-runtime.js";
+import type {
   BlockStoreApi,
   BlockType,
   ContextBlock,
@@ -113,6 +118,61 @@ export const CONTEXT_ARCHIVE_RECALL_TOOL_NAME = "context_archive_recall";
 export const CONTEXT_SEARCH_TOOL_NAME = "context_search";
 export const CONTEXT_WRITE_TOOL_NAME = "context_write";
 export const CONTEXT_EXPAND_TOOL_NAME = "context_expand";
+
+/** Explicit host-only factory. Production registration belongs to the C06 pilot. */
+export function createContextUpdateTool(
+  options:
+    | {
+        blockStore: Required<Pick<BlockStoreApi, "applyContextUpdate">>;
+        execution: () => ContextUpdateExecution;
+      }
+    | { apply: (args: unknown) => Promise<ContextUpdateResult> },
+): AnyAgentTool {
+  return {
+    label: "Context Update",
+    name: "context_update",
+    risk: "write",
+    description:
+      "Apply a version-checked edit to your notes or admitted observation/derived working projections. Read context_read first for the current revision, digest and original tool-group pins.",
+    // The owner transaction also writes revision receipts and runtime-resolved
+    // archive files; workspace-relative table names cannot describe that set.
+    writeRiskProfile: { kind: "dynamic_writes", requiresApproval: true },
+    parameters: Type.Object(
+      {
+        operationId: Type.String({ maxLength: 160 }),
+        baseRevision: Type.Integer({ minimum: 0 }),
+        baseDigest: Type.String(),
+        operation: Type.String({
+          enum: ["note_replace", "keep_exact", "condense", "offload", "restore"],
+        }),
+        content: Type.Optional(Type.String({ maxLength: 32768 })),
+        restoreRevision: Type.Optional(Type.Integer({ minimum: 0 })),
+        pins: Type.Optional(
+          Type.Array(
+            Type.Object(
+              {
+                itemId: Type.String(),
+                revision: Type.String(),
+                digest: Type.String(),
+                offset: Type.Integer({ minimum: 0 }),
+                length: Type.Integer({ minimum: 1 }),
+              },
+              { additionalProperties: false },
+            ),
+            { minItems: 1, maxItems: 16 },
+          ),
+        ),
+      },
+      { additionalProperties: false },
+    ),
+    execute: async (_toolCallId, args) =>
+      jsonResult(
+        await ("apply" in options
+          ? options.apply(args)
+          : options.blockStore.applyContextUpdate(args, options.execution())),
+      ),
+  };
+}
 /**
  * context-folding-rlm tools. Deliberately not part of DCS_ALL_CONTEXT_TOOL_NAMES:
  * those constants are frozen by the flag-off parity baseline.
@@ -137,6 +197,7 @@ export type DcsContextAgentToolName = (typeof DCS_CONTEXT_AGENT_TOOL_NAMES)[numb
 export type DcsContextViewToolName = (typeof DCS_CONTEXT_VIEW_TOOL_NAMES)[number];
 
 export type DcsContextAgentToolOptions = {
+  workingView?: Pick<ContextWorkingViewRuntime, "update" | "inspect">;
   sessionId?: string;
   /** Opt-in recall provenance for bounded prompt retention; omitted/false preserves results. */
   archiveRecallRetention?: boolean;
@@ -724,6 +785,10 @@ export function createContextReadTool(options: DcsContextAgentToolOptions): AnyA
       return jsonResult({
         ...result,
         supported_block_types: CONTEXT_READ_BLOCK_TYPES,
+        ...((options.config as OpenClawConfig | undefined)?.runtime?.contextFamily?.workingView
+          ?.enabled === true && options.workingView
+          ? { workingView: await options.workingView.inspect() }
+          : {}),
       });
     },
   };
@@ -1448,6 +1513,12 @@ export function createDcsContextAgentTools(options: DcsContextAgentToolOptions):
     createContextExpandTool(options),
     createContextFoldTool(options),
   ].filter((tool): tool is AnyAgentTool => tool !== null);
+  if (
+    (options.config as OpenClawConfig | undefined)?.runtime?.contextFamily?.workingView?.enabled ===
+      true &&
+    options.workingView
+  )
+    tools.push(createContextUpdateTool({ apply: options.workingView.update }));
   // Keep W0-4 counter warm whenever the shell builds a non-empty catalog.
   if (tools.length > 0) {
     recordContextToolSchemaBudget(tools);

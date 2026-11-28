@@ -1,0 +1,12 @@
+# Follow-up Review
+
+Review the live increment again after the four accepted findings in autoreview-r3.json. Do not contact the provider or launch nested reviewers. Use ccs-ai/gpt-6.1-sol and source-backed findings only. Preserve material limitations; use direct concrete explanations.
+
+1. The bounded relay now buffers the upstream response, checks the complete bytes for the credential before forwarding any bytes into Session, and retains a redacted response/error. A test splits the secret across chunks and proves the consumer/evidence cannot see it.
+2. The matrix always writes execution.json, a report and integrity manifest after worker failure, missing usage, budget stop or candidate drift. The reader retains known wire consumption for incomplete cases, and marks unstarted cases separately. Exit remains nonzero on incomplete execution. A retained failure can pass --verify, meaning faithful readback only.
+3. Selected/retained sources without per-request exposure receipts now produce unknown and an incomplete issue. A test removes the only exposure receipt while usage and the artifact remain valid.
+4. Candidate checks compare HEAD, the whole newly changed path set, and every frozen file hash before each case and after the last case. A real Git fixture test changes an initially clean dependency outside the original path list and verifies rejection.
+
+The worker also switched stdin reading from Array.fromAsync to node:stream/consumers json to match the repository TypeScript library. No production behavior changed since the cache normalization fix. The original full real capture (capture-r3) remains byte-identical and passes the new --verify: 8/8 artifacts, 25 calls, 33226 tokens, zero model-selected adoption calls. Do not claim adopted experience or main experiment benefit from that result. No final full capture is being rerun; the original candidate is preserved separately from the final collector revision.
+
+The ordinary autoreview helper exceeded its input-size limit when including all historical untracked evidence. This wrapper only replaces bundle construction and changed paths with all current-increment sources, while using the same helper/engine/verdict validation. Read original owner modules in the real worktree as needed. The focused tests-r5.json includes all new review regressions and OpenResponses compatibility tests. Earlier broad changes have the prior valid source-bound review.

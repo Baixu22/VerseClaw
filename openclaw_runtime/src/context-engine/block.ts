@@ -1,5 +1,11 @@
 import type { RuntimeTaskStatus } from "../runtime-core/types.js";
 import type { RuntimeLineage } from "../runtime-core/lineage.js";
+import type {
+  ContextUpdateExecution,
+  ContextUpdateIdentity,
+  ContextUpdateResult,
+  ContextUpdateView,
+} from "./context-update.js";
 
 export type BlockType =
   | "persona"
@@ -175,6 +181,11 @@ export interface BlockDeleteResult {
 }
 
 export interface BlockStoreApi {
+  applyContextUpdate?(
+    request: unknown,
+    execution: ContextUpdateExecution,
+  ): Promise<ContextUpdateResult>;
+  readContextUpdateView?(identity: ContextUpdateIdentity, revision?: number): ContextUpdateView;
   upsert(block: ContextBlock, admission?: BlockAdmissionContext): Promise<BlockWriteResult>;
   query(params: BlockQuery): Promise<ContextBlock[]>;
   queryByEntity(params: BlockEntityQuery): Promise<ContextBlock[]>;
@@ -187,7 +198,10 @@ export interface BlockStoreApi {
   /** KS-02 owner API: hard-delete one block plus its entity map rows. */
   deleteBlock(blockId: string): Promise<number>;
   /** KS-02 owner API: hard-delete all blocks for a session and verify residual count. */
-  deleteBySession(sessionId: string): Promise<BlockDeleteResult>;
+  deleteBySession(
+    sessionId: string,
+    options?: { generationOnly?: boolean; legacySessionKey?: string },
+  ): Promise<BlockDeleteResult>;
   /** KS-02 owner API: invalidate all currently-valid blocks for a session. */
   invalidateBySession(sessionId: string): Promise<number>;
   stats(source_system?: SourceSystem): Promise<BlockStoreStats>;

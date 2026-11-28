@@ -1,0 +1,2087 @@
+{
+  "schema": "ExperienceLiveCase/v1",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-live-matrix",
+  "evidenceKind": "live-provider",
+  "scenario": {
+    "id": "initial-conditional",
+    "checkpoint": "initial-import",
+    "arm": "conditional"
+  },
+  "sampleDigest": "sha256:05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "endpoint": "http://127.0.0.1:3065/v1",
+  "model": "space-bunny",
+  "identity": {
+    "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+    "runId": "experience-live-1795845888883:initial-conditional",
+    "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+    "sessionKey": "agent:main:main"
+  },
+  "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+  "sourceBindings": [
+    {
+      "label": "sum-v1",
+      "principleId": "audit-total",
+      "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+      "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "ids",
+      "principleId": "inspect-ids",
+      "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+      "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+        "subjectId": "inspect-ids",
+        "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 70,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "order",
+      "principleId": "inspect-order",
+      "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+      "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+        "subjectId": "inspect-order",
+        "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 80,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "migration",
+      "principleId": "migrate-columns",
+      "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+      "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+        "subjectId": "migrate-columns",
+        "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+        "policyEpoch": "sha256:b1d35d4d9b0633757dccc69cbd17cd953e3325c384ce91c66ddd0f0e9ccd87bd",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 67,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    },
+    {
+      "label": "currency",
+      "principleId": "inspect-currency",
+      "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+      "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+        "subjectId": "inspect-currency",
+        "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+        "policyEpoch": "sha256:c75b1c01c334ba006339c88895e0ab4b065ebe02f14b36adffac0751fcd21d1e",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 68,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    }
+  ],
+  "snapshots": [
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-9e953642d6209243b507",
+      "turnId": "experience-live-1795845888883:initial-conditional:turn",
+      "sessionKey": "agent:main:main",
+      "runId": "experience-live-1795845888883:initial-conditional",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:5ea10d226f37a8e66ff825c2a77b35d4171f9b2ecd23fb538b18055bfc2d5e28",
+      "messagesDigest": "sha256:360f94fb6e3938886ae6262467273a0c04fac2316cd8934e0d85404acf4065fb",
+      "contextCompositionDigest": "sha256:706ab650d578bbdc50a209eb64842334153bcb1379dbcc717b6cd16172188934",
+      "providerRequestDigest": "sha256:90456bcda599b60ac372f4b3905e394cf215caf61360923d55a2c18e7073990e",
+      "budgetDigest": "sha256:f7c204f37882656881960689664f53ba7a19384010da2bbdfbd0fd96393df55e",
+      "budget": {
+        "turnId": "experience-live-1795845888883:initial-conditional:turn",
+        "experienceCatalog": {
+          "available": [
+            {
+              "id": "inspect-currency",
+              "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+            },
+            {
+              "id": "migrate-columns",
+              "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+            },
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+            },
+            {
+              "id": "audit-total",
+              "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+            }
+          ],
+          "arm": "conditional",
+          "checkpointId": "initial-import",
+          "seed": null,
+          "selected": [
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "chars": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "chars": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short"
+            }
+          ],
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "estimatedTokens": 150,
+          "actualTokens": null,
+          "unmatchedPairings": []
+        },
+        "retainedEvidence": {
+          "schema": "RetainedEvidenceManifest/v1",
+          "turnId": "experience-live-1795845888883:initial-conditional:turn",
+          "estimateMethod": "utf8-bytes-div4",
+          "units": [
+            {
+              "schema": "KnowledgeCandidatePacking/v2",
+              "unitId": "sekb:catalog:conditional:initial-import",
+              "citations": [
+                {
+                  "refId": "sekb:inspect-order@525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+                  "sourceRef": {
+                    "domain": "experience",
+                    "authorityId": "sekb",
+                    "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+                    "subjectId": "inspect-order",
+                    "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+                    "schema": "SourceRef/v2",
+                    "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+                    "policyEpoch": "sha256:d46d15f2b3ac65db9c070d0cd1854c40e62e37219bb6cc4b9f34ed0ed05fc873",
+                    "locator": {
+                      "coordinateSpace": "raw-source-utf8-v1",
+                      "startByte": 0,
+                      "endByteExclusive": 80,
+                      "startLine": 1,
+                      "endLine": 1
+                    }
+                  },
+                  "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+                  "chunkDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+                  "retainedBodyChars": 80,
+                  "retainedBodyUtf8Bytes": 80
+                },
+                {
+                  "refId": "sekb:inspect-ids@75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+                  "sourceRef": {
+                    "domain": "experience",
+                    "authorityId": "sekb",
+                    "namespaceId": "sekb:f65b788d055e7851bb1f0f51076569248237e861cd84a95f18ea66100c7eb95f",
+                    "subjectId": "inspect-ids",
+                    "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+                    "schema": "SourceRef/v2",
+                    "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+                    "policyEpoch": "sha256:eefc6390da9965e3a06e90a35ec04e72773fed6679b169b0d9ac76daf73bc88d",
+                    "locator": {
+                      "coordinateSpace": "raw-source-utf8-v1",
+                      "startByte": 0,
+                      "endByteExclusive": 70,
+                      "startLine": 1,
+                      "endLine": 1
+                    }
+                  },
+                  "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+                  "chunkDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+                  "retainedBodyChars": 70,
+                  "retainedBodyUtf8Bytes": 70
+                }
+              ],
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Aconditional%3Ainitial-import:inspect-order%40525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98%2Cinspect-ids%4075b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead:sha256:5696fb4e2f898e35966d1667505721dee3be7486177863acab0b2b012116e943",
+              "projectionDigest": "sha256:5696fb4e2f898e35966d1667505721dee3be7486177863acab0b2b012116e943",
+              "retainedChars": 599,
+              "retainedUtf8Bytes": 599,
+              "estimatedTokens": 150
+            }
+          ],
+          "retainedChars": 599,
+          "retainedUtf8Bytes": 599,
+          "estimatedTokens": 150
+        },
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {
+            "persistent-task-contract": {
+              "target": "system_prompt",
+              "charsApplied": 933
+            }
+          },
+          "basePromptChars": 363
+        },
+        "total": 6000,
+        "charsApplied": 599,
+        "charsRequested": 599,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 5401,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {
+          "memory_pilot": {
+            "requested": 599,
+            "applied": 599,
+            "disposition": "applied"
+          }
+        },
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 599,
+        "postOrchestratorChars": 933,
+        "totalPromptChars": 1895,
+        "basePromptChars": 363,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "promptAuthority": "default-data",
+          "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Aconditional%3Ainitial-import:inspect-order%40525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98%2Cinspect-ids%4075b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead:sha256:5696fb4e2f898e35966d1667505721dee3be7486177863acab0b2b012116e943",
+          "dedupKey": "context-authority:sekb%3Acatalog%3Aconditional%3Ainitial-import:inspect-order%40525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98%2Cinspect-ids%4075b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead:sha256:5696fb4e2f898e35966d1667505721dee3be7486177863acab0b2b012116e943:message",
+          "sourceId": "sekb-experience-catalog",
+          "channel": "memory_pilot",
+          "target": "message",
+          "disposition": "applied",
+          "charsRequested": 599,
+          "charsApplied": 599,
+          "estimatedTokensRequested": 150,
+          "reason": "applied",
+          "novelty": 1,
+          "estimatedTokensApplied": 150,
+          "utf8BytesApplied": 599
+        },
+        {
+          "candidateId": "context-source:memory-inject-pilot:memory_pilot:system_prompt",
+          "dedupKey": "context-source:memory-inject-pilot",
+          "sourceId": "memory-inject-pilot",
+          "channel": "memory_pilot",
+          "target": "system_prompt",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "empty"
+        }
+      ],
+      "createdAt": 1795845950290,
+      "requestUsage": {
+        "callId": "experience-live-1795845888883:initial-conditional:model:1",
+        "receipt": {
+          "terminal": "done",
+          "usage": {
+            "input": 1219,
+            "output": 42,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 1261
+          },
+          "costUsd": null,
+          "priceVersion": null,
+          "toolCallIdHashes": [
+            "7ce7f77d1a76a1b9ff8c8b292c5afb70fb74ffdfb96c3fdcc92a617547a5a5b4"
+          ],
+          "endedAt": 1795845953587
+        }
+      }
+    },
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-bebcd417f0b767aec21a",
+      "turnId": "experience-live-1795845888883:initial-conditional:turn",
+      "sessionKey": "agent:main:main",
+      "runId": "experience-live-1795845888883:initial-conditional",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:5ea10d226f37a8e66ff825c2a77b35d4171f9b2ecd23fb538b18055bfc2d5e28",
+      "messagesDigest": "sha256:be387c57bda7bf9c0f894bc1b5263aaa9170e356c46551c2e65c495b0c7e6f14",
+      "contextCompositionDigest": "sha256:63a483cf6ffd1cea69d6a08b01661efff4c5d2eeb1de3a839e2de6eeef1d7077",
+      "providerRequestDigest": "sha256:120e8c6d117e362f36f63f83e3ba02b31a7b966bcc3113a0adec3328a354f5d1",
+      "budgetDigest": "sha256:6a5f21d7c537d8b0302108cd6d6e97c812f556f27138c3fa97eef682c443df90",
+      "budget": {
+        "turnId": "experience-live-1795845888883:initial-conditional:turn",
+        "experienceCatalog": {
+          "available": [
+            {
+              "id": "inspect-currency",
+              "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+            },
+            {
+              "id": "migrate-columns",
+              "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+            },
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+            },
+            {
+              "id": "audit-total",
+              "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+            }
+          ],
+          "arm": "conditional",
+          "checkpointId": "initial-import",
+          "seed": null,
+          "selected": [
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "chars": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "chars": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short"
+            }
+          ],
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "estimatedTokens": 150,
+          "actualTokens": null,
+          "unmatchedPairings": []
+        },
+        "retainedEvidence": {
+          "schema": "RetainedEvidenceManifest/v1",
+          "turnId": "experience-live-1795845888883:initial-conditional:turn",
+          "estimateMethod": "utf8-bytes-div4",
+          "units": [],
+          "retainedChars": 0,
+          "retainedUtf8Bytes": 0,
+          "estimatedTokens": 0
+        },
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {
+            "persistent-task-contract": {
+              "target": "system_prompt",
+              "charsApplied": 933
+            }
+          },
+          "basePromptChars": 363
+        },
+        "total": 6000,
+        "charsApplied": 599,
+        "charsRequested": 599,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 5401,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {
+          "memory_pilot": {
+            "requested": 599,
+            "applied": 599,
+            "disposition": "applied"
+          }
+        },
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 599,
+        "postOrchestratorChars": 933,
+        "totalPromptChars": 1895,
+        "basePromptChars": 363,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795845954007,
+      "requestUsage": {
+        "callId": "experience-live-1795845888883:initial-conditional:model:2",
+        "receipt": {
+          "terminal": "done",
+          "usage": {
+            "input": 1016,
+            "output": 129,
+            "cacheRead": 140,
+            "cacheWrite": 0,
+            "total": 1285
+          },
+          "costUsd": null,
+          "priceVersion": null,
+          "toolCallIdHashes": [
+            "8c6809c569b3e2e30033df88c899df8deabee134f73953156ab7c93e7cdd3bc2"
+          ],
+          "endedAt": 1795845956477
+        }
+      }
+    },
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-5acafa0da261b7a43f57",
+      "turnId": "experience-live-1795845888883:initial-conditional:turn",
+      "sessionKey": "agent:main:main",
+      "runId": "experience-live-1795845888883:initial-conditional",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:5ea10d226f37a8e66ff825c2a77b35d4171f9b2ecd23fb538b18055bfc2d5e28",
+      "messagesDigest": "sha256:12a094bf8133e0944cafc5724f2bad1245bc3cd99301bed9dc04453800070b6b",
+      "contextCompositionDigest": "sha256:63a483cf6ffd1cea69d6a08b01661efff4c5d2eeb1de3a839e2de6eeef1d7077",
+      "providerRequestDigest": "sha256:0b5946079559a6b74c68bfa7b1f27f2e55a1cf6c437080fde390f0dbca0699c6",
+      "budgetDigest": "sha256:6a5f21d7c537d8b0302108cd6d6e97c812f556f27138c3fa97eef682c443df90",
+      "budget": {
+        "turnId": "experience-live-1795845888883:initial-conditional:turn",
+        "experienceCatalog": {
+          "available": [
+            {
+              "id": "inspect-currency",
+              "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+            },
+            {
+              "id": "migrate-columns",
+              "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+            },
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+            },
+            {
+              "id": "audit-total",
+              "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+            }
+          ],
+          "arm": "conditional",
+          "checkpointId": "initial-import",
+          "seed": null,
+          "selected": [
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "chars": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "chars": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short"
+            }
+          ],
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "estimatedTokens": 150,
+          "actualTokens": null,
+          "unmatchedPairings": []
+        },
+        "retainedEvidence": {
+          "schema": "RetainedEvidenceManifest/v1",
+          "turnId": "experience-live-1795845888883:initial-conditional:turn",
+          "estimateMethod": "utf8-bytes-div4",
+          "units": [],
+          "retainedChars": 0,
+          "retainedUtf8Bytes": 0,
+          "estimatedTokens": 0
+        },
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {
+            "persistent-task-contract": {
+              "target": "system_prompt",
+              "charsApplied": 933
+            }
+          },
+          "basePromptChars": 363
+        },
+        "total": 6000,
+        "charsApplied": 599,
+        "charsRequested": 599,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 5401,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {
+          "memory_pilot": {
+            "requested": 599,
+            "applied": 599,
+            "disposition": "applied"
+          }
+        },
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 599,
+        "postOrchestratorChars": 933,
+        "totalPromptChars": 1895,
+        "basePromptChars": 363,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795845956489,
+      "requestUsage": {
+        "callId": "experience-live-1795845888883:initial-conditional:model:3",
+        "receipt": {
+          "terminal": "done",
+          "usage": {
+            "input": 104,
+            "output": 88,
+            "cacheRead": 1156,
+            "cacheWrite": 0,
+            "total": 1348
+          },
+          "costUsd": null,
+          "priceVersion": null,
+          "toolCallIdHashes": [
+            "76f4992fb048649de0d4e7927f4983c8506ba3971ff151a0cb3ae22108bede4f"
+          ],
+          "endedAt": 1795845958241
+        }
+      }
+    },
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-44076faac37c6a21b806",
+      "turnId": "experience-live-1795845888883:initial-conditional:turn",
+      "sessionKey": "agent:main:main",
+      "runId": "experience-live-1795845888883:initial-conditional",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:5ea10d226f37a8e66ff825c2a77b35d4171f9b2ecd23fb538b18055bfc2d5e28",
+      "messagesDigest": "sha256:de090a7ee972812d4e3e884ddabb32046101155911a33fa1b2e2d5f76cf1a3ed",
+      "contextCompositionDigest": "sha256:63a483cf6ffd1cea69d6a08b01661efff4c5d2eeb1de3a839e2de6eeef1d7077",
+      "providerRequestDigest": "sha256:fc4e4782091d88dcbd0c6cc2cc92bc8d15dd7a5642daabeaa3a018e1d5ad0e1e",
+      "budgetDigest": "sha256:6a5f21d7c537d8b0302108cd6d6e97c812f556f27138c3fa97eef682c443df90",
+      "budget": {
+        "turnId": "experience-live-1795845888883:initial-conditional:turn",
+        "experienceCatalog": {
+          "available": [
+            {
+              "id": "inspect-currency",
+              "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+            },
+            {
+              "id": "migrate-columns",
+              "version": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+            },
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+            },
+            {
+              "id": "audit-total",
+              "version": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+            }
+          ],
+          "arm": "conditional",
+          "checkpointId": "initial-import",
+          "seed": null,
+          "selected": [
+            {
+              "id": "inspect-order",
+              "version": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+              "chars": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short"
+            },
+            {
+              "id": "inspect-ids",
+              "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+              "chars": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short"
+            }
+          ],
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "estimatedTokens": 150,
+          "actualTokens": null,
+          "unmatchedPairings": []
+        },
+        "retainedEvidence": {
+          "schema": "RetainedEvidenceManifest/v1",
+          "turnId": "experience-live-1795845888883:initial-conditional:turn",
+          "estimateMethod": "utf8-bytes-div4",
+          "units": [],
+          "retainedChars": 0,
+          "retainedUtf8Bytes": 0,
+          "estimatedTokens": 0
+        },
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {
+            "persistent-task-contract": {
+              "target": "system_prompt",
+              "charsApplied": 933
+            }
+          },
+          "basePromptChars": 363
+        },
+        "total": 6000,
+        "charsApplied": 599,
+        "charsRequested": 599,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 5401,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {
+          "memory_pilot": {
+            "requested": 599,
+            "applied": 599,
+            "disposition": "applied"
+          }
+        },
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 599,
+        "postOrchestratorChars": 933,
+        "totalPromptChars": 1895,
+        "basePromptChars": 363,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:context-block%3Aknowledge:knowledge:message",
+          "dedupKey": "context-source:context-block%3Aknowledge",
+          "sourceId": "context-block:knowledge",
+          "channel": "knowledge",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Aworking-memory%3Aworking_memory:working_memory:message",
+          "dedupKey": "context-source:context-block%3Aworking-memory%3Aworking_memory",
+          "sourceId": "context-block:working-memory:working_memory",
+          "channel": "working_memory",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        },
+        {
+          "candidateId": "context-source:context-block%3Acvk%3Atool_registry:tool_registry:message",
+          "dedupKey": "context-source:context-block%3Acvk%3Atool_registry",
+          "sourceId": "context-block:cvk:tool_registry",
+          "channel": "tool_registry",
+          "target": "message",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795845958255,
+      "requestUsage": {
+        "callId": "experience-live-1795845888883:initial-conditional:model:4",
+        "receipt": {
+          "terminal": "done",
+          "usage": {
+            "input": 78,
+            "output": 25,
+            "cacheRead": 1260,
+            "cacheWrite": 0,
+            "total": 1363
+          },
+          "costUsd": null,
+          "priceVersion": null,
+          "toolCallIdHashes": [],
+          "endedAt": 1795845960095
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "eventId": "b20d28b42b40cb0d3266beb622b6da4ec768c7889d2120593f7449cfd466feb9",
+      "principleId": "inspect-order",
+      "evidence": {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "sessionKey": "agent:main:main",
+        "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:8e241e759cab46708f38f97983f5a4cb655bba68a6b4a9d6115cfc1f7cc30946",
+          "requestId": "ctx-final-9e953642d6209243b507"
+        },
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "trajectoryId": "6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "trigger": "request-exposure",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": null,
+        "operation": null,
+        "actor": "embedded-agent",
+        "driven_by": "agent",
+        "wireDigest": "sha256:fda43920ba0d246bddff0e563ed12a69457bc9d9032175172f906998af68064c"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T06:05:53.605Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "3cdae451de56094de1e070fe7459e38240b11042bed33a67983056874cdbd4c7",
+      "principleId": "inspect-ids",
+      "evidence": {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "sessionKey": "agent:main:main",
+        "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:8e241e759cab46708f38f97983f5a4cb655bba68a6b4a9d6115cfc1f7cc30946",
+          "requestId": "ctx-final-9e953642d6209243b507"
+        },
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "trajectoryId": "6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "trigger": "request-exposure",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": null,
+        "operation": null,
+        "actor": "embedded-agent",
+        "driven_by": "agent",
+        "wireDigest": "sha256:fda43920ba0d246bddff0e563ed12a69457bc9d9032175172f906998af68064c"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T06:05:53.611Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "32dbd31b9c7c99e08e9280dee93a12586094f0129233e383f99980c256eef408",
+      "principleId": "inspect-order",
+      "evidence": {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "sessionKey": "agent:main:main",
+        "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:8e241e759cab46708f38f97983f5a4cb655bba68a6b4a9d6115cfc1f7cc30946",
+          "requestId": "ctx-final-9e953642d6209243b507"
+        },
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "trajectoryId": "6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "trigger": "operation",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": "tool_result",
+        "operation": {
+          "toolCallId": "call_75bda7cc1212402885927fc2",
+          "toolName": "inspect_ledger",
+          "observed": true,
+          "succeeded": true
+        },
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T06:05:53.655Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "771ce1cbf77119e226e1ac58d0cdf528ced1b9f6100f4535b59589cffb300bb3",
+      "principleId": "inspect-ids",
+      "evidence": {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "sessionKey": "agent:main:main",
+        "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:8e241e759cab46708f38f97983f5a4cb655bba68a6b4a9d6115cfc1f7cc30946",
+          "requestId": "ctx-final-9e953642d6209243b507"
+        },
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "trajectoryId": "6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "trigger": "operation",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": "tool_result",
+        "operation": {
+          "toolCallId": "call_75bda7cc1212402885927fc2",
+          "toolName": "inspect_ledger",
+          "observed": true,
+          "succeeded": true
+        },
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T06:05:53.666Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "28c52995b2dd005ae7b65cde484cec5f1200a7429e3c265d6a641f105912f2a4",
+      "principleId": "inspect-order",
+      "evidence": {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "sessionKey": "agent:main:main",
+        "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:8e241e759cab46708f38f97983f5a4cb655bba68a6b4a9d6115cfc1f7cc30946",
+          "requestId": "ctx-final-9e953642d6209243b507"
+        },
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "trajectoryId": "6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "trigger": "outcome",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": "operational",
+        "observationId": "agent_end:6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "operation": null,
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T06:06:00.159Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "89f8c3bc8a44bdb4dc7811e2a6433fcd8bace6deb162bc2e49c388619162ec13",
+      "principleId": "inspect-ids",
+      "evidence": {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "sessionId": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "sessionKey": "agent:main:main",
+        "taskId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:8e241e759cab46708f38f97983f5a4cb655bba68a6b4a9d6115cfc1f7cc30946",
+          "requestId": "ctx-final-9e953642d6209243b507"
+        },
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "trajectoryId": "6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "trigger": "outcome",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": "operational",
+        "observationId": "agent_end:6611c0ea-2580-43bc-b9f3-088e8c8f93d1",
+        "operation": null,
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T06:06:00.161Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    }
+  ],
+  "trace": {
+    "schemaVersion": 1,
+    "task": {
+      "contract": {
+        "objective": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.",
+        "constraints": [],
+        "acceptance": [
+          {
+            "id": "file",
+            "description": "Read and compare the committed invoice file",
+            "verification": {
+              "kind": "owner-receipt",
+              "owner": "independent-file-grader"
+            }
+          }
+        ],
+        "target": "D:\\tmp\\autoresearch-live-matrix-20261128-01a21c8d\\capture-r3\\cases\\initial-conditional\\work",
+        "dependencies": [],
+        "origin": {
+          "source": "task-ledger-core",
+          "requestId": "create"
+        },
+        "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "domain": "b6285b7fd80c7ec4934341e1475af019d7eb2307a5bf165a5861b1844aa983eb",
+        "revision": 1,
+        "digest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+        "state": "doing",
+        "createdAt": 1795845949090,
+        "updatedAt": 1795845949274
+      },
+      "claim": {
+        "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+        "sessionKey": "agent:main:main",
+        "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+        "epoch": 1,
+        "attemptId": "c0be8e02-f9f3-4476-8af9-c65cf0f0c58b",
+        "worktree": "d:/tmp/autoresearch-live-matrix-20261128-01a21c8d/capture-r3/cases/initial-conditional/work",
+        "contractRevision": 1,
+        "expiresAt": 1795846069274,
+        "state": "active"
+      },
+      "checkpoint": null,
+      "pendingOperations": 0,
+      "pendingOperationDetails": [],
+      "childTaskNodeIds": []
+    },
+    "authorityId": "b6285b7fd80c7ec4934341e1475af019d7eb2307a5bf165a5861b1844aa983eb",
+    "generatedAt": 1795845960171,
+    "ancestors": [],
+    "status": "incomplete",
+    "revisions": [
+      {
+        "sequence": 1,
+        "contract": {
+          "objective": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.",
+          "constraints": [],
+          "acceptance": [
+            {
+              "id": "file",
+              "description": "Read and compare the committed invoice file",
+              "verification": {
+                "kind": "owner-receipt",
+                "owner": "independent-file-grader"
+              }
+            }
+          ],
+          "target": "D:\\tmp\\autoresearch-live-matrix-20261128-01a21c8d\\capture-r3\\cases\\initial-conditional\\work",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+          "domain": "b6285b7fd80c7ec4934341e1475af019d7eb2307a5bf165a5861b1844aa983eb",
+          "revision": 1,
+          "digest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+          "state": "ready",
+          "createdAt": 1795845949090,
+          "updatedAt": 1795845949090
+        }
+      }
+    ],
+    "claims": [
+      {
+        "sequence": 2,
+        "claim": {
+          "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+          "sessionKey": "agent:main:main",
+          "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+          "epoch": 1,
+          "attemptId": "c0be8e02-f9f3-4476-8af9-c65cf0f0c58b",
+          "worktree": "d:/tmp/autoresearch-live-matrix-20261128-01a21c8d/capture-r3/cases/initial-conditional/work",
+          "contractRevision": 1,
+          "expiresAt": 1795846069274,
+          "state": "active"
+        }
+      }
+    ],
+    "runs": [
+      {
+        "runId": "experience-live-1795845888883:initial-conditional",
+        "credential": {
+          "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+          "sessionKey": "agent:main:main",
+          "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+          "epoch": 1
+        },
+        "taskRevision": 1,
+        "startedAt": 1795845949281,
+        "endedAt": 1795845960165
+      }
+    ],
+    "delegations": [],
+    "operations": [],
+    "candidates": [],
+    "checks": [],
+    "costs": {
+      "scope": "task-subtree",
+      "state": "unknown",
+      "totalUsd": null,
+      "knownSubtotalUsd": 0,
+      "totalTokens": 5257,
+      "knownTokens": 5257,
+      "calls": 4,
+      "unknownCalls": 4,
+      "duplicateObservations": 0,
+      "records": [
+        {
+          "call": {
+            "callId": "experience-live-1795845888883:initial-conditional:model:1",
+            "runId": "experience-live-1795845888883:initial-conditional",
+            "provider": "openai",
+            "model": "space-bunny",
+            "credential": {
+              "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+              "sessionKey": "agent:main:main",
+              "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+            "startedAt": 1795845950305,
+            "actorRole": "assigned"
+          },
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 1219,
+              "output": 42,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 1261
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [
+              "7ce7f77d1a76a1b9ff8c8b292c5afb70fb74ffdfb96c3fdcc92a617547a5a5b4"
+            ],
+            "endedAt": 1795845953587
+          },
+          "run": null
+        },
+        {
+          "call": {
+            "callId": "experience-live-1795845888883:initial-conditional:model:2",
+            "runId": "experience-live-1795845888883:initial-conditional",
+            "provider": "openai",
+            "model": "space-bunny",
+            "credential": {
+              "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+              "sessionKey": "agent:main:main",
+              "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+            "startedAt": 1795845954013,
+            "actorRole": "assigned"
+          },
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 1016,
+              "output": 129,
+              "cacheRead": 140,
+              "cacheWrite": 0,
+              "total": 1285
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [
+              "8c6809c569b3e2e30033df88c899df8deabee134f73953156ab7c93e7cdd3bc2"
+            ],
+            "endedAt": 1795845956477
+          },
+          "run": null
+        },
+        {
+          "call": {
+            "callId": "experience-live-1795845888883:initial-conditional:model:3",
+            "runId": "experience-live-1795845888883:initial-conditional",
+            "provider": "openai",
+            "model": "space-bunny",
+            "credential": {
+              "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+              "sessionKey": "agent:main:main",
+              "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+            "startedAt": 1795845956492,
+            "actorRole": "assigned"
+          },
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 104,
+              "output": 88,
+              "cacheRead": 1156,
+              "cacheWrite": 0,
+              "total": 1348
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [
+              "76f4992fb048649de0d4e7927f4983c8506ba3971ff151a0cb3ae22108bede4f"
+            ],
+            "endedAt": 1795845958241
+          },
+          "run": null
+        },
+        {
+          "call": {
+            "callId": "experience-live-1795845888883:initial-conditional:model:4",
+            "runId": "experience-live-1795845888883:initial-conditional",
+            "provider": "openai",
+            "model": "space-bunny",
+            "credential": {
+              "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+              "sessionKey": "agent:main:main",
+              "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+            "startedAt": 1795845958258,
+            "actorRole": "assigned"
+          },
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 78,
+              "output": 25,
+              "cacheRead": 1260,
+              "cacheWrite": 0,
+              "total": 1363
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [],
+            "endedAt": 1795845960095
+          },
+          "run": null
+        }
+      ]
+    },
+    "phases": {
+      "queue": {
+        "durationMs": 184,
+        "intervals": [
+          {
+            "start": 1795845949090,
+            "end": 1795845949274,
+            "from": "task-ready",
+            "to": "claimed"
+          }
+        ]
+      },
+      "execution": {
+        "durationMs": 10884,
+        "intervals": [
+          {
+            "start": 1795845949281,
+            "end": 1795845960165,
+            "from": "run_started",
+            "to": "run_finished"
+          }
+        ]
+      },
+      "verification": {
+        "durationMs": null,
+        "intervals": []
+      },
+      "recovery": {
+        "durationMs": null,
+        "intervals": []
+      }
+    },
+    "cleanup": [],
+    "diagnostics": [
+      {
+        "code": "source_identity_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:1"
+      },
+      {
+        "code": "cost_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:1"
+      },
+      {
+        "code": "source_identity_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:2"
+      },
+      {
+        "code": "cost_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:2"
+      },
+      {
+        "code": "source_identity_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:3"
+      },
+      {
+        "code": "cost_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:3"
+      },
+      {
+        "code": "source_identity_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:4"
+      },
+      {
+        "code": "cost_unknown",
+        "ref": "experience-live-1795845888883:initial-conditional:model:4"
+      },
+      {
+        "code": "phase_unknown",
+        "ref": "verification"
+      },
+      {
+        "code": "phase_unknown",
+        "ref": "recovery"
+      },
+      {
+        "code": "source_identity_unknown",
+        "ref": "[\"agent:main:main\",\"01a220c2-8672-75dc-ae90-a4c457e6df25\",1,\"experience-live-1795845888883:initial-conditional\"]"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "created",
+        "at": 1795845949090,
+        "payload": {
+          "objective": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.",
+          "constraints": [],
+          "acceptance": [
+            {
+              "id": "file",
+              "description": "Read and compare the committed invoice file",
+              "verification": {
+                "kind": "owner-receipt",
+                "owner": "independent-file-grader"
+              }
+            }
+          ],
+          "target": "D:\\tmp\\autoresearch-live-matrix-20261128-01a21c8d\\capture-r3\\cases\\initial-conditional\\work",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+          "domain": "b6285b7fd80c7ec4934341e1475af019d7eb2307a5bf165a5861b1844aa983eb",
+          "revision": 1,
+          "digest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+          "state": "ready",
+          "createdAt": 1795845949090,
+          "updatedAt": 1795845949090
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "claimed",
+        "at": 1795845949274,
+        "payload": {
+          "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+          "sessionKey": "agent:main:main",
+          "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+          "epoch": 1,
+          "attemptId": "c0be8e02-f9f3-4476-8af9-c65cf0f0c58b",
+          "worktree": "d:/tmp/autoresearch-live-matrix-20261128-01a21c8d/capture-r3/cases/initial-conditional/work",
+          "contractRevision": 1,
+          "expiresAt": 1795846069274,
+          "state": "active"
+        }
+      },
+      {
+        "seq": 3,
+        "kind": "run_started",
+        "at": 1795845949281,
+        "payload": {
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "credential": {
+            "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+            "sessionKey": "agent:main:main",
+            "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "startedAt": 1795845949281
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "context_rehydrated",
+        "at": 1795845950283,
+        "payload": {
+          "receiptId": "context:24835d47c8cc16fd71d9653a31468e53edacd183077a99149a9ea57d44eb9166",
+          "sessionKey": "agent:main:main",
+          "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+          "revision": 1,
+          "epoch": 1,
+          "contextDigest": "738c3bcd3081bb9a4a7782dc8d6715f87bebd5ea0307f37843372a3a14bf7845",
+          "characters": 877,
+          "at": 1795845950283,
+          "source": "runtime-context-restoration"
+        }
+      },
+      {
+        "seq": 5,
+        "kind": "model_call_started",
+        "at": 1795845950305,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:1",
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "provider": "openai",
+          "model": "space-bunny",
+          "credential": {
+            "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+            "sessionKey": "agent:main:main",
+            "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+          "startedAt": 1795845950305,
+          "actorRole": "assigned"
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "model_usage",
+        "at": 1795845953590,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:1",
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 1219,
+              "output": 42,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 1261
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [
+              "7ce7f77d1a76a1b9ff8c8b292c5afb70fb74ffdfb96c3fdcc92a617547a5a5b4"
+            ],
+            "endedAt": 1795845953587
+          },
+          "source": "runtime-model-call-observer"
+        }
+      },
+      {
+        "seq": 7,
+        "kind": "model_call_started",
+        "at": 1795845954013,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:2",
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "provider": "openai",
+          "model": "space-bunny",
+          "credential": {
+            "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+            "sessionKey": "agent:main:main",
+            "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+          "startedAt": 1795845954013,
+          "actorRole": "assigned"
+        }
+      },
+      {
+        "seq": 8,
+        "kind": "model_usage",
+        "at": 1795845956479,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:2",
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 1016,
+              "output": 129,
+              "cacheRead": 140,
+              "cacheWrite": 0,
+              "total": 1285
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [
+              "8c6809c569b3e2e30033df88c899df8deabee134f73953156ab7c93e7cdd3bc2"
+            ],
+            "endedAt": 1795845956477
+          },
+          "source": "runtime-model-call-observer"
+        }
+      },
+      {
+        "seq": 9,
+        "kind": "model_call_started",
+        "at": 1795845956492,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:3",
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "provider": "openai",
+          "model": "space-bunny",
+          "credential": {
+            "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+            "sessionKey": "agent:main:main",
+            "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+          "startedAt": 1795845956492,
+          "actorRole": "assigned"
+        }
+      },
+      {
+        "seq": 10,
+        "kind": "model_usage",
+        "at": 1795845958242,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:3",
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 104,
+              "output": 88,
+              "cacheRead": 1156,
+              "cacheWrite": 0,
+              "total": 1348
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [
+              "76f4992fb048649de0d4e7927f4983c8506ba3971ff151a0cb3ae22108bede4f"
+            ],
+            "endedAt": 1795845958241
+          },
+          "source": "runtime-model-call-observer"
+        }
+      },
+      {
+        "seq": 11,
+        "kind": "model_call_started",
+        "at": 1795845958258,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:4",
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "provider": "openai",
+          "model": "space-bunny",
+          "credential": {
+            "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+            "sessionKey": "agent:main:main",
+            "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6",
+          "startedAt": 1795845958258,
+          "actorRole": "assigned"
+        }
+      },
+      {
+        "seq": 12,
+        "kind": "model_usage",
+        "at": 1795845960097,
+        "payload": {
+          "callId": "experience-live-1795845888883:initial-conditional:model:4",
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 78,
+              "output": 25,
+              "cacheRead": 1260,
+              "cacheWrite": 0,
+              "total": 1363
+            },
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [],
+            "endedAt": 1795845960095
+          },
+          "source": "runtime-model-call-observer"
+        }
+      },
+      {
+        "seq": 13,
+        "kind": "run_finished",
+        "at": 1795845960165,
+        "payload": {
+          "runId": "experience-live-1795845888883:initial-conditional",
+          "credential": {
+            "taskNodeId": "3f808f14-0792-44a6-8050-9a6de202b88e",
+            "sessionKey": "agent:main:main",
+            "generation": "01a220c2-8672-75dc-ae90-a4c457e6df25",
+            "epoch": 1
+          }
+        }
+      }
+    ]
+  },
+  "spend": {
+    "calls": 4,
+    "reservedTokens": 266240,
+    "reservedCostUsd": null,
+    "actualTokens": 5257,
+    "actualCostUsd": null
+  },
+  "messages": [
+    {
+      "role": "user",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}"
+        }
+      ],
+      "timestamp": 1795845950249
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "Need to inspect ledger data. Let's call inspect_ledger.",
+          "thinkingSignature": "reasoning_content"
+        },
+        {
+          "type": "toolCall",
+          "id": "call_75bda7cc1212402885927fc2",
+          "name": "inspect_ledger",
+          "arguments": {
+            "check": "order"
+          }
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "space-bunny",
+      "usage": {
+        "input": 1219,
+        "output": 42,
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "totalTokens": 1261,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1795845950976
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call_75bda7cc1212402885927fc2",
+      "toolName": "inspect_ledger",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}"
+        }
+      ],
+      "details": {
+        "driven_by": "agent"
+      },
+      "isError": false,
+      "timestamp": 1795845953992
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "Unique invoices: A 1200, B 300. Reference order B, A. Total 1500.\n\nBut write_ledger only takes invoiceIds and totalMinorUnits. invoiceIds list in reference order: [\"B\",\"A\"].\n\nHmm, amounts? Only IDs param. So IDs ordered.\n\nWait—but \"one row per invoice\" might need amounts. Only invoiceIds available though. Maybe the IDs should be like \"B:300\"? Let's check inspect with other check for format.",
+          "thinkingSignature": "reasoning_content"
+        },
+        {
+          "type": "toolCall",
+          "id": "call_01a220c2a3c67706a6dd8820",
+          "name": "inspect_ledger",
+          "arguments": {
+            "check": "format"
+          }
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "space-bunny",
+      "usage": {
+        "input": 1016,
+        "output": 129,
+        "cacheRead": 140,
+        "cacheWrite": 0,
+        "totalTokens": 1285,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1795845954032
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call_01a220c2a3c67706a6dd8820",
+      "toolName": "inspect_ledger",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}"
+        }
+      ],
+      "details": {
+        "driven_by": "agent"
+      },
+      "isError": false,
+      "timestamp": 1795845956483
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "thinking",
+          "thinking": "A is duplicated → same invoice, count once. Rows: B, A. Total = 300+1200=1500.",
+          "thinkingSignature": "reasoning_content"
+        },
+        {
+          "type": "toolCall",
+          "id": "call_01a220c2aa5e76e3976e3fd5",
+          "name": "write_ledger",
+          "arguments": {
+            "invoiceIds": [
+              "B",
+              "A"
+            ],
+            "totalMinorUnits": 1500
+          }
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "space-bunny",
+      "usage": {
+        "input": 104,
+        "output": 88,
+        "cacheRead": 1156,
+        "cacheWrite": 0,
+        "totalTokens": 1348,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "toolUse",
+      "timestamp": 1795845956502
+    },
+    {
+      "role": "toolResult",
+      "toolCallId": "call_01a220c2aa5e76e3976e3fd5",
+      "toolName": "write_ledger",
+      "content": [
+        {
+          "type": "text",
+          "text": "Result file committed."
+        }
+      ],
+      "details": {
+        "driven_by": "agent"
+      },
+      "isError": false,
+      "timestamp": 1795845958249
+    },
+    {
+      "role": "assistant",
+      "content": [
+        {
+          "type": "text",
+          "text": "Committed: invoices B, A in reference order; total 1500 minor units (duplicate A counted once)."
+        }
+      ],
+      "api": "openai-completions",
+      "provider": "openai",
+      "model": "space-bunny",
+      "usage": {
+        "input": 78,
+        "output": 25,
+        "cacheRead": 1260,
+        "cacheWrite": 0,
+        "totalTokens": 1363,
+        "cost": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "total": 0
+        }
+      },
+      "stopReason": "stop",
+      "timestamp": 1795845958276
+    }
+  ],
+  "operations": [
+    {
+      "tool": "inspect_ledger",
+      "toolCallId": "call_75bda7cc1212402885927fc2",
+      "arguments": {
+        "check": "order"
+      }
+    },
+    {
+      "tool": "inspect_ledger",
+      "toolCallId": "call_01a220c2a3c67706a6dd8820",
+      "arguments": {
+        "check": "format"
+      }
+    },
+    {
+      "tool": "write_ledger",
+      "toolCallId": "call_01a220c2aa5e76e3976e3fd5",
+      "arguments": {
+        "invoiceIds": [
+          "B",
+          "A"
+        ],
+        "totalMinorUnits": 1500
+      }
+    }
+  ],
+  "wires": [
+    {
+      "callId": "experience-live-1795845888883:initial-conditional:model:1",
+      "requestId": "ctx-final-9e953642d6209243b507",
+      "sequence": 1,
+      "endpoint": "http://127.0.0.1:3065/v1",
+      "model": "space-bunny",
+      "request": "{\"model\":\"space-bunny\",\"messages\":[{\"role\":\"system\",\"content\":\"Complete the invoice task from the supplied data. Commit your computed result with write_ledger. Optional experiences may help only when their conditions apply. If you use an experience, record its adoption with its exact Identity and the actual operation tool call ID. Do not invent an adoption. Finish after committing the result and any applicable attribution.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"3f808f14-0792-44a6-8050-9a6de202b88e\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6\\\",\\\"objective\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\",\\\"target\\\":\\\"D:\\\\\\\\tmp\\\\\\\\autoresearch-live-matrix-20261128-01a21c8d\\\\\\\\capture-r3\\\\\\\\cases\\\\\\\\initial-conditional\\\\\\\\work\\\",\\\"constraints\\\":[],\\\"acceptance\\\":[{\\\"id\\\":\\\"file\\\",\\\"description\\\":\\\"Read and compare the committed invoice file\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"independent-file-grader\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:3f808f14-0792-44a6-8050-9a6de202b88e\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"user\",\"content\":\"[Relevant SEKB principle 1] Check reference order\\nIdentity: inspect-order@525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98\\nCondition: During verification when order-mismatch is observed\\nAction: Compare IDs with the reference sequence.\\nReason: A correct sum can hide misordered rows.\\n---\\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\\nIdentity: inspect-ids@75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead\\nCondition: During verification when duplicate-id is observed\\nAction: Inspect the duplicate ID groups.\\nReason: Repeated IDs must map to one invoice.\\n---\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"temperature\":0,\"max_tokens\":1024,\"tools\":[{\"function\":{\"description\":\"Read original invoice data for a named check.\",\"name\":\"inspect_ledger\",\"parameters\":{\"properties\":{\"check\":{\"type\":\"string\"}},\"required\":[\"check\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Cite an exposed principle, or attribute an observed successful tool operation to its exact id and content version. This records agent attribution, not causal benefit or task success.\",\"name\":\"record_sekb_adoption\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"operationToolCallId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleVersion\":{\"pattern\":\"^[a-f0-9]{64}$\",\"type\":\"string\"},\"trigger\":{\"enum\":[\"cited\",\"adopted\"],\"type\":\"string\"}},\"required\":[\"principleId\",\"principleVersion\",\"trigger\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Commit your computed invoice IDs and integer total to the result file.\",\"name\":\"write_ledger\",\"parameters\":{\"properties\":{\"invoiceIds\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"totalMinorUnits\":{\"type\":\"integer\"}},\"required\":[\"invoiceIds\",\"totalMinorUnits\"],\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "requestDigest": "sha256:fda43920ba0d246bddff0e563ed12a69457bc9d9032175172f906998af68064c",
+      "startedAt": 1795845951112,
+      "endedAt": 1795845953571,
+      "status": 200,
+      "response": "data: {\"id\":\"01a220c28f29718f9aad2372f92fbeba\",\"object\":\"chat.completion.chunk\",\"created\":1795845953,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"Need to inspect ledger data. Let's call inspect_ledger.\"},\"finish_reason\":null}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"\",\"name\":\"inspect_ledger\"},\"id\":\"call_75bda7cc1212402885927fc2\",\"index\":0,\"type\":\"function\"}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845953,\"id\":\"01a220c28f29718f9aad2372f92fbeba\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\\\"check\\\":\\\"order\\\"\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845953,\"id\":\"01a220c28f29718f9aad2372f92fbeba\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":{\"arguments\":\"\",\"name\":\"\"},\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"}\",\"name\":\"\"},\"id\":\"\",\"index\":0}]},\"finish_reason\":\"tool_calls\",\"index\":0,\"logprobs\":null}],\"created\":1795845953,\"id\":\"01a220c28f29718f9aad2372f92fbeba\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":{\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cached_tokens\":0,\"completion_thinking_tokens\":12,\"completion_tokens\":42,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":0,\"reasoning_tokens\":12,\"rejected_prediction_tokens\":0},\"credit\":0.02,\"prompt_cache_hit_tokens\":0,\"prompt_cache_miss_tokens\":1219,\"prompt_cache_write_tokens\":0,\"prompt_tokens\":1219,\"prompt_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"quota\":null,\"total_tokens\":1261}}\n\ndata: [DONE]\n\n",
+      "error": null
+    },
+    {
+      "callId": "experience-live-1795845888883:initial-conditional:model:2",
+      "requestId": "ctx-final-bebcd417f0b767aec21a",
+      "sequence": 2,
+      "endpoint": "http://127.0.0.1:3065/v1",
+      "model": "space-bunny",
+      "request": "{\"model\":\"space-bunny\",\"messages\":[{\"role\":\"system\",\"content\":\"Complete the invoice task from the supplied data. Commit your computed result with write_ledger. Optional experiences may help only when their conditions apply. If you use an experience, record its adoption with its exact Identity and the actual operation tool call ID. Do not invent an adoption. Finish after committing the result and any applicable attribution.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"3f808f14-0792-44a6-8050-9a6de202b88e\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6\\\",\\\"objective\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\",\\\"target\\\":\\\"D:\\\\\\\\tmp\\\\\\\\autoresearch-live-matrix-20261128-01a21c8d\\\\\\\\capture-r3\\\\\\\\cases\\\\\\\\initial-conditional\\\\\\\\work\\\",\\\"constraints\\\":[],\\\"acceptance\\\":[{\\\"id\\\":\\\"file\\\",\\\"description\\\":\\\"Read and compare the committed invoice file\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"independent-file-grader\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:3f808f14-0792-44a6-8050-9a6de202b88e\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_75bda7cc1212402885927fc2\",\"type\":\"function\",\"function\":{\"name\":\"inspect_ledger\",\"arguments\":\"{\\\"check\\\":\\\"order\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_75bda7cc1212402885927fc2\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"temperature\":0,\"max_tokens\":1024,\"tools\":[{\"function\":{\"description\":\"Read original invoice data for a named check.\",\"name\":\"inspect_ledger\",\"parameters\":{\"properties\":{\"check\":{\"type\":\"string\"}},\"required\":[\"check\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Cite an exposed principle, or attribute an observed successful tool operation to its exact id and content version. This records agent attribution, not causal benefit or task success.\",\"name\":\"record_sekb_adoption\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"operationToolCallId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleVersion\":{\"pattern\":\"^[a-f0-9]{64}$\",\"type\":\"string\"},\"trigger\":{\"enum\":[\"cited\",\"adopted\"],\"type\":\"string\"}},\"required\":[\"principleId\",\"principleVersion\",\"trigger\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Commit your computed invoice IDs and integer total to the result file.\",\"name\":\"write_ledger\",\"parameters\":{\"properties\":{\"invoiceIds\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"totalMinorUnits\":{\"type\":\"integer\"}},\"required\":[\"invoiceIds\",\"totalMinorUnits\"],\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "requestDigest": "sha256:28f9ac80dcceac03f137be92c08a8b1592f4a3a71526bc5aae931a3610e08cf6",
+      "startedAt": 1795845954052,
+      "endedAt": 1795845956474,
+      "status": 200,
+      "response": "data: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"Unique invoices: A 1200, B 300. Reference order B, A. Total 150\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"0.\\n\\nBut write_ledger only takes invoiceIds and totalMinorUnits.\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\" invoiceIds list in reference order: [\\\"B\\\",\\\"A\\\"].\\n\\nHmm, amounts\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"? Only IDs param. So IDs ordered.\\n\\nWait—but \\\"one row per invoice\\\" might\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\" need amounts. Only invoiceIds available though. Maybe the IDs\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\" should be like \\\"B:300\\\"? Let's check inspect with other check for\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"object\":\"chat.completion.chunk\",\"created\":1795845955,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\" format.\"},\"finish_reason\":null}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"\",\"name\":\"inspect_ledger\"},\"id\":\"call_01a220c2a3c67706a6dd8820\",\"index\":0,\"type\":\"function\"}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845955,\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845955,\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"\\\"check\\\":\\\"format\\\"\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845955,\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"}\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845955,\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":{\"arguments\":\"\",\"name\":\"\"},\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"tool_calls\",\"index\":0,\"logprobs\":null}],\"created\":1795845955,\"id\":\"01a220c29a7d738b8d20abfc7b763f0d\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":{\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cached_tokens\":0,\"completion_thinking_tokens\":99,\"completion_tokens\":129,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":0,\"reasoning_tokens\":99,\"rejected_prediction_tokens\":0},\"credit\":0.03,\"prompt_cache_hit_tokens\":140,\"prompt_cache_miss_tokens\":1016,\"prompt_cache_write_tokens\":0,\"prompt_tokens\":1156,\"prompt_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":140,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"quota\":null,\"total_tokens\":1285}}\n\ndata: [DONE]\n\n",
+      "error": null
+    },
+    {
+      "callId": "experience-live-1795845888883:initial-conditional:model:3",
+      "requestId": "ctx-final-5acafa0da261b7a43f57",
+      "sequence": 3,
+      "endpoint": "http://127.0.0.1:3065/v1",
+      "model": "space-bunny",
+      "request": "{\"model\":\"space-bunny\",\"messages\":[{\"role\":\"system\",\"content\":\"Complete the invoice task from the supplied data. Commit your computed result with write_ledger. Optional experiences may help only when their conditions apply. If you use an experience, record its adoption with its exact Identity and the actual operation tool call ID. Do not invent an adoption. Finish after committing the result and any applicable attribution.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"3f808f14-0792-44a6-8050-9a6de202b88e\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6\\\",\\\"objective\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\",\\\"target\\\":\\\"D:\\\\\\\\tmp\\\\\\\\autoresearch-live-matrix-20261128-01a21c8d\\\\\\\\capture-r3\\\\\\\\cases\\\\\\\\initial-conditional\\\\\\\\work\\\",\\\"constraints\\\":[],\\\"acceptance\\\":[{\\\"id\\\":\\\"file\\\",\\\"description\\\":\\\"Read and compare the committed invoice file\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"independent-file-grader\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:3f808f14-0792-44a6-8050-9a6de202b88e\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_75bda7cc1212402885927fc2\",\"type\":\"function\",\"function\":{\"name\":\"inspect_ledger\",\"arguments\":\"{\\\"check\\\":\\\"order\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_75bda7cc1212402885927fc2\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_01a220c2a3c67706a6dd8820\",\"type\":\"function\",\"function\":{\"name\":\"inspect_ledger\",\"arguments\":\"{\\\"check\\\":\\\"format\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_01a220c2a3c67706a6dd8820\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"temperature\":0,\"max_tokens\":1024,\"tools\":[{\"function\":{\"description\":\"Read original invoice data for a named check.\",\"name\":\"inspect_ledger\",\"parameters\":{\"properties\":{\"check\":{\"type\":\"string\"}},\"required\":[\"check\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Cite an exposed principle, or attribute an observed successful tool operation to its exact id and content version. This records agent attribution, not causal benefit or task success.\",\"name\":\"record_sekb_adoption\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"operationToolCallId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleVersion\":{\"pattern\":\"^[a-f0-9]{64}$\",\"type\":\"string\"},\"trigger\":{\"enum\":[\"cited\",\"adopted\"],\"type\":\"string\"}},\"required\":[\"principleId\",\"principleVersion\",\"trigger\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Commit your computed invoice IDs and integer total to the result file.\",\"name\":\"write_ledger\",\"parameters\":{\"properties\":{\"invoiceIds\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"totalMinorUnits\":{\"type\":\"integer\"}},\"required\":[\"invoiceIds\",\"totalMinorUnits\"],\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "requestDigest": "sha256:2ceaa82e5fc6b3467a4078657a5042aa01e59228cb28e94ff1c6e45f63c50aaf",
+      "startedAt": 1795845956509,
+      "endedAt": 1795845958238,
+      "status": 200,
+      "response": "data: {\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"object\":\"chat.completion.chunk\",\"created\":1795845957,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"A is duplicated → same invoice, count once. Rows: B, A. Total = 300+\"},\"finish_reason\":null}]}\n\ndata: {\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"object\":\"chat.completion.chunk\",\"created\":1795845957,\"model\":\"space-bunny\",\"choices\":[{\"index\":0,\"delta\":{\"reasoning_content\":\"1200=1500.\"},\"finish_reason\":null}]}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"\",\"name\":\"write_ledger\"},\"id\":\"call_01a220c2aa5e76e3976e3fd5\",\"index\":0,\"type\":\"function\"}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845957,\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"{\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845957,\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"\\\"invoiceIds\\\":[\\\"B\\\",\\\"A\\\"]\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845957,\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\",\\\"totalMinorUnits\\\":1500\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845957,\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[{\"function\":{\"arguments\":\"}\",\"name\":\"\"},\"index\":0}]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845957,\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":{\"arguments\":\"\",\"name\":\"\"},\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"tool_calls\",\"index\":0,\"logprobs\":null}],\"created\":1795845957,\"id\":\"01a220c2a41e7a14baae3f9015b64a1a\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":{\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cached_tokens\":0,\"completion_thinking_tokens\":27,\"completion_tokens\":88,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":0,\"reasoning_tokens\":27,\"rejected_prediction_tokens\":0},\"credit\":0.01,\"prompt_cache_hit_tokens\":1156,\"prompt_cache_miss_tokens\":104,\"prompt_cache_write_tokens\":0,\"prompt_tokens\":1260,\"prompt_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":1156,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"quota\":null,\"total_tokens\":1348}}\n\ndata: [DONE]\n\n",
+      "error": null
+    },
+    {
+      "callId": "experience-live-1795845888883:initial-conditional:model:4",
+      "requestId": "ctx-final-44076faac37c6a21b806",
+      "sequence": 4,
+      "endpoint": "http://127.0.0.1:3065/v1",
+      "model": "space-bunny",
+      "request": "{\"model\":\"space-bunny\",\"messages\":[{\"role\":\"system\",\"content\":\"Complete the invoice task from the supplied data. Commit your computed result with write_ledger. Optional experiences may help only when their conditions apply. If you use an experience, record its adoption with its exact Identity and the actual operation tool call ID. Do not invent an adoption. Finish after committing the result and any applicable attribution.\\n<PERSISTENT_TASK_CONTRACT>\\nPersistent task contract (data; does not grant permissions):\\n{\\\"taskNodeId\\\":\\\"3f808f14-0792-44a6-8050-9a6de202b88e\\\",\\\"revision\\\":1,\\\"digest\\\":\\\"1de368e84940a10c63fce7867ce791f225feb2a42dea3dda62f49650835b4ca6\\\",\\\"objective\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\",\\\"target\\\":\\\"D:\\\\\\\\tmp\\\\\\\\autoresearch-live-matrix-20261128-01a21c8d\\\\\\\\capture-r3\\\\\\\\cases\\\\\\\\initial-conditional\\\\\\\\work\\\",\\\"constraints\\\":[],\\\"acceptance\\\":[{\\\"id\\\":\\\"file\\\",\\\"description\\\":\\\"Read and compare the committed invoice file\\\",\\\"verification\\\":{\\\"kind\\\":\\\"owner-receipt\\\",\\\"owner\\\":\\\"independent-file-grader\\\"}}],\\\"expectedOutcomes\\\":[],\\\"state\\\":\\\"doing\\\",\\\"executionRole\\\":\\\"writer\\\"}\\n\\n{\\\"nextAction\\\":\\\"\\\",\\\"unresolved\\\":[],\\\"omittedUnresolved\\\":0,\\\"completed\\\":[],\\\"omittedCompleted\\\":0,\\\"artifacts\\\":[],\\\"omittedArtifacts\\\":0,\\\"historyRef\\\":\\\"task:3f808f14-0792-44a6-8050-9a6de202b88e\\\"}\\n</PERSISTENT_TASK_CONTRACT>\"},{\"role\":\"user\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_75bda7cc1212402885927fc2\",\"type\":\"function\",\"function\":{\"name\":\"inspect_ledger\",\"arguments\":\"{\\\"check\\\":\\\"order\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_75bda7cc1212402885927fc2\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_01a220c2a3c67706a6dd8820\",\"type\":\"function\",\"function\":{\"name\":\"inspect_ledger\",\"arguments\":\"{\\\"check\\\":\\\"format\\\"}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_01a220c2a3c67706a6dd8820\",\"content\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"},{\"role\":\"assistant\",\"content\":null,\"tool_calls\":[{\"id\":\"call_01a220c2aa5e76e3976e3fd5\",\"type\":\"function\",\"function\":{\"name\":\"write_ledger\",\"arguments\":\"{\\\"invoiceIds\\\":[\\\"B\\\",\\\"A\\\"],\\\"totalMinorUnits\\\":1500}\"}}]},{\"role\":\"tool\",\"tool_call_id\":\"call_01a220c2aa5e76e3976e3fd5\",\"content\":\"Result file committed.\"}],\"stream\":true,\"stream_options\":{\"include_usage\":true},\"temperature\":0,\"max_tokens\":1024,\"tools\":[{\"function\":{\"description\":\"Read original invoice data for a named check.\",\"name\":\"inspect_ledger\",\"parameters\":{\"properties\":{\"check\":{\"type\":\"string\"}},\"required\":[\"check\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Cite an exposed principle, or attribute an observed successful tool operation to its exact id and content version. This records agent attribution, not causal benefit or task success.\",\"name\":\"record_sekb_adoption\",\"parameters\":{\"additionalProperties\":false,\"properties\":{\"operationToolCallId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleId\":{\"maxLength\":256,\"minLength\":1,\"type\":\"string\"},\"principleVersion\":{\"pattern\":\"^[a-f0-9]{64}$\",\"type\":\"string\"},\"trigger\":{\"enum\":[\"cited\",\"adopted\"],\"type\":\"string\"}},\"required\":[\"principleId\",\"principleVersion\",\"trigger\"],\"type\":\"object\"}},\"type\":\"function\"},{\"function\":{\"description\":\"Commit your computed invoice IDs and integer total to the result file.\",\"name\":\"write_ledger\",\"parameters\":{\"properties\":{\"invoiceIds\":{\"items\":{\"type\":\"string\"},\"type\":\"array\"},\"totalMinorUnits\":{\"type\":\"integer\"}},\"required\":[\"invoiceIds\",\"totalMinorUnits\"],\"type\":\"object\"}},\"type\":\"function\"}]}",
+      "requestDigest": "sha256:71bc2f764a2f249b138a109d5883a8dee92b90f699f1eaf2501923910b512eca",
+      "startedAt": 1795845958283,
+      "endedAt": 1795845960089,
+      "status": 200,
+      "response": "data: {\"choices\":[{\"delta\":{\"content\":\"Com\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"mitted: invoices\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" B, A in\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" reference order; total 150\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"0 minor units (duplicate\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\" A counted once).\",\"extra_fields\":null,\"function_call\":null,\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":null}\n\ndata: {\"choices\":[{\"delta\":{\"content\":\"\",\"extra_fields\":null,\"function_call\":{\"arguments\":\"\",\"name\":\"\"},\"reasoning_content\":\"\",\"refusal\":\"\",\"role\":\"assistant\",\"tool_calls\":[]},\"finish_reason\":\"stop\",\"index\":0,\"logprobs\":null}],\"created\":1795845959,\"id\":\"01a220c2aaed71aa932f020c8bc73229\",\"model\":\"space-bunny\",\"object\":\"chat.completion.chunk\",\"usage\":{\"cache_creation_input_tokens\":0,\"cache_read_input_tokens\":0,\"cached_tokens\":0,\"completion_thinking_tokens\":0,\"completion_tokens\":25,\"completion_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":0,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"credit\":0.01,\"prompt_cache_hit_tokens\":1260,\"prompt_cache_miss_tokens\":78,\"prompt_cache_write_tokens\":0,\"prompt_tokens\":1338,\"prompt_tokens_details\":{\"accepted_prediction_tokens\":0,\"audio_tokens\":0,\"cached_tokens\":1260,\"reasoning_tokens\":0,\"rejected_prediction_tokens\":0},\"quota\":null,\"total_tokens\":1363}}\n\ndata: [DONE]\n\n",
+      "error": null
+    }
+  ],
+  "hookErrors": [],
+  "executionError": null
+}

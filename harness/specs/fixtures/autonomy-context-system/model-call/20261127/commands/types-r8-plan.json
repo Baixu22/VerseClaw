@@ -1,0 +1,203 @@
+{
+  "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+  "report": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\types-r8-commands.json",
+  "env": {
+    "NODE_OPTIONS": "--max-old-space-size=1024",
+    "GOMEMLIMIT": "2800MiB",
+    "GOMAXPROCS": "1",
+    "OPENCLAW_VITEST_MAX_WORKERS": "1",
+    "OPENCLAW_VITEST_FS_MODULE_CACHE_PATH": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\types-r8-cache",
+    "OPENCLAW_OXLINT_SKIP_PREPARE": "1",
+    "CLAWX_C06_RUNTIME_OUTPUT": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\types-r8"
+  },
+  "expectedCandidate": "ed3475decbd04ff0153fd072cdf17d6f07a1c85b",
+  "expectedStatus": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M electron/services/workspaces-api.ts\n M harness/specs/rules/autonomy-context-system-contract.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/agents/agent-tools.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts\n M openclaw_runtime/src/agents/openai-transport-stream.ts\n M openclaw_runtime/src/agents/provider-transport-fetch.ts\n M openclaw_runtime/src/agents/session-task-scope.ts\n M openclaw_runtime/src/agents/sessions/extensions/runner.ts\n M openclaw_runtime/src/agents/tools/context-agent-tools.ts\n M openclaw_runtime/src/agents/transport-stream-shared.ts\n M openclaw_runtime/src/config/runtime-feature-leaves.ts\n M openclaw_runtime/src/config/schema.help.ts\n M openclaw_runtime/src/config/schema.labels.ts\n M openclaw_runtime/src/config/types.openclaw.ts\n M openclaw_runtime/src/config/zod-schema.ts\n M openclaw_runtime/src/context-engine/context-candidate.ts\n M openclaw_runtime/src/context-engine/context-final-snapshot.ts\n M openclaw_runtime/src/context-engine/context-update-store.ts\n M openclaw_runtime/src/context-engine/context-update.ts\n M openclaw_runtime/src/context-engine/prompt-contribution-authority.ts\n M openclaw_runtime/src/context-engine/rc03-seal-hook.ts\n M openclaw_runtime/src/gateway/server-methods/session-task-scope.ts\n M openclaw_runtime/src/infra/net/fetch-guard.ts\n M shared/session-task-scope.ts\n M shared/types/workspace.ts\n?? harness/specs/tasks/autonomy-context-c06.md\n?? openclaw_runtime/src/agents/embedded-agent-runner/context-working-view-runtime.ts\n?? openclaw_runtime/src/context-engine/context-working-view-projection.ts\n?? openclaw_runtime/src/context-engine/context-working-view-request.ts\n?? shared/task-system/context-authority.ts\n?? tests/unit/autonomy-context-model-call.test.ts\n?? tests/unit/autonomy-context-permission.test.ts\n?? tests/unit/autonomy-context-runtime-loop.test.ts",
+  "sourceFiles": [
+    {
+      "path": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\types-r8-tsconfig.json",
+      "sha256": "19ba38935c901c117ae41a7f3a5d9553fae68c40561ee2334d2b721a46daacd8"
+    },
+    {
+      "path": "README.ja-JP.md",
+      "sha256": "a6445fda558407cbfee1b8a74e894b24234a24a514f84b1d05a5e4e4bacd9822"
+    },
+    {
+      "path": "README.md",
+      "sha256": "1b41496beb5fba51b5d3af5215b17a95c21335c4e95ffe2e5caf6ec810acdab0"
+    },
+    {
+      "path": "README.ru-RU.md",
+      "sha256": "d62a251dba574eae8e2e226a72c0354c3acbe70577caae18896332a1b5e27f85"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "sha256": "2f881e03fe054da24e7987a86317264b8ef57199dac9e2c988a823beaebbcb4b"
+    },
+    {
+      "path": "docs/modules/context-and-memory.md",
+      "sha256": "753a6679794495eb84bb17e8df68a04ea68f2ec336f83e0701d74cfe1ac0a68c"
+    },
+    {
+      "path": "electron/services/workspaces-api.ts",
+      "sha256": "2a84ba4834c452a55d54760e8b12a224f822ae720ba27d6ffb7b1144050d1234"
+    },
+    {
+      "path": "harness/specs/rules/autonomy-context-system-contract.md",
+      "sha256": "8bac8e7a2cd8738303de79b05868b0c023befc799cf58f6a586bb512a0fd2332"
+    },
+    {
+      "path": "harness/specs/scenarios/autonomy-context-system.md",
+      "sha256": "a7ddb4561e113cd4d4b1f904f38727822f0ac6d04dfaa4e49d9e213d432edde3"
+    },
+    {
+      "path": "harness/specs/tasks/autonomy-context-c06.md",
+      "sha256": "b21035453d9ae1eb1c43dd00d62daa1833c7900278a960e7253595f1b7a08516"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/agent-tools.ts",
+      "sha256": "a5caba23157f59ba9a29e9363ea85a0c695f07dadec3520da5f211e4c49ea105"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/context-working-view-runtime.ts",
+      "sha256": "2477c41a357e3a898852d61b1c89f9c9267807bb441f39dbb1b827b21b85b315"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+      "sha256": "5668b50fa5c9e380f504bda151419105253cfd18a53efe6a955c79cc402fd6e2"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+      "sha256": "3b84d5c30e39cc7d69520ab8e4da09cc6534d796d350d827c27873bd35ed7213"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+      "sha256": "55f54df9f4ebc31e50ccc6ce230d721cd617d70d4aa40f917caa89d8e1863e7b"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/openai-transport-stream.ts",
+      "sha256": "1d83c08e6e522f8d0a9a5367fdaff9f4df90c3ec69fbea8254d970d522fd59b7"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/provider-transport-fetch.ts",
+      "sha256": "7fef277f71616d63f6130937043c4fc24f2e58243cb56640252a52a127c1ac52"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/session-task-scope.ts",
+      "sha256": "e8526c5d858f37c8aa4b72ea1e2fd5df2a449220540f75590c4b65f5242810b7"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/sessions/extensions/runner.ts",
+      "sha256": "ecc675b80e6e5b94e41cf11112f206406e20a2d7b380b1395ba9804379e2eb19"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+      "sha256": "9ba6cc746d504817ea9032fd2ac59ab820cd3c50f02092e06a5454dfa5f5c762"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/transport-stream-shared.ts",
+      "sha256": "e5133c6f5e5b283d16eb6bcc87d71f3699185ab1fc887acd486985383edfd0b8"
+    },
+    {
+      "path": "openclaw_runtime/src/config/runtime-feature-leaves.ts",
+      "sha256": "c92b6a6df2877c78d23e41b4041c32bafec245c880739be5579a071f44e2cbb7"
+    },
+    {
+      "path": "openclaw_runtime/src/config/schema.help.ts",
+      "sha256": "cf48c13732884dfe7b2912cc461c994906a45cb99b6af8d490a840e539e96f80"
+    },
+    {
+      "path": "openclaw_runtime/src/config/schema.labels.ts",
+      "sha256": "331a67955d7c2c021774ea6805eda82a9286865cbed7d1399c15fd9f8d62e961"
+    },
+    {
+      "path": "openclaw_runtime/src/config/types.openclaw.ts",
+      "sha256": "e053811661eca7b31de00571f0220f7bc5a9f177d7ee6b9e3e1a7d4e33cdeaa0"
+    },
+    {
+      "path": "openclaw_runtime/src/config/zod-schema.ts",
+      "sha256": "f2da3caf346477fcae1d8816700ff128f8b4932bc2aad47794dc89ad3ce58b41"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-candidate.ts",
+      "sha256": "9efcae739126d1e276d49dece1b16590a015e40b192b2905fda6b180bed8dbad"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-final-snapshot.ts",
+      "sha256": "890cdadee6c4ccdf92bfc08e33c2afd8945e8f719a8de55e35d078b1c3ac6fa4"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+      "sha256": "84c18372ec947af4961d9dab50540024c293d62e95bb861e7ec841b204ca6473"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-update.ts",
+      "sha256": "5dc12e7313094fcbc168b480cb4f8deea1dfb24c607874d16aa511b13cea22d7"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-working-view-projection.ts",
+      "sha256": "d2e3423e937006b2c3419eaef665fdaa92327ce2e977ba8e6763ef57d57c38e7"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-working-view-request.ts",
+      "sha256": "fe3e7880337db6df0aaba64ba84cb1ff7dbcf77cb75f2744a71642e178c04845"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/prompt-contribution-authority.ts",
+      "sha256": "c77cd7022b8406ba18dfab8f2cb6b59918e64ec32e8e04cd212126d7366d6b38"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/rc03-seal-hook.ts",
+      "sha256": "decae58da6457c2960bccf8eca3531d34d0549433c0d6f5d4d4d3c9e75cc6753"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/server-methods/session-task-scope.ts",
+      "sha256": "fbf949f47159c7d200f8969c7ac5c0972a50231e1d48909f3ac0c7bbd36da40d"
+    },
+    {
+      "path": "openclaw_runtime/src/infra/net/fetch-guard.ts",
+      "sha256": "04d624debeee7d07f029746431fa055cc33108fb4627b24264a9d634a908f0e2"
+    },
+    {
+      "path": "shared/session-task-scope.ts",
+      "sha256": "0f1dd2ec2eef131eb7e3ac8f5925e2955eaf6d3e582a56f5b93594c404dda993"
+    },
+    {
+      "path": "shared/task-system/context-authority.ts",
+      "sha256": "d01766171ece4a9590f9e99c218117372b79dc9ac1e90e4a83585e85f57a65ab"
+    },
+    {
+      "path": "shared/types/workspace.ts",
+      "sha256": "1d045918db0b3c9f75bacba7f1c931b1422962a57e7260fb65be8a226cead246"
+    },
+    {
+      "path": "tests/unit/autonomy-context-model-call.test.ts",
+      "sha256": "a6f67786e1ecd8e511ad23d7ac5a555863cfd59281b8162856b7e1a624eb892f"
+    },
+    {
+      "path": "tests/unit/autonomy-context-permission.test.ts",
+      "sha256": "bd099b2aff66e5bb888e219b3983cbc03e0024761c80fd5f19d1231418a8b176"
+    },
+    {
+      "path": "tests/unit/autonomy-context-runtime-loop.test.ts",
+      "sha256": "77821899a852d862465f69ef987696ca21b611d3e9a8c00e6b572913cf124df4"
+    }
+  ],
+  "commands": [
+    {
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "node_modules/@typescript/native-preview/bin/tsgo.js",
+        "-p",
+        "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\types-r8-tsconfig.json",
+        "--pretty",
+        "false"
+      ]
+    }
+  ],
+  "standaloneResources": {
+    "memoryMiB": 3328,
+    "commitMiB": 4096,
+    "diskMiB": 256,
+    "maxSeconds": 600
+  }
+}

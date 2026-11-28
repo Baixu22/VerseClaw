@@ -1,0 +1,172 @@
+{
+  "schema": "SekbRankedOfferReadback/v1",
+  "node": "TF-1000",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-memory-implementation",
+  "base": "ca2fd92bdc80b6f5176837d2430b9375f8eaf7e9",
+  "sourceCommit": "e470ef996b437ade7415bfb9191f9c1dc40e602c",
+  "sourceTree": "4fc954055b3bd5e7a32599b11f63f3789ec2b2a7",
+  "preFixGatewayBlob": "1135316be375bd0089bca1edfe22e146bb09aa88",
+  "sourceBlobs": {
+    "tests/unit/project-rag-sekb-attribution.test.ts": "ca837b4c59d12c1ae9fd14d74a86b9e3c9b2b139",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "8f2537610269df0edb741ff40eddf4fb2fbb58e9",
+    "harness/specs/tasks/autonomy-context-c09.md": "99686071a309bfbc015618ceb582ea6f904f81fd",
+    "vitest.config.ts": "4ed53b9b9ec9361f2c2669da27e8d9f92e26f8a4",
+    "openclaw_runtime/src/context-engine/chat-knowledge-source-adapters.ts": "dce388f85f9767dcab9cfdc28ad572d6b8c35cb5",
+    "openclaw_runtime/src/knowledge/sekb/retrieval-engine.ts": "4119be7ecb3096372c67ce3c0c3c5707b75756b6",
+    "openclaw_runtime/src/knowledge/sekb/types.ts": "43f3f19f79a2dc161bc260313a195d7c21254b37",
+    "openclaw_runtime/src/gateway/server-methods/role-orchestration-methods.ts": "9f8d254072faed6f0802a544cd083b67b191c5f2",
+    "tests/unit/autonomy-context-experience-selection.test.ts": "c4d7d28a00335028d0bd6f100e9cf308658ae1ed",
+    "tests/unit/rsi-adoption-attribution.test.ts": "c60b641cc059877bcd0e5571ab6161ba56895146",
+    "scripts/replay-experience-selection.mjs": "571c8e01474b622fd892bd3e1a16e82d240bc2e9",
+    "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts": "eb95e5fb1bd3cdf724969488361986dbe729d371",
+    "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts": "fc5c473e1cbe3c30405dc81dd4b42882084270ec",
+    "openclaw_runtime/package.json": "e263b631ec2be45b570709b07e4c056a58136b8e",
+    "openclaw_runtime/test/vitest/vitest.shared.config.ts": "5bd953fbb3a69b3f1c08d8cc0e2e91786365f924"
+  },
+  "experimentProviderCalls": 0,
+  "finalSendReceipts": 0,
+  "regression": {
+    "test": "offers only the revision ranked for this lookup when the owner updates the same ID",
+    "route": "sekb.retrieve",
+    "source": "audit-total",
+    "samples": [
+      "sum-v1",
+      "sum-v2"
+    ],
+    "owner": "Temporary SQLite with confirmed experience and session records",
+    "adaptation": "The test confirms both invoice revisions with the chat task type for this Gateway lookup, then computes their SEKB versions from the stored principles.",
+    "original": "A ranked record could be returned alongside a newer owner snapshot for the same ID.",
+    "fixed": "The stale candidate is omitted. The other ranked candidate stays available, and the next lookup returns the new action, body, revision and source digest."
+  },
+  "runs": {
+    "before": {
+      "jobId": "autoresearch-tf1000-ranked-offer-20261127-before",
+      "exitCode": 1,
+      "commandDigest": "74a4ebb4249894e3769b6414d306770f11bd4118ce87c2699058ce78c5753569",
+      "receiptSha256": "ccdfe4aef455de3d13f9e132d4e64621dabfa71ac76490446ec494e8996f37b2",
+      "reportSha256": "78432db0928c95b5388c8dcb5d3214428d1e5de321fae142b2a08b365047d715",
+      "suites": [
+        {
+          "path": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "passed": 16,
+          "failed": 1
+        }
+      ]
+    },
+    "after": {
+      "jobId": "autoresearch-tf1000-ranked-offer-20261127-after",
+      "exitCode": 0,
+      "commandDigest": "6b8368ede4dc0f0a7cc57340bef3ecddce491bb5f1a756b634621b272a556267",
+      "receiptSha256": "f786b115cf8cfe5b1fc3d34b8262692647993fce83ba001b4b3e5aa95ad75ac6",
+      "reportSha256": "610e1f3b8c49dc298ddb5323b79bb3d4487016280b9ae300c784a4cc5d29f0ea",
+      "suites": [
+        {
+          "path": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "passed": 15,
+          "failed": 0
+        },
+        {
+          "path": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "passed": 17,
+          "failed": 0
+        },
+        {
+          "path": "tests/unit/rsi-adoption-attribution.test.ts",
+          "passed": 4,
+          "failed": 0
+        }
+      ]
+    },
+    "runtime": {
+      "jobId": "autoresearch-tf1000-ranked-offer-20261127-runtime",
+      "exitCode": 0,
+      "commandDigest": "f93ed60bc5b1839fe95d88f8f5badb62abbe5f13dc007a43642e35e6e81d5655",
+      "receiptSha256": "7df2f69322bcba0f3870f1c641b16da827e6197d29ed431b293831eeb4379c37",
+      "reportSha256": "10f9ffdb1e6e141a290c13d38da190719ed91eb2553e395870f309a0fa6230d7",
+      "suites": [
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "passed": 14,
+          "failed": 0
+        },
+        {
+          "path": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "passed": 18,
+          "failed": 0
+        }
+      ]
+    }
+  },
+  "originalWorktreeChecks": [
+    {
+      "name": "context",
+      "exitCode": 0,
+      "logSha256": "9c47d2d7c5d637840a14802d09192c051b26ea7ccd25a70493e1fba801d57c9b"
+    },
+    {
+      "name": "validate",
+      "exitCode": 1,
+      "logSha256": "2f2d27bc49e3ed195ab1f8e63828d35b820aeddd31a7f31fc86d3f1742f91b5f"
+    },
+    {
+      "name": "dry-run",
+      "exitCode": 1,
+      "logSha256": "50e412f4b7cde5d5b9dbb1151aefebd41eba3658e21d63fe5569863b5ca24432"
+    },
+    {
+      "name": "comms-replay",
+      "exitCode": 0,
+      "logSha256": "fd070497ab0dd526e2ddeeb6b498a39ed60a456ce5e09725f8b44e61ad86af77"
+    },
+    {
+      "name": "comms-compare",
+      "exitCode": 0,
+      "logSha256": "319b68ee42e22e04e6c9f932fc0244f816575c888cb77ada787d85a8afc333b9"
+    },
+    {
+      "name": "replay",
+      "exitCode": 0,
+      "logSha256": "d4f7374840b5ed720e89680573ebfe631bcf6813c89a84a97cfc514ec7953319"
+    },
+    {
+      "name": "diff-check",
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "originalHarnessFailure": "An existing untracked result-v2.json from TF-0447 was outside the C09 write set.",
+  "isolatedHarness": {
+    "changedFiles": [
+      "harness/specs/tasks/autonomy-context-c09.md",
+      "openclaw_runtime/src/gateway/server-methods/role-orchestration-methods.ts",
+      "tests/unit/project-rag-sekb-attribution.test.ts"
+    ],
+    "steps": [
+      {
+        "name": "validate",
+        "exitCode": 0,
+        "sha256": "8acd381bd82665c351a13e0d2f46114797f037c9eaecb905373cb91d2783bf39"
+      },
+      {
+        "name": "run",
+        "exitCode": 0,
+        "sha256": "672bf1c7d5d53bd8edafbbcc7cf0fd5815c8634d4433984e6466a2cef0da88a4"
+      }
+    ],
+    "checked": true,
+    "uncovered": []
+  },
+  "frozenReplay": {
+    "bytes": 12054,
+    "sha256": "c7d46c194611c13ef495f4e047cd185e70023535cbea2013f761d98731205d20"
+  },
+  "independentSourceReview": {
+    "model": "ccs-ai/gpt-6.1-sol",
+    "sha256": "c2956608ae9cb45988a092af2ee006bacd9a785fc0b5c557769050d2387209e9"
+  },
+  "independentValidationReview": {
+    "model": "ccs-ai/gpt-6.1-sol",
+    "sha256": "b00bd65ca45a2609b0c579c1501be1cdb1fd7c74424dacc169f78cef4f702788"
+  }
+}

@@ -4,6 +4,7 @@
  * back into runtime output blocks, and applies provider request policy.
  */
 import { AzureOpenAI, OpenAI } from "openai";
+import { hasContextWorkingViewRequest } from "../context-engine/context-working-view-request.js";
 import type {
   EasyInputMessage,
   ResponseFunctionToolCall,
@@ -571,6 +572,7 @@ export function createOpenAIResponsesTransportStreamFn(): StreamFn {
           baseURL: model.baseUrl,
           apiKey,
           fetch,
+          ...(hasContextWorkingViewRequest() ? { maxRetries: 0 } : {}),
         });
 
         const input = toResponsesInput(context);
@@ -895,6 +897,7 @@ export function createOpenAICompletionsTransportStreamFn(): StreamFn {
           baseURL: model.baseUrl,
           apiKey,
           fetch,
+          ...(hasContextWorkingViewRequest() ? { maxRetries: 0 } : {}),
         });
 
         const messages = toChatCompletionsMessages(context);
@@ -1259,6 +1262,7 @@ export function createAzureOpenAIResponsesTransportStreamFn(): StreamFn {
           apiVersion,
           deployment,
           fetch,
+          ...(hasContextWorkingViewRequest() ? { maxRetries: 0 } : {}),
         });
 
         const input = toResponsesInput(context);

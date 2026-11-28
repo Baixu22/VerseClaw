@@ -2,6 +2,7 @@ import type { AgentMessage } from "../../agents/runtime/index.js";
 import type { ContextInjector } from "./retrieval-engine.js";
 import type { TrajectoryCapture } from "./trajectory-capture.js";
 import type { RuntimeLineage } from "../../runtime-core/lineage.js";
+import type { ExperienceRequestExposure } from "../../context-engine/experience-request.js";
 import { Type } from "typebox";
 import type { ToolDefinition } from "../../agents/sessions/extensions/types.js";
 import type { KnowledgeStore } from "./knowledge-store.js";
@@ -43,6 +44,7 @@ export type InstallSekbHarnessHooksOptions = {
   identity?: SekbRunIdentity | (() => SekbRunIdentity);
   /** When provided, DCS owns both retrieval and actual context exposure. */
   retainedExperience?: () => readonly SourceRefV2[];
+  requestExposure?: () => readonly ExperienceRequestExposure[];
   classifyTask?: SekbTaskClassifier;
   lineage?: RuntimeLineage | (() => RuntimeLineage | undefined);
   onError?: (error: unknown) => void;
@@ -53,8 +55,12 @@ type ActiveSekbRun = {
   tags: string[];
   rawError: string | null;
   identity: SekbRunIdentity;
-  exposed: Map<string, { principleId: string; version: string }>;
+  exposed: Map<
+    string,
+    { principleId: string; version: string; requestExposure?: ExperienceRequestExposure }
+  >;
   operations: Map<string, NonNullable<SekbAdoptionEvidence["operation"]>>;
+  operationExposures: Map<string, readonly ExperienceRequestExposure[]>;
 };
 
 type TextBlock = { type: "text"; text: string };
@@ -157,7 +163,26 @@ export function installSekbHarnessHooks(
             ? [...activeRuns.values()][0]
             : undefined;
         if (active) recordRetainedExposure(options, active);
+        const requestExposure =
+          options.requestExposure &&
+          (params.trigger === "adopted"
+            ? (active?.operationExposures.get(params.operationToolCallId ?? "") ?? [])
+            : options.requestExposure()
+          ).find(
+            (item) =>
+              item.sourceRef.subjectId === params.principleId &&
+              item.sourceRef.revision === params.principleVersion,
+          );
         if (
+          options.requestExposure &&
+          (!requestExposure ||
+            !currentRetainedPrinciples(options, [requestExposure.sourceRef]).length)
+        ) {
+          const details = { status: "rejected", reason: "experience-request-not-observed" };
+          return { content: [{ type: "text", text: JSON.stringify(details) }], details };
+        }
+        if (
+          !options.requestExposure &&
           options.retainedExperience &&
           !currentRetainedPrinciples(options).some(
             (principle) =>
@@ -178,7 +203,7 @@ export function installSekbHarnessHooks(
               })
             : null;
         const result = options.store!.record_adoption(params.principleId, {
-          ...attributionEvidence(active, params.principleVersion),
+          ...attributionEvidence(active, params.principleVersion, requestExposure || undefined),
           trigger: params.trigger,
           source: "agent",
           operation,
@@ -246,9 +271,10 @@ export function installSekbHarnessHooks(
           identity,
           exposed: new Map(),
           operations: new Map(),
+          operationExposures: new Map(),
         });
         lastActiveRunKey = runKey;
-        if (options.retainedExperience) return undefined;
+        if (options.retainedExperience || options.requestExposure) return undefined;
         const onRetrieved = (principles: readonly Principle[]) =>
           recordExposure(options, activeRuns.get(runKey)!, principles);
         if (payload.hasSystemPrompt) {
@@ -395,6 +421,8 @@ function handleToolCallEvent(
     return undefined;
   }
   recordRetainedExposure(options, active);
+  if (options.requestExposure && !active.operationExposures.has(payload.toolCallId))
+    active.operationExposures.set(payload.toolCallId, structuredClone(options.requestExposure()));
   toolCallRunKeys.set(payload.toolCallId, { runKey, toolName: payload.toolName });
   options.capture.log_step(active.trajectoryId, "tool.call", payload.input, {
     toolName: payload.toolName,
@@ -447,20 +475,29 @@ function handleToolResultEvent(
       succeeded: observed && errorObserved !== null ? !errorObserved : null,
     };
     active.operations.set(payload.toolCallId, operation);
-    for (const exposed of active.exposed.values())
+    const requestIds = new Set(
+      active.operationExposures.get(payload.toolCallId)?.map((item) => item.scope.requestId),
+    );
+    for (const exposed of active.exposed.values()) {
+      if (
+        options.requestExposure &&
+        (!exposed.requestExposure || !requestIds.has(exposed.requestExposure.scope.requestId))
+      )
+        continue;
       safe(options, () =>
         options.store?.record_adoption(exposed.principleId, {
-          ...attributionEvidence(active, exposed.version),
+          ...attributionEvidence(active, exposed.version, exposed.requestExposure),
           trigger: "operation",
           operation,
           observationId: readEventType(event) ?? "tool_result",
         }),
       );
+    }
   }
   if (!payload.isError) {
     return undefined;
   }
-  if (options.retainedExperience) return undefined;
+  if (options.retainedExperience || options.requestExposure) return undefined;
   active.rawError = textFromContent(payload.content) || `${payload.toolName} failed`;
   const signature = options.capture.extract_error_signature(active.rawError);
   const advice = options.injector.for_error(signature, active.tags, (principles) =>
@@ -481,6 +518,7 @@ function finishActiveRun(
   lineage?: RuntimeLineage,
   forcedOutcome?: "partial",
 ): void {
+  // A direct model reply has no tool callback to flush its late HTTP exposure.
   recordRetainedExposure(options, active);
   const capture = options.capture;
   if (lineage && typeof capture.update_active_metadata === "function") {
@@ -507,7 +545,7 @@ function finishActiveRun(
   for (const exposed of active.exposed.values())
     safe(options, () =>
       options.store?.record_adoption(exposed.principleId, {
-        ...attributionEvidence(active, exposed.version),
+        ...attributionEvidence(active, exposed.version, exposed.requestExposure),
         trigger: "outcome",
         outcomeKind: "operational",
         outcome: operationalOutcome,
@@ -523,9 +561,23 @@ function resolveRunIdentity(identity: InstallSekbHarnessHooksOptions["identity"]
 function attributionEvidence(
   active: ActiveSekbRun | undefined,
   version: string,
+  exposure?: ExperienceRequestExposure,
 ): SekbAdoptionEvidence {
   return {
     ...(active?.identity ?? EMPTY_IDENTITY),
+    ...(exposure
+      ? {
+          taskId: exposure.scope.taskId,
+          runId: exposure.scope.runId,
+          sessionId: exposure.scope.sessionId,
+          request: {
+            checkpointId: exposure.scope.checkpointId,
+            attemptId: exposure.scope.attemptId,
+            requestId: exposure.scope.requestId,
+          },
+          sourceDigest: exposure.sourceRef.sourceDigest,
+        }
+      : {}),
     schemaVersion: SEKB_ATTRIBUTION_SCHEMA,
     principleVersion: version,
     trajectoryId: active?.trajectoryId ?? null,
@@ -560,10 +612,13 @@ function recordExposure(
   }
 }
 
-function currentRetainedPrinciples(options: InstallSekbHarnessHooksOptions): Principle[] {
-  if (!options.retainedExperience || !options.store) return [];
+function currentRetainedPrinciples(
+  options: InstallSekbHarnessHooksOptions,
+  pins = options.retainedExperience?.(),
+): Principle[] {
+  if (!pins || !options.store) return [];
   const principles: Principle[] = [];
-  for (const pin of options.retainedExperience()) {
+  for (const pin of pins) {
     if (
       pin.domain !== "experience" ||
       pin.authorityId !== "sekb" ||
@@ -590,6 +645,31 @@ function recordRetainedExposure(
   options: InstallSekbHarnessHooksOptions,
   active: ActiveSekbRun,
 ): void {
+  if (options.requestExposure) {
+    for (const exposure of options.requestExposure()) {
+      if (
+        exposure.scope.runId !== active.identity.runId ||
+        exposure.scope.sessionId !== active.identity.sessionId ||
+        (active.identity.taskId && exposure.scope.taskId !== active.identity.taskId)
+      )
+        continue;
+      const pin = exposure.sourceRef;
+      const key = JSON.stringify([exposure.scope, pin.subjectId, pin.revision]);
+      if (active.exposed.has(key) || !currentRetainedPrinciples(options, [pin]).length) continue;
+      const receipt = options.store?.record_adoption(pin.subjectId, {
+        ...attributionEvidence(active, pin.revision, exposure),
+        trigger: "request-exposure",
+        wireDigest: exposure.wireDigest,
+      });
+      if (receipt?.status === "accepted" && receipt.disposition !== "conflict")
+        active.exposed.set(key, {
+          principleId: pin.subjectId,
+          version: pin.revision,
+          requestExposure: structuredClone(exposure),
+        });
+    }
+    return;
+  }
   for (const principle of currentRetainedPrinciples(options)) {
     if (!active.exposed.has(`${principle.principle_id}@${getPrincipleVersion(principle)}`))
       recordExposure(options, active, [principle]);

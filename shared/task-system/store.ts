@@ -30,6 +30,15 @@ import { taskSimilarity } from "./recognition.js";
 import { nextReadyPlanChild, TASK_DELEGATION_DISPATCH_TOOLS } from './types.js';
 import { retainTaskArtifact, readRetainedTaskArtifact, type TaskArtifactReference, type TaskArtifactRetentionReceipt } from './artifact-retention.js';
 import type { TaskModelCall, TaskModelUsage, TaskTraceEvent, TaskTraceSnapshot } from './trace.js';
+import {
+  CONTEXT_MAINTENANCE_LIMITS,
+  type TaskContextReadbackAccounting,
+  type TaskContextReadbackAdmitter,
+  type TaskContextReadbackOutcome,
+  type TaskContextReadbackReceipt,
+  type TaskContextReadbackRequest,
+  type TaskContextReadbackResult,
+} from './context-readback.js';
 
 const MAX_CONTEXT = 12_000;
 const MAX_CHECKPOINT = 24_000;
@@ -996,6 +1005,58 @@ export class TaskSystemStore {
     this.assertReadCurrent();
     return Boolean(this.db.prepare("SELECT 1 FROM task_references WHERE session_key=? AND generation=? AND role='selected'").get(sessionKey, generation));
   }
+  restoreSessionScope(sessionKey: string, previousGeneration: string, generation: string): TaskView | null {
+    text(sessionKey, "SESSION", 300);
+    text(previousGeneration, "GENERATION", 200);
+    text(generation, "GENERATION", 200);
+    return this.transaction(() => {
+      const writer = this.db.prepare("SELECT task_id,generation FROM task_bindings WHERE session_key=?")
+        .get(sessionKey) as { task_id: string; generation: string } | undefined;
+      const reference = this.db.prepare("SELECT task_id,generation FROM task_references WHERE session_key=?")
+        .get(sessionKey) as { task_id: string; generation: string } | undefined;
+      if (!writer && !reference) return null;
+      for (const row of [writer, reference]) {
+        if (row && row.generation !== previousGeneration && row.generation !== generation) throw new Error("TASK_GENERATION_STALE");
+      }
+      const delegations = this.db.prepare("SELECT json FROM task_writer_delegations WHERE child_session=? OR json_extract(json,'$.parent.sessionKey')=?")
+        .all(sessionKey, sessionKey) as Row[];
+      if (delegations.some(row => {
+        const delegation = JSON.parse(row.json) as TaskWriterDelegation;
+        return delegation.phase !== "returned" && (delegation.child.sessionKey === sessionKey && delegation.child.generation === previousGeneration
+          || delegation.parent.sessionKey === sessionKey && delegation.parent.generation === previousGeneration);
+      })) throw new Error("TASK_DELEGATION_RECOVERY_REQUIRED");
+      if (writer && writer.generation !== generation) {
+        const view = this.get(writer.task_id);
+        if (!view.claim) throw new Error("TASK_STALE_OWNER");
+        const owner = this.assertOwner(view.claim!, true);
+        if (owner.claim!.sessionKey !== sessionKey || owner.claim!.generation !== previousGeneration)
+          throw new Error("TASK_STALE_OWNER");
+        if (owner.pendingOperations || this.hasUnsettledRun(writer.task_id)) throw new Error("TASK_OPERATIONS_PENDING");
+        this.assertReviewTransferAllowed(owner);
+        const restored: TaskClaim = { ...owner.claim!, generation, epoch: owner.claim!.epoch + 1,
+          attemptId: randomUUID(), expiresAt: this.now() + LEASE_MS,
+          state: owner.claim!.state === "paused" ? "paused" : "active" };
+        this.saveClaim(restored);
+        this.db.prepare("UPDATE task_bindings SET generation=?,epoch=? WHERE session_key=? AND generation=?")
+          .run(generation, restored.epoch, sessionKey, previousGeneration);
+        this.saveContract({ ...owner.contract, updatedAt: this.now() });
+        this.event(writer.task_id, "session_restored", { sessionKey, previousGeneration, generation,
+          previous: credentialIdentity(owner.claim!), claim: restored });
+      }
+      if (reference && reference.generation !== generation) {
+        this.db.prepare("UPDATE task_references SET generation=? WHERE session_key=? AND generation=?")
+          .run(generation, sessionKey, previousGeneration);
+        this.event(reference.task_id, "reference_restored", { sessionKey, previousGeneration, generation });
+      }
+      return this.binding(sessionKey, generation);
+    });
+  }
+  sessionReference(sessionKey: string, generation: string, taskNodeId: string): TaskView | null {
+    this.assertReadCurrent();
+    const reference = this.db.prepare("SELECT 1 FROM task_references WHERE session_key=? AND generation=? AND task_id=?")
+      .get(sessionKey, generation, taskNodeId);
+    return reference ? { ...this.get(taskNodeId), referenceOnly: true } : null;
+  }
   selectReference(taskNodeId: string, sessionKey: string, generation: string, requestId: string): TaskView {
     text(sessionKey, "SESSION", 300); text(generation, "GENERATION", 200);
     this.transaction(() => this.request(`select:${requestId}`, {taskNodeId,sessionKey,generation}, () => {
@@ -1489,7 +1550,7 @@ export class TaskSystemStore {
         this.cancelPlan(credential.taskNodeId);
         return this.get(credential.taskNodeId);
       }
-      if (action === "cancel" && view.pendingOperations) {
+      if (action === "cancel" && (view.pendingOperations || this.hasUnsettledRun(credential.taskNodeId))) {
         this.saveContract({ ...view.contract, state: "cancelling", updatedAt: this.now() });
         this.event(credential.taskNodeId, "cancel_requested", {
           epoch: credential.epoch,
@@ -1516,6 +1577,22 @@ export class TaskSystemStore {
         this.event(credential.taskNodeId, action, { epoch: claim.epoch });
         if (action === "cancel" && view.parentTaskNodeId) this.settleCancellation(view.parentTaskNodeId);
       }
+      return this.get(credential.taskNodeId);
+    });
+  }
+  resume(credential: TaskCredential, runId?: string): TaskView {
+    return this.transaction(() => {
+      const view = this.assertOwner(credential, true);
+      if (view.claim!.state === "active") return view;
+      if (view.claim!.state !== "paused" || view.contract.state !== "paused")
+        throw new Error("TASK_RECOVERY_REQUIRED");
+      const run = this.db.prepare("SELECT epoch,run_id,owner_pid FROM task_active_runs WHERE task_id=?")
+        .get(credential.taskNodeId) as { epoch: number; run_id: string; owner_pid: number | null } | undefined;
+      const resumingRun = run?.epoch === credential.epoch && run.run_id === runId && run.owner_pid === process.pid;
+      if (view.pendingOperations || (!resumingRun && this.hasUnsettledRun(credential.taskNodeId))) throw new Error("TASK_OPERATIONS_PENDING");
+      this.saveClaim({ ...view.claim!, state: "active", expiresAt: this.now() + LEASE_MS });
+      this.saveContract({ ...view.contract, state: "doing", updatedAt: this.now() });
+      this.event(credential.taskNodeId, "resumed", { credential: credentialIdentity(credential) });
       return this.get(credential.taskNodeId);
     });
   }
@@ -1713,6 +1790,125 @@ export class TaskSystemStore {
       return receipt;
     }));
   }
+  private contextReadbackReceipts(taskNodeId: TaskId): TaskContextReadbackReceipt[] {
+    this.assertReadCurrent();
+    const rows = this.db.prepare(
+      "SELECT kind,json FROM task_events WHERE task_id=? AND kind IN ('context_readback_admitted','context_readback_settled') ORDER BY seq",
+    ).all(taskNodeId) as Array<{ kind: string; json: string }>;
+    const receipts = new Map<string, TaskContextReadbackReceipt>();
+    for (const row of rows) {
+      const value = JSON.parse(row.json) as TaskContextReadbackReceipt;
+      if (value.schema !== "TaskContextReadbackReceipt/v1" || value.credential?.taskNodeId !== taskNodeId ||
+          !Number.isSafeInteger(value.requestedBytes) || value.requestedBytes < 1 ||
+          value.requestedBytes > CONTEXT_MAINTENANCE_LIMITS.readbackBytesMax ||
+          !/^gap_[a-f0-9]{64}$/.test(value.gapId) || typeof value.requestId !== "string" || !value.requestId ||
+          (value.outcome && (!Number.isSafeInteger(value.outcome.byteCount) || value.outcome.byteCount < 0 ||
+            value.outcome.byteCount > value.requestedBytes))) throw new Error("TASK_CONTEXT_READBACK_HISTORY_INVALID");
+      if (row.kind === "context_readback_admitted") {
+        if (receipts.has(value.requestId) || value.outcome) throw new Error("TASK_CONTEXT_READBACK_HISTORY_INVALID");
+        receipts.set(value.requestId, value);
+      } else {
+        const previous = receipts.get(value.requestId);
+        const { outcome: _outcome, settledAt: _settledAt, ...admission } = value;
+        if (!previous || previous.outcome || !value.outcome || JSON.stringify(admission) !== JSON.stringify(previous))
+          throw new Error("TASK_CONTEXT_READBACK_HISTORY_INVALID");
+        receipts.set(value.requestId, value);
+      }
+    }
+    return [...receipts.values()];
+  }
+
+  /** Readback metadata consumes budget without declaring a tool's effects complete. */
+  reserveContextReadback(
+    credential: TaskCredential,
+    request: TaskContextReadbackRequest,
+    admit: TaskContextReadbackAdmitter,
+  ): TaskContextReadbackResult {
+    text(request.requestId, "CONTEXT_READBACK_ID", 200);
+    if (Object.keys(request).some(key => !["requestId", "gapId", "taskRevision", "maxBytes"].includes(key)))
+      throw new Error("TASK_CONTEXT_READBACK_REQUEST_INVALID");
+    if (!/^gap_[a-f0-9]{64}$/.test(request.gapId)) throw new Error("TASK_CONTEXT_GAP_ID_INVALID");
+    if (!Number.isSafeInteger(request.taskRevision) || request.taskRevision < 1 ||
+        !Number.isSafeInteger(request.maxBytes) || request.maxBytes < 1 ||
+        request.maxBytes > CONTEXT_MAINTENANCE_LIMITS.readbackBytesMax) throw new Error("TASK_CONTEXT_READBACK_LIMIT_INVALID");
+    return this.transaction((): TaskContextReadbackResult => {
+      const view = this.assertOwner(credential);
+      if (view.contract.revision !== request.taskRevision) return { accepted: false, reason: "task_revision_changed" };
+      if (view.contract.state !== "doing") return { accepted: false, reason: "task_not_running" };
+      if (view.pendingOperations) return { accepted: false, reason: "task_effects_pending" };
+      const key = `context-readback:${credential.taskNodeId}:${request.requestId}`;
+      const payload = { ...request, credential: credentialIdentity(credential), taskDigest: view.contract.digest };
+      const prior = this.read<TaskContextReadbackReceipt>("SELECT result AS json FROM task_requests WHERE id=?", key);
+      if (prior) {
+        const recorded = this.request(key, payload, () => prior);
+        const settled = this.read<TaskContextReadbackReceipt>("SELECT result AS json FROM task_requests WHERE id=?", `${key}:settled`);
+        return { accepted: true, duplicate: true, receipt: structuredClone(settled ?? recorded) };
+      }
+      const receipts = this.contextReadbackReceipts(credential.taskNodeId);
+      // An interrupted read retains its reserved bytes; restart never makes it free.
+      const accounting: TaskContextReadbackAccounting = {
+        calls: receipts.length,
+        sameGapCalls: receipts.filter(receipt => receipt.gapId === request.gapId).length,
+        bytesUsedOrReserved: receipts.reduce((total, receipt) => total + (receipt.outcome?.byteCount ?? receipt.requestedBytes), 0),
+        pendingCalls: receipts.filter(receipt => !receipt.outcome).length,
+      };
+      if (accounting.sameGapCalls >= CONTEXT_MAINTENANCE_LIMITS.sameGapReadbacksMax ||
+          accounting.bytesUsedOrReserved + request.maxBytes > CONTEXT_MAINTENANCE_LIMITS.readbackBytesMax)
+        return { accepted: false, reason: "readback_budget_exceeded" };
+      // Count peer admissions and reread the resource/permission owner in one transaction.
+      const admission = admit(Object.freeze(accounting));
+      if (admission.allowed !== true) return { accepted: false, reason: admission.reason ?? "owner_admission_refused" };
+      text(admission.ownerRef, "CONTEXT_READBACK_BUDGET_OWNER", 512);
+      const current = this.assertOwner(credential);
+      if (current.contract.revision !== request.taskRevision || current.contract.digest !== view.contract.digest)
+        return { accepted: false, reason: "task_revision_changed" };
+      const receipt: TaskContextReadbackReceipt = {
+        schema: "TaskContextReadbackReceipt/v1",
+        requestId: request.requestId,
+        gapId: request.gapId,
+        credential: credentialIdentity(credential),
+        taskRevision: view.contract.revision,
+        taskDigest: view.contract.digest,
+        requestedBytes: request.maxBytes,
+        admittedAt: this.now(),
+        budgetOwnerRef: admission.ownerRef,
+      };
+      const recorded = this.request(key, payload, () => {
+        this.event(credential.taskNodeId, "context_readback_admitted", receipt);
+        return receipt;
+      });
+      return { accepted: true, duplicate: false, receipt: structuredClone(recorded) };
+    });
+  }
+
+  settleContextReadback(
+    credential: TaskCredential,
+    requestId: string,
+    outcome: TaskContextReadbackOutcome,
+  ): TaskContextReadbackReceipt {
+    text(requestId, "CONTEXT_READBACK_ID", 200);
+    if (!["read", "partial", "failed"].includes(outcome.status) ||
+        !Number.isSafeInteger(outcome.byteCount) || outcome.byteCount < 0 ||
+        !Number.isFinite(outcome.elapsedMs) || outcome.elapsedMs < 0 ||
+        (outcome.contentDigest !== null && !/^sha256:[a-f0-9]{64}$/.test(outcome.contentDigest)) ||
+        !Array.isArray(outcome.diagnosticCodes) || outcome.diagnosticCodes.length > 16 ||
+        outcome.diagnosticCodes.some(code => typeof code !== "string" || !/^[a-z0-9_-]{1,64}$/.test(code)))
+      throw new Error("TASK_CONTEXT_READBACK_OUTCOME_INVALID");
+    return this.transaction(() => {
+      this.assertOwner(credential, true);
+      const key = `context-readback:${credential.taskNodeId}:${requestId}`;
+      const receipt = this.read<TaskContextReadbackReceipt>("SELECT result AS json FROM task_requests WHERE id=?", key);
+      if (!receipt || JSON.stringify(receipt.credential) !== JSON.stringify(credentialIdentity(credential)))
+        throw new Error("TASK_CONTEXT_READBACK_REQUIRED");
+      if (outcome.byteCount > receipt.requestedBytes) throw new Error("TASK_CONTEXT_READBACK_RESULT_TOO_LARGE");
+      const settled = { ...receipt, outcome: structuredClone(outcome), settledAt: this.now() };
+      return this.request(`${key}:settled`, { credential: credentialIdentity(credential), requestId, outcome }, () => {
+        this.event(credential.taskNodeId, "context_readback_settled", settled);
+        return settled;
+      });
+    });
+  }
+
   beginOperation(credential: TaskCredential, operationId: string, kind: string): void {
     this.transaction(() => {
       const view = this.assertOwner(credential);
@@ -1750,9 +1946,9 @@ export class TaskSystemStore {
       .get(credential.taskNodeId, credential.epoch) as { run_id: string } | undefined;
     return row?.run_id;
   }
-  beginRun(credential: TaskCredential, runId: string): void {
+  beginRun(credential: TaskCredential, runId: string, allowPaused = false): void {
     this.transaction(() => {
-      const view = this.assertOwner(credential);
+      const view = this.assertOwner(credential, allowPaused);
       if (view.contract.state === "cancelling") throw new Error("TASK_EXECUTION_NOT_RUNNING");
       const prior = this.db
         .prepare("SELECT epoch,run_id,owner_pid FROM task_active_runs WHERE task_id=?")
@@ -1761,7 +1957,7 @@ export class TaskSystemStore {
         if (prior.run_id === runId && prior.owner_pid === process.pid) return;
         if (!runProcessExited(prior.owner_pid)) throw new Error("TASK_RUN_ALREADY_ACTIVE");
         if (view.pendingOperations) throw new Error("TASK_EFFECT_OWNER_RECONCILIATION_REQUIRED");
-        if (view.contract.state !== "doing") throw new Error("TASK_EXECUTION_NOT_RUNNING");
+        if (view.contract.state !== "doing" && !(allowPaused && view.contract.state === "paused")) throw new Error("TASK_EXECUTION_NOT_RUNNING");
         this.event(credential.taskNodeId, "interrupted_run_replaced", {
           generation: credential.generation, epoch: credential.epoch,
           previousRunId: prior.run_id, previousPid: prior.owner_pid, runId, pid: process.pid,
@@ -1859,6 +2055,37 @@ export class TaskSystemStore {
         .run(credential.taskNodeId, credential.epoch, runId, process.pid).changes;
       if (Number(changes) === 1) this.event(credential.taskNodeId, 'run_finished', { runId, credential: credentialIdentity(credential),
         provenance: this.access?.runProvenance?.(credential, runId) });
+      this.settleCancellation(credential.taskNodeId);
+    });
+  }
+  activeTaskRun(taskNodeId: string): { runId: string; credential: TaskCredential } | null {
+    this.assertReadCurrent();
+    const run = this.db.prepare("SELECT epoch,run_id FROM task_active_runs WHERE task_id=?")
+      .get(taskNodeId) as { epoch: number; run_id: string } | undefined;
+    if (!run) return null;
+    const event = this.read<{ credential?: TaskCredential }>(
+      "SELECT json FROM task_events WHERE task_id=? AND kind='run_started' AND json_extract(json,'$.runId')=? AND json_extract(json,'$.credential.epoch')=? ORDER BY seq DESC LIMIT 1",
+      taskNodeId, run.run_id, run.epoch);
+    const claim = event?.credential ?? this.read<TaskClaim>(
+      "SELECT json FROM task_events WHERE task_id=? AND kind IN ('claimed','handoff') AND json_extract(json,'$.epoch')=? ORDER BY seq DESC LIMIT 1",
+      taskNodeId, run.epoch);
+    if (!claim || claim.taskNodeId !== taskNodeId || claim.epoch !== run.epoch || !claim.sessionKey || !claim.generation)
+      throw new Error("TASK_RUN_OWNER_UNAVAILABLE");
+    return { runId: run.run_id, credential: credentialIdentity(claim) };
+  }
+  confirmStoppedRun(credential: TaskCredential, runId: string, receipt: {
+    owner: "sessions.stop" | "taskScope.runState"; sessionId: string;
+  }): void {
+    if (receipt.sessionId !== credential.generation) throw new Error("TASK_GENERATION_STALE");
+    this.transaction(() => {
+      const recorded = this.activeTaskRun(credential.taskNodeId);
+      if (!recorded) return;
+      if (recorded.runId !== runId || JSON.stringify(recorded.credential) !== JSON.stringify(credentialIdentity(credential)))
+        throw new Error("TASK_STALE_OWNER");
+      this.db.prepare("DELETE FROM task_active_runs WHERE task_id=? AND epoch=? AND run_id=?")
+        .run(credential.taskNodeId, credential.epoch, runId);
+      this.event(credential.taskNodeId, "run_finished", { runId, credential: credentialIdentity(credential), receipt });
+      this.settleCancellation(credential.taskNodeId);
     });
   }
   recover(
@@ -1982,11 +2209,22 @@ export class TaskSystemStore {
     for (const childId of view.childTaskNodeIds ?? []) this.cancelPlan(childId);
     this.settleCancellation(taskNodeId);
   }
+  private hasUnsettledRun(taskNodeId: string): boolean {
+    const run = this.db.prepare("SELECT epoch,run_id,owner_pid FROM task_active_runs WHERE task_id=?")
+      .get(taskNodeId) as { epoch: number; run_id: string; owner_pid: number | null } | undefined;
+    if (!run) return false;
+    if (!runProcessExited(run.owner_pid)) return true;
+    this.db.prepare("DELETE FROM task_active_runs WHERE task_id=? AND epoch=? AND run_id=? AND owner_pid=?")
+      .run(taskNodeId, run.epoch, run.run_id, run.owner_pid);
+    this.event(taskNodeId, "interrupted_run_reconciled", { runId: run.run_id, epoch: run.epoch, pid: run.owner_pid });
+    return false;
+  }
   private settleCancellation(taskNodeId: string): void {
     const view = this.get(taskNodeId);
     if (view.contract.state !== "cancelling" || view.pendingOperations || view.childTaskNodeIds?.some((id) => !["done", "cancelled"].includes(this.get(id).contract.state))) return;
     const worker = view.claim && this.writerDelegationFor(view.claim);
     if (worker && worker.phase !== "returned") return;
+    if (this.hasUnsettledRun(taskNodeId)) return;
     this.saveContract({ ...view.contract, state: "cancelled", updatedAt: this.now() });
     if (view.claim) this.saveClaim({ ...view.claim, state: "released", epoch: view.claim.epoch + 1 });
     this.db.prepare("DELETE FROM task_bindings WHERE task_id=?").run(taskNodeId);

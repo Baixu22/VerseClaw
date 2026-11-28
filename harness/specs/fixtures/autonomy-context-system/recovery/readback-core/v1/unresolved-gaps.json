@@ -1,0 +1,557 @@
+{
+  "schema": "ContextGapRecoveryEvidence/v1",
+  "actor": "codex/context-system-01a2136f",
+  "driven_by": "agent",
+  "observations": [
+    {
+      "third": {
+        "state": "unresolved",
+        "reason": "readback_budget_exceeded",
+        "gapId": "gap_906ba6175c86f1ea073941659d2ad04a0b106615158424b0898bb01a5b812e5d",
+        "requestId": "read-c05-3",
+        "byteCount": 0,
+        "wireObserved": false,
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: readback_budget_exceeded",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_906ba6175c86f1ea073941659d2ad04a0b106615158424b0898bb01a5b812e5d"
+          ]
+        }
+      },
+      "fourth": {
+        "state": "unresolved",
+        "reason": "maintenance_action_budget",
+        "gapId": "gap_21b9d40409d37bad2c18c549a456f4fadd57be3578a5e12ed907dc809cc61cb1",
+        "requestId": "read-c05-4",
+        "byteCount": 0,
+        "wireObserved": false,
+        "decision": {
+          "mode": "fallback",
+          "reason": "maintenance_action_budget",
+          "trigger": "recovery",
+          "ownerRef": "TaskSystem/c05",
+          "identity": {
+            "scope": {
+              "workspaceId": "workspace-c05",
+              "projectId": "project-c05",
+              "sessionKey": "agent:main:c05",
+              "sessionGeneration": "g-c05"
+            },
+            "credential": {
+              "taskNodeId": "3d9de8fd-201d-4228-9d87-17b5eb377441",
+              "sessionKey": "agent:main:c05",
+              "generation": "g-c05",
+              "epoch": 1,
+              "attemptId": "248723ca-4a47-4219-b135-e22ab4645bda",
+              "worktree": "d:/tmp/c05-owner-o1qeis",
+              "contractRevision": 1,
+              "expiresAt": 1795707753530,
+              "state": "active"
+            },
+            "taskRevision": 1,
+            "provider": "fixture",
+            "model": "fixture",
+            "backendGeneration": "b-c05"
+          },
+          "sourceDigest": "bundle-c05",
+          "phase": "recovery",
+          "request": {
+            "actions": 1,
+            "readbacks": 1,
+            "readbackBytes": 2048,
+            "additionalPromptTokens": 0,
+            "estimatedCostUsd": 0,
+            "estimatedWallMs": 500,
+            "contentDigest": "gap_21b9d40409d37bad2c18c549a456f4fadd57be3578a5e12ed907dc809cc61cb1"
+          },
+          "window": {
+            "ownerRef": "effective-model/c05",
+            "totalTokens": 10000,
+            "promptTokens": 1000,
+            "contractTokens": 40,
+            "bootstrapTokens": 60,
+            "toolSchemaTokens": 100,
+            "outputReserveTokens": 500,
+            "basis": "tokenizer",
+            "additionalTokens": 0,
+            "componentSubtotal": 200,
+            "componentsKnown": true,
+            "remainingTokens": 8500,
+            "projectedTokens": 1500,
+            "fits": true
+          },
+          "costs": {
+            "total": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 2
+            },
+            "knownSubtotal": {
+              "inputTokens": 32,
+              "outputTokens": 16,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0.05,
+              "wallMs": 2
+            },
+            "unknownCells": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "calls": 1,
+            "duplicateObservations": 0,
+            "conflicts": [],
+            "unknownPhaseCalls": 0,
+            "byPhase": {
+              "execution": {
+                "total": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 2
+                },
+                "knownSubtotal": {
+                  "inputTokens": 32,
+                  "outputTokens": 16,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0.05,
+                  "wallMs": 2
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 1
+              },
+              "organization": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "readback": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "failure": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              },
+              "retry": {
+                "total": {
+                  "inputTokens": null,
+                  "outputTokens": null,
+                  "cacheReadTokens": null,
+                  "cacheWriteTokens": null,
+                  "costUsd": null,
+                  "wallMs": null
+                },
+                "knownSubtotal": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "unknownCells": {
+                  "inputTokens": 0,
+                  "outputTokens": 0,
+                  "cacheReadTokens": 0,
+                  "cacheWriteTokens": 0,
+                  "costUsd": 0,
+                  "wallMs": 0
+                },
+                "calls": 0
+              }
+            }
+          },
+          "actionsAvailable": 0
+        },
+        "controlSignal": {
+          "kind": "recovery_gap",
+          "severity": "warning",
+          "suggestedAction": "verify",
+          "message": "Context evidence gap remains unresolved: maintenance_action_budget",
+          "source": "context-gap-recovery",
+          "refs": [
+            "gap_21b9d40409d37bad2c18c549a456f4fadd57be3578a5e12ed907dc809cc61cb1"
+          ]
+        }
+      }
+    },
+    {
+      "state": "unresolved",
+      "reason": "source_pin_changed",
+      "gapId": "gap_21949187b6b56622ebbcd1083916e123825defb91312e2644351baad0dc81f25",
+      "requestId": "read-c05-1",
+      "byteCount": 0,
+      "wireObserved": false,
+      "controlSignal": {
+        "kind": "recovery_gap",
+        "severity": "warning",
+        "suggestedAction": "verify",
+        "message": "Context evidence gap remains unresolved: source_pin_changed",
+        "source": "context-gap-recovery",
+        "refs": [
+          "gap_21949187b6b56622ebbcd1083916e123825defb91312e2644351baad0dc81f25"
+        ]
+      }
+    },
+    {
+      "state": "unresolved",
+      "reason": "permission_unavailable",
+      "gapId": "gap_0f522eb04e214a39b476718c047d4e4a803cabffde2958df1c67e0d97a910556",
+      "requestId": "read-c05-1",
+      "byteCount": 0,
+      "wireObserved": false,
+      "receipt": {
+        "schema": "TaskContextReadbackReceipt/v1",
+        "requestId": "read-c05-1",
+        "gapId": "gap_0f522eb04e214a39b476718c047d4e4a803cabffde2958df1c67e0d97a910556",
+        "credential": {
+          "taskNodeId": "efb74ee8-838d-43a5-bec0-1d82b339ac27",
+          "sessionKey": "agent:main:c05",
+          "generation": "g-c05",
+          "epoch": 1
+        },
+        "taskRevision": 1,
+        "taskDigest": "60a7ae0365b2ce96ef9e808251c2181ffb73329d5ef51ebfb78fb59152b02fef",
+        "requestedBytes": 2048,
+        "admittedAt": 1795707633935,
+        "budgetOwnerRef": "TaskSystem/c05",
+        "outcome": {
+          "status": "failed",
+          "byteCount": 0,
+          "contentDigest": null,
+          "elapsedMs": 4,
+          "diagnosticCodes": [
+            "permission_unavailable"
+          ]
+        },
+        "settledAt": 1795707633940
+      },
+      "decision": {
+        "mode": "maintain",
+        "reason": "boundary_budget_available",
+        "trigger": "recovery",
+        "ownerRef": "TaskSystem/c05",
+        "identity": {
+          "scope": {
+            "workspaceId": "workspace-c05",
+            "projectId": "project-c05",
+            "sessionKey": "agent:main:c05",
+            "sessionGeneration": "g-c05"
+          },
+          "credential": {
+            "taskNodeId": "efb74ee8-838d-43a5-bec0-1d82b339ac27",
+            "sessionKey": "agent:main:c05",
+            "generation": "g-c05",
+            "epoch": 1,
+            "attemptId": "e202e6b5-e034-4f35-bdd9-4ce71088f0c0",
+            "worktree": "d:/tmp/c05-owner-6ntbbu",
+            "contractRevision": 1,
+            "expiresAt": 1795707753921,
+            "state": "active"
+          },
+          "taskRevision": 1,
+          "provider": "fixture",
+          "model": "fixture",
+          "backendGeneration": "b-c05"
+        },
+        "sourceDigest": "bundle-c05",
+        "phase": "recovery",
+        "request": {
+          "actions": 1,
+          "readbacks": 1,
+          "readbackBytes": 2048,
+          "additionalPromptTokens": 0,
+          "estimatedCostUsd": 0,
+          "estimatedWallMs": 500,
+          "contentDigest": "gap_0f522eb04e214a39b476718c047d4e4a803cabffde2958df1c67e0d97a910556"
+        },
+        "window": {
+          "ownerRef": "effective-model/c05",
+          "totalTokens": 10000,
+          "promptTokens": 1000,
+          "contractTokens": 40,
+          "bootstrapTokens": 60,
+          "toolSchemaTokens": 100,
+          "outputReserveTokens": 500,
+          "basis": "tokenizer",
+          "additionalTokens": 0,
+          "componentSubtotal": 200,
+          "componentsKnown": true,
+          "remainingTokens": 8500,
+          "projectedTokens": 1500,
+          "fits": true
+        },
+        "costs": {
+          "total": {
+            "inputTokens": 32,
+            "outputTokens": 16,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "costUsd": 0.05,
+            "wallMs": 3
+          },
+          "knownSubtotal": {
+            "inputTokens": 32,
+            "outputTokens": 16,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "costUsd": 0.05,
+            "wallMs": 3
+          },
+          "unknownCells": {
+            "inputTokens": 0,
+            "outputTokens": 0,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "costUsd": 0,
+            "wallMs": 0
+          },
+          "calls": 1,
+          "duplicateObservations": 0,
+          "conflicts": [],
+          "unknownPhaseCalls": 0,
+          "byPhase": {
+            "execution": {
+              "total": {
+                "inputTokens": 32,
+                "outputTokens": 16,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.05,
+                "wallMs": 3
+              },
+              "knownSubtotal": {
+                "inputTokens": 32,
+                "outputTokens": 16,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0.05,
+                "wallMs": 3
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 1
+            },
+            "organization": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            },
+            "readback": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            },
+            "failure": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            },
+            "retry": {
+              "total": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": null
+              },
+              "knownSubtotal": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "unknownCells": {
+                "inputTokens": 0,
+                "outputTokens": 0,
+                "cacheReadTokens": 0,
+                "cacheWriteTokens": 0,
+                "costUsd": 0,
+                "wallMs": 0
+              },
+              "calls": 0
+            }
+          }
+        },
+        "actionsAvailable": 2
+      },
+      "controlSignal": {
+        "kind": "recovery_gap",
+        "severity": "warning",
+        "suggestedAction": "verify",
+        "message": "Context evidence gap remains unresolved: permission_unavailable",
+        "source": "context-gap-recovery",
+        "refs": [
+          "gap_0f522eb04e214a39b476718c047d4e4a803cabffde2958df1c67e0d97a910556"
+        ]
+      }
+    }
+  ],
+  "productProviderCalls": 0,
+  "measurementBasis": "production-functions-and-original-TaskSystem-SQLite"
+}

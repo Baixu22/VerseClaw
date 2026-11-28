@@ -1,5 +1,6 @@
 import { KnowledgeStore } from "../../knowledge/sekb/knowledge-store.js";
 import { RetrievalEngine } from "../../knowledge/sekb/retrieval-engine.js";
+import { getPrincipleVersion } from "../../knowledge/sekb/types.js";
 import { isSekbEnabled } from "../../knowledge/sekb/feature-flags.js";
 // Role-first orchestration gateway methods.
 //
@@ -578,6 +579,7 @@ function ownerReadHandler(
             id: principle.principle_id,
             title: principle.title,
             lookup: `sekb:${principle.principle_id}`,
+            revision: getPrincipleVersion(principle),
             corpus: "all",
           });
           if (result.status !== "resolved") continue;

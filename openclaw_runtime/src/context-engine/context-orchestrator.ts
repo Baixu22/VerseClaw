@@ -20,7 +20,12 @@ import {
 import { isRecord } from "../runtime-core/index.js";
 import type { RuntimeContextProvider } from "../runtime-core/index.js";
 import type { AgentMessage } from "../agents/runtime/index.js";
-import { computeMemoryExtraSystemPrompt } from "./chat-turn-memory-injection.js";
+import {
+  computeMemoryExtraSystemPrompt,
+  resolveMemoryInjectPilotConfig,
+  shouldInjectChatTurnMemory,
+  MEMORY_PILOT_TOKEN_CHAR_WIDTH,
+} from "./chat-turn-memory-injection.js";
 import {
   computeVtokenExtraSystemPrompt,
   resolveVtokenAssemblyConfig,
@@ -45,6 +50,11 @@ import {
 } from "./context-candidate.js";
 import { recordContextFinalSnapshot } from "./context-final-snapshot.js";
 import type { PromptContributionAdmission } from "./prompt-contribution-authority.js";
+import {
+  selectExperienceCatalogArm,
+  type ExperienceCatalogSelectionRequest,
+  type ExperienceCatalogSelectionResult,
+} from "../knowledge/sekb/experience-block-bridge.js";
 import { isContextEnhancementKillSwitchEngaged } from "./enhancement-kill-switch.js";
 import { applySessionStartInjection } from "./session-start-injection.js";
 import {
@@ -193,6 +203,8 @@ export type ContextOrchestratorInput = {
   memoryProviderFactory?: () => readonly RuntimeContextProvider[];
   /** Provider ids selected for the memory pilot, used to keep lineage/receipts honest. */
   memoryProviderIds?: readonly string[];
+  /** Optional SEKB catalog arm, collected by the same deferred memory projection. */
+  experienceCatalog?: ExperienceCatalogSelectionRequest & { authorityObjectId?: string };
   /** Optional VT RPC client (tests / shared worker). */
   vtokenClient?: VtokenRpcClient;
   /**
@@ -229,6 +241,7 @@ export type ContextOrchestratorOptions = {
 export type ContextOrchestratorResult = {
   extraSystemPrompt: string | undefined;
   lineage: ContextOrchestratorLineage;
+  experienceCatalog?: ExperienceCatalogSelectionResult;
 };
 
 /** Compose the real post-orchestrator component without spending or widening the managed limit. */
@@ -758,6 +771,12 @@ export async function computeContextExtraSystemPrompt(
     rememberLineage(lineage);
     return { extraSystemPrompt, lineage };
   }
+  if (input.experienceCatalog && !deferProjection) {
+    lineage.error = "experience catalog requires deferred context projection";
+    lineage.durationMs = Date.now() - started;
+    rememberLineage(lineage);
+    return { extraSystemPrompt, lineage };
+  }
   const candidateCollection = deferProjection
     ? beginContextCandidateCollection(input.turnId!)
     : undefined;
@@ -767,6 +786,7 @@ export async function computeContextExtraSystemPrompt(
   }
 
   let result = extraSystemPrompt;
+  let experienceCatalog: ExperienceCatalogSelectionResult | undefined;
   const baseLen = result?.length ?? 0;
   // FP-P0-05: join the turn-wide ledger when the caller identified the turn.
   // Without a turnId the stages behave exactly as before (unbudgeted), so this
@@ -801,6 +821,22 @@ export async function computeContextExtraSystemPrompt(
           applied: false,
           chars: 0,
           reason: "enhancement-kill-switch",
+        });
+      }
+      if (input.experienceCatalog) {
+        recordContextOrchestratorSourceDecision(input.turnId!, {
+          sourceId: "sekb-experience-catalog",
+          channel: "memory_pilot",
+          target: "message",
+          reason: "kill-switch",
+        });
+        lineage.sources.push({
+          id: "sekb-experience-catalog",
+          stage: "memory",
+          enabled: false,
+          applied: false,
+          chars: 0,
+          reason: "kill-switch",
         });
       }
       if (!deferProjection) {
@@ -951,6 +987,86 @@ export async function computeContextExtraSystemPrompt(
           });
         }
       }
+
+      if (input.experienceCatalog) {
+        const pilot = resolveMemoryInjectPilotConfig(cfg);
+        const sessionAllowed = Boolean(input.sessionKey) && shouldInjectChatTurnMemory(pilot, {
+          sessionKey: input.sessionKey,
+        });
+        const context = input.experienceCatalog.readContext;
+        const identityMatches = Boolean(input.sessionId) && context.sessionId === input.sessionId &&
+          context.sessionKey === input.sessionKey;
+        if (!enabled || !sessionAllowed || !identityMatches) {
+          recordContextOrchestratorSourceDecision(input.turnId!, {
+            sourceId: "sekb-experience-catalog",
+            channel: "memory_pilot",
+            target: "message",
+            reason: enabled ? "skip-channel" : "flag-off",
+          });
+          lineage.sources.push({
+            id: "sekb-experience-catalog",
+            stage: "memory",
+            enabled: false,
+            applied: false,
+            chars: 0,
+            reason: !enabled ? "flag-off" : !sessionAllowed ? "session-out-of-scope" : "identity-mismatch",
+          });
+        } else {
+          const existing = getContextCandidateCollection(input.turnId!)?.candidates
+            .filter((candidate) => candidate.channel === "memory_pilot") ?? [];
+          const existingText = existing.map((candidate) => candidate.text).join("\n\n");
+          const usedTokens = Math.ceil((existingText.length + (existingText ? 2 : 0)) / MEMORY_PILOT_TOKEN_CHAR_WIDTH);
+          const remainingTokens = Math.max(0, pilot.totalTokenBudget - usedTokens);
+          const requestedTokens = input.experienceCatalog.tokenBudget;
+          if (requestedTokens !== undefined && (!Number.isSafeInteger(requestedTokens) || requestedTokens < 0)) {
+            throw new Error("Catalog limits must be nonnegative safe integers");
+          }
+          const { selection } = collectExperienceCatalogCandidate({
+            ...input.experienceCatalog,
+            tokenBudget: Math.min(requestedTokens ?? remainingTokens, remainingTokens),
+            turnId: input.turnId!,
+          });
+          experienceCatalog = selection;
+          if (turnLedger) turnLedger.experienceCatalog = {
+            available: selection.compliantSources.map(source => ({ id: source.subjectId, version: source.revision, sourceDigest: source.sourceDigest })),
+            offered: selection.selectedItems.map(item => ({ id: item.principleId, version: item.version,
+              chars: item.charLength, estimatedTokens: item.estimatedTokens, lengthBucket: item.lengthBucket,
+              source: structuredClone(selection.compliantSources.find(source => source.subjectId === item.principleId && source.revision === item.version)!) })),
+            arm: selection.arm, checkpointId: selection.checkpointId, seed: selection.seed,
+            selected: selection.selectedItems.map(item => ({ id: item.principleId, version: item.version,
+              chars: item.charLength, estimatedTokens: item.estimatedTokens, lengthBucket: item.lengthBucket })),
+            compliantCount: selection.compliantCount, rejectedCount: selection.rejectedCount,
+            estimatedTokens: selection.estimatedTotalTokens, actualTokens: null,
+            unmatchedPairings: structuredClone(selection.unmatchedPairings),
+          };
+          lineage.sources.push({
+            id: "sekb-experience-catalog",
+            stage: "memory",
+            enabled: true,
+            applied: false,
+            chars: selection.formattedInjection.length,
+            tokens: selection.estimatedTotalTokens,
+            reason: selection.formattedInjection ? "candidate-collected" : "empty",
+          });
+        }
+      }
+    }
+
+    if (input.experienceCatalog && !stagesRequested.includes("memory")) {
+      recordContextOrchestratorSourceDecision(input.turnId!, {
+        sourceId: "sekb-experience-catalog",
+        channel: "memory_pilot",
+        target: "message",
+        reason: "skip-channel",
+      });
+      lineage.sources.push({
+        id: "sekb-experience-catalog",
+        stage: "memory",
+        enabled: false,
+        applied: false,
+        chars: 0,
+        reason: "stage-not-requested",
+      });
     }
 
     if (stagesRequested.includes("vtoken")) {
@@ -1074,5 +1190,55 @@ export async function computeContextExtraSystemPrompt(
 
   lineage.durationMs = Date.now() - started;
   rememberLineage(lineage);
-  return { extraSystemPrompt: result, lineage };
+  return { extraSystemPrompt: result, lineage, ...(experienceCatalog ? { experienceCatalog } : {}) };
+}
+
+type OrchestrateExperienceCatalogParams = ExperienceCatalogSelectionRequest & {
+  turnId: string;
+  authorityObjectId?: string;
+};
+
+function collectExperienceCatalogCandidate(
+  params: OrchestrateExperienceCatalogParams,
+): {
+  selection: ExperienceCatalogSelectionResult;
+  lineage: ContextCandidateLineage;
+} {
+  const selection = selectExperienceCatalogArm(params);
+  if (!selection.formattedInjection) {
+    return {
+      selection,
+      lineage: recordContextOrchestratorSourceDecision(params.turnId, {
+        sourceId: "sekb-experience-catalog",
+        channel: "memory_pilot",
+        target: "message",
+        reason: "empty",
+      }),
+    };
+  }
+  const authorityVersion = selection.selectedIds
+    .map((id) => `${id}@${selection.selectedVersions[id]}`)
+    .join(",");
+  return {
+    selection,
+    lineage: collectContextOrchestratorCandidate(params.turnId, {
+      authorityObjectId: params.authorityObjectId ?? `sekb:catalog:${params.arm}:${params.checkpointId}`,
+      authorityVersion: authorityVersion || "empty",
+      sourceId: "sekb-experience-catalog",
+      channel: "memory_pilot",
+      target: "message",
+      text: selection.formattedInjection,
+      knowledgePacking: {
+        schema: "KnowledgeCandidatePacking/v2",
+        unitId: `sekb:catalog:${params.arm}:${params.checkpointId}`,
+        citations: selection.selectedItems.map(item => {
+          const snapshot = params.entries.find(entry => entry.principle.principle_id === item.principleId &&
+            entry.ownerSnapshot.source.revision === item.version)!.ownerSnapshot;
+          return { refId: `sekb:${item.principleId}@${item.version}`, sourceRef: structuredClone(snapshot.source),
+            sourceDigest: snapshot.source.sourceDigest, chunkDigest: snapshot.contentDigest,
+            retainedBodyChars: snapshot.content.length, retainedBodyUtf8Bytes: Buffer.byteLength(snapshot.content, "utf8") };
+        }),
+      },
+    }),
+  };
 }

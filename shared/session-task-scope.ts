@@ -50,6 +50,8 @@ export type SessionTaskEffectRequest = {
   /** Logical project root from the runtime sandbox owner when execution is isolated. */
   projectWorkspaceDir?: string;
   toolName: string;
+  /** Runtime opt-in requests the original Workspace owner's context permission fence. */
+  contextWorkingView?: true;
   expectedClaimId?: string;
   /** Bind first admission to the task owner captured while preparing this run. */
   expectedTaskNodeId?: TaskId;
@@ -81,6 +83,8 @@ export type SessionTaskEffectAdmission = {
 export function parseSessionTaskEffectRequest(value: unknown): SessionTaskEffectRequest {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('TASK_SCOPE_REQUEST_INVALID');
   const record = value as Record<string, unknown>;
+  if (record.contextWorkingView !== undefined && record.contextWorkingView !== true)
+    throw new Error('TASK_SCOPE_REQUEST_INVALID: contextWorkingView');
   const fields = ['requestId', 'sessionKey', 'sessionGeneration', 'runId', 'workspaceDir', 'toolName'] as const;
   for (const field of fields) {
     if (typeof record[field] !== 'string' || !record[field].trim() || record[field].length > 4096) {
@@ -105,7 +109,7 @@ export function parseSessionTaskEffectRequest(value: unknown): SessionTaskEffect
   if (record.checkoutAccess && !record.operationId) throw new Error('TASK_SCOPE_REQUEST_INVALID: operationId');
   if (record.expectedExecutionRevision !== undefined && (!Number.isSafeInteger(record.expectedExecutionRevision) || Number(record.expectedExecutionRevision) < 1))
     throw new Error('TASK_SCOPE_REQUEST_INVALID: expectedExecutionRevision');
-  return Object.fromEntries([...fields, 'expectedClaimId', 'expectedTaskNodeId', 'expectedTaskEpoch', 'projectWorkspaceDir', 'operationId', 'checkoutAccess', 'expectedExecutionRevision'].filter((field) => record[field] !== undefined)
+  return Object.fromEntries([...fields, 'contextWorkingView', 'expectedClaimId', 'expectedTaskNodeId', 'expectedTaskEpoch', 'projectWorkspaceDir', 'operationId', 'checkoutAccess', 'expectedExecutionRevision'].filter((field) => record[field] !== undefined)
     .map((field) => [field, record[field]])) as SessionTaskEffectRequest;
 }
 

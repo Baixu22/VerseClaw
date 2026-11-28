@@ -1,0 +1,30 @@
+{
+  "schema": "ExperienceTaskOutputReceipts/v1",
+  "driven_by": "agent",
+  "actor": "codex/tf1000-invoice-output-control",
+  "frozenSampleSha256": "05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "captures": [
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-2",
+        "requestId": "call-1"
+      },
+      "sha256": "74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420"
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "after-advice-revision",
+        "attemptId": "try-2",
+        "requestId": "call-2"
+      },
+      "sha256": "7fa6715f5cb6f09b0bf41e59d8eb43c757044d26ad9eac03124c1bf1a67897ec"
+    }
+  ]
+}

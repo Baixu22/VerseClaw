@@ -1,0 +1,232 @@
+{
+  "schema": "ExperienceRequestDevelopmentVerification/v1",
+  "node": "TF-1000",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-request-relay",
+  "status": "development-verified",
+  "candidate": {
+    "sourceCommit": "930d3f36ce6e798979a1c8a0be62d82322787867",
+    "sourceTree": "da430b3f919b4abb634a7ce7f5a8964a8e540ebe",
+    "integratedUpstream": "176ce7b8b",
+    "sourceBindings": {
+      "shared/knowledge/experience.ts": {
+        "blob": "e9063d59a0d2b20eb128e31672d6549fda6f6c93",
+        "worktreeSha256": "85acafd63823302871d84ea38ace18a37aa6ce3905bff228209822a07a5be7b3"
+      },
+      "openclaw_runtime/src/knowledge/sekb/types.ts": {
+        "blob": "a267187bd65ac77b427b268ef2cdfa55d9f1b99a",
+        "worktreeSha256": "9fc5d2563aa0e54916cee9519f3dbc3fa6c3fba56777a22718d280c523f5790c"
+      },
+      "openclaw_runtime/src/knowledge/sekb/knowledge-store.ts": {
+        "blob": "3e1e700ad468e6f137a90ff99d09210dab63cf38",
+        "worktreeSha256": "064765e0ba5f0e68e1d7e9303e986f80825c3dab8a3cb16df03ec37471142038"
+      },
+      "openclaw_runtime/src/knowledge/sekb/harness-integration.ts": {
+        "blob": "597367817e07116634e0435103baa5505173e0f1",
+        "worktreeSha256": "00c36590246b67eb296e3c669169006a6717647ed0a094d0e01263c9534c0d25"
+      },
+      "openclaw_runtime/src/context-engine/context-final-snapshot.ts": {
+        "blob": "0f1f2d6a270325c4f5dd6cd9e0e5c5a1e0988a8f",
+        "worktreeSha256": "ad9bf404135fb5068fed4b94fa89b67970602a29f10c9e8094c10854dce737a6"
+      },
+      "openclaw_runtime/src/context-engine/experience-request.ts": {
+        "blob": "26f954300f248b7495e457e4508149fc3ff1a88e",
+        "worktreeSha256": "70f3a2f5c238cddc4c22a7cd172e9d57484561a755949cd86a01e2ac4389d91e"
+      },
+      "openclaw_runtime/src/agents/provider-transport-fetch.ts": {
+        "blob": "ab9e559814db5a8f396d24f6dc8521a2214dcbf1",
+        "worktreeSha256": "5982945633a2e5789b7b823fc6f749fcb7fd3577669fcf4507156f8103ea6d81"
+      },
+      "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts": {
+        "blob": "329e41209835bf66af768336813ade35da9ab9ba",
+        "worktreeSha256": "7e7a6f9637fc3963745bbeab229f102a21308c145504a5e394dec3904e2a8bde"
+      },
+      "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts": {
+        "blob": "4ac3808f80af41a84dd152c3d2c79de7ed8579dc",
+        "worktreeSha256": "08f6002c6f5bd2596bed20947a812694f5b7da543b896f781c443656a5d3c56a"
+      },
+      "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts": {
+        "blob": "28aca4b59d5975960d97ddc26a2b9d05866b8cea",
+        "worktreeSha256": "69730263ae15d42c11df1799fab61316ea2f6359c21df8abe251976291aa9d0e"
+      },
+      "tests/unit/autonomy-context-experience-request.test.ts": {
+        "blob": "3f9d9e8d37b306269d13ccafef29d9b8a3de0916",
+        "worktreeSha256": "9531538da2b9cec9ef6ef9bef4564c899ff840bb475ae33432dc55254265da5f"
+      },
+      "tests/unit/project-rag-sekb-attribution.test.ts": {
+        "blob": "6f181d08f538f5d0836a3306d59cfc3bc5817e04",
+        "worktreeSha256": "cd7932d73e85d9a5331246588400ce7f270dd45d5154cbb1bd9956f690ae7760"
+      },
+      "tests/unit/rsi-adoption-attribution.test.ts": {
+        "blob": "ffabde67882296c2c467513f7b3150d2c18cb0f0",
+        "worktreeSha256": "3b55e61083fdacbe01f656f59114ee1ac0e85c167237496090d089f098dc5c28"
+      },
+      "tests/unit/autonomy-context-runtime-loop.test.ts": {
+        "blob": "03cfabfdeae4975953d40fc27d5768e4edf5f701",
+        "worktreeSha256": "77821899a852d862465f69ef987696ca21b611d3e9a8c00e6b572913cf124df4"
+      },
+      "tests/unit/autonomy-context-model-call.test.ts": {
+        "blob": "2e33c865e411a6fa887fa26a671229ffdf13d43b",
+        "worktreeSha256": "a6f67786e1ecd8e511ad23d7ac5a555863cfd59281b8162856b7e1a624eb892f"
+      },
+      "tests/unit/autonomy-context-permission.test.ts": {
+        "blob": "b6728b30e05325773b2674f79d9aa4f0e3f404ce",
+        "worktreeSha256": "bd099b2aff66e5bb888e219b3983cbc03e0024761c80fd5f19d1231418a8b176"
+      },
+      "tests/unit/autonomy-context-working-view-recovery.test.ts": {
+        "blob": "e172f5466e4b988d1f0c50e3aebf381f4cdd52cf",
+        "worktreeSha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+      },
+      "tests/unit/autonomy-context-experience-selection.test.ts": {
+        "blob": "31212dd13dc721b3e4addf0b0a79480edb82e5be",
+        "worktreeSha256": "ef76ba866e3e3c1b9f98ceb5b490f4af210f768ce84a7abe0806be14c60cb3df"
+      },
+      "harness/specs/tasks/autonomy-context-c09.md": {
+        "blob": "5c78de448657bf5eb5564b10397b136a0579085d",
+        "worktreeSha256": "9672b2b226ec5123f2edc0434f4a1cdba73c5567155fdc157c40a1bf9fd7740e"
+      }
+    }
+  },
+  "tests": [
+    {
+      "file": "focused-r4.json",
+      "sha256": "11e0c1a9d02ab05eb9e020c16ec1ecc6e843c4720de754bacd1fc57b8fc93c5c",
+      "passed": 79
+    },
+    {
+      "file": "integration-r1.json",
+      "sha256": "eb1e1c382050c63b2237e717e8f033fca88e504c6cd85b85c10c898a006ba968",
+      "passed": 55
+    },
+    {
+      "file": "runtime-r1.json",
+      "sha256": "e2e3fd8dcdef4c4d8c4d13ecd8d024df609a7a807d26cd4e6bd2a74a42b0a647",
+      "passed": 21
+    },
+    {
+      "file": "final-targeted.json",
+      "sha256": "0722d54ce77d26a191efa127a166f92e3d0c5eefd30a0dcb1b6293d24cd1acc1",
+      "passed": 26
+    }
+  ],
+  "uniquePassingTests": 156,
+  "checks": {
+    "nativeTypecheck": {
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "lint": {
+      "exitCode": 0,
+      "reportSha256": "ecad295903420d1d7e7946a0d04882880f2f5d7c296f561fd1beaafcdf74d659"
+    },
+    "harness": {
+      "validateExitCode": 0,
+      "dryRunExitCode": 0
+    },
+    "comms": "PASS",
+    "review": {
+      "model": "ccs-ai/gpt-6.1-sol",
+      "exitCode": 0,
+      "findings": 0,
+      "confidence": 0.91
+    }
+  },
+  "observations": {
+    "localScriptedHttpRequests": 4,
+    "experienceWireReceipts": 2,
+    "observedAdoptions": 1,
+    "independentFileGrades": 1,
+    "actualModelTokens": null,
+    "tokenUsageSource": "scripted-provider-fixture"
+  },
+  "firstFailures": [
+    {
+      "file": "live-r1-tests.json",
+      "reason": "Expected three exposures; captured requests retained experience only in the first request."
+    },
+    {
+      "file": "live-r2-tests.json",
+      "reason": "The diagnostic recorder cloned function-bearing tool schemas; JSON recording fixed the test."
+    },
+    {
+      "file": "types-r1.log",
+      "reason": "JavaScript typechecker heap exhaustion; native checker completed successfully."
+    },
+    {
+      "file": "types-native-r1.log",
+      "reason": "External temporary tsconfig needed explicit repository typeRoots."
+    },
+    {
+      "file": "autoreview-r1.json",
+      "reason": "Claimed missing finishActiveRun exposure refresh; existing first statement and direct HTTP reply regression refuted it."
+    }
+  ],
+  "remaining": [
+    "C06 and TF0950 formal combined build/Electron acceptance remains deferred.",
+    "TF1000 complete frozen opportunity matrix still needs request-bound live evaluation.",
+    "TF1001 catalog production caller and real model usage remain next development work."
+  ],
+  "retained": [
+    {
+      "path": "request-attribution/request-loop.json",
+      "sha256": "37f2fa01d6f661b8f8015b83bf515fc2e467890644168eb623ef2866c92231d0"
+    },
+    {
+      "path": "request-attribution/direct-reply.json",
+      "sha256": "0ec83abc619263206e7e4d9da5896f5a17595853782bdc233dca8420860cd93e"
+    },
+    {
+      "path": "request-attribution/review.json",
+      "sha256": "251869f1a11d3202fb6ca991967d8a1dd11ad17bac747492f37193961612a9ff"
+    },
+    {
+      "path": "request-attribution/frozen-file-replay.json",
+      "sha256": "414d2eea2470715b1e32b89d8cf03fb530396ba4fcd7706a68eb50124ffbe498"
+    },
+    {
+      "path": "request-attribution/comms.json",
+      "sha256": "66e77392381ed6ed7e6dbad5b872bd409d3388f46beeee068dfaebdb9df02112"
+    }
+  ],
+  "localEvidence": {
+    "root": "D:/tmp/autoresearch-tf1000-request-20261128",
+    "files": [
+      {
+        "file": "focused-r4.json",
+        "sha256": "11e0c1a9d02ab05eb9e020c16ec1ecc6e843c4720de754bacd1fc57b8fc93c5c"
+      },
+      {
+        "file": "integration-r1.json",
+        "sha256": "eb1e1c382050c63b2237e717e8f033fca88e504c6cd85b85c10c898a006ba968"
+      },
+      {
+        "file": "runtime-r1.json",
+        "sha256": "e2e3fd8dcdef4c4d8c4d13ecd8d024df609a7a807d26cd4e6bd2a74a42b0a647"
+      },
+      {
+        "file": "final-targeted.json",
+        "sha256": "0722d54ce77d26a191efa127a166f92e3d0c5eefd30a0dcb1b6293d24cd1acc1"
+      },
+      {
+        "file": "types-r1.log",
+        "sha256": "c73069da49a113b64071a4a45fc0330990fb1d171851b5074c90af428fc63379"
+      },
+      {
+        "file": "types-native-r1.log",
+        "sha256": "ecb4174e4d3d8d63aa3f224d9a0b4f21b6b4fbd367013c1c17841716228d8d4e"
+      },
+      {
+        "file": "types-native-final.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "file": "autoreview-r1.json",
+        "sha256": "92da8c7f276b5397a008ecf40d50d28035aaca3705914a20a472a5e9cad4abad"
+      },
+      {
+        "file": "autoreview-r2.json",
+        "sha256": "b1e0c27e180735ada196340ccf5d1ae89cd56056465ac41421e6d585dda1916f"
+      }
+    ]
+  }
+}

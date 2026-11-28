@@ -3,6 +3,21 @@ import { createHash } from "node:crypto";
 import type { AgentMessage } from "../agents/runtime/index.js";
 import type { ContextCandidateLineage, ContextCandidateProjection } from "./context-candidate.js";
 import type { TurnInjectionAccounting } from "./turn-injection-budget.js";
+import type { ContextWorkingViewBinding } from "./context-working-view-projection.js";
+import type { TaskModelUsage } from "../../../shared/task-system/trace.js";
+
+export type ContextWorkingViewWire = {
+  operationId: string;
+  revision: number;
+  projectionDigest: string;
+  finalContextDigest: string;
+  wireDigest: string;
+  inputTokenUpperBound: number;
+  outputTokens: number;
+  wireInputTokenUpperBound: number;
+  usage: "unknown";
+  wireObserved: true;
+};
 
 export const CONTEXT_FINAL_SNAPSHOT_SCHEMA = "ContextFinalSnapshot/v1" as const;
 
@@ -60,6 +75,11 @@ export type ContextFinalSnapshotInput = {
 };
 
 export type ContextFinalSnapshot = {
+  /** Whole-request usage, separate from estimated optional-catalog cost. */
+  requestUsage?: { callId: string; receipt: TaskModelUsage };
+  workingView?: ContextWorkingViewBinding;
+  /** Later transport observations do not change the sealed projection. */
+  workingViewWire?: ContextWorkingViewWire[];
   schema: typeof CONTEXT_FINAL_SNAPSHOT_SCHEMA;
   snapshotId: string;
   turnId: string;
@@ -133,6 +153,9 @@ function createSnapshot(input: ContextFinalSnapshotInput): ContextFinalSnapshot 
   });
   return {
     schema: CONTEXT_FINAL_SNAPSHOT_SCHEMA,
+    ...(input.projection.messageReplacement?.workingView
+      ? { workingView: structuredClone(input.projection.messageReplacement.workingView) }
+      : {}),
     snapshotId: `ctx-final-${createHash("sha256")
       .update(`${runId}:${attemptIndex}:${modelCallIndex}`)
       .digest("hex")
@@ -209,6 +232,45 @@ export function listContextFinalSnapshots(runId: string | undefined): ContextFin
     );
 }
 
+export function matchesContextFinalSnapshot(
+  snapshot: ContextFinalSnapshot,
+  context: { systemPrompt?: string; messages: readonly AgentMessage[] },
+): boolean {
+  return (
+    snapshot.systemPromptDigest === digest(context.systemPrompt ?? "") &&
+    snapshot.messagesDigest === digest(context.messages)
+  );
+}
+
 export function resetContextFinalSnapshotsForTests(): void {
   snapshotsByRun.clear();
+}
+
+export function recordContextRequestUsage(runId: string, attemptIndex: number, modelCallIndex: number,
+  callId: string, receipt: TaskModelUsage): void {
+  const snapshot = snapshotsByRun.get(runId)?.get(snapshotKey(attemptIndex, modelCallIndex));
+  if (!snapshot) throw new Error("CONTEXT_USAGE_SNAPSHOT_MISSING");
+  const value = { callId, receipt: structuredClone(receipt) };
+  if (snapshot.requestUsage && digest(snapshot.requestUsage) !== digest(value))
+    throw new Error("CONTEXT_USAGE_CONFLICT");
+  snapshot.requestUsage = value;
+}
+
+export function recordContextWorkingViewWire(
+  runId: string,
+  attemptIndex: number,
+  modelCallIndex: number,
+  receipt: ContextWorkingViewWire,
+): void {
+  const snapshot = snapshotsByRun.get(runId)?.get(snapshotKey(attemptIndex, modelCallIndex));
+  if (
+    !snapshot?.workingView ||
+    snapshot.workingView.operationId !== receipt.operationId ||
+    snapshot.workingView.revision !== receipt.revision ||
+    snapshot.workingView.digest !== receipt.projectionDigest
+  )
+    throw new Error("CONTEXT_WORKING_VIEW_WIRE_IDENTITY_MISMATCH");
+  const receipts = (snapshot.workingViewWire ??= []);
+  if (!receipts.some((prior) => prior.wireDigest === receipt.wireDigest))
+    receipts.push(structuredClone(receipt));
 }

@@ -1699,6 +1699,7 @@ export async function runEmbeddedAgent(
               workspaceDir: resolvedWorkspace,
               workspaceId: params.workspaceId,
               chatKnowledgeRefs: params.chatKnowledgeRefs,
+              experienceCatalog: params.experienceCatalog,
               cwd: params.cwd,
               agentDir,
               config: params.config,

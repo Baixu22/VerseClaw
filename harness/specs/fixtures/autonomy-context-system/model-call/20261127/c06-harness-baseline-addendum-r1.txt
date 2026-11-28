@@ -1,0 +1,14 @@
+C06 Harness基线失败补证 r1
+reviewer: ccs-ai/gpt-6.1-sol
+driven_by: agent
+actor: codex-c06-harness-baseline-addendum
+日期: 2026-11-27 Asia/Shanghai
+结论: 原58通过/1失败已独立确认；当前缺失字段诊断单独确认。C06 accepted-development结论维持，正式组合验收账继续保留此失败。
+原harnessci-r1-vitest.json有59项测试：58 passed、1 failed。唯一失败为harness-spec-lifecycle.test.ts的task spec lifecycle covers every checked-in task spec without lifecycle gaps；failureMessages仅含expected [ Array(1) ] to deeply equal []和调用栈，没有展开spec文件名或字段。
+随后主agent直接运行原scripts/check-spec-lifecycle.mjs的当前诊断日志spec-lifecycle-current-r1.log明确写明observability-run-reading.md missing required field lifecycleStatus；当前该spec frontmatter确实缺少lifecycleStatus。诊断字段属于当前源码检查，不回填成原Vitest JSON已记录的文本。原失败产物保持不动。
+本补证填补最终验收r1中原始路径未定位的记录；原报告不覆盖。独立agent未运行测试或诊断命令，只读核对原JSON、当前日志与源码。
+SHA256:
+386e942c2930c0959a5373024394a4df20b369c90084ec5e9f6f36cf2e60710e  D:\tmp\autonomy-context-c06-20261127-01a21bcc\harnessci-r1-vitest.json
+ea157f57ec69882f34358bd4b474cabdff7100ee2fed6193f4d6500adf0b9739  D:\tmp\autonomy-context-c06-20261127-01a21bcc\spec-lifecycle-current-r1.log
+0c0aae541175ba39e0a3fcfc05076cb655d295fd5d810c042f2ae2699377996e  D:\ClawX-work\autonomy-context-c04-20261126\harness\specs\tasks\observability-run-reading.md
+b06eb534725cd3941048076d5c1fd73941be8eb0110b7c768d37f17da967ae02  D:\ClawX-work\autonomy-context-c04-20261126\scripts\check-spec-lifecycle.mjs

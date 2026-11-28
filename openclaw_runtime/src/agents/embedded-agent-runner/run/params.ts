@@ -142,6 +142,8 @@ export type RunEmbeddedAgentParams = {
   workspaceFingerprint?: string;
   /** KS-04: DCS-admitted typed knowledge refs to inject via dcs-knowledge candidates. */
   chatKnowledgeRefs?: ResolvedChatKnowledgeRef[];
+  /** Explicit executor control; source contents are always read from the SEKB owner. */
+  experienceCatalog?: import("../experience-catalog-runtime.js").ExperienceCatalogRunOptions;
   agentDir?: string;
   config?: OpenClawConfig;
   skillsSnapshot?: SkillSnapshot;

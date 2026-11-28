@@ -8,6 +8,8 @@
 
 # Verse Claw
 
+运行时集成可依据任务 owner 的行动、时间与费用预算安排上下文维护，全模型窗口与增强注入字符分别核算。缓存命中率需具备输入、缓存读取与缓存写入用量。当前工作视图回读核对声明的来源pin与视图修订；读完后撤销导致正文被拒绝时，仍保留已读字节计量。证据回读复用原Task回执预留字节、保留未结算读取并去重请求。相关接口见[上下文与记忆](docs/modules/context-and-memory.md)。
+
 激活项目会同步运行时的目录与权限策略，并保留已选择的模型。
 
 空闲任务租约过期后，同一会话代次与工作树可以递增 owner epoch 接续，旧凭据随即失效；未决效果仍需对账。
@@ -147,8 +149,9 @@ Verse Claw 是基于嵌入式 OpenClaw Runtime 的 Electron 桌面应用。它�
 
 - Workspace Context 与只读 DCS context tools 在声明的健康/权限门槛下开启。
 - Runtime Memory injection、SEKB automatic writeback、Browser private network 不默认开启。
-- SEKB 按经验版本和运行记录显式采用，分别保存执行结果与独立任务判分。记忆反馈用于诊断，不参与检索排序或保留决策。详见 [RSI 证据与边界](docs/dev/rsi-capability-and-boundaries.md)。
+- SEKB 按经验版本和运行记录显式采用，分别保存执行结果与独立任务判分。显式工作视图试点还按检查点和尝试，将已解析经验引用绑定到实际 HTTP 请求及其产生的工具行动。记忆反馈用于诊断，不参与检索排序或保留决策。详见 [RSI 证据与边界](docs/dev/rsi-capability-and-boundaries.md)。
 - 受控 RSI prompt 研究记录父版本、训练归因和冻结验证裁决，待测候选绑定独立封存的评估计划。
+- 显式经验目录实验支持无经验、完整合规、条件及等规模随机四臂。请求报告分别记录提供、最终保留及实际送达的条目，详见[请求采集合同](harness/specs/tasks/autonomy-context-c09.md)。
 - VToken 已退役；旧环境变量/配置不能重新启用生产 assembly 或 sidecar。
 - VerseGit 与 VerseShell 仍默认关闭；宿主接入保留下述职责与权限边界。
 - Dreams 已退役；Image Generation 是开发者/测试门槛，不是正常产品导航。
@@ -371,6 +374,8 @@ Verse Claw 基于 [OpenClaw](https://github.com/openclaw/openclaw) 与 ValueCell
 
 ### 持久任务执行
 
+取消任务会等待原运行和待结算效果结束。会话恢复后经身份核对保留任务绑定，只读分支可以查询会话历史；迟到的消息与任务操作响应保持在原会话和工作区。
+
 子代理详情按当前会话读取任务 owner 的验收状态。任务 owner 接受核验证据后，可刷新查看已验收结果。验证回执与任务 owner 验收分别显示；账本中的 worker 链接打开对应 transcript 面板。
 
 “任务账本 → 持久任务”保存独立于聊天历史的目标、约束与验收检查。同一仓库的本地 Git 工作树共享任务领取；执行前核对会话归属，模型请求前恢复当前目标。验收可使用精确文件内容检查，或带输入文件清单的命令检查；命令仍通过现有工具权限执行。详见[任务系统架构](docs/dev/durable-task-system/PLAN.md)。
@@ -409,6 +414,8 @@ Git 与存储页删除的最终归属检查和原生删除，与任务建库、�
 
 项目连续上下文按绑定任务读取已接受事实，并在发送前复核负责人身份。交接保留目标、约束、待决事项、进度和产物引用；文件缺失或变化会明确标注，关键上下文超出预算时停止发送并返回原因。
 
+压缩和交接投影保留结构化条目的验证状态、否定结论、临时范围及逐项证据引用。已接受的 Working Context 保留原负责人状态；约束修订保留与被替代记录的关系。未确认当前轮次的临时约束只保留为历史引用。
+
 系统总览可为已绑定的项目派发下一项就绪任务，无需切换活动工作区；派发继续使用该项目的权限和预算。全局暂停阻止新派发和受管效果准入，已准入效果可结清；单项目恢复不能绕过全局暂停。
 
 项目配置支持独占 Agent 的类型化预览，可选择已配置且费用不增加的模型、增加工具限制或降低上下文上限。应用后核对 Runtime 代际与已加载值；重载失败仅回滚本次字段。重开应用后，可从项目卡恢复待确认或降级操作。
@@ -430,6 +437,8 @@ ACP 在统一恢复模式下将原请求、运行时身份、输出边界和已�
 ensure/status 身份写入的 ACK 丢失后，按原 ACP 行与当前 Session 世代确认已提交结果。Goal-wake 通过同一 authority 对账原 durable helper 与 task，校验 nonce 和 Session epoch，先保存 task 终态再清理文件；重启后沿既有 Mission CAS 推进待处理 wait，保持原 helper 身份。
 
 当前会话的运行任务和生命周期操作结束后，手动压缩恢复可用。
+
+显式开启 `runtime.contextFamily.workingView.enabled` 试点后，可先用 `context_read` 获取当前修订和来源 pin，再用 `context_update` 整理笔记或工具观察供下一次模型调用使用。运行时在发送前核对原任务与权限 owner，分别记录投影和实际传输观察。配置与限制见[上下文模块](docs/modules/context-and-memory.md)。
 
 global 会话的分支和命令 hook 使用所选 agent，未指定时采用配置的默认 agent。
 
