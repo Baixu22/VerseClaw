@@ -1,6 +1,7 @@
 import { KnowledgeStore } from "../../knowledge/sekb/knowledge-store.js";
 import { RetrievalEngine } from "../../knowledge/sekb/retrieval-engine.js";
 import { isSekbEnabled } from "../../knowledge/sekb/feature-flags.js";
+import { getPrincipleVersion } from "../../knowledge/sekb/types.js";
 // Role-first orchestration gateway methods.
 //
 // Exposes the role registry, team templates, and orchestrator planning/execution
@@ -16,9 +17,11 @@ import { realpath } from "node:fs/promises";
 import { resolveAgentWorkspaceDir, resolveSessionAgentId } from "../../agents/agent-scope.js";
 import { getSessionEntry } from "../../config/sessions/store.js";
 import { resolveStorePath } from "../../config/sessions/paths.js";
+import { resolveRuntimeConfigCacheKey } from "../../config/runtime-snapshot.js";
 import { normalizeSourceRefV2 } from "../../runtime-core/knowledge-owner-read.js";
 import {
   createProductionChatKnowledgeSourceAdapters,
+  RoleMemoryChatKnowledgeSourceAdapter,
   SekbChatKnowledgeSourceAdapter,
 } from "../../context-engine/chat-knowledge-source-adapters.js";
 import { ErrorCodes, errorShape } from "../../../packages/gateway-protocol/src/index.js";
@@ -505,6 +508,7 @@ function ownerReadHandler(
       return;
     }
     const cfg = context.getRuntimeConfig();
+    const configRevision = resolveRuntimeConfigCacheKey(cfg);
     const agentId = resolveSessionAgentId({
       config: cfg,
       sessionKey: identity.agentSessionKey as string,
@@ -540,18 +544,35 @@ function ownerReadHandler(
       sessionId: identity.sessionId as string,
       egressProviderRefs: readStringArray(identity.egressProviderRefs),
     };
-    const currentIdentity = async () => {
+    const identityIsCurrent = () => {
+      const currentConfig = context.getRuntimeConfig();
+      if (
+        resolveRuntimeConfigCacheKey(currentConfig) !== configRevision ||
+        resolveSessionAgentId({
+          config: currentConfig,
+          sessionKey: readIdentity.agentSessionKey,
+        }) !== agentId
+      )
+        return false;
       const current = getSessionEntry({
         agentId,
         sessionKey: readIdentity.agentSessionKey,
-        storePath: resolveStorePath(cfg.session?.store, { agentId }),
+        storePath: resolveStorePath(currentConfig.session?.store, { agentId }),
       });
       return (
         current?.sessionId === readIdentity.sessionId &&
         current?.workspaceId === entry?.workspaceId &&
-        (await canonicalPath(current?.workspaceDir ?? resolveAgentWorkspaceDir(cfg, agentId))) ===
-          (await canonicalPath(readIdentity.workspaceDir))
+        current?.workspaceDir === entry?.workspaceDir
       );
+    };
+    const currentIdentity = async () => {
+      if (!identityIsCurrent()) return false;
+      const currentRoot = await canonicalPath(
+        entry?.workspaceDir ?? resolveAgentWorkspaceDir(cfg, agentId),
+      );
+      const expectedRoot = await canonicalPath(readIdentity.workspaceDir);
+      // Path IO can yield across a session rebind; sample its identity once more before return.
+      return currentRoot === expectedRoot && identityIsCurrent();
     };
     if (mode === "experience-search") {
       try {
@@ -579,6 +600,7 @@ function ownerReadHandler(
             title: principle.title,
             lookup: `sekb:${principle.principle_id}`,
             corpus: "all",
+            revision: getPrincipleVersion(principle),
           });
           if (result.status !== "resolved") continue;
           const snapshot = result.resolved.ownerSnapshot;
@@ -599,7 +621,29 @@ function ownerReadHandler(
           respond(true, { status: "denied", reason: "invalid_context", candidates: [] });
           return;
         }
-        respond(true, { status: "admitted", requestId, candidates });
+        const currentConfig = context.getRuntimeConfig();
+        if (!isSekbEnabled(currentConfig)) {
+          respond(true, { status: "denied", reason: "denied", candidates: [] });
+          return;
+        }
+        const currentAdapter = new SekbChatKnowledgeSourceAdapter(store, {
+          cfg: currentConfig,
+          identity: readIdentity,
+        });
+        const currentCandidates = candidates.flatMap((candidate) => {
+          const read = currentAdapter.resolveCurrent({
+            id: candidate.principle_id,
+            title: candidate.title,
+            lookup: `sekb:${candidate.principle_id}`,
+            corpus: "all",
+            sourceRef: candidate.sourceRef,
+          });
+          const snapshot = read.status === "resolved" ? read.resolved.ownerSnapshot : undefined;
+          return snapshot
+            ? [{ ...candidate, sourceRef: snapshot.source, content: snapshot.content, snapshot }]
+            : [];
+        });
+        respond(true, { status: "admitted", requestId, candidates: currentCandidates });
       } catch {
         respond(true, { status: "denied", reason: "denied", candidates: [] });
       }
@@ -630,7 +674,26 @@ function ownerReadHandler(
           return;
         }
         let recorded = 0;
+        const currentConfig = context.getRuntimeConfig();
+        if (!isSekbEnabled(currentConfig)) {
+          respond(true, { success: false, recorded: 0 });
+          return;
+        }
+        const currentAdapter = new SekbChatKnowledgeSourceAdapter(store, {
+          cfg: currentConfig,
+          identity: readIdentity,
+        });
         for (const pin of admitted) {
+          if (
+            currentAdapter.resolveCurrent({
+              id: pin.subjectId,
+              title: pin.subjectId,
+              lookup: `sekb:${pin.subjectId}`,
+              corpus: "all",
+              sourceRef: pin,
+            }).status !== "resolved"
+          )
+            continue;
           const result = store.record_adoption(pin.subjectId, {
             schemaVersion: "RsiExperienceAttribution/v1",
             principleVersion: pin.revision,
@@ -673,14 +736,24 @@ function ownerReadHandler(
       return;
     }
     try {
-      const result = await owner.resolve({
+      const intent = {
         id: reference!.subjectId,
         title: reference!.subjectId,
         lookup: reference!.subjectId,
-        corpus: mode === "memory" ? "memory" : "all",
+        corpus: mode === "memory" ? ("memory" as const) : ("all" as const),
         sourceRef: reference,
-      });
+      };
       if (!(await currentIdentity())) {
+        respond(true, { status: "denied", reason: "invalid_context" });
+        return;
+      }
+      // Read the owner after path IO, so a correction during identity checks cannot return stale bytes.
+      const result =
+        owner instanceof SekbChatKnowledgeSourceAdapter ||
+        owner instanceof RoleMemoryChatKnowledgeSourceAdapter
+          ? owner.resolveCurrent(intent)
+          : await owner.resolve(intent);
+      if (!identityIsCurrent()) {
         respond(true, { status: "denied", reason: "invalid_context" });
         return;
       }

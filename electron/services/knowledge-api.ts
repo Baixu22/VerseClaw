@@ -5345,13 +5345,18 @@ export function createKnowledgeApi({
 
       try {
         const corpus = scope === 'memory' ? 'memory' : scope === 'all' ? 'all' : 'wiki';
+        const memoryReadScope = scope === 'memory' ? await prepareKnowledgeReadScope(gatewayManager, {
+          sessionKey: payload.sessionKey, workspaceId: payload.workspaceId ?? undefined,
+        }) : undefined;
         const retrieval = scope !== 'memory' ? await retrieveFromOwner({
           query: decision.query, mode, profile: payload.profile,
           sessionKey: payload.sessionKey, workspaceId: payload.workspaceId,
         }) : undefined;
         const result = retrieval ?? await rpc<Record<string, unknown>>('wiki.search', {
           query: decision.query, maxResults: ROUTER_BUDGET.maxReferences, corpus,
+          readIdentity: memoryReadScope!.identity,
         }, RETRIEVAL_PROFILES.local.deadlineMs);
+        if (memoryReadScope) await assertKnowledgeReadScopeCurrent(gatewayManager, memoryReadScope);
         const rows = getRouteSearchRows(result);
         const wikiCandidates = routeCandidatesFromSearch(result, corpus, mode, decision.reason);
         const runtimeLessonSignal = runtimeLessonsRequested && mode !== 'auto-read'
@@ -5384,6 +5389,7 @@ export function createKnowledgeApi({
           runtimeLessonsRequested,
           runtimeLessonsIncluded: runtimeLessonResult?.runtimeLessons.included ?? false,
         });
+        if (memoryReadScope) await assertKnowledgeReadScopeCurrent(gatewayManager, memoryReadScope);
         return {
           success: true,
           decision: routeDecision,

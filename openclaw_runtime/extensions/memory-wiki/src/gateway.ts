@@ -1,6 +1,10 @@
 // Memory Wiki plugin module implements gateway behavior.
 import { formatErrorMessage } from "openclaw/plugin-sdk/error-runtime";
-import { normalizeSourceRefV2, resolveDefaultAgentId } from "openclaw/plugin-sdk/memory-host-core";
+import {
+  normalizeSourceRefV2,
+  resolveDefaultAgentId,
+  resolveSessionAgentId,
+} from "openclaw/plugin-sdk/memory-host-core";
 import { readPositiveIntegerParam } from "openclaw/plugin-sdk/param-readers";
 import type { OpenClawConfig, OpenClawPluginApi } from "../api.js";
 import { applyMemoryWikiMutation, normalizeMemoryWikiMutationInput, readMemoryWikiLifecycleMetadata } from "./apply.js";
@@ -122,7 +126,10 @@ function respondError(respond: GatewayRespond, error: unknown) {
 function resolveGatewayAgentId(
   requestParams: Record<string, unknown>,
   appConfig: OpenClawConfig | undefined,
+  identity: MemoryWikiReadIdentity,
 ): string | undefined {
+  if (appConfig && identity.agentSessionKey)
+    return resolveSessionAgentId({ config: appConfig, sessionKey: identity.agentSessionKey });
   return (
     readStringParam(requestParams, "agentId") ??
     (appConfig ? resolveDefaultAgentId(appConfig) : undefined)
@@ -802,13 +809,14 @@ export function registerMemoryWikiGatewayMethods(params: {
         const searchBackend = readEnumParam(requestParams, "backend", WIKI_SEARCH_BACKENDS);
         const searchCorpus = readEnumParam(requestParams, "corpus", WIKI_SEARCH_CORPORA);
         const mode = readEnumParam(requestParams, "mode", WIKI_SEARCH_MODES);
-        const agentId = resolveGatewayAgentId(requestParams, appConfig);
+        const agentId = resolveGatewayAgentId(requestParams, appConfig, identity);
         respond(
           true,
           await searchMemoryWiki({
             config,
             appConfig,
             ...(agentId ? { agentId } : {}),
+            agentSessionKey: identity.agentSessionKey,
             query,
             maxResults,
             searchBackend,
@@ -894,11 +902,11 @@ export function registerMemoryWikiGatewayMethods(params: {
         const lineCount = readPositiveIntegerParam(requestParams, "lineCount");
         const searchBackend = readEnumParam(requestParams, "backend", WIKI_SEARCH_BACKENDS);
         const searchCorpus = readEnumParam(requestParams, "corpus", WIKI_SEARCH_CORPORA);
-        const agentId = resolveGatewayAgentId(requestParams, appConfig);
         const sourceRef = normalizeSourceRefV2(requestParams.sourceRef);
         if (requestParams.sourceRef !== undefined && !sourceRef)
           throw new Error("Invalid SourceRef/v2 pin.");
         const identity = readIdentity(requestParams, client);
+        const agentId = resolveGatewayAgentId(requestParams, appConfig, identity);
         // A pinned read preserves the owner bytes sealed by retrieval and indexing.
         if (!sourceRef) await syncImportedSourcesIfNeeded(config, appConfig);
         respond(
@@ -907,6 +915,7 @@ export function registerMemoryWikiGatewayMethods(params: {
             config,
             appConfig,
             ...(agentId ? { agentId } : {}),
+            agentSessionKey: identity.agentSessionKey,
             lookup,
             fromLine,
             lineCount,

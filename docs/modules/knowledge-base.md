@@ -21,6 +21,8 @@ Verse Claw 的 Knowledge 是本地 Markdown/wiki-first 的受治理项目知识�
 
 Chat Preflight 已使用统一的 owner 检索计划：FTS / dense 按 lane rank 做 RRF，显式 SourceRef 精确复读，候选记录原始分数、贡献和退化原因。SourceSet 保留检索次序，Preflight 展示来源和匹配原因，停止用检索分数生成百分比 confidence。接口与期限见[检索计划合同](../dev/project-rag/RETRIEVAL-PLAN-CONTRACT.md)。
 
+Memory 建议与搜索携带当前会话的 backend 身份，按会话所属 agent 选择来源；切换或停用 provider 后，旧结果退出。原生读取取消会及时释放等待。Runtime Lessons 按完整版本 pin 交付条件、动作和正文，并在返回及记录展示前复查来源。
+
 Research 逐项判断子问题的证据支持。某个子问题存在冲突或缺证时，保留其他已获支持的问题，整体显示部分完成与未解决的缺口。请求预算与来源复验见 [Research 合同](../dev/project-rag/RESEARCH-CONTRACT.md)。
 
 设置 → 模型与服务 → 知识运维分别显示已保存方案、向量模型、向量索引和重排配置。展开运行详情可查看当前空间与索引代际，以及当前会话最近请求的实际检索路径、降级和 DCS 保留数量。切换知识库命名空间、工作区或会话后，旧诊断会失效。

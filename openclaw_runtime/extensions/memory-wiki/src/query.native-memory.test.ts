@@ -9,7 +9,7 @@ import { searchMemoryWiki } from "./query.js";
 
 const { ownerRead, search } = vi.hoisted(() => ({ ownerRead: vi.fn(), search: vi.fn() }));
 vi.mock("openclaw/plugin-sdk/memory-host-search", () => ({
-  getActiveMemorySearchManager: async () => ({ manager: { search } }),
+  getActiveMemorySearchManager: async () => ({ manager: { search }, isCurrent: () => true }),
 }));
 vi.mock("openclaw/plugin-sdk/knowledge-retrieval", async (original) => ({
   ...(await original<typeof import("openclaw/plugin-sdk/knowledge-retrieval")>()),

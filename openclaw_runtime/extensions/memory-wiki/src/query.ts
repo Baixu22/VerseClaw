@@ -5,12 +5,14 @@ import type { MemorySearchResult } from "openclaw/plugin-sdk/memory-core-host-ru
 import {
   resolveDefaultAgentId,
   resolveSessionAgentId,
+  resolveMemorySearchConfig,
   createOwnerReadSnapshot,
   type OwnerReadSnapshotV1,
   type ReadAdmissionContextV1,
   type SourceRefV2,
 } from "openclaw/plugin-sdk/memory-host-core";
 import { getActiveMemorySearchManager } from "openclaw/plugin-sdk/memory-host-search";
+import { normalizePluginsConfig } from "openclaw/plugin-sdk/plugin-config-runtime";
 import {
   readNativeMemorySource,
   boundOwnerReadSnapshot,
@@ -1115,11 +1117,18 @@ async function resolveActiveMemoryManager(params: {
     return null;
   }
   try {
-    const { manager } = await getActiveMemorySearchManager({
+    const pluginId = normalizePluginsConfig(params.appConfig.plugins).slots.memory;
+    if (!pluginId || !resolveMemorySearchConfig(params.appConfig, agentId)) return null;
+    const owner = await getActiveMemorySearchManager({
       cfg: params.appConfig,
       agentId,
+      expectedRuntimePluginId: pluginId,
     });
-    return manager;
+    if (!owner.manager || !owner.isCurrent) return null;
+    // Shared search and unpinned reads must not publish a previous slot's result.
+    const isCurrent = () =>
+      owner.isCurrent!() && Boolean(resolveMemorySearchConfig(params.appConfig!, agentId));
+    return isCurrent() ? { manager: owner.manager, isCurrent } : null;
   } catch {
     return null;
   }
@@ -1529,6 +1538,14 @@ export async function searchMemoryWiki(params: {
   mode?: WikiSearchMode;
   readIdentity?: MemoryWikiReadIdentity;
 }): Promise<WikiSearchResult[]> {
+  const sessionKey = params.readIdentity?.agentSessionKey ?? params.agentSessionKey;
+  params = {
+    ...params,
+    agentSessionKey: sessionKey,
+    ...(params.appConfig && sessionKey
+      ? { agentId: resolveSessionAgentId({ config: params.appConfig, sessionKey }) }
+      : {}),
+  };
   const effectiveConfig = applySearchOverrides(params.config, params);
   assertSessionVisibilityAppConfig({
     config: effectiveConfig,
@@ -1569,8 +1586,9 @@ export async function searchMemoryWiki(params: {
       })
     : null;
   let rawMemoryResults = sharedMemoryManager
-    ? await sharedMemoryManager.search(params.query, { maxResults })
+    ? await sharedMemoryManager.manager.search(params.query, { maxResults })
     : [];
+  if (sharedMemoryManager && !sharedMemoryManager.isCurrent()) rawMemoryResults = [];
   if (
     params.appConfig &&
     shouldEnforceSessionVisibility(params) &&
@@ -1659,7 +1677,10 @@ export async function searchMemoryWiki(params: {
       return read.status === "admitted" ? result : null;
     }),
   );
-  return current.filter((result): result is WikiSearchResult => result !== null);
+  return current.filter(
+    (result): result is WikiSearchResult =>
+      result !== null && (result.corpus !== "memory" || sharedMemoryManager?.isCurrent() === true),
+  );
 }
 
 export async function getMemoryWikiPage(params: {
@@ -1677,6 +1698,14 @@ export async function getMemoryWikiPage(params: {
   sourceRef?: SourceRefV2;
   signal?: AbortSignal;
 }): Promise<WikiGetResult | null> {
+  const sessionKey = params.readIdentity?.agentSessionKey ?? params.agentSessionKey;
+  params = {
+    ...params,
+    agentSessionKey: sessionKey,
+    ...(params.appConfig && sessionKey
+      ? { agentId: resolveSessionAgentId({ config: params.appConfig, sessionKey }) }
+      : {}),
+  };
   const effectiveConfig = applySearchOverrides(params.config, params);
   assertSessionVisibilityAppConfig({
     config: effectiveConfig,
@@ -1853,11 +1882,13 @@ export async function getMemoryWikiPage(params: {
     }
 
     try {
-      const result = await manager.readFile({
+      if (!manager.isCurrent()) return null;
+      const result = await manager.manager.readFile({
         relPath,
         from: fromLine,
         lines: lineCount,
       });
+      if (!manager.isCurrent() || params.signal?.aborted) return null;
       return {
         corpus: "memory",
         path: result.path,

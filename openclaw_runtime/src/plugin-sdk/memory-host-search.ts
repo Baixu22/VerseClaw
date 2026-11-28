@@ -10,6 +10,8 @@ type ActiveMemorySearchPurpose = "default" | "status";
 export type ActiveMemorySearchManagerResult = {
   manager: RegisteredMemorySearchManager | null;
   error?: string;
+  /** Recheck the captured runtime owner after an asynchronous search or read. */
+  isCurrent?: () => boolean;
 };
 
 type MemoryHostSearchRuntimeModule = typeof import("./memory-host-search.runtime.js");
@@ -23,6 +25,8 @@ export async function getActiveMemorySearchManager(params: {
   cfg: OpenClawConfig;
   agentId: string;
   purpose?: ActiveMemorySearchPurpose;
+  /** Require this runtime owner; artifact-only bridges cannot satisfy this pin. */
+  expectedRuntimePluginId?: string;
 }): Promise<ActiveMemorySearchManagerResult> {
   const runtime = await loadMemoryHostSearchRuntime();
   return await runtime.getActiveMemorySearchManager(params);
