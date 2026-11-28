@@ -32,6 +32,10 @@ import { closeOpenClawAgentDatabasesForTest } from '../../openclaw_runtime/src/s
 import type { OpenClawConfig } from '../../openclaw_runtime/src/config/types.openclaw';
 import frozen from '../../harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json';
 import matrix from '../../harness/specs/fixtures/autonomy-context-system/experience-selection/request-matrix.v2.json';
+import cooldownMatrix from '../../harness/specs/fixtures/autonomy-context-system/experience-selection/cooldown-matrix.v1.json';
+import { mintContextHandle } from '../../openclaw_runtime/src/context-engine/context-folding/expand';
+import type { ExperienceOpportunity } from '../../openclaw_runtime/src/knowledge/sekb/experience-cooldown';
+import type { WorkspaceId } from '../../shared/types/identity-scope';
 import { getPrincipleVersion } from '../../openclaw_runtime/src/knowledge/sekb/types';
 import type { ExperienceSelectionArm } from '../../openclaw_runtime/src/knowledge/sekb/experience-block-bridge';
 
@@ -41,11 +45,12 @@ describe('experience at guarded physical HTTP dispatch', () => {
   const scenarios = [
     { id: 'legacy-loop', checkpoint: 'initial-import', arm: null, behavior: 'adopt' },
     { id: 'legacy-direct', checkpoint: 'initial-import', arm: null, behavior: 'direct' },
-    ...matrix.scenarios,
+    ...(process.env.CLAWX_EXPERIENCE_COOLDOWN_OUTPUT ? cooldownMatrix.scenarios : matrix.scenarios),
   ];
   it.each(scenarios)('joins real session requests and owner receipts, $id', async scenario => {
     const directReply = scenario.behavior === 'direct';
     const catalogEnabled = scenario.arm !== null;
+    const cooldownMode = 'cooldownMode' in scenario ? scenario.cooldownMode as string : undefined;
     const checkpoint = frozen.checkpoints.find(item => item.checkpointId === scenario.checkpoint)!;
     const root = mkdtempSync('D:/tmp/experience-request-loop-');
     const runId = 'experience-http-loop', turnId = runId + '-turn';
@@ -76,6 +81,9 @@ describe('experience at guarded physical HTTP dispatch', () => {
     const hookErrors: unknown[] = [];
     const contexts: unknown[] = [];
     const sourceBindings: Array<{ label: string; principleId: string; version: string; sourceDigest: string; sourceRef: SourceRefV2 }> = [];
+    const taskOwnerReceipts: Array<{ snapshotId: string; attemptIndex: number; taskId: string; runId: string; sessionId: string;
+      revision: number; checkpoint: unknown; attemptId: string }> = [];
+    let cooldownCapture: Record<string, unknown> | undefined;
     let chosen: { principleId: string; version: string } | undefined;
     let executionError: string | null = null;
     let revoked = false;
@@ -139,14 +147,18 @@ describe('experience at guarded physical HTTP dispatch', () => {
       if (catalogEnabled) {
         runtime.store.delete_principle(principleId);
         for (const label of checkpoint.inventory.map(item => item.source)) {
+          if (cooldownMode && label !== cooldownMatrix.source) continue;
           const item = frozen.sources[label as keyof typeof frozen.sources];
           const id = runtime.distiller.confirm_and_save({ cluster_summary: item.title, source_trajectory_ids: [], confidence: 1,
             suggested_principle: { principle_id: item.principle_id, title: item.title, condition: item.condition, action: item.action,
               reason: item.reason, full_content: item.full_content, task_types: [], context_tags: [item.symptom],
-              metadata: { experienceKind: 'procedural', catalogCondition: { phase: item.phase, symptom: item.symptom } } } }, null,
+              metadata: { experienceKind: cooldownMode && ['fact', 'preference', 'permission', 'constraint'].includes(cooldownMode) ? cooldownMode : 'procedural',
+                catalogCondition: { phase: item.phase, symptom: item.symptom } } } }, null,
             { sessionId, sourceSystem: 'sekb', drivenBy: 'agent', actor: matrix.actor });
           // Keep owner ordering independent of wall-clock resolution across repeated runs.
           runtime.store.update_principle(id, { updated_at: `2026-11-27T00:00:${String(sourceBindings.length + 1).padStart(2, '0')}Z` });
+          if (cooldownMode === 'pinned') runtime.store.update_principle(id, { pinned: true });
+          if (cooldownMode === 'critical') runtime.store.update_principle(id, { criticality: 'critical' });
           const retained = runtime.store.get_principle(id);
           const pinned = await new SekbChatKnowledgeSourceAdapter(runtime.store, { cfg,
             identity: { sessionId, agentSessionKey: sessionKey, workspaceId: 'ws-experience', workspaceDir: root, egressProviderRefs: ['openai'] },
@@ -156,17 +168,56 @@ describe('experience at guarded physical HTTP dispatch', () => {
             sourceRef: pinned.resolved.ownerSnapshot.source });
         }
       }
+      let cooldown: { policy: typeof cooldownMatrix.policy; opportunities: ExperienceOpportunity[] } | undefined;
+      if (cooldownMode) {
+        const binding = sourceBindings[0];
+        const receiptFiles: Record<string, string> = {};
+        const captureOpportunity = async (index: number, applicable: boolean, offered: boolean): Promise<ExperienceOpportunity> => {
+          const scope = { taskId: task.contract.taskNodeId, runId: 'prior-run', sessionId, checkpointId: 'verify', attemptId: 'prior-attempt', requestId: 'prior-' + index };
+          const handles = [];
+          for (const kind of ['condition', 'selection'] as const) {
+            const file = `opportunity-${index}-${kind}.json`;
+            const content = JSON.stringify({ schema: 'ExperienceOpportunityReceipt/v1', kind, sequence: index, scope, source: binding.sourceRef, applicable, offered, selected: false });
+            writeFileSync(join(root, file), content); receiptFiles[file] = content;
+            const minted = await mintContextHandle({ owner: 'workspace-file', resourceId: file }, { workspaceRoot: root,
+              requester: { workspaceId: 'ws-experience' as WorkspaceId, sessionId, actor: 'host', depth: 0 } });
+            if (!minted.ok) throw Error('Cannot mint cooldown receipt');
+            handles.push(minted.handle);
+          }
+          return { sequence: index, scope, source: binding.sourceRef, applicable, offered, selected: false, evidenceRefs: ['opportunity-' + index],
+            receipts: { condition: handles[0], selection: handles[1] } };
+        };
+        const history = cooldownMode === 'absent' ? [await captureOpportunity(0, false, false)]
+          : cooldownMode === 'never' ? [await captureOpportunity(0, true, false)]
+          : await Promise.all([0, 1, 2].slice(0, cooldownMode === 'insufficient' ? 2 : 3).map(index => captureOpportunity(index, true, true)));
+        if (['recovered', 'revoked', 'opposite'].includes(cooldownMode)) history.push(await captureOpportunity(3, false, false));
+        if (cooldownMode === 'missing') {
+          writeFileSync(join(root, 'opportunity-0-selection.json'), '{}'); receiptFiles['opportunity-0-selection.json'] = '{}';
+        }
+        cooldown = { policy: { ...cooldownMatrix.policy, enabled: cooldownMode !== 'disabled' }, opportunities: history };
+        const original = runtime.store.get_principle(binding.principleId);
+        if (cooldownMode === 'revoked') runtime.store.archive_principle(binding.principleId);
+        cooldownCapture = { schema: 'ExperienceCooldownCapture/v1', mode: cooldownMode, policy: cooldown.policy, history, receiptFiles,
+          source: binding.sourceRef, original, before: runtime.store.get_principle(binding.principleId) };
+      }
       const catalog = catalogEnabled ? await prepareEmbeddedExperienceCatalog({ cfg, runtime, workspaceDir: root,
         workspaceId: 'ws-experience', sessionId, sessionKey, provider: 'openai', options: {
-          arm: scenario.arm as ExperienceSelectionArm, phase: checkpoint.phase, symptoms: checkpoint.symptoms, checkpointId: checkpoint.checkpointId,
+          arm: scenario.arm as ExperienceSelectionArm, phase: cooldownMode === 'opposite' ? 'migration' : checkpoint.phase, symptoms: checkpoint.symptoms, checkpointId: checkpoint.checkpointId,
           seedInput: matrix.seed, tokenBudget: matrix.tokenBudget,
+          ...(cooldown ? { cooldown } : {}),
           ...(['conditional', 'random-matched'].includes(scenario.arm!) ? { maxItems: matrix.smallDirectoryItems } : {}),
         } }) : undefined;
-      if (catalogEnabled) expect(catalog?.request, 'Catalog scenario must enter the Memory Pilot session scope').toBeDefined();
+      if (catalogEnabled && !['cooled', 'revoked', 'missing', 'opposite'].includes(cooldownMode ?? '')) expect(catalog?.request, 'Catalog scenario must enter the Memory Pilot session scope').toBeDefined();
+      if (cooldownCapture) Object.assign(cooldownCapture, { tracks: catalog!.cooldown, retainedHistory: structuredClone(catalog!.history), maintenance: catalog!.maintenance,
+        afterPreparation: runtime.store.get_principle(sourceBindings[0].principleId) });
+      const observedSources = cooldown?.policy.enabled ? sourceBindings.filter(binding => {
+        const principle = runtime.store.get_principle(binding.principleId);
+        return principle.status === 'active' && principle.metadata.experienceKind === 'procedural' && !principle.pinned && principle.criticality !== 'critical';
+      }) : [];
       if (catalog) await computeContextExtraSystemPrompt(undefined, cfg, { turnId, sessionId, sessionKey, runId,
         deferProjection: true, memoryProviderFactory: () => [], experienceCatalog: catalog.request }, { stages: ['memory'] });
       const observer = createEmbeddedSekbRequestObserver({ cfg, runtime, workspaceDir: root, sessionId, sessionKey, runId, turnId, attemptIndex: 0,
-        validate: catalog?.assertCurrent })!;
+        validate: catalog?.assertCurrent, observeOpportunity: catalog?.recordOpportunity })!;
       const inspect = { name: 'inspect_ledger', label: 'Inspect ledger', description: 'Verify and write the invoice ledger', parameters: Type.Object({}),
         execute: async () => {
           const invoices = new Map(frozen.taskInput.invoiceRows.map(row => [row[0], row[1]]));
@@ -202,6 +253,13 @@ describe('experience at guarded physical HTTP dispatch', () => {
       session.agent.streamFn = (selected, context, options) => {
         const restored = { ...context, systemPrompt: restoreTaskModelContext(guard, context.systemPrompt ?? '') };
         contexts.push(JSON.parse(JSON.stringify(restored)));
+        const snapshot = listContextFinalSnapshots(runId).at(-1);
+        if (snapshot) {
+          const view = tasks.assertOwner(credential);
+          taskOwnerReceipts.push({ snapshotId: snapshot.snapshotId, attemptIndex: snapshot.attemptIndex,
+            taskId: view.contract.taskNodeId, runId, sessionId, revision: view.contract.revision,
+            checkpoint: structuredClone(view.checkpoint), attemptId: view.claim!.attemptId });
+        }
         if (scenario.behavior === 'revoke' && !revoked) {
           const pin = listContextFinalSnapshots(runId).at(-1)?.budget.retainedEvidence?.units[0]?.citations[0]?.sourceRef;
           if (!pin) throw Error('Missing revocation fixture source');
@@ -213,6 +271,7 @@ describe('experience at guarded physical HTTP dispatch', () => {
       try { await session.prompt(JSON.stringify(frozen.taskInput)); }
       catch (error) { executionError = String(error); }
       const events = runtime.store.list_adoption_events();
+      const generatedOpportunities = runtime.store.query_trajectories({ task_type: 'experience-opportunity' });
       const captureDir = process.env.CLAWX_EXPERIENCE_REQUEST_OUTPUT ? join(process.env.CLAWX_EXPERIENCE_REQUEST_OUTPUT, scenario.id) : null;
       if (captureDir) {
         mkdirSync(process.env.CLAWX_EXPERIENCE_REQUEST_OUTPUT!, { recursive: true });
@@ -220,8 +279,9 @@ describe('experience at guarded physical HTTP dispatch', () => {
         writeFileSync(join(captureDir, 'raw.json'), JSON.stringify({
           namespaceId: runtime.store.get_source_namespace_id(),
           identity: { taskId: task.contract.taskNodeId, runId, sessionId, sessionKey },
-          requests, contexts, events, snapshots: listContextFinalSnapshots(runId), messages: session.messages,
+          requests, contexts, events, snapshots: listContextFinalSnapshots(runId), messages: session.messages, generatedOpportunities, taskOwnerReceipts,
           principles: runtime.store.query_principles({}), hookErrors, executionError,
+          ...(cooldownCapture ? { cooldown: cooldownCapture } : {}),
         }, null, 2));
       }
       expect(serverErrors).toEqual([]);
@@ -234,12 +294,47 @@ describe('experience at guarded physical HTTP dispatch', () => {
         const snapshots = listContextFinalSnapshots(runId);
         const first = snapshots[0];
         expect(first).toBeDefined();
-        const selection = first.budget.experienceCatalog!;
+        expect(taskOwnerReceipts.map(({ snapshotId, attemptIndex, taskId, runId, sessionId }) => ({ snapshotId, attemptIndex, taskId, runId, sessionId })))
+          .toEqual(snapshots.map(snapshot => ({ snapshotId: snapshot.snapshotId, attemptIndex: snapshot.attemptIndex,
+            taskId: task.contract.taskNodeId, runId, sessionId })));
+        if (!failedTransport && observedSources.length) {
+          expect(generatedOpportunities).toHaveLength(snapshots.length * observedSources.length);
+          expect(requests).toHaveLength(snapshots.length);
+          const ordered = [...generatedOpportunities].sort((left, right) => Number(left.metadata.sequence) - Number(right.metadata.sequence));
+          expect(new Set(ordered.map(row => row.metadata.sequence)).size).toBe(ordered.length);
+          for (const [index, row] of ordered.entries()) {
+            const opportunity = row.metadata.opportunity as ExperienceOpportunity;
+            const snapshot = snapshots.find(item => item.snapshotId === opportunity.scope.requestId);
+            expect(snapshot).toBeDefined();
+            expect(Number.isSafeInteger(row.metadata.sequence) && Number(row.metadata.sequence) >= 0).toBe(true);
+            if (index) expect(Number(row.metadata.sequence)).toBeGreaterThan(Number(ordered[index - 1].metadata.sequence));
+            expect(row.metadata).toMatchObject({ sessionId, driven_by: 'agent', actor: 'experience-catalog' });
+            const owner = taskOwnerReceipts.find(receipt => receipt.snapshotId === snapshot!.snapshotId)!;
+            expect(owner).toBeDefined();
+            expect(opportunity.scope).toEqual({ taskId: owner.taskId, runId: owner.runId, sessionId: owner.sessionId,
+              requestId: owner.snapshotId, checkpointId: digestOwnerReadContent(JSON.stringify([owner.revision, owner.checkpoint])),
+              attemptId: digestOwnerReadContent(JSON.stringify([owner.attemptId, owner.attemptIndex])) });
+            const binding = observedSources.find(item => item.principleId === opportunity.source.subjectId)!;
+            expect(binding).toBeDefined();
+            expect(opportunity.source).toEqual(binding.sourceRef);
+            const offered = snapshot!.budget.experienceCatalog?.offered.some(item => item.id === binding.principleId && item.version === binding.version) ?? false;
+            const selected = snapshot!.budget.experienceCatalog?.selected.some(item => item.id === binding.principleId && item.version === binding.version) ?? false;
+            expect(opportunity).toMatchObject({ applicable: cooldownMode !== 'opposite', offered, selected });
+            expect(opportunity.evidenceRefs).toEqual(expect.arrayContaining([snapshot!.snapshotId, snapshot!.budgetDigest]));
+          }
+          for (const snapshot of snapshots) {
+            const rows = generatedOpportunities.filter(row => (row.metadata.opportunity as ExperienceOpportunity).scope.requestId === snapshot.snapshotId);
+            expect(rows.map(row => (row.metadata.opportunity as ExperienceOpportunity).source)).toEqual(observedSources.map(binding => binding.sourceRef));
+          }
+          expect(ordered.map(row => snapshots.findIndex(snapshot => snapshot.snapshotId === (row.metadata.opportunity as ExperienceOpportunity).scope.requestId)))
+            .toEqual(snapshots.flatMap((_, index) => observedSources.map(() => index)));
+        } else expect(generatedOpportunities).toEqual([]);
+        const selection = first.budget.experienceCatalog ?? (cooldownMode ? { available: [], offered: [], selected: [] } : undefined)!;
         const selectedBindings = sourceBindings.filter(binding => selection.selected.some(item => item.id === binding.principleId && item.version === binding.version));
         const artifact = existsSync(outputFile) ? readFileSync(outputFile) : null;
         if (captureDir && artifact) writeFileSync(join(captureDir, 'artifact.json'), artifact, { flag: 'wx' });
         const outcome = artifact ? JSON.stringify(JSON.parse(artifact.toString('utf8'))) === JSON.stringify(frozen.expectedArtifact) ? 'success' : 'failure' : 'unknown';
-        const rows = checkpoint.inventory.map(label => {
+        const rows = checkpoint.inventory.filter(label => !cooldownMode || label.source === cooldownMatrix.source).map(label => {
           const binding = sourceBindings.find(item => item.label === label.source)!;
           const receipts = events.filter(item => item.status === 'accepted' && item.principleId === binding.principleId &&
             item.evidence.principleVersion === binding.version && item.evidence.request?.requestId === first.snapshotId);
@@ -265,8 +360,9 @@ describe('experience at guarded physical HTTP dispatch', () => {
           requestDigests: requests.map(digestOwnerReadContent), artifactDigest: artifact ? digestOwnerReadContent(artifact.toString('utf8')) : null,
           receipts: runtime.store.list_adoption_events() };
         if (captureDir) writeFileSync(join(captureDir, 'report.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
-        expect(rows.filter(item => item.available).map(item => item.label).sort()).toEqual(
-          checkpoint.inventory.filter(item => item.admission === 'confirmed-readable').map(item => item.source).sort());
+        expect(rows.filter(item => item.available).map(item => item.label).sort()).toEqual(cooldownMode
+          ? ['cooled', 'revoked', 'missing', 'opposite'].includes(cooldownMode) ? [] : [cooldownMatrix.source]
+          : checkpoint.inventory.filter(item => item.admission === 'confirmed-readable').map(item => item.source).sort());
         if (scenario.behavior === 'revoke') { expect(revoked).toBe(true); expect(requests).toHaveLength(0); }
         else if (scenario.behavior === 'disconnect') expect(requests.length).toBeGreaterThan(0);
         else {
@@ -284,7 +380,7 @@ describe('experience at guarded physical HTTP dispatch', () => {
           expect(selection.offered).toHaveLength(2);
           expect(selection.selected).toEqual([]);
         }
-        if (scenario.arm === 'conditional') {
+        if (scenario.arm === 'conditional' && !cooldownMode) {
           expect(rows.filter(item => item.selected).every(item => item.applicable)).toBe(true);
           expect(rows.some(item => item.applicable && !item.selected)).toBe(true);
         }

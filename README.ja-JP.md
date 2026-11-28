@@ -154,6 +154,7 @@ Verse Claw は、組み込み OpenClaw Runtime 上に構築された Electron �
 - SEKB は原則のバージョンと実行に紐づく明示的な採用を記録し、実行結果と独立したタスク評価を分けて保存します。明示的な作業ビューの試行では、解決済みの経験参照をチェックポイントと試行ごとに実際の HTTP リクエストおよびそこから生じたツール操作に紐づけます。メモリのフィードバックは診断に使用し、検索順位や保持判断には影響しません。[RSI の証拠と境界](docs/dev/rsi-capability-and-boundaries.md) を参照してください。
 - 制御された RSI prompt 研究では親バージョン、学習証拠の帰属、固定した検証の判断を記録します。候補は独立して封印した評価計画に紐づけます。
 - 明示的な経験カタログ実験では、経験なし、適格な全件、条件付き、同規模のランダム抽出を比較できます。提供、最終保持、実際の送信を別々に記録します。[リクエスト収集の契約](harness/specs/tasks/autonomy-context-c09.md)を参照してください。
+- 任意の手順的経験は、検証済みの選択機会に基づいて有効なカタログから外れ、条件の再出現時に復帰できます。原本と固定・重要な項目を保持し、既存のownerで復帰後の採用と読込コストを記録します。
 - VToken は retired。旧 env/config では production assembly / sidecar を再有効化できません。
 - VerseGit と VerseShell は既定で無効です。ホスト統合は以下の責務と権限の境界を維持します。
 - Dreams は retired。Image Generation は developer/test gate で、通常の製品 navigation ではありません。

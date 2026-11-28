@@ -6,6 +6,9 @@ scenario: gateway-backend-communication
 taskType: runtime-bridge
 intent: 找出正确经验在哪一步被漏掉，并检验条件筛选及可逆冷却能否减少误用。
 touchedAreas:
+  - harness/specs/rules/autonomy-context-system-contract.md
+  - scripts/run-experience-cooldown.mts
+  - tests/unit/autonomy-context-cooldown.test.ts
   - openclaw_runtime/src/agents/usage.ts
   - tests/unit/deepseek-prompt-cache-runtime.test.ts
   - scripts/run-experience-live-matrix.mjs
@@ -186,6 +189,20 @@ C01 冻结候选 `5e8c2e2861bb87d33149a2a284430fe204bb1f63` 的离线回放中�
 物理发送前重新检查SEKB总开关的当前配置及环境覆盖。异步owner回读成功后，同步发送检查使用新准入快照的有效期，保持冻结的来源pin和原投影不变；新准入本身过期仍拒绝发送。
 
 冷却机会的 `receipts.condition` 和 `receipts.selection` 使用原 ContextHandle。回读内容为 `ExperienceOpportunityReceipt/v1`，分别标记 kind=condition/selection，绑定相同 scope 和完整 source pin，并记录 applicable 或 offered/selected。运行时沿 owner 验证句柄、作用域、版本和内容后重建机会；声明中的布尔值不作为证据。缺记录、错身份、截断或字节漂移记为 unknown，不据此冷却或恢复。
+
+TF-1002机会回执另绑定执行器单调`sequence`，按序重建状态。原SEKB SQLite以不可覆盖的trajectory保存已见机会引用，同一workspace/session/namespace随后从owner回读；调用方漏行或传空集不会删除历史。同scope的已知与未知值合并，两个已知矛盾值拒绝。无法重建状态时暂缓可选投影并标记`unknown-opportunity-history`；后续完整窗口能够重新建立冷却及恢复状态，旧unknown保留在计数中。
+
+后续窗口需要owner回执证明新旧顺序。两份顺序回执都失效时保持暂缓；恢复顺序回执后重新按原执行顺序复算，布尔观察仍可为unknown。顺序已知的旧unknown可由后续完整窗口收敛，不使用调用方声明或数组位置猜测顺序。
+
+旧历史顺序不可读时，自动机会采集标记`unknown-history-order`并暂缓分配序号，避免与修复后的原序号冲突；恢复顺序回执后自动序号从已验证历史最大值继续。顺序已知的未知观察，可由后续已核实的条件消失与重现解除暂缓，原unknown计数保留。
+
+导入历史先沿owner回读并检查合并冲突，通过后才持久保存；会被脱敏改写的引用在写入前拒绝。已验证的最大顺序保存在原SEKB，自动编号在事务中读取当前最大值，避免较早准备的目录使用过期序号。维护账本分别记录导入、顺序记录及请求观察的写入。完整已知窗口即使包含选中机会也能解除旧unknown暂缓。
+
+真实目录请求收到HTTP响应头后，原请求观察器将任务、尝试、请求身份以及最终目录的提供/选中集合交给SEKB owner，自动保存本次适用条件与选择回执。数据库事务分配单调顺序，重放同请求保留首份记录；后续调用传空历史也能从原owner累计机会。冷却条目仍记录条件消失的请求，供下一次条件重现时恢复；关闭策略不生成这些记录。维护账本包含写入次数和耗时，磁盘写入字节未观察时为null。
+
+关闭冷却策略跳过机会读取。事实、偏好、权限、硬约束以及pinned/critical条目保持原owner路径。维护账本分别保存ContextHandle回读、owner正文读取的返回字节和单调耗时；未观察到的读取量与货币费用为unknown，维护没有模型调用时调用数为0。
+
+运行`node --import ./openclaw_runtime/node_modules/tsx/dist/loader.mjs scripts/run-experience-cooldown.mts --output-dir <新目录>`采集15个真实Session场景，输出`cooldown-recovery.json`、原请求、来源及操作回执、独立产物与完整性清单。`--verify <目录>`从文件复算。提供方为本地脚本HTTP，实际模型tokens保持null；分别报告冷却漏检、恢复耗时、恢复后采用、反条件误用及维护开销。冻结政策为3次有效机会和3项窗口，不改产品默认值。
 
 降低当前选择负担，同时保留罕用经验在以后真正适用时恢复的能力。
 

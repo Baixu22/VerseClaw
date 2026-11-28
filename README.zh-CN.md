@@ -152,6 +152,7 @@ Verse Claw 是基于嵌入式 OpenClaw Runtime 的 Electron 桌面应用。它�
 - SEKB 按经验版本和运行记录显式采用，分别保存执行结果与独立任务判分。显式工作视图试点还按检查点和尝试，将已解析经验引用绑定到实际 HTTP 请求及其产生的工具行动。记忆反馈用于诊断，不参与检索排序或保留决策。详见 [RSI 证据与边界](docs/dev/rsi-capability-and-boundaries.md)。
 - 受控 RSI prompt 研究记录父版本、训练归因和冻结验证裁决，待测候选绑定独立封存的评估计划。
 - 显式经验目录实验支持无经验、完整合规、条件及等规模随机四臂。请求报告分别记录提供、最终保留及实际送达的条目，详见[请求采集合同](harness/specs/tasks/autonomy-context-c09.md)。
+- 可选程序经验可按已核实的选择机会移出活跃目录，并在条件重现时恢复。冷却保留原件，绕过固定与关键条目，通过原owner记录恢复采用和回读开销。
 - VToken 已退役；旧环境变量/配置不能重新启用生产 assembly 或 sidecar。
 - VerseGit 与 VerseShell 仍默认关闭；宿主接入保留下述职责与权限边界。
 - Dreams 已退役；Image Generation 是开发者/测试门槛，不是正常产品导航。

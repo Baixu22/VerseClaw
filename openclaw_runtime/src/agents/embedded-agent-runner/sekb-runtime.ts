@@ -16,6 +16,7 @@ import type { StreamFn } from "../runtime/index.js";
 import {
   listContextFinalSnapshots,
   matchesContextFinalSnapshot,
+  type ContextFinalSnapshot,
 } from "../../context-engine/context-final-snapshot.js";
 import {
   runWithExperienceRequest,
@@ -196,6 +197,7 @@ export function createSekbBatchDistillationAssistant(params: {
 /** Bind optional observations to the same finalized call and Task owner as C06. */
 export function createEmbeddedSekbRequestObserver(input: {
   validate?: (sources: readonly SourceRefV2[]) => void;
+  observeOpportunity?: (scope: ExperienceRequestExposure["scope"], snapshot: ContextFinalSnapshot) => void;
   cfg?: OpenClawConfig;
   runtime?: EmbeddedSekbRuntime;
   workspaceDir: string;
@@ -236,7 +238,7 @@ export function createEmbeddedSekbRequestObserver(input: {
             ? [{ text: message.content, sources }]
             : [];
         });
-        if (!projections.length) return stream(model, context, options);
+        if (!projections.length && !input.observeOpportunity) return stream(model, context, options);
         const guard = createExecutionTaskGuard(
           input.workspaceDir,
           input.sessionKey,
@@ -273,6 +275,7 @@ export function createEmbeddedSekbRequestObserver(input: {
             check: input.validate ? () => input.validate!(projections.flatMap(item => item.sources)) : undefined,
             observe: (exposures) => {
               current = exposures;
+              input.observeOpportunity?.(scope, snapshot);
             },
           },
           () => stream(model, context, options),

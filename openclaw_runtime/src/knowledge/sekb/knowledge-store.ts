@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import type { Selectable } from "kysely";
 import { executeSqliteQuerySync, getNodeSqliteKysely } from "../../infra/kysely-sync.js";
 import {
@@ -33,7 +34,7 @@ import {
   type SekbBatchDistillationEvent,
   type SekbBatchDistillationFallbackReason,
 } from "./types.js";
-import { sanitizeTrajectoryForPersistence } from "./trajectory-redaction.js";
+import { redactSekbValue, sanitizeTrajectoryForPersistence } from "./trajectory-redaction.js";
 
 type SekbDatabase = Pick<
   OpenClawStateKyselyDatabase,
@@ -356,11 +357,29 @@ export class KnowledgeStore {
     return `sekb:${createHash("sha256").update(database.path).digest("hex")}`;
   }
 
+  assert_persistence_safe(value: unknown): void {
+    if (!isDeepStrictEqual(redactSekbValue(value), value)) throw new Error("EXPERIENCE_OPPORTUNITY_REDACTION_REQUIRED");
+  }
+
+  write_transaction<T>(operation: () => T): T {
+    return runOpenClawStateWriteTransaction(() => operation(), this.#database);
+  }
+
   /** Insert an immutable trajectory record; a competing or repeated insert keeps the first bytes. */
-  create_trajectory(trajectory: Trajectory): boolean {
-    const row = rowFromTrajectory(trajectory, this.#now().getTime());
+  create_trajectory(trajectory: Trajectory, order?: { minimum: number; peers?: string[] }): boolean {
     return runOpenClawStateWriteTransaction((database) => {
       const query = getNodeSqliteKysely<SekbDatabase>(database.db);
+      let ordered = trajectory;
+      if (order) {
+        const peers = (executeSqliteQuerySync(database.db, query.selectFrom("sekb_trajectories")
+          .selectAll().where("task_type", "in", order.peers ?? [trajectory.task_type])).rows as SekbTrajectoryRow[])
+          .map(trajectoryFromRow).filter(peer => peer.context_fingerprint.includes(trajectory.context_fingerprint[0]));
+        const sequence = peers.reduce((maximum, peer) => Math.max(maximum,
+          typeof peer.metadata.sequence === "number" ? peer.metadata.sequence : -1), order.minimum) + 1;
+        if (!Number.isSafeInteger(sequence) || sequence < 0) throw new Error("SEKB_TRAJECTORY_SEQUENCE_INVALID");
+        ordered = { ...trajectory, metadata: { ...trajectory.metadata, sequence } };
+      }
+      const row = rowFromTrajectory(ordered, this.#now().getTime());
       const result = executeSqliteQuerySync(
         database.db,
         query

@@ -22,6 +22,8 @@ appliesTo:
 - 模型编辑只进入自己的 notes 和获准的 observation/derived 投影；外部内容保持原信任等级，不能变成 system 指令、持久接受事实或新授权。
 - 经验消费保留 condition/action、来源版本、适用 scope、有效期和抑制条件。exposure、citation、adoption、operational outcome 与独立任务 grade 分开；检索或自述不证明收益。
 - 经验目录的提供回执记录桥接入口提交的条目，最终选中集合从实际保留的完整来源 pin 派生。物理发送前拒绝且零请求为确定未暴露；缺传输回执保留 unknown。发送校验只检查最终保留的版本。
+- 冷却仅作用于可选程序经验，关闭时跳过机会历史。已见机会引用由原SEKB owner保存，按回执绑定的执行顺序重建；未知记录暂缓投影，后续完整窗口可解除暂缓。事实、偏好、权限、硬约束、pinned及critical条目由原owner控制，正文与生命周期不因冷却改变。
+- 启用冷却的真实目录请求由原请求观察器自动记录适用条件和最终选择；空投影也保留条件观察。机会顺序由SEKB SQLite事务分配，重放同请求去重，关闭策略不写机会记录。
 - fork、handoff、负责人换代、restart 与任务 revision 改变时重新读取 owner；继承引用不继承 writer、权限或资源 lease。
 - native context/compaction 由 effective backend capability 决定，缺失能力不回退为双重压缩或虚假应用。
 - 整理、搜索、摘要、回读和失败重试消耗原任务预算；未知成本不能记零。缓存优化不得延迟约束修订、权限撤销或硬容量拒绝。

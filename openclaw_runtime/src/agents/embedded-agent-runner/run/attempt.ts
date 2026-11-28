@@ -2598,6 +2598,7 @@ export async function runEmbeddedAttempt(
           ? undefined
           : createEmbeddedSekbRequestObserver({
               validate: experienceCatalog?.assertCurrent,
+              observeOpportunity: params.experienceCatalog?.cooldown?.policy.enabled ? experienceCatalog?.recordOpportunity : undefined,
               cfg: params.config,
               runtime: dcsExtensionDeps?.sekbRuntime,
               workspaceDir: effectiveWorkspace,
