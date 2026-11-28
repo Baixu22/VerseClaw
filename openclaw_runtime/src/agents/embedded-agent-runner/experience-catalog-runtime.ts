@@ -1,6 +1,7 @@
 import { performance } from "node:perf_hooks";
 import { isDeepStrictEqual } from "node:util";
 import { getPrincipleVersion, experienceReadPolicy, isConfirmedPrinciple } from "../../knowledge/sekb/types.js";
+import { isSekbEnabled } from "../../knowledge/sekb/feature-flags.js";
 import { digestOwnerReadContent, evaluateOwnerReadSnapshot } from "../../runtime-core/knowledge-owner-read.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { getRuntimeConfig } from "../../config/io.js";
@@ -23,7 +24,7 @@ import {
   type ExperienceCooldownPolicy,
   type ExperienceOpportunity,
 } from "../../knowledge/sekb/experience-cooldown.js";
-import type { SourceRefV2 } from "../../runtime-core/knowledge-owner-read.js";
+import type { OwnerReadSnapshotV1, SourceRefV2 } from "../../runtime-core/knowledge-owner-read.js";
 import type { EmbeddedSekbRuntime } from "./sekb-runtime.js";
 import type { WorkspaceId } from "../../../../shared/types/identity-scope.js";
 
@@ -51,6 +52,7 @@ export async function prepareEmbeddedExperienceCatalog(input: {
   const enabled = (cfg?: OpenClawConfig) =>
     Boolean(
       input.runtime &&
+      isSekbEnabled(cfg) &&
       input.sessionKey &&
       cfg?.runtime?.contextFamily?.workingView?.enabled &&
       !isContextEnhancementKillSwitchEngaged(cfg) &&
@@ -145,6 +147,7 @@ export async function prepareEmbeddedExperienceCatalog(input: {
     if (!entry) throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_CATALOG_SOURCE_CHANGED"));
     return entry;
   });
+  const validatedSnapshots = new Map<ExperienceCatalogEntry, OwnerReadSnapshotV1>();
   return {
     request,
     cooldown,
@@ -154,7 +157,7 @@ export async function prepareEmbeddedExperienceCatalog(input: {
       if (!enabled(getRuntimeConfig())) throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_CATALOG_DISABLED"));
       for (const entry of selectedEntries) {
         const current = store.get_principle(entry.principle.principle_id);
-        const snapshot = entry.ownerSnapshot;
+        const snapshot = validatedSnapshots.get(entry) ?? entry.ownerSnapshot;
         if (!isConfirmedPrinciple(current) || getPrincipleVersion(current) !== snapshot.source.revision ||
           digestOwnerReadContent(current.full_content) !== snapshot.source.sourceDigest ||
           digestOwnerReadContent(JSON.stringify(experienceReadPolicy(current))) !== snapshot.source.policyEpoch ||
@@ -182,6 +185,8 @@ export async function prepareEmbeddedExperienceCatalog(input: {
           read.resolved.ownerSnapshot.source.policyEpoch !== entry.ownerSnapshot.source.policyEpoch
         )
           throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_CATALOG_SOURCE_CHANGED"));
+        // Refresh admission lifetime without rewriting the frozen projection or source pin.
+        validatedSnapshots.set(entry, read.resolved.ownerSnapshot);
       }
     },
   };

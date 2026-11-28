@@ -1,0 +1,14 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "3e5148024ffbd158ba7121b8767088170d186a30",
+    "tree": "03a03d3459155b24f3387c841aaf1425c1474a06",
+    "dirty": false
+  },
+  "sourceCandidateDigest": "b44a0f5029afd4d622b7f48b754e28eedd79cc03df967a875b8796cc02d3eaac",
+  "sourcePath": "harness/specs/fixtures/autonomy-context-system/experience-selection/live-matrix/20261128/capture",
+  "sourceReportSha256": "1c25a3c5219be0f369d7ecc34f6512c789b887a7c0ed82d58a46e0e44bb83c5d",
+  "requests": 25,
+  "actualModelTokens": 33226,
+  "interpretation": "Historical provider usage retains its original capture identity. Current candidate reruns owner and request controls; added offered/selected bookkeeping does not change prompt packing."
+}

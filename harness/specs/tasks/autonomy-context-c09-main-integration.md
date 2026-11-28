@@ -7,6 +7,7 @@ taskType: runtime-bridge
 diffBase: f249ac29ec947fda7daf9f81b9e459cd085701f1
 intent: 在主线候选复验TF-1000和TF-1001，保留必需的C01至C06来源并由独立子代理验收。
 touchedAreas:
+  - .gitattributes
   - README.ja-JP.md
   - README.md
   - README.ru-RU.md

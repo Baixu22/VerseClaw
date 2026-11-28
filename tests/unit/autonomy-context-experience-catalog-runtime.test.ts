@@ -38,6 +38,32 @@ function setup() {
 }
 
 describe('production catalog preparation', () => {
+  it.each(['config', 'environment'] as const)('blocks dispatch when the master gate is disabled through %s after validation', async gate => {
+    const { input, options } = setup();
+    vi.stubEnv('OPENCLAW_SEKB_ENABLED', '');
+    const catalog = (await prepareEmbeddedExperienceCatalog({ ...input, options }))!;
+    const pins = catalog.request!.entries.map(entry => entry.ownerSnapshot.source);
+    await catalog.validate(pins);
+    if (gate === 'environment') vi.stubEnv('OPENCLAW_SEKB_ENABLED', '0');
+    else setRuntimeConfigSnapshot({ ...input.cfg, runtime: { ...input.cfg.runtime,
+      contextBlock: { ...input.cfg.runtime!.contextBlock, sekb: { enabled: false } } } });
+    expect(() => catalog.assertCurrent(pins)).toThrow('EXPERIENCE_CATALOG_DISABLED');
+  });
+  it('uses a fresh admission after the original snapshot expires without changing the frozen pin', async () => {
+    const { input, options } = setup();
+    const catalog = (await prepareEmbeddedExperienceCatalog({ ...input, options }))!;
+    const original = catalog.request!.entries[0].ownerSnapshot;
+    const pins = [structuredClone(original.source)];
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse(original.context.expiresAt) + 1);
+    try {
+      expect(() => catalog.assertCurrent(pins)).toThrow('EXPERIENCE_CATALOG_SOURCE_CHANGED');
+      await catalog.validate(pins);
+      expect(() => catalog.assertCurrent(pins)).not.toThrow();
+      expect(catalog.request!.entries[0].ownerSnapshot).toEqual(original);
+      clock.mockReturnValue(Date.parse(original.context.expiresAt) + 30_002);
+      expect(() => catalog.assertCurrent(pins)).toThrow('EXPERIENCE_CATALOG_SOURCE_CHANGED');
+    } finally { clock.mockRestore(); }
+  });
   it('validates the final budget-selected source instead of the preliminary catalog', async () => {
     const { input, options, id } = setup();
     input.cfg.runtime!.memory!.injectPilot!.totalTokenBudget = 128;

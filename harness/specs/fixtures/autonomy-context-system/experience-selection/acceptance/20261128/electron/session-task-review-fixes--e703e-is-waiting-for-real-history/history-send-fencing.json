@@ -1,0 +1,41 @@
+{
+  "driven_by": "agent",
+  "actor": "session-task-fixes-electron",
+  "result": {
+    "key": "agent:main:dashboard:d40c63f5-dd43-43e9-a0bd-fc26bacdf8df",
+    "messages": [],
+    "sending": false
+  },
+  "project": {
+    "workspaceId": "review-navigation",
+    "rootPath": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r2\\test-results\\session-task-review-fixes--e703e-is-waiting-for-real-history\\navigation-workspace",
+    "sessionKey": "agent:main:session-1795871081033-reviewnavigation",
+    "generation": "2d40fda4-ba1f-4e45-8e71-669b4d1e1959"
+  },
+  "target": {
+    "ok": true,
+    "key": "agent:main:dashboard:a01dc499-9e46-4bd8-8c9c-374e7acb5591",
+    "sessionId": "035ca905-6f1a-4110-bb63-c9da7e0f0247",
+    "entry": {
+      "sessionId": "035ca905-6f1a-4110-bb63-c9da7e0f0247",
+      "sessionFile": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\electron-profiles\\verse-claw-e2e-run-kak3gw\\verse-claw-e2e-user-data-U2IL8L\\openclaw-source-state\\agents\\main\\sessions\\035ca905-6f1a-4110-bb63-c9da7e0f0247.jsonl",
+      "updatedAt": 1795871091131,
+      "label": "Nav B"
+    },
+    "runStarted": false
+  },
+  "selected": {
+    "ok": true,
+    "key": "agent:main:dashboard:d40c63f5-dd43-43e9-a0bd-fc26bacdf8df",
+    "sessionId": "baa227e1-7b45-4939-b502-8ae283a28004",
+    "entry": {
+      "sessionId": "baa227e1-7b45-4939-b502-8ae283a28004",
+      "sessionFile": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\electron-profiles\\verse-claw-e2e-run-kak3gw\\verse-claw-e2e-user-data-U2IL8L\\openclaw-source-state\\agents\\main\\sessions\\baa227e1-7b45-4939-b502-8ae283a28004.jsonl",
+      "updatedAt": 1795871091429,
+      "label": "Nav C"
+    },
+    "runStarted": false
+  },
+  "sourceDraftAfterNewSession": "C draft remains",
+  "status": "passed"
+}

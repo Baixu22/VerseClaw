@@ -183,6 +183,8 @@ C01 冻结候选 `5e8c2e2861bb87d33149a2a284430fe204bb1f63` 的离线回放中�
 
 目录校验从当前模型调用最终保留的来源 pin 取得检查集合。Memory Pilot 扣除其他贡献后可能改选更短条目；异步 owner 回读和同步发送检查均使用最终集合，未保留的条目变化不阻断请求，保留条目的归档、换版或权限变化拒绝发送。
 
+物理发送前重新检查SEKB总开关的当前配置及环境覆盖。异步owner回读成功后，同步发送检查使用新准入快照的有效期，保持冻结的来源pin和原投影不变；新准入本身过期仍拒绝发送。
+
 冷却机会的 `receipts.condition` 和 `receipts.selection` 使用原 ContextHandle。回读内容为 `ExperienceOpportunityReceipt/v1`，分别标记 kind=condition/selection，绑定相同 scope 和完整 source pin，并记录 applicable 或 offered/selected。运行时沿 owner 验证句柄、作用域、版本和内容后重建机会；声明中的布尔值不作为证据。缺记录、错身份、截断或字节漂移记为 unknown，不据此冷却或恢复。
 
 降低当前选择负担，同时保留罕用经验在以后真正适用时恢复的能力。
