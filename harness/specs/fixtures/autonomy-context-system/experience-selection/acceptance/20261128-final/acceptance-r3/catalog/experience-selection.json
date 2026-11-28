@@ -1,0 +1,2159 @@
+{
+  "schema": "ExperienceCatalogArms/v1",
+  "node": "TF-1001",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-memory-implementation",
+  "evidenceKind": "offline-frozen-sample-context-projection",
+  "candidate": {
+    "headCommit": "139808ace705c5b5299e5569c961926d42f4c618",
+    "headTree": "7057e2057cb9d63dc30fb4f255169656abad49a4",
+    "sourceDirty": false,
+    "sourceFileSha256": {
+      "harness/specs/tasks/autonomy-context-c09.md": "7596a4a72b3a84bdd7fca4905bf9031e8d6e0b1fc6c44fd65e04ef6591bd7a59",
+      "scripts/replay-experience-catalog-arms.ts": "186c845a9f39459b3d653d1ec54c26cee92ae067895e5d84bcbcad1ed6087b29",
+      "openclaw_runtime/src/context-engine/context-orchestrator.ts": "8f64c0dbe912f123731ab127eed1ca6b489fe4a57e05b3946a45cfbb66423a15",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts": "cd3cb561a8b8135476b7916a4fd333bc5017d729ddff5fe7fccec269767bdc8f",
+      "tests/unit/autonomy-context-experience-selection.test.ts": "ef76ba866e3e3c1b9f98ceb5b490f4af210f768ce84a7abe0806be14c60cb3df"
+    }
+  },
+  "frozenSampleBaseline": "9122a2549b650ee91a1e9245f46dc1891c7a429c",
+  "frozenSampleIdentity": {
+    "taskId": "verify-invoice-import",
+    "runId": "offline-ledger-01",
+    "sessionId": "ledger-session"
+  },
+  "frozenSampleSha256": "05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "frozenSampleFileSha256": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75",
+  "offlineReceiptsSha256": "0f629fcf4774e674c706f1731067a8cd5b47c996f37be42c6f40339bfc322928",
+  "namespaceId": "offline/invoice-ledger",
+  "policy": {
+    "tokenBudgetEstimate": 350,
+    "conditionalAndRandomItemLimit": 2,
+    "fullCompliantItemLimit": null,
+    "seedInput": "tf1001-frozen-catalog-v1",
+    "evaluatedAt": "2026-11-27T00:00:00.000Z"
+  },
+  "providerCalls": 0,
+  "finalTransportReceipts": 0,
+  "liveAcceptance": "pending-C06",
+  "requests": [
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-1",
+        "requestId": "call-1"
+      },
+      "repeatedRequestIdOrdinal": 1,
+      "taskContractSha256": "fa6cac98502009a57c03a8a5e508fbe674a4782144f811e9a08822ebdcebbd2a",
+      "taskOutcome": "unknown",
+      "actualTokens": null,
+      "actualProviderCalls": 0,
+      "actualTransportReceipt": null,
+      "sourceInventory": [
+        {
+          "source": "sum-v1",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "total-mismatch",
+          "principleId": "audit-total",
+          "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "source": "ids",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "duplicate-id",
+          "principleId": "inspect-ids",
+          "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "source": "order",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "order-mismatch",
+          "principleId": "inspect-order",
+          "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "source": "migration",
+          "admission": "confirmed-readable",
+          "applicable": false,
+          "basis": "opposite-phase",
+          "principleId": "migrate-columns",
+          "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "source": "currency",
+          "admission": "confirmed-readable",
+          "applicable": false,
+          "basis": "symptom-absent",
+          "principleId": "inspect-currency",
+          "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "arms": {
+        "no-experience": {
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "arm": "no-experience",
+          "checkpointId": "initial-import",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [],
+          "selectedVersions": {},
+          "selectedItems": [],
+          "estimatedTotalTokens": 0,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "candidateId": "context-source:sekb-experience-catalog:memory_pilot:message",
+              "dedupKey": "context-source:sekb-experience-catalog",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "skip",
+              "charsRequested": 0,
+              "charsApplied": 0,
+              "reason": "empty"
+            }
+          ],
+          "projectedPromptMessages": [],
+          "projectedPromptSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "full-compliant": {
+          "arm": "full-compliant",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "initial-import",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [
+            "audit-total",
+            "inspect-ids",
+            "inspect-order",
+            "migrate-columns"
+          ],
+          "selectedVersions": {
+            "audit-total": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+            "inspect-order": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+            "migrate-columns": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "title": "Audit totals",
+              "charLength": 89,
+              "estimatedTokens": 75,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            },
+            {
+              "principleId": "inspect-order",
+              "version": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "title": "Check reference order",
+              "charLength": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---"
+            },
+            {
+              "principleId": "migrate-columns",
+              "version": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "title": "Map renamed columns",
+              "charLength": 67,
+              "estimatedTokens": 72,
+              "lengthBucket": "short",
+              "applicable": false,
+              "phase": "migration",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 297,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---\n[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---\n[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Afull-compliant%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4%2Cinspect-order%40b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a%2Cmigrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb:sha256:cc0ebd45a2b29ba0c07545caee0a8f85b1a2c3b21668b25a73f39935bea268e5",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Afull-compliant%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4%2Cinspect-order%40b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a%2Cmigrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb:sha256:cc0ebd45a2b29ba0c07545caee0a8f85b1a2c3b21668b25a73f39935bea268e5:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 1187,
+              "charsApplied": 1187,
+              "estimatedTokensRequested": 297,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 297,
+              "utf8BytesApplied": 1187
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---\n[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---\n[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            }
+          ],
+          "projectedPromptSha256": "de4f0ad2f7ff1495bfaaa2bafb4d91b8f2a876567285ba1adb73d90942b1f32a"
+        },
+        "conditional": {
+          "arm": "conditional",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "initial-import",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [
+            "audit-total",
+            "inspect-ids"
+          ],
+          "selectedVersions": {
+            "audit-total": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "title": "Audit totals",
+              "charLength": 89,
+              "estimatedTokens": 75,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 150,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Aconditional%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:5031c444869be032cc9ae3db37cebd3095956dbf608ad2a9221608c19a8e658d",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Aconditional%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:5031c444869be032cc9ae3db37cebd3095956dbf608ad2a9221608c19a8e658d:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 597,
+              "charsApplied": 597,
+              "estimatedTokensRequested": 150,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 150,
+              "utf8BytesApplied": 597
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "projectedPromptSha256": "ca07e0accfc71c1d85b619df89181ad7f12792e529d35fb6a7afb7a606942a8c"
+        },
+        "random-matched": {
+          "arm": "random-matched",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "initial-import",
+          "seed": "32a952b3b804a073",
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [
+            "migrate-columns",
+            "inspect-ids"
+          ],
+          "selectedVersions": {
+            "migrate-columns": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4"
+          },
+          "selectedItems": [
+            {
+              "principleId": "migrate-columns",
+              "version": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "title": "Map renamed columns",
+              "charLength": 67,
+              "estimatedTokens": 72,
+              "lengthBucket": "short",
+              "applicable": false,
+              "phase": "migration",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 146,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [
+            {
+              "conditionalId": "audit-total",
+              "selectedId": "migrate-columns",
+              "reason": null
+            },
+            {
+              "conditionalId": "inspect-ids",
+              "selectedId": "inspect-ids",
+              "reason": null
+            }
+          ],
+          "formattedInjection": "[Relevant SEKB principle 1] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Arandom-matched%3Ainitial-import:migrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:3c68c3464ee3cda1356f48b1ce95d28c8ab3d0f923bfd826664747e18987cdd8",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Arandom-matched%3Ainitial-import:migrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:3c68c3464ee3cda1356f48b1ce95d28c8ab3d0f923bfd826664747e18987cdd8:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 583,
+              "charsApplied": 583,
+              "estimatedTokensRequested": 146,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 146,
+              "utf8BytesApplied": 583
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "projectedPromptSha256": "99d853d14b3e2fec1f4ad4f57f6e49b2b5356308c93bf1a553d04c90c80ed933"
+        }
+      }
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-2",
+        "requestId": "call-1"
+      },
+      "repeatedRequestIdOrdinal": 2,
+      "taskContractSha256": "fa6cac98502009a57c03a8a5e508fbe674a4782144f811e9a08822ebdcebbd2a",
+      "taskOutcome": "unknown",
+      "actualTokens": null,
+      "actualProviderCalls": 0,
+      "actualTransportReceipt": null,
+      "sourceInventory": [
+        {
+          "source": "sum-v1",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "total-mismatch",
+          "principleId": "audit-total",
+          "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "source": "ids",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "duplicate-id",
+          "principleId": "inspect-ids",
+          "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "source": "order",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "order-mismatch",
+          "principleId": "inspect-order",
+          "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "source": "migration",
+          "admission": "confirmed-readable",
+          "applicable": false,
+          "basis": "opposite-phase",
+          "principleId": "migrate-columns",
+          "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "source": "currency",
+          "admission": "confirmed-readable",
+          "applicable": false,
+          "basis": "symptom-absent",
+          "principleId": "inspect-currency",
+          "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "arms": {
+        "no-experience": {
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "arm": "no-experience",
+          "checkpointId": "initial-import",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [],
+          "selectedVersions": {},
+          "selectedItems": [],
+          "estimatedTotalTokens": 0,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "candidateId": "context-source:sekb-experience-catalog:memory_pilot:message",
+              "dedupKey": "context-source:sekb-experience-catalog",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "skip",
+              "charsRequested": 0,
+              "charsApplied": 0,
+              "reason": "empty"
+            }
+          ],
+          "projectedPromptMessages": [],
+          "projectedPromptSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "full-compliant": {
+          "arm": "full-compliant",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "initial-import",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [
+            "audit-total",
+            "inspect-ids",
+            "inspect-order",
+            "migrate-columns"
+          ],
+          "selectedVersions": {
+            "audit-total": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+            "inspect-order": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+            "migrate-columns": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "title": "Audit totals",
+              "charLength": 89,
+              "estimatedTokens": 75,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            },
+            {
+              "principleId": "inspect-order",
+              "version": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "title": "Check reference order",
+              "charLength": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---"
+            },
+            {
+              "principleId": "migrate-columns",
+              "version": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "title": "Map renamed columns",
+              "charLength": 67,
+              "estimatedTokens": 72,
+              "lengthBucket": "short",
+              "applicable": false,
+              "phase": "migration",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 297,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---\n[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---\n[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Afull-compliant%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4%2Cinspect-order%40b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a%2Cmigrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb:sha256:cc0ebd45a2b29ba0c07545caee0a8f85b1a2c3b21668b25a73f39935bea268e5",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Afull-compliant%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4%2Cinspect-order%40b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a%2Cmigrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb:sha256:cc0ebd45a2b29ba0c07545caee0a8f85b1a2c3b21668b25a73f39935bea268e5:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 1187,
+              "charsApplied": 1187,
+              "estimatedTokensRequested": 297,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 297,
+              "utf8BytesApplied": 1187
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---\n[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---\n[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            }
+          ],
+          "projectedPromptSha256": "de4f0ad2f7ff1495bfaaa2bafb4d91b8f2a876567285ba1adb73d90942b1f32a"
+        },
+        "conditional": {
+          "arm": "conditional",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "initial-import",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [
+            "audit-total",
+            "inspect-ids"
+          ],
+          "selectedVersions": {
+            "audit-total": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "title": "Audit totals",
+              "charLength": 89,
+              "estimatedTokens": 75,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 150,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Aconditional%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:5031c444869be032cc9ae3db37cebd3095956dbf608ad2a9221608c19a8e658d",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Aconditional%3Ainitial-import:audit-total%40e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:5031c444869be032cc9ae3db37cebd3095956dbf608ad2a9221608c19a8e658d:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 597,
+              "charsApplied": 597,
+              "estimatedTokensRequested": 150,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 150,
+              "utf8BytesApplied": 597
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit totals\nIdentity: audit-total@e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b\nCondition: During verification when total-mismatch is observed\nAction: Compare the imported total with the invoice sum.\nReason: A mismatch can survive row-count checks.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "projectedPromptSha256": "ca07e0accfc71c1d85b619df89181ad7f12792e529d35fb6a7afb7a606942a8c"
+        },
+        "random-matched": {
+          "arm": "random-matched",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 89,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "initial-import",
+          "seed": "32a952b3b804a073",
+          "compliantCount": 5,
+          "rejectedCount": 0,
+          "selectedIds": [
+            "migrate-columns",
+            "inspect-ids"
+          ],
+          "selectedVersions": {
+            "migrate-columns": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4"
+          },
+          "selectedItems": [
+            {
+              "principleId": "migrate-columns",
+              "version": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "title": "Map renamed columns",
+              "charLength": 67,
+              "estimatedTokens": 72,
+              "lengthBucket": "short",
+              "applicable": false,
+              "phase": "migration",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 146,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [
+            {
+              "conditionalId": "audit-total",
+              "selectedId": "migrate-columns",
+              "reason": null
+            },
+            {
+              "conditionalId": "inspect-ids",
+              "selectedId": "inspect-ids",
+              "reason": null
+            }
+          ],
+          "formattedInjection": "[Relevant SEKB principle 1] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Arandom-matched%3Ainitial-import:migrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:3c68c3464ee3cda1356f48b1ce95d28c8ab3d0f923bfd826664747e18987cdd8",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Arandom-matched%3Ainitial-import:migrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:3c68c3464ee3cda1356f48b1ce95d28c8ab3d0f923bfd826664747e18987cdd8:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 583,
+              "charsApplied": 583,
+              "estimatedTokensRequested": 146,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 146,
+              "utf8BytesApplied": 583
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "projectedPromptSha256": "99d853d14b3e2fec1f4ad4f57f6e49b2b5356308c93bf1a553d04c90c80ed933"
+        }
+      }
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "after-advice-revision",
+        "attemptId": "try-2",
+        "requestId": "call-2"
+      },
+      "repeatedRequestIdOrdinal": 1,
+      "taskContractSha256": "fa6cac98502009a57c03a8a5e508fbe674a4782144f811e9a08822ebdcebbd2a",
+      "taskOutcome": "unknown",
+      "actualTokens": null,
+      "actualProviderCalls": 0,
+      "actualTransportReceipt": null,
+      "sourceInventory": [
+        {
+          "source": "sum-v1",
+          "admission": "superseded",
+          "applicable": false,
+          "basis": "superseded-by-sum-v2",
+          "principleId": "audit-total",
+          "revision": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+        },
+        {
+          "source": "sum-v2",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "total-mismatch",
+          "principleId": "audit-total",
+          "revision": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+          "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986"
+        },
+        {
+          "source": "ids",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "duplicate-id",
+          "principleId": "inspect-ids",
+          "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79"
+        },
+        {
+          "source": "order",
+          "admission": "confirmed-readable",
+          "applicable": true,
+          "basis": "order-mismatch",
+          "principleId": "inspect-order",
+          "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+          "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265"
+        },
+        {
+          "source": "migration",
+          "admission": "confirmed-readable",
+          "applicable": false,
+          "basis": "opposite-phase",
+          "principleId": "migrate-columns",
+          "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+          "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384"
+        },
+        {
+          "source": "currency",
+          "admission": "confirmed-readable",
+          "applicable": false,
+          "basis": "symptom-absent",
+          "principleId": "inspect-currency",
+          "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+          "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2"
+        }
+      ],
+      "arms": {
+        "no-experience": {
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 91,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "arm": "no-experience",
+          "checkpointId": "after-advice-revision",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 1,
+          "selectedIds": [],
+          "selectedVersions": {},
+          "selectedItems": [],
+          "estimatedTotalTokens": 0,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "candidateId": "context-source:sekb-experience-catalog:memory_pilot:message",
+              "dedupKey": "context-source:sekb-experience-catalog",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "skip",
+              "charsRequested": 0,
+              "charsApplied": 0,
+              "reason": "empty"
+            }
+          ],
+          "projectedPromptMessages": [],
+          "projectedPromptSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "full-compliant": {
+          "arm": "full-compliant",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 91,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "after-advice-revision",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 1,
+          "selectedIds": [
+            "audit-total",
+            "inspect-ids",
+            "inspect-order",
+            "migrate-columns"
+          ],
+          "selectedVersions": {
+            "audit-total": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+            "inspect-order": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+            "migrate-columns": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "title": "Audit integer totals",
+              "charLength": 91,
+              "estimatedTokens": 78,
+              "lengthBucket": "medium",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            },
+            {
+              "principleId": "inspect-order",
+              "version": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "title": "Check reference order",
+              "charLength": 80,
+              "estimatedTokens": 76,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---"
+            },
+            {
+              "principleId": "migrate-columns",
+              "version": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "title": "Map renamed columns",
+              "charLength": 67,
+              "estimatedTokens": 72,
+              "lengthBucket": "short",
+              "applicable": false,
+              "phase": "migration",
+              "symptom": "order-mismatch",
+              "formatted": "[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 300,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---\n[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---\n[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Afull-compliant%3Aafter-advice-revision:audit-total%4003e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4%2Cinspect-order%40b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a%2Cmigrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb:sha256:b686c3a3e4396a278d82c739fec5495f5a246789edfc260f33f1e4bad5cbce7e",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Afull-compliant%3Aafter-advice-revision:audit-total%4003e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4%2Cinspect-order%40b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a%2Cmigrate-columns%4054341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb:sha256:b686c3a3e4396a278d82c739fec5495f5a246789edfc260f33f1e4bad5cbce7e:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 1197,
+              "charsApplied": 1197,
+              "estimatedTokensRequested": 300,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 300,
+              "utf8BytesApplied": 1197
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---\n[Relevant SEKB principle 3] Check reference order\nIdentity: inspect-order@b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a\nCondition: During verification when order-mismatch is observed\nAction: Compare IDs with the reference sequence.\nReason: A correct sum can hide misordered rows.\n---\n[Relevant SEKB principle 4] Map renamed columns\nIdentity: migrate-columns@54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb\nCondition: During migration when order-mismatch is observed\nAction: Inspect the migration column map.\nReason: Migrated column order can change.\n---"
+            }
+          ],
+          "projectedPromptSha256": "e48a2d234cf769aa4c5ee503f607bd09b6bb7ab668ef6040bef6e5ad73d1bb35"
+        },
+        "conditional": {
+          "arm": "conditional",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 91,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "after-advice-revision",
+          "seed": null,
+          "compliantCount": 5,
+          "rejectedCount": 1,
+          "selectedIds": [
+            "audit-total",
+            "inspect-ids"
+          ],
+          "selectedVersions": {
+            "audit-total": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+            "inspect-ids": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "title": "Audit integer totals",
+              "charLength": 91,
+              "estimatedTokens": 78,
+              "lengthBucket": "medium",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---"
+            },
+            {
+              "principleId": "inspect-ids",
+              "version": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "title": "Inspect duplicate invoice IDs",
+              "charLength": 70,
+              "estimatedTokens": 74,
+              "lengthBucket": "short",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "duplicate-id",
+              "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 152,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Aconditional%3Aafter-advice-revision:audit-total%4003e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:6d881f286b6b7a7ea78db1ebeb293d36397278150b9d17cebcd990b441161bae",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Aconditional%3Aafter-advice-revision:audit-total%4003e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a%2Cinspect-ids%40b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4:sha256:6d881f286b6b7a7ea78db1ebeb293d36397278150b9d17cebcd990b441161bae:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 607,
+              "charsApplied": 607,
+              "estimatedTokensRequested": 152,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 152,
+              "utf8BytesApplied": 607
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+            }
+          ],
+          "projectedPromptSha256": "d361015d05c81617f907d20a2ffd50d802fd19f497087ff33ca3ade8cd2f9469"
+        },
+        "random-matched": {
+          "arm": "random-matched",
+          "compliantSources": [
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "audit-total",
+              "revision": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:e6b5c9177f5f4d5eeee648e05659b5a98d35796a6ce753356f556ccccf433986",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 91,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-ids",
+              "revision": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 70,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-order",
+              "revision": "b419542b2c8c131b46213de8891bfa66ed6592513b35ca1bf4404301b214c62a",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 80,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "migrate-columns",
+              "revision": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 67,
+                "startLine": 1,
+                "endLine": 1
+              }
+            },
+            {
+              "domain": "experience",
+              "authorityId": "sekb",
+              "namespaceId": "offline/invoice-ledger",
+              "subjectId": "inspect-currency",
+              "revision": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "schema": "SourceRef/v2",
+              "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+              "policyEpoch": "sha256:827c61abb9ef3aca7d508aa8e8fc86fd3e182a85988275aea6f3e3a9e428f30b",
+              "locator": {
+                "coordinateSpace": "raw-source-utf8-v1",
+                "startByte": 0,
+                "endByteExclusive": 68,
+                "startLine": 1,
+                "endLine": 1
+              }
+            }
+          ],
+          "checkpointId": "after-advice-revision",
+          "seed": "e09acea92cbad02f",
+          "compliantCount": 5,
+          "rejectedCount": 1,
+          "selectedIds": [
+            "audit-total",
+            "inspect-currency"
+          ],
+          "selectedVersions": {
+            "audit-total": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+            "inspect-currency": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657"
+          },
+          "selectedItems": [
+            {
+              "principleId": "audit-total",
+              "version": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+              "title": "Audit integer totals",
+              "charLength": 91,
+              "estimatedTokens": 78,
+              "lengthBucket": "medium",
+              "applicable": true,
+              "phase": "verification",
+              "symptom": "total-mismatch",
+              "formatted": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---"
+            },
+            {
+              "principleId": "inspect-currency",
+              "version": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+              "title": "Inspect missing currency",
+              "charLength": 68,
+              "estimatedTokens": 75,
+              "lengthBucket": "short",
+              "applicable": false,
+              "phase": "verification",
+              "symptom": "missing-currency",
+              "formatted": "[Relevant SEKB principle 2] Inspect missing currency\nIdentity: inspect-currency@513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657\nCondition: During verification when missing-currency is observed\nAction: Inspect rows without a currency.\nReason: Minor units depend on the currency.\n---"
+            }
+          ],
+          "estimatedTotalTokens": 153,
+          "tokenBudget": 350,
+          "unmatchedPairings": [],
+          "pairings": [
+            {
+              "conditionalId": "audit-total",
+              "selectedId": "audit-total",
+              "reason": null
+            },
+            {
+              "conditionalId": "inspect-ids",
+              "selectedId": "inspect-currency",
+              "reason": null
+            }
+          ],
+          "formattedInjection": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---\n[Relevant SEKB principle 2] Inspect missing currency\nIdentity: inspect-currency@513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657\nCondition: During verification when missing-currency is observed\nAction: Inspect rows without a currency.\nReason: Minor units depend on the currency.\n---",
+          "actualTokens": null,
+          "effectiveTurnCharBudget": 6000,
+          "finalProjection": [
+            {
+              "promptAuthority": "default-data",
+              "candidateId": "context-candidate:sekb-experience-catalog:memory_pilot:message:sekb%3Acatalog%3Arandom-matched%3Aafter-advice-revision:audit-total%4003e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a%2Cinspect-currency%40513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657:sha256:c79dd33bdd5ee16798c0b558811bbdc4cf80c3ffbce5e72968cfb604ff417b2c",
+              "dedupKey": "context-authority:sekb%3Acatalog%3Arandom-matched%3Aafter-advice-revision:audit-total%4003e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a%2Cinspect-currency%40513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657:sha256:c79dd33bdd5ee16798c0b558811bbdc4cf80c3ffbce5e72968cfb604ff417b2c:message",
+              "sourceId": "sekb-experience-catalog",
+              "channel": "memory_pilot",
+              "target": "message",
+              "disposition": "applied",
+              "charsRequested": 609,
+              "charsApplied": 609,
+              "estimatedTokensRequested": 153,
+              "reason": "applied",
+              "novelty": 1,
+              "estimatedTokensApplied": 153,
+              "utf8BytesApplied": 609
+            }
+          ],
+          "projectedPromptMessages": [
+            {
+              "role": "user",
+              "content": "[Relevant SEKB principle 1] Audit integer totals\nIdentity: audit-total@03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a\nCondition: During verification when total-mismatch is observed\nAction: Compare integer minor units after deduplication.\nReason: Repeated invoice IDs must contribute once.\n---\n[Relevant SEKB principle 2] Inspect missing currency\nIdentity: inspect-currency@513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657\nCondition: During verification when missing-currency is observed\nAction: Inspect rows without a currency.\nReason: Minor units depend on the currency.\n---"
+            }
+          ],
+          "projectedPromptSha256": "9e89c83a8f31098ee3d980c81bf822fe09f3873f15961c8da408686c00fe6cc3"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+{
+  "driven_by": "agent",
+  "actor": "session-task-fixes-electron",
+  "first": {
+    "workspaceId": "review-alpha",
+    "rootPath": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r3\\test-results\\session-task-review-fixes--fed47-real-claim-response-arrives\\workspace-a",
+    "sessionKey": "agent:main:session-1795872692542-reviewalpha",
+    "generation": "a6d66a38-c156-4bba-8ad7-51da05622165"
+  },
+  "second": {
+    "workspaceId": "review-beta",
+    "rootPath": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r3\\test-results\\session-task-review-fixes--fed47-real-claim-response-arrives\\workspace-b",
+    "sessionKey": "agent:main:session-1795872701784-reviewbeta",
+    "generation": "64b3edfa-bf68-439f-83fd-53c0974bc6ac"
+  },
+  "calls": [
+    {
+      "module": "gateway",
+      "action": "rpc"
+    },
+    {
+      "module": "usage",
+      "action": "contextRange"
+    },
+    {
+      "module": "usage",
+      "action": "live"
+    },
+    {
+      "module": "sessions",
+      "action": "compactionStatus"
+    },
+    {
+      "module": "sessions",
+      "action": "longTaskControlStatus"
+    },
+    {
+      "module": "permissions",
+      "action": "approvals"
+    },
+    {
+      "module": "remoteTasks",
+      "action": "list"
+    },
+    {
+      "module": "agentBrowser",
+      "action": "tasks"
+    },
+    {
+      "module": "gateway",
+      "action": "rpc"
+    },
+    {
+      "module": "taskLedger",
+      "action": "snapshot",
+      "workspaceId": "review-alpha"
+    },
+    {
+      "module": "workspaces",
+      "action": "saveState"
+    },
+    {
+      "module": "taskLedger",
+      "action": "queryTasks",
+      "workspaceId": "review-alpha"
+    },
+    {
+      "module": "taskLedger",
+      "action": "command",
+      "workspaceId": "review-alpha"
+    },
+    {
+      "module": "taskLedger",
+      "action": "snapshot",
+      "workspaceId": "review-beta"
+    },
+    {
+      "module": "taskLedger",
+      "action": "queryTasks",
+      "workspaceId": "review-beta"
+    }
+  ],
+  "status": "passed"
+}

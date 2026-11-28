@@ -1,0 +1,11 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "139808ace705c5b5299e5569c961926d42f4c618",
+    "tree": "7057e2057cb9d63dc30fb4f255169656abad49a4",
+    "dirty": false
+  },
+  "exitCode": 0,
+  "error": null,
+  "sourceUnchanged": true
+}

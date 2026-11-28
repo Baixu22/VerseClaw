@@ -1,0 +1,77 @@
+{
+  "schema": "TF1000TF1001Verification/v1",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-01a21c8d",
+  "candidate": {
+    "commit": "139808ace705c5b5299e5569c961926d42f4c618",
+    "tree": "7057e2057cb9d63dc30fb4f255169656abad49a4",
+    "dirty": false
+  },
+  "sourceUnchanged": true,
+  "passed": true,
+  "memoryControl": {
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "1800MiB",
+    "GOGC": "20"
+  },
+  "electronStats": {
+    "startTime": "2026-11-28T13:29:27.706Z",
+    "duration": 192747.787,
+    "expected": 6,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  },
+  "steps": [
+    {
+      "name": "desktop-build",
+      "args": [
+        "--max-old-space-size=6144",
+        "node_modules/vite/bin/vite.js",
+        "build"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "unit",
+      "args": [
+        "--max-old-space-size=1024",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "tests/unit/autonomy-context-runtime-loop.test.ts",
+        "tests/unit/autonomy-context-permission.test.ts",
+        "tests/unit/autonomy-context-working-view-recovery.test.ts",
+        "tests/unit/session-task-review-fixes.test.ts",
+        "tests/unit/session-task-workspace-bootstrap.test.ts",
+        "tests/unit/chat-pending-message-queue.test.ts",
+        "tests/unit/session-task-state-guidance.test.tsx",
+        "tests/unit/session-task-scope-completion.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=json",
+        "--outputFile=D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r3\\unit.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "electron",
+      "args": [
+        "node_modules/@playwright/test/cli.js",
+        "test",
+        "tests/e2e/session-task-review-fixes.spec.ts",
+        "--workers=1",
+        "--retries=0",
+        "--max-failures=1",
+        "--reporter=json",
+        "--output=D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r3\\test-results"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

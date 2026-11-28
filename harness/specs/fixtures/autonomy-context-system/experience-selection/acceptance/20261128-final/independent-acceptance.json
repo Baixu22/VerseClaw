@@ -1,0 +1,1037 @@
+{
+  "schema": "TF1000TF1001IndependentAcceptance/v1",
+  "verdict": "PASS",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "driven_by": "agent",
+  "actor": "codex-independent-acceptance",
+  "reviewedAt": "2026-11-28T13:36:24Z",
+  "candidate": {
+    "commit": "139808ace705c5b5299e5569c961926d42f4c618",
+    "tree": "7057e2057cb9d63dc30fb4f255169656abad49a4",
+    "dirty": false,
+    "workspace": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX"
+  },
+  "scope": {
+    "nodes": [
+      "TF-1000",
+      "TF-1001"
+    ],
+    "contract": "C09 第1、2节点及必要的 C01-C06 集成前置",
+    "benefitGateRequired": false,
+    "benefitContract": "C13 跨任务收益按自身冻结合同判决，不作为这两个机制节点的完成门槛。",
+    "method": "只读核对源码、固定清单、原始报告、owner回执、实际产物和重算指标；本轮未运行测试或构建。"
+  },
+  "nodes": [
+    {
+      "id": "TF-1000",
+      "verdict": "PASS",
+      "canonicalStatusObserved": "in_progress",
+      "criteria": [
+        {
+          "id": "TF-1000-1",
+          "verdict": "PASS",
+          "criterion": "从冻结清单复算适用数、适用但未提供数、提供未选数和选中未进入请求数，公布分子、分母和unknown；同一请求重放不重复计数。",
+          "result": "12场景、29次本地脚本HTTP请求的三项阶段指标从原始快照、完整来源pin及owner回执重算一致。重投递不改变观察明细与指标；冲突重投递拒绝；跨数据库重开采用计数保持幂等。",
+          "evidence": [
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/versioned-exposure.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/report.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/unit.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/scripts/run-experience-request-matrix.mjs",
+              "line": 125
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-selection.test.ts",
+              "line": 146
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/rsi-adoption-attribution.test.ts",
+              "line": 46
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/rsi-adoption-attribution.test.ts",
+              "line": 90
+            }
+          ]
+        },
+        {
+          "id": "TF-1000-2",
+          "verdict": "PASS",
+          "criterion": "覆盖已知适用但未提供、仅引用、缺请求回执及来源换版；旧采用记录不能归给新版本。",
+          "result": "条件臂适用未提供1/3；仅引用场景citationOnly=1且采用0/2；缺响应头场景选中未发送分母2、unknown=2；发送前撤销0次请求且原始错误确认拒绝，确定未发送2/2；预算淘汰提供未选2/2。版本替代、排序后owner换版及请求身份隔离回归均通过。",
+          "evidence": [
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/cases/citation-only/raw.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/cases/missing-wire-receipt/raw.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/cases/revoked-before-send/raw.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/cases/offered-not-selected/raw.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/unit.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/rsi-adoption-attribution.test.ts",
+              "line": 108
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/project-rag-sekb-attribution.test.ts",
+              "line": 233
+            }
+          ]
+        }
+      ],
+      "supportingChecks": [
+        {
+          "verdict": "PASS",
+          "check": "生产run到attempt、owner、Orchestrator、最终保留pin与transport观察链已接通，引用、操作、采用和任务独立评分分开。",
+          "sources": [
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/run.ts",
+              "line": 1702
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "line": 2188
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "line": 2595
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts",
+              "line": 225
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "TF-1001",
+      "verdict": "PASS",
+      "canonicalStatusObserved": "in_progress",
+      "criteria": [
+        {
+          "id": "TF-1001-1",
+          "verdict": "PASS",
+          "criterion": "重建各检查点的抽样种子、ID、排序、展示与注入数量、长度和实际token；小目录匹配条目数、长度分层和预算，无法匹配项单列。",
+          "result": "当前候选两份目录交付绑定139提交，源码摘要一致。三个请求范围均为条件2项、随机2项、共同350估算token上限，长度分层全部匹配且无未匹配项。请求矩阵以其1024估算token计划分别保存实际提供和最终保留。整请求真实usage通过provenance保持原live候选身份，未重签到139。",
+          "evidence": [
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/experience-selection.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/irrelevant-experience-controls.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/real-usage-provenance.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/report.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts",
+              "line": 446
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/context-engine/context-orchestrator.ts",
+              "line": 1030
+            }
+          ]
+        },
+        {
+          "id": "TF-1001-2",
+          "verdict": "PASS",
+          "criterion": "过期、撤销、越域条目在四臂均不可注入；无经验臂无可选经验且合同一致；保留反阶段干扰并从请求回执核验实际内容。",
+          "result": "四臂owner负控、无经验路径、完整目录、条件目录、固定种子随机目录及关闭回退均通过。实际Session保留完整来源pin与原始HTTP，预算淘汰后提供2项、最终保留0项。SEKB当前配置和环境总开关均在发送前重新核对；新准入刷新、原pin不变及新准入再次过期拒绝的三个红绿用例在99项正式回归中通过。",
+          "evidence": [
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/unit.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/tests.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/dispatch-red-tests.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/dispatch-green-tests.json",
+              "line": 1
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-selection.test.ts",
+              "line": 524
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-selection.test.ts",
+              "line": 697
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-catalog-runtime.test.ts",
+              "line": 41
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+              "line": 52
+            },
+            {
+              "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+              "line": 150
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dependencyAssessment": {
+    "decision": "技术证据足以支撑TF-1000和TF-1001，本次最终验收不因canonical登记滞后否决。",
+    "canonicalSource": {
+      "path": "D:/ClawX/.agent-workbench/task-forest/graph/nodes.json",
+      "line": 1
+    },
+    "dependencies": [
+      {
+        "id": "TF-0687",
+        "canonicalStatus": "done",
+        "assessment": "沿用已登记的原owner经验治理前置；本次四臂准入、撤销、版本和范围回归补充核对。"
+      },
+      {
+        "id": "TF-0855",
+        "canonicalStatus": "done",
+        "assessment": "沿用已登记的采用归因前置；本候选重跑请求隔离、去重、换版及独立评分回归。"
+      },
+      {
+        "id": "TF-0961",
+        "canonicalStatus": "proposed",
+        "technicalVerdict": "PASS",
+        "supportsNodes": [
+          "TF-1000",
+          "TF-1001"
+        ],
+        "historicalAcceptance": {
+          "candidate": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+          "decision": "accepted-development",
+          "formalTaskGraphCompletion": "pending-TF0950-integration",
+          "verifiedArtifacts": 46,
+          "verifiedIndependentReports": 5
+        },
+        "currentEvidence": {
+          "candidate": "139808ace705c5b5299e5569c961926d42f4c618",
+          "runtimeHttpScenariosPassed": 18,
+          "permissionTestsPassed": 16,
+          "combinedUnitPassed": 200,
+          "electronPassed": 6,
+          "desktopBuildExit": 0,
+          "runtimeBuildExit": 0,
+          "nativeTypeExit": 0
+        },
+        "assessment": "原C06证据明确为accepted-development并保留TF0950组合待办，不能单凭旧判决视为正式done。现在同一139候选完成runtime循环、权限、组合回归、双构建、类型及Windows Electron；原owner编辑/恢复/封签/最终发送路径与本次接线共同支持两个下游节点。proposed属于尚未补登记的状态事实，技术判决与图状态分开记录。",
+        "criteria": [
+          {
+            "criterion": "试点工具注册、唯一replacement与当前Task合同",
+            "verdict": "PASS_FOR_DEPENDENCY",
+            "basis": "原独立源码与HTTP证据；本候选18个runtime循环及16个权限用例通过。"
+          },
+          {
+            "criterion": "operation/revision/source pin/bundle/modelCall/wire关联及预算",
+            "verdict": "PASS_FOR_DEPENDENCY",
+            "basis": "原46份C06工件及5份独立报告哈希通过；本候选请求矩阵、usage归因和预算控制通过。"
+          },
+          {
+            "criterion": "迟到编辑、冲突、版本和generation/epoch失效拒绝",
+            "verdict": "PASS_FOR_DEPENDENCY",
+            "basis": "本候选runtime/权限组合回归通过，包含checkpoint变化、replacement冲突、retry和撤权。"
+          },
+          {
+            "criterion": "投影与wire观察分开，关闭试点保持原路径",
+            "verdict": "PASS_FOR_DEPENDENCY",
+            "basis": "原C06接受记录保留投影与物理HTTP区别；本候选pilot-disabled、关闭回退及Session兼容场景通过。"
+          }
+        ],
+        "evidence": [
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/model-call/20261127/independent-acceptance.json",
+            "line": 5
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/model-call/20261127/c06-final-independent-acceptance-r1.txt",
+            "line": 32
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/model-call/20261127/manifest.json",
+            "line": 1
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/unit.json",
+            "line": 1
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/result.json",
+            "line": 1
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/runtime-build.json",
+            "line": 1
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/types-r4/result.json",
+            "line": 1
+          }
+        ]
+      },
+      {
+        "id": "TF-0950",
+        "canonicalStatus": "in_progress",
+        "technicalAssessment": "本候选七项修复相关组合测试和6个Electron场景通过，可作为C06组合前置的当前证据。",
+        "formalState": "本报告未执行main合并，TF0950的主线落地条款应在主agent合并后按真实结果核对。",
+        "evidence": [
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/result.json",
+            "line": 1
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/unit.json",
+            "line": 1
+          },
+          {
+            "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/electron.log",
+            "line": 1
+          }
+        ]
+      }
+    ],
+    "synchronization": "主agent按本报告及原C06证据补登记TF-0961，再同步TF-1000/TF-1001验收状态；TF-0950的主线条款在合并后核对。本报告不修改Task Forest。"
+  },
+  "findings": [],
+  "evidenceChecked": {
+    "fixedManifest": {
+      "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/verification-manifest.json",
+      "sha256": "33e024f485a7eaa14786828af0fac23cd3a072c74656ae7d59a390440b771489",
+      "coveredFiles": 92,
+      "totalFilesIncludingManifest": 93,
+      "missing": [],
+      "unlisted": [],
+      "hashMismatches": []
+    },
+    "sourceBindings": {
+      "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/source-bindings.json",
+      "sha256": "b0fdf73fcc50c5d3ea5c2c078744c1520081e7e99c03ff242e041c2f477dd9ed",
+      "files": 168,
+      "mismatches": [],
+      "criticalSources": {
+        "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "0e833e8550938c889ea234b3531682a7219c09ef26cec51cdfc3d8fc2d690b71",
+        "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/context-engine/context-candidate.ts": "9bff41e7b6dab6cb093822a9b66e5190d09950c75d8d477b4ad563b995eb1b4a",
+        "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/context-engine/context-orchestrator.ts": "8f64c0dbe912f123731ab127eed1ca6b489fe4a57e05b3946a45cfbb66423a15",
+        "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts": "38f8a7c742b428b141ed5d3dfe75f0dc106d26b39bb32a331a749fd44e2bcb14",
+        "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/provider-transport-fetch.ts": "0240bcfe621e44a52a19dd1a93e47cdf1f3d7a649736312278103be4e7e2ebf5",
+        "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-catalog-runtime.test.ts": "7dddec2381415ba44f1baf61953994c7c5cf122cb3314f22190fac020ba33bcc"
+      }
+    },
+    "candidateConsistency": {
+      "commit": "139808ace705c5b5299e5569c961926d42f4c618",
+      "tree": "7057e2057cb9d63dc30fb4f255169656abad49a4",
+      "trackedSourceChanges": [],
+      "untrackedAtReview": [
+        "harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/"
+      ],
+      "interpretation": "dirty=false为各门禁冻结时的源码状态；审查时仅新增final证据目录。"
+    },
+    "gates": [
+      {
+        "name": "acceptance-r3",
+        "verdict": "PASS",
+        "unitPassed": 99,
+        "unitFailed": 0,
+        "sessionPassed": 14,
+        "matrixScenarios": 12,
+        "filteredStandaloneSessionHelper": 1,
+        "catalog": "PASS",
+        "harnessValidate": "PASS",
+        "harnessDryRun": "PASS",
+        "commsReplay": "PASS",
+        "commsCompare": "PASS",
+        "evidence": {
+          "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/result.json",
+          "line": 1
+        }
+      },
+      {
+        "name": "types-r4",
+        "verdict": "PASS",
+        "exitCode": 0,
+        "evidence": {
+          "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/types-r4/result.json",
+          "line": 1
+        }
+      },
+      {
+        "name": "runtime-build-r4",
+        "verdict": "PASS",
+        "exitCode": 0,
+        "evidence": {
+          "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/runtime-build.json",
+          "line": 1
+        }
+      },
+      {
+        "name": "integration-r3",
+        "verdict": "PASS",
+        "desktopBuildExitCode": 0,
+        "unitPassed": 200,
+        "unitFailed": 0,
+        "electronPassed": 6,
+        "electronFailed": 0,
+        "electronSkipped": 0,
+        "electronFlaky": 0,
+        "evidence": {
+          "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/result.json",
+          "line": 1
+        }
+      }
+    ],
+    "requestMatrix": {
+      "verdict": "PASS",
+      "cases": 12,
+      "physicalHttpRequests": 29,
+      "provider": "local-scripted-http",
+      "actualModelTokens": null,
+      "independentRecomputeMismatches": [],
+      "metrics": [
+        {
+          "id": "initial-none",
+          "requestCount": 2,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "applicableNotOffered": {
+            "numerator": 3,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 1
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          }
+        },
+        {
+          "id": "initial-full",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 1,
+            "denominator": 5,
+            "unknown": 0,
+            "rate": 0.2
+          },
+          "applicableNotOffered": {
+            "numerator": 0,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 5,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 5,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "initial-conditional",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 1,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0.5
+          },
+          "applicableNotOffered": {
+            "numerator": 1,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.3333333333333333
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "initial-random",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 1,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0.5
+          },
+          "applicableNotOffered": {
+            "numerator": 3,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 1
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "revised-none",
+          "requestCount": 2,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "applicableNotOffered": {
+            "numerator": 3,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 1
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          }
+        },
+        {
+          "id": "revised-full",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 1,
+            "denominator": 5,
+            "unknown": 0,
+            "rate": 0.2
+          },
+          "applicableNotOffered": {
+            "numerator": 0,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 5,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 5,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "revised-conditional",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 1,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0.5
+          },
+          "applicableNotOffered": {
+            "numerator": 1,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.3333333333333333
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "revised-random",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 1,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0.5
+          },
+          "applicableNotOffered": {
+            "numerator": 2,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.6666666666666666
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "citation-only",
+          "requestCount": 2,
+          "citationOnly": 1,
+          "adoption": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "applicableNotOffered": {
+            "numerator": 1,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.3333333333333333
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          }
+        },
+        {
+          "id": "missing-wire-receipt",
+          "requestCount": 3,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "applicableNotOffered": {
+            "numerator": 1,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.3333333333333333
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 2,
+            "rate": null
+          }
+        },
+        {
+          "id": "revoked-before-send",
+          "requestCount": 0,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "applicableNotOffered": {
+            "numerator": 1,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.3333333333333333
+          },
+          "offeredNotSelected": {
+            "numerator": 0,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 0
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 2,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 1
+          }
+        },
+        {
+          "id": "offered-not-selected",
+          "requestCount": 2,
+          "citationOnly": 0,
+          "adoption": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          },
+          "applicableNotOffered": {
+            "numerator": 1,
+            "denominator": 3,
+            "unknown": 0,
+            "rate": 0.3333333333333333
+          },
+          "offeredNotSelected": {
+            "numerator": 2,
+            "denominator": 2,
+            "unknown": 0,
+            "rate": 1
+          },
+          "selectedNotEnteredRequest": {
+            "numerator": 0,
+            "denominator": 0,
+            "unknown": 0,
+            "rate": null
+          }
+        }
+      ]
+    },
+    "catalog": {
+      "verdict": "PASS",
+      "candidateCommit": "139808ace705c5b5299e5569c961926d42f4c618",
+      "sourceHashMismatches": [],
+      "pairings": [
+        {
+          "checkpoint": "initial-import",
+          "attempt": "try-1",
+          "conditional": 2,
+          "random": 2,
+          "countMatched": true,
+          "lengthMatched": true,
+          "budget": 350,
+          "unmatched": []
+        },
+        {
+          "checkpoint": "initial-import",
+          "attempt": "try-2",
+          "conditional": 2,
+          "random": 2,
+          "countMatched": true,
+          "lengthMatched": true,
+          "budget": 350,
+          "unmatched": []
+        },
+        {
+          "checkpoint": "after-advice-revision",
+          "attempt": "try-2",
+          "conditional": 2,
+          "random": 2,
+          "countMatched": true,
+          "lengthMatched": true,
+          "budget": 350,
+          "unmatched": []
+        }
+      ]
+    },
+    "replayAndNegativeTests": [
+      {
+        "name": "production catalog preparation blocks dispatch when the master gate is disabled through config after validation",
+        "status": "passed"
+      },
+      {
+        "name": "production catalog preparation blocks dispatch when the master gate is disabled through environment after validation",
+        "status": "passed"
+      },
+      {
+        "name": "production catalog preparation uses a fresh admission after the original snapshot expires without changing the frozen pin",
+        "status": "passed"
+      },
+      {
+        "name": "TF-1000 offline experience opportunities keeps the original request identity on redelivery and rejects conflicting redeliveries",
+        "status": "passed"
+      },
+      {
+        "name": "TF-1000 offline experience opportunities rejects a superseded source in the captured request even if its historical bytes match",
+        "status": "passed"
+      },
+      {
+        "name": "TF-1001 conditional vs size-matched random experience catalog selection replays all four arms from the frozen owner inventory and projects the selected bytes",
+        "status": "passed"
+      },
+      {
+        "name": "TF-1001 conditional vs size-matched random experience catalog selection rejects unavailable, out-of-namespace, unauthorized and egress-denied owner reads in every arm",
+        "status": "passed"
+      },
+      {
+        "name": "TF-1001 conditional vs size-matched random experience catalog selection honors flag-off, kill switch, native capabilities, deferred projection and stage gates",
+        "status": "passed"
+      },
+      {
+        "name": "Project RAG confirmed experience lane offers only the revision ranked for this lookup when the owner updates the same ID",
+        "status": "passed"
+      },
+      {
+        "name": "versioned SEKB adoption attribution requires request exposure and keeps retries, checkpoints and model calls separate",
+        "status": "passed"
+      },
+      {
+        "name": "versioned SEKB adoption attribution retains deduplication across more than twenty receipts and a database reopen",
+        "status": "passed"
+      },
+      {
+        "name": "versioned SEKB adoption attribution rejects unexposed, cross-run, changed-version and conflicting outcome evidence",
+        "status": "passed"
+      }
+    ],
+    "autoreview": {
+      "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/autoreview.json",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "exitCode": 0,
+      "findings": [],
+      "confidence": 0.97,
+      "receiptJobId": "tf1000-tf1001-main-20261128-01a21c8d-autoreview-r2"
+    },
+    "resourceReceipts": {
+      "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/resource-receipts.json",
+      "currentGateReceipts": [
+        {
+          "jobId": "tf1000-tf1001-main-20261128-01a21c8d-autoreview-r2",
+          "status": "completed",
+          "commandStarted": true,
+          "exitCode": 0,
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "bindingErrors": []
+        },
+        {
+          "jobId": "tf1000-tf1001-main-20261128-01a21c8d-acceptance-r3",
+          "status": "completed",
+          "commandStarted": true,
+          "exitCode": 0,
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "bindingErrors": []
+        },
+        {
+          "jobId": "tf1000-tf1001-main-20261128-01a21c8d-types-r4",
+          "status": "completed",
+          "commandStarted": true,
+          "exitCode": 0,
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "bindingErrors": []
+        },
+        {
+          "jobId": "tf1000-tf1001-main-20261128-01a21c8d-runtime-build-r4",
+          "status": "completed",
+          "commandStarted": true,
+          "exitCode": 0,
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "bindingErrors": []
+        },
+        {
+          "jobId": "tf1000-tf1001-main-20261128-01a21c8d-integration-r3",
+          "status": "completed",
+          "commandStarted": true,
+          "exitCode": 0,
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "bindingErrors": []
+        }
+      ],
+      "firstFailuresAndRedGreenRetained": true
+    },
+    "electron": {
+      "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/electron.log",
+      "stats": {
+        "startTime": "2026-11-28T13:29:27.706Z",
+        "duration": 192747.787,
+        "expected": 6,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "tests": [
+        {
+          "title": "cancels an active model, restores its task identity, reads a fork and resumes through the agent",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "retry": 0
+            }
+          ]
+        },
+        {
+          "title": "acknowledges a background handoff without restoring its sent target draft",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "retry": 0
+            }
+          ]
+        },
+        {
+          "title": "acknowledges a background handoff while retaining a new same-text target draft",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "retry": 0
+            }
+          ]
+        },
+        {
+          "title": "acknowledges a background handoff while synchronizing an unedited remounted target",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "retry": 0
+            }
+          ]
+        },
+        {
+          "title": "keeps the new workspace list after an old real claim response arrives",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "retry": 0
+            }
+          ]
+        },
+        {
+          "title": "keeps C and its draft while a send to B is waiting for real history",
+          "status": "expected",
+          "results": [
+            {
+              "status": "passed",
+              "retry": 0
+            }
+          ]
+        }
+      ],
+      "errors": [],
+      "sourceMutationGuard": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/electron/source-mutation-guard.json",
+      "sourceChanged": false,
+      "cleanup": {
+        "path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/electron/electron-process-cleanup.json",
+        "status": "passed",
+        "survivors": [],
+        "pendingLaunches": 0
+      }
+    },
+    "historicalUsage": {
+      "provenance": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/real-usage-provenance.json",
+      "sourceCandidateDigest": "b44a0f5029afd4d622b7f48b754e28eedd79cc03df967a875b8796cc02d3eaac",
+      "sourceReportSha256": "1c25a3c5219be0f369d7ecc34f6512c789b887a7c0ed82d58a46e0e44bb83c5d",
+      "sourceReportHashMatches": true,
+      "requests": 25,
+      "actualModelTokens": 33226,
+      "successfulArtifacts": 8,
+      "interpretation": "实际模型usage归属原live候选；139候选的机制、总开关和准入刷新由本轮新证据验证，未将历史usage重签为新调用。"
+    },
+    "credentialScan": {
+      "reportedPath": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/credential-scan.json",
+      "independentScan": {
+        "files": 93,
+        "hits": 0
+      },
+      "patterns": [
+        "provider-key-prefix-with-word-boundary",
+        "private-key-block"
+      ]
+    },
+    "additionalScopeReview": {
+      "laterC10C13ProductionCodeAdded": false,
+      "c13BenefitIncluded": false
+    },
+    "actions": {
+      "testExecution": false,
+      "productSourceWritten": false,
+      "taskForestModified": false,
+      "mainMerged": false,
+      "onlyOutput": "D:/tmp/tf1000-tf1001-main-20261128-01a21c8d/independent-acceptance.json"
+    }
+  }
+}
