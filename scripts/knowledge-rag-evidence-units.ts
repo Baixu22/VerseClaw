@@ -89,7 +89,7 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
     retainedBodyChars: number; retainedWrapperChars: number; retainedUtf8Bytes: number; retainedBodyUtf8Bytes: number;
     requestedBodyUtf8Bytes: number; budgetDroppedUnits: string[];
     selected: ReturnType<typeof gradeRagQuery>; retained: ReturnType<typeof gradeRagQuery>;
-    retainedCount: number; retainedChars: number; contextDigest: string; baselineMatchesHistory: boolean | null;
+    retainedCount: number; retainedChars: number; contextDigest: string; contextArtifactDigest: string; baselineMatchesHistory: boolean | null;
     baselineMatchesO3: boolean | null }> = [];
   const profiles: Array<{ arm: string; profile: ChunkerProfileV1; packingFormat: KnowledgePromptFormat; chunks: number; sourceStats: unknown[]; chars: ReturnType<typeof distribution>;
     formattedEmbeddingInputTokens: number; databaseBytes: number }> = [];
@@ -228,6 +228,8 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
             assert.equal(historic.candidate, plan.candidate);
             baselineMatchesHistory = JSON.stringify(messages) === JSON.stringify(historic.generationMessages);
           }
+          const contextArtifact = jsonBytes({ selected: selectedPins,
+            packingFormat, requested, lineage: packed.projection.lineage, retained, messages });
           rows.push({ arm: name, query: query.id, question: query.question, split: query.split, familyId: query.familyId,
             baselineArm, packingFormat, requestedChars, requestedBodyChars, requestedWrapperChars: requestedChars - requestedBodyChars,
             requestedUtf8Bytes: requested.reduce((sum, c) => sum + c.utf8Bytes, 0), retainedBodyChars,
@@ -236,9 +238,8 @@ export async function evaluateEvidenceUnits(rawDirectory: string, output: string
             retainedWrapperChars: (retained?.retainedChars ?? 0) - retainedBodyChars, budgetDroppedUnits,
             answerable: evaluation.gold.find(g => g.queryId === query.id)!.answerability === 'answerable', selected: selectedGrade,
             retained: retainedGrade, retainedCount: citations.length, retainedChars: retained?.retainedChars ?? 0,
-            contextDigest: sha256(JSON.stringify(messages)), baselineMatchesHistory, baselineMatchesO3 });
-          writeFileSync(join(directory, `${query.id}.json`), jsonBytes({ selected: selectedPins,
-            packingFormat, requested, lineage: packed.projection.lineage, retained, messages }), { flag: 'wx' });
+            contextDigest: sha256(JSON.stringify(messages)), contextArtifactDigest: sha256(contextArtifact), baselineMatchesHistory, baselineMatchesO3 });
+          writeFileSync(join(directory, `${query.id}.json`), contextArtifact, { flag: 'wx' });
         } finally { endContextCandidateCollection(turnId); endTurnInjectionBudget(turnId); }
       }
       closeOpenClawStateDatabase({ checkpoint: false });

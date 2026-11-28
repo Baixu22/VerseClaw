@@ -67,6 +67,16 @@ node openclaw_runtime/node_modules/tsx/dist/cli.mjs --tsconfig openclaw_runtime/
 
 **下一次配对评测**
 
+**冻结答案输入与读回**
+
+`scripts/knowledge-rag-paired-answers.mjs prepare <config.json> <new-directory>` 将相邻结构的两个包装臂冻结为逐题交错的请求；相邻问题轮换先执行的臂。配置提供 `actor`、`reportPath`、`reportDigest` 和 `settings`（`model`、`expectedResponseModel`、`instructions`、`maxOutputTokens`）。请求模型固定为 `ccs-ai/gpt-6.1-sol`，响应模型必须匹配预先声明的实际模型身份。
+
+准备时要求工作树干净，复验上下文报告绑定的装配源码与当前候选的 tracked regular blob 及工作树字节相同。计划分别记录生成器候选和上下文来源候选；证据提交或新生成器代码可以继承此前未变化的装配实现。回放报告的 `contextArtifactDigest` 逐题绑定完整上下文文件，覆盖来源 pin、retained manifest 和消息正文。每个请求保留这些原件、最终请求体，以及文件、消息、input 和 request 摘要。输出目录只能创建一次。
+
+`check <directory> <plan-digest> <candidate> <manifest-relative-path> <manifest-digest> <new-report.json>` 读取 `RagPairedAnswerResults/v1` 清单。每个 slot 的收据绑定计划、唯一请求 ID、实际发送的 JSON body、原始响应和答案文件；读回器重建预期请求，再核对实际请求、响应模型和答案。实际请求归档保存 transport 使用的 `JSON.stringify(body)` 原始字节，其摘要必须等于冻结的 requestDigest；重新排版或含重复 JSON 键的记录不能替代发送原件。缺失 usage、未完成或 unknown 请求返回 `partial`。当前读回只接受 `scripted-provider`；真实 provider 结果待加入执行器绑定收据后接入。`complete` 表示全体请求完成且用量已知，答案正确性由后续独立评分提供。
+
+这两个命令负责准备和核对文件，均不发送模型请求。真实执行前仍须冻结费率、费用上限、当前 owner/egress 准入和请求唯一性；已发送但状态未知的请求保留负债，不重发。历史 27 题生成的 54-slot 计划属于开发诊断，新来源族的晋级评测使用独立的数据和运行计划。
+
 TF-0975 的能力读回与 TF-0976/0977 的离线候选已具备开发证据；Windows 前置验证继续排队。答案评测提前固定新题集、模型、提示、采样参数、请求与来源身份、成本预留、超时与评分。按当前模型约定使用 `ccs-ai/gpt-6.1-sol`；历史生成器不同，因此两臂均生成新回答。保持相同的 6,000 字符证据预算，交错执行两个策略；未知请求不重发。
 
 报告正确且受支持答案、可回答题拒答、无答案题正确拒答、最终证据完整性、P95、实际用量与未知费用，并按来源族和切片给出配对结果。三个发现题进入回归集，新的 held-out 在策略冻结后只评一次。默认晋级沿既有离线合同进行。
