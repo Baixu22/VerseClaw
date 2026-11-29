@@ -38,6 +38,8 @@ export default [
       'openclaw_runtime/packages/agent-core/dist/**',
       // Fixture AST samples intentionally use synthetic use* identifiers.
       'tests/fixtures/ast-patch-planner/**',
+      // Project RAG programs are hash-locked evaluation inputs, not application source.
+      'harness/specs/fixtures/project-rag/**/programs/**',
     ],
   },
   {

@@ -8,6 +8,7 @@ taskType: runtime-bridge
 intent: 确保来源撤权、模型取消、语义支持与费用判断在日常运行版本生效。
 diffBase: 3fea1bee8
 touchedAreas:
+  - eslint.config.mjs
   - openclaw_runtime/src/knowledge/retrieval/**
   - openclaw_runtime/src/plugin-sdk/knowledge-retrieval.ts
   - openclaw_runtime/src/agents/provider-spend-budget.ts
