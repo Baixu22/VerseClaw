@@ -102,6 +102,15 @@ Workspace 原文件保存权限版本，权限修改、编辑提交与实际发�
 
 原编辑回执中的 `effectiveFromModelCall` 标记预期调用，`wireObserved` 保持 false。实际调用的 ContextFinalSnapshot 关联原 operation/revision/pins，成功收到提供方响应头后追加独立 wire digest。最终请求预算包含后置 Task 合同、实际工具 schema、输出余量及序列化开销；UTF-8 字节上界用于保守准入，实际 usage 仍从原模型计量读取。缺少请求正文或无法确认发送时保留未观察状态。
 
+### 后端能力驱动的上下文策略消费
+
+`openclaw_runtime/src/context-engine/backend-capability-policy.ts` 为 `SessionEffectivePolicy`、Harness 生命周期、`ContextEngine` 注册表隔离与 `ContextOrchestrator` 提供统一的后端能力策略解析（规格见 `harness/specs/tasks/autonomy-context-c11.md`）：
+
+- **后端分类与单压缩 owner**：依据已注册 Harness、已注册 CLI 后端及 `ContextEngine` 元数据区分 `host-editable`、`native-compaction`、`opaque` 与 `unknown` 后端；原生后端接管时仅消费其声明支持接口，同一会话运行中不同时启用两个 compaction owner。
+- **模型、代次与多模态重算**：模型或提供方切换、能力代次变更/过期/不匹配，以及消息中出现 `image` / `audio` / `video` / `document` 等多模态载荷时，重算可用 prompt 预算与允许操作，记录 `ignored` / `unsupported` 原因，并使 Harness 内的上一轮投影缓存失效。
+- **禁止按模型名推断与诚实记账**：`nativeMemory`、`nativeContextGating` 与 `ownsNativeCompaction` 仅来自显式能力声明或已注册后端，绝不从 `modelId` 命名推断；缺失 wire 观察时 `appliedOnWire` 为 `null`，缺失或未结算 usage 时 `tokens` 与 `costUsd` 保持 `null`（不记零成本）。
+- **损坏插件隔离与按后端回退**：插件引擎在工厂、契约校验、运行抛出或返回非法 `assemble()` 结构时自动隔离并回退到 `legacy`（`compact()` 与 `prepareSubagentSpawn()` 首次失败立即记入隔离并向上抛错，后续调用统一回退 `legacy`；`owner` 回归 `core`，不继承插件 `ownsCompaction` 或扩大权限）；显式关闭某后端策略（`policyDisabled`）时跳过多模态预算扣减、保留其原生能力与既有 fallback，不改变冻结默认。
+
 Context Runtime Kit（CRK）拥有：
 
 - immutable owner references；

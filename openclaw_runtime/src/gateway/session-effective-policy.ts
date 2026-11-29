@@ -3,6 +3,7 @@ import type { OpenClawConfig } from "../config/types.openclaw.js";
 import type { SessionEntry } from "../config/sessions/types.js";
 import { resolveDefaultAgentId } from "../agents/agent-scope.js";
 import { resolveCliBackendConfig } from "../agents/cli-backends.js";
+import { getRegisteredAgentHarness } from "../agents/harness/registry.js";
 import { resolveThinkingDefault } from "../agents/model-thinking-default.js";
 import {
   resolvePersistedSessionRuntimeId,
@@ -11,6 +12,17 @@ import {
 import type {
   RuntimeEffectiveCapabilityObservationRead,
 } from "../agents/runtime-effective-capability.js";
+import { resolveBackendContextPolicy } from "../context-engine/backend-capability-policy.js";
+import {
+  GENERIC_CLI_CONTEXT_ENGINE_HOST_CAPABILITIES,
+  OPENCLAW_EMBEDDED_CONTEXT_ENGINE_HOST,
+} from "../context-engine/host-compat.js";
+import {
+  inspectContextEngineEffectiveState,
+  inspectRegisteredContextEngineOwner,
+  listContextEngineQuarantines,
+} from "../context-engine/registry.js";
+import type { ContextEngine, ContextEngineHostCapability } from "../context-engine/types.js";
 import { resolveSessionModelRef } from "./session-utils.js";
 import {
   SESSION_EFFECTIVE_POLICY_SCHEMA,
@@ -41,6 +53,22 @@ export type BuildSessionEffectivePolicyInput = {
   capabilityObservation: RuntimeEffectiveCapabilityObservationRead;
   queuedCount: number;
   nowMs?: number;
+  /** Optional active-turn messages for multimodal budget recomputation. */
+  messages?: readonly import("../agents/runtime/index.js").AgentMessage[];
+  /** Optional previous capability generation to detect mid-session generation shifts. */
+  previousCapabilityGeneration?: string | null;
+  /** Optional explicit wire observation fact from provider transport. */
+  wireObserved?: boolean;
+  /** Optional explicit usage observation facts from model call receipts. */
+  usageObserved?: boolean;
+  actualTokens?: number | null;
+  actualCostUsd?: number | null;
+  /** Optional explicit per-backend rollback switch for context policy consumption. */
+  policyDisabled?: boolean;
+  /** Optional resolved ContextEngine instance for live owner/ownsCompaction inspection. */
+  contextEngine?: ContextEngine;
+  /** Optional explicit engine ownsCompaction fact when caller does not pass an engine instance. */
+  contextEngineOwnsCompaction?: boolean;
 };
 
 function fact<T>(
@@ -71,12 +99,47 @@ function backendKind(params: {
   runtime: string;
   cfg: OpenClawConfig;
   agentId: string;
-}): { kind: SessionPolicyBackend["kind"]; ownsNativeCompaction: boolean | null } {
+}): {
+  kind: SessionPolicyBackend["kind"];
+  ownsNativeCompaction: boolean | null;
+  effectiveKind: SessionPolicyBackend["kind"];
+  effectiveOwnsNativeCompaction: boolean | null;
+  hostCapabilities?: readonly ContextEngineHostCapability[];
+  nativeCapabilitySource: "registered-harness" | "registered-cli-backend" | "none";
+} {
   if (params.runtime === "codex") {
-    return { kind: "native", ownsNativeCompaction: true };
+    const registered = getRegisteredAgentHarness("codex");
+    const verifiedCompaction = registered ? typeof registered.harness.compact === "function" : null;
+    return {
+      kind: "native",
+      ownsNativeCompaction: true,
+      effectiveKind: registered ? "native" : "unknown",
+      effectiveOwnsNativeCompaction: verifiedCompaction,
+      hostCapabilities: registered?.harness.contextEngineHostCapabilities ?? [],
+      nativeCapabilitySource: verifiedCompaction === true ? "registered-harness" : "none",
+    };
   }
   if (params.runtime === "openclaw") {
-    return { kind: "openclaw", ownsNativeCompaction: false };
+    return {
+      kind: "openclaw",
+      ownsNativeCompaction: false,
+      effectiveKind: "openclaw",
+      effectiveOwnsNativeCompaction: false,
+      hostCapabilities: OPENCLAW_EMBEDDED_CONTEXT_ENGINE_HOST.capabilities,
+      nativeCapabilitySource: "none",
+    };
+  }
+  const registeredHarness = getRegisteredAgentHarness(params.runtime);
+  if (registeredHarness) {
+    const verifiedCompaction = typeof registeredHarness.harness.compact === "function";
+    return {
+      kind: "native",
+      ownsNativeCompaction: verifiedCompaction,
+      effectiveKind: "native",
+      effectiveOwnsNativeCompaction: verifiedCompaction,
+      hostCapabilities: registeredHarness.harness.contextEngineHostCapabilities ?? [],
+      nativeCapabilitySource: verifiedCompaction ? "registered-harness" : "none",
+    };
   }
   try {
     const cli = resolveCliBackendConfig(params.runtime, params.cfg, {
@@ -86,12 +149,24 @@ function backendKind(params: {
       return {
         kind: "cli",
         ownsNativeCompaction: cli.ownsNativeCompaction === true,
+        effectiveKind: "cli",
+        effectiveOwnsNativeCompaction: cli.ownsNativeCompaction === true,
+        hostCapabilities:
+          cli.contextEngineHostCapabilities ?? GENERIC_CLI_CONTEXT_ENGINE_HOST_CAPABILITIES,
+        nativeCapabilitySource: cli.ownsNativeCompaction === true ? "registered-cli-backend" : "none",
       };
     }
   } catch {
     // A runtime not registered in this process remains unknown, not executable.
   }
-  return { kind: "unknown", ownsNativeCompaction: null };
+  return {
+    kind: "unknown",
+    ownsNativeCompaction: null,
+    effectiveKind: "unknown",
+    effectiveOwnsNativeCompaction: null,
+    hostCapabilities: [],
+    nativeCapabilitySource: "none",
+  };
 }
 
 function resolveEffort(params: {
@@ -422,6 +497,71 @@ export function buildSessionEffectivePolicy(
             ? "missing"
             : "unverified";
 
+  const configuredEngineSlot =
+    typeof input.cfg.plugins?.slots?.contextEngine === "string" &&
+    input.cfg.plugins.slots.contextEngine.trim()
+      ? input.cfg.plugins.slots.contextEngine.trim()
+      : input.cfg.runtime?.contextRuntimeKit?.enabled === false
+        ? "legacy"
+        : "context-runtime-kit";
+  const engineQuarantine = listContextEngineQuarantines().find(
+    (entry) => entry.engineId === configuredEngineSlot,
+  );
+  const inspectedEngine = input.contextEngine
+    ? inspectContextEngineEffectiveState(input.contextEngine, configuredEngineSlot)
+    : {
+        configuredId: configuredEngineSlot,
+        effectiveId: engineQuarantine ? "legacy" : configuredEngineSlot,
+        owner: engineQuarantine ? ("core" as const) : inspectRegisteredContextEngineOwner(configuredEngineSlot),
+        ownsCompaction: !engineQuarantine && input.contextEngineOwnsCompaction === true,
+        quarantined: Boolean(engineQuarantine),
+        quarantineReason: engineQuarantine?.reason ?? null,
+        fallbackApplied: Boolean(engineQuarantine),
+      };
+  const rawCfgCapabilities = (
+    input.cfg as unknown as {
+      capabilities?: { nativeMemory?: boolean; nativeContextGating?: boolean };
+      runtime?: {
+        capabilities?: { nativeMemory?: boolean; nativeContextGating?: boolean };
+        contextFamily?: { workingView?: { enabled?: boolean } };
+      };
+    }
+  );
+  const explicitNativeCapabilities =
+    rawCfgCapabilities.capabilities ?? rawCfgCapabilities.runtime?.capabilities;
+  const contextPolicy = resolveBackendContextPolicy({
+    runtime: effectiveRuntime,
+    kind: configuredKind.effectiveKind,
+    ownsNativeCompaction: configuredKind.effectiveOwnsNativeCompaction,
+    hostCapabilities: configuredKind.hostCapabilities,
+    provider: configuredModel.provider,
+    model: configuredModel.model,
+    observedProvider,
+    observedModel,
+    capabilityGeneration: runtimeGeneration,
+    previousCapabilityGeneration: input.previousCapabilityGeneration ?? null,
+    generationState,
+    explicitNativeCapabilities,
+    nativeCapabilitySource:
+      explicitNativeCapabilities &&
+      (typeof explicitNativeCapabilities.nativeMemory === "boolean" ||
+        typeof explicitNativeCapabilities.nativeContextGating === "boolean")
+        ? "explicit-declaration"
+        : configuredKind.nativeCapabilitySource,
+    contextEngine: inspectedEngine,
+    workingViewEnabled: rawCfgCapabilities.runtime?.contextFamily?.workingView?.enabled === true,
+    baseContextTokens:
+      (budgetCurrent && budget ? budget.contextTokenBudget : configuredContext.contextTokens) ??
+      null,
+    messages: input.messages,
+    projectionStatus: "not-projected",
+    wireObserved: input.wireObserved === true,
+    usageObserved: input.usageObserved === true,
+    actualTokens: input.actualTokens ?? null,
+    actualCostUsd: input.actualCostUsd ?? null,
+    policyDisabled: input.policyDisabled === true,
+  });
+
   return {
     schemaVersion: SESSION_EFFECTIVE_POLICY_SCHEMA,
     generatedAt,
@@ -496,6 +636,7 @@ export function buildSessionEffectivePolicy(
           "runtime-effective-capability.observation.effectiveToolNames",
         )
       : fact<SessionPolicyTools>(null, "unverified", "runtime-effective-capability.observation", observation.reason ?? "runtime adapter acknowledgement unavailable"),
+    contextPolicy,
     compatibility: buildBackendCompatibilityRows({
       runtime: effectiveRuntime,
       kind: configuredKind.kind,
