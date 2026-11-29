@@ -1,0 +1,18 @@
+{
+  "driven_by": "agent",
+  "candidate": "0873d1d6a345045d5e7cc4941c77f8c45db56bdb",
+  "viewport": {
+    "width": 1024,
+    "height": 905
+  },
+  "rect": {
+    "left": 116.66667175292969,
+    "top": 777.3333740234375,
+    "right": 992.0000457763672,
+    "bottom": 895.3333740234375
+  },
+  "groupFocused": true,
+  "outlineStyle": "none",
+  "raw": "ba09848c-3ff1-49bc-ad39-38418b7ec69f",
+  "title": "审计回归验证"
+}

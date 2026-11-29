@@ -6,6 +6,26 @@
 
 主线整合同时移除了粘贴会话引用预览的外层蓝框，保留标题、编辑按钮的键盘焦点。独立审查使用 `ccs-ai/gpt-6.1-sol`；按发现修复实际沙箱策略、CLI 历史、引导/排队引用保留、嵌套返回、截断事实及旧归档身份。审查原文及整合回执保存在 `D:/tmp/session-reference-mainline-20261129`，此前截图仍对应各自旧候选。
 
+## 主线整合验证
+
+最终代码候选 `0873d1d6a345045d5e7cc4941c77f8c45db56bdb`，包含本地主线 `deb42e331` 与远端主线 `3fea1bee8`。后续提交只保存本次证据和文档。本地 `main` 的检出位于 `D:/ClawX-work/chat-slider-mainline-20261129`。
+
+| 检查 | 结果 |
+| --- | --- |
+| 会话引用、恢复、历史、草稿组合 | 142 项通过 |
+| 新增沙箱、旧归档、CLI、队列与引导回归 | 30 项通过 |
+| 工作区、任务身份、协作材料与用量 | 167 项通过 |
+| 上下文运行、权限、回读与经验冷却 | 90 项通过 |
+| Main 与前端类型检查 | 两个完整项目均通过 |
+| 生产构建 | Main、Preload、前端及构建来源检查通过 |
+| Electron | 蓝框移除、Tab 焦点、嵌套返回、草稿保留、归档恢复和删除页返回通过 |
+| 独立审查 | `ccs-ai/gpt-6.1-sol`：r4 功能修复及 r5 类型兼容修复均无可操作发现 |
+| 规范与通信 | contract、i18n、Harness validate/dry-run、comms replay/compare、源码保留检查通过 |
+
+测试范围有重叠，表中计数不相加。最终截图与完整回执保存在 `harness/specs/fixtures/session-references/20261129-mainline/verification.json`。Electron 运行前后源码一致，应用进程全部退出。浏览器确认预览组仍有焦点时卡片 `outline-style: none`；按钮的键盘焦点由 Electron 单独验证。
+
+![去掉外层蓝框的会话引用](../../harness/specs/fixtures/session-references/20261129-mainline/paste-no-blue.png)
+
 归档记录区复用设置中的聊天气泡和 Markdown 排版，默认仅显示最近两条消息，较早记录按需展开。去掉重复说明，整体宽度收至 760px。删除或无效引用显示居中的“会话不存在”、一句原因说明和一个返回按钮。
 
 ## 精简版验证
@@ -46,6 +66,6 @@ Windows、Electron 40.8.4、仓库锁定的 Node/Vite/TypeScript 依赖。复用
 
 ## 交付与保留
 
-完整源码和可运行构建保存在上述独立工作区。主工作区 `D:/ClawX` 仍存在 Runtime 源文件删除状态；本次涉及的 11 个既有 Runtime 文件在主工作区缺失，因此整组功能尚未同步到该目录。
+完整源码与构建保存在主线整合检出。本地 `main` 使用独立检出；原目录 `D:/ClawX` 位于保留工作分支，既有 Runtime 删除和其他任务的未提交修改继续保留在原位。原目录分支与索引未因本次合入改变。
 
 详细命令日志、资源队列回执和早期失败保留在 `D:/tmp/session-reference-implementation-20261129`。精选截图及机器结果保留在 `harness/specs/fixtures/session-references/20261129`，原始测试输出保留在本地 `test-results/`。
