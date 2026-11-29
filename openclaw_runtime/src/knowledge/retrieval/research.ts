@@ -879,11 +879,7 @@ export async function runResearchPlan(options: {
               index,
           );
           const projection = recomputeResearchCoverage(result, finalRetained);
-          const retainedSourceIds = new Set(
-            finalRetained.units.flatMap((unit) =>
-              unit.citations.map((citation) => citation.intentId ?? citation.refId),
-            ),
-          );
+          const retainedSourceIds = new Set(projection.evidence.map((source) => source.id));
           for (const step of result.steps) {
             if (step.round !== round || !step.trace) continue;
             step.trace.dcsManifestTurnIds = [...new Set([
