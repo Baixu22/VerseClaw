@@ -1,4 +1,24 @@
 // Memory Core plugin module implements manager async state behavior.
+export async function waitForMemoryOperation<T>(
+  operation: Promise<T>,
+  signal?: AbortSignal,
+): Promise<T> {
+  if (!signal) return operation;
+  let onAbort: (() => void) | undefined;
+  const cancelled = new Promise<never>((_, reject) => {
+    onAbort = () => reject(signal.reason);
+    if (signal.aborted) onAbort();
+    else signal.addEventListener("abort", onAbort, { once: true });
+  });
+  try {
+    const result = await Promise.race([operation, cancelled]);
+    signal.throwIfAborted();
+    return result;
+  } finally {
+    if (onAbort) signal.removeEventListener("abort", onAbort);
+  }
+}
+
 export function startAsyncSearchSync(params: {
   enabled: boolean;
   dirty: boolean;

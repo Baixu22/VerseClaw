@@ -1620,7 +1620,7 @@ export async function searchMemoryWiki(params: {
     : null;
   signal?.throwIfAborted();
   let rawMemoryResults = sharedMemoryManager
-    ? await wait(sharedMemoryManager.manager.search(params.query, { maxResults }))
+    ? await wait(sharedMemoryManager.manager.search(params.query, { maxResults, signal }))
     : [];
   signal?.throwIfAborted();
   if (sharedMemoryManager && !sharedMemoryManager.isCurrent()) rawMemoryResults = [];

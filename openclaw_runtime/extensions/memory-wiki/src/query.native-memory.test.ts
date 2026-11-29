@@ -146,6 +146,10 @@ it("ends the search wait and skips owner reads when a memory provider returns af
     signal: controller.signal,
   });
   await started;
+  expect(search).toHaveBeenCalledWith("held memory search", {
+    maxResults: 10,
+    signal: controller.signal,
+  });
   const reason = new Error("Search cancelled");
   const cancelled = expect(result).rejects.toBe(reason);
   controller.abort(reason);

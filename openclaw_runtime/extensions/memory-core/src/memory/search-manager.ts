@@ -17,12 +17,11 @@ import {
   resolveMemoryBackendConfig,
   type MemoryEmbeddingProbeResult,
   type MemorySearchManager,
-  type MemorySearchRuntimeDebug,
-  type MemorySource,
   type MemorySyncProgressUpdate,
   type ResolvedQmdConfig,
 } from "openclaw/plugin-sdk/memory-core-host-engine-storage";
 import { normalizeAgentId } from "openclaw/plugin-sdk/routing";
+import { waitForMemoryOperation } from "./manager-async-state.js";
 
 const MEMORY_SEARCH_MANAGER_CACHE_KEY = Symbol.for("openclaw.memorySearchManagerCache");
 type Maybe<T> = T | null;
@@ -341,14 +340,7 @@ class BorrowedMemoryManager implements MemorySearchManager {
 
   async search(
     query: string,
-    opts?: {
-      maxResults?: number;
-      minScore?: number;
-      sessionKey?: string;
-      qmdSearchModeOverride?: "query" | "search" | "vsearch";
-      onDebug?: (debug: MemorySearchRuntimeDebug) => void;
-      sources?: MemorySource[];
-    },
+    opts?: Parameters<MemorySearchManager["search"]>[1],
   ) {
     return await this.inner.search(query, opts);
   }
@@ -449,20 +441,16 @@ class FallbackMemoryManager implements MemorySearchManager {
 
   async search(
     query: string,
-    opts?: {
-      maxResults?: number;
-      minScore?: number;
-      sessionKey?: string;
-      qmdSearchModeOverride?: "query" | "search" | "vsearch";
-      onDebug?: (debug: MemorySearchRuntimeDebug) => void;
-      sources?: MemorySource[];
-    },
+    opts?: Parameters<MemorySearchManager["search"]>[1],
   ) {
+    const signal = opts?.signal;
+    signal?.throwIfAborted();
     this.ensureOpen();
     if (!this.primaryFailed) {
       try {
-        return await this.deps.primary.search(query, opts);
+        return await waitForMemoryOperation(this.deps.primary.search(query, opts), signal);
       } catch (err) {
+        signal?.throwIfAborted();
         this.primaryFailed = true;
         this.lastError = formatErrorMessage(err);
         log.warn(`qmd memory failed; switching to builtin index: ${this.lastError}`);
@@ -471,9 +459,10 @@ class FallbackMemoryManager implements MemorySearchManager {
         this.evictCacheEntry();
       }
     }
-    const fallback = await this.ensureFallback();
+    signal?.throwIfAborted();
+    const fallback = await waitForMemoryOperation(this.ensureFallback(), signal);
     if (fallback) {
-      return await fallback.search(query, opts);
+      return await waitForMemoryOperation(fallback.search(query, opts), signal);
     }
     throw new Error(this.lastError ?? "memory search unavailable");
   }

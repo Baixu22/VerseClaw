@@ -20,6 +20,7 @@ import {
   resolveMemoryDeepDreamingConfig,
 } from "openclaw/plugin-sdk/memory-core-host-status";
 import { asRecord } from "./dreaming-shared.js";
+import { waitForMemoryOperation } from "./memory/manager-async-state.js";
 import { filterMemorySearchHitsBySessionVisibility } from "./session-search-visibility.js";
 import { recordShortTermRecalls } from "./short-term-promotion.js";
 import {
@@ -83,31 +84,23 @@ export const testing = {
 
 async function runMemorySearchToolWithDeadline<T>(params: {
   timeoutMs: number;
-  run: () => Promise<T>;
+  signal?: AbortSignal;
+  run: (signal: AbortSignal) => Promise<T>;
 }): Promise<{ status: "ok"; value: T } | { status: "unavailable"; error: string }> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const timeoutPromise = new Promise<"timeout">((resolve) => {
-    timer = setTimeout(() => resolve("timeout"), params.timeoutMs);
-    timer.unref?.();
-  });
-  const task = params.run();
-  task.catch(() => undefined);
-
+  const deadline = new AbortController();
+  const signal = params.signal ? AbortSignal.any([params.signal, deadline.signal]) : deadline.signal;
+  const timer = setTimeout(() => {
+    deadline.abort(new Error(`memory_search timed out after ${Math.round(params.timeoutMs / 1000)}s`));
+  }, params.timeoutMs);
+  timer.unref?.();
   try {
-    const result = await Promise.race([task, timeoutPromise]);
-    if (result === "timeout") {
-      return {
-        status: "unavailable",
-        error: `memory_search timed out after ${Math.round(params.timeoutMs / 1000)}s`,
-      };
-    }
-    return { status: "ok", value: result as T };
+    signal.throwIfAborted();
+    const value = await waitForMemoryOperation(params.run(signal), signal);
+    return { status: "ok", value };
   } catch (error) {
     return { status: "unavailable", error: formatErrorMessage(error) };
   } finally {
-    if (timer) {
-      clearTimeout(timer);
-    }
+    clearTimeout(timer);
   }
 }
 
@@ -344,7 +337,7 @@ export function createMemorySearchTool(options: {
     parameters: MemorySearchSchema,
     execute:
       ({ cfg, agentId }) =>
-      async (_toolCallId, params) => {
+      async (_toolCallId, params, callerSignal) => {
         const rawParams = asToolParamsRecord(params);
         const query = readStringParam(rawParams, "query", { required: true });
         const maxResults = readPositiveIntegerParam(rawParams, "maxResults");
@@ -382,8 +375,10 @@ export function createMemorySearchTool(options: {
 
         const outcome = await runMemorySearchToolWithDeadline({
           timeoutMs: MEMORY_SEARCH_TOOL_TIMEOUT_MS,
-          run: async () => {
+          signal: callerSignal,
+          run: async (signal) => {
             const { resolveMemoryBackendConfig } = await loadMemoryToolRuntime();
+            signal.throwIfAborted();
             const shouldQuerySupplements = requestedCorpus === "wiki" || requestedCorpus === "all";
             const shouldQueryMemory = requestedCorpus !== "wiki" && !cooldown;
             if (cooldown && !shouldQuerySupplements) {
@@ -395,6 +390,7 @@ export function createMemorySearchTool(options: {
                   async () => await getMemoryManagerContext({ cfg, agentId }),
                 )
               : null;
+            signal.throwIfAborted();
             if (shouldQueryMemory && memory && "error" in memory && !shouldQuerySupplements) {
               recordMemorySearchToolCooldown(
                 cooldownKey,
@@ -452,6 +448,7 @@ export function createMemorySearchTool(options: {
                 const searchOptions = {
                   maxResults,
                   minScore,
+                  signal,
                   sessionKey: options.agentSessionKey,
                   qmdSearchModeOverride,
                   onDebug: (debug: MemorySearchRuntimeDebug) => {
@@ -462,16 +459,19 @@ export function createMemorySearchTool(options: {
                 try {
                   rawResults = await activeMemory.manager.search(query, searchOptions);
                 } catch (error) {
+                  signal.throwIfAborted();
                   if (!isClosedMemoryStoreError(error)) {
                     throw error;
                   }
                   const refreshed = await getMemoryManagerContext({ cfg, agentId });
+                  signal.throwIfAborted();
                   if ("error" in refreshed) {
                     throw error;
                   }
                   activeMemory = refreshed;
                   rawResults = await activeMemory.manager.search(query, searchOptions);
                 }
+                signal.throwIfAborted();
                 const statusBeforeRetry = activeMemory.manager.status();
                 pausedIndexIdentityReason =
                   resolvePausedMemoryIndexIdentityReason(statusBeforeRetry);
@@ -480,7 +480,9 @@ export function createMemorySearchTool(options: {
                 }
                 if (rawResults.length === 0 && activeMemory.manager.sync) {
                   await activeMemory.manager.sync({ reason: "search", force: true });
+                  signal.throwIfAborted();
                   rawResults = await activeMemory.manager.search(query, searchOptions);
+                  signal.throwIfAborted();
                   pausedIndexIdentityReason = resolvePausedMemoryIndexIdentityReason(
                     activeMemory.manager.status(),
                   );
@@ -495,6 +497,7 @@ export function createMemorySearchTool(options: {
                   sandboxed: options.sandboxed === true,
                   hits: rawResults,
                 });
+                signal.throwIfAborted();
                 if (requestedCorpus === "sessions") {
                   rawResults = rawResults.filter((hit) => hit.source === "sessions");
                 } else if (requestedCorpus === "memory") {
@@ -537,6 +540,7 @@ export function createMemorySearchTool(options: {
                   hits: rawResults.length,
                 };
               });
+              signal.throwIfAborted();
               if (pausedIndexIdentityReason) {
                 return jsonResult(
                   buildPausedMemoryIndexUnavailableResult(pausedIndexIdentityReason),
@@ -555,6 +559,7 @@ export function createMemorySearchTool(options: {
                     }),
                 )
               : [];
+            signal.throwIfAborted();
             // Wiki and memory scores use incomparable scales, so corpus=all first
             // balances candidate selection and then backfills any unused slots.
             const effectiveMax = Math.max(1, maxResults ?? 10);
@@ -575,6 +580,7 @@ export function createMemorySearchTool(options: {
             });
           },
         });
+        callerSignal?.throwIfAborted();
         if (outcome.status === "unavailable") {
           const unavailablePhase = failedUnavailablePhase ?? activeUnavailablePhase;
           const shouldRecordCooldown =
