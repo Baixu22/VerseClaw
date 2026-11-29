@@ -58,7 +58,9 @@ Research 读取已选择的本地或远端 embedding/rerank。远端路径为同
 
 规划器再次建议已排队的来源链接时，沿用其原路径、来源绑定和深度；大小写、空白或字符规范化后的重复查询也保留这些信息。后续链接扩展继续使用同一两跳预算。
 
-`ResearchStep/v1` 保存每轮查询、新增证据数和来源引用。重复、没有新增证据、引用覆盖充分、查询或轮次用尽、证据上限、期限与取消均有明确停止原因。旧版本、撤权或 scope 改变时清除依赖旧证据的引用、推断与关系线索。
+`ResearchStep/v1` 保存每轮查询、新增证据数和累计来源引用，并可附带 `ResearchStepTrace/v1`。Trace 记录请求、问题拆分、规划器或来源链接如何产生查询，列出该步新增来源、`wiki.retrieve` / `wiki.search` 路径、检索计划和 generation、lane 回执、fallback、查询前的证据缺口、DCS manifest turn ID、实际保留的新增来源，以及关联来源的语义支持 verdict。终止原因同时保留在结果与最后一个已完成步骤上。
+
+Trace 只保存结构化诊断字段，不复制来源正文或模型提示。Chat Research 进度面板可展开每一步的查询来源、检索计划与 generation、通道回执、fallback、查询前缺口、支持判定和 DCS manifest 及留存来源。原有 `sourceIds` 继续表示该步之后累计可用的 owner 复验来源，`trace.newSourceIds` 才表示本查询新增的来源。owner 或来源身份改变时，Trace 与依赖它的证据一同清除；取消或超时保留此前已经完成并经过 owner 复验的步骤。重复、没有新增证据、引用覆盖充分、查询或轮次用尽、证据上限、期限与取消均有明确停止原因。
 
 证据保存当前 SourceRef、原文字节、source/chunk digest 和读取范围。规划器的覆盖项与冲突项必须引用实际 DCS 保留的来源，并包含当前 owner 字节中的精确引文；覆盖项另外提供直接回答，并通过独立模型调用核对对应子问题、数值、单位、时间和否定。规划器自行输出的支持标签会被剥离；支持判断缺失、uncertain/unsupported 或缺少来源 freshness 时保留缺口。模型推断单列。DCS 的 complete chunk/conflict-group 次序和预算仍决定送入模型的内容。
 

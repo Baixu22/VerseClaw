@@ -1,7 +1,8 @@
 import type { GatewayManager } from '../gateway/manager';
 import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import type { KnowledgeSourceRef } from '../../shared/host-api/contract';
-import type { KnowledgeResearchPayload, KnowledgeResearchRequestPayload, ResearchEvidence, ResearchResultV1 } from '../../shared/knowledge/research';
+import type { KnowledgeResearchPayload, KnowledgeResearchRequestPayload, ResearchEvidence, ResearchResultV1,
+  ResearchRetrievalTraceV1 } from '../../shared/knowledge/research';
 import { isMemorySourceRef } from '../../shared/knowledge/memory';
 import { isExperienceSourceRef } from '../../shared/knowledge/experience';
 import { normalizeSourceRefV2, isOwnerReadSnapshotV1, evaluateOwnerReadSnapshot, matchOwnerReadPin, type SourceRefV2 } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
@@ -13,7 +14,7 @@ import { retrieveSelectedSourceSetEvidence } from './knowledge-source-set-answer
 import { bindKnowledgeQaClaims, buildKnowledgeSupportPrompt, runKnowledgeModel, selectKnowledgeModelSources,
   validateKnowledgeSupportOutput } from './knowledge-evidence-qa';
 import { logger } from '../utils/logger';
-import type { RetrievalSpendUsage } from '../../shared/knowledge/retrieval';
+import type { RetrievalResultV2, RetrievalSpendUsage } from '../../shared/knowledge/retrieval';
 
 type ResearchActions = Pick<CompleteHostServiceRegistry['knowledge'], 'researchStart' | 'researchStatus' | 'researchCancel'>;
 type Run = { input: KnowledgeResearchPayload; controller: AbortController; scope?: KnowledgeReadScope; result?: ResearchResultV1; finished: boolean; expiresAt: number };
@@ -101,6 +102,20 @@ export function createKnowledgeResearchApi(options: {
             try { response = await retrieve(); }
             finally { signal.removeEventListener('abort', cancelRetrieval); }
             await waitForRetrievalOperation(assertKnowledgeReadScopeCurrent(gatewayManager, scope), signal);
+            const retrievalResult = response as unknown as Partial<RetrievalResultV2<unknown>>;
+            const status = (['complete', 'partial', 'cancelled', 'disabled', 'unavailable'] as const)
+              .find(value => value === response.status) ?? 'unknown';
+            const trace: ResearchRetrievalTraceV1 = {
+              route: plan.scope.corpus === 'wiki' ? 'wiki.retrieve' : 'wiki.search',
+              status,
+              ...(retrievalResult.effectiveProfile ? { effectiveProfile: retrievalResult.effectiveProfile } : {}),
+              ...(retrievalResult.plan?.planId ? { planId: retrievalResult.plan.planId } : {}),
+              ...(retrievalResult.plan?.generations ? { generations: retrievalResult.plan.generations } : {}),
+              ...(retrievalResult.lanes ? { lanes: retrievalResult.lanes } : {}),
+              ...(retrievalResult.fallbackReasons ? { fallbackReasons: retrievalResult.fallbackReasons } : {}),
+              ...(retrievalResult.receiptId ? { receiptId: retrievalResult.receiptId } : {}),
+              ...(retrievalResult.receiptStatus ? { receiptStatus: retrievalResult.receiptStatus } : {}),
+            };
             const rows = options.rows(response).slice(0, plan.budget.maxSources);
             const refs: KnowledgeSourceRef[] = rows.flatMap(row => {
               const sourceRef = normalizeSourceRefV2(row.sourceRef);
@@ -138,7 +153,7 @@ export function createKnowledgeResearchApi(options: {
                 ? [{ domain: 'wiki', namespaceId: ref.namespaceId, subjectId: ref.subjectId }] : [];
             }) : [];
             return { evidence: sources, partial: gaps.length > 0 || response.status === 'partial', gaps, conflicts, denied,
-              remoteSpend: response.remoteSpend as RetrievalSpendUsage | undefined };
+              remoteSpend: response.remoteSpend as RetrievalSpendUsage | undefined, trace };
           },
           planNext: async ({ evidence, gaps, round, maxTokens, maxCostUsd, signal }) => {
             try {

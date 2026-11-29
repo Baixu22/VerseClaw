@@ -411,7 +411,14 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
     const supported = await execute('Gateway port');
     expect(supported).toMatchObject({ status: 'complete', stopReason: 'covered', usage: { planningModelCalls: 2 } });
     expect(supported.coverage[0].semanticSupport?.status).toBe('supported');
+    const tracePanel = page.getByTestId('chat-research-steps');
+    await expect(tracePanel).toContainText('concepts/gateway.md');
+    await expect(tracePanel).toContainText('Wiki hybrid retrieval');
+    await expect(tracePanel).toContainText('supported');
+    await expect(tracePanel).toContainText('DCS manifest turns');
+    await expect(tracePanel).toContainText('DCS retained sources');
     receipt.supported = supported; steps.independentSemanticCoverage = true;
+    steps.researchTraceVisibleInChat = true;
 
     const questionScope = await execute(scopeQuery);
     expect(questionScope.plan.questions).toEqual([scopeQuery]);
@@ -445,7 +452,12 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
     ]);
     expect(linked.graph.nodes).not.toContain('concepts/deltaunique.md');
     expect(linked.usage).toMatchObject({ rounds: 3, queries: 3, planningModelCalls: 2 });
+    const linkedTrace = page.getByTestId('chat-research-steps');
+    await expect(linkedTrace).toContainText('source link');
+    await expect(linkedTrace).toContainText('concepts/chain-root.md');
+    await expect(linkedTrace).toContainText('Followed source');
     receipt.linked = linked; steps.plannerPreservesLinkedDepth = true;
+    steps.linkedResearchTraceVisible = true;
 
     const overrun = await execute('RAG16_PLANNING_USAGE_OVERRUN');
     expect(overrun).toMatchObject({ status: 'partial', stopReason: 'unavailable',
