@@ -6,9 +6,12 @@ scenario: gateway-backend-communication
 taskType: runtime-bridge
 intent: 把一次尝试和可复用的经验分别表示，使训练形成的策略能够在新的任务族中独立受测。
 touchedAreas:
+  - scripts/capture-autonomy-policy-acceptance.mts
+  - scripts/autonomy-context-policy-learning.mts
   - harness/specs/tasks/autonomy-context-c10.md
   - openclaw_runtime/src/knowledge/sekb/**
   - scripts/lib/rsi-candidate-evolution*.mjs
+  - scripts/lib/rsi-candidate-evolution*.d.mts
   - scripts/rsi-adoption-export.mjs
   - tests/unit/rsi-adoption-export.test.ts
   - tests/unit/rsi-candidate-evolution.test.ts
@@ -50,9 +53,38 @@ docs:
 
 # C10 · 从成败轨迹形成可迁移的条件经验
 
+开发入口在 Runtime 目录执行：
+
+```powershell
+node --import ./node_modules/tsx/dist/loader.mjs ../scripts/capture-autonomy-policy-acceptance.mts --output-dir <新目录>
+node --import ./node_modules/tsx/dist/loader.mjs ../scripts/capture-autonomy-policy-acceptance.mts --verify <采集目录>
+```
+
+采集保存真实文件操作、独立产物判分、ContextHandle 回读、SEKB 恢复、条件谱系、开发选择及只读迁移污染控制。提供方调用数为零，全部产物标记 `driven_by: agent`。候选绑定提交与来源摘要；复算读取原件和完整性清单。
+
+`scripts/autonomy-context-policy-learning.mts` 提供 capture、candidate、register-cohort、screen、confirm、freeze-transfer、pairs 七个模式，输入使用 `--input`，独占输出使用 `--output`，原存储与回读身份由 `--db`、`--workspace`、`--workspace-id`、`--session` 指定。候选的接受与撤销沿用原 SEKB 生命周期；迁移的训练、开发及最终留出按原任务、任务族、输入和共同来源隔离。
+
 把一次尝试和可复用的经验分别表示，使训练形成的策略能够在新的任务族中独立受测。 前置为C09 的选择与采用回执、TF-0855 的归因和 TF-0856 的版本化候选演化。
 
 论文在每道任务开始时重建技能库。任务内的后半程改善提供了形成经验的假设；跨任务结论需要在来源独立的新任务族上另测。既有候选演化将训练、验证和最终留出分区，并由独立评测器决定结果。[论文 §3 与局限](https://arxiv.org/html/2611.28244v1) · [候选演化规则](../rules/rsi-candidate-evolution-boundary.md)
+
+### 条件候选验证接口
+
+条件经验使用 `ConditionalEvolutionValidation/v2`，调用方每行只提交 `caseId`、`repeat` 和 `trajectoryId`。`screenConditionalExperience`、`recordConditionalValidation` 与 `freezeExperienceTransfer` 为异步接口，验证路径传入原 workspace 和 requester 的 ContextExpandDeps。CLI 增加 `register-cohort` 模式；原 RSI prompt-evolution API 保留现有合同。
+
+`LearningAttemptSource.input` 保存实际 JSON 输入，包括结果未知的尝试；独立文件操作的 `input` 必须与它一致。条件计划各分区的 `EvolutionCase` 以及全部 `ExperienceTransferCase` 均提交 `input` 和 `inputDigest`，空候选迁移也要求实际输入。封存后的执行器从 `view.task.input` 读取任务数据。CLI 的 capture 源文件及 freeze-transfer JSON 使用同一字段。
+
+Node 调用方从 `openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs` 导入 `learningInputDigest(input)` 生成输入摘要。该函数递归排序对象键，保留数组顺序及 JSON 标量；入口重新从实际 `input` 计算并校验摘要。带条件来源元数据的候选计划必须提供实际输入；原 RSI 无条件来源元数据的摘要式计划可继续沿用原形状。身份元数据、参数、原始回执、封存清单及历史产物摘要保持原算法。
+
+留出消费后，递归调整相同输入的对象键序并重命名 task、family、source 标签，仍会在训练生成、开发验证和迁移重封存时被拒绝。回归同时核对实际输入缺失、输入与摘要不符及数组改序。新采集的源码完整性清单包含上述 helper 及同名 `.d.mts` 声明。
+
+`confirmConditionalExperience(store, distiller, candidate, options, reopen, deps)` 保留来源 reopen 回调，并要求最后一个参数传入原 ContextExpandDeps。确认时收集完整祖先链的文件完整性和 attempt owner 检查，在同步写事务内重新执行后才保存或重放已接受版本。冻结迁移在初始入口和写入开跑记录的事务内分别校验完整祖先版本及来源身份，拒绝封存后的祖先删除或漂移。
+
+`withFrozenExperienceTransfer(store, manifest, input, execute, deps)` 对非空候选清单要求传入原 ContextExpandDeps。写入 `transfer-start` 前，按去重后的完整训练祖先链重开源记录、独立结果、操作、期望和产物；同步开跑事务再次核对文件、attempt owner、谱系和封存 owner。冻结后的文件改写或删除在执行器调用前被拒绝，且不保存开跑或结果记录；恢复原文件后可沿用同一 runId 重试。
+
+首次记录开发尝试及评分前，`registerConditionalExperienceCohort` 在既有 SQLite trajectory owner 中固定完整候选顺序、版本、plan 摘要、selector 摘要与 first-qualified 选择规则。登记后的重放必须保持相同内容。封存读取该登记和全部开发决策，拒绝倒序、遗漏和 selector 改写。
+
+每次评分沿 LearningAttempt 和 ContextHandle 重开独立结果、文件操作、输入、期望与实际产物，核对原任务、分区、候选、两臂和重复身份。评分器绑定实际执行的 JSON deep-equal 比较器；本地文件执行记录证明无模型调用，调用次数来自文件操作。安全样本另重开原始未知尝试并执行否定、临时范围和未知转成功的 mutation 负控；缺少证据时不形成合格决策。异步读取完成后，写事务再次核对原 plan、cohort、attempt 记录及原文件，避免读取期间的 owner 变化。
 
 ## 训练与迁移交接
 

@@ -6,6 +6,11 @@ scenario: gateway-backend-communication
 taskType: runtime-bridge
 intent: 在同一总预算下判断任务是否完成、是否少走重复失败的路，以及可归因给哪项机制。
 touchedAreas:
+  - scripts/lib/autonomy-live-adapter.mts
+  - scripts/run-autonomy-live-adapter.mts
+  - scripts/capture-autonomy-experiment-controls.mts
+  - scripts/autonomy-context-experiment.mts
+  - shared/autonomy-context-experiment.ts
   - harness/specs/tasks/autonomy-context-c13.md
   - shared/long-session-paired-evaluation.ts
   - scripts/context-folding-real-task-eval.mjs
@@ -36,7 +41,7 @@ requiredProfiles:
 expectedUserBehavior:
   - 能从真实请求、实际操作、独立结果和总成本复算四臂结论，单独报告机制消融及跨任务迁移。
 requiredTests:
-  - node scripts/verify-autonomy-context-baseline.mjs
+  - node scripts/verify-autonomy-context-baseline.mjs --frozen-source
   - pnpm exec vitest run tests/unit/autonomy-context-baseline.test.ts tests/unit/long-session-paired-evaluation.test.ts tests/unit/autonomy-context-paired-behavior.test.ts --maxWorkers=1 --no-file-parallelism
   - pnpm run comms:replay
   - pnpm run comms:compare
@@ -52,6 +57,34 @@ docs:
 ---
 
 # C13 · 验证上下文与经验对实际任务的收益
+
+`scripts/autonomy-context-experiment.mts` 提供 freeze、run、analyze 模式，分别登记计划、经原 owner 执行和复算分析。主实验保留 C01 固定门槛；目录表示、目录相关性、展开、冷却和语义投影各自登记单因素对照。
+
+四臂计划同时绑定历史模式与实际摘要：当前、简单遮蔽和工作投影必须形成不同历史，条件臂沿用工作投影历史并改变等规模目录的内容和选择顺序。条件臂启用展开时，其新增工具必须与登记的展开工具合同一致；独立消融继续测量各机制的贡献。仅替换四个标签或使用相同干预配置不能冻结主实验。
+
+analyze 模式必须指定 `--capture <原采集目录>`。入口先复算原 Task、wire 和文件产物，再核对 `--plan` 与 `--input` 逐试次观察；改写摘要不能覆盖原证据。
+
+`scripts/capture-autonomy-experiment-controls.mts --output-dir <新目录> --transfer <C10采集目录>` 消费有效的 C10 封存库，分别采集任务内空库和只读迁移的四臂及五类消融控制。调用采用本地脚本提供方，经过原 Context、Task 和文件执行路径；提供方只读取输入与可用工具，预定义诊断投影单列。`--verify <目录>` 复算原记录，追加 `--tamper-output <新目录>` 验证重新计算报告摘要后篡改墙钟仍被拒绝。所有控制标记 `agent-scripted-control`。
+
+在 Runtime 目录运行 `node --import ./node_modules/tsx/dist/loader.mjs ../scripts/run-autonomy-live-adapter.mts --output-dir <新目录>`，从标准输入接收 endpoint、model、key。它使用隔离 Session、TaskSystem、SEKB 和 Context Orchestrator 执行随机匹配与条件目录相关性两臂；每臂最多四次请求，总计最多八次，禁用自动重试。`--preflight` 注册计划，`--scripted` 使用本地脚本提供方，`--verify <目录> --export-dir <新目录>` 回读原 wire、Task 账本与文件后导出成本及采用判决。
+
+原 Task 调用、工具执行和运行区间决定费用、结果及墙钟。分析前核对跨试次身份，漏记、来源错配与未结算保留 unknown；正文正确但实际操作错误按独立产物判分。货币费用缺少价格版本时单列已知小计。诊断报告包含后半程机会、重复失败和独立进展，样本或功效不足时保留 `EVIDENCE_INSUFFICIENT`。
+
+目录准备和实际执行分别保存原 Task 运行区间，合计进入墙钟预算与 p95；计划登记和其他臂的等待不算本臂执行。Task 已记录但未到达传输的调用保留完整费用身份与 missing-wire。`--scripted --scripted-missing-wire` 可演练这一失败路径并复算缺测报告。发送前后两份回执、最终 Context 摘要、模型调用身份和用量必须相符。
+
+实验臂从准备到关闭持续使用原 Task 凭据续租，每次派发前刷新冻结来源的读取授权。`--scripted --scripted-delayed` 在准备后等待 125 秒，并延迟工具响应 31 秒，验证排队租约和跨请求读取授权的生命周期。
+
+`--scripted --scripted-incomplete-sse` 验证 HTTP 200 的部分响应在缺少结束帧时保留原调用和 wire，生成费用与完成状态为 unknown 的缺测报告，并通过离线回读。
+
+`--scripted --scripted-incomplete-sse --scripted-empty-sse empty|truncated` 分别演练空响应和截断 JSON，两种模式均保留两条 unknown 试次及其原始 wire，支持离线复算。
+
+追加 `--scripted-incomplete-tool` 时，部分响应包含完整工具参数；执行入口拒绝落地该操作并停止本臂，原调用、响应和拒绝原因仍可复算。
+
+`--scripted --scripted-usage missing` 与 `--scripted --scripted-usage conflicting` 分别验证结束帧存在但用量缺失或冲突的响应，原账本保留 unknown token 与费用，并可回读实际工具结果。
+
+`verify-autonomy-context-baseline.mjs --frozen-source` 从原登记提交回读 C01 源码，同时校验当前保留的冻结输入与原始结果。当前候选的执行结果由上述运行器另行采集，不重写历史源码摘要。
+
+同命令追加 `--candidate-report <新offline-run.json>` 时，保持原输入和评分器，独立复算新候选结果并列出相对历史的逐项变化。原 `--run-report` 仍要求与冻结结果完全相同。
 
 在同一总预算下判断任务是否完成、是否少走重复失败的路，以及可归因给哪项机制。 前置为C01 冻结协议、C08 跨会话来源状态、C10 封存的经验库、C11 后端能力和 C12 请求到任务结果的追踪。
 
@@ -80,6 +113,7 @@ C01 的独立完成评分使用 owner 操作及文件产物。原冻结协议采
 验收与反例
 
 - 比较目录本身时使用滚动摘要与不可展开的逐次目录；比较展开时两侧目录正文、顺序、预算一致。条件目录对等规模固定种子抽样，冷却只切活跃投影；语义保留对照只改可编辑投影，所有臂保留硬合同。
+  冷却两臂绑定同一冻结库、原始目录、机会记录和策略摘要；使用原 owner 规则推导冷却子集，只允许该子集引起的正文、顺序、数量与长度分层变化，并从实际请求核对目录、冷却标志及策略摘要。
 - 按原任务检查点配对，冻结提供方、实际模型、参数、有效后端、工具、初始状态及预算；随机化臂顺序，隔离缓存和存储。验证混用提供方、错评分、未知费用及混合证据能被识别。
 
 交付 `preregistered-comparisons.json`。注册后变更数据、候选、阈值或干预时启用新计划身份，归档原登记。

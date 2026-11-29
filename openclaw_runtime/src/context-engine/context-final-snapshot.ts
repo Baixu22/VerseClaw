@@ -120,6 +120,8 @@ function digest(value: unknown): string {
   return `sha256:${createHash("sha256").update(stableStringify(value), "utf8").digest("hex")}`;
 }
 
+export { digest as digestContextFinalSnapshotValue };
+
 function normalizedIndex(value: number | undefined): number {
   return Number.isSafeInteger(value) && (value ?? 0) >= 0 ? value! : 0;
 }

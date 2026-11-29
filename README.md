@@ -154,6 +154,7 @@ Important current defaults:
 - Controlled RSI prompt research records parent versions, training attribution and frozen validation decisions. Staged candidates bind to a separately sealed evaluation plan.
 - Explicit experience-catalog experiments compare no experience, a full compliant catalog, a conditional catalog and a size-matched random catalog. Request reports distinguish offered entries, final retained entries and observed delivery; see the [request capture contract](harness/specs/tasks/autonomy-context-c09.md).
 - Optional procedural experiences can leave the active catalog after verified selection opportunities and return when their conditions reappear. Cooldown preserves source records, bypasses pinned and critical entries, and records recovery actions and read costs through the existing owners.
+- [Experience learning](harness/specs/tasks/autonomy-context-c10.md) preserves source attempts, counterexamples, version lineage and isolated transfer libraries. [Paired experiments](harness/specs/tasks/autonomy-context-c13.md) freeze interventions and recompute outcomes, complete call costs and run duration from owner records.
 - VToken is retired; its old environment/config names cannot re-enable production assembly or the sidecar.
 - VerseGit and VerseShell remain default-off; their host integrations retain the boundaries described below.
 - Dreams is retired. Image Generation is developer/test-gated rather than normal product navigation.

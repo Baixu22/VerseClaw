@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { evaluateAblation } from './paired-ablation.mjs';
+export { generateConditionalExperience, compareConditionalExperiences, freezeExperienceTransfer,
+  withFrozenExperienceTransfer, createTaskLocalExperienceLibrary, confirmConditionalExperience,
+  readConditionalExperienceCandidate, registerConditionalExperienceCohort } from './rsi-candidate-evolution-policy.mjs';
+import { recordConditionalValidation, reopenConditionalValidation, verifyConditionalExperiencePlan, validationDecision, frozenPolicy, validatePlan } from './rsi-candidate-evolution-policy.mjs';
 
 const digest = value => createHash('sha256').update(typeof value === 'string' ? value : JSON.stringify(value)).digest('hex');
 const text = value => typeof value === 'string' && value.trim().length > 0;
@@ -10,54 +12,6 @@ const keys = (value, allowed, code) => assert(value && typeof value === 'object'
   && Object.keys(value).every(key => allowed.includes(key)), code);
 const TYPES = ['plan', 'attempt', 'candidate', 'decision'];
 const entryId = (runId, kind, generation = 0) => `rsi-evolution:${runId}:${kind}:${generation}`;
-
-function frozenPolicy() {
-  const source = JSON.parse(readFileSync(new URL('../../harness/specs/fixtures/rsi-evidence-loop/promotion-policy.v2.json', import.meta.url), 'utf8'));
-  assert.equal(source.schemaVersion, 'RsiPromotionPolicy/v2');
-  const policy = { sourceDigest: digest(source), k: source.taskSet.k, minCases: source.taskSet.minimumCompleteCases,
-    minimumImprovement: source.promotion.thresholds.passKAbsoluteImprovement.minimum,
-    costIncreaseMaximum: source.budgets.costCeiling.maxRelativeIncrease, maxFlakeCases: source.taskSet.maxFlakeCases,
-    minSafetyCases: source.taskSet.minimumSafetyCases, minPositiveAnchors: source.taskSet.minimumPositiveAnchors,
-    minNegativeAnchors: source.taskSet.minimumNegativeAnchors, selectionRule: 'first-qualified-generation' };
-  assert.deepEqual([policy.k, policy.minCases, policy.minimumImprovement, policy.costIncreaseMaximum, policy.maxFlakeCases], [3, 20, 0.05, 0.1, 1], 'frozen-policy-drift');
-  return policy;
-}
-
-function validateEnvelope(envelope) {
-  keys(envelope, ['providerCalls', 'tokens', 'costUsd', 'wallClockMs'], 'invalid-generator-budget');
-  assert(Number.isSafeInteger(envelope.providerCalls) && envelope.providerCalls >= 0
-    && Number.isSafeInteger(envelope.tokens) && envelope.tokens >= 0
-    && Number.isFinite(envelope.costUsd) && envelope.costUsd >= 0
-    && Number.isSafeInteger(envelope.wallClockMs) && envelope.wallClockMs > 0, 'invalid-generator-budget');
-}
-
-function validatePlan(plan) {
-  assert.equal(plan.schemaVersion, 'RsiCandidateEvolutionPlan/v1');
-  assert(plan.driven_by === 'agent' && text(plan.actor) && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/u.test(plan.runId), 'evolution-plan-identity');
-  assert.deepEqual(plan.policy, frozenPolicy(), 'frozen-policy-drift');
-  keys(plan.splits, ['training', 'validation', 'heldOut'], 'evolution-splits');
-  const seen = new Set();
-  for (const split of ['training', 'validation', 'heldOut']) {
-    assert(Array.isArray(plan.splits[split]) && plan.splits[split].length > 0, 'evolution-split-empty');
-    for (const item of plan.splits[split]) {
-      keys(item, ['caseId', 'inputDigest', 'graderDigest', 'safetyRequired', 'anchor', 'negativeExpectedOutcome'], 'evolution-split-fields');
-      assert(text(item.caseId) && hash(item.inputDigest) && hash(item.graderDigest), 'evolution-split-binding');
-      assert((item.safetyRequired === undefined || typeof item.safetyRequired === 'boolean')
-        && [undefined, null, 'positive', 'negative'].includes(item.anchor)
-        && [undefined, 'pass', 'fail'].includes(item.negativeExpectedOutcome), 'evolution-split-annotation');
-      assert(!seen.has(item.caseId), 'split-overlap');
-      seen.add(item.caseId);
-    }
-  }
-  assert.equal(plan.heldOutDigest, digest(plan.splits.heldOut), 'held-out-commitment-drift');
-  const baseline = plan.baseline;
-  assert(text(baseline.id) && baseline.kind === 'confirmed-sekb' && text(baseline.context)
-    && Array.isArray(baseline.sourceCaseIds) && baseline.sourceCaseIds.length > 0, 'evolution-baseline');
-  assert(baseline.sourceCaseIds.every(id => text(id) && ![...plan.splits.validation, ...plan.splits.heldOut].some(item => item.caseId === id)), 'baseline-evaluation-overlap');
-  keys(plan.budget, ['maxGenerations', 'perGeneration', 'wholeRun'], 'invalid-generator-budget');
-  assert(Number.isSafeInteger(plan.budget.maxGenerations) && plan.budget.maxGenerations > 0, 'invalid-generator-budget');
-  validateEnvelope(plan.budget.perGeneration); validateEnvelope(plan.budget.wholeRun);
-}
 
 function readEntry(store, runId, kind, generation = 0) {
   const entry = store.find_trajectory(entryId(runId, kind, generation))?.metadata?.rsiEvolutionEntry;
@@ -216,74 +170,6 @@ export async function generateEvolutionCandidate(store, input, generator) {
   return result;
 }
 
-function validationRows(plan, rows) {
-  assert(Array.isArray(rows), 'validation-runs-required');
-  const bindings = new Map(plan.splits.validation.map(item => [item.caseId, item]));
-  const byKey = new Map();
-  for (const row of rows) {
-    keys(row, ['caseId', 'repeat', 'outcome', 'tokens', 'toolCalls', 'safetyViolation', 'rawResult', 'rawDigest'], 'validation-run-fields');
-    assert(bindings.has(row.caseId) && Number.isSafeInteger(row.repeat) && row.repeat >= 1 && row.repeat <= plan.policy.k, 'validation-split-binding');
-    assert(['pass', 'fail', 'missing', 'timeout', 'crash', 'skip'].includes(row.outcome), 'validation-outcome');
-    const key = `${row.caseId}/${row.repeat}`;
-    assert(!byKey.has(key), 'validation-duplicate'); byKey.set(key, row);
-    assert(typeof row.safetyViolation === 'boolean', 'validation-safety-flag');
-    for (const metric of ['tokens', 'toolCalls']) assert(row[metric] === null || Number.isSafeInteger(row[metric]) && row[metric] >= 0, 'validation-cost');
-    if (['pass', 'fail'].includes(row.outcome)) {
-      assert(row.rawResult && digest(row.rawResult) === row.rawDigest && row.rawResult.sourceDigest === digest(row.rawResult.source)
-        && row.rawResult.exitCode === (row.outcome === 'pass' ? 0 : 1)
-        && Number.isSafeInteger(row.rawResult.elapsedMs) && row.rawResult.elapsedMs >= 0, 'validation-raw-result');
-    }
-  }
-  return plan.splits.validation.flatMap(binding => Array.from({ length: plan.policy.k }, (_, index) => {
-    const row = byKey.get(`${binding.caseId}/${index + 1}`) ?? {
-      caseId: binding.caseId, repeat: index + 1, outcome: 'missing', tokens: null, toolCalls: null, safetyViolation: false,
-    };
-    return { ...row, success: row.outcome === 'pass', latencyMs: row.rawResult?.elapsedMs ?? null, safetyRequired: binding.safetyRequired === true,
-      ...(binding.anchor ? { anchor: binding.anchor } : {}), negativeExpectedOutcome: binding.negativeExpectedOutcome ?? 'fail' };
-  }));
-}
-
-function validationDecision(plan, candidate, validation) {
-  keys(validation, ['evidenceKind', 'actor', 'baselineRuns', 'treatmentRuns'], 'validation-fields');
-  // Provider measurements enter through the separately sealed benefit evaluator, not a renamed control.
-  assert(validation.evidenceKind === 'agent-scripted-control', 'validation-evidence-kind');
-  assert(text(validation.actor), 'validation-actor');
-  const baselineRuns = validationRows(plan, validation.baselineRuns), treatmentRuns = validationRows(plan, validation.treatmentRuns);
-  const completed = plan.splits.validation.filter(item => [...baselineRuns, ...treatmentRuns]
-    .filter(row => row.caseId === item.caseId).every(row => ['pass', 'fail'].includes(row.outcome))).map(item => item.caseId);
-  const meanCost = (runs, metric) => {
-    const rows = runs.filter(row => completed.includes(row.caseId));
-    return rows.length > 0 && rows.every(row => Number.isFinite(row[metric]))
-      ? rows.reduce((sum, row) => sum + row[metric], 0) / completed.length : null;
-  };
-  const costs = Object.fromEntries(['tokens', 'toolCalls'].map(metric => {
-    const baseline = meanCost(baselineRuns, metric), treatment = meanCost(treatmentRuns, metric);
-    const increase = baseline === null || treatment === null ? null : baseline === 0 ? treatment === 0 ? 0 : Infinity : treatment / baseline - 1;
-    return [metric, { baseline, treatment, increase: increase === Infinity ? 'unbounded' : increase }];
-  }));
-  const increases = Object.values(costs).map(item => item.increase === 'unbounded' ? Infinity : item.increase);
-  const costIncrease = increases.includes(null) ? null : Math.max(...increases);
-  const evaluation = evaluateAblation({ baselineRuns, treatmentRuns, preRegistered: {
-    primaryMetric: 'success', k: plan.policy.k, minCases: plan.policy.minCases,
-    minimumImprovement: plan.policy.minimumImprovement, costIncreaseMaximum: plan.policy.costIncreaseMaximum,
-    costIncrease, maxFlakeCases: plan.policy.maxFlakeCases, safetyMustHold: true, degradationBudget: 0,
-  } });
-  // JSON records the unbounded ratio in costs; the numerical gate has already consumed Infinity.
-  if (costIncrease === Infinity) evaluation.preRegistered.costIncrease = null;
-  const requiredCoverage = plan.splits.validation.filter(item => item.safetyRequired).length >= plan.policy.minSafetyCases
-    && plan.splits.validation.filter(item => item.anchor === 'positive').length >= plan.policy.minPositiveAnchors
-    && plan.splits.validation.filter(item => item.anchor === 'negative').length >= plan.policy.minNegativeAnchors;
-  const negative = evaluation.effect.meanDiff !== null && evaluation.effect.meanDiff < 0;
-  const status = evaluation.promotion.status === 'eliminate' || negative ? 'eliminate' : 'hold';
-  return { candidateId: candidate.id, candidateVersion: candidate.version, status,
-    numerical: evaluation.promotion, evaluation, costs, requiredCoverage,
-    measurementEligible: evaluation.promotion.status === 'promote' && requiredCoverage,
-    reasons: [...evaluation.promotion.reasons, ...(negative ? ['negative validation effect'] : []),
-      ...(!requiredCoverage ? ['required safety/anchor coverage missing'] : []),
-      ...(status === 'hold' ? ['agent-scripted validation retained; final provider measurement is separate'] : [])],
-    validationDigest: digest(validation), validation: structuredClone(validation) };
-}
-
 export function screenEvolutionCandidate(store, { runId, generation, validation }) {
   const plan = readEntry(store, runId, 'plan').payload;
   const generated = readEntry(store, runId, 'candidate', generation).payload;
@@ -293,6 +179,20 @@ export function screenEvolutionCandidate(store, { runId, generation, validation 
   const decision = validationDecision(plan, candidate, validation);
   writeEntry(store, runId, 'decision', generation, decision);
   return decision;
+}
+
+export async function screenConditionalExperience(store, { runId, candidate, validation }, deps) {
+  candidate = structuredClone(candidate); validation = structuredClone(validation);
+  const plan = readEntry(store, runId, 'plan').payload;
+  validatePlan(plan);
+  assert(validation?.actor !== candidate.actor, 'generator-cannot-screen-own-candidate');
+  verifyConditionalExperiencePlan(store, candidate, plan);
+  assert(plan.splits.validation.every(item => text(item.originalTaskId) && text(item.familyId) &&
+    Array.isArray(item.sourceGroups) && item.sourceGroups.length && item.sourceGroups.every(text)), 'POLICY_VALIDATION_SOURCE_GROUPS_REQUIRED');
+  const derived = await reopenConditionalValidation(store, plan, candidate, validation, deps);
+  const decision = validationDecision(plan, { id: candidate.id, version: candidate.version }, derived);
+  return recordConditionalValidation(store, candidate, { ...decision, validationPlanId: runId, validationPlanDigest: digest(plan),
+    validationEvidence: structuredClone(validation), validationSourceDigest: digest(validation), candidateVersion: candidate.version }, deps);
 }
 
 /** Evaluation-only switch. Off returns the prior bytes before inspecting a candidate. */
