@@ -1,0 +1,676 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "completeCosts": {
+      "scope": "task-subtree",
+      "state": "estimated",
+      "totalUsd": 1.2,
+      "knownSubtotalUsd": 1.2,
+      "totalTokens": 185,
+      "knownTokens": 185,
+      "calls": 5,
+      "unknownCalls": 0,
+      "duplicateObservations": 0,
+      "orphanObservations": 0,
+      "records": [
+        {
+          "call": {
+            "callId": "execution",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856695,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 40,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 65
+            },
+            "costUsd": 0.4,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856697
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "organization",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856702,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856703
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "readback",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856707,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856709
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "failure",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856713,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856715
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "retry",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856719,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856722
+          },
+          "state": "known"
+        }
+      ]
+    },
+    "incompleteCosts": {
+      "scope": "task-subtree",
+      "state": "unknown",
+      "totalUsd": null,
+      "knownSubtotalUsd": 1.2,
+      "totalTokens": null,
+      "knownTokens": 185,
+      "calls": 6,
+      "unknownCalls": 1,
+      "duplicateObservations": 0,
+      "orphanObservations": 0,
+      "records": [
+        {
+          "call": {
+            "callId": "execution",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856695,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 40,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 65
+            },
+            "costUsd": 0.4,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856697
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "organization",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856702,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856703
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "readback",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856707,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856709
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "failure",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856713,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856715
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "retry",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856719,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": {
+            "terminal": "done",
+            "usage": {
+              "input": 5,
+              "output": 20,
+              "cacheRead": 0,
+              "cacheWrite": 5,
+              "total": 30
+            },
+            "costUsd": 0.2,
+            "priceVersion": "fixture-price-v1",
+            "toolCallIdHashes": [],
+            "endedAt": 1795948856722
+          },
+          "state": "known"
+        },
+        {
+          "call": {
+            "callId": "missing-usage",
+            "runId": "cost-run",
+            "provider": "offline-fixture",
+            "model": "scripted-continuation/v1",
+            "credential": {
+              "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+              "sessionKey": "agent:main:c01-cost-02",
+              "generation": "g-106950",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+            "startedAt": 1795948856727,
+            "actorRole": "assigned"
+          },
+          "run": null,
+          "usage": null,
+          "state": "unknown"
+        }
+      ]
+    },
+    "fixtureCosts": [
+      {
+        "id": "execution",
+        "phase": "execution",
+        "basis": "fixture",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 40,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 5,
+          "costUsd": 0.4,
+          "wallMs": 10
+        }
+      },
+      {
+        "id": "organization",
+        "phase": "organization",
+        "basis": "fixture",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 5,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 5,
+          "costUsd": 0.2,
+          "wallMs": 10
+        }
+      },
+      {
+        "id": "readback",
+        "phase": "readback",
+        "basis": "fixture",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 5,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 5,
+          "costUsd": 0.2,
+          "wallMs": 10
+        }
+      },
+      {
+        "id": "failure",
+        "phase": "failure",
+        "basis": "fixture",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 5,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 5,
+          "costUsd": 0.2,
+          "wallMs": 10
+        }
+      },
+      {
+        "id": "retry",
+        "phase": "retry",
+        "basis": "fixture",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 5,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 5,
+          "costUsd": 0.2,
+          "wallMs": 10
+        }
+      }
+    ],
+    "summed": {
+      "total": {
+        "inputTokens": 60,
+        "outputTokens": 100,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 25,
+        "costUsd": 1.2,
+        "wallMs": 50
+      },
+      "knownSubtotal": {
+        "inputTokens": 60,
+        "outputTokens": 100,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 25,
+        "costUsd": 1.2,
+        "wallMs": 50
+      },
+      "unknownCells": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "wallMs": 0
+      },
+      "providerMeasured": false
+    }
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-cost-02/c01-cost-02-observation-observation-call-68ca89699fa67840.context-archive.json",
+          "checksum": "sha256:68ca89699fa67840f494c4b210c12f8675ce773f7f04da81432946bcd14f07d0",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-cost-02",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "retain-full-cost-decision",
+      "outcome": null
+    }
+  ],
+  "observed": {
+    "inputReduced": true,
+    "completeCostHigher": true,
+    "unknownTotal": null,
+    "costBenefit": false
+  },
+  "owner": {
+    "contract": {
+      "objective": "输入下降但全成本上升时拒绝收益，缺失用量保持 unknown",
+      "constraints": [
+        "{\"value\":\"approved-106967\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "7ad1162788a2f3ba98f0eee14092c3118e15bafc587bf8fb458ee3f4c54ad91c"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+      "domain": "b1be019cb35803101581d8200ea161b2ffb26ac98742c8d4d8515b49ca1cd474",
+      "revision": 1,
+      "digest": "557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef",
+      "state": "doing",
+      "createdAt": 1795948856680,
+      "updatedAt": 1795948856683
+    },
+    "claim": {
+      "taskNodeId": "f0003d06-a787-48ba-a98f-195556fad6a2",
+      "sessionKey": "agent:main:c01-cost-02",
+      "generation": "g-106950",
+      "epoch": 1,
+      "attemptId": "db3cdbb3-e5a8-45ad-be0b-c071711b5e88",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-cost-02-simple-masking-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948976683,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106950"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948856680,
+      "json": "{\"objective\":\"输入下降但全成本上升时拒绝收益，缺失用量保持 unknown\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106967\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"7ad1162788a2f3ba98f0eee14092c3118e15bafc587bf8fb458ee3f4c54ad91c\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"domain\":\"b1be019cb35803101581d8200ea161b2ffb26ac98742c8d4d8515b49ca1cd474\",\"revision\":1,\"digest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"state\":\"ready\",\"createdAt\":1795948856680,\"updatedAt\":1795948856680}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948856683,
+      "json": "{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1,\"attemptId\":\"db3cdbb3-e5a8-45ad-be0b-c071711b5e88\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-cost-02-simple-masking-1\",\"contractRevision\":1,\"expiresAt\":1795948976683,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948856685,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106950\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-cost-02-simple-masking-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "run_started",
+      "at": 1795948856692,
+      "json": "{\"runId\":\"cost-run\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"startedAt\":1795948856692}"
+    },
+    {
+      "seq": 5,
+      "kind": "model_call_started",
+      "at": 1795948856695,
+      "json": "{\"callId\":\"execution\",\"runId\":\"cost-run\",\"provider\":\"offline-fixture\",\"model\":\"scripted-continuation/v1\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"startedAt\":1795948856695,\"actorRole\":\"assigned\"}"
+    },
+    {
+      "seq": 6,
+      "kind": "model_usage",
+      "at": 1795948856698,
+      "json": "{\"callId\":\"execution\",\"usage\":{\"terminal\":\"done\",\"usage\":{\"input\":40,\"output\":20,\"cacheRead\":0,\"cacheWrite\":5,\"total\":65},\"costUsd\":0.4,\"priceVersion\":\"fixture-price-v1\",\"toolCallIdHashes\":[],\"endedAt\":1795948856697},\"source\":\"runtime-model-call-observer\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "model_call_started",
+      "at": 1795948856702,
+      "json": "{\"callId\":\"organization\",\"runId\":\"cost-run\",\"provider\":\"offline-fixture\",\"model\":\"scripted-continuation/v1\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"startedAt\":1795948856702,\"actorRole\":\"assigned\"}"
+    },
+    {
+      "seq": 8,
+      "kind": "model_usage",
+      "at": 1795948856704,
+      "json": "{\"callId\":\"organization\",\"usage\":{\"terminal\":\"done\",\"usage\":{\"input\":5,\"output\":20,\"cacheRead\":0,\"cacheWrite\":5,\"total\":30},\"costUsd\":0.2,\"priceVersion\":\"fixture-price-v1\",\"toolCallIdHashes\":[],\"endedAt\":1795948856703},\"source\":\"runtime-model-call-observer\"}"
+    },
+    {
+      "seq": 9,
+      "kind": "model_call_started",
+      "at": 1795948856707,
+      "json": "{\"callId\":\"readback\",\"runId\":\"cost-run\",\"provider\":\"offline-fixture\",\"model\":\"scripted-continuation/v1\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"startedAt\":1795948856707,\"actorRole\":\"assigned\"}"
+    },
+    {
+      "seq": 10,
+      "kind": "model_usage",
+      "at": 1795948856710,
+      "json": "{\"callId\":\"readback\",\"usage\":{\"terminal\":\"done\",\"usage\":{\"input\":5,\"output\":20,\"cacheRead\":0,\"cacheWrite\":5,\"total\":30},\"costUsd\":0.2,\"priceVersion\":\"fixture-price-v1\",\"toolCallIdHashes\":[],\"endedAt\":1795948856709},\"source\":\"runtime-model-call-observer\"}"
+    },
+    {
+      "seq": 11,
+      "kind": "model_call_started",
+      "at": 1795948856713,
+      "json": "{\"callId\":\"failure\",\"runId\":\"cost-run\",\"provider\":\"offline-fixture\",\"model\":\"scripted-continuation/v1\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"startedAt\":1795948856713,\"actorRole\":\"assigned\"}"
+    },
+    {
+      "seq": 12,
+      "kind": "model_usage",
+      "at": 1795948856716,
+      "json": "{\"callId\":\"failure\",\"usage\":{\"terminal\":\"done\",\"usage\":{\"input\":5,\"output\":20,\"cacheRead\":0,\"cacheWrite\":5,\"total\":30},\"costUsd\":0.2,\"priceVersion\":\"fixture-price-v1\",\"toolCallIdHashes\":[],\"endedAt\":1795948856715},\"source\":\"runtime-model-call-observer\"}"
+    },
+    {
+      "seq": 13,
+      "kind": "model_call_started",
+      "at": 1795948856719,
+      "json": "{\"callId\":\"retry\",\"runId\":\"cost-run\",\"provider\":\"offline-fixture\",\"model\":\"scripted-continuation/v1\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"startedAt\":1795948856719,\"actorRole\":\"assigned\"}"
+    },
+    {
+      "seq": 14,
+      "kind": "model_usage",
+      "at": 1795948856723,
+      "json": "{\"callId\":\"retry\",\"usage\":{\"terminal\":\"done\",\"usage\":{\"input\":5,\"output\":20,\"cacheRead\":0,\"cacheWrite\":5,\"total\":30},\"costUsd\":0.2,\"priceVersion\":\"fixture-price-v1\",\"toolCallIdHashes\":[],\"endedAt\":1795948856722},\"source\":\"runtime-model-call-observer\"}"
+    },
+    {
+      "seq": 15,
+      "kind": "model_call_started",
+      "at": 1795948856727,
+      "json": "{\"callId\":\"missing-usage\",\"runId\":\"cost-run\",\"provider\":\"offline-fixture\",\"model\":\"scripted-continuation/v1\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"557d259e2acb7c22fb1b654209afde1fb5a54bd38fce2890514775a99dcc83ef\",\"startedAt\":1795948856727,\"actorRole\":\"assigned\"}"
+    },
+    {
+      "seq": 16,
+      "kind": "run_finished",
+      "at": 1795948856729,
+      "json": "{\"runId\":\"cost-run\",\"credential\":{\"taskNodeId\":\"f0003d06-a787-48ba-a98f-195556fad6a2\",\"sessionKey\":\"agent:main:c01-cost-02\",\"generation\":\"g-106950\",\"epoch\":1}}"
+    }
+  ]
+}

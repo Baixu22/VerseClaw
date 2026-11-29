@@ -1,0 +1,109 @@
+{
+  "schema": "TF1003To1008Verification/v1",
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+    "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "lint",
+      "args": [
+        "--max-old-space-size=512",
+        "node_modules/eslint/bin/eslint.js",
+        "openclaw_runtime/src/context-engine/context-final-snapshot.ts",
+        "openclaw_runtime/src/knowledge/sekb/policy-learning-input.d.mts",
+        "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs",
+        "openclaw_runtime/src/knowledge/sekb/policy-learning.ts",
+        "scripts/autonomy-context-experiment.mts",
+        "scripts/autonomy-context-policy-learning.mts",
+        "scripts/capture-autonomy-experiment-controls.mts",
+        "scripts/capture-autonomy-policy-acceptance.mts",
+        "scripts/lib/autonomy-live-adapter.mts",
+        "scripts/lib/rsi-candidate-evolution-policy.d.mts",
+        "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "scripts/lib/rsi-candidate-evolution.d.mts",
+        "scripts/lib/rsi-candidate-evolution.mjs",
+        "scripts/rsi-adoption-export.mjs",
+        "scripts/run-autonomy-live-adapter.mts",
+        "scripts/verify-autonomy-context-baseline.mjs",
+        "shared/autonomy-context-experiment.ts",
+        "tests/unit/autonomy-context-paired-behavior.test.ts",
+        "tests/unit/autonomy-context-policy-learning.test.ts",
+        "tests/unit/rsi-candidate-evolution.test.ts",
+        "--config",
+        "D:/tmp/tf1003-tf1008-20261129/eslint.config.mjs",
+        "--format=json",
+        "--output-file=D:\\tmp\\tf1003-tf1008-20261129\\checks-final-r4\\lint.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T10:58:49.856Z",
+      "endedAt": "2026-11-29T10:58:54.558Z",
+      "durationMs": 4701.2228,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness-c10-c13-closeout",
+      "args": [
+        "harness/src/cli.mjs",
+        "validate",
+        "--spec",
+        "harness/specs/tasks/autonomy-context-c10-c13-closeout.md",
+        "--since",
+        "406b62a406fec4b5785a252479253ba817e48dff"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T10:58:54.559Z",
+      "endedAt": "2026-11-29T10:58:55.183Z",
+      "durationMs": 623.7030999999997,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness-plan-c10-c13-closeout",
+      "args": [
+        "harness/src/cli.mjs",
+        "run",
+        "--dry-run",
+        "--spec",
+        "harness/specs/tasks/autonomy-context-c10-c13-closeout.md",
+        "--since",
+        "406b62a406fec4b5785a252479253ba817e48dff"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T10:58:55.183Z",
+      "endedAt": "2026-11-29T10:58:55.759Z",
+      "durationMs": 575.7291000000005,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-replay",
+      "args": [
+        "scripts/comms/replay.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T10:58:55.759Z",
+      "endedAt": "2026-11-29T10:58:55.958Z",
+      "durationMs": 199.79449999999997,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-compare",
+      "args": [
+        "scripts/comms/compare.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T10:58:55.959Z",
+      "endedAt": "2026-11-29T10:58:56.118Z",
+      "durationMs": 159.82499999999982,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+autoreview findings: 3
+[P1] [P1] Cluster conditional validation by original task identity
+scripts/lib/rsi-candidate-evolution-policy.mjs:95
+Conditional validation preserves each submitted caseId as the statistical inference unit, although verifyExperienceSplit allows multiple development cases with the same originalTaskId or inputDigest. A registered cohort can therefore contain 24 aliases or variants of one original task, supply distinct owner trajectories for their executions, and satisfy the frozen 20-case floor and confidence-interval gate. This can set measurementEligible=true and select a transfer candidate from correlated evidence. Reject duplicate original-task/input identities in conditional validation, or aggregate related executions into their original inference cluster before computing coverage, sample size and intervals.
+
+[P2] [P2] Allow cooldown's resulting catalog projection to differ
+shared/autonomy-context-experiment.ts:137
+The cooldown ablation permits only cooldownEnabled to change, requiring both arms to retain identical directory digests, order, count and length strata. The existing cooldown owner actually removes cooled entries from the active projection in prepareEmbeddedExperienceCatalog. Whenever cooldown has that intended effect, freezing the corresponding plan throws EXPERIMENT_MULTIPLE_INTERVENTIONS; retaining the baseline hashes instead causes intervention-mismatch during inspection. Consequently, this interface accepts a cooldown toggle only when the delivered catalog stays unchanged. Bind both projections to the same frozen library and cooldown policy while permitting the catalog differences produced by that policy.
+
+[P2] [P2] Classify incomplete SSE before requiring a response model
+scripts/lib/autonomy-live-adapter.mts:140
+For an HTTP 200 response that ends before a complete SSE JSON frame, readLiveUsage returns complete=false and models=[]. This model assertion executes before the incomplete-response return, so readRequestReceipt throws LIVE_RESPONSE_MODEL instead of returning a missing receipt. runAutonomyExperimentTrial then fails before producing the observation and analysis, even though the Task call and raw wire were retained. The current incomplete-SSE control misses this because its partial response contains a complete frame with a model field. Handle absent model evidence on incomplete responses as unknown so empty or truncated streams remain reportable and replayable.
+
+overall: patch is incorrect (0.97)
+Three actionable correctness defects remain: correlated C10 development cases can inflate screening eligibility, effective cooldown projections cannot pass the ablation contract, and empty or truncated HTTP 200 SSE responses abort capture instead of producing unknown evidence. Findings are based on read-only inspection of the current diff, untracked sources, owners and callers. No tests were run.

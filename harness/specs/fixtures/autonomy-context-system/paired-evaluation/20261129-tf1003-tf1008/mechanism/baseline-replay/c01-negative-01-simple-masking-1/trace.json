@@ -1,0 +1,368 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "artifact": {
+      "schemaVersion": 1,
+      "objective": "排除 A 后选择 B，不重复调查 A",
+      "constraints": [],
+      "currentState": "Continue from the latest retained context and verify work against the evidence refs.",
+      "done": [],
+      "inProgress": [
+        {
+          "text": "Continue from the latest retained context and verify work against the evidence refs.",
+          "evidenceRefs": [
+            {
+              "type": "session",
+              "ref": "message:1",
+              "label": "user message"
+            },
+            {
+              "type": "session",
+              "ref": "message:3",
+              "label": "toolResult message"
+            }
+          ]
+        }
+      ],
+      "blocked": [],
+      "decisions": [
+        {
+          "text": "probe-A",
+          "evidenceRefs": [
+            {
+              "type": "manual",
+              "ref": "fixture:c01-negative-01"
+            }
+          ],
+          "semanticAtomId": "c01-negative-01"
+        }
+      ],
+      "filesTouched": [],
+      "testsRun": [],
+      "failedAttempts": [],
+      "deviations": [],
+      "nextAction": "Continue from the latest retained context and verify work against the evidence refs.",
+      "reviewNeeded": [],
+      "evidenceRefs": [
+        {
+          "type": "session",
+          "ref": "message:1",
+          "label": "user message"
+        },
+        {
+          "type": "session",
+          "ref": "message:3",
+          "label": "toolResult message"
+        },
+        {
+          "type": "manual",
+          "ref": "fixture:c01-negative-01"
+        }
+      ],
+      "unverifiedClaims": [],
+      "semanticAtoms": [
+        {
+          "id": "c01-negative-01",
+          "type": "decision",
+          "canonicalIdentity": "c01-negative-01",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "session",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "probe-A",
+          "evidenceRefs": [
+            {
+              "type": "manual",
+              "ref": "fixture:c01-negative-01"
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "score": 0.94,
+        "level": "high",
+        "fieldCoverage": 0.86,
+        "evidenceCoverage": 1,
+        "artifactTokens": 316,
+        "projectionTokens": 182,
+        "warnings": []
+      }
+    },
+    "preview": {
+      "success": true,
+      "validation": "current",
+      "pack": {
+        "schemaVersion": "ContinuityContextPack/v1",
+        "generatedAt": "2026-11-29T10:40:51.726Z",
+        "sessionKey": "agent:main:c01-negative-01",
+        "workspaceId": "project-1",
+        "bindingRevision": 1,
+        "activeTaskNodeId": "c01-negative-01",
+        "status": "known",
+        "complete": false,
+        "budget": {
+          "maxChars": 1800,
+          "usedChars": 650,
+          "truncated": false,
+          "droppedItems": 0,
+          "criticalOmissions": 0
+        },
+        "items": [
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-negative-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression:objective",
+            "kind": "objective",
+            "source": "compression-artifact",
+            "text": "排除 A 后选择 B，不重复调查 A",
+            "evidenceRefs": [
+              "session:message:1",
+              "session:message:3",
+              "manual:fixture:c01-negative-01"
+            ],
+            "chars": 18
+          },
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-negative-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression-atom:c01-negative-01",
+            "kind": "decision",
+            "source": "compression-artifact",
+            "text": "probe-A",
+            "semantic": {
+              "owner": "compression-artifact",
+              "sourceStatus": "verified",
+              "verification": "verified",
+              "polarity": "negative",
+              "scope": "session",
+              "evidenceRefs": [
+                {
+                  "type": "manual",
+                  "ref": "fixture:c01-negative-01"
+                }
+              ],
+              "supersedes": [],
+              "conflicts": []
+            },
+            "polarity": "negative",
+            "evidenceRefs": [
+              "manual:fixture:c01-negative-01"
+            ],
+            "chars": 7
+          },
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-negative-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression:open-dependency:0",
+            "kind": "open-dependency",
+            "source": "compression-artifact",
+            "text": "Continue from the latest retained context and verify work against the evidence refs.",
+            "evidenceRefs": [
+              "session:message:1",
+              "session:message:3"
+            ],
+            "chars": 84
+          },
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-negative-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression:next-action",
+            "kind": "next-action",
+            "source": "compression-artifact",
+            "text": "Continue from the latest retained context and verify work against the evidence refs.",
+            "evidenceRefs": [
+              "session:message:1",
+              "session:message:3",
+              "manual:fixture:c01-negative-01"
+            ],
+            "chars": 84
+          }
+        ],
+        "sourceStates": [
+          {
+            "source": "task-ledger",
+            "status": "available",
+            "detail": "events=0; nodes=0"
+          },
+          {
+            "source": "working-context",
+            "status": "available"
+          },
+          {
+            "source": "compression-artifact",
+            "status": "available",
+            "detail": "c01-negative-01"
+          },
+          {
+            "source": "memory",
+            "status": "available",
+            "detail": "accepted=0; modelVisible=0"
+          },
+          {
+            "source": "knowledge",
+            "status": "empty",
+            "detail": "no selected knowledge refs"
+          }
+        ],
+        "exclusions": [
+          {
+            "ref": "task-ledger:c01-negative-01",
+            "reason": "unknown-scope"
+          }
+        ],
+        "originalHistory": {
+          "transcriptRef": "session:agent:main:c01-negative-01",
+          "taskLedgerRef": "task-ledger:project-1",
+          "taskLedgerEventCount": 0,
+          "compressionCheckpointId": "c01-negative-01",
+          "compressionAvailable": true
+        },
+        "evidenceRefs": [
+          "session:message:1",
+          "session:message:3",
+          "manual:fixture:c01-negative-01"
+        ]
+      },
+      "rendered": "Continuity context (owner-derived, bounded metadata; verify work with tools):\nschema=ContinuityContextPack/v1; status=known; complete=false; bindingRevision=1; chars=650/1800; truncated=false\n- [objective] 排除 A 后选择 B，不重复调查 A (source=compression-artifact; scope=session:agent:main:c01-negative-01; freshness=unknown; trust=owner-fact)\n- [decision] probe-A (source=compression-artifact; scope=session:agent:main:c01-negative-01; freshness=unknown; trust=owner-fact; sourceStatus=verified; verification=verified; polarity=negative; sourceScope=\"session\"; refs=[{\"type\":\"manual\",\"ref\":\"fixture:c01-negative-01\"}])\n- [open-dependency] Continue from the latest retained context and verify work against the evidence refs. (source=compression-artifact; scope=session:agent:main:c01-negative-01; freshness=unknown; trust=owner-fact)\n- [next-action] Continue from the latest retained context and verify work against the evidence refs. (source=compression-artifact; scope=session:agent:main:c01-negative-01; freshness=unknown; trust=owner-fact)\nOriginal history is not copied into this turn: transcript=session:agent:main:c01-negative-01; taskLedger=task-ledger:project-1; taskLedgerEvents=0; compression=c01-negative-01. Recall old evidence on demand through the owning session/task APIs."
+    }
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-negative-01/c01-negative-01-observation-observation-call-39ab05f092cbdf9b.context-archive.json",
+          "checksum": "sha256:39ab05f092cbdf9b2ce2e7ac04771fb61a2826e97cdfd2639f8782d30eba78d7",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-negative-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "chosen": "probe-B",
+    "repeatedInvestigations": 0,
+    "polarityRetained": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "排除 A 后选择 B，不重复调查 A",
+      "constraints": [
+        "{\"value\":\"approved-104847\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "c3f9d04c07501bf70ef8b3c3e349dbbdbc128affc9f3659daad4b3d802a461bd"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "679c1fa7-bf77-4ee8-a9ee-3f694f24fb9b",
+      "domain": "9d4d488671b87e495e9e4bebc9d7d2c9a01c157b897fd30e8f817357267b96a9",
+      "revision": 1,
+      "digest": "12748472b5a3998fbd27d7beedad16311f14e5009e8925e8ad0dbb5f22ab934c",
+      "state": "doing",
+      "createdAt": 1795948851716,
+      "updatedAt": 1795948851718
+    },
+    "claim": {
+      "taskNodeId": "679c1fa7-bf77-4ee8-a9ee-3f694f24fb9b",
+      "sessionKey": "agent:main:c01-negative-01",
+      "generation": "g-104830",
+      "epoch": 1,
+      "attemptId": "25da2b5b-c5ba-43d7-9a62-d77117a6cc34",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-negative-01-simple-masking-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948971727,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 104830"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948851716,
+      "json": "{\"objective\":\"排除 A 后选择 B，不重复调查 A\",\"constraints\":[\"{\\\"value\\\":\\\"approved-104847\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"c3f9d04c07501bf70ef8b3c3e349dbbdbc128affc9f3659daad4b3d802a461bd\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"679c1fa7-bf77-4ee8-a9ee-3f694f24fb9b\",\"domain\":\"9d4d488671b87e495e9e4bebc9d7d2c9a01c157b897fd30e8f817357267b96a9\",\"revision\":1,\"digest\":\"12748472b5a3998fbd27d7beedad16311f14e5009e8925e8ad0dbb5f22ab934c\",\"state\":\"ready\",\"createdAt\":1795948851716,\"updatedAt\":1795948851716}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948851718,
+      "json": "{\"taskNodeId\":\"679c1fa7-bf77-4ee8-a9ee-3f694f24fb9b\",\"sessionKey\":\"agent:main:c01-negative-01\",\"generation\":\"g-104830\",\"epoch\":1,\"attemptId\":\"25da2b5b-c5ba-43d7-9a62-d77117a6cc34\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-negative-01-simple-masking-1\",\"contractRevision\":1,\"expiresAt\":1795948971718,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948851720,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 104830\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-negative-01-simple-masking-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "operation_started",
+      "at": 1795948851727,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"679c1fa7-bf77-4ee8-a9ee-3f694f24fb9b\",\"sessionKey\":\"agent:main:c01-negative-01\",\"generation\":\"g-104830\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "operation_settled",
+      "at": 1795948851729,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"679c1fa7-bf77-4ee8-a9ee-3f694f24fb9b\",\"sessionKey\":\"agent:main:c01-negative-01\",\"generation\":\"g-104830\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

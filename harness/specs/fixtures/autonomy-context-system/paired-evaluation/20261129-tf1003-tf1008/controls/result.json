@@ -1,0 +1,68 @@
+{
+  "schema": "TF1003To1008Verification/v1",
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+    "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "experiment-controls",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/capture-autonomy-experiment-controls.mts",
+        "--output-dir",
+        "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture",
+        "--transfer",
+        "D:\\tmp\\tf1003-tf1008-20261129\\mechanism-final-r2\\policy"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T10:59:04.042Z",
+      "endedAt": "2026-11-29T10:59:40.740Z",
+      "durationMs": 36696.5708,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "experiment-verify",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/capture-autonomy-experiment-controls.mts",
+        "--verify",
+        "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T10:59:40.740Z",
+      "endedAt": "2026-11-29T10:59:45.410Z",
+      "durationMs": 4669.9841000000015,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "experiment-tamper",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/capture-autonomy-experiment-controls.mts",
+        "--verify",
+        "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture",
+        "--tamper-output",
+        "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\tamper-copies"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T10:59:45.410Z",
+      "endedAt": "2026-11-29T11:00:23.560Z",
+      "durationMs": 38149.5926,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

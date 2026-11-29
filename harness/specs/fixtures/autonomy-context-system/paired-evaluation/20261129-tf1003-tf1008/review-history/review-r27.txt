@@ -1,0 +1,7 @@
+autoreview findings: 1
+[P1] [P1] Bind the complete prompt to the frozen intervention
+scripts/lib/autonomy-live-adapter.mts:143
+The verifier joins all system/developer messages, then checks only the registered `EXPERIMENT_POLICY`, `CHECKPOINT_HISTORY`, and `TASK_SEMANTICS` blocks. Extra instructions elsewhere in those messages are not compared with the frozen plan, so a prompt change can alter model behavior while the request still passes intervention readback. Bind and compare the complete system/developer prompt, or reject unregistered content, to prevent confounded results.
+
+overall: patch is incorrect (0.94)
+The live request is bound to its captured context, but intervention verification checks only selected prompt blocks. Unregistered prompt instructions can therefore change behavior without invalidating the experiment evidence.

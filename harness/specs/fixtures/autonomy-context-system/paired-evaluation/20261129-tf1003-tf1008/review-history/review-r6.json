@@ -1,0 +1,51 @@
+{
+  "findings": [
+    {
+      "title": "[P1] Bind replayed provider actions to the operation owner",
+      "body": "The live verifier compares provider-response token usage with the Task receipt, but never reconstructs SSE tool calls and checks their IDs, names and arguments against the recorded operations. Replacing a captured write_ledger response with different arguments or a response containing no tool call, while preserving model and usage fields and updating the response copies and integrity manifest, passes these checks without changing the original Task operations, artifacts or session transcript. This lets replay certify an operation that contradicts the captured provider action. Reconstruct the response tool calls and validate their identities and argument digests against the operation receipts and owner records.",
+      "priority": "P1",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 127
+      }
+    },
+    {
+      "title": "[P2] Check ancestor sources when admitting task-local experience",
+      "body": "Task-local admission checks only candidate.sourceAttempts. The supported lineage flow permits a parent trained on original task A and a child with direct attempts from task B; adding that child to B's task-local library passes this check even though its training lineage includes A. The same omission admits ancestors whose attempts occur after beforeOrdinal. Screening and transfer freezing already traverse readConditionalExperienceLineageSources, so this sibling entry point bypasses their provenance isolation. Apply the original-task and ordinal checks to the complete lineage.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 400
+      }
+    },
+    {
+      "title": "[P2] Reopen the complete parent lineage before confirmation",
+      "body": "Confirmation reopens only the child's direct sourceAttempts, and readConditionalExperienceCandidate does not follow parent links. After generating parent A and child B with different source attempts, replacing an ancestor artifact, removing an ancestor trajectory, or changing the stored parent version still allows confirmConditionalExperience(B) to create an active principle. This accepts a candidate whose persisted lineage can no longer be verified, despite descendant generation and transfer screening rejecting the same condition. Resolve and reopen all lineage sources before confirmation, then revalidate the parent chain inside the write transaction.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 156
+      }
+    },
+    {
+      "title": "[P2] Derive preparation intervals from the original Task trace",
+      "body": "Preparation accounting depends on the optional readback.preparationRunId rather than the preparation run already present in trace.runs. A valid generic executor can return the original trace containing '<runId>:preparation' but omit this optional field; preparationKnown becomes true, costTrace remains complete, and wallClock excludes the preparation interval. For example, 80 ms of preparation plus 50 ms of execution is reported as 50 ms and passes a 100 ms budget. The dedicated live verifier requires the field, but the shared helper and generic run entry point still accept the omission. Discover the canonical preparation run from the owner trace and charge it, or mark its accounting incomplete.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "shared/autonomy-context-experiment.ts",
+        "line": 215
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The current diff preserves the frozen main-experiment sample threshold and prevents scripted controls from producing a statistical benefit PASS. However, live replay does not bind provider-selected actions to the operation owner, task-local admission and confirmation omit ancestor provenance checks, and shared wall-clock accounting can omit an owner-recorded preparation interval. These defects affect the requested evidence integrity and isolation contracts. Review covered the current tracked diff, untracked source files, and relevant owners and callers. Tests and capture runners were not executed.",
+  "overall_confidence": 0.98
+}

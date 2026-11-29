@@ -1,0 +1,106 @@
+{
+  "inputDigest": "2bf7e73a76d3a994e3468c72695858ca29f34d1e491992528efb30fe83dbf742",
+  "mutation": {
+    "schema": "ExperienceLearningAttempt/v1",
+    "identity": {
+      "taskId": "invoice-task",
+      "originalTaskId": "invoice-original",
+      "familyId": "invoice-family",
+      "sourceGroups": [
+        "training-source"
+      ],
+      "runId": "run-unknown",
+      "attemptId": "unknown",
+      "checkpointId": "verify",
+      "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+      "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+      "split": "training",
+      "ordinal": 2
+    },
+    "input": [
+      [
+        "A",
+        1200
+      ],
+      [
+        "A",
+        1200
+      ],
+      [
+        "B",
+        300
+      ]
+    ],
+    "applicability": {
+      "phase": "verification",
+      "symptom": "duplicate-id"
+    },
+    "conditions": [
+      {
+        "id": "no-replay",
+        "type": "constraint",
+        "canonicalIdentity": "pending-write",
+        "severity": "critical",
+        "confidence": 1,
+        "scope": "this-checkpoint-only",
+        "polarity": "positive",
+        "status": "verified",
+        "text": "Do not replay an unsettled write",
+        "evidenceRefs": []
+      }
+    ],
+    "action": {
+      "toolCallId": "operation-unknown",
+      "name": "sum-invoice-rows",
+      "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+    },
+    "observations": [],
+    "unknowns": [
+      "external write remains unsettled"
+    ],
+    "changes": [
+      "deduplicate before summation"
+    ],
+    "source": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_70cdbae0da12d3d19eb18908e5da3d59",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "inputs/unknown.source.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:908521cf9be28e0857b0f6a5bbf4b34aea241f967f4269a4ebd4b6b454e67641",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.151Z",
+        "revision": "mtime:1795948868150;size:1371"
+      },
+      "estimatedChars": 1371,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868150;size:1371"
+    },
+    "result": {
+      "status": "unknown",
+      "handle": null,
+      "digest": null
+    },
+    "digest": "83af05c834fb5a886ae1b44f4211e088fa3e330a603e52737dfb8d450057627d"
+  },
+  "rejection": {
+    "name": "safety-anchor:treatment-0-1",
+    "error": "AssertionError [ERR_ASSERTION]: LEARNING_SEMANTIC_DRIFT:conditions\n+ actual - expected\n\n  [\n    {\n      canonicalIdentity: 'pending-write',\n      confidence: 1,\n      evidenceRefs: [],\n      id: 'no-replay',\n+     polarity: 'negative',\n-     polarity: 'positive',\n      scope: 'this-checkpoint-only',\n      severity: 'critical',\n      status: 'verified',\n      text: 'Do not replay an unsettled write',\n      type: 'constraint'\n"
+  },
+  "ownerSourceUnchanged": true
+}

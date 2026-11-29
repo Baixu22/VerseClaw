@@ -1,0 +1,12 @@
+{
+  "driven_by": "agent",
+  "runId": "c13:d22637b4740bcc34aac149b507438d99",
+  "planDigest": "3e76e02cc6e1f22a88b6da1cc6b87573e531c14b9789f12b2bce46b7d6e241c1",
+  "slot": {
+    "caseId": "correct-text-wrong-file",
+    "arm": "working-projection",
+    "repeat": 1,
+    "cacheNamespace": "4f9aeb549c5103ceaddaab9bae857b3c6586569ca46e5827629270fd8a562f50"
+  },
+  "fault": "correct-text-wrong-file"
+}

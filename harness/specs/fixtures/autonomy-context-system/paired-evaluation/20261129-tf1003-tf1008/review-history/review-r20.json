@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "body": "After a successful freeze, deleting or modifying a training source, result, operation, or artifact file still allows this function to invoke the transfer executor and persist a completed result. Both lineage checks inspect SQLite summaries; neither reopens their ContextHandles. The owner library digest also remains unchanged when those files change. Pass the original expansion context into transfer admission and revalidate the complete evidence chain before recording transfer-start, so post-freeze source corruption is rejected before execution.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 645
+      },
+      "confidence": 0.96,
+      "priority": "P2",
+      "title": "Reopen source evidence before starting a frozen transfer"
+    },
+    {
+      "body": "The collector recursively interprets parsed artifact contents as evidence references. A valid task artifact containing a ContextHandle/v1-shaped object can therefore supply an absolute or parent-traversal resourceId, which this read follows without expansion scope, freshness, or size validation. A crafted artifact can make confirmation or freezing read an unrelated multi-gigabyte file before the checksum assertion, bypassing the resolver's 4 MiB limit and exhausting memory. Traverse only explicit evidence-reference fields, treat produced artifact contents as data, and validate every followed handle through the owner boundary.",
+      "category": "security",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/policy-learning.ts",
+        "line": 374
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "Keep artifact data from initiating unchecked filesystem reads"
+    }
+  ],
+  "overall_confidence": 0.95,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Read-only inspection found two remaining C10 evidence-boundary defects: transfer admission accepts changed source files, and recursive integrity checking permits unchecked filesystem reads from artifact data. Tests and capture commands were not run, as requested."
+}

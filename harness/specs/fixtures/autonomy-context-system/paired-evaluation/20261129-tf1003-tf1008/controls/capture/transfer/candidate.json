@@ -1,0 +1,14 @@
+{
+  "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+  "changedPaths": [],
+  "files": {
+    "harness/specs/fixtures/rsi-evidence-loop/promotion-policy.v2.json": "d8803c95fbf5fac238ebbd0cda7fed5562e2289bcc0a211de8a8856fe6ad89a8",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.d.mts": "969f5384232f065f2b9bfba650af6d9f6f86553111a1372e0835f727728acf1f",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs": "74c7e8bcd0b189a64a20e400a61411771deeb47a2c220981d61fcb21e43c5b37",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning.ts": "7f4e012978bdfce6448789c0845ff4f026c41dce570ec45024b245d9a540129b",
+    "scripts/capture-autonomy-policy-acceptance.mts": "1de3b5020b4be0cf39ade158e21f77847f20eeaca5dd8fdfefbc95a4eb0c36da",
+    "scripts/lib/rsi-candidate-evolution-policy.mjs": "ac3f1aef001c7a4ddddd6dd9c8a160092b12c7f60b1e913d048d520224ee85a6",
+    "scripts/lib/rsi-candidate-evolution.mjs": "38d16937bb58d1ff8cc9cfe8ebed7b1a45e012bd09576003a7e7a39ba877c96b"
+  },
+  "digest": "f6e53f9c3830f5e511a10dddb7bbc9a96fe91deddedc1f2cced861834cc6147a"
+}

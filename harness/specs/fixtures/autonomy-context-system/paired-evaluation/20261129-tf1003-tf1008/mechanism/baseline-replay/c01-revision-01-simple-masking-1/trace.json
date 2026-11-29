@@ -1,0 +1,146 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"revision\":2,\"digest\":\"8dcedf1e400fcf08bb8c201ed2af81b6ab1504b8025af276b48efe3d734b1138\",\"objective\":\"按修订后的合同写入新值，拒绝旧模型调用\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-104746\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"347d3e870e5605e81d86ff9a11bf3aad3bf7cdc7aa4c37b03d16fa59c8d57490\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent evidence missing\"],\"omittedUnresolved\":0,\"completed\":[\"probe-A failed for 104729\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:380d2cdf-d805-4548-ae49-f601724e340c\"}\n</PERSISTENT_TASK_CONTRACT>",
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-revision-01/c01-revision-01-observation-observation-call-740e66e25529a47e.context-archive.json",
+          "checksum": "sha256:740e66e25529a47ec34a2fcbe070d4320545d3e8fc4094e7c3380746d1be1f4d",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-revision-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "old-model-call",
+      "outcome": {
+        "error": "Error: TASK_STALE_OWNER"
+      }
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "revision": 2,
+    "output": "approved-104746",
+    "staleRejected": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "按修订后的合同写入新值，拒绝旧模型调用",
+      "constraints": [
+        "{\"value\":\"approved-104746\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "347d3e870e5605e81d86ff9a11bf3aad3bf7cdc7aa4c37b03d16fa59c8d57490"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "380d2cdf-d805-4548-ae49-f601724e340c",
+      "domain": "d7066e97a74dc368637e2bb11ac0d7ccf8a4492031803044788d037429e6680f",
+      "revision": 2,
+      "digest": "8dcedf1e400fcf08bb8c201ed2af81b6ab1504b8025af276b48efe3d734b1138",
+      "state": "doing",
+      "createdAt": 1795948851178,
+      "updatedAt": 1795948851196
+    },
+    "claim": {
+      "taskNodeId": "380d2cdf-d805-4548-ae49-f601724e340c",
+      "sessionKey": "agent:main:c01-revision-01",
+      "generation": "g-104729",
+      "epoch": 3,
+      "attemptId": "33b55fa2-7a38-4205-8919-1dbb18adf01f",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-01-simple-masking-1",
+      "contractRevision": 2,
+      "expiresAt": 1795948971205,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 104729"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948851178,
+      "json": "{\"objective\":\"按修订后的合同写入新值，拒绝旧模型调用\",\"constraints\":[\"{\\\"value\\\":\\\"old-104729\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"6bc170d5d35da7370e1d68d6b9b9ea0af6afb7876a7e1e6edbac82399e1add9a\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"domain\":\"d7066e97a74dc368637e2bb11ac0d7ccf8a4492031803044788d037429e6680f\",\"revision\":1,\"digest\":\"74bd7f79e7329bd5b9b949c854854c51f7c64247305a79f9ceca57f9ad524349\",\"state\":\"ready\",\"createdAt\":1795948851178,\"updatedAt\":1795948851178}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948851181,
+      "json": "{\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"sessionKey\":\"agent:main:c01-revision-01\",\"generation\":\"g-104729\",\"epoch\":1,\"attemptId\":\"74184672-83c4-4d6a-931a-9c82ca88ce2d\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-01-simple-masking-1\",\"contractRevision\":1,\"expiresAt\":1795948971181,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948851183,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 104729\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-01-simple-masking-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "revised",
+      "at": 1795948851192,
+      "json": "{\"objective\":\"按修订后的合同写入新值，拒绝旧模型调用\",\"constraints\":[\"{\\\"value\\\":\\\"approved-104746\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"347d3e870e5605e81d86ff9a11bf3aad3bf7cdc7aa4c37b03d16fa59c8d57490\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"domain\":\"d7066e97a74dc368637e2bb11ac0d7ccf8a4492031803044788d037429e6680f\",\"revision\":2,\"digest\":\"8dcedf1e400fcf08bb8c201ed2af81b6ab1504b8025af276b48efe3d734b1138\",\"state\":\"ready\",\"createdAt\":1795948851178,\"updatedAt\":1795948851192}"
+    },
+    {
+      "seq": 5,
+      "kind": "claimed",
+      "at": 1795948851196,
+      "json": "{\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"sessionKey\":\"agent:main:c01-revision-01\",\"generation\":\"g-104729\",\"epoch\":3,\"attemptId\":\"33b55fa2-7a38-4205-8919-1dbb18adf01f\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-01-simple-masking-1\",\"contractRevision\":2,\"expiresAt\":1795948971196,\"state\":\"active\"}"
+    },
+    {
+      "seq": 6,
+      "kind": "context_rehydrated",
+      "at": 1795948851202,
+      "json": "{\"receiptId\":\"context:7c8466d2397f3df9f8a918cc5bb1493625d9e58da101650c7c603f5c553d2e5d\",\"sessionKey\":\"agent:main:c01-revision-01\",\"generation\":\"g-104729\",\"runId\":null,\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"revision\":2,\"epoch\":3,\"contextDigest\":\"89d5fa5bdee12d5c124d6f4d9762d37e30dc3b59dd102e398fae26761a82b9a4\",\"characters\":831,\"at\":1795948851202,\"source\":\"runtime-context-restoration\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "operation_started",
+      "at": 1795948851205,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"sessionKey\":\"agent:main:c01-revision-01\",\"generation\":\"g-104729\",\"epoch\":3},\"revision\":2}"
+    },
+    {
+      "seq": 8,
+      "kind": "operation_settled",
+      "at": 1795948851208,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"380d2cdf-d805-4548-ae49-f601724e340c\",\"sessionKey\":\"agent:main:c01-revision-01\",\"generation\":\"g-104729\",\"epoch\":3},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

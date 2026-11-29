@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "title": "[P1] Rebuild live cost events from the complete owner event log",
+      "body": "The replay passes `raw.ownerSnapshot` directly to `readTaskTrace`, which calculates costs from `snapshot.usageEvents` without checking that this subset matches `snapshot.events`. On a normal two-request capture, remove the final text-only call's events from `usageEvents` and its entry from `raw.wires`, then regenerate the derived traces, bindings, observations, reports and integrity hashes. The original complete owner event log, Context snapshots and both physical wire files can remain unchanged: the verifier only checks the remaining indexed wires and requests, so nothing reconnects the omitted call to the ledger. Consequently, verification and export can accept an understated call/token ledger with `coverageComplete: true`. Reconstruct or validate `usageEvents` and `runEvents` against the complete original owner events before projecting the trace, as the scripted-controls verifier already does.",
+      "priority": "P1",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 188
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Reviewed the current 29-file change against 406b62a406fec4b5785a252479253ba817e48dff, including the dirty confirmation and generation fixes and relevant owners/callers. Those identity snapshot fixes address the described r31 race, and the r29 dispositions have supporting checks in the current code. However, the live capture verifier still permits an owner-recorded call to disappear from a rehashed cost replay while its original events and wire files remain present. This defeats the complete-cost verification contract. Review was read-only; no tests or provider calls were run.",
+  "overall_confidence": 0.96
+}

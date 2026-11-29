@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "body": "A plan can include 20 validation cases with distinct case IDs, originalTaskIds, and inputs but the same familyId or sourceGroups. The split check permits those duplicates because it only rejects a shared key when its cases have different split labels; validation eligibility then counts each case toward the 20-case minimum. This can mark a candidate measurement-eligible using repeated variants of one source family, despite C10 requiring family/common-source deduplication before splitting.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 542
+      },
+      "confidence": 0.96,
+      "priority": "P2",
+      "title": "[P2] Deduplicate validation cases by family and source"
+    }
+  ],
+  "overall_confidence": 0.95,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "C10 development validation can count correlated cases from one family or common source as independent cases and qualify a candidate. The source-family split gate needs to enforce the required deduplication before measurement eligibility is computed."
+}

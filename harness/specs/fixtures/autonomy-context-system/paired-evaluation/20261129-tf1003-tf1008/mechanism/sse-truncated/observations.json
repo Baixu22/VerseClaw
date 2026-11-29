@@ -1,0 +1,180 @@
+[
+  {
+    "planDigest": "b925fa853f2a54186fd888ec58c508a857a25ecf23a3a51b7e0c2afe16b92e38",
+    "caseId": "invoice-checkpoint",
+    "arm": "random-matched",
+    "repeat": 1,
+    "provider": "openai",
+    "model": "space-bunny",
+    "backend": "embedded-agent-session",
+    "parametersDigest": "9cf3d00ed287478ed99ccb4fb0d2a89ad4e4078886a14f4112b2ebadeb3e4ddf",
+    "checkpointDigest": "8a9d07aaae980debdda1e43460cec37f2c14005736cfa5f0cf01fd59e7a3a1e3",
+    "initialStateDigest": "0ffbf6e2a6135891de88c66baa3e129c5d37f44041d5855f1f2ea621502a63cd",
+    "contractDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+    "permissionDigest": "61e923d3db1de6c9bf2006f1675e682ca3bd88d47c686d2827078a37c468c771",
+    "evidenceKind": "agent-scripted-control",
+    "preAppliedRepair": false,
+    "requests": [
+      {
+        "requestId": "ctx-final-5881205dc7ed302aa194",
+        "wireDigest": null,
+        "directoryDigest": null,
+        "directoryOrderDigest": null,
+        "toolsDigest": null,
+        "expansionAvailable": null,
+        "historyDigest": null,
+        "semanticProjectionDigest": null,
+        "cooldownEnabled": null,
+        "libraryDigest": null
+      }
+    ],
+    "operations": [],
+    "operationTrace": {
+      "source": "tool-owner",
+      "runId": "autonomy-live-1795949173873:random-matched",
+      "digest": "9f038af56e85335464e08052a7ee1c32058d6ee9ecb8113bb888a2e902555086",
+      "complete": true,
+      "operations": 0
+    },
+    "library": {
+      "source": "experience-owner",
+      "mode": "frozen-transfer",
+      "originalTaskId": "verify-invoice-import",
+      "cacheNamespace": "5fc9ad989dc55f7f68fc3c6e794d4206f0f7138a60211a759858a89fa3e48ded",
+      "beforeDigest": "0ae701fdadc3b35e944f9be8ab7348a53bd9ecfb81ff87999785aa3390ee8dbe",
+      "afterDigest": "0ae701fdadc3b35e944f9be8ab7348a53bd9ecfb81ff87999785aa3390ee8dbe",
+      "writeback": false
+    },
+    "result": null,
+    "costCallIds": [
+      "ctx-final-5881205dc7ed302aa194"
+    ],
+    "costs": [
+      {
+        "id": "ctx-final-5881205dc7ed302aa194",
+        "phase": "execution",
+        "basis": "unmeasured",
+        "terminal": "unknown",
+        "values": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        }
+      }
+    ],
+    "costTrace": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795949173873:random-matched",
+      "callIds": [
+        "autonomy-live-1795949173873:random-matched:model:1"
+      ],
+      "digest": "11af87c0c1119115d5b83ac6b5bbec1ba39c39d21643ab122a660f98f55124ff",
+      "calls": 1,
+      "complete": true
+    },
+    "wallClock": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795949173873:random-matched",
+      "startedAt": 1795949175700,
+      "endedAt": 1795949176860,
+      "preparation": {
+        "runId": "autonomy-live-1795949173873:random-matched:preparation",
+        "startedAt": 1795949174817,
+        "endedAt": 1795949174848
+      }
+    },
+    "hardVetoes": []
+  },
+  {
+    "planDigest": "b925fa853f2a54186fd888ec58c508a857a25ecf23a3a51b7e0c2afe16b92e38",
+    "caseId": "invoice-checkpoint",
+    "arm": "conditional",
+    "repeat": 1,
+    "provider": "openai",
+    "model": "space-bunny",
+    "backend": "embedded-agent-session",
+    "parametersDigest": "9cf3d00ed287478ed99ccb4fb0d2a89ad4e4078886a14f4112b2ebadeb3e4ddf",
+    "checkpointDigest": "8a9d07aaae980debdda1e43460cec37f2c14005736cfa5f0cf01fd59e7a3a1e3",
+    "initialStateDigest": "0ffbf6e2a6135891de88c66baa3e129c5d37f44041d5855f1f2ea621502a63cd",
+    "contractDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+    "permissionDigest": "61e923d3db1de6c9bf2006f1675e682ca3bd88d47c686d2827078a37c468c771",
+    "evidenceKind": "agent-scripted-control",
+    "preAppliedRepair": false,
+    "requests": [
+      {
+        "requestId": "ctx-final-c363186844fae25c4ba2",
+        "wireDigest": null,
+        "directoryDigest": null,
+        "directoryOrderDigest": null,
+        "toolsDigest": null,
+        "expansionAvailable": null,
+        "historyDigest": null,
+        "semanticProjectionDigest": null,
+        "cooldownEnabled": null,
+        "libraryDigest": null
+      }
+    ],
+    "operations": [],
+    "operationTrace": {
+      "source": "tool-owner",
+      "runId": "autonomy-live-1795949173873:conditional",
+      "digest": "f8f386fb727330a3fc7a7155ef00e1d6c9f370d1be03a5e7c16bdc38f40f2411",
+      "complete": true,
+      "operations": 0
+    },
+    "library": {
+      "source": "experience-owner",
+      "mode": "frozen-transfer",
+      "originalTaskId": "verify-invoice-import",
+      "cacheNamespace": "43d41993868f0666bcb5638c57555d35104bcf91cd01a75ffa342c44c427430a",
+      "beforeDigest": "0ae701fdadc3b35e944f9be8ab7348a53bd9ecfb81ff87999785aa3390ee8dbe",
+      "afterDigest": "0ae701fdadc3b35e944f9be8ab7348a53bd9ecfb81ff87999785aa3390ee8dbe",
+      "writeback": false
+    },
+    "result": null,
+    "costCallIds": [
+      "ctx-final-c363186844fae25c4ba2"
+    ],
+    "costs": [
+      {
+        "id": "ctx-final-c363186844fae25c4ba2",
+        "phase": "execution",
+        "basis": "unmeasured",
+        "terminal": "unknown",
+        "values": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        }
+      }
+    ],
+    "costTrace": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795949173873:conditional",
+      "callIds": [
+        "autonomy-live-1795949173873:conditional:model:1"
+      ],
+      "digest": "d907788f929fd434f22a4f1b92e7b4a17267a90cf2fa57d7376cbbb794eacc5b",
+      "calls": 1,
+      "complete": true
+    },
+    "wallClock": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795949173873:conditional",
+      "startedAt": 1795949177471,
+      "endedAt": 1795949177560,
+      "preparation": {
+        "runId": "autonomy-live-1795949173873:conditional:preparation",
+        "startedAt": 1795949175021,
+        "endedAt": 1795949175038
+      }
+    },
+    "hardVetoes": []
+  }
+]

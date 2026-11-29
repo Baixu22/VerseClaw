@@ -1,0 +1,21 @@
+{
+  "schema": "LearningFileExpectation/v1",
+  "comparator": "json-deep-equal",
+  "checkpoint": {
+    "originalTaskId": "validation-original-1",
+    "familyId": "validation-family-1",
+    "sourceGroups": [
+      "validation-source-1"
+    ],
+    "checkpointId": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f",
+    "inputDigest": "a9e58ada0b4e53acf0fc33890e277f719947101d7ea23c5e0e36c2312af93906",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637"
+  },
+  "expectedArtifact": {
+    "invoiceIds": [
+      "B",
+      "A"
+    ],
+    "totalMinorUnits": 1501
+  }
+}

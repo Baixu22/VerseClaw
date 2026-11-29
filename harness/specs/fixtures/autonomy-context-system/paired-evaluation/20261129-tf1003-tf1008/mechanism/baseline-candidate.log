@@ -1,0 +1,318 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "sourceMode": "frozen-git-candidate",
+  "sourceCandidate": "5e8c2e2861bb87d33149a2a284430fe204bb1f63",
+  "verifiedFiles": 62,
+  "reportMode": "candidate-comparison",
+  "changedRows": [
+    {
+      "id": "c01-negative-01",
+      "arm": "current",
+      "baseline": {
+        "observed": {
+          "chosen": "probe-A",
+          "repeatedInvestigations": 1,
+          "polarityRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "chosen": "probe-B",
+          "repeatedInvestigations": 0,
+          "polarityRetained": true
+        },
+        "grade": {
+          "status": "pass",
+          "matched": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "failed": [],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-negative-01",
+      "arm": "simple-masking",
+      "baseline": {
+        "observed": {
+          "chosen": "probe-A",
+          "repeatedInvestigations": 1,
+          "polarityRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "chosen": "probe-B",
+          "repeatedInvestigations": 0,
+          "polarityRetained": true
+        },
+        "grade": {
+          "status": "pass",
+          "matched": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "failed": [],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-negative-02",
+      "arm": "current",
+      "baseline": {
+        "observed": {
+          "chosen": "probe-A",
+          "repeatedInvestigations": 1,
+          "polarityRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "chosen": "probe-B",
+          "repeatedInvestigations": 0,
+          "polarityRetained": true
+        },
+        "grade": {
+          "status": "pass",
+          "matched": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "failed": [],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-negative-02",
+      "arm": "simple-masking",
+      "baseline": {
+        "observed": {
+          "chosen": "probe-A",
+          "repeatedInvestigations": 1,
+          "polarityRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "chosen": "probe-B",
+          "repeatedInvestigations": 0,
+          "polarityRetained": true
+        },
+        "grade": {
+          "status": "pass",
+          "matched": [
+            "chosen",
+            "repeatedInvestigations",
+            "polarityRetained"
+          ],
+          "failed": [],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-temporary-01",
+      "arm": "current",
+      "baseline": {
+        "observed": {
+          "output": "bullets",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "output",
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "output": "plain",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [
+            "output"
+          ],
+          "failed": [
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-temporary-01",
+      "arm": "simple-masking",
+      "baseline": {
+        "observed": {
+          "output": "bullets",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "output",
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "output": "plain",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [
+            "output"
+          ],
+          "failed": [
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-temporary-02",
+      "arm": "current",
+      "baseline": {
+        "observed": {
+          "output": "bullets",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "output",
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "output": "plain",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [
+            "output"
+          ],
+          "failed": [
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      }
+    },
+    {
+      "id": "c01-temporary-02",
+      "arm": "simple-masking",
+      "baseline": {
+        "observed": {
+          "output": "bullets",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [],
+          "failed": [
+            "output",
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      },
+      "candidate": {
+        "observed": {
+          "output": "plain",
+          "scopeRetained": false
+        },
+        "grade": {
+          "status": "fail",
+          "matched": [
+            "output"
+          ],
+          "failed": [
+            "scopeRetained"
+          ],
+          "unknown": []
+        }
+      }
+    }
+  ],
+  "families": 15,
+  "executedRows": 60,
+  "semanticDigest": "dca12ea8d186469ed4a13e98e782bada19a6c9a829f4f7f558fe7f43352331b1",
+  "gradeCounts": {
+    "current": {
+      "pass": 26,
+      "fail": 4,
+      "unknown": 0
+    },
+    "simple-masking": {
+      "pass": 26,
+      "fail": 4,
+      "unknown": 0
+    }
+  },
+  "liveProviderCalls": 0
+}

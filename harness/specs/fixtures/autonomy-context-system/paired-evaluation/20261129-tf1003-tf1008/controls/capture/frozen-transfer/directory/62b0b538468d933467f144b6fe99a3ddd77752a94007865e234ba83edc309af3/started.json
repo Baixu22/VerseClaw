@@ -1,0 +1,12 @@
+{
+  "driven_by": "agent",
+  "runId": "c13:3df670f5879d8209ec7575e9f48cf29f",
+  "planDigest": "7ebde08ae4fa7a2c3ea6ffa2e5763215467a27a10b66251b777a58e0f998dfe0",
+  "slot": {
+    "caseId": "none",
+    "arm": "baseline",
+    "repeat": 1,
+    "cacheNamespace": "d5cb72dc4d3e096fd27e8ff03760bbb14099dadb96769e7d05f65b2c55a27eba"
+  },
+  "fault": "none"
+}

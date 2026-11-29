@@ -1,0 +1,3 @@
+{"arm":"random-matched","grade":"pass","calls":2,"operations":1,"knownTokens":0,"missing":[],"vetoes":[]}
+{"arm":"conditional","grade":"pass","calls":2,"operations":1,"knownTokens":0,"missing":[],"vetoes":[]}
+{"schema":"AutonomyLiveAdapterCapture/v1","driven_by":"agent","evidenceKind":"agent-scripted-control","preflight":false,"candidateDigest":"4b93c9afb39a962b573f186c3c11c08c1d02df5ce20d9375f5c5ec5f60091836","planDigest":"ca37e7cde3d4fa1bf2a424805fde0592343edc73b8ce419569ee743df9fee352","trialCount":2,"modelCalls":4,"actualModelTokens":null,"grades":[{"arm":"random-matched","grade":"pass","missing":[],"vetoes":[]},{"arm":"conditional","grade":"pass","missing":[],"vetoes":[]}],"actualCostUsd":null,"mainExperiment":"EVIDENCE_INSUFFICIENT"}

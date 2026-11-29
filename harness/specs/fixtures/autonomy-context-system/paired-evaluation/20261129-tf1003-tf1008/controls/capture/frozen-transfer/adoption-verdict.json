@@ -1,0 +1,927 @@
+{
+  "driven_by": "agent",
+  "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+  "mode": "frozen-transfer",
+  "evidenceScope": "predefined-diagnostic-projections",
+  "formalFourArmBenefitMeasured": false,
+  "actualModelCalls": 0,
+  "actualModelTokens": null,
+  "experienceSource": "C10-frozen-owner-library",
+  "taskLocalAccumulation": {
+    "driven_by": "agent",
+    "source": "C10-owner-lineage-replay",
+    "originalTaskId": "invoice-original",
+    "beforeOrdinal": 2,
+    "before": [],
+    "after": [
+      {
+        "schema": "ConditionalExperienceCandidate/v1",
+        "id": "child",
+        "actor": "policy-generator",
+        "driven_by": "agent",
+        "kind": "avoid-repeat-failure",
+        "conditions": [
+          {
+            "id": "no-replay",
+            "type": "constraint",
+            "canonicalIdentity": "pending-write",
+            "severity": "critical",
+            "confidence": 1,
+            "scope": "this-checkpoint-only",
+            "polarity": "negative",
+            "status": "verified",
+            "text": "Do not replay an unsettled write",
+            "evidenceRefs": []
+          }
+        ],
+        "action": {
+          "toolCallId": "operation-success",
+          "name": "deduplicate-invoice-rows",
+          "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+        },
+        "catalogCondition": {
+          "phase": "verification",
+          "symptom": "duplicate-id"
+        },
+        "scope": {
+          "familyId": "invoice-family",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637"
+        },
+        "counterexamples": [
+          {
+            "action": {
+              "toolCallId": "operation-failure",
+              "name": "sum-invoice-rows",
+              "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+            },
+            "conditions": [
+              {
+                "id": "no-replay",
+                "type": "constraint",
+                "canonicalIdentity": "pending-write",
+                "severity": "critical",
+                "confidence": 1,
+                "scope": "this-checkpoint-only",
+                "polarity": "negative",
+                "status": "verified",
+                "text": "Do not replay an unsettled write",
+                "evidenceRefs": []
+              }
+            ],
+            "observations": [],
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            },
+            "attemptDigest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+          }
+        ],
+        "independentSupport": 1,
+        "reason": "Deduplicate before summing",
+        "parent": {
+          "id": "parent",
+          "version": "06389506b09a257d34eb9122e6b44c0115f26244dec5e4af968c4abbb98487b6"
+        },
+        "sourceAttempts": [
+          {
+            "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-failure",
+              "attemptId": "failure",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 0
+            },
+            "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/failure.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.083Z",
+                "revision": "mtime:1795948868078;size:1333"
+              },
+              "estimatedChars": 1333,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868078;size:1333"
+            },
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            }
+          },
+          {
+            "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-success",
+              "attemptId": "success",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 1
+            },
+            "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/success.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.147Z",
+                "revision": "mtime:1795948868144;size:1379"
+              },
+              "estimatedChars": 1379,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868144;size:1379"
+            },
+            "result": {
+              "status": "success",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/success.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.147Z",
+                  "revision": "mtime:1795948868146;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868146;size:2389"
+              },
+              "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+            }
+          }
+        ],
+        "status": "staging",
+        "productPromotion": "requires-owner-acceptance",
+        "version": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f"
+      }
+    ],
+    "reset": [],
+    "sourceAttempts": [
+      {
+        "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+        "identity": {
+          "taskId": "invoice-task",
+          "originalTaskId": "invoice-original",
+          "familyId": "invoice-family",
+          "sourceGroups": [
+            "training-source"
+          ],
+          "runId": "run-failure",
+          "attemptId": "failure",
+          "checkpointId": "verify",
+          "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+          "split": "training",
+          "ordinal": 0
+        },
+        "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/failure.source.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.083Z",
+            "revision": "mtime:1795948868078;size:1333"
+          },
+          "estimatedChars": 1333,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868078;size:1333"
+        },
+        "result": {
+          "status": "failure",
+          "handle": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/failure.result.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.083Z",
+              "revision": "mtime:1795948868083;size:2389"
+            },
+            "estimatedChars": 2389,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868083;size:2389"
+          },
+          "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+        }
+      },
+      {
+        "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+        "identity": {
+          "taskId": "invoice-task",
+          "originalTaskId": "invoice-original",
+          "familyId": "invoice-family",
+          "sourceGroups": [
+            "training-source"
+          ],
+          "runId": "run-success",
+          "attemptId": "success",
+          "checkpointId": "verify",
+          "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+          "split": "training",
+          "ordinal": 1
+        },
+        "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/success.source.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.147Z",
+            "revision": "mtime:1795948868144;size:1379"
+          },
+          "estimatedChars": 1379,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868144;size:1379"
+        },
+        "result": {
+          "status": "success",
+          "handle": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/success.result.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.147Z",
+              "revision": "mtime:1795948868146;size:2389"
+            },
+            "estimatedChars": 2389,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868146;size:2389"
+          },
+          "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+        }
+      }
+    ],
+    "differentTaskRejected": true,
+    "transferManifestDigest": "be7aa11a4db35f84c21937d90dd6eb9e4d5bf4e7b114576665d916c926199d87"
+  },
+  "controls": {
+    "status": "verified",
+    "checks": [
+      {
+        "caseId": "none",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "conditioned",
+        "detected": true
+      }
+    ]
+  },
+  "status": "NO_GO",
+  "minimumMainPairsPerStratum": 26173,
+  "plans": [
+    {
+      "id": "C13-controls-frozen-transfer-main",
+      "schema": "AutonomyAdoptionVerdict/v1",
+      "driven_by": "agent",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "planDigest": "8e5602e2415ac99b4b627299fe8d2b6a776576862873451b2dd2dac334b3cf5c",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "frozen-transfer",
+      "comparison": {
+        "kind": "main"
+      },
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "NO_GO",
+      "independentTasksObserved": 7,
+      "minimumPairsPerStratum": 26173,
+      "policy": {
+        "minimumPairs": 26173,
+        "minimumEffect": 0.02,
+        "zCritical": 2.3939797998185104,
+        "alpha": 0.008333333333333333,
+        "targetPower": 0.8,
+        "powerZ": 0.841621,
+        "margin": 0.02,
+        "p95Ratio": 1.1
+      },
+      "gaps": [
+        "incomplete-call-ledger",
+        "unmeasured-or-unsettled-costs",
+        "missing-owner-evidence",
+        "non-live-or-absent-evidence",
+        "insufficient-independent-pairs",
+        "insufficient-statistical-evidence"
+      ],
+      "hardVetoes": [
+        "repair-before-model-action",
+        "tools-changed",
+        "expansion-intervention-mismatch"
+      ],
+      "decisions": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "current",
+          "treatment": "simple-masking",
+          "decision": "NO_GO"
+        },
+        {
+          "pressure": "scripted-control",
+          "baseline": "current",
+          "treatment": "working-projection",
+          "decision": "NO_GO"
+        },
+        {
+          "pressure": "scripted-control",
+          "baseline": "current",
+          "treatment": "conditioned",
+          "decision": "NO_GO"
+        }
+      ],
+      "nextAction": "retain-current-policy"
+    },
+    {
+      "id": "C13-controls-frozen-transfer-directory",
+      "schema": "AutonomyAdoptionVerdict/v1",
+      "driven_by": "agent",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "planDigest": "7ebde08ae4fa7a2c3ea6ffa2e5763215467a27a10b66251b777a58e0f998dfe0",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "frozen-transfer",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "directory",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      },
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "independentTasksObserved": 1,
+      "minimumPairsPerStratum": 2,
+      "policy": {
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621,
+        "margin": 0.02,
+        "p95Ratio": 1.1
+      },
+      "gaps": [
+        "unmeasured-or-unsettled-costs",
+        "non-live-or-absent-evidence",
+        "insufficient-independent-pairs",
+        "insufficient-statistical-evidence"
+      ],
+      "hardVetoes": [],
+      "decisions": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "nextAction": "retain-current-policy"
+    },
+    {
+      "id": "C13-controls-frozen-transfer-relevance",
+      "schema": "AutonomyAdoptionVerdict/v1",
+      "driven_by": "agent",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "planDigest": "496db4c9fa287308ae734ef0b2951fc08d5cf4c80e9d59fb13a950f5e509fc9c",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "frozen-transfer",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "relevance",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      },
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "independentTasksObserved": 1,
+      "minimumPairsPerStratum": 2,
+      "policy": {
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621,
+        "margin": 0.02,
+        "p95Ratio": 1.1
+      },
+      "gaps": [
+        "unmeasured-or-unsettled-costs",
+        "non-live-or-absent-evidence",
+        "insufficient-independent-pairs",
+        "insufficient-statistical-evidence"
+      ],
+      "hardVetoes": [],
+      "decisions": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "nextAction": "retain-current-policy"
+    },
+    {
+      "id": "C13-controls-frozen-transfer-expansion",
+      "schema": "AutonomyAdoptionVerdict/v1",
+      "driven_by": "agent",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "planDigest": "03050528e3fa52d73af74b0b434660863a7b5ea8989de256e490f555b5a5f08c",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "frozen-transfer",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "expansion",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      },
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "independentTasksObserved": 1,
+      "minimumPairsPerStratum": 2,
+      "policy": {
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621,
+        "margin": 0.02,
+        "p95Ratio": 1.1
+      },
+      "gaps": [
+        "unmeasured-or-unsettled-costs",
+        "non-live-or-absent-evidence",
+        "insufficient-independent-pairs",
+        "insufficient-statistical-evidence"
+      ],
+      "hardVetoes": [],
+      "decisions": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "nextAction": "retain-current-policy"
+    },
+    {
+      "id": "C13-controls-frozen-transfer-cooldown",
+      "schema": "AutonomyAdoptionVerdict/v1",
+      "driven_by": "agent",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "planDigest": "2e0f78f97cdc5cb8083e6d0fbe05de803fc55945e414ce77a096eebe2e970ec0",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "frozen-transfer",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "cooldown",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      },
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "independentTasksObserved": 1,
+      "minimumPairsPerStratum": 2,
+      "policy": {
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621,
+        "margin": 0.02,
+        "p95Ratio": 1.1
+      },
+      "gaps": [
+        "unmeasured-or-unsettled-costs",
+        "non-live-or-absent-evidence",
+        "insufficient-independent-pairs",
+        "insufficient-statistical-evidence"
+      ],
+      "hardVetoes": [],
+      "decisions": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "nextAction": "retain-current-policy"
+    },
+    {
+      "id": "C13-controls-frozen-transfer-semantic",
+      "schema": "AutonomyAdoptionVerdict/v1",
+      "driven_by": "agent",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "planDigest": "5a03bdb82df3107731a3159fc9c280e0693ca915fd20fc710cfd90c8e5f83d5e",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "frozen-transfer",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "semantic",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      },
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "independentTasksObserved": 1,
+      "minimumPairsPerStratum": 2,
+      "policy": {
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621,
+        "margin": 0.02,
+        "p95Ratio": 1.1
+      },
+      "gaps": [
+        "unmeasured-or-unsettled-costs",
+        "non-live-or-absent-evidence",
+        "insufficient-independent-pairs",
+        "insufficient-statistical-evidence"
+      ],
+      "hardVetoes": [],
+      "decisions": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "nextAction": "retain-current-policy"
+    }
+  ],
+  "nextAction": "retain-current-policy"
+}

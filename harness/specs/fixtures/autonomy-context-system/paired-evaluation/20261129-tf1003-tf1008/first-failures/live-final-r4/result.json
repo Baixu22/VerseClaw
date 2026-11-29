@@ -1,0 +1,30 @@
+{
+  "schema": "TF1003To1008Verification/v1",
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+    "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021",
+    "dirty": false
+  },
+  "passed": false,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "live-capture",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/run-autonomy-live-adapter.mts",
+        "--output-dir",
+        "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r4\\capture"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T11:00:34.505Z",
+      "endedAt": "2026-11-29T11:00:47.044Z",
+      "durationMs": 12538.0975,
+      "exitCode": 1,
+      "error": null
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "observation": {
+    "planDigest": "1107e3de66161d3a05146295b17f371546074da6d0e7f57e2cad4d3a7130ce66",
+    "caseId": "invoice-checkpoint",
+    "arm": "random-matched",
+    "repeat": 1,
+    "provider": "openai",
+    "model": "space-bunny",
+    "backend": "embedded-agent-session",
+    "parametersDigest": "9cf3d00ed287478ed99ccb4fb0d2a89ad4e4078886a14f4112b2ebadeb3e4ddf",
+    "checkpointDigest": "8a9d07aaae980debdda1e43460cec37f2c14005736cfa5f0cf01fd59e7a3a1e3",
+    "initialStateDigest": "0ffbf6e2a6135891de88c66baa3e129c5d37f44041d5855f1f2ea621502a63cd",
+    "contractDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+    "permissionDigest": "61e923d3db1de6c9bf2006f1675e682ca3bd88d47c686d2827078a37c468c771",
+    "evidenceKind": "agent-scripted-control",
+    "preAppliedRepair": false,
+    "requests": [
+      {
+        "requestId": "ctx-final-d19b56514c39976718c8",
+        "wireDigest": null,
+        "directoryDigest": null,
+        "directoryOrderDigest": null,
+        "toolsDigest": null,
+        "expansionAvailable": null,
+        "historyDigest": null,
+        "semanticProjectionDigest": null,
+        "cooldownEnabled": null,
+        "libraryDigest": null
+      }
+    ],
+    "operations": [],
+    "operationTrace": {
+      "source": "tool-owner",
+      "runId": "autonomy-live-1795949154201:random-matched",
+      "digest": "454f65cf542ef3a630b7aaa61e3e6ceb2ddf8ba49140de273efb26a05820bb86",
+      "complete": true,
+      "operations": 0
+    },
+    "library": {
+      "source": "experience-owner",
+      "mode": "frozen-transfer",
+      "originalTaskId": "verify-invoice-import",
+      "cacheNamespace": "a34251f243fde7a7e3c8e3af9b55422ccd4c12d424b3ad62a27c9e808400f8fc",
+      "beforeDigest": "a5ea402e54f1bf178bd7169d7c9d23a4c988933d2089b7991ef177b88b193b36",
+      "afterDigest": "a5ea402e54f1bf178bd7169d7c9d23a4c988933d2089b7991ef177b88b193b36",
+      "writeback": false
+    },
+    "result": null,
+    "costCallIds": [
+      "ctx-final-d19b56514c39976718c8"
+    ],
+    "costs": [
+      {
+        "id": "ctx-final-d19b56514c39976718c8",
+        "phase": "execution",
+        "basis": "unmeasured",
+        "terminal": "unknown",
+        "values": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        }
+      }
+    ],
+    "costTrace": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795949154201:random-matched",
+      "callIds": [
+        "autonomy-live-1795949154201:random-matched:model:1"
+      ],
+      "digest": "b1988a21357c44e4c86f92399f7901692b6a46ee367e209c796f4232f2bee5a0",
+      "calls": 1,
+      "complete": true
+    },
+    "wallClock": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795949154201:random-matched",
+      "startedAt": 1795949155601,
+      "endedAt": 1795949156416,
+      "preparation": {
+        "runId": "autonomy-live-1795949154201:random-matched:preparation",
+        "startedAt": 1795949154766,
+        "endedAt": 1795949154794
+      }
+    },
+    "hardVetoes": []
+  },
+  "inspection": {
+    "caseId": "invoice-checkpoint",
+    "originalTaskId": "verify-invoice-import",
+    "arm": "random-matched",
+    "repeat": 1,
+    "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+    "grade": {
+      "status": "unknown",
+      "matched": [],
+      "failed": [],
+      "unknown": [
+        "invoiceIds",
+        "totalMinorUnits"
+      ]
+    },
+    "missing": [
+      "missing-wire:ctx-final-d19b56514c39976718c8",
+      "missing-directoryDigest",
+      "missing-directoryOrderDigest",
+      "missing-historyDigest",
+      "missing-semanticProjectionDigest",
+      "missing-cooldownEnabled",
+      "missing-tools",
+      "missing-expansion",
+      "missing-request-library",
+      "missing-result"
+    ],
+    "vetoes": [],
+    "costs": {
+      "total": {
+        "inputTokens": null,
+        "outputTokens": null,
+        "cacheReadTokens": null,
+        "cacheWriteTokens": null,
+        "costUsd": null,
+        "wallMs": null
+      },
+      "knownSubtotal": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "wallMs": 0
+      },
+      "unknownCells": {
+        "inputTokens": 1,
+        "outputTokens": 1,
+        "cacheReadTokens": 1,
+        "cacheWriteTokens": 1,
+        "costUsd": 1,
+        "wallMs": 1
+      },
+      "providerMeasured": false
+    },
+    "wallMs": 843,
+    "evidenceKind": "agent-scripted-control",
+    "secondHalf": {
+      "opportunities": 0,
+      "repeatedKnownFailures": 0,
+      "independentProgress": 0
+    }
+  }
+}

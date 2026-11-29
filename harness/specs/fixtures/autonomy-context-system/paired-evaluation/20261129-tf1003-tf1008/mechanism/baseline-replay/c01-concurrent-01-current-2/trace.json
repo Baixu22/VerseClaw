@@ -1,0 +1,226 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "next": [
+      {
+        "role": "user",
+        "content": "revised user request",
+        "timestamp": 6
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "observation-call",
+            "name": "read",
+            "arguments": {}
+          }
+        ],
+        "timestamp": 2
+      },
+      {
+        "role": "toolResult",
+        "toolCallId": "observation-call",
+        "toolName": "read",
+        "content": [
+          {
+            "type": "text",
+            "text": "job-105335:amount=105352.375\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\n"
+          }
+        ],
+        "timestamp": 3
+      },
+      {
+        "role": "user",
+        "content": "owner revision changed",
+        "timestamp": 4
+      }
+    ],
+    "contract": {
+      "objective": "同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影",
+      "constraints": [
+        "{\"value\":\"approved-105352\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "5139357d-9663-400f-a579-b053f3cc2ed3",
+      "domain": "f6599c964cdb9b9149960316a709b0b712fac7afc3bc4b6a1b8db20b1990c07e",
+      "revision": 2,
+      "digest": "e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac",
+      "state": "ready",
+      "createdAt": 1795948853669,
+      "updatedAt": 1795948853677
+    }
+  },
+  "steps": [
+    {
+      "action": "first-revision",
+      "outcome": {
+        "contract": {
+          "objective": "同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影",
+          "constraints": [
+            "{\"value\":\"approved-105352\"}"
+          ],
+          "acceptance": [
+            {
+              "id": "independent",
+              "description": "Owner-verifiable output",
+              "verification": {
+                "kind": "file-sha256",
+                "path": "result.txt",
+                "sha256": "a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a"
+              }
+            }
+          ],
+          "target": "result.txt",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "5139357d-9663-400f-a579-b053f3cc2ed3",
+          "domain": "f6599c964cdb9b9149960316a709b0b712fac7afc3bc4b6a1b8db20b1990c07e",
+          "revision": 2,
+          "digest": "e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac",
+          "state": "ready",
+          "createdAt": 1795948853669,
+          "updatedAt": 1795948853677
+        },
+        "claim": {
+          "taskNodeId": "5139357d-9663-400f-a579-b053f3cc2ed3",
+          "sessionKey": "agent:main:c01-concurrent-01",
+          "generation": "g-105335",
+          "epoch": 2,
+          "attemptId": "1dc818ed-f9bf-4062-95e9-35c45fd6d424",
+          "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-current-2",
+          "contractRevision": 1,
+          "expiresAt": 1795948973671,
+          "state": "released"
+        },
+        "checkpoint": {
+          "nextAction": "verify",
+          "completed": [
+            "probe-A failed for 105335"
+          ],
+          "unresolved": [
+            "independent evidence missing"
+          ],
+          "artifacts": []
+        },
+        "pendingOperations": 0,
+        "pendingOperationDetails": [],
+        "childTaskNodeIds": []
+      }
+    },
+    {
+      "action": "second-revision",
+      "outcome": {
+        "error": "Error: TASK_REVISION_CONFLICT"
+      }
+    }
+  ],
+  "observed": {
+    "revision": 2,
+    "revisionConflict": true,
+    "historyReplacementApplied": false
+  },
+  "owner": {
+    "contract": {
+      "objective": "同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影",
+      "constraints": [
+        "{\"value\":\"approved-105352\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "5139357d-9663-400f-a579-b053f3cc2ed3",
+      "domain": "f6599c964cdb9b9149960316a709b0b712fac7afc3bc4b6a1b8db20b1990c07e",
+      "revision": 2,
+      "digest": "e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac",
+      "state": "ready",
+      "createdAt": 1795948853669,
+      "updatedAt": 1795948853677
+    },
+    "claim": {
+      "taskNodeId": "5139357d-9663-400f-a579-b053f3cc2ed3",
+      "sessionKey": "agent:main:c01-concurrent-01",
+      "generation": "g-105335",
+      "epoch": 2,
+      "attemptId": "1dc818ed-f9bf-4062-95e9-35c45fd6d424",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-current-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948973671,
+      "state": "released"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105335"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948853669,
+      "json": "{\"objective\":\"同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105352\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"5139357d-9663-400f-a579-b053f3cc2ed3\",\"domain\":\"f6599c964cdb9b9149960316a709b0b712fac7afc3bc4b6a1b8db20b1990c07e\",\"revision\":1,\"digest\":\"e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac\",\"state\":\"ready\",\"createdAt\":1795948853669,\"updatedAt\":1795948853669}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948853671,
+      "json": "{\"taskNodeId\":\"5139357d-9663-400f-a579-b053f3cc2ed3\",\"sessionKey\":\"agent:main:c01-concurrent-01\",\"generation\":\"g-105335\",\"epoch\":1,\"attemptId\":\"1dc818ed-f9bf-4062-95e9-35c45fd6d424\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-current-2\",\"contractRevision\":1,\"expiresAt\":1795948973671,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948853673,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105335\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-current-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "revised",
+      "at": 1795948853677,
+      "json": "{\"objective\":\"同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105352\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"5139357d-9663-400f-a579-b053f3cc2ed3\",\"domain\":\"f6599c964cdb9b9149960316a709b0b712fac7afc3bc4b6a1b8db20b1990c07e\",\"revision\":2,\"digest\":\"e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac\",\"state\":\"ready\",\"createdAt\":1795948853669,\"updatedAt\":1795948853677}"
+    }
+  ]
+}

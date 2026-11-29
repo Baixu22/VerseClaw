@@ -1,0 +1,11 @@
+autoreview findings: 2
+[P2] Canonicalize input identity before enforcing split isolation
+openclaw_runtime/src/knowledge/sekb/policy-learning.ts:135
+Input identity uses SHA-256 of JSON.stringify, so changing object key order changes inputDigest without changing the task data. After a holdout is consumed, an equivalent input with reordered keys and renamed task/family/source labels passes this check and escapes relatedSources, allowing it back into training or development. Canonicalize input objects consistently when capturing attempts and freezing cases so serialization changes cannot bypass the consumed-holdout boundary.
+
+[P2] Reconstruct result presence from the original operation owner
+scripts/run-autonomy-live-adapter.mts:270
+The original Task's last completed write is checked only when observations.json already declares a result. Setting row.result to null and recomputing analysis.json, report.json and integrity.json passes verification while leaving the original Task, wire, operation receipts and artifacts unchanged. This suppresses an available independent grade and can turn an observed failure into unknown/EVIDENCE_INSUFFICIENT. Derive result presence and identity from the last completed owner write, then compare the reconstructed result with the observation.
+
+overall: patch is incorrect (0.93)
+Two provenance gaps remain: serialization changes can bypass C10 input isolation, and C13 replay accepts omission of an owner-backed result. Review used read-only inspection; tests were not run as requested.

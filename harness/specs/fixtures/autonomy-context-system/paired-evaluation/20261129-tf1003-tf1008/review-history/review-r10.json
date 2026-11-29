@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "body": "The post-holdout guard checks only whether this candidate ID appeared in a consumed transfer. Generate candidates A and B before transfer, consume A's heldout case, then screen B under a new validation plan containing that same input, task, family, or source group: this guard accepts and persists the development decision. verifyConditionalExperiencePlan checks only the new plan's internal separation. Screening must compare validation sources against the store's consumed holdout identities, as freezeExperienceTransfer already does, before recording measurement eligibility.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 194
+      },
+      "confidence": 0.97,
+      "priority": "P2",
+      "title": "[P2] Check consumed holdout sources across candidates during screening"
+    },
+    {
+      "body": "Replay verifies calls.trace against the original owner snapshot but passes calls.bindings from task-cost-readback.json directly into cost reconstruction. Swapping two calls' requestId bindings, or changing their phases, then recomputing observations, reports and integrity hashes passes the remaining checks without changing original Task records or wire captures. Charges can consequently be attributed to the wrong requests or cost phases. Reconstruct and validate these bindings against the original wire callId/requestId pairs and snapshot identities. reconstructControlTrial has the same gap through raw.bindings.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 145
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "[P2] Verify cost bindings against original request identities during replay"
+    }
+  ],
+  "overall_confidence": 0.96,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Two evidence-integrity gaps remain: screening can reuse another candidate's consumed holdout sources, and capture replay accepts rewritten request-cost mappings and phase classifications. Review used read-only source inspection; no tests or providers were run."
+}

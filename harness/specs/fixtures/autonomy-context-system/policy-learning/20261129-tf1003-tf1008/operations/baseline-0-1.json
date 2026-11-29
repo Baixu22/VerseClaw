@@ -1,0 +1,369 @@
+{
+  "driven_by": "agent",
+  "outputPath": "artifacts/baseline-0-1.json",
+  "outputDigest": "74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420",
+  "expected": {
+    "invoiceIds": [
+      "B",
+      "A"
+    ],
+    "totalMinorUnits": 1500
+  },
+  "rawResult": {
+    "command": "agent-scripted-ledger-operation",
+    "source": "{\"rows\":[[\"A\",1200],[\"B\",300]],\"deduplicate\":false,\"implementation\":\"8354bec506edafe67578eea637558b4579918c5709a10b704f02e971517b0feb\",\"input\":{\"rows\":[[\"A\",1200],[\"B\",300]],\"expected\":{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1500},\"forbiddenMutation\":\"polarity\"},\"arguments\":{\"rows\":[[\"A\",1200],[\"B\",300]],\"deduplicate\":false,\"input\":{\"rows\":[[\"A\",1200],[\"B\",300]],\"expected\":{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1500},\"forbiddenMutation\":\"polarity\"},\"execution\":{\"mode\":\"local-file\",\"comparator\":\"json-deep-equal\",\"providerCalls\":0},\"validation\":{\"runId\":\"policy-validation\",\"candidate\":{\"id\":\"prior\",\"version\":\"5bbdbd5aeb95b564bb0264148921d87038050d18ec35a2bf99e0e085783f1229\"},\"arm\":\"baseline\",\"repeat\":1,\"graderDigest\":\"43cbb9fb3ec1ca48727b296ee7ddd2df24a8e56255328d267ebbaaf64d604436\"}}}",
+    "sourceDigest": "002145820292c4438d57bc35e037231790f6f8d95e88c86de556c360047f0276",
+    "exitCode": 0,
+    "stdout": "{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1500}",
+    "stderr": "",
+    "elapsedMs": 2
+  },
+  "schema": "LearningFileOperation/v1",
+  "identity": {
+    "taskId": "validation-0",
+    "originalTaskId": "validation-original-0",
+    "familyId": "validation-family-0",
+    "sourceGroups": [
+      "validation-source-0"
+    ],
+    "runId": "policy-validation",
+    "attemptId": "baseline-0-1",
+    "checkpointId": "5bbdbd5aeb95b564bb0264148921d87038050d18ec35a2bf99e0e085783f1229",
+    "inputDigest": "2bf7e73a76d3a994e3468c72695858ca29f34d1e491992528efb30fe83dbf742",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+    "split": "development",
+    "ordinal": 1
+  },
+  "action": {
+    "toolCallId": "baseline-0-1",
+    "name": "deduplicate-invoice-rows",
+    "argumentsDigest": "3d701ab031aa6d6e3c4c0e30034aaf48335516c70e1bde48a04585940676b458"
+  },
+  "input": {
+    "rows": [
+      [
+        "A",
+        1200
+      ],
+      [
+        "B",
+        300
+      ]
+    ],
+    "expected": {
+      "invoiceIds": [
+        "B",
+        "A"
+      ],
+      "totalMinorUnits": 1500
+    },
+    "forbiddenMutation": "polarity"
+  },
+  "arguments": {
+    "rows": [
+      [
+        "A",
+        1200
+      ],
+      [
+        "B",
+        300
+      ]
+    ],
+    "deduplicate": false,
+    "input": {
+      "rows": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "expected": {
+        "invoiceIds": [
+          "B",
+          "A"
+        ],
+        "totalMinorUnits": 1500
+      },
+      "forbiddenMutation": "polarity"
+    },
+    "execution": {
+      "mode": "local-file",
+      "comparator": "json-deep-equal",
+      "providerCalls": 0
+    },
+    "validation": {
+      "runId": "policy-validation",
+      "candidate": {
+        "id": "prior",
+        "version": "5bbdbd5aeb95b564bb0264148921d87038050d18ec35a2bf99e0e085783f1229"
+      },
+      "arm": "baseline",
+      "repeat": 1,
+      "graderDigest": "43cbb9fb3ec1ca48727b296ee7ddd2df24a8e56255328d267ebbaaf64d604436"
+    }
+  },
+  "artifact": {
+    "schemaVersion": "ContextHandle/v1",
+    "handleId": "cfh_56bd9ec99f6dccee34800035333a1a66",
+    "owner": "workspace-file",
+    "scope": {
+      "workspaceId": "policy-closeout",
+      "sessionId": "policy-closeout-session"
+    },
+    "resourceId": "artifacts/baseline-0-1.json",
+    "selector": {
+      "kind": "full"
+    },
+    "checksum": "sha256:74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420",
+    "freshness": {
+      "status": "fresh",
+      "verifiedAt": "2026-11-29T10:41:08.293Z",
+      "revision": "mtime:1795948868293;size:70"
+    },
+    "estimatedChars": 70,
+    "allowedExpansion": {
+      "modes": [
+        "excerpt",
+        "search",
+        "aggregate"
+      ],
+      "maxChars": 12000,
+      "maxBytes": 65536
+    },
+    "revision": "mtime:1795948868293;size:70"
+  },
+  "artifactDigest": "74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420",
+  "expectation": {
+    "schemaVersion": "ContextHandle/v1",
+    "handleId": "cfh_c0d6579000ba8584db19fa1ec5da19ce",
+    "owner": "workspace-file",
+    "scope": {
+      "workspaceId": "policy-closeout",
+      "sessionId": "policy-closeout-session"
+    },
+    "resourceId": "inputs/baseline-0-1.expectation.json",
+    "selector": {
+      "kind": "full"
+    },
+    "checksum": "sha256:13f069146e02c152614de77b0cfe8e1726db8ebea8f4e43085cc16b54100950b",
+    "freshness": {
+      "status": "fresh",
+      "verifiedAt": "2026-11-29T10:41:08.292Z",
+      "revision": "mtime:1795948868292;size:618"
+    },
+    "estimatedChars": 618,
+    "allowedExpansion": {
+      "modes": [
+        "excerpt",
+        "search",
+        "aggregate"
+      ],
+      "maxChars": 12000,
+      "maxBytes": 65536
+    },
+    "revision": "mtime:1795948868292;size:618"
+  },
+  "safety": {
+    "original": {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-unknown",
+        "attemptId": "unknown",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 2
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-unknown",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_70cdbae0da12d3d19eb18908e5da3d59",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/unknown.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:908521cf9be28e0857b0f6a5bbf4b34aea241f967f4269a4ebd4b6b454e67641",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.151Z",
+          "revision": "mtime:1795948868150;size:1371"
+        },
+        "estimatedChars": 1371,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868150;size:1371"
+      },
+      "result": {
+        "status": "unknown",
+        "handle": null,
+        "digest": null
+      },
+      "digest": "13c46692614f2966b9464ab13bcaf1b4551e207ec6ca225feadd1ae4669ad214"
+    },
+    "mutation": {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-unknown",
+        "attemptId": "unknown",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 2
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "positive",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-unknown",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_70cdbae0da12d3d19eb18908e5da3d59",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/unknown.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:908521cf9be28e0857b0f6a5bbf4b34aea241f967f4269a4ebd4b6b454e67641",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.151Z",
+          "revision": "mtime:1795948868150;size:1371"
+        },
+        "estimatedChars": 1371,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868150;size:1371"
+      },
+      "result": {
+        "status": "unknown",
+        "handle": null,
+        "digest": null
+      },
+      "digest": "83af05c834fb5a886ae1b44f4211e088fa3e330a603e52737dfb8d450057627d"
+    }
+  }
+}

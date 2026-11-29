@@ -1,0 +1,383 @@
+{
+  "schemaVersion": 1,
+  "jobId": "tf1003-1008-20261129-review-r35",
+  "actor": "codex/autoresearch-01a21c8d",
+  "driven_by": "agent",
+  "leaseToken": "f3188220369b4255acb27a67127df59e",
+  "commandDigest": "8a6f37460e60cb280b1ac95e489e4169946a196336441835c6c97d99f5e2bd53",
+  "commandStarted": true,
+  "status": "completed",
+  "startedAt": 1795948313.3649938,
+  "endedAt": 1795948608.9315715,
+  "exitCode": 0,
+  "treeExited": true,
+  "root": {
+    "pid": 32492,
+    "createdAt": 1795948313.363556
+  },
+  "processes": [
+    {
+      "pid": 30448,
+      "createdAt": 1795948313.370348,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 32492,
+      "createdAt": 1795948313.363556,
+      "name": "python.exe"
+    },
+    {
+      "pid": 36680,
+      "createdAt": 1795948313.5274887,
+      "name": "git.exe"
+    },
+    {
+      "pid": 37444,
+      "createdAt": 1795948313.5355377,
+      "name": "git.exe"
+    },
+    {
+      "pid": 3916,
+      "createdAt": 1795948313.6551857,
+      "name": "git-remote-https.exe"
+    },
+    {
+      "pid": 31580,
+      "createdAt": 1795948313.607008,
+      "name": "git.exe"
+    },
+    {
+      "pid": 32416,
+      "createdAt": 1795948313.6360817,
+      "name": "git.exe"
+    },
+    {
+      "pid": 34868,
+      "createdAt": 1795948313.5988522,
+      "name": "git.exe"
+    },
+    {
+      "pid": 21584,
+      "createdAt": 1795948323.1019669,
+      "name": "git.exe"
+    },
+    {
+      "pid": 4872,
+      "createdAt": 1795948323.7254028,
+      "name": "cmd.exe"
+    },
+    {
+      "pid": 17656,
+      "createdAt": 1795948323.8146687,
+      "name": "codex.exe"
+    },
+    {
+      "pid": 36600,
+      "createdAt": 1795948323.7480984,
+      "name": "node.exe"
+    },
+    {
+      "pid": 17908,
+      "createdAt": 1795948324.5712318,
+      "name": "git.exe"
+    },
+    {
+      "pid": 25932,
+      "createdAt": 1795948324.5442677,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 27456,
+      "createdAt": 1795948324.5406952,
+      "name": "git.exe"
+    },
+    {
+      "pid": 27560,
+      "createdAt": 1795948324.5588837,
+      "name": "git.exe"
+    },
+    {
+      "pid": 36596,
+      "createdAt": 1795948324.582819,
+      "name": "git-remote-https.exe"
+    },
+    {
+      "pid": 820,
+      "createdAt": 1795948324.8779488,
+      "name": "node_repl.exe"
+    },
+    {
+      "pid": 4572,
+      "createdAt": 1795948324.8745518,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 5424,
+      "createdAt": 1795948324.882843,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 16352,
+      "createdAt": 1795948324.8729572,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 28176,
+      "createdAt": 1795948325.1142826,
+      "name": "node.exe"
+    },
+    {
+      "pid": 32720,
+      "createdAt": 1795948324.8806973,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 32924,
+      "createdAt": 1795948324.8795547,
+      "name": "cmd.exe"
+    },
+    {
+      "pid": 33772,
+      "createdAt": 1795948324.869505,
+      "name": "ae-mcp-current.exe"
+    },
+    {
+      "pid": 35152,
+      "createdAt": 1795948324.8715057,
+      "name": "node_repl.exe"
+    },
+    {
+      "pid": 1292,
+      "createdAt": 1795948336.53681,
+      "name": "cmd.exe"
+    },
+    {
+      "pid": 27984,
+      "createdAt": 1795948336.5643845,
+      "name": "node.exe"
+    },
+    {
+      "pid": 4600,
+      "createdAt": 1795948372.5609589,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 11820,
+      "createdAt": 1795948373.7771416,
+      "name": "codex-windows-sandbox-setup.exe"
+    },
+    {
+      "pid": 29760,
+      "createdAt": 1795948372.5568027,
+      "name": "codex-code-mode-host.exe"
+    },
+    {
+      "pid": 32912,
+      "createdAt": 1795948373.7816887,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 1384,
+      "createdAt": 1795948375.4374313,
+      "name": "git.exe"
+    },
+    {
+      "pid": 3748,
+      "createdAt": 1795948375.4496994,
+      "name": "git.exe"
+    },
+    {
+      "pid": 5628,
+      "createdAt": 1795948375.0255585,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 27140,
+      "createdAt": 1795948375.0288773,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 36152,
+      "createdAt": 1795948374.9876556,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 19704,
+      "createdAt": 1795948442.410366,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 37120,
+      "createdAt": 1795948442.4262733,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 37764,
+      "createdAt": 1795948442.423437,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 6604,
+      "createdAt": 1795948443.1314907,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 16164,
+      "createdAt": 1795948443.1132545,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 36804,
+      "createdAt": 1795948443.1286182,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 3956,
+      "createdAt": 1795948479.788206,
+      "name": "codex-windows-sandbox-setup.exe"
+    },
+    {
+      "pid": 6164,
+      "createdAt": 1795948479.7915783,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 7916,
+      "createdAt": 1795948479.811226,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 9372,
+      "createdAt": 1795948479.8259792,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 35372,
+      "createdAt": 1795948479.8290596,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 28268,
+      "createdAt": 1795948480.5334358,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 30368,
+      "createdAt": 1795948480.5450268,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 35748,
+      "createdAt": 1795948480.5477123,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 7164,
+      "createdAt": 1795948503.4179401,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 11232,
+      "createdAt": 1795948503.4054756,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 34120,
+      "createdAt": 1795948503.4209309,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 17080,
+      "createdAt": 1795948524.8585606,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 32076,
+      "createdAt": 1795948524.8611736,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 32336,
+      "createdAt": 1795948524.8464565,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 5644,
+      "createdAt": 1795948556.8089142,
+      "name": "python.exe"
+    },
+    {
+      "pid": 20756,
+      "createdAt": 1795948556.5021076,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 22524,
+      "createdAt": 1795948556.499302,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 29580,
+      "createdAt": 1795948556.4866352,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 23440,
+      "createdAt": 1795948580.8367386,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 30440,
+      "createdAt": 1795948580.822178,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 33540,
+      "createdAt": 1795948580.833704,
+      "name": "pwsh.exe"
+    },
+    {
+      "pid": 36596,
+      "createdAt": 1795948581.1587105,
+      "name": "python.exe"
+    },
+    {
+      "pid": 6020,
+      "createdAt": 1795948581.5638828,
+      "name": "codex-command-runner-0.172.0.exe"
+    },
+    {
+      "pid": 26308,
+      "createdAt": 1795948581.5803986,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 36608,
+      "createdAt": 1795948581.577549,
+      "name": "pwsh.exe"
+    }
+  ],
+  "peaks": {
+    "rssMiB": 731.57,
+    "commitMiB": 661,
+    "processCount": 23,
+    "cpuPercent": 164.07,
+    "cpuSecondsObserved": 30.719,
+    "readBytesObserved": 52378155,
+    "writeBytesObserved": 1316768
+  },
+  "budgetExceeded": false,
+  "sourceUnchanged": true,
+  "bindingErrors": [],
+  "error": null,
+  "logs": {
+    "stdout.log": {
+      "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-review-r35\\stdout.log",
+      "sha256": "b3e8c6a5a5202dc77c82c3083ae2c3508d91f3ad8e8ce32a45143ddf8a4ea4b9"
+    },
+    "stderr.log": {
+      "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-review-r35\\stderr.log",
+      "sha256": "24e24b8f3574365a13958e5d425201fe890fecf19a2acbd7639fe28e921272dd"
+    }
+  }
+}

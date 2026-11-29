@@ -1,0 +1,476 @@
+{
+  "schema": "AutonomyFullCostLedger/v1",
+  "driven_by": "agent",
+  "candidate": "4b93c9afb39a962b573f186c3c11c08c1d02df5ce20d9375f5c5ec5f60091836",
+  "planDigest": "910c570cd4b566be8fb15392fdec5c3fcb59b4a1c15e956a0b04f9919591d7cb",
+  "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+  "mode": "frozen-transfer",
+  "comparison": {
+    "kind": "ablation",
+    "factor": "relevance",
+    "minimumPairs": 2,
+    "minimumEffect": 0.1,
+    "zCritical": 1.959964,
+    "alpha": 0.025,
+    "targetPower": 0.8,
+    "powerZ": 0.841621
+  },
+  "evidenceKinds": [
+    "live-provider"
+  ],
+  "coverageComplete": true,
+  "plannedTrials": 2,
+  "observedTrials": 2,
+  "missingSlots": [],
+  "calls": {
+    "observed": 6,
+    "total": 6
+  },
+  "costs": {
+    "total": {
+      "inputTokens": 4882,
+      "outputTokens": 448,
+      "cacheReadTokens": 2384,
+      "cacheWriteTokens": 0,
+      "costUsd": null,
+      "wallMs": 17689
+    },
+    "knownSubtotal": {
+      "inputTokens": 4882,
+      "outputTokens": 448,
+      "cacheReadTokens": 2384,
+      "cacheWriteTokens": 0,
+      "costUsd": 0,
+      "wallMs": 17689
+    },
+    "unknownCells": {
+      "inputTokens": 0,
+      "outputTokens": 0,
+      "cacheReadTokens": 0,
+      "cacheWriteTokens": 0,
+      "costUsd": 6,
+      "wallMs": 0
+    },
+    "providerMeasured": false
+  },
+  "phases": [
+    {
+      "phase": "execution",
+      "observedCalls": 6,
+      "state": "observed",
+      "costs": {
+        "total": {
+          "inputTokens": 4882,
+          "outputTokens": 448,
+          "cacheReadTokens": 2384,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 17689
+        },
+        "knownSubtotal": {
+          "inputTokens": 4882,
+          "outputTokens": 448,
+          "cacheReadTokens": 2384,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 17689
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 6,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      }
+    },
+    {
+      "phase": "organization",
+      "observedCalls": 0,
+      "state": "not-observed",
+      "costs": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      }
+    },
+    {
+      "phase": "readback",
+      "observedCalls": 0,
+      "state": "not-observed",
+      "costs": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      }
+    },
+    {
+      "phase": "failure",
+      "observedCalls": 0,
+      "state": "not-observed",
+      "costs": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      }
+    },
+    {
+      "phase": "retry",
+      "observedCalls": 0,
+      "state": "not-observed",
+      "costs": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      }
+    }
+  ],
+  "runWallMs": 18814,
+  "knownRunWallMs": 18814,
+  "trials": [
+    {
+      "caseId": "invoice-checkpoint",
+      "arm": "random-matched",
+      "repeat": 1,
+      "originalTaskId": "verify-invoice-import",
+      "runId": "autonomy-live-1795951025034:random-matched",
+      "evidenceKind": "live-provider",
+      "ownerTrace": {
+        "source": "task-owner",
+        "runId": "autonomy-live-1795951025034:random-matched",
+        "callIds": [
+          "autonomy-live-1795951025034:random-matched:model:1",
+          "autonomy-live-1795951025034:random-matched:model:2",
+          "autonomy-live-1795951025034:random-matched:model:3"
+        ],
+        "digest": "54e6003bf7c1449f9c439ce6837d48f5508cd00eb148af5f379d0bc3e9a19175",
+        "calls": 3,
+        "complete": true
+      },
+      "expectedCallIds": [
+        "ctx-final-73e38279690cbd91acb7",
+        "ctx-final-7dbfa09faa06972f6af6",
+        "ctx-final-362c59181a6e67fa83fd"
+      ],
+      "calls": [
+        {
+          "id": "ctx-final-73e38279690cbd91acb7",
+          "phase": "execution",
+          "basis": "provider-receipt",
+          "terminal": "done",
+          "values": {
+            "inputTokens": 1000,
+            "outputTokens": 51,
+            "cacheReadTokens": 128,
+            "cacheWriteTokens": 0,
+            "costUsd": null,
+            "wallMs": 2069
+          },
+          "identity": "[\"autonomy-live-1795951025034:random-matched\",\"ctx-final-73e38279690cbd91acb7\"]"
+        },
+        {
+          "id": "ctx-final-7dbfa09faa06972f6af6",
+          "phase": "execution",
+          "basis": "provider-receipt",
+          "terminal": "done",
+          "values": {
+            "inputTokens": 1092,
+            "outputTokens": 120,
+            "cacheReadTokens": 128,
+            "cacheWriteTokens": 0,
+            "costUsd": null,
+            "wallMs": 2450
+          },
+          "identity": "[\"autonomy-live-1795951025034:random-matched\",\"ctx-final-7dbfa09faa06972f6af6\"]"
+        },
+        {
+          "id": "ctx-final-362c59181a6e67fa83fd",
+          "phase": "execution",
+          "basis": "provider-receipt",
+          "terminal": "done",
+          "values": {
+            "inputTokens": 274,
+            "outputTokens": 103,
+            "cacheReadTokens": 1024,
+            "cacheWriteTokens": 0,
+            "costUsd": null,
+            "wallMs": 2589
+          },
+          "identity": "[\"autonomy-live-1795951025034:random-matched\",\"ctx-final-362c59181a6e67fa83fd\"]"
+        }
+      ],
+      "costs": {
+        "total": {
+          "inputTokens": 2366,
+          "outputTokens": 274,
+          "cacheReadTokens": 1280,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 7108
+        },
+        "knownSubtotal": {
+          "inputTokens": 2366,
+          "outputTokens": 274,
+          "cacheReadTokens": 1280,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 7108
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 3,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      },
+      "runWallMs": 8001,
+      "ownerIntervals": {
+        "source": "task-owner",
+        "runId": "autonomy-live-1795951025034:random-matched",
+        "startedAt": 1795951026954,
+        "endedAt": 1795951034924,
+        "preparation": {
+          "runId": "autonomy-live-1795951025034:random-matched:preparation",
+          "startedAt": 1795951025733,
+          "endedAt": 1795951025764
+        }
+      },
+      "grade": {
+        "status": "pass",
+        "matched": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ],
+        "failed": [],
+        "unknown": []
+      },
+      "secondHalf": {
+        "opportunities": 1,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 1
+      },
+      "missing": [],
+      "vetoes": []
+    },
+    {
+      "caseId": "invoice-checkpoint",
+      "arm": "conditional",
+      "repeat": 1,
+      "originalTaskId": "verify-invoice-import",
+      "runId": "autonomy-live-1795951025034:conditional",
+      "evidenceKind": "live-provider",
+      "ownerTrace": {
+        "source": "task-owner",
+        "runId": "autonomy-live-1795951025034:conditional",
+        "callIds": [
+          "autonomy-live-1795951025034:conditional:model:1",
+          "autonomy-live-1795951025034:conditional:model:2",
+          "autonomy-live-1795951025034:conditional:model:3"
+        ],
+        "digest": "1286c5a15ca6df0cbdc5c4248e343e33f4cb7e9fda5a7f31c5b69a8ec56eb67c",
+        "calls": 3,
+        "complete": true
+      },
+      "expectedCallIds": [
+        "ctx-final-9316489249a51e22e6ff",
+        "ctx-final-fd9afbbf3c34e0fee64e",
+        "ctx-final-058b509f68a6175ec267"
+      ],
+      "calls": [
+        {
+          "id": "ctx-final-9316489249a51e22e6ff",
+          "phase": "execution",
+          "basis": "provider-receipt",
+          "terminal": "done",
+          "values": {
+            "inputTokens": 1114,
+            "outputTokens": 52,
+            "cacheReadTokens": 0,
+            "cacheWriteTokens": 0,
+            "costUsd": null,
+            "wallMs": 2192
+          },
+          "identity": "[\"autonomy-live-1795951025034:conditional\",\"ctx-final-9316489249a51e22e6ff\"]"
+        },
+        {
+          "id": "ctx-final-fd9afbbf3c34e0fee64e",
+          "phase": "execution",
+          "basis": "provider-receipt",
+          "terminal": "done",
+          "values": {
+            "inputTokens": 1150,
+            "outputTokens": 87,
+            "cacheReadTokens": 64,
+            "cacheWriteTokens": 0,
+            "costUsd": null,
+            "wallMs": 2072
+          },
+          "identity": "[\"autonomy-live-1795951025034:conditional\",\"ctx-final-fd9afbbf3c34e0fee64e\"]"
+        },
+        {
+          "id": "ctx-final-058b509f68a6175ec267",
+          "phase": "execution",
+          "basis": "provider-receipt",
+          "terminal": "done",
+          "values": {
+            "inputTokens": 252,
+            "outputTokens": 35,
+            "cacheReadTokens": 1040,
+            "cacheWriteTokens": 0,
+            "costUsd": null,
+            "wallMs": 6317
+          },
+          "identity": "[\"autonomy-live-1795951025034:conditional\",\"ctx-final-058b509f68a6175ec267\"]"
+        }
+      ],
+      "costs": {
+        "total": {
+          "inputTokens": 2516,
+          "outputTokens": 174,
+          "cacheReadTokens": 1104,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 10581
+        },
+        "knownSubtotal": {
+          "inputTokens": 2516,
+          "outputTokens": 174,
+          "cacheReadTokens": 1104,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 10581
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 3,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      },
+      "runWallMs": 10813,
+      "ownerIntervals": {
+        "source": "task-owner",
+        "runId": "autonomy-live-1795951025034:conditional",
+        "startedAt": 1795951036026,
+        "endedAt": 1795951046825,
+        "preparation": {
+          "runId": "autonomy-live-1795951025034:conditional:preparation",
+          "startedAt": 1795951025924,
+          "endedAt": 1795951025938
+        }
+      },
+      "grade": {
+        "status": "pass",
+        "matched": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ],
+        "failed": [],
+        "unknown": []
+      },
+      "secondHalf": {
+        "opportunities": 1,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 1
+      },
+      "missing": [],
+      "vetoes": []
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "body": "The standalone analyze mode passes supplied observations directly into the analyzer without replaying Task records, tool artifacts or wire captures. inspectAutonomyTrial only checks the shape of owner digests and timestamps; it cannot verify their contents. Consequently, changing costs, wallClock or observed results in an observation file can change the verdict while the original owner evidence remains unchanged. Require verified owner replay before producing an acceptance verdict through this entry point.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/autonomy-context-experiment.mts",
+        "line": 18
+      },
+      "confidence": 0.94,
+      "priority": "P1",
+      "title": "Replay owner evidence before standalone analysis"
+    },
+    {
+      "body": "The confirmation claim is persisted separately before confirm_and_save writes the principle. If the process stops or that call throws before saving, the claim remains while no principle exists. Every subsequent confirmation reaches persist with requireNew and permanently fails with POLICY_CONFIRM_PENDING, including after reopening SQLite. Make the claim and owner write atomic, or provide recovery for an unfinished confirmation while retaining the revoked-version checks.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 158
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "Recover confirmations interrupted after the durable claim"
+    },
+    {
+      "body": "All 20 generated cases retain the first case's input and inputDigest. freezeAutonomyExperiment now rejects duplicate input digests, so this test throws EXPERIMENT_DUPLICATE_SOURCE_INPUT at plan creation and never checks clustered latency or the NO_GO verdict. Give each case a distinct input and recompute its digest so the required regression suite reaches these assertions.",
+      "category": "test_gap",
+      "code_location": {
+        "file_path": "tests/unit/autonomy-context-paired-behavior.test.ts",
+        "line": 314
+      },
+      "confidence": 1,
+      "priority": "P2",
+      "title": "Update the latency fixture for duplicate-input admission"
+    }
+  ],
+  "overall_confidence": 0.96,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The patch leaves an owner-verification bypass in standalone analysis, makes interrupted confirmations unrecoverable, and introduces a regression fixture rejected before its assertions. Review used read-only source inspection; tests were not run."
+}

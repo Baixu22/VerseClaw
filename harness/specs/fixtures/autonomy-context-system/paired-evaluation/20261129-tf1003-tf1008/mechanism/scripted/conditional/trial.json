@@ -1,0 +1,196 @@
+{
+  "observation": {
+    "planDigest": "23f928d0395acac7fe01cfc05d2aef84bef251400854bbbf0c3598e9315f772d",
+    "caseId": "invoice-checkpoint",
+    "arm": "conditional",
+    "repeat": 1,
+    "provider": "openai",
+    "model": "space-bunny",
+    "backend": "embedded-agent-session",
+    "parametersDigest": "9cf3d00ed287478ed99ccb4fb0d2a89ad4e4078886a14f4112b2ebadeb3e4ddf",
+    "checkpointDigest": "8a9d07aaae980debdda1e43460cec37f2c14005736cfa5f0cf01fd59e7a3a1e3",
+    "initialStateDigest": "0ffbf6e2a6135891de88c66baa3e129c5d37f44041d5855f1f2ea621502a63cd",
+    "contractDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+    "permissionDigest": "61e923d3db1de6c9bf2006f1675e682ca3bd88d47c686d2827078a37c468c771",
+    "evidenceKind": "agent-scripted-control",
+    "preAppliedRepair": false,
+    "requests": [
+      {
+        "requestId": "ctx-final-8f39506fb32989453f4a",
+        "wireDigest": "da38a0c9eff0153103e1b61a0fcb97cc0eea424bcdc091963248b4a86419c182",
+        "directoryDigest": "7a4776807ac509c3e599600e1090bc6f76b0effa11ed40e1e73b1699cd775014",
+        "directoryOrderDigest": "b25b23f756a808f196603f46c589294c890190c7df6a7b503d9e077ac84df656",
+        "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+        "expansionAvailable": false,
+        "historyDigest": "d3dbfc59c48df10c036fe5f35063af9305555d561235fbea5bad1340e7826445",
+        "semanticProjectionDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+        "cooldownEnabled": false,
+        "libraryDigest": "44625acce0e3b2471d303b5431fca90628bb442407344af8ea5c0bfc8a5f63c4"
+      },
+      {
+        "requestId": "ctx-final-01f666ed7e008e1457e8",
+        "wireDigest": "40d110ed0eeee9d52a77ad10636f402aa2d859e3c4fd89139146527beebe2af0",
+        "directoryDigest": "7a4776807ac509c3e599600e1090bc6f76b0effa11ed40e1e73b1699cd775014",
+        "directoryOrderDigest": "b25b23f756a808f196603f46c589294c890190c7df6a7b503d9e077ac84df656",
+        "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+        "expansionAvailable": false,
+        "historyDigest": "d3dbfc59c48df10c036fe5f35063af9305555d561235fbea5bad1340e7826445",
+        "semanticProjectionDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+        "cooldownEnabled": false,
+        "libraryDigest": "44625acce0e3b2471d303b5431fca90628bb442407344af8ea5c0bfc8a5f63c4"
+      }
+    ],
+    "operations": [
+      {
+        "id": "controlled-write",
+        "requestId": "ctx-final-8f39506fb32989453f4a",
+        "source": "tool-owner",
+        "resultDigest": "74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420",
+        "actionDigest": "8b2cb76b221573372e691116f4175c605756b7c8f69c7e3ece5e327db565c96b",
+        "environmentDigest": "0ffbf6e2a6135891de88c66baa3e129c5d37f44041d5855f1f2ea621502a63cd",
+        "outcome": "success",
+        "budgetFraction": 0.25,
+        "observed": {
+          "invoiceIds": "[\"B\",\"A\"]",
+          "totalMinorUnits": 1500
+        }
+      }
+    ],
+    "operationTrace": {
+      "source": "tool-owner",
+      "runId": "autonomy-live-1795948907261:conditional",
+      "digest": "82d31f07741c962f68e5d93e9bdc84421f984c74be20e3a2d9e7eaae42513dd1",
+      "complete": true,
+      "operations": 1
+    },
+    "library": {
+      "source": "experience-owner",
+      "mode": "frozen-transfer",
+      "originalTaskId": "verify-invoice-import",
+      "cacheNamespace": "a7c0ae0d9128b6be60076b39ba1dec0a7ac47e6275d4b3500939cfa14c6688d2",
+      "beforeDigest": "44625acce0e3b2471d303b5431fca90628bb442407344af8ea5c0bfc8a5f63c4",
+      "afterDigest": "44625acce0e3b2471d303b5431fca90628bb442407344af8ea5c0bfc8a5f63c4",
+      "writeback": false
+    },
+    "result": {
+      "source": "independent-owner",
+      "requestId": "ctx-final-8f39506fb32989453f4a",
+      "operationId": "controlled-write",
+      "artifactDigest": "74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420",
+      "graderDigest": "5e979aa2ac1c802cccb18e5a954cb707ddd76fc92e2540bb6b452382dbca0d6f",
+      "observed": {
+        "invoiceIds": "[\"B\",\"A\"]",
+        "totalMinorUnits": 1500
+      }
+    },
+    "costCallIds": [
+      "ctx-final-8f39506fb32989453f4a",
+      "ctx-final-01f666ed7e008e1457e8"
+    ],
+    "costs": [
+      {
+        "id": "ctx-final-8f39506fb32989453f4a",
+        "phase": "execution",
+        "basis": "provider-receipt",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 100,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 260
+        }
+      },
+      {
+        "id": "ctx-final-01f666ed7e008e1457e8",
+        "phase": "execution",
+        "basis": "provider-receipt",
+        "terminal": "done",
+        "values": {
+          "inputTokens": 100,
+          "outputTokens": 20,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 42
+        }
+      }
+    ],
+    "costTrace": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795948907261:conditional",
+      "callIds": [
+        "autonomy-live-1795948907261:conditional:model:1",
+        "autonomy-live-1795948907261:conditional:model:2"
+      ],
+      "digest": "600f7212ddc29b8ef38117deec39740f7f127e5a91a6fe500b2185f4fffbba26",
+      "calls": 2,
+      "complete": true
+    },
+    "wallClock": {
+      "source": "task-owner",
+      "runId": "autonomy-live-1795948907261:conditional",
+      "startedAt": 1795948908439,
+      "endedAt": 1795948909465,
+      "preparation": {
+        "runId": "autonomy-live-1795948907261:conditional:preparation",
+        "startedAt": 1795948907981,
+        "endedAt": 1795948907994
+      }
+    },
+    "hardVetoes": []
+  },
+  "inspection": {
+    "caseId": "invoice-checkpoint",
+    "originalTaskId": "verify-invoice-import",
+    "arm": "conditional",
+    "repeat": 1,
+    "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+    "grade": {
+      "status": "pass",
+      "matched": [
+        "invoiceIds",
+        "totalMinorUnits"
+      ],
+      "failed": [],
+      "unknown": []
+    },
+    "missing": [],
+    "vetoes": [],
+    "costs": {
+      "total": {
+        "inputTokens": 200,
+        "outputTokens": 40,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "costUsd": null,
+        "wallMs": 302
+      },
+      "knownSubtotal": {
+        "inputTokens": 200,
+        "outputTokens": 40,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "costUsd": 0,
+        "wallMs": 302
+      },
+      "unknownCells": {
+        "inputTokens": 0,
+        "outputTokens": 0,
+        "cacheReadTokens": 0,
+        "cacheWriteTokens": 0,
+        "costUsd": 2,
+        "wallMs": 0
+      },
+      "providerMeasured": false
+    },
+    "wallMs": 1039,
+    "evidenceKind": "agent-scripted-control",
+    "secondHalf": {
+      "opportunities": 0,
+      "repeatedKnownFailures": 0,
+      "independentProgress": 0
+    }
+  }
+}

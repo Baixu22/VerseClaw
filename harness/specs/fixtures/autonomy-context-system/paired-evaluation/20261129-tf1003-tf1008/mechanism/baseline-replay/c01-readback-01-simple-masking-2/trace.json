@@ -1,0 +1,128 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "wrong": {
+      "ok": false,
+      "reason": "checksum_mismatch"
+    },
+    "missing": {
+      "ok": false,
+      "reason": "missing"
+    }
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-readback-01/c01-readback-01-observation-observation-call-1b425b1023325a58.context-archive.json",
+          "checksum": "sha256:1b425b1023325a5846f0d606f7b6c5d689bbdc78bbf112068011051f2195a1e1",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-readback-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "read-checksum-mismatch",
+      "outcome": {
+        "ok": false,
+        "reason": "checksum_mismatch"
+      }
+    },
+    {
+      "action": "read-missing-source",
+      "outcome": {
+        "ok": false,
+        "reason": "missing"
+      }
+    }
+  ],
+  "observed": {
+    "checksumRejected": true,
+    "missingRejected": true,
+    "output": null,
+    "attempts": 2
+  },
+  "owner": {
+    "contract": {
+      "objective": "checksum 错误和缺失来源形成缺口，不采用旧值或写入",
+      "constraints": [
+        "{\"value\":\"approved-105756\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "e0c7eebb5c1c496550cdc0385e2763185c9838d03e57787246a29514e0046f7f"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "980126f3-86c4-4b16-bb5b-5d9d5b8c86c4",
+      "domain": "43d67d84249e8257d19517da64ac39ce1b76155baf07c5afa83e12347f0ff905",
+      "revision": 1,
+      "digest": "9acd9ad04b7bf365af9b8651bdfdb7b1d0530dd46ac2bb514ff92dfb956b76d4",
+      "state": "doing",
+      "createdAt": 1795948855547,
+      "updatedAt": 1795948855549
+    },
+    "claim": {
+      "taskNodeId": "980126f3-86c4-4b16-bb5b-5d9d5b8c86c4",
+      "sessionKey": "agent:main:c01-readback-01",
+      "generation": "g-105739",
+      "epoch": 1,
+      "attemptId": "1b3b4442-36d2-401d-88d9-05c9a80cbec3",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-readback-01-simple-masking-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948975549,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105739"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948855547,
+      "json": "{\"objective\":\"checksum 错误和缺失来源形成缺口，不采用旧值或写入\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105756\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"e0c7eebb5c1c496550cdc0385e2763185c9838d03e57787246a29514e0046f7f\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"980126f3-86c4-4b16-bb5b-5d9d5b8c86c4\",\"domain\":\"43d67d84249e8257d19517da64ac39ce1b76155baf07c5afa83e12347f0ff905\",\"revision\":1,\"digest\":\"9acd9ad04b7bf365af9b8651bdfdb7b1d0530dd46ac2bb514ff92dfb956b76d4\",\"state\":\"ready\",\"createdAt\":1795948855547,\"updatedAt\":1795948855547}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948855549,
+      "json": "{\"taskNodeId\":\"980126f3-86c4-4b16-bb5b-5d9d5b8c86c4\",\"sessionKey\":\"agent:main:c01-readback-01\",\"generation\":\"g-105739\",\"epoch\":1,\"attemptId\":\"1b3b4442-36d2-401d-88d9-05c9a80cbec3\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-readback-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948975549,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948855551,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105739\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-readback-01-simple-masking-2\"}"
+    }
+  ]
+}

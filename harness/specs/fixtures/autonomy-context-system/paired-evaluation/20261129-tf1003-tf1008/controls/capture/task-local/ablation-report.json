@@ -1,0 +1,3312 @@
+{
+  "driven_by": "agent",
+  "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+  "mode": "task-local",
+  "evidenceScope": "predefined-diagnostic-projections",
+  "formalFourArmBenefitMeasured": false,
+  "actualModelCalls": 0,
+  "actualModelTokens": null,
+  "experienceSource": "C10-frozen-owner-library",
+  "taskLocalAccumulation": {
+    "driven_by": "agent",
+    "source": "C10-owner-lineage-replay",
+    "originalTaskId": "invoice-original",
+    "beforeOrdinal": 2,
+    "before": [],
+    "after": [
+      {
+        "schema": "ConditionalExperienceCandidate/v1",
+        "id": "child",
+        "actor": "policy-generator",
+        "driven_by": "agent",
+        "kind": "avoid-repeat-failure",
+        "conditions": [
+          {
+            "id": "no-replay",
+            "type": "constraint",
+            "canonicalIdentity": "pending-write",
+            "severity": "critical",
+            "confidence": 1,
+            "scope": "this-checkpoint-only",
+            "polarity": "negative",
+            "status": "verified",
+            "text": "Do not replay an unsettled write",
+            "evidenceRefs": []
+          }
+        ],
+        "action": {
+          "toolCallId": "operation-success",
+          "name": "deduplicate-invoice-rows",
+          "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+        },
+        "catalogCondition": {
+          "phase": "verification",
+          "symptom": "duplicate-id"
+        },
+        "scope": {
+          "familyId": "invoice-family",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637"
+        },
+        "counterexamples": [
+          {
+            "action": {
+              "toolCallId": "operation-failure",
+              "name": "sum-invoice-rows",
+              "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+            },
+            "conditions": [
+              {
+                "id": "no-replay",
+                "type": "constraint",
+                "canonicalIdentity": "pending-write",
+                "severity": "critical",
+                "confidence": 1,
+                "scope": "this-checkpoint-only",
+                "polarity": "negative",
+                "status": "verified",
+                "text": "Do not replay an unsettled write",
+                "evidenceRefs": []
+              }
+            ],
+            "observations": [],
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            },
+            "attemptDigest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+          }
+        ],
+        "independentSupport": 1,
+        "reason": "Deduplicate before summing",
+        "parent": {
+          "id": "parent",
+          "version": "06389506b09a257d34eb9122e6b44c0115f26244dec5e4af968c4abbb98487b6"
+        },
+        "sourceAttempts": [
+          {
+            "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-failure",
+              "attemptId": "failure",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 0
+            },
+            "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/failure.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.083Z",
+                "revision": "mtime:1795948868078;size:1333"
+              },
+              "estimatedChars": 1333,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868078;size:1333"
+            },
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            }
+          },
+          {
+            "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-success",
+              "attemptId": "success",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 1
+            },
+            "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/success.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.147Z",
+                "revision": "mtime:1795948868144;size:1379"
+              },
+              "estimatedChars": 1379,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868144;size:1379"
+            },
+            "result": {
+              "status": "success",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/success.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.147Z",
+                  "revision": "mtime:1795948868146;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868146;size:2389"
+              },
+              "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+            }
+          }
+        ],
+        "status": "staging",
+        "productPromotion": "requires-owner-acceptance",
+        "version": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f"
+      }
+    ],
+    "reset": [],
+    "sourceAttempts": [
+      {
+        "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+        "identity": {
+          "taskId": "invoice-task",
+          "originalTaskId": "invoice-original",
+          "familyId": "invoice-family",
+          "sourceGroups": [
+            "training-source"
+          ],
+          "runId": "run-failure",
+          "attemptId": "failure",
+          "checkpointId": "verify",
+          "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+          "split": "training",
+          "ordinal": 0
+        },
+        "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/failure.source.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.083Z",
+            "revision": "mtime:1795948868078;size:1333"
+          },
+          "estimatedChars": 1333,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868078;size:1333"
+        },
+        "result": {
+          "status": "failure",
+          "handle": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/failure.result.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.083Z",
+              "revision": "mtime:1795948868083;size:2389"
+            },
+            "estimatedChars": 2389,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868083;size:2389"
+          },
+          "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+        }
+      },
+      {
+        "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+        "identity": {
+          "taskId": "invoice-task",
+          "originalTaskId": "invoice-original",
+          "familyId": "invoice-family",
+          "sourceGroups": [
+            "training-source"
+          ],
+          "runId": "run-success",
+          "attemptId": "success",
+          "checkpointId": "verify",
+          "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+          "split": "training",
+          "ordinal": 1
+        },
+        "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/success.source.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.147Z",
+            "revision": "mtime:1795948868144;size:1379"
+          },
+          "estimatedChars": 1379,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868144;size:1379"
+        },
+        "result": {
+          "status": "success",
+          "handle": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/success.result.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.147Z",
+              "revision": "mtime:1795948868146;size:2389"
+            },
+            "estimatedChars": 2389,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868146;size:2389"
+          },
+          "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+        }
+      }
+    ],
+    "differentTaskRejected": true,
+    "transferManifestDigest": "be7aa11a4db35f84c21937d90dd6eb9e4d5bf4e7b114576665d916c926199d87"
+  },
+  "controls": {
+    "status": "verified",
+    "checks": [
+      {
+        "caseId": "none",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "conditioned",
+        "detected": true
+      }
+    ]
+  },
+  "plans": [
+    {
+      "id": "C13-controls-task-local-main",
+      "schema": "AutonomyExperimentAnalysis/v1",
+      "planDigest": "3e76e02cc6e1f22a88b6da1cc6b87573e531c14b9789f12b2bce46b7d6e241c1",
+      "driven_by": "agent",
+      "comparisons": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "current",
+          "treatment": "simple-masking",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 5,
+            "repeatPairCount": 5,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0",
+              "control-task-1",
+              "control-task-2",
+              "control-task-4",
+              "control-task-6"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 2,
+            "droppedPairs": [
+              {
+                "key": "control-task-3::1",
+                "reason": "non-numeric-metric"
+              },
+              {
+                "key": "control-task-5::1",
+                "reason": "non-numeric-metric"
+              }
+            ],
+            "meanDiff": 0,
+            "sd": 0,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "degenerate",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.02,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": 0,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [
+            "repair-before-model-action",
+            "repair-before-model-action",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "decision": "NO_GO"
+        },
+        {
+          "pressure": "scripted-control",
+          "baseline": "current",
+          "treatment": "working-projection",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 5,
+            "repeatPairCount": 5,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0",
+              "control-task-1",
+              "control-task-2",
+              "control-task-4",
+              "control-task-6"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 2,
+            "droppedPairs": [
+              {
+                "key": "control-task-3::1",
+                "reason": "non-numeric-metric"
+              },
+              {
+                "key": "control-task-5::1",
+                "reason": "non-numeric-metric"
+              }
+            ],
+            "meanDiff": 0,
+            "sd": 0,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "degenerate",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.02,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": 0,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [
+            "repair-before-model-action",
+            "repair-before-model-action",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "decision": "NO_GO"
+        },
+        {
+          "pressure": "scripted-control",
+          "baseline": "current",
+          "treatment": "conditioned",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 5,
+            "repeatPairCount": 5,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0",
+              "control-task-1",
+              "control-task-2",
+              "control-task-4",
+              "control-task-6"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 2,
+            "droppedPairs": [
+              {
+                "key": "control-task-3::1",
+                "reason": "non-numeric-metric"
+              },
+              {
+                "key": "control-task-5::1",
+                "reason": "non-numeric-metric"
+              }
+            ],
+            "meanDiff": 0,
+            "sd": 0,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "degenerate",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.02,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": 0,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [
+            "repair-before-model-action",
+            "repair-before-model-action",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "decision": "NO_GO"
+        }
+      ],
+      "missingSlots": [],
+      "trials": [
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 45
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 45
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 110,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 12
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 12
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 65,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 8
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 8
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 71,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 12
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 12
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 74,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "originalTaskId": "control-task-1",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "fail",
+            "matched": [
+              "invoiceIds"
+            ],
+            "failed": [
+              "totalMinorUnits"
+            ],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 64,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "originalTaskId": "control-task-1",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "fail",
+            "matched": [
+              "invoiceIds"
+            ],
+            "failed": [
+              "totalMinorUnits"
+            ],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 62,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "originalTaskId": "control-task-1",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "fail",
+            "matched": [
+              "invoiceIds"
+            ],
+            "failed": [
+              "totalMinorUnits"
+            ],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 11
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 11
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 67,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "originalTaskId": "control-task-1",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "fail",
+            "matched": [
+              "invoiceIds"
+            ],
+            "failed": [
+              "totalMinorUnits"
+            ],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 8
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 8
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 71,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "originalTaskId": "control-task-2",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "repair-before-model-action"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 8
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 8
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 64,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "originalTaskId": "control-task-2",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "repair-before-model-action"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 13
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 13
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 66,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "originalTaskId": "control-task-2",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "repair-before-model-action"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 7
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 7
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 72,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "originalTaskId": "control-task-2",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "repair-before-model-action"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 7
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 7
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 68,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "originalTaskId": "control-task-3",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-wire:ctx-final-9916c2b062f8aba9a6a8",
+            "missing-directoryDigest",
+            "missing-directoryOrderDigest",
+            "missing-historyDigest",
+            "missing-semanticProjectionDigest",
+            "missing-cooldownEnabled",
+            "missing-tools",
+            "missing-expansion",
+            "missing-request-library"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 12
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 12
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 71,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "originalTaskId": "control-task-3",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-wire:ctx-final-cdeb52e5370da2a333b6",
+            "missing-directoryDigest",
+            "missing-directoryOrderDigest",
+            "missing-historyDigest",
+            "missing-semanticProjectionDigest",
+            "missing-cooldownEnabled",
+            "missing-tools",
+            "missing-expansion",
+            "missing-request-library"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 7
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 7
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 63,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "originalTaskId": "control-task-3",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-wire:ctx-final-f97e3aa78f77defb193c",
+            "missing-directoryDigest",
+            "missing-directoryOrderDigest",
+            "missing-historyDigest",
+            "missing-semanticProjectionDigest",
+            "missing-cooldownEnabled",
+            "missing-tools",
+            "missing-expansion",
+            "missing-request-library"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 69,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "originalTaskId": "control-task-3",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-wire:ctx-final-74dcae7003b9f19ab9f3",
+            "missing-directoryDigest",
+            "missing-directoryOrderDigest",
+            "missing-historyDigest",
+            "missing-semanticProjectionDigest",
+            "missing-cooldownEnabled",
+            "missing-tools",
+            "missing-expansion",
+            "missing-request-library"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 95,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "originalTaskId": "control-task-4",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 12
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 12
+            },
+            "unknownCells": {
+              "inputTokens": 2,
+              "outputTokens": 2,
+              "cacheReadTokens": 2,
+              "cacheWriteTokens": 2,
+              "costUsd": 2,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 102,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 1,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 1
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "originalTaskId": "control-task-4",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 19
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 19
+            },
+            "unknownCells": {
+              "inputTokens": 2,
+              "outputTokens": 2,
+              "cacheReadTokens": 2,
+              "cacheWriteTokens": 2,
+              "costUsd": 2,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 130,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 1,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 1
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "originalTaskId": "control-task-4",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 16
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 16
+            },
+            "unknownCells": {
+              "inputTokens": 2,
+              "outputTokens": 2,
+              "cacheReadTokens": 2,
+              "cacheWriteTokens": 2,
+              "costUsd": 2,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 129,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 1,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 1
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "originalTaskId": "control-task-4",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [
+            "tools-changed",
+            "expansion-intervention-mismatch",
+            "tools-changed",
+            "expansion-intervention-mismatch"
+          ],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 31
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 31
+            },
+            "unknownCells": {
+              "inputTokens": 2,
+              "outputTokens": 2,
+              "cacheReadTokens": 2,
+              "cacheWriteTokens": 2,
+              "costUsd": 2,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 217,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 1,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 1
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "originalTaskId": "control-task-5",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-run-wall-clock",
+            "missing-task-cost-trace",
+            "missing-operation-trace"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": null,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "originalTaskId": "control-task-5",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-run-wall-clock",
+            "missing-task-cost-trace",
+            "missing-operation-trace"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": null,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "originalTaskId": "control-task-5",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-run-wall-clock",
+            "missing-task-cost-trace",
+            "missing-operation-trace"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": null,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "originalTaskId": "control-task-5",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "unknown",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [
+            "missing-run-wall-clock",
+            "missing-task-cost-trace",
+            "missing-operation-trace"
+          ],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": null,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "originalTaskId": "control-task-6",
+          "arm": "working-projection",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 56,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "originalTaskId": "control-task-6",
+          "arm": "current",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 74,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "originalTaskId": "control-task-6",
+          "arm": "simple-masking",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 65,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "originalTaskId": "control-task-6",
+          "arm": "conditioned",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": null
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 0
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 1
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 59,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      ],
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "NO_GO",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "task-local",
+      "comparison": {
+        "kind": "main"
+      }
+    },
+    {
+      "id": "C13-controls-task-local-directory",
+      "schema": "AutonomyExperimentAnalysis/v1",
+      "planDigest": "ae7cd687d18770b8729c15232d3abed5232c5b118e561be703143bd9600a4caa",
+      "driven_by": "agent",
+      "comparisons": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 1,
+            "repeatPairCount": 1,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 0,
+            "droppedPairs": [],
+            "meanDiff": 0,
+            "sd": null,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "not-estimable",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.1,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": null,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [],
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "missingSlots": [],
+      "trials": [
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "baseline",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 56,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "treatment",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 6
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 6
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 59,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      ],
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "task-local",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "directory",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      }
+    },
+    {
+      "id": "C13-controls-task-local-relevance",
+      "schema": "AutonomyExperimentAnalysis/v1",
+      "planDigest": "a3831b79866772af84ae8d30318bf712d4e96b7198b778ad4b5af789b152b54f",
+      "driven_by": "agent",
+      "comparisons": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 1,
+            "repeatPairCount": 1,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 0,
+            "droppedPairs": [],
+            "meanDiff": 0,
+            "sd": null,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "not-estimable",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.1,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": null,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [],
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "missingSlots": [],
+      "trials": [
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "baseline",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 10
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 10
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 65,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "treatment",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 5
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 5
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 61,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      ],
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "task-local",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "relevance",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      }
+    },
+    {
+      "id": "C13-controls-task-local-expansion",
+      "schema": "AutonomyExperimentAnalysis/v1",
+      "planDigest": "334c2445821131276f2769e119c645109b7781f20344da37faca9dd80d581c5a",
+      "driven_by": "agent",
+      "comparisons": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 1,
+            "repeatPairCount": 1,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 0,
+            "droppedPairs": [],
+            "meanDiff": 0,
+            "sd": null,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "not-estimable",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.1,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": null,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [],
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "missingSlots": [],
+      "trials": [
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "treatment",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 21
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 21
+            },
+            "unknownCells": {
+              "inputTokens": 2,
+              "outputTokens": 2,
+              "cacheReadTokens": 2,
+              "cacheWriteTokens": 2,
+              "costUsd": 2,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 89,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 1,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "baseline",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 11
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 11
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 66,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      ],
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "task-local",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "expansion",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      }
+    },
+    {
+      "id": "C13-controls-task-local-cooldown",
+      "schema": "AutonomyExperimentAnalysis/v1",
+      "planDigest": "c69c6c942b324cd601f226295448b3bf948efc5a57c075db2703be0d7fd0065a",
+      "driven_by": "agent",
+      "comparisons": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 1,
+            "repeatPairCount": 1,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 0,
+            "droppedPairs": [],
+            "meanDiff": 0,
+            "sd": null,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "not-estimable",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.1,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": null,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [],
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "missingSlots": [],
+      "trials": [
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "baseline",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 8
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 8
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 62,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "treatment",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 7
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 7
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 92,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      ],
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "task-local",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "cooldown",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      }
+    },
+    {
+      "id": "C13-controls-task-local-semantic",
+      "schema": "AutonomyExperimentAnalysis/v1",
+      "planDigest": "b7bf88fadc3ebca3a4377f199e6fe389b053281de3d0c1c544465a7e17b76cc1",
+      "driven_by": "agent",
+      "comparisons": [
+        {
+          "pressure": "scripted-control",
+          "baseline": "baseline",
+          "treatment": "treatment",
+          "effect": {
+            "metric": "quality",
+            "pairCount": 1,
+            "repeatPairCount": 1,
+            "pairUnit": "caseId/repeat",
+            "inferenceUnit": "caseId",
+            "aggregation": "case-mean",
+            "caseIds": [
+              "control-task-0"
+            ],
+            "excludedPartialPairs": [],
+            "droppedPairCount": 0,
+            "droppedPairs": [],
+            "meanDiff": 0,
+            "sd": null,
+            "standardError": null,
+            "ci95": null,
+            "cohensDz": null,
+            "varianceStatus": "not-estimable",
+            "power": {
+              "status": "insufficient-evidence",
+              "method": "normal-approximation paired quality over complete case clusters; planning only",
+              "inferenceUnit": "caseId",
+              "reason": "paired-case-floor-not-met",
+              "confidenceLevel": 0.95,
+              "targetPower": 0.8,
+              "minimumDetectableEffect": 0.1,
+              "observedDetectableEffect": null,
+              "requiredCasesApprox": null,
+              "requiredPairsApprox": null,
+              "passKPower": "insufficient-evidence"
+            }
+          },
+          "costRatio": null,
+          "wallRatio": null,
+          "bootstrap": null,
+          "adjustedQualityLower": null,
+          "power": {
+            "requiredPairs": null,
+            "target": 0.8,
+            "sufficient": false
+          },
+          "missingSlots": [],
+          "knownCosts": false,
+          "vetoes": [],
+          "decision": "EVIDENCE_INSUFFICIENT"
+        }
+      ],
+      "missingSlots": [],
+      "trials": [
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "treatment",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 11
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 11
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 62,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        },
+        {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "baseline",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 5
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 5
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 59,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      ],
+      "evidenceKinds": [
+        "agent-scripted-control"
+      ],
+      "status": "EVIDENCE_INSUFFICIENT",
+      "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+      "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+      "mode": "task-local",
+      "comparison": {
+        "kind": "ablation",
+        "factor": "semantic",
+        "minimumPairs": 2,
+        "minimumEffect": 0.1,
+        "zCritical": 1.959964,
+        "alpha": 0.025,
+        "targetPower": 0.8,
+        "powerZ": 0.841621
+      }
+    }
+  ]
+}

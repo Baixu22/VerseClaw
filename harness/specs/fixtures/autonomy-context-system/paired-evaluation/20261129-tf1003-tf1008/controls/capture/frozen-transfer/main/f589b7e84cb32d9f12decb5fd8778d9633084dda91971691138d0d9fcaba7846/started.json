@@ -1,0 +1,12 @@
+{
+  "driven_by": "agent",
+  "runId": "c13:a9445a25890280b334599a9d855737bb",
+  "planDigest": "8e5602e2415ac99b4b627299fe8d2b6a776576862873451b2dd2dac334b3cf5c",
+  "slot": {
+    "caseId": "enabled-without-wire",
+    "arm": "simple-masking",
+    "repeat": 1,
+    "cacheNamespace": "3f5fd1e72a7c9bf4268ebf9f433dd9ee986cfc9f9c4dbfd68ceee03e6c8ac381"
+  },
+  "fault": "enabled-without-wire"
+}

@@ -1,0 +1,39 @@
+{
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-live",
+  "planDigest": "910c570cd4b566be8fb15392fdec5c3fcb59b4a1c15e956a0b04f9919591d7cb",
+  "candidateDigest": "4b93c9afb39a962b573f186c3c11c08c1d02df5ce20d9375f5c5ec5f60091836",
+  "authorization": "owner-requested-test-with-supplied-endpoint",
+  "endpoint": "http://127.0.0.1:3065/v1",
+  "model": "space-bunny",
+  "provider": "openai",
+  "backend": "embedded-agent-session",
+  "phase": "paired-behavior",
+  "budget": {
+    "calls": 4,
+    "actions": 8,
+    "tokens": 266240,
+    "wallMs": 480000,
+    "secondHalfFraction": 0.5
+  },
+  "runs": [
+    {
+      "caseId": "invoice-checkpoint",
+      "arm": "random-matched",
+      "repeat": 1,
+      "cacheNamespace": "9b03e0f4d2f081d3c20bc67e82a5ee37d5dd58d0c2d6b18ac8fdf7f0e5aa7c46",
+      "runId": "autonomy-live-1795951025034:random-matched"
+    },
+    {
+      "caseId": "invoice-checkpoint",
+      "arm": "conditional",
+      "repeat": 1,
+      "cacheNamespace": "7ee069208ef880f93d9ac8513727424b68dd6c2e5f82462ed309e0c1f823e662",
+      "runId": "autonomy-live-1795951025034:conditional"
+    }
+  ],
+  "callsPerTrial": 4,
+  "maximumCalls": 8,
+  "automaticRetries": 0,
+  "maximumOutputTokensPerCall": 1024
+}

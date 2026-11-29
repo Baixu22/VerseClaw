@@ -1,0 +1,12 @@
+{
+  "driven_by": "agent",
+  "runId": "c13:6b2e8da1d060e54ddffbb0880c055b58",
+  "planDigest": "8e5602e2415ac99b4b627299fe8d2b6a776576862873451b2dd2dac334b3cf5c",
+  "slot": {
+    "caseId": "unsettled-call",
+    "arm": "conditioned",
+    "repeat": 1,
+    "cacheNamespace": "cf655311d82247d5438bef5fdcde082a4222cad4f4c01ee8213b89aa6e23dc78"
+  },
+  "fault": "unsettled-call"
+}

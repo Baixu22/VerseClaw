@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "title": "[P2] Recompute eligibility before persisting conditional validation",
+      "body": "This persistence entry point checks candidate identity and hashes of the plan and validation data, but never recomputes the decision from those inputs. For a candidate without an existing validation entry, a caller can supply failing validation rows with matching digests and set measurementEligible to true. freezeExperienceTransfer subsequently trusts that persisted flag when selecting the winner, so an ineligible candidate can enter the frozen library without altering its original attempts or validation plan. Recompute and compare the decision, including evaluator separation and eligibility, before accepting it here or at transfer admission.",
+      "priority": "P2",
+      "confidence": 0.97,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 201
+      }
+    },
+    {
+      "title": "[P2] Refresh catalog read admissions before each dispatch",
+      "body": "The catalog is prepared once, and dispatch only calls assertCurrent on its original snapshots. Their read-admission contexts expire after 30 seconds, as defined by createMemoryWikiReadContext; assertCurrent passes those contexts to evaluateOwnerReadSnapshot, which rejects expired contexts. Consequently, a model response taking over 30 seconds prevents the next request, and the second arm can fail before its first request because both catalogs were prepared before either arm ran. Await catalog.validate(pins) to refresh admission for the frozen sources before asserting and dispatching.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/autonomy-live-adapter.mts",
+        "line": 347
+      }
+    },
+    {
+      "title": "[P2] Keep queued arm Task claims renewed until execution",
+      "body": "Both adapters acquire their Task claims during preparation, before the randomized execution loop. Task claims expire after 120,000 ms, but each arm permits 480,000 ms of execution. The queued arm has no renewal heartbeat until restoreTaskModelContext runs, which occurs after this beginRun call. If the preceding arm lasts beyond the lease, beginRun rejects the queued arm's expired credential before entering the capture try/finally, aborting the pair without that arm's raw failure and cost readback. Renew queued claims through execution admission while preserving the credential used by the preparation interval.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/autonomy-live-adapter.mts",
+        "line": 304
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Conditional validation persistence still permits an eligibility decision that contradicts its underlying evidence. The live adapter also retains preparation-time read admissions and Task claims beyond their lifetimes, causing paired runs to fail within the registered execution budget. The review used read-only source inspection; no tests or provider calls were run.",
+  "overall_confidence": 0.97
+}

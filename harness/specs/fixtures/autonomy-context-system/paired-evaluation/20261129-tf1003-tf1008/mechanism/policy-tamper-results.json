@@ -1,0 +1,20 @@
+{
+  "driven_by": "agent",
+  "results": [
+    {
+      "mutation": "report",
+      "rejected": true,
+      "error": "policy-report-candidate-drift"
+    },
+    {
+      "mutation": "candidate",
+      "rejected": true,
+      "error": "policy-candidate-digest-drift"
+    },
+    {
+      "mutation": "source",
+      "rejected": true,
+      "error": "policy-candidate-source-drift"
+    }
+  ]
+}

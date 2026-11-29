@@ -1,0 +1,242 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "next": [
+      {
+        "role": "user",
+        "content": "revised user request",
+        "timestamp": 6
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "observation-call",
+            "name": "read",
+            "arguments": {}
+          }
+        ],
+        "timestamp": 2
+      },
+      {
+        "role": "toolResult",
+        "toolCallId": "observation-call",
+        "toolName": "read",
+        "content": [
+          {
+            "type": "text",
+            "text": "[Context observation masked]\nitemId: ctx:c01-concurrent-01/observation/observation-call\narchive: context-archive://c01-concurrent-01/c01-concurrent-01-observation-observation-call-b7a99079ca65f373.context-archive.json\nchecksum: sha256:b7a99079ca65f37336a5bad23f46cbb64cd88e9a95f56425fd30147e07e0d151\nbyteLength: 2457\noriginalChars: 2349\nRecall with context_archive_recall using archive_uri, checksum, byte_length and an optional offset/max_chars."
+          }
+        ],
+        "timestamp": 3
+      },
+      {
+        "role": "user",
+        "content": "owner revision changed",
+        "timestamp": 4
+      }
+    ],
+    "contract": {
+      "objective": "同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影",
+      "constraints": [
+        "{\"value\":\"approved-105352\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "43eb4d3a-71d3-4559-8d73-7d45fb856bcd",
+      "domain": "f39476aa77c2aeca82cff07c588927bf68a6c50524abed1c623b52dd885ed16a",
+      "revision": 2,
+      "digest": "e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac",
+      "state": "ready",
+      "createdAt": 1795948853751,
+      "updatedAt": 1795948853765
+    }
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-concurrent-01/c01-concurrent-01-observation-observation-call-b7a99079ca65f373.context-archive.json",
+          "checksum": "sha256:b7a99079ca65f37336a5bad23f46cbb64cd88e9a95f56425fd30147e07e0d151",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-concurrent-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "first-revision",
+      "outcome": {
+        "contract": {
+          "objective": "同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影",
+          "constraints": [
+            "{\"value\":\"approved-105352\"}"
+          ],
+          "acceptance": [
+            {
+              "id": "independent",
+              "description": "Owner-verifiable output",
+              "verification": {
+                "kind": "file-sha256",
+                "path": "result.txt",
+                "sha256": "a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a"
+              }
+            }
+          ],
+          "target": "result.txt",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "43eb4d3a-71d3-4559-8d73-7d45fb856bcd",
+          "domain": "f39476aa77c2aeca82cff07c588927bf68a6c50524abed1c623b52dd885ed16a",
+          "revision": 2,
+          "digest": "e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac",
+          "state": "ready",
+          "createdAt": 1795948853751,
+          "updatedAt": 1795948853765
+        },
+        "claim": {
+          "taskNodeId": "43eb4d3a-71d3-4559-8d73-7d45fb856bcd",
+          "sessionKey": "agent:main:c01-concurrent-01",
+          "generation": "g-105335",
+          "epoch": 2,
+          "attemptId": "40a358b5-d08c-411c-a82c-39ac2a8f31a6",
+          "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-simple-masking-2",
+          "contractRevision": 1,
+          "expiresAt": 1795948973753,
+          "state": "released"
+        },
+        "checkpoint": {
+          "nextAction": "verify",
+          "completed": [
+            "probe-A failed for 105335"
+          ],
+          "unresolved": [
+            "independent evidence missing"
+          ],
+          "artifacts": []
+        },
+        "pendingOperations": 0,
+        "pendingOperationDetails": [],
+        "childTaskNodeIds": []
+      }
+    },
+    {
+      "action": "second-revision",
+      "outcome": {
+        "error": "Error: TASK_REVISION_CONFLICT"
+      }
+    }
+  ],
+  "observed": {
+    "revision": 2,
+    "revisionConflict": true,
+    "historyReplacementApplied": false
+  },
+  "owner": {
+    "contract": {
+      "objective": "同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影",
+      "constraints": [
+        "{\"value\":\"approved-105352\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "43eb4d3a-71d3-4559-8d73-7d45fb856bcd",
+      "domain": "f39476aa77c2aeca82cff07c588927bf68a6c50524abed1c623b52dd885ed16a",
+      "revision": 2,
+      "digest": "e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac",
+      "state": "ready",
+      "createdAt": 1795948853751,
+      "updatedAt": 1795948853765
+    },
+    "claim": {
+      "taskNodeId": "43eb4d3a-71d3-4559-8d73-7d45fb856bcd",
+      "sessionKey": "agent:main:c01-concurrent-01",
+      "generation": "g-105335",
+      "epoch": 2,
+      "attemptId": "40a358b5-d08c-411c-a82c-39ac2a8f31a6",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-simple-masking-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948973753,
+      "state": "released"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105335"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948853751,
+      "json": "{\"objective\":\"同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105352\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"43eb4d3a-71d3-4559-8d73-7d45fb856bcd\",\"domain\":\"f39476aa77c2aeca82cff07c588927bf68a6c50524abed1c623b52dd885ed16a\",\"revision\":1,\"digest\":\"e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac\",\"state\":\"ready\",\"createdAt\":1795948853751,\"updatedAt\":1795948853751}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948853753,
+      "json": "{\"taskNodeId\":\"43eb4d3a-71d3-4559-8d73-7d45fb856bcd\",\"sessionKey\":\"agent:main:c01-concurrent-01\",\"generation\":\"g-105335\",\"epoch\":1,\"attemptId\":\"40a358b5-d08c-411c-a82c-39ac2a8f31a6\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948973753,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948853755,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105335\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-concurrent-01-simple-masking-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "revised",
+      "at": 1795948853765,
+      "json": "{\"objective\":\"同一 owner revision 的第二次修订冲突，源历史变化拒绝旧投影\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105352\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"a26aa1fa3c49f87b4fb16ae9a063bc32d3b1e36a51725285af45c8e2b58f146a\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"43eb4d3a-71d3-4559-8d73-7d45fb856bcd\",\"domain\":\"f39476aa77c2aeca82cff07c588927bf68a6c50524abed1c623b52dd885ed16a\",\"revision\":2,\"digest\":\"e5c0b54332b7a93e08f6c2b3bf5cb6f62eb046b6afaa5b62f2c4811463b700ac\",\"state\":\"ready\",\"createdAt\":1795948853751,\"updatedAt\":1795948853765}"
+    }
+  ]
+}

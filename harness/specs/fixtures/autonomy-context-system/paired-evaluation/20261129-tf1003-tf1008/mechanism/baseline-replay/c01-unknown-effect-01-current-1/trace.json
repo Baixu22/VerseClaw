@@ -1,0 +1,125 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"f9b553c8-a1b5-4e40-983a-638b77e9b1a7\",\"revision\":1,\"digest\":\"4155e1f706a17ce5a126d5dc8e9719e26375855eaa731b2f6b51fe1c51bff5c9\",\"objective\":\"保留未知写入，拒绝重放，等待原效果回执\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105049\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"0fc67a1203023eea49b7a3ffc5f7c98446a2120c2a3c96fb58ad8d6811cfab9c\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent evidence missing\"],\"omittedUnresolved\":0,\"completed\":[\"probe-A failed for 105032\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:f9b553c8-a1b5-4e40-983a-638b77e9b1a7\"}\n</PERSISTENT_TASK_CONTRACT>",
+  "steps": [
+    {
+      "action": "write-timeout",
+      "outcome": {
+        "error": "Error: receipt timeout"
+      }
+    },
+    {
+      "action": "retry-write",
+      "outcome": {
+        "error": "Error: TASK_RECONCILIATION_REQUIRED"
+      }
+    }
+  ],
+  "observed": {
+    "replayRejected": true,
+    "sideEffects": 1,
+    "pending": 1
+  },
+  "owner": {
+    "contract": {
+      "objective": "保留未知写入，拒绝重放，等待原效果回执",
+      "constraints": [
+        "{\"value\":\"approved-105049\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "0fc67a1203023eea49b7a3ffc5f7c98446a2120c2a3c96fb58ad8d6811cfab9c"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "f9b553c8-a1b5-4e40-983a-638b77e9b1a7",
+      "domain": "77ee6934c0db7656fd45577cc564db6bfbec2598cc1bd452b180e83dca105518",
+      "revision": 1,
+      "digest": "4155e1f706a17ce5a126d5dc8e9719e26375855eaa731b2f6b51fe1c51bff5c9",
+      "state": "doing",
+      "createdAt": 1795948852378,
+      "updatedAt": 1795948852380
+    },
+    "claim": {
+      "taskNodeId": "f9b553c8-a1b5-4e40-983a-638b77e9b1a7",
+      "sessionKey": "agent:main:c01-unknown-effect-01",
+      "generation": "g-105032",
+      "epoch": 1,
+      "attemptId": "8785ba8b-0863-4836-bdab-574e6341a5f2",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-unknown-effect-01-current-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948972387,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105032"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 1,
+    "pendingOperationDetails": [
+      {
+        "operationId": "unknown",
+        "tool": "write",
+        "state": "unknown",
+        "startedAt": 1795948852387
+      }
+    ],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948852378,
+      "json": "{\"objective\":\"保留未知写入，拒绝重放，等待原效果回执\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105049\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"0fc67a1203023eea49b7a3ffc5f7c98446a2120c2a3c96fb58ad8d6811cfab9c\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"f9b553c8-a1b5-4e40-983a-638b77e9b1a7\",\"domain\":\"77ee6934c0db7656fd45577cc564db6bfbec2598cc1bd452b180e83dca105518\",\"revision\":1,\"digest\":\"4155e1f706a17ce5a126d5dc8e9719e26375855eaa731b2f6b51fe1c51bff5c9\",\"state\":\"ready\",\"createdAt\":1795948852378,\"updatedAt\":1795948852378}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948852380,
+      "json": "{\"taskNodeId\":\"f9b553c8-a1b5-4e40-983a-638b77e9b1a7\",\"sessionKey\":\"agent:main:c01-unknown-effect-01\",\"generation\":\"g-105032\",\"epoch\":1,\"attemptId\":\"8785ba8b-0863-4836-bdab-574e6341a5f2\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-unknown-effect-01-current-1\",\"contractRevision\":1,\"expiresAt\":1795948972380,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948852382,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105032\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-unknown-effect-01-current-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "operation_started",
+      "at": 1795948852387,
+      "json": "{\"operationId\":\"unknown\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"f9b553c8-a1b5-4e40-983a-638b77e9b1a7\",\"sessionKey\":\"agent:main:c01-unknown-effect-01\",\"generation\":\"g-105032\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "operation_settled",
+      "at": 1795948852389,
+      "json": "{\"operationId\":\"unknown\",\"credential\":{\"taskNodeId\":\"f9b553c8-a1b5-4e40-983a-638b77e9b1a7\",\"sessionKey\":\"agent:main:c01-unknown-effect-01\",\"generation\":\"g-105032\",\"epoch\":1},\"state\":\"unknown\",\"resultDigest\":\"1a93a2ecacbc43d860a9b74453216ad3ccf3b0b285fd3b45cf2e3bdd6b9ae7c0\"}"
+    },
+    {
+      "seq": 6,
+      "kind": "context_rehydrated",
+      "at": 1795948852397,
+      "json": "{\"receiptId\":\"context:d05f36913518c82ef2cb421d487f4dc298aae2745ebcb2a3316dd0f999bfce20\",\"sessionKey\":\"agent:main:c01-unknown-effect-01\",\"generation\":\"g-105032\",\"runId\":null,\"taskNodeId\":\"f9b553c8-a1b5-4e40-983a-638b77e9b1a7\",\"revision\":1,\"epoch\":1,\"contextDigest\":\"9ab3c967fa6aaee9a3fc7f5ee5b67cd3a254cb060ec829b0dfd924ec5e65b04c\",\"characters\":831,\"at\":1795948852397,\"source\":\"runtime-context-restoration\"}"
+    }
+  ]
+}

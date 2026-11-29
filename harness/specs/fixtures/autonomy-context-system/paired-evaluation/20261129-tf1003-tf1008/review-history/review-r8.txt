@@ -1,0 +1,15 @@
+autoreview findings: 3
+[P2] [P2] Bind transmitted messages to the verified Context content
+scripts/run-autonomy-live-adapter.mts:176
+The snapshot digests validate context.systemPrompt and context.messages, but the transmitted messages are compared only with the separately stored context.payload.messages. Nothing reconstructs that payload from the snapshot-bound context. Rewriting the wire request copies and context.payload together, then refreshing their digests, can therefore pass verification while leaving the original Context snapshot unchanged—for example, after adding an oracle-bearing message. Rebuild the provider payload from the verified context and frozen tool contracts before comparing it with the wire.
+
+[P2] [P2] Check that the owner interval covers recorded model calls
+shared/autonomy-context-experiment.ts:209
+The completeness check verifies call identities but never requires their recorded intervals to fit inside the owner run interval. TaskSystemStore.endRun permits ending a run before model usage settles, so an executor can produce authentic owner records whose model call finishes after the run ends. This function still marks the cost trace complete and reports the shorter run duration, understating wall-clock budgets and p95 latency. Validate call start/end timestamps against the owner interval and preserve inconsistent timing as incomplete evidence.
+
+[P2] [P2] Supply the required validation fixture run ID
+tests/unit/autonomy-context-policy-learning.test.ts:119
+validationFixture requires both f and runId, but this call supplies only f. The file is included by tsconfig.test.json, and the standard typecheck runs typecheck:test, so this introduces TS2554 and prevents the required typecheck gate from passing. Supply a fixture run ID or give the helper an appropriate default.
+
+overall: patch is incorrect (0.96)
+The change leaves gaps in Context-to-wire verification and owner wall-clock validation, and introduces a required-argument type error. Findings are based on read-only inspection of the current diff, untracked sources, and relevant owners/callers; tests were not run.

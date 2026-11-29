@@ -1,0 +1,59 @@
+{
+  "identity": {
+    "taskId": "invoice-task",
+    "originalTaskId": "invoice-original",
+    "familyId": "invoice-family",
+    "sourceGroups": [
+      "training-source"
+    ],
+    "runId": "run-opposite-failure",
+    "attemptId": "opposite-failure",
+    "checkpointId": "opposite",
+    "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+    "split": "training",
+    "ordinal": 0
+  },
+  "input": [
+    [
+      "A",
+      1200
+    ],
+    [
+      "A",
+      1200
+    ],
+    [
+      "B",
+      300
+    ]
+  ],
+  "applicability": {
+    "phase": "verification",
+    "symptom": "duplicate-id"
+  },
+  "conditions": [
+    {
+      "id": "no-replay",
+      "type": "constraint",
+      "canonicalIdentity": "pending-write",
+      "severity": "critical",
+      "confidence": 1,
+      "scope": "this-checkpoint-only",
+      "polarity": "positive",
+      "status": "verified",
+      "text": "Replay only after explicit failure",
+      "evidenceRefs": []
+    }
+  ],
+  "action": {
+    "toolCallId": "operation-opposite-failure",
+    "name": "sum-invoice-rows",
+    "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+  },
+  "observations": [],
+  "unknowns": [
+    "external write remains unsettled"
+  ],
+  "changes": []
+}

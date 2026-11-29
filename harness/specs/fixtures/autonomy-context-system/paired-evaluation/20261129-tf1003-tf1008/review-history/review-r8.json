@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "body": "The snapshot digests validate context.systemPrompt and context.messages, but the transmitted messages are compared only with the separately stored context.payload.messages. Nothing reconstructs that payload from the snapshot-bound context. Rewriting the wire request copies and context.payload together, then refreshing their digests, can therefore pass verification while leaving the original Context snapshot unchanged\u2014for example, after adding an oracle-bearing message. Rebuild the provider payload from the verified context and frozen tool contracts before comparing it with the wire.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 176
+      },
+      "confidence": 0.97,
+      "priority": "P2",
+      "title": "[P2] Bind transmitted messages to the verified Context content"
+    },
+    {
+      "body": "The completeness check verifies call identities but never requires their recorded intervals to fit inside the owner run interval. TaskSystemStore.endRun permits ending a run before model usage settles, so an executor can produce authentic owner records whose model call finishes after the run ends. This function still marks the cost trace complete and reports the shorter run duration, understating wall-clock budgets and p95 latency. Validate call start/end timestamps against the owner interval and preserve inconsistent timing as incomplete evidence.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "shared/autonomy-context-experiment.ts",
+        "line": 209
+      },
+      "confidence": 0.94,
+      "priority": "P2",
+      "title": "[P2] Check that the owner interval covers recorded model calls"
+    },
+    {
+      "body": "validationFixture requires both f and runId, but this call supplies only f. The file is included by tsconfig.test.json, and the standard typecheck runs typecheck:test, so this introduces TS2554 and prevents the required typecheck gate from passing. Supply a fixture run ID or give the helper an appropriate default.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "tests/unit/autonomy-context-policy-learning.test.ts",
+        "line": 119
+      },
+      "confidence": 1,
+      "priority": "P2",
+      "title": "[P2] Supply the required validation fixture run ID"
+    }
+  ],
+  "overall_confidence": 0.96,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The change leaves gaps in Context-to-wire verification and owner wall-clock validation, and introduces a required-argument type error. Findings are based on read-only inspection of the current diff, untracked sources, and relevant owners/callers; tests were not run."
+}

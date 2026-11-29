@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "taskId": "invoice-task",
+    "originalTaskId": "invoice-original",
+    "familyId": "invoice-family",
+    "sourceGroups": [
+      "training-source"
+    ],
+    "runId": "run-failure",
+    "attemptId": "failure",
+    "checkpointId": "verify",
+    "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+    "split": "training",
+    "ordinal": 0
+  },
+  "toolCallId": "operation-failure",
+  "source": "independent-owner",
+  "status": "failure",
+  "evidence": {
+    "operation": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_57e6fd6a72ab2c3708d898c5c5df6f96",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "operations/failure.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:12a1f7fa4822d7df11517347fd05a8e3f44de7c39cea851c335377261f6dd0cf",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.082Z",
+        "revision": "mtime:1795948868082;size:3522"
+      },
+      "estimatedChars": 3522,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868082;size:3522"
+    },
+    "expectation": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_3d91dfb25a425a327757cbd4b3762adb",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "inputs/failure.expectation.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:6f7075dbab26d4a2ade4e7995658602047dc21e3ef47389544517a540b18ae0c",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.079Z",
+        "revision": "mtime:1795948868079;size:546"
+      },
+      "estimatedChars": 546,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868079;size:546"
+    }
+  }
+}

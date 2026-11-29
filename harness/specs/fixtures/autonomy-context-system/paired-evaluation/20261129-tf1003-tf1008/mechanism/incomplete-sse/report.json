@@ -1,0 +1,49 @@
+{
+  "schema": "AutonomyLiveAdapterCapture/v1",
+  "driven_by": "agent",
+  "evidenceKind": "agent-scripted-control",
+  "preflight": false,
+  "candidateDigest": "4b93c9afb39a962b573f186c3c11c08c1d02df5ce20d9375f5c5ec5f60091836",
+  "planDigest": "12825b88da017bca4a51cdcaefde4a39f1a7c2b655b660726c2f32389b1c1033",
+  "trialCount": 2,
+  "modelCalls": 2,
+  "actualModelTokens": null,
+  "grades": [
+    {
+      "arm": "conditional",
+      "grade": "unknown",
+      "missing": [
+        "missing-wire:ctx-final-a00063e87bcd1c42577e",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": []
+    },
+    {
+      "arm": "random-matched",
+      "grade": "unknown",
+      "missing": [
+        "missing-wire:ctx-final-c68be72894780e2b4519",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": []
+    }
+  ],
+  "actualCostUsd": null,
+  "mainExperiment": "EVIDENCE_INSUFFICIENT"
+}

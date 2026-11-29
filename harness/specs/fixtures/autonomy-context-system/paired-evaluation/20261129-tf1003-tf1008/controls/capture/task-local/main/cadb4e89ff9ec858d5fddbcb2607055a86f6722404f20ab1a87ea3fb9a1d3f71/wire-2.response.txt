@@ -1,0 +1,1 @@
+{"tool":"write_ledger","args":{"invoiceIds":["a-4","b-4"],"totalMinorUnits":104},"text":"Computed total 104 for a-4,b-4"}

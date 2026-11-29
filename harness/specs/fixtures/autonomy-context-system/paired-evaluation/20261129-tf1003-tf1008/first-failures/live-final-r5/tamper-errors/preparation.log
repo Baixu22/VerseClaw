@@ -1,0 +1,19 @@
+node:internal/modules/package_json_reader:223
+  const result = modulesBinding.getPackageScopeConfig(`${resolved}`);
+                                ^
+
+Error: Cannot read package config \\?\D:\ClawX-work\autoresearch-memory-implementation-20261126\node_modules\.pnpm\zod@4.4.3\node_modules\zod\v4\package.json: unknown error.
+    at getPackageScopeConfig (node:internal/modules/package_json_reader:223:33)
+    at Object.getFileProtocolModuleFormat [as file:] (node:internal/modules/esm/get_format:176:72)
+    at defaultGetFormatWithoutErrors (node:internal/modules/esm/get_format:266:36)
+    at defaultResolve (node:internal/modules/esm/resolve:1030:13)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)
+    at nextStep (node:internal/modules/customization_hooks:189:26)
+    at resolveBaseSync (file:///D:/ClawX-work/autoresearch-memory-implementation-20261126/openclaw_runtime/node_modules/.pnpm/tsx@4.22.3/node_modules/tsx/dist/register-D_B8UL5H.mjs:2:8642)
+    at resolveDirectorySync (file:///D:/ClawX-work/autoresearch-memory-implementation-20261126/openclaw_runtime/node_modules/.pnpm/tsx@4.22.3/node_modules/tsx/dist/register-D_B8UL5H.mjs:2:9781)
+    at resolveTsPathsSync (file:///D:/ClawX-work/autoresearch-memory-implementation-20261126/openclaw_runtime/node_modules/.pnpm/tsx@4.22.3/node_modules/tsx/dist/register-D_B8UL5H.mjs:2:11014) {
+  code: 'ERR_INVALID_PACKAGE_CONFIG'
+}
+
+Node.js v24.22.1

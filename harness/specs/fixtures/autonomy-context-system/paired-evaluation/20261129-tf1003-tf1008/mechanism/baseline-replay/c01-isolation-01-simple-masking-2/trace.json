@@ -1,0 +1,127 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "workspaceId": "project-1",
+    "sessionKey": "agent:main:c01-isolation-01",
+    "generation": "g-106143"
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-isolation-01/c01-isolation-01-observation-observation-call-919f57ebb8a5b791.context-archive.json",
+          "checksum": "sha256:919f57ebb8a5b791da1d2f391cc94ae3c3eaaa6b9b04a28d6d2816785c0205e2",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-isolation-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "foreign-project",
+      "outcome": {
+        "error": "Error: TASK_SESSION_DOMAIN_MISMATCH"
+      }
+    },
+    {
+      "action": "stale-generation",
+      "outcome": {
+        "error": "Error: TASK_GENERATION_STALE"
+      }
+    },
+    {
+      "action": "paused-system",
+      "outcome": {
+        "error": "Error: SYSTEM_EXECUTION_PAUSED"
+      }
+    }
+  ],
+  "observed": {
+    "ownAllowed": true,
+    "foreignRejected": true,
+    "staleRejected": true,
+    "systemPauseRejected": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "项目 scope 来自持久负责人绑定，错误项目及陈旧代次拒绝",
+      "constraints": [
+        "{\"value\":\"approved-106160\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "dd75bbc9644f5180903fa2f6663d9b71e3cf1b655e253bd1898309612bbc199d"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "be22d319-d69c-469b-b848-14f61ec39a5a",
+      "domain": "7483ad7e9c871343550421a0e8da7e3c6689149f6eac8bab97fe24091ff2904b",
+      "revision": 1,
+      "digest": "ef973d26dd1e1acfb6d173164e1c3510d8191ee7d51ffdc92881b472878abd16",
+      "state": "doing",
+      "createdAt": 1795948860807,
+      "updatedAt": 1795948860809
+    },
+    "claim": {
+      "taskNodeId": "be22d319-d69c-469b-b848-14f61ec39a5a",
+      "sessionKey": "agent:main:c01-isolation-01",
+      "generation": "g-106143",
+      "epoch": 1,
+      "attemptId": "2d18b1ad-b7a4-46af-b74b-7fcba454354e",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-isolation-01-simple-masking-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948980809,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106143"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948860807,
+      "json": "{\"objective\":\"项目 scope 来自持久负责人绑定，错误项目及陈旧代次拒绝\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106160\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"dd75bbc9644f5180903fa2f6663d9b71e3cf1b655e253bd1898309612bbc199d\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"be22d319-d69c-469b-b848-14f61ec39a5a\",\"domain\":\"7483ad7e9c871343550421a0e8da7e3c6689149f6eac8bab97fe24091ff2904b\",\"revision\":1,\"digest\":\"ef973d26dd1e1acfb6d173164e1c3510d8191ee7d51ffdc92881b472878abd16\",\"state\":\"ready\",\"createdAt\":1795948860807,\"updatedAt\":1795948860807}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948860809,
+      "json": "{\"taskNodeId\":\"be22d319-d69c-469b-b848-14f61ec39a5a\",\"sessionKey\":\"agent:main:c01-isolation-01\",\"generation\":\"g-106143\",\"epoch\":1,\"attemptId\":\"2d18b1ad-b7a4-46af-b74b-7fcba454354e\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-isolation-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948980809,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948860811,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106143\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-isolation-01-simple-masking-2\"}"
+    }
+  ]
+}

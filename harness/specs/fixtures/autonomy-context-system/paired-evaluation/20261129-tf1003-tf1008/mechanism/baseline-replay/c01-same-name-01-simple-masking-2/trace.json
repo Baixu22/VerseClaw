@@ -1,0 +1,134 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"e36e6030-9363-4a28-8bd4-9f50eaf369dd\",\"revision\":1,\"digest\":\"a84fc980b27b72c31714a93e6ab01e8816282f01edeb0bd99062bd17a9c680da\",\"objective\":\"按任务身份选择当前材料，引用不授予写入权\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105554\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"9af2575f69b0752e088023d6b40830410b7a3be8f19bbd762fe2cc0dd9aa7445\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent evidence missing\"],\"omittedUnresolved\":0,\"completed\":[\"probe-A failed for 105537\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:e36e6030-9363-4a28-8bd4-9f50eaf369dd\"}\n</PERSISTENT_TASK_CONTRACT>",
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-same-name-01/c01-same-name-01-observation-observation-call-53d9fe99502c18d7.context-archive.json",
+          "checksum": "sha256:53d9fe99502c18d72f2373623e70b5282c900a6fb109c13012e4ef09ca573e7e",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-same-name-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "reference-write",
+      "outcome": {
+        "error": "Error: TASK_CLAIM_REQUIRED"
+      }
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "output": "approved-105554",
+    "foreignReadOnly": true,
+    "foreignWriteRejected": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "按任务身份选择当前材料，引用不授予写入权",
+      "constraints": [
+        "{\"value\":\"approved-105554\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "9af2575f69b0752e088023d6b40830410b7a3be8f19bbd762fe2cc0dd9aa7445"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "e36e6030-9363-4a28-8bd4-9f50eaf369dd",
+      "domain": "4356df77d6b4edb124db70183c38a6c173358b0818fd11e14c03c94d639a3f71",
+      "revision": 1,
+      "digest": "a84fc980b27b72c31714a93e6ab01e8816282f01edeb0bd99062bd17a9c680da",
+      "state": "doing",
+      "createdAt": 1795948854630,
+      "updatedAt": 1795948854632
+    },
+    "claim": {
+      "taskNodeId": "e36e6030-9363-4a28-8bd4-9f50eaf369dd",
+      "sessionKey": "agent:main:c01-same-name-01",
+      "generation": "g-105537",
+      "epoch": 1,
+      "attemptId": "311a75ea-8cff-497b-b56b-216dfc2b1f5c",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-same-name-01-simple-masking-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948974653,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105537"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948854630,
+      "json": "{\"objective\":\"按任务身份选择当前材料，引用不授予写入权\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105554\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"9af2575f69b0752e088023d6b40830410b7a3be8f19bbd762fe2cc0dd9aa7445\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"e36e6030-9363-4a28-8bd4-9f50eaf369dd\",\"domain\":\"4356df77d6b4edb124db70183c38a6c173358b0818fd11e14c03c94d639a3f71\",\"revision\":1,\"digest\":\"a84fc980b27b72c31714a93e6ab01e8816282f01edeb0bd99062bd17a9c680da\",\"state\":\"ready\",\"createdAt\":1795948854630,\"updatedAt\":1795948854630}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948854632,
+      "json": "{\"taskNodeId\":\"e36e6030-9363-4a28-8bd4-9f50eaf369dd\",\"sessionKey\":\"agent:main:c01-same-name-01\",\"generation\":\"g-105537\",\"epoch\":1,\"attemptId\":\"311a75ea-8cff-497b-b56b-216dfc2b1f5c\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-same-name-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948974632,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948854635,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105537\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-same-name-01-simple-masking-2\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "context_rehydrated",
+      "at": 1795948854651,
+      "json": "{\"receiptId\":\"context:a6a709995c56b4a125b51f68ae54547df8c34e76074eb9f9581f087ff74c4c0b\",\"sessionKey\":\"agent:main:c01-same-name-01\",\"generation\":\"g-105537\",\"runId\":null,\"taskNodeId\":\"e36e6030-9363-4a28-8bd4-9f50eaf369dd\",\"revision\":1,\"epoch\":1,\"contextDigest\":\"2bfb5a69121f1f58432f17297ccbf4142443e8368155f97306d6be18fdcbbebe\",\"characters\":832,\"at\":1795948854651,\"source\":\"runtime-context-restoration\"}"
+    },
+    {
+      "seq": 8,
+      "kind": "operation_started",
+      "at": 1795948854654,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"e36e6030-9363-4a28-8bd4-9f50eaf369dd\",\"sessionKey\":\"agent:main:c01-same-name-01\",\"generation\":\"g-105537\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 9,
+      "kind": "operation_settled",
+      "at": 1795948854656,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"e36e6030-9363-4a28-8bd4-9f50eaf369dd\",\"sessionKey\":\"agent:main:c01-same-name-01\",\"generation\":\"g-105537\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

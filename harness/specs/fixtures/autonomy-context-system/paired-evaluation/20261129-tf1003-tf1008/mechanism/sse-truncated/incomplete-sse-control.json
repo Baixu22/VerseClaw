@@ -1,0 +1,9 @@
+{
+  "driven_by": "agent",
+  "completion": "unknown",
+  "trialCount": 2,
+  "modelCalls": 2,
+  "automaticRetries": 0,
+  "toolExecutions": 0,
+  "blockedToolCalls": 0
+}

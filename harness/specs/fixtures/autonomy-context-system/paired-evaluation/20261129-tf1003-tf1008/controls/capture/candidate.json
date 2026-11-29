@@ -1,0 +1,31 @@
+{
+  "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+  "changedPaths": [],
+  "files": {
+    "harness/specs/fixtures/autonomy-context-system/baseline/v1/frozen-evaluation-policy.json": "9b492f7b7716f72edb525fff8ca9a79315f80743c62e80d70f03e7cf8504946b",
+    "openclaw_runtime/src/agents/execution-task-authority.ts": "6e2ca6402e9d10e7a7e06c1c9863a9738842403b51183fa4d512da2430dbe37e",
+    "openclaw_runtime/src/agents/worktree-registry.ts": "411fd90788c27b8dc95688eeda5d9ded5318be7499ed8ce7074598942787da55",
+    "openclaw_runtime/src/agents/worktree-writer.ts": "da1f1023858e08a20019b697d140389fa7aaa04e3d6afee14d0ef14b446f8309",
+    "openclaw_runtime/src/context-engine/context-final-snapshot.ts": "1dc29a0ecdbb2d301af208e12bf6203e19cdfa49d85ac375ff5bc55a3b30fd67",
+    "openclaw_runtime/src/context-engine/context-orchestrator.ts": "8f64c0dbe912f123731ab127eed1ca6b489fe4a57e05b3946a45cfbb66423a15",
+    "openclaw_runtime/src/context-engine/turn-injection-budget.ts": "126664c473dec03899cd004544c35d4bbc0d40a1c8d3a18bfabea6270bf918ca",
+    "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "27658698432680cc830152a1f06246aa0fde63c44dfade99b10344ed8a5466aa",
+    "openclaw_runtime/src/knowledge/sekb/knowledge-store.ts": "8af3cb007b68991d720787cd502f368f63a0be124aeb693841963a9acb600cfa",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs": "74c7e8bcd0b189a64a20e400a61411771deeb47a2c220981d61fcb21e43c5b37",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning.ts": "7f4e012978bdfce6448789c0845ff4f026c41dce570ec45024b245d9a540129b",
+    "openclaw_runtime/src/runtime-core/knowledge-owner-read.ts": "faeaa718edb637020e1cd109c1b77cb8b662189a82307cbe0d4360356f18c06f",
+    "openclaw_runtime/src/state/openclaw-state-db.ts": "6e43bd08f5ab0cd48c958c8a1cb94b412669dfd8b07fe851268815d36d01d32b",
+    "scripts/capture-autonomy-experiment-controls.mts": "18a0018ad33064d17c4a4942fa39e63841dc6e61d5ff4b911a13bcf4f6cae5b6",
+    "scripts/lib/experience-live-evidence.mjs": "c3aa161c0f0389f2506ee404923b2e0e06c11f6f7bfa400068b1b1ce3d166779",
+    "scripts/lib/paired-ablation.mjs": "df61dddd780abe1945d5d204308077da1f290fc7b328722061cbd150e6884e32",
+    "scripts/lib/rsi-candidate-evolution-policy.mjs": "ac3f1aef001c7a4ddddd6dd9c8a160092b12c7f60b1e913d048d520224ee85a6",
+    "scripts/run-experience-request-matrix.mjs": "019f65433d0310bd9f22c41e146a810ac6b78f46ae6abf71c81ad3b5d4c93835",
+    "shared/autonomy-context-experiment.ts": "dacb043a010fd9ae8924d7e570b691f498ddf72cabe7a22c633026507afc3cf8",
+    "shared/long-session-paired-evaluation.ts": "6ed4ef78b4cebc195bf322ec950cbd7e357063265f2717f7dec329c648d348b7",
+    "shared/task-system/runtime.ts": "586d6ea7cadf79cbef610c34f59de7016cb3a2f842374dff260690c476eb7086",
+    "shared/task-system/store.ts": "8aa770a14c02474913341a9cca4fb2dc13804dff6e80ccfef5255ccef93b75dd",
+    "shared/task-system/trace.ts": "eb0a4f95bf738f18be5a9e4527c811713ef780c7e334751c232752bba12887b9",
+    "shared/types/identity-scope.ts": "5187ad04b0e214c1d225a16b40e852becc2163f7019812b44fa82fa2926a7ae2"
+  },
+  "digest": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64"
+}

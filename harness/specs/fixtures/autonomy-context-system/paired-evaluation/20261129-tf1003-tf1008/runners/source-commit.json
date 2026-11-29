@@ -1,0 +1,41 @@
+{
+  "driven_by": "agent",
+  "base": "deb42e331fbb62022ebbd6188ac9797318e54cfe",
+  "candidate": {
+    "commit": "64ae5795e4c13e4952ae5138727213bc4e5a18e4",
+    "tree": "92555ba56905063d3b95ad03ef36b6d669f98735",
+    "dirty": false
+  },
+  "review": "r30",
+  "paths": [
+    ".gitattributes",
+    "README.ja-JP.md",
+    "README.md",
+    "README.ru-RU.md",
+    "README.zh-CN.md",
+    "harness/specs/rules/autonomy-context-system-contract.md",
+    "harness/specs/tasks/autonomy-context-c10.md",
+    "harness/specs/tasks/autonomy-context-c13.md",
+    "openclaw_runtime/src/context-engine/context-final-snapshot.ts",
+    "scripts/lib/rsi-candidate-evolution.d.mts",
+    "scripts/lib/rsi-candidate-evolution.mjs",
+    "scripts/rsi-adoption-export.mjs",
+    "scripts/verify-autonomy-context-baseline.mjs",
+    "tests/unit/rsi-candidate-evolution.test.ts",
+    "harness/specs/tasks/autonomy-context-c10-c13-closeout.md",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.d.mts",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning.ts",
+    "scripts/autonomy-context-experiment.mts",
+    "scripts/autonomy-context-policy-learning.mts",
+    "scripts/capture-autonomy-experiment-controls.mts",
+    "scripts/capture-autonomy-policy-acceptance.mts",
+    "scripts/lib/autonomy-live-adapter.mts",
+    "scripts/lib/rsi-candidate-evolution-policy.d.mts",
+    "scripts/lib/rsi-candidate-evolution-policy.mjs",
+    "scripts/run-autonomy-live-adapter.mts",
+    "shared/autonomy-context-experiment.ts",
+    "tests/unit/autonomy-context-paired-behavior.test.ts",
+    "tests/unit/autonomy-context-policy-learning.test.ts"
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "findings": [
+    {
+      "body": "The verification branch never reads the retained sample.json or checks the grader digest against candidate.files. Changing plan.cases[0].oracle to match an incorrect artifact, recomputing the plan digest and its duplicated metadata references, and regenerating analysis/report/integrity can therefore make --verify accept a passing grade while leaving the original sample, wire, Task records and result artifact unchanged. Reconstruct the case oracle, checkpoint and grader binding from those original artifacts before analyzing or exporting.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 70
+      },
+      "confidence": 0.99,
+      "priority": "P1",
+      "title": "Bind replay scoring to the retained sample and grader"
+    },
+    {
+      "body": "Case admission checks uniqueness only for caller-supplied case and original-task labels. Identical inputDigest/checkpointDigest pairs can be registered repeatedly under different labels; analyzeAutonomyExperiment then counts and bootstraps them as independent tasks. Separate run/request/call identities do not make these repeated tasks independent, so duplicated workloads can satisfy the 26,173-pair floor and artificially narrow the intervals. Reject duplicate source checkpoints or retain their original cluster identity throughout analysis.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "shared/autonomy-context-experiment.ts",
+        "line": 90
+      },
+      "confidence": 0.97,
+      "priority": "P1",
+      "title": "Cluster repeated source checkpoints before counting independent pairs"
+    },
+    {
+      "body": "Replay checks the selected principle's status and candidate-version metadata, but never checks its condition/action/full_content against the source-derived candidate. The temporary owner replay merely saves and reads the supplied principles. Consequently, rewritten library content with matching regenerated manifest/owner digests can retain the original candidate version and pass verification. C13 readTransfer has the same gap and imports that library. Reuse the accepted-principle semantic validation during replay and handoff so altered advice is rejected against the original candidate.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/capture-autonomy-policy-acceptance.mts",
+        "line": 172
+      },
+      "confidence": 0.96,
+      "priority": "P1",
+      "title": "Verify replayed library content against its learned candidate"
+    },
+    {
+      "body": "After adding and confirming a candidate, archiving its principle does not remove it from this library: read() and add() call readConditionalExperienceCandidate, which validates candidate/source records but never consults the principle lifecycle. Subsequent task-local attempts therefore still receive the revoked advice, although confirmation replay correctly rejects it. Check the existing principle's lifecycle when admitting or reading task-local entries while preserving support for candidates that have never been confirmed.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 340
+      },
+      "confidence": 0.98,
+      "priority": "P2",
+      "title": "Honor principle revocation in task-local library reads"
+    },
+    {
+      "body": "Known failures are recorded only when operation.outcome is failure. Both adapters derive that field from whether the tool completed, so successfully writing an incorrect invoice artifact produces outcome=success even when its independent grade fails. Repeating that same incorrect write in the second half consequently reports zero repeated known failures and clears any existing failure signature. Incorporate the independently observed action grade when updating failure history, keeping incomplete grades unknown.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "shared/autonomy-context-experiment.ts",
+        "line": 315
+      },
+      "confidence": 0.99,
+      "priority": "P2",
+      "title": "Count independently failed actions in repeated-failure diagnostics"
+    }
+  ],
+  "overall_confidence": 0.97,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The patch retains replay paths that can accept rewritten scoring or library semantics, permits duplicate checkpoints to inflate independent sample counts, and misses revocation and independently graded failures in sibling paths. Findings are based on read-only inspection of the current diff and relevant owners/callers; no tests were run."
+}

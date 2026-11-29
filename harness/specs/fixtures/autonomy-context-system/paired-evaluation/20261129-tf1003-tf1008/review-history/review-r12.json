@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "title": "[P2] Revalidate the frozen policy at C10 persistence and transfer admission",
+      "body": "The direct persistence path verifies the stored plan's self-consistency, then recomputes the decision using that plan's policy without checking it against promotion-policy.v2. Unlike screenConditionalExperience, neither recordConditionalValidation nor freezeExperienceTransfer calls validatePlan. A rewritten owner plan can therefore raise costIncreaseMaximum or lower the sample/safety requirements, recompute its digest and decision, and pass both persistence and transfer selection. The decision recomputation does not protect the frozen thresholds in this case. Apply the canonical frozen-policy validation in the shared admission path used by both callers.",
+      "priority": "P2",
+      "confidence": 0.97,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 279
+      }
+    },
+    {
+      "title": "[P2] Verify the grader source used when replaying live captures",
+      "body": "The live verifier takes graderDigest from candidate.json but never checks that digest against the adapter source it actually executes. Replay invokes the current readLedgerArtifact/readAutonomyOperations implementations, while this comparison only establishes agreement between two captured metadata fields. After a grader change, observations and derived reports can be recomputed and rehashed under the new grader while retaining the old frozen grader identity. The control-capture verifier already checks its executor source bytes. Live replay should likewise verify the relevant grader sources or execute the captured version before accepting and exporting the evidence.",
+      "priority": "P2",
+      "confidence": 0.92,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 91
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Two evidence-integrity gaps remain: C10's sibling admission paths can accept rehashed plans with weakened frozen thresholds, and live replay does not establish that its executed grader matches the recorded grader digest. The inspected repairs do enforce persisted candidate equality, confirmation replay/revocation checks, source separation, and cross-trial run/request/call uniqueness. This was a read-only source review; no tests or provider calls were run.",
+  "overall_confidence": 0.94
+}

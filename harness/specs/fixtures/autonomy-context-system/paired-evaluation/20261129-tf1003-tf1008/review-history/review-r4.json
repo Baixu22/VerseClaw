@@ -1,0 +1,51 @@
+{
+  "findings": [
+    {
+      "title": "[P1] Include ancestral training sources in split validation",
+      "body": "Split validation checks only the child's sourceAttempts. generateConditionalExperience permits a parent trained on family A and a child whose new attempts come from family B, but it neither carries A into the child's training provenance nor checks the parent's sources against evaluation cases. A plan can therefore declare B as training and A as development or held-out, then screen and freeze the child successfully despite its recorded lineage having already consumed A. Traverse the persisted parent chain and include all ancestral source identities in the training and contamination checks.",
+      "priority": "P1",
+      "confidence": 0.91,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 221
+      }
+    },
+    {
+      "title": "[P1] Verify live requests against the pre-dispatch receipt",
+      "body": "The replay compares raw.wires with wire-N.response.json, which contains another copy of the request, but never reads the separately captured wire-N.request.json. The Context snapshot check also verifies only its identity, not its providerRequestDigest. Consequently, request copies and observation/report digests can be rewritten to show the registered intervention while the original pre-dispatch receipt still records different bytes, and verification can succeed after integrity.json is recomputed. Compare the final receipt with the original dispatch receipt and validate the corresponding snapshot bindings before accepting intervention evidence.",
+      "priority": "P1",
+      "confidence": 0.97,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-autonomy-live-adapter.mts",
+        "line": 134
+      }
+    },
+    {
+      "title": "[P2] Charge catalog preparation to the trial's elapsed time",
+      "body": "Catalog owner reads, selection, context collection, and the initial projection execute here, before tasks.beginRun and the wall-budget timer are started in execute. Neither this preparation interval nor the catalog's maintenance timing is added to the exported ledger. The reported run duration and p95 comparison therefore omit the work that constructs the experimental intervention; a slower conditional selector can appear to have unchanged latency and consume time outside its registered budget. Retain and account for this preparation interval alongside the execution interval.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/autonomy-live-adapter.mts",
+        "line": 142
+      }
+    },
+    {
+      "title": "[P2] Preserve Task-recorded calls that have no wire receipt",
+      "body": "The diagnostic wrapper records a Task model call before invoking the transport, so cancellation, spend-admission refusal, or a transport failure before reaching the relay can legitimately leave a call without a wire. This assertion then throws during readTaskTrace instead of retaining the call with unknown delivery and costs. The runner aborts before writing observations.json, analysis.json, and report.json, making the capture unusable by its own verifier and losing the required incomplete-call report. Preserve these owner calls with an explicit missing-wire binding and let inspection produce the incomplete evidence verdict.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/autonomy-live-adapter.mts",
+        "line": 211
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The remaining defects affect C10 source separation and C13 evidence replay, timing, and failure accounting. Parent training provenance can escape split checks, contradictory live dispatch evidence can pass verification, and the live adapter omits preparation time and cannot report some pre-dispatch failures. Review used read-only source inspection; no tests or provider calls were run.",
+  "overall_confidence": 0.95
+}

@@ -1,0 +1,15 @@
+autoreview findings: 3
+[P1] Transfer runs cannot share an ID across paired arms
+scripts/lib/rsi-candidate-evolution-policy.mjs:687
+`withFrozenExperienceTransfer` permits an `empty` run to use the same `runId` already recorded for the `library` arm: `transfer-start` is keyed only by manifest and run ID, so the second arm fails as already started. C13 requires paired empty/library arms under distinct cache namespaces; the scripted transfer path can’t execute both arms when it shares one run identity.
+
+[P1] Several scripted fault controls do not inject their declared faults
+scripts/capture-autonomy-experiment-controls.mts:143
+The scripted capture sends `fault` and `expanded` as top-level provider payload fields, but `controlProviderAction` does not use `fault` to produce the declared fault cases. In particular, `correct-text-wrong-file` adds 1 to the computed total, so the independent grader correctly detects a wrong result, while `CONTROL_FAULTS` intends this case as a fault mode; `pre-repaired` and `unsettled-call` also share behavior with ordinary execution except for bookkeeping. The control bundle therefore does not exercise several named rejection/NO_GO paths despite reporting them as verified.
+
+[P1] Control replay trusts intervention values in the wire prompt
+scripts/capture-autonomy-experiment-controls.mts:279
+The control replay validates each wire request against the final Context snapshot, but derives `directoryDigest`, `historyDigest`, and related fields by parsing `payload.system` as rewritten observation metadata. A capture can change that metadata and recompute its integrity data without this verifier comparing the parsed intervention to the frozen arm or recomputing the actual directory content from the original owner artifacts. This leaves the requested capture-replay check trusting the same metadata it is meant to verify.
+
+overall: patch is incorrect (0.88)
+The change adds substantial C10 owner reopening and C13 cost and trial identity checks, but the transfer-run key blocks paired arms from sharing one run identity, several advertised fault controls do not exercise their named failure behavior, and replay derives intervention readbacks from metadata without binding them to the frozen plan and original owner artifacts.

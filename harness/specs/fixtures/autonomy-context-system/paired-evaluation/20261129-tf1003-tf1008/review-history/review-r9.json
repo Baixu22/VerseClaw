@@ -1,0 +1,29 @@
+{
+  "findings": [
+    {
+      "title": "[P1] Prevent caller input from overriding the consumed manifest identity",
+      "body": "The transfer-start payload places `...input` after the authoritative `manifestDigest`, while admission validates only `caseId`, `arm`, and `runId`. A JavaScript caller can supply an additional `manifestDigest` property and complete a valid transfer whose persisted start/result records reference a different digest. Both `freezeExperienceTransfer` and `recordConditionalValidation` identify consumed holdouts through that field, so the original manifest is subsequently treated as unconsumed: its heldout cases can be registered again and post-holdout screening is not blocked. Construct the persisted coordinate explicitly, reject extra fields, or assign the authoritative digest after projecting the input in both records.",
+      "priority": "P1",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+        "line": 364
+      }
+    },
+    {
+      "title": "[P2] Bind the scripted provider's actual input to the frozen case",
+      "body": "The context binding covers only `payload.system` and `payload.messages`, but `controlProviderAction` computes its answer from the separate `payload.input`. Neither this receipt reconstruction nor `verifyOwnerTrial` checks that input against the frozen case. For example, removing the duplicate invoice row from `payload.input.rows` leaves the provider action and result artifact unchanged. Updating the retained wire copies and derived report digests then passes replay with the original Context snapshot and Task operation records, despite the provider having received an easier, unregistered input. Pass the frozen case into this path and require exact input equality before accepting the wire.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/capture-autonomy-experiment-controls.mts",
+        "line": 251
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The earlier candidate admission, revocation replay, and split checks have substantive repairs, and the main statistical threshold remains intact. Two evidence-integrity gaps remain: caller-controlled transfer metadata can bypass consumed-holdout bookkeeping, and control replay can accept provider inputs that differ from the frozen case. This was a read-only source review; no tests or provider calls were executed.",
+  "overall_confidence": 0.98
+}

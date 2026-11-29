@@ -1,0 +1,559 @@
+{
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "reviews": [
+    {
+      "source": "review-r1.json",
+      "accepted": [
+        {
+          "title": "Bind replay scoring to the retained sample and grader",
+          "fix": "Verify byte-bound sample, reconstructed case oracle/checkpoint/input and captured grader digest before analysis; add oracle-rehash control."
+        },
+        {
+          "title": "Cluster repeated source checkpoints before counting independent pairs",
+          "fix": "Reject duplicate input digests even when case, original-task and family labels change; regression added."
+        },
+        {
+          "title": "Verify replayed library content against its learned candidate",
+          "fix": "Replay accepted-principle semantics against the original candidate and execute full C10 verification at C13 handoff."
+        },
+        {
+          "title": "Honor principle revocation in task-local library reads",
+          "fix": "Filter archived versions from reads and reject adding revoked versions, retaining never-confirmed local candidates; regression added."
+        },
+        {
+          "title": "Count independently failed actions in repeated-failure diagnostics",
+          "fix": "Retain fully observed independent grading failures, while partial observations remain unknown; regression added."
+        }
+      ]
+    },
+    {
+      "source": "review-r3.json",
+      "accepted": [
+        {
+          "title": "Replay owner evidence before standalone analysis",
+          "location": {
+            "file_path": "scripts/autonomy-context-experiment.mts",
+            "line": 18
+          },
+          "fix": "Standalone analysis requires --capture, verifies the original owner bundle and rejects supplied plan or observation drift."
+        },
+        {
+          "title": "Recover confirmations interrupted after the durable claim",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 158
+          },
+          "fix": "Confirmation claim and principle insertion share the original SQLite transaction; failed confirmation rolls back and a retry remains possible."
+        },
+        {
+          "title": "Update the latency fixture for duplicate-input admission",
+          "location": {
+            "file_path": "tests/unit/autonomy-context-paired-behavior.test.ts",
+            "line": 314
+          },
+          "fix": "Latency cases use distinct source inputs and digests so the clustered latency assertions execute."
+        }
+      ]
+    },
+    {
+      "source": "review-r4.json",
+      "accepted": [
+        {
+          "title": "[P1] Include ancestral training sources in split validation",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 221
+          },
+          "fix": "Persisted parent chains are traversed for ancestral source identities in screening and frozen transfer admission."
+        },
+        {
+          "title": "[P1] Verify live requests against the pre-dispatch receipt",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 134
+          },
+          "fix": "Replay joins the original pre-dispatch request receipt, final response copy and snapshot request/context digests."
+        },
+        {
+          "title": "[P2] Charge catalog preparation to the trial's elapsed time",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 142
+          },
+          "fix": "Catalog preparation owns a separate original Task run and its interval contributes to elapsed time, budgets and p95."
+        },
+        {
+          "title": "[P2] Preserve Task-recorded calls that have no wire receipt",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 211
+          },
+          "fix": "Task calls lacking wire receipts retain unknown delivery and cost fields in capture reports."
+        }
+      ]
+    },
+    {
+      "source": "review-r6.json",
+      "accepted": [
+        {
+          "title": "[P1] Bind replayed provider actions to the operation owner",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 127
+          },
+          "fix": "SSE tool calls are reconstructed and joined to operation IDs, tool names and argument digests."
+        },
+        {
+          "title": "[P2] Check ancestor sources when admitting task-local experience",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 400
+          },
+          "fix": "Task-local admission and reads validate same-task and ordinal constraints across the complete parent lineage."
+        },
+        {
+          "title": "[P2] Reopen the complete parent lineage before confirmation",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 156
+          },
+          "fix": "Confirmation reopens all lineage sources and revalidates the parent chain inside the write transaction."
+        },
+        {
+          "title": "[P2] Derive preparation intervals from the original Task trace",
+          "location": {
+            "file_path": "shared/autonomy-context-experiment.ts",
+            "line": 215
+          },
+          "fix": "Cost readback discovers the canonical preparation run from the original trace even when optional metadata is omitted."
+        }
+      ]
+    },
+    {
+      "source": "review-r7.json",
+      "accepted": [
+        {
+          "title": "[P1] Reject omitted executions when replaying live captures",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 96
+          },
+          "fix": "Replay derives execution coverage from retained raw trial directories and rejects omitted observations."
+        },
+        {
+          "title": "[P2] Recheck holdout consumption when starting a frozen transfer",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 357
+          },
+          "fix": "Transfer start transactionally rechecks consumed heldout identities before reserving the run."
+        },
+        {
+          "title": "[P2] Quarantine principles inserted during a read-only transfer",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 369
+          },
+          "fix": "Contamination compares the complete owner before/after and archives newly inserted or changed principles."
+        },
+        {
+          "title": "[P2] Keep deleted accepted candidates out of task-local libraries",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 392
+          },
+          "fix": "Task-local reads distinguish never-confirmed staging candidates from deleted accepted principles."
+        }
+      ]
+    },
+    {
+      "source": "review-r8.json",
+      "accepted": [
+        {
+          "title": "[P2] Bind transmitted messages to the verified Context content",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 176
+          },
+          "fix": "Provider messages and tools are rebuilt with the original conversion function from snapshot-bound Context content."
+        },
+        {
+          "title": "[P2] Check that the owner interval covers recorded model calls",
+          "location": {
+            "file_path": "shared/autonomy-context-experiment.ts",
+            "line": 209
+          },
+          "fix": "Original owner call intervals must fit within the run interval; inconsistent timing stays incomplete."
+        },
+        {
+          "title": "[P2] Supply the required validation fixture run ID",
+          "location": {
+            "file_path": "tests/unit/autonomy-context-policy-learning.test.ts",
+            "line": 119
+          },
+          "fix": "The validation fixture call supplies the required run ID."
+        }
+      ]
+    },
+    {
+      "source": "review-r9.json",
+      "accepted": [
+        {
+          "title": "[P1] Prevent caller input from overriding the consumed manifest identity",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 364
+          },
+          "fix": "Transfer coordinates reject extra properties, preventing caller manifestDigest from replacing the owner identity."
+        },
+        {
+          "title": "[P2] Bind the scripted provider's actual input to the frozen case",
+          "location": {
+            "file_path": "scripts/capture-autonomy-experiment-controls.mts",
+            "line": 251
+          },
+          "fix": "Control replay requires actual wire payload.input to deep-equal the frozen case input."
+        }
+      ]
+    },
+    {
+      "source": "review-r10.json",
+      "accepted": [
+        {
+          "title": "[P2] Check consumed holdout sources across candidates during screening",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 194
+          },
+          "fix": "Screening validates consumed heldout source identities across candidates at the original owner boundary; rejected decisions are not persisted."
+        },
+        {
+          "title": "[P2] Verify cost bindings against original request identities during replay",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 145
+          },
+          "fix": "Live replay derives cost mappings from original wire and snapshot identities; control replay derives mappings and phases from snapshots and completed expansion operations. Rehashed request/phase mutations are rejected."
+        }
+      ]
+    },
+    {
+      "source": "review-r11.json",
+      "accepted": [
+        {
+          "title": "[P2] Recompute eligibility before persisting conditional validation",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 201
+          },
+          "fix": "Conditional validation persistence recomputes eligibility from the frozen plan and original validation rows using the canonical evaluator, including evaluator separation."
+        },
+        {
+          "title": "[P2] Refresh catalog read admissions before each dispatch",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 347
+          },
+          "fix": "Every live dispatch refreshes read admission for the frozen catalog source pins before asserting currentness."
+        },
+        {
+          "title": "[P2] Keep queued arm Task claims renewed until execution",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 304
+          },
+          "fix": "Prepared arms renew the same Task credential through execution and close; the delayed scripted control waits125 seconds and delays tool responses31 seconds."
+        }
+      ]
+    },
+    {
+      "source": "review-r12.json",
+      "accepted": [
+        {
+          "title": "[P2] Revalidate the frozen policy at C10 persistence and transfer admission",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 279
+          },
+          "fix": "The original frozen policy and plan validation are shared across evaluator, direct validation persistence and transfer admission; rehashed weakened thresholds are rejected."
+        },
+        {
+          "title": "[P2] Verify the grader source used when replaying live captures",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 91
+          },
+          "fix": "Live replay verifies the executed grader, owner projection, analysis and frozen policy source bytes against the captured candidate before reconstructing evidence; grader-source rehash control added."
+        }
+      ]
+    },
+    {
+      "source": "review-r15.json",
+      "accepted": [
+        {
+          "title": "[P1] Bind conditional validation rows to the frozen inputs and grader",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 81
+          },
+          "fix": "Conditional validation reopens original owner-backed execution evidence tied to frozen input, grader, candidate and repeat before deriving eligibility."
+        },
+        {
+          "title": "[P2] Validate tool-operation intervals before accepting the run clock",
+          "location": {
+            "file_path": "shared/autonomy-context-experiment.ts",
+            "line": 216
+          },
+          "fix": "The shared timing check covers original tool operation identities and complete intervals; late, early, unsettled and foreign operations retain charges but mark timing incomplete."
+        },
+        {
+          "title": "[P2] Derive the first qualified candidate from a preregistered order",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 470
+          },
+          "fix": "Candidate membership and selection order are registered before screening and frozen transfers derive the first eligible candidate from that immutable owner registration."
+        }
+      ]
+    },
+    {
+      "source": "review-r16.json",
+      "accepted": [
+        {
+          "title": "迁移封存前应重新打开训练来源及其独立结果",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 534
+          },
+          "fix": "Transfer freezing reopens all training lineage files and independent results, then rechecks file identities and owner records inside the commit transaction."
+        },
+        {
+          "title": "开发验证配对应核对两臂的环境版本",
+          "location": {
+            "file_path": "openclaw_runtime/src/knowledge/sekb/policy-learning.ts",
+            "line": 300
+          },
+          "fix": "Conditional development readback rejects paired baseline/treatment attempts with different original environment digests."
+        },
+        {
+          "title": "将未完整结束的 SSE 保留为缺测，而非中断整个采集",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 141
+          },
+          "fix": "Incomplete HTTP200 SSE remains captured as missing request evidence with original calls and unknown usage; a scripted incomplete-stream control verifies retained reports and offline replay."
+        }
+      ]
+    },
+    {
+      "source": "review-r18.json",
+      "accepted": [
+        {
+          "title": "[P2] Preserve actual operations when replaying incomplete SSE",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 189
+          },
+          "fix": "Tool execution checks the original complete response before any write; incomplete tool-call SSE stops the arm and preserves unknown usage and the rejected action in replayable controls."
+        },
+        {
+          "title": "[P2] Recheck source files before committing confirmation",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 382
+          },
+          "fix": "Confirmation collects original file checks during asynchronous source reads and verifies them within the confirmation transaction before writing the accepted principle."
+        },
+        {
+          "title": "[P2] Validate ancestral lineage when admitting frozen transfers",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 638
+          },
+          "fix": "Frozen transfer execution admission revalidates the complete parent lineage and ancestral sources before starting and at owner transaction admission."
+        }
+      ]
+    },
+    {
+      "source": "review-r19.json",
+      "accepted": [
+        {
+          "title": "[P2] Preserve unknown usage when a completed stream lacks valid counters",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 384
+          },
+          "fix": "Usage is taken from the original wire independently of stream completion; absent or conflicting usage stays null. Missing/conflicting completed-stream controls replay the original calls and outputs."
+        }
+      ]
+    },
+    {
+      "source": "review-r20.json",
+      "accepted": [
+        {
+          "title": "Reopen source evidence before starting a frozen transfer",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 645
+          },
+          "fix": "Transfer execution reopens every frozen source and independent result with the original expansion context before start, then rechecks files and owner lineage inside admission."
+        },
+        {
+          "title": "Keep artifact data from initiating unchecked filesystem reads",
+          "location": {
+            "file_path": "openclaw_runtime/src/knowledge/sekb/policy-learning.ts",
+            "line": 374
+          },
+          "fix": "File integrity follows only explicit evidence links through ContextHandle resolution, treats artifacts as opaque data and uses bounded streaming reads for transactional rechecks."
+        }
+      ]
+    },
+    {
+      "source": "review-r21.json",
+      "accepted": [
+        {
+          "title": "[P1] Validate main-arm interventions, not only labels",
+          "location": {
+            "file_path": "shared/autonomy-context-experiment.ts",
+            "line": 107
+          },
+          "fix": "Main freezing validates history modes and distinct current/masking/working histories, matched common fields, conditioned directory changes and registered expansion tools. Identical arms under different labels are rejected."
+        }
+      ]
+    },
+    {
+      "source": "review-r23.json",
+      "accepted": [
+        {
+          "title": "Canonicalize input identity before enforcing split isolation",
+          "location": {
+            "file_path": "openclaw_runtime/src/knowledge/sekb/policy-learning.ts",
+            "line": 135
+          },
+          "fix": "Input identity uses recursive canonical JSON with array order retained, including original captured attempts and frozen transfer inputs, so key reordering cannot bypass source isolation."
+        },
+        {
+          "title": "Reconstruct result presence from the original operation owner",
+          "location": {
+            "file_path": "scripts/run-autonomy-live-adapter.mts",
+            "line": 270
+          },
+          "fix": "Live replay reconstructs result presence and identity from the last completed owner write and rejects omitted observations after report digests are recomputed."
+        }
+      ]
+    },
+    {
+      "source": "review-r24.json",
+      "accepted": [
+        {
+          "title": "[P2] Validate the candidate binding in standalone C10 replay",
+          "location": {
+            "file_path": "scripts/capture-autonomy-policy-acceptance.mts",
+            "line": 228
+          },
+          "fix": "Standalone C10 replay recomputes the captured candidate body digest and binds the returned report to it; rewritten report and candidate digests are rejected after integrity rehash."
+        }
+      ]
+    },
+    {
+      "source": "review-r25.json",
+      "accepted": [
+        {
+          "title": "[P1] Cluster conditional validation by original task identity",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 95
+          },
+          "fix": "Conditional validation rejects duplicate original-task and canonical-input identities before cohort registration or statistical inference."
+        },
+        {
+          "title": "[P2] Allow cooldown's resulting catalog projection to differ",
+          "location": {
+            "file_path": "shared/autonomy-context-experiment.ts",
+            "line": 137
+          },
+          "fix": "Cooldown ablations bind the frozen library and cooldown policy while allowing only the active catalog projection derived from cooled entries."
+        },
+        {
+          "title": "[P2] Classify incomplete SSE before requiring a response model",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 140
+          },
+          "fix": "Incomplete streams without a parsed model remain unknown receipts; empty and truncated HTTP200 controls retain the owner call and produce replayable reports."
+        }
+      ]
+    },
+    {
+      "source": "review-r27.json",
+      "accepted": [
+        {
+          "title": "[P1] Bind the complete prompt to the frozen intervention",
+          "location": {
+            "file_path": "scripts/lib/autonomy-live-adapter.mts",
+            "line": 143
+          },
+          "fix": "Live dispatch and replay compare the complete fixed experiment prompt plus the original Task context; the dynamic contract is bound to the owner hydration receipt. Rehashed extra-instruction controls are rejected."
+        }
+      ]
+    },
+    {
+      "source": "review-r28.json",
+      "accepted": [
+        {
+          "title": "[P1] Recheck all candidate sources during replay",
+          "location": {
+            "file_path": "scripts/capture-autonomy-experiment-controls.mts",
+            "line": 623
+          },
+          "fix": "All C10, control and live replay entry points rehash every recorded candidate source, with repository-relative path validation. Rehashed full-source drift controls are rejected."
+        }
+      ]
+    },
+    {
+      "source": "review-r29.json",
+      "accepted": [],
+      "rejected": [
+        {
+          "title": "Transfer runs cannot share an ID across paired arms",
+          "rationaleFile": "review-r29-disposition.md",
+          "location": {
+            "file_path": "scripts/lib/rsi-candidate-evolution-policy.mjs",
+            "line": 687
+          }
+        },
+        {
+          "title": "Several scripted fault controls do not inject their declared faults",
+          "rationaleFile": "review-r29-disposition.md",
+          "location": {
+            "file_path": "scripts/capture-autonomy-experiment-controls.mts",
+            "line": 143
+          }
+        },
+        {
+          "title": "Control replay trusts intervention values in the wire prompt",
+          "rationaleFile": "review-r29-disposition.md",
+          "location": {
+            "file_path": "scripts/capture-autonomy-experiment-controls.mts",
+            "line": 279
+          }
+        }
+      ],
+      "adjudication": "Counterevidence submitted to the same model in review-r30; formal verdict recorded separately."
+    }
+  ],
+  "environment": [
+    {
+      "job": "tf1003-1008-20261129-mechanism-r4",
+      "status": "native-exit-unknown",
+      "detail": "All application checks passed on disk; the supervisor exited without receipt. Queue failed receipt was reconciled after all descendants exited. Final validation will use a new job."
+    },
+    {
+      "job": "tf1003-1008-20261129-review-r1",
+      "status": "native-exit-unknown",
+      "detail": "Structured findings were retained; queue failed receipt was reconciled after all descendants exited."
+    }
+  ],
+  "verification": "Fixes are present in the working candidate; final candidate verification and independent acceptance are recorded separately."
+}

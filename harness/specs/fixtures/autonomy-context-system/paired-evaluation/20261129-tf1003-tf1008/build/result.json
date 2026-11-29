@@ -1,0 +1,25 @@
+{
+  "schema": "TF1003To1008Verification/v1",
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+    "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "runtime-build",
+      "args": [
+        "scripts/build-openclaw-runtime.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T10:58:04.001Z",
+      "endedAt": "2026-11-29T10:58:40.967Z",
+      "durationMs": 36964.964,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

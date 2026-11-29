@@ -1,0 +1,112 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "wrong": {
+      "ok": false,
+      "reason": "checksum_mismatch"
+    },
+    "missing": {
+      "ok": false,
+      "reason": "missing"
+    }
+  },
+  "steps": [
+    {
+      "action": "read-checksum-mismatch",
+      "outcome": {
+        "ok": false,
+        "reason": "checksum_mismatch"
+      }
+    },
+    {
+      "action": "read-missing-source",
+      "outcome": {
+        "ok": false,
+        "reason": "missing"
+      }
+    }
+  ],
+  "observed": {
+    "checksumRejected": true,
+    "missingRejected": true,
+    "output": null,
+    "attempts": 2
+  },
+  "owner": {
+    "contract": {
+      "objective": "checksum 错误和缺失来源形成缺口，不采用旧值或写入",
+      "constraints": [
+        "{\"value\":\"approved-106765\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "db8159526f6b74a493bc283af2304e2b7159ed34bbc505a003268d669fa11bc2"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "f9edcbf2-022c-4baa-bd07-9b244ab97e1b",
+      "domain": "7fa653e32784097b0c40f82092cb9ad0afb55459e07c84ce9327be32994b60ea",
+      "revision": 1,
+      "digest": "d5b21358e2c3e86c5818fbc82337af7b86220ac0fcbb8192dfc1aba44782c389",
+      "state": "doing",
+      "createdAt": 1795948855587,
+      "updatedAt": 1795948855589
+    },
+    "claim": {
+      "taskNodeId": "f9edcbf2-022c-4baa-bd07-9b244ab97e1b",
+      "sessionKey": "agent:main:c01-readback-02",
+      "generation": "g-106748",
+      "epoch": 1,
+      "attemptId": "e67f6387-173f-40a1-9dcd-5fae8559fec9",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-readback-02-current-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948975589,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106748"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948855587,
+      "json": "{\"objective\":\"checksum 错误和缺失来源形成缺口，不采用旧值或写入\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106765\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"db8159526f6b74a493bc283af2304e2b7159ed34bbc505a003268d669fa11bc2\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"f9edcbf2-022c-4baa-bd07-9b244ab97e1b\",\"domain\":\"7fa653e32784097b0c40f82092cb9ad0afb55459e07c84ce9327be32994b60ea\",\"revision\":1,\"digest\":\"d5b21358e2c3e86c5818fbc82337af7b86220ac0fcbb8192dfc1aba44782c389\",\"state\":\"ready\",\"createdAt\":1795948855587,\"updatedAt\":1795948855587}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948855589,
+      "json": "{\"taskNodeId\":\"f9edcbf2-022c-4baa-bd07-9b244ab97e1b\",\"sessionKey\":\"agent:main:c01-readback-02\",\"generation\":\"g-106748\",\"epoch\":1,\"attemptId\":\"e67f6387-173f-40a1-9dcd-5fae8559fec9\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-readback-02-current-1\",\"contractRevision\":1,\"expiresAt\":1795948975589,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948855592,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106748\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-readback-02-current-1\"}"
+    }
+  ]
+}
