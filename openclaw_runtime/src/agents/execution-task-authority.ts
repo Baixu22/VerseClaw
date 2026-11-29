@@ -8,11 +8,21 @@ import { filesystemInstance } from "./worktree-registry.js";
 import { withExecutionTaskBarrier } from './execution-task-barrier.js';
 import { canonicalPath } from '../../../shared/task-system/identity.js';
 import { checkoutWriterSnapshot } from './worktree-writer.js';
+import type { TaskMaterialObservation } from '../../../shared/task-system/trace.js';
 
 export type ExecutionTaskAuthorityBasis = TaskAuthorityBasis;
 
-function resolveAuthority(workspaceRoot: string) {
-  const resolution = resolveExecutionDomain(workspaceRoot);
+export function recordExecutionMaterialObservations(workspaceRoot: string, observations: readonly TaskMaterialObservation[]): number {
+  if (!observations.length) return 0;
+  const access = createExecutionTaskAccess(workspaceRoot);
+  if (!existsSync(access.domain.database)) return 0;
+  const store = new TaskSystemStore(access.domain, undefined, access);
+  try { return store.recordMaterialObservations(observations); }
+  finally { store.close(); }
+}
+
+function resolveAuthority(workspaceRoot: string, readOnly = false) {
+  const resolution = resolveExecutionDomain(workspaceRoot, undefined, readOnly);
   if (resolution.state === "unavailable") throw new Error(resolution.reason);
   const registration = resolution.state === "registered" ? resolution.registration : null;
   const basis: ExecutionTaskAuthorityBasis = {
@@ -39,17 +49,17 @@ function basisSignature(basis: ExecutionTaskAuthorityBasis): string {
 }
 
 /** Instance-scoped access: registration changes never redirect a live TaskSystemStore. */
-export function createExecutionTaskAccess(workspaceRoot: string, expected?: ExecutionTaskAuthorityBasis): TaskAuthorityAccess & {
+export function createExecutionTaskAccess(workspaceRoot: string, expected?: ExecutionTaskAuthorityBasis, readOnly = false): TaskAuthorityAccess & {
   basis: ExecutionTaskAuthorityBasis;
 } {
-  const resolved = resolveAuthority(workspaceRoot);
+  const resolved = resolveAuthority(workspaceRoot, readOnly);
   const signature = basisSignature(resolved.basis);
   if (expected && signature !== basisSignature(expected)) throw new Error("TASK_AUTHORITY_STALE");
   let databaseIdentity = existsSync(resolved.domain.database) ? filesystemInstance(resolved.domain.database) : undefined;
   if (expected?.databaseIdentity && databaseIdentity !== expected.databaseIdentity) throw new Error('TASK_AUTHORITY_DATABASE_REPLACED');
   if (databaseIdentity) resolved.basis.databaseIdentity = databaseIdentity;
   const assertCurrent = () => {
-    const current = resolveAuthority(workspaceRoot);
+    const current = resolveAuthority(workspaceRoot, readOnly);
     if (signature !== basisSignature(current.basis)) throw new Error("TASK_AUTHORITY_STALE");
     if (existsSync(resolved.domain.database)) {
       const identity = filesystemInstance(resolved.domain.database);
@@ -80,7 +90,7 @@ export function createExecutionTaskAccess(workspaceRoot: string, expected?: Exec
     }),
     resolveRelated(root: string): TaskDomain {
       assertCurrent();
-      return resolveAuthority(root).domain;
+      return resolveAuthority(root, readOnly).domain;
     },
   };
 }
@@ -90,9 +100,9 @@ export function openExecutionTaskStore(workspaceRoot: string, expected?: Executi
   return new TaskSystemStore(access.domain, undefined, access);
 }
 
-export function inheritExecutionTaskReference(workspace: string, sourceSessionKey: string, sourceGeneration: string, sessionKey: string, generation: string) {
+export function inheritExecutionTaskReference(workspace: string, sourceSessionKey: string, sourceGeneration: string, sessionKey: string, generation: string, before?: number) {
   return inheritPersistentTaskReference(workspace, sourceSessionKey, sourceGeneration, sessionKey, generation,
-    existsSync(workspace) ? createExecutionTaskAccess(workspace) : undefined);
+    existsSync(workspace) ? createExecutionTaskAccess(workspace) : undefined, before);
 }
 
 export function assertExecutionTaskWorktreeReleasable(workspace: string) {

@@ -4,8 +4,9 @@
  * Communicates with OpenClaw Gateway through the Main-owned host API.
  */
 import { create } from 'zustand';
+import { collectSessionReferences } from '@/lib/session-reference-input';
 import { readSessionDerivationFacts } from '@shared/types/session-derivation';
-import { mergeSessionActivity, readSessionListPages } from '@/lib/session-read-model';
+import { getTranscriptEntryId, mergeSessionActivity, readSessionListPages } from '@/lib/session-read-model';
 import { hostApi, type ChatSendWithMediaResult, type SessionLabelSummary } from '@/lib/host-api';
 import { useGatewayStore } from './gateway';
 import { useAgentsStore } from './agents';
@@ -525,7 +526,7 @@ function preserveKnowledgeUsage(current: RawMessage[], next: RawMessage[]): RawM
     }
     if (index < 0) continue;
     used.add(index);
-    merged[index] = { ...merged[index], _knowledgeRefs: local._knowledgeRefs, _knowledgeRunId: local._knowledgeRunId,
+    merged[index] = { ...merged[index], ...(local.sessionReferences ? { sessionReferences: local.sessionReferences } : {}), _knowledgeRefs: local._knowledgeRefs, _knowledgeRunId: local._knowledgeRunId,
       _knowledgeRequestedCount: local._knowledgeRequestedCount, _knowledgeScope: local._knowledgeScope,
       _knowledgeMode: local._knowledgeMode };
   }
@@ -4263,11 +4264,13 @@ export const useChatStore = create<ChatState>((set, get, api) => {
       throw new Error('Cannot resend while a run is active');
     }
 
-    const targetMessage = state.messages[input.messageIndex];
-    const targetMessageId = (input.messageId || targetMessage?.id || '').trim();
-    if (!targetMessageId) {
-      throw new Error('Cannot resend this message because it has no transcript id');
-    }
+    const requestedMessageId = input.messageId?.trim();
+    const targetMessage = requestedMessageId
+      ? state.messages.find(message => getTranscriptEntryId(message) === requestedMessageId)
+      : state.messages[input.messageIndex];
+    if (!targetMessage) throw new Error('The message is no longer in the current history');
+    const targetMessageId = getTranscriptEntryId(targetMessage);
+    if (!targetMessageId) throw new Error('Cannot resend this message because it has no transcript id');
 
     const truncateResult = await hostApi.sessions.truncate({
       sessionKey,
@@ -4288,15 +4291,9 @@ export const useChatStore = create<ChatState>((set, get, api) => {
 
     set((current) => {
       if (current.currentSessionKey !== sessionKey) return {};
-      const matchedIndex = current.messages.findIndex((message, index) => (
-        (targetMessageId && message.id === targetMessageId)
-        || (index === input.messageIndex && message.role === 'user')
-      ));
-      const cutoff = matchedIndex >= 0
-        ? matchedIndex
-        : Math.max(0, Math.min(input.messageIndex, current.messages.length));
+      const cutoff = current.messages.findIndex(message => getTranscriptEntryId(message) === targetMessageId);
       return {
-        messages: current.messages.slice(0, cutoff),
+        messages: cutoff < 0 ? current.messages : current.messages.slice(0, cutoff),
         sending: false,
         activeRunId: null,
         streamingText: '',
@@ -4311,7 +4308,8 @@ export const useChatStore = create<ChatState>((set, get, api) => {
       };
     });
 
-    const references = targetMessage?._knowledgeRefs?.map(reference => ({ ...reference }));
+    if (get().currentSessionKey !== sessionKey) return;
+    const references = targetMessage._knowledgeRefs?.map(reference => ({ ...reference }));
     await get().sendMessage(trimmed, references?.length ? {
       knowledgeReferences: references,
       knowledgeScope: targetMessage._knowledgeScope ?? (references.every(reference => reference.corpus === 'memory') ? 'memory' : 'wiki'),
@@ -4340,6 +4338,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         knowledgeScope: opts?.knowledgeScope,
         knowledgeMode: opts?.knowledgeMode,
         knowledgeReferences: opts?.knowledgeReferences,
+        sessionReferences: opts?.sessionReferences ?? collectSessionReferences(trimmed, get().sessions),
         activeTaskNodeId: opts?.activeTaskNodeId,
         modelRefOverride: opts?.modelRefOverride,
         persistModelSelection: opts?.persistModelSelection,
@@ -4389,6 +4388,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     const knowledgeMode = opts?.knowledgeMode;
     const inputMode = opts?.inputMode;
     const knowledgeReferences = opts?.knowledgeReferences;
+    const sessionReferences = opts?.sessionReferences ?? collectSessionReferences(text, get().sessions);
     const activeTaskNodeId = opts?.activeTaskNodeId;
     const modelRefOverride = opts?.modelRefOverride ?? null;
     const reasoningEffort = opts?.reasoningEffort;
@@ -4682,6 +4682,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
           knowledgeScope,
           knowledgeMode,
           ...(knowledgeReferences && knowledgeReferences.length > 0 ? { knowledgeReferences } : {}),
+          ...(sessionReferences.length ? { sessionReferences } : {}),
           ...(inputMode ? { inputMode } : {}),
           ...(activeTaskNodeId ? { activeTaskNodeId } : {}),
           ...(modelRefOverride ? { modelRef: modelRefOverride } : {}),
@@ -4705,6 +4706,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
           knowledgeScope,
           knowledgeMode,
           ...(knowledgeReferences && knowledgeReferences.length > 0 ? { knowledgeReferences } : {}),
+          ...(sessionReferences.length ? { sessionReferences } : {}),
           ...(inputMode ? { inputMode } : {}),
           ...(activeTaskNodeId ? { activeTaskNodeId } : {}),
           ...(modelRefOverride ? { modelRef: modelRefOverride } : {}),
@@ -4772,6 +4774,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         }
         const latest = get();
         const boundUser = { ...userMsg, _knowledgeRunId: returnedRunId,
+          ...(result.sessionReferences ? { sessionReferences: result.sessionReferences } : {}),
           ...(result.knowledgeReferences ? { _knowledgeRefs: result.knowledgeReferences } : {}) };
         for (const entry of _pendingOptimisticUserMessages.get(currentSessionKey) ?? []) {
           if (entry.message.id === userMsg.id) entry.message = boundUser;

@@ -29,10 +29,14 @@ import {
   stripToolMessages,
 } from "./sessions-helpers.js";
 
+import { describeSessionReference, readSessionReferenceMessages } from '../../gateway/session-reference-read.js';
+
 const SessionsHistoryToolSchema = Type.Object({
   sessionKey: Type.String(),
   limit: optionalPositiveIntegerSchema(),
   includeTools: Type.Optional(Type.Boolean()),
+  includeArchived: Type.Optional(Type.Boolean()),
+  expectedSessionGeneration: Type.Optional(Type.String()),
 });
 
 const SESSIONS_HISTORY_MAX_BYTES = 80 * 1024;
@@ -208,7 +212,17 @@ export function createSessionsHistoryTool(opts?: {
           agentSessionKey: opts?.agentSessionKey,
           sandboxed: opts?.sandboxed,
         });
-      const resolvedSession = await resolveSessionReference({
+      const reference = params.includeArchived === true ? await describeSessionReference(cfg, {
+        reference: sessionKeyParam,
+        expectedSessionGeneration: typeof params.expectedSessionGeneration === 'string' ? params.expectedSessionGeneration : undefined,
+      }) : undefined;
+      if (reference && !['active', 'archived'].includes(reference.status)) {
+        // Scoped callers must not distinguish absent UUIDs from sessions outside their tree.
+        return jsonResult({ status: restrictToSpawned ? 'forbidden' : reference.status });
+      }
+      const resolvedSession = reference?.sessionKey
+        ? { ok: true as const, key: reference.sessionKey, displayKey: reference.sessionKey, resolvedViaSessionId: reference.sessionKey !== sessionKeyParam }
+        : await resolveSessionReference({
         sessionKey: sessionKeyParam,
         alias,
         mainKey,
@@ -225,6 +239,7 @@ export function createSessionsHistoryTool(opts?: {
         visibilitySessionKey: sessionKeyParam,
       });
       if (!visibleSession.ok) {
+        if (reference && restrictToSpawned) return jsonResult({ status: 'forbidden' });
         return jsonResult({
           status: visibleSession.status,
           error: visibleSession.error,
@@ -247,6 +262,7 @@ export function createSessionsHistoryTool(opts?: {
       });
       const access = visibilityGuard.check(resolvedKey);
       if (!access.allowed) {
+        if (reference && restrictToSpawned) return jsonResult({ status: 'forbidden' });
         return jsonResult({
           status: access.status,
           error: access.error,
@@ -255,10 +271,17 @@ export function createSessionsHistoryTool(opts?: {
 
       const limit = readPositiveIntegerParam(params, "limit");
       const includeTools = Boolean(params.includeTools);
-      const result = await gatewayCall<{ messages: Array<unknown> }>({
+      const result = reference?.status === 'archived' ? await readSessionReferenceMessages(cfg, {
+        reference: reference.sessionKey!, expectedSessionGeneration: reference.sessionGeneration,
+      }, limit) : await gatewayCall<{ messages: Array<unknown>; truncated?: boolean }>({
         method: "chat.history",
         params: { sessionKey: resolvedKey, limit },
       });
+      if (reference) {
+        const after = await describeSessionReference(cfg, { reference: reference.sessionKey!, expectedSessionGeneration: reference.sessionGeneration });
+        if (after.status !== reference.status || after.sessionGeneration !== reference.sessionGeneration) return jsonResult({ status: 'stale' });
+      }
+      if (!Array.isArray(result.messages)) return jsonResult({ status: 'reference' in result ? result.reference.status : 'unavailable' });
       const rawMessages = Array.isArray(result?.messages) ? result.messages : [];
       const selectedMessages = includeTools ? rawMessages : stripToolMessages(rawMessages);
       const sanitizedMessages = selectedMessages.map((message) => sanitizeHistoryMessage(message));
@@ -276,8 +299,9 @@ export function createSessionsHistoryTool(opts?: {
       });
       return jsonResult({
         sessionKey: displayKey,
+        ...(reference ? { reference: { ...reference, ...(reference.title ? { title: redactToolPayloadText(reference.title) } : {}) } } : {}),
         messages: hardened.items,
-        truncated: droppedMessages || contentTruncated || hardened.hardCapped,
+        truncated: result.truncated === true || droppedMessages || contentTruncated || hardened.hardCapped,
         droppedMessages: droppedMessages || hardened.hardCapped,
         contentTruncated,
         contentRedacted,

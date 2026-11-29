@@ -18,6 +18,10 @@ export function registerWorkspaceSessionViewSave(view: NonNullable<typeof curren
   return () => { if (currentViewSave === view) currentViewSave = null; };
 }
 
+export async function saveCurrentWorkspaceSessionView(): Promise<void> {
+  await currentViewSave?.save();
+}
+
 export function workspaceOwnsSession(workspace: WorkspaceProfile | null | undefined, sessionKey: string): boolean {
   return Boolean(workspace && (workspace.activeSessionKey === sessionKey
     || Object.hasOwn(workspace.sessionStates ?? {}, sessionKey)

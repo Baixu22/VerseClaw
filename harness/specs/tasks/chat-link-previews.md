@@ -7,7 +7,7 @@ scenarios:
   - conversation-resource-rendering
   - windows-ui-v2
 taskType: runtime-bridge
-diffBase: 2aa1168619e4ba6dcbcb0bc90946d61afe6fc13e
+diffBase: c932dfb554ae318cb50c20a9d4f8d9b78d56fca5
 intent: 在草稿和会话正文中用胶囊展示仓库，用普通链接和站点图标展示网址，停留后显示预览图。
 touchedAreas:
   - harness/specs/tasks/chat-link-previews.md
@@ -74,6 +74,7 @@ requiredTests:
   - pnpm run comms:compare
   - pnpm run typecheck
   - pnpm run test:e2e:run tests/e2e/chat-link-previews.spec.ts tests/e2e/chat-assistant-markdown-plain.spec.ts tests/e2e/chat-conversation-resources.spec.ts
+  - pnpm run test:e2e:run tests/e2e/appearance-personalization.spec.ts
 acceptance:
   - 草稿只显示引用或原文其中一种。切换回原文可继续输入，直接发送引用使用原始文本。
   - 编辑按钮的铅笔图标为 12 px，按钮的点击区域为 24 × 24 px。

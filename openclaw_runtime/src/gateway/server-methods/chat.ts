@@ -63,6 +63,7 @@ import {
 } from "../../agents/user-message-queue.js";
 import {
   getLatestLongTaskLedgerRootId,
+  readLongTaskInterventionReceipt,
   LONG_TASK_INPUT_MODES,
   recordLongTaskCheckpoint,
   recordLongTaskInterventionEvent,
@@ -163,6 +164,8 @@ import {
 import { createProductionChatKnowledgeSourceAdapters } from "../../context-engine/chat-knowledge-source-adapters.js";
 import { stripEnvelopeFromMessage } from "../chat-sanitize.js";
 import { augmentChatHistoryWithCliSessionImports } from "../cli-session-history.js";
+import { readRecentSessionMessagesWindowAsync } from '../session-utils.fs.js';
+import { normalizeSessionReferenceInputs } from '../../../../shared/types/session-reference.js';
 import { isSuppressedControlReplyText } from "../control-reply-text.js";
 import {
   attachManagedOutgoingImagesToMessage,
@@ -184,7 +187,6 @@ import {
   readSessionMessagesAsync,
   resolveGatewayModelSupportsImages,
   resolveDeletedAgentIdFromSessionKey,
-  readRecentSessionMessagesAsync,
   resolveSessionModelRef,
   resolveSessionStoreKey,
 } from "../session-utils.js";
@@ -205,6 +207,7 @@ import {
   startOptionalServerMethodModelCatalogLoad,
 } from "./optional-model-catalog.js";
 import { hasTrackedActiveSessionRun } from "./session-active-runs.js";
+import { isEmbeddedAgentRunActive } from "../../agents/embedded-agent-runner/runs.js";
 import { emitSessionsChanged } from "./session-change-event.js";
 import type {
   GatewayClient,
@@ -2619,13 +2622,14 @@ async function handleChatHistoryRequest({
     maxMessages: rawHistoryWindow.maxMessages + 1,
     maxLines: rawHistoryWindow.maxLines + 1,
   };
-  const localMessages =
+  const localWindow =
     sessionId && storePath
-      ? await readRecentSessionMessagesAsync(sessionId, storePath, entry?.sessionFile, {
+      ? await readRecentSessionMessagesWindowAsync(sessionId, storePath, entry?.sessionFile, {
           ...localHistoryReadOptions,
           maxBytes: Math.max(maxHistoryBytes * 2, 1024 * 1024),
         })
-      : [];
+      : { messages: [], truncated: false };
+  const localMessages = localWindow.messages;
   const overreadContextMessage =
     localMessages.length > rawHistoryWindow.maxMessages ? localMessages[0] : undefined;
   const localMessagesWithBoundaryFilter = dropLocalHistoryOverreadContextMessage(
@@ -2734,6 +2738,7 @@ async function handleChatHistoryRequest({
     sessionKey,
     sessionId,
     messages: bounded.messages,
+    truncated: localWindow.truncated || normalized.length >= max || bounded.messages.length < normalized.length || placeholderCount > 0,
     defaults,
     sessionInfo,
     thinkingLevel,
@@ -2775,6 +2780,13 @@ export async function drainQueuedUserMessagesForSession(
   }
 
   const combinedText = messages.map((message) => message.text).join("\n\n");
+  const queuedReferenceReads = messages.flatMap(message => message.referenceRead ? [message.referenceRead] : []);
+  const senderGeneration = queuedReferenceReads[0]?.senderGeneration;
+  if (senderGeneration && (queuedReferenceReads.some(read => read.senderGeneration !== senderGeneration)
+      || loadSessionEntry(sessionKey).entry?.sessionId !== senderGeneration)) {
+    restoreDrainingUserMessages(messages, 'reference_sender_generation_changed');
+    return { drained: false, messageCount: messages.length, queueCount: peekUserMessageCount(sessionKey), reason: 'reference_sender_generation_changed' };
+  }
   const firstAgentId = messages[0]?.agentId;
   const firstWorkspaceId = messages[0]?.workspaceId;
   const firstTaskLedgerRootId = messages[0]?.taskLedgerRootId;
@@ -2843,6 +2855,7 @@ export async function drainQueuedUserMessagesForSession(
         message: combinedText,
         deliver: false,
         idempotencyKey: syntheticIdempotencyKey,
+        ...(senderGeneration ? { expectedSessionGeneration: senderGeneration } : {}),
         ...(firstAgentId ? { agentId: firstAgentId } : {}),
         ...(firstWorkspaceId ? { workspaceId: firstWorkspaceId } : {}),
       },
@@ -2852,6 +2865,7 @@ export async function drainQueuedUserMessagesForSession(
       },
       context,
       client: null,
+      queuedReferenceReads,
       isWebchatConnect: () => false,
     } as never);
     if (!accepted) throw new Error(rejection ?? "Queued follow-up has no acceptance receipt");
@@ -3180,7 +3194,9 @@ export const chatHandlers: GatewayRequestHandlers = {
       runIds: res.aborted ? [runId] : [],
     });
   },
-  "chat.send": async ({ params, respond, context, client }) => {
+  "chat.send": async ({ params, respond, context, client, replacementForRunId, replacementRunGuard, queuedReferenceReads }) => {
+    let replacementDispatchPending = false;
+    try {
     const chatSendReceivedAtMs = performance.now();
     console.error("[chat.send.trace] handler entered");
     context.logGateway.info("chat.send handler entered");
@@ -3222,6 +3238,7 @@ export const chatHandlers: GatewayRequestHandlers = {
       workspaceId?: string;
       workspaceDir?: string;
       expectedSessionGeneration?: string;
+      expectedGuideRunId?: string;
       requesterSessionKey?: string;
       expectedRequesterSessionId?: string;
       /**
@@ -3237,6 +3254,7 @@ export const chatHandlers: GatewayRequestHandlers = {
       knowledgeScope?: unknown;
       knowledgeMode?: unknown;
       knowledgeReferences?: unknown;
+      sessionReferences?: unknown;
       inputMode?: unknown;
       reasoningEffort?: unknown;
       runtimeIntensity?: unknown;
@@ -3269,7 +3287,7 @@ export const chatHandlers: GatewayRequestHandlers = {
       );
       return;
     }
-    const suppressCommandInterpretation = p.suppressCommandInterpretation === true;
+    const suppressCommandInterpretation = p.suppressCommandInterpretation === true || replacementForRunId !== undefined;
     const explicitOriginResult = normalizeExplicitChatSendOrigin({
       originatingChannel: p.originatingChannel,
       originatingTo: p.originatingTo,
@@ -3283,7 +3301,7 @@ export const chatHandlers: GatewayRequestHandlers = {
     if (
       (p.systemInputProvenance ||
         p.systemProvenanceReceipt ||
-        suppressCommandInterpretation ||
+        p.suppressCommandInterpretation === true ||
         explicitOriginResult.value) &&
       !canInjectSystemProvenance(client)
     ) {
@@ -3386,6 +3404,24 @@ export const chatHandlers: GatewayRequestHandlers = {
     );
     const sessionLoadMs = roundedChatSendTimingMs(performance.now() - sessionLoadStartedAtMs);
     const { cfg, entry, canonicalKey: sessionKey } = sessionLoadResult;
+    // A steer permit fences generation changes. Concurrent senders can still start a new run.
+    const replacementSlotChanged = (ownController?: AbortController) => {
+      if (replacementForRunId === undefined) return false;
+      if (!replacementRunGuard || replacementRunGuard.changed()) return true;
+      if (!p.expectedSessionGeneration || clientRunId === replacementForRunId) return true;
+      if (isEmbeddedAgentRunActive(p.expectedSessionGeneration)) return true;
+      for (const active of context.chatAbortControllers.values()) {
+        if (active.controller !== ownController && !active.controller.signal.aborted &&
+            (active.sessionKey === sessionKey || active.sessionKey === rawSessionKey) &&
+            active.projectSessionActive !== false) return true;
+      }
+      return false;
+    };
+    const rejectReplacement = () => respond(false, undefined, errorShape(ErrorCodes.INVALID_REQUEST, "SESSION_STEER_RUN_CHANGED"));
+    if (replacementSlotChanged()) {
+      rejectReplacement();
+      return;
+    }
     if (
       (p.expectedSessionGeneration && entry?.sessionId !== p.expectedSessionGeneration) ||
       !requesterGenerationMatches(p, entry)
@@ -3402,6 +3438,16 @@ export const chatHandlers: GatewayRequestHandlers = {
       requestWorkspaceDir: requestedWorkspaceDir,
       persistedWorkspaceDir: entry?.workspaceDir,
     });
+    const readScopes = client?.connect?.scopes ?? [];
+    const referenceInputs = normalizeSessionReferenceInputs(queuedReferenceReads?.flatMap(read => read.references) ?? p.sessionReferences);
+    const canReadReferences = queuedReferenceReads?.length
+      ? queuedReferenceReads.every(read => read.canRead && read.senderGeneration === entry?.sessionId)
+      : readScopes.includes('operator.read') || readScopes.includes('operator.admin');
+    const readReferences = async (signal?: AbortSignal) => referenceInputs.length
+      ? (await import('../chat-session-references.js')).prepareChatSessionReferences({
+          references: referenceInputs, cfg, sessionKey, generation: backingSessionId ?? undefined,
+          getRuntimeConfig: () => context.getRuntimeConfig(), workspaceDir, runId: clientRunId, signal, canRead: canReadReferences,
+        }) : { receipts: [], context: '' };
     // KS-04: renderer refs are an untrusted read-only retrieval intent. Resolve
     // them through the owner source adapters before dispatch; denied refs are
     // returned to the caller so the Chat UI can surface a visible reason.
@@ -3506,6 +3552,49 @@ export const chatHandlers: GatewayRequestHandlers = {
       return;
     }
 
+    const expectedGuideRun = p.expectedGuideRunId ? context.chatAbortControllers.get(p.expectedGuideRunId) : undefined;
+    const guideRunChanged = () => respond(false, undefined, errorShape(ErrorCodes.INVALID_REQUEST, "CHAT_GUIDE_RUN_CHANGED"));
+    const guideRequest = p.expectedGuideRunId && p.expectedSessionGeneration && p.inputMode === "guide" && !stopCommand &&
+      normalizedAttachments.length === 0 && knowledgeScope === "none" ? {
+      key: `chat-guide:${clientRunId}`,
+      digest: createHash("sha256").update(JSON.stringify([
+        workspaceId ?? entry?.workspaceId, sessionKey, p.expectedSessionGeneration, p.expectedGuideRunId, inboundMessage, referenceInputs,
+      ])).digest("hex"),
+    } : null;
+    const guidePayload = p.expectedGuideRunId
+      ? { ok: true, steered: true, mode: "guide", queued: true, runId: p.expectedGuideRunId }
+      : { ok: true, steered: true, mode: "guide", queued: true };
+    if (p.expectedGuideRunId && !guideRequest) {
+      guideRunChanged();
+      return;
+    }
+    const replayGuide = () => {
+      if (!guideRequest) return false;
+      const cached = context.dedupe.get(guideRequest.key)?.payload as { digest?: string; queued?: boolean; sessionReferences?: unknown } | undefined;
+      const persisted = cached?.queued ? undefined : readLongTaskInterventionReceipt(sessionKey, `chat:${clientRunId}:guide:event`);
+      const receipt = persisted ? {
+        digest: persisted.payload.guideRequestDigest,
+        queued: persisted.mode === "guide" && persisted.status === "steered" && persisted.runId === p.expectedGuideRunId,
+        sessionReferences: persisted.payload.sessionReferences,
+      } : cached;
+      if (!receipt) return false;
+      if (receipt?.digest === guideRequest.digest && receipt.queued) {
+        respond(true, { ...guidePayload, ...(receipt.sessionReferences ? { sessionReferences: receipt.sessionReferences } : {}) }, undefined, { cached: true });
+      } else {
+        respond(false, undefined, errorShape(ErrorCodes.INVALID_REQUEST,
+          receipt?.digest === guideRequest.digest ? "CHAT_GUIDE_OUTCOME_UNCONFIRMED" : "CHAT_GUIDE_ID_CONFLICT"));
+      }
+      return true;
+    };
+    if (replayGuide()) return;
+    if (p.expectedGuideRunId && (
+        !expectedGuideRun || expectedGuideRun.controller.signal.aborted || expectedGuideRun.controlUiVisible === false ||
+        expectedGuideRun.sessionKey !== sessionKey || expectedGuideRun.sessionId !== p.expectedSessionGeneration ||
+        (expectedGuideRun.workspaceId && expectedGuideRun.workspaceId !== entry?.workspaceId))) {
+      guideRunChanged();
+      return;
+    }
+
     if (stopCommand) {
       const releaseStopPermit = acquireSessionAdmissionPermit(
         {
@@ -3550,11 +3639,10 @@ export const chatHandlers: GatewayRequestHandlers = {
     // replace) the existing stop-command + active-run-dedupe machinery above.
     // The classifier lives in agents/input-classifier.ts; the action builder is in
     // sessions/input-mode.ts.
-    const activeEntryForSession = findActiveChatAbortEntryForSession(
-      context.chatAbortControllers,
-      sessionKey,
-    );
-    if (activeEntryForSession && !stopCommand) {
+    const activeEntryForSession = p.expectedGuideRunId && expectedGuideRun
+      ? { runId: p.expectedGuideRunId, entry: expectedGuideRun }
+      : findActiveChatAbortEntryForSession(context.chatAbortControllers, sessionKey);
+    if (activeEntryForSession && !stopCommand && replacementForRunId === undefined) {
       const { createInputModeAction } = await import("../../sessions/input-mode.js");
       // Honor an explicit inputMode from the caller (UI) when it is a valid mode.
       // Without this the classifier regex alone decides, silently dropping the
@@ -3701,6 +3789,9 @@ export const chatHandlers: GatewayRequestHandlers = {
             taskLedgerRootId,
             source: "queue",
             idempotencyKey: `chat:${clientRunId}:queue:item`,
+            ...(referenceInputs.length && backingSessionId ? { referenceRead: {
+              references: referenceInputs, senderGeneration: backingSessionId, canRead: canReadReferences,
+            } } : {}),
           });
           recordLongTaskInterventionEvent({
             idempotencyKey: `chat:${clientRunId}:queue:event`,
@@ -3748,9 +3839,14 @@ export const chatHandlers: GatewayRequestHandlers = {
         // real embedded-agent queue (same path as the /steer command). This
         // appends to the agent's steering queue and is read by the LLM loop
         // without aborting the current run.
-        const { resolveActiveEmbeddedRunSessionId, queueEmbeddedAgentMessageWithOutcomeAsync } =
+        const { isEmbeddedAgentExecutionActive, resolveActiveEmbeddedRunSessionId, queueEmbeddedAgentMessageWithOutcomeAsync } =
           await import("../../agents/embedded-agent-runner/runs.js");
         const activeSessionId = resolveActiveEmbeddedRunSessionId(sessionKey);
+        if (p.expectedGuideRunId && (context.chatAbortControllers.get(p.expectedGuideRunId) !== expectedGuideRun ||
+            expectedGuideRun?.controller.signal.aborted || !activeSessionId || activeSessionId !== p.expectedSessionGeneration)) {
+          guideRunChanged();
+          return;
+        }
         if (activeSessionId) {
           const releaseGuidePermit = acquireSessionAdmissionPermit(
             {
@@ -3761,9 +3857,21 @@ export const chatHandlers: GatewayRequestHandlers = {
             "chat-send",
           );
           try {
+            const guideRead = await readReferences(activeEntryForSession.entry.controller.signal);
+            // This check and the queue's handle capture run synchronously in the same turn.
+            if ((p.expectedGuideRunId || referenceInputs.length > 0) && !isEmbeddedAgentExecutionActive({
+              runId: activeEntryForSession.runId, sessionKey, sessionId: activeSessionId,
+            })) {
+              guideRunChanged();
+              return;
+            }
+            if (guideRequest) {
+              if (replayGuide()) return;
+              context.dedupe.set(guideRequest.key, { ts: Date.now(), ok: false, payload: { digest: guideRequest.digest, queued: false } });
+            }
             const outcome = await queueEmbeddedAgentMessageWithOutcomeAsync(
               activeSessionId,
-              inboundMessage,
+              inboundMessage + guideRead.context,
               { steeringMode: "all", debounceMs: 0 },
             );
             if (outcome.queued) {
@@ -3791,9 +3899,19 @@ export const chatHandlers: GatewayRequestHandlers = {
                 mode: "guide",
                 trigger: interventionPolicy.resumeTrigger ?? "guide",
                 status: "steered",
-                payload: { message: inboundMessage },
+                payload: { message: inboundMessage, sessionReferences: guideRead.receipts, ...(guideRequest ? {
+                  guideRequestDigest: guideRequest.digest, sessionGeneration: p.expectedSessionGeneration,
+                } : {}) },
               });
-              respond(true, { ok: true, steered: true, mode: "guide", queued: true }, undefined);
+              if (guideRequest) {
+                context.dedupe.set(guideRequest.key, { ts: Date.now(), ok: true, payload: { digest: guideRequest.digest, queued: true, sessionReferences: guideRead.receipts } });
+              }
+              respond(true, { ...guidePayload, ...(guideRead.receipts.length ? { sessionReferences: guideRead.receipts } : {}) }, undefined);
+              return;
+            }
+            if (guideRequest) {
+              context.dedupe.delete(guideRequest.key);
+              guideRunChanged();
               return;
             }
             // Steering rejected (e.g. run ended between detection and injection):
@@ -3811,10 +3929,18 @@ export const chatHandlers: GatewayRequestHandlers = {
               payload: { reason: outcome.reason ?? "steering_rejected", message: inboundMessage },
             });
           } catch {
+            if (guideRequest) {
+              respond(false, undefined, errorShape(ErrorCodes.UNAVAILABLE, "CHAT_GUIDE_OUTCOME_UNCONFIRMED"));
+              return;
+            }
             // Best-effort steering; fall through to normal send on failure.
           } finally {
             releaseGuidePermit();
           }
+        }
+        if (p.expectedGuideRunId) {
+          guideRunChanged();
+          return;
         }
         // No active run resolvable, or steering failed: deliver as a normal run.
         // Fall through to the standard chat.send dispatch below.
@@ -3944,6 +4070,10 @@ export const chatHandlers: GatewayRequestHandlers = {
     );
     let activeRunAbort: ReturnType<typeof registerChatAbortController>;
     try {
+      if (replacementSlotChanged()) {
+        rejectReplacement();
+        return;
+      }
       activeRunAbort = registerChatAbortController({
         chatAbortControllers: context.chatAbortControllers,
         runId: clientRunId,
@@ -3976,7 +4106,6 @@ export const chatHandlers: GatewayRequestHandlers = {
         payload: { runId: clientRunId },
       });
     }
-    const readScopes = client?.connect?.scopes ?? [];
     if (Array.isArray(p.knowledgeReferences) && p.knowledgeReferences.length > 0) {
       if (!readScopes.includes("operator.read") && !readScopes.includes("operator.admin")) {
         chatKnowledgeResolution.denied = normalizeChatKnowledgeReferences(
@@ -4012,6 +4141,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         }
       }
     }
+    const referenceRead = await readReferences(activeRunAbort.controller.signal);
     const chatKnowledgeDenials = chatKnowledgeResolution.denied;
     context.logGateway.info(
       `chat.send pre-ack ready runId=${clientRunId} sessionKey=${sessionKey} attachments=${normalizedAttachments.length}`,
@@ -4121,6 +4251,12 @@ export const chatHandlers: GatewayRequestHandlers = {
       );
       return;
     }
+    if (replacementSlotChanged(activeRunAbort.controller)) {
+      activeRunAbort.cleanup();
+      clearActiveChatSendDedupeRun(context.dedupe, activeChatSendDedupeKey, clientRunId);
+      rejectReplacement();
+      return;
+    }
     if (activeRunAbort.controller.signal.aborted) {
       const stopReason = activeRunAbort.entry?.abortStopReason ?? "rpc";
       const endedAt = Date.now();
@@ -4166,6 +4302,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         ...(chatSendTiming ? { chatSendTiming } : {}),
       });
       const ackPayload = {
+        ...(referenceRead.receipts.length ? { sessionReferences: referenceRead.receipts } : {}),
         runId: clientRunId,
         status: "started" as const,
         ...(serverTiming ? { serverTiming } : {}),
@@ -4229,6 +4366,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         normalizedAttachments.length > 0 ? getPersistedMediaForTranscript() : Promise.resolve([]);
       const userTurnMediaPromise = preparedUserTurnMediaPromise.then(buildChatSendUserTurnMedia);
       const baseUserTurnInput: UserTurnInput = {
+        ...(referenceRead.receipts.length ? { sessionReferences: referenceRead.receipts } : {}),
         text: rawMessage,
         timestamp: now,
         idempotencyKey: `${clientRunId}:user`,
@@ -4255,9 +4393,9 @@ export const chatHandlers: GatewayRequestHandlers = {
       const commandBody = injectThinking ? `/think ${p.thinking} ${parsedMessage}` : parsedMessage;
       const commandSource =
         !suppressCommandInterpretation && trimmedMessage.startsWith("/") ? "text" : undefined;
-      const messageForAgent = systemProvenanceReceipt
+      const messageForAgent = (systemProvenanceReceipt
         ? [systemProvenanceReceipt, parsedMessage].filter(Boolean).join("\n\n")
-        : parsedMessage;
+        : parsedMessage) + referenceRead.context;
       const {
         originatingChannel,
         originatingTo,
@@ -4559,6 +4697,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         }
         emitServerTiming("first-assistant-event", undefined, dispatchStartedAtMs);
       };
+      replacementDispatchPending = true;
       void measureDiagnosticsTimelineSpan(
         "gateway.chat_send.dispatch_inbound",
         // NET-E (TF-0442): the whole dispatch - and every nested provider call -
@@ -4575,6 +4714,7 @@ export const chatHandlers: GatewayRequestHandlers = {
                 !requesterGenerationMatches(p, dispatchEntry)
               )
                 throw new Error("CHAT_SESSION_GENERATION_CHANGED");
+              if (replacementSlotChanged(activeRunAbort.controller)) throw new Error("SESSION_STEER_RUN_CHANGED");
               const dispatchResult = await dispatchInboundMessage({
                 ctx,
                 cfg,
@@ -5341,12 +5481,14 @@ export const chatHandlers: GatewayRequestHandlers = {
           });
         })
         .finally(() => {
+          replacementRunGuard?.release();
           activeRunAbort.cleanup();
           clearActiveChatSendDedupeRun(context.dedupe, activeChatSendDedupeKey, clientRunId);
           context.removeChatRun(clientRunId, clientRunId, sessionKey);
         });
     } catch (err) {
       activeRunAbort.cleanup();
+      replacementRunGuard?.release();
       clearActiveChatSendDedupeRun(context.dedupe, activeChatSendDedupeKey, clientRunId);
       context.removeChatRun(clientRunId, clientRunId, sessionKey);
       const error = errorShape(ErrorCodes.UNAVAILABLE, String(err));
@@ -5376,6 +5518,9 @@ export const chatHandlers: GatewayRequestHandlers = {
         agentId,
         errorMessage: String(err),
       });
+    }
+    } finally {
+      if (!replacementDispatchPending) replacementRunGuard?.release();
     }
   },
   "chat.inject": async ({ params, respond, context }) => {

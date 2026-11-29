@@ -1,42 +1,79 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { MessagesSquare } from 'lucide-react';
+import { Archive, BookOpen, CircleSlash, MessagesSquare } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Element, Root, Text } from 'hast';
 import type { ChatSession } from '@shared/chat/types';
 import { maskChatSecrets } from '@/lib/chat-display-text';
 import { collectDraftReferences } from '@/lib/composer-references';
+import { useResolvedSessionReference } from '@/lib/session-reference-client';
+import { isSessionReferenceId, SESSION_KEY_PATTERN, type SessionReferenceInput, type SessionReferenceReceipt } from '@shared/types/session-reference';
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
-type Reference = { key: string; label: string };
+type Reference = { key: string; label: string; generation?: string };
 const emptyIndex = new Map<string, Reference | null>();
-const ReferenceContext = createContext<{ index: typeof emptyIndex; open?: (key: string) => void }>({ index: emptyIndex });
+const ReferenceContext = createContext<{ index: typeof emptyIndex; revision: string; open?: (key: string, reference?: SessionReferenceInput) => void }>({ index: emptyIndex, revision: '' });
+const PinnedReferences = createContext<SessionReferenceReceipt[]>([]);
+
+export function MessageReferenceScope({ references = [], children }: { references?: SessionReferenceReceipt[]; children: ReactNode }) {
+  return <PinnedReferences.Provider value={references}>{children}</PinnedReferences.Provider>;
+}
 
 export function MessageReferenceProvider({ sessions, labels, open, children }: {
-  sessions: ChatSession[]; labels: Record<string, string>; open: (key: string) => void; children: ReactNode;
+  sessions: ChatSession[]; labels: Record<string, string>; open: (key: string, reference?: SessionReferenceInput) => void; children: ReactNode;
 }) {
   const index = useMemo(() => {
     const entries = new Map<string, Reference | null>();
     for (const session of sessions) {
-      const ref = { key: session.key, label: maskChatSecrets(labels[session.key] || session.label || session.derivedTitle || session.displayName || session.key) };
+      const ref = { key: session.key, generation: session.sessionId, label: maskChatSecrets(labels[session.key] || session.label || session.derivedTitle || session.displayName || session.key) };
       for (const id of new Set([session.key, session.sessionId])) {
         if (id) entries.set(id, entries.has(id) ? null : ref);
       }
     }
     return entries;
   }, [sessions, labels]);
-  const value = useMemo(() => ({ index, open }), [index, open]);
+  const revision = JSON.stringify(sessions.map(session => [session.key, session.sessionId, labels[session.key] || session.label]));
+  const value = useMemo(() => ({ index, open, revision }), [index, open, revision]);
   return <ReferenceContext.Provider value={value}>{children}</ReferenceContext.Provider>;
 }
 
 export function SessionReference({ id }: { id: string }) {
-  const { index, open } = useContext(ReferenceContext);
+  const { index, open, revision } = useContext(ReferenceContext);
+  const pins = useContext(PinnedReferences);
   const { t } = useTranslation('chat');
-  const ref = index.get(id);
-  if (!ref || !open) return <>{id}</>;
-  const title = ref.label === id ? ref.label : `${ref.label}\n${maskChatSecrets(id)}`;
-  return <button type="button" className="chat-session-reference" title={title}
-    aria-label={t('markdown.openSession', { name: ref.label })} onClick={() => open(ref.key)}>
-    <MessagesSquare aria-hidden="true" size={14} /><span>{ref.label}</span>
-  </button>;
+  const local = index.get(id);
+  const pin = pins.find(ref => ref.reference === id || ref.sessionKey === id || ref.expectedSessionGeneration === id || ref.sessionGeneration === id);
+  const input = { reference: pin?.reference ?? local?.key ?? id,
+    expectedSessionGeneration: pin?.expectedSessionGeneration ?? pin?.sessionGeneration ?? local?.generation };
+  const resolved = useResolvedSessionReference(input, revision, local ? { ...input, status: 'active', sessionKey: local.key,
+    sessionGeneration: local.generation, title: local.label } : undefined);
+  if (!open || (resolved?.status === 'missing' && !pin && !local && !SESSION_KEY_PATTERN.test(id))) return <>{id}</>;
+  const status = resolved?.status;
+  const name = maskChatSecrets(status === 'active' || status === 'archived' || (status === 'unavailable' && local) ? resolved?.title || local?.label || t('sessionReference.untitled')
+    : status ? t(`sessionReference.${status}`) : id);
+  const Icon = status === 'archived' ? Archive : status === 'missing' ? CircleSlash : MessagesSquare;
+  const target = resolved?.sessionKey ?? input.reference;
+  return <Tooltip><TooltipTrigger asChild><button type="button" className="chat-session-reference" data-state={status ?? 'loading'}
+    aria-label={t('markdown.openSession', { name })} onClick={() => open(target, {
+      reference: target, expectedSessionGeneration: input.expectedSessionGeneration ?? resolved?.sessionGeneration,
+    })}>
+    <Icon aria-hidden="true" size={14} /><span>{name}</span>
+    {status === 'archived' && <small>{t('sessionReference.archived')}</small>}
+  </button></TooltipTrigger><TooltipContent className="max-w-xs break-all"><p>{name}</p><p className="font-mono text-xs">{maskChatSecrets(id)}</p></TooltipContent></Tooltip>;
+}
+
+export function SessionReferenceReads({ references }: { references?: SessionReferenceReceipt[] }) {
+  const { t } = useTranslation('chat');
+  if (!references?.length) return null;
+  return <div className="chat-session-reference-reads" data-testid="session-reference-reads">
+    {references.map((ref, index) => <details key={index}>
+      <summary><BookOpen aria-hidden="true" size={13} /><span>{t(ref.readStatus === 'read' ? 'sessionReference.read' : 'sessionReference.readFailed')}
+        {' · '}{maskChatSecrets(ref.title || t('sessionReference.untitled'))}
+        {ref.readStatus === 'read' && <> · {t('sessionReference.count', { count: ref.messageCount ?? 0 })}{ref.truncated ? ' · ' + t('sessionReference.partial') : ''}</>}
+      </span></summary>
+      <p>{ref.readStatus === 'read' ? t('sessionReference.range') : t(`sessionReference.${ref.status === 'active' || ref.status === 'archived' ? 'unavailable' : ref.status}`)}</p>
+      <code>{maskChatSecrets(ref.reference)}</code>
+    </details>)}
+  </div>;
 }
 
 export function useDraftSessions() {
@@ -50,7 +87,7 @@ function referenceNodes(value: string, index: typeof emptyIndex): (Element | Tex
   for (const match of value.matchAll(/[\w-]+(?:[.:/@#][\w-]+)*/g)) {
     const id = match[0];
     let element: Element;
-    if (index.get(id)) {
+    if (index.get(id) || (!index.has(id) && isSessionReferenceId(id))) {
       element = { type: 'element', tagName: 'button', properties: { dataSessionRef: id }, children: [] };
     } else {
       const explicitRepo = /^(?:github|repo):([\w-]+\/[\w.-]+)(?:#([1-9]\d*)|@([\da-f]{7,40}))?$/i.exec(id);
@@ -97,7 +134,7 @@ export function useMessageReferences() {
           if (parts.some(part => part.type === 'element')) parent.children.splice(i, 1, ...parts);
         } else if (child.type === 'element' && child.tagName === 'code') {
           const literal = child.children[0];
-          if (child.children.length === 1 && literal?.type === 'text' && index.get(literal.value)) {
+          if (child.children.length === 1 && literal?.type === 'text' && (index.get(literal.value) || (!index.has(literal.value) && isSessionReferenceId(literal.value)))) {
             parent.children[i] = { type: 'element', tagName: 'button', properties: { dataSessionRef: literal.value }, children: [literal] };
           }
         } else if (child.type === 'element' && !['a', 'pre', 'math', 'svg'].includes(child.tagName)

@@ -4,6 +4,7 @@ import remarkParse from 'remark-parse';
 import { evaluateExternalNavigationUrl } from '@shared/security/url-policy';
 import { chatSecretRanges, maskChatSecrets } from './chat-display-text';
 import { parseGitHubUrl, type GitHubLink } from './github-link';
+import { isSessionReferenceId } from '@shared/types/session-reference';
 
 export type DraftReferenceKind =
   | GitHubLink['type']
@@ -278,6 +279,7 @@ function webReference(raw: string, title?: string): DraftReference | undefined {
 
 function tokenReference(token: string, sessions: SessionIndex, prefix: string, standalone: boolean): DraftReference | undefined {
   const session = sessions.get(token);
+  if (!sessions.has(token) && isSessionReferenceId(token)) return { kind: 'session', target: token, label: token, detail: token };
   if (session) {
     return {
       kind: 'session',

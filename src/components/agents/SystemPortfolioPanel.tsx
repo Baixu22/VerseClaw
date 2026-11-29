@@ -6,9 +6,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useSystemPortfolioStore } from '@/stores/system-portfolio';
 import { hostApi } from '@/lib/host-api';
+import { hostEvents } from '@/lib/host-events';
 import type { SystemControlState } from '@shared/types/system-control';
 import type { SystemProjectSnapshot } from '@shared/types/system-portfolio';
 import { ProjectConfigurationPanel } from './ProjectConfigurationPanel';
+import { SessionCollaborationPanel } from './SessionCollaborationPanel';
+import type { AutonomySessionScope } from '@shared/types/identity-scope';
 
 export function SystemPortfolioPanel() {
   const { t, i18n } = useTranslation('agents');
@@ -19,6 +22,26 @@ export function SystemPortfolioPanel() {
   const [controlBusy, setControlBusy] = useState(false);
   const [controlError, setControlError] = useState(false);
   const [dispatches, setDispatches] = useState<Record<string, string>>({});
+  const [collaborationScope, setCollaborationScope] = useState<AutonomySessionScope>();
+  useEffect(() => {
+    let revision = 0;
+    const read = async (invalidate = true) => {
+      const token = ++revision;
+      if (invalidate) setCollaborationScope(undefined);
+      try {
+        const result = await hostApi.sessions.collaborationSender();
+        if (token === revision) setCollaborationScope(previous => JSON.stringify(previous) === JSON.stringify(result.source?.scope)
+          ? previous : result.source?.scope);
+      } catch { if (token === revision) setCollaborationScope(undefined); }
+    };
+    const navigation = hostEvents.onWorkspaceNavigationChanged(() => { void read(); });
+    const reconnect = hostEvents.onGatewayStatus(status => { if (status.state === 'running') void read(); });
+    const sessions = hostEvents.onGatewayNotification(event => {
+      if (event.method?.startsWith('sessions.') || event.method?.startsWith('session.')) void read(false);
+    });
+    void read();
+    return () => { revision++; navigation(); reconnect(); sessions(); };
+  }, []);
   useEffect(() => {
     let cancelled = false;
     void refresh();
@@ -84,6 +107,7 @@ export function SystemPortfolioPanel() {
       {loading && <p role="status">{t('portfolio.loading')}</p>}
       {unavailable && <p role="status" className="text-amber-700 dark:text-amber-400">{t('portfolio.listUnavailable')}</p>}
       {!loading && !unavailable && projects.length === 0 && <p role="status">{t('portfolio.empty')}</p>}
+      <SessionCollaborationPanel requester={collaborationScope} />
       <div className="divide-y divide-border rounded-lg border border-border bg-background">
         {projects.map(({ profile, snapshot, loading: reading, unavailable: failed }) => {
           const canOpen = !failed && snapshot && ['ready', 'paused'].includes(snapshot.coordinator.state);

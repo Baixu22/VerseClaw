@@ -431,15 +431,10 @@ import {
   shouldWarnEmbeddedRunStageSummary,
 } from "./attempt-stage-timing.js";
 import { buildAttemptSystemPrompt } from "./attempt-system-prompt.js";
-import {
-  restoreTaskModelContext,
-  finishPersistentTaskRun,
-  createTaskModelUsageRecorder,
-} from "../../../../../shared/task-system/runtime.js";
-import {
-  createExecutionTaskGuard,
-  wrapReviewerReadConfirmation,
-} from "../../execution-task-guard.js";
+import { restoreTaskModelContext, finishPersistentTaskRun, createTaskModelUsageRecorder } from "../../../../../shared/task-system/runtime.js";
+import { createExecutionTaskGuard, wrapReviewerReadConfirmation } from "../../execution-task-guard.js";
+import { withSessionMaterialPromptUse } from "../../session-collaboration-material-prompt.js";
+import type { StreamFn } from "../../runtime/index.js";
 import { flushEmbeddedAttemptTrajectoryRecorder } from "./attempt-trajectory-flush-cleanup.js";
 import {
   assembleAttemptContextEngine,
@@ -3585,6 +3580,11 @@ export async function runEmbeddedAttempt(
             params.config?.diagnostics?.otel?.enabled === true &&
             isDiagnosticFlagEnabled("trace.cost-sampling", params.config),
           nextCallId: () => `${params.runId}:model:${(diagnosticModelCallSeq += 1)}`,
+          ...(!isRawModelRun && params.sessionKey && params.sessionId ? {
+            wrapCall: (stream: StreamFn, callId: string) => withSessionMaterialPromptUse(stream, {
+              runId: params.runId, runSessionKey: params.sessionKey, agentSessionId: params.sessionId, config: params.config,
+            }, taskUsageCallKey(callId), toolSearchTargetTranscriptProjections),
+          } : {}),
           onUsageStarted: ({ callId }) => {
             if (experienceCatalog) {
               const snapshot = listContextFinalSnapshots(params.runId).filter(item =>
@@ -3592,7 +3592,8 @@ export async function runEmbeddedAttempt(
               if (snapshot) experienceUsageCalls.set(callId, snapshot.modelCallIndex);
             }
             try {
-              taskModelUsage.start(taskUsageCallKey(callId), params.provider, params.modelId);
+              taskModelUsage.start(taskUsageCallKey(callId), params.provider, params.modelId,
+                params.inputProvenance?.collaboration ? 'coordination' : undefined, params.attemptIndex ?? 0);
             } catch (error) {
               log.warn(`task model usage start unavailable: ${String(error)}`);
             }

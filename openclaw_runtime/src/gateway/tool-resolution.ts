@@ -8,6 +8,7 @@ import {
   resolveSubagentToolPolicyForSession,
 } from "../agents/agent-tools.policy.js";
 import { createOpenClawTools } from "../agents/openclaw-tools.js";
+import { resolveSandboxRuntimeStatus } from "../agents/sandbox/runtime-status.js";
 import {
   isSubagentEnvelopeSession,
   resolveSubagentCapabilityStore,
@@ -112,6 +113,8 @@ export function resolveGatewayScopedTools(params: {
     store: subagentStore,
   });
   const excludedToolNames = params.excludeToolNames ? Array.from(params.excludeToolNames) : [];
+  const sandbox = resolveSandboxRuntimeStatus({ cfg: params.cfg, sessionKey: params.sessionKey });
+  const sandboxPolicy = sandbox.sandboxed ? sandbox.toolPolicy : undefined;
   const surface = params.surface ?? "http";
   const gatewayToolsCfg = params.cfg.gateway?.tools;
   const defaultGatewayDeny =
@@ -130,6 +133,7 @@ export function resolveGatewayScopedTools(params: {
       persistedWorkspaceDir: sessionEntry?.workspaceDir,
     }) ?? resolveAgentWorkspaceDir(params.cfg, agentId ?? resolveDefaultAgentId(params.cfg));
   const explicitDenylist = collectExplicitDenylist([
+    sandboxPolicy,
     profilePolicy,
     providerProfilePolicy,
     globalPolicy,
@@ -148,6 +152,7 @@ export function resolveGatewayScopedTools(params: {
   // pass so child sessions inherit the actual parent tool surface.
   const inheritedToolAllowlist: string[] = [];
   const shouldInheritEffectiveToolAllowlist = [
+    sandboxPolicy,
     profilePolicy,
     providerProfilePolicy,
     globalPolicy,
@@ -161,6 +166,7 @@ export function resolveGatewayScopedTools(params: {
   ].some(hasRestrictiveAllowPolicy);
 
   const allTools = createOpenClawTools({
+    sandboxed: sandbox.sandboxed,
     agentSessionKey: params.sessionKey,
     sessionId: sessionEntry?.sessionId,
     agentChannel: params.messageProvider ?? undefined,
@@ -181,6 +187,7 @@ export function resolveGatewayScopedTools(params: {
     config: params.cfg,
     workspaceDir,
     pluginToolAllowlist: collectExplicitAllowlist([
+      sandboxPolicy,
       profilePolicy,
       providerProfilePolicy,
       globalPolicy,
@@ -218,6 +225,7 @@ export function resolveGatewayScopedTools(params: {
       }),
       { policy: subagentPolicy, label: "subagent tools.allow" },
       { policy: inheritedToolPolicy, label: "inherited tools" },
+      { policy: sandboxPolicy, label: "sandbox tools" },
     ],
   });
 

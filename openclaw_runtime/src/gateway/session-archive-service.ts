@@ -37,7 +37,7 @@ import {
   type SessionRestoreOperationManifest,
 } from "./session-mutation-operation-journal.js";
 
-import { readSessionArchiveIndex, resolveSessionArchiveIndexPath, upsertArchiveEntry, removeArchiveEntry } from "./session-archive-index.js";
+import { readSessionArchiveIndex, resolveSessionArchiveIndexPath, upsertArchiveEntry, removeArchiveEntry, resolveArchivedSessionId } from "./session-archive-index.js";
 import type { SessionArchiveIndex } from "./session-archive-index.js";
 export { readSessionArchiveIndex, resolveSessionArchiveIndexPath, resolveSessionArchiveIndexPathForAgent, filterArchivedSessionStore } from "./session-archive-index.js";
 
@@ -143,11 +143,6 @@ function resolveArchivedTranscriptPath(livePath: string): string {
     : `${livePath}.archived.jsonl`;
 }
 
-function resolveArchivedSessionId(transcriptPath: string): string | undefined {
-  const match = path.basename(transcriptPath).match(/^(.+)\.archived\.jsonl$/);
-  return match?.[1] && isNonEmptyString(match[1]) ? match[1] : undefined;
-}
-
 function resolveContainedPath(sessionsDir: string, candidate: string): string {
   const resolvedDir = path.resolve(sessionsDir);
   const resolved = path.resolve(resolvedDir, candidate);
@@ -195,11 +190,20 @@ function buildRestoredEntry(
   snapshot: SessionEntry | { key: string },
   sessionId: string,
   liveTranscriptPath: string,
+  previousSessionId: string,
 ): SessionEntry {
   const now = Date.now();
-  const base = isRecord(snapshot) ? snapshot : {};
+  const base: UnknownRecord = isRecord(snapshot) ? snapshot : {};
   return {
     ...(base as SessionEntry),
+    referenceRestoreLineage: {
+      generation: sessionId,
+      previousGenerations: [...new Set([
+        ...((base as SessionEntry).referenceRestoreLineage?.generation === previousSessionId
+          ? (base as SessionEntry).referenceRestoreLineage!.previousGenerations : []),
+        previousSessionId,
+      ])],
+    },
     sessionId,
     sessionFile: path.basename(liveTranscriptPath),
     sessionStartedAt: now,
@@ -498,6 +502,7 @@ async function archiveSessionMutation(input: {
 }
 
 async function restoreSessionMutation(input: {
+  expectedSessionGeneration?: string;
   cfg: OpenClawConfig;
   key: string;
   operationId: string;
@@ -587,6 +592,9 @@ async function restoreSessionMutation(input: {
         "Archived snapshot and transcript filename have no recoverable generation",
       );
     }
+    if (input.expectedSessionGeneration && previousSessionId !== input.expectedSessionGeneration) {
+      return refuseBeforeIntent(operationId, canonicalKey, 'Archived session generation changed');
+    }
     const sessionId = randomUUID();
     let liveTranscriptPath: string;
     try {
@@ -613,6 +621,7 @@ async function restoreSessionMutation(input: {
         archiveEntry.sessionsJsonSnapshot,
         sessionId,
         liveTranscriptPath,
+        previousSessionId,
       ),
     };
     try {
@@ -623,6 +632,9 @@ async function restoreSessionMutation(input: {
     }
   }
 
+  if (input.expectedSessionGeneration && manifest.previousSessionId !== input.expectedSessionGeneration) {
+    return fail('conflict', 'Restore operation belongs to another archived generation');
+  }
   if (!journal) return fail("unavailable", "restore journal is unavailable", true);
   try {
     const sessionsDir = path.dirname(path.resolve(storePath));

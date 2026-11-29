@@ -37,7 +37,10 @@ type PersistedUserTurnMediaFields = {
 
 export type PersistedUserTurnMessage = Extract<AgentMessage, { role: "user" }>;
 
+import type { SessionReferenceReceipt } from '../../../shared/types/session-reference.js';
+
 export type UserTurnInput = {
+  sessionReferences?: SessionReferenceReceipt[];
   text?: string | null;
   media?: readonly PersistedUserTurnMediaInput[] | null;
   timestamp?: number;
@@ -311,6 +314,7 @@ function buildPersistedUserTurnMessage(params: UserTurnInput): PersistedUserTurn
     timestamp: params.timestamp ?? Date.now(),
     ...(params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : {}),
     ...mediaFields,
+    ...(params.sessionReferences?.length ? { sessionReferences: params.sessionReferences } : {}),
   } as PersistedUserTurnMessage;
   return applyInputProvenanceToUserMessage(message, params.provenance) as PersistedUserTurnMessage;
 }

@@ -46,6 +46,12 @@ afterEach(() => {
 });
 
 describe('persistent user message queue', () => {
+  it('preserves reference generations and original read authorization across restart', () => {
+    const referenceRead = { references: [{ reference: 'agent:main:source', expectedSessionGeneration: 'source-generation' }], senderGeneration: 'sender-generation', canRead: false };
+    enqueueUserMessage('agent:main:queued', { text: 'Continue this reference', referenceRead });
+    closeOpenClawStateDatabaseForTest();
+    expect(drainUserMessages('agent:main:queued')).toMatchObject([{ text: 'Continue this reference', referenceRead }]);
+  });
   it('retries persisted input after the logical reply owner finishes following its embedded handle', async () => {
     const sessionKey = 'agent:main:reply-owner-queue';
     const operation = replyRunRegistry.begin({ sessionKey, sessionId: 'queue-generation', resetTriggered: false });

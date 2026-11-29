@@ -74,7 +74,16 @@ import type {
   MemorySurfaceSnapshot,
   MemorySurfaceSource,
 } from '../types/memory';
-import type { SessionActivitySnapshot } from '../types/session-activity';
+import type { SessionActivitySnapshot, SessionActivityReadQuery } from '../types/session-activity';
+import type { SessionCollaborationQuery, SessionCollaborationPage } from '../types/session-collaboration';
+import type { SessionCollaborationWatch, SessionCollaborationWatchResult } from '../types/session-collaboration-watch';
+import type { SessionCollaborationMessageInput, SessionCollaborationMessageReceipt, SessionCollaborationMessageQuery, SessionCollaborationMessagePage } from '../types/session-collaboration-message';
+import type { AutonomySessionScope } from '../types/identity-scope';
+import type { SessionCollaborationTaskContext } from '../types/session-collaboration-context';
+import type { SessionCollaborationHints } from '../types/session-collaboration-hints';
+import type { SessionCollaborationMaterialPage, SessionCollaborationMaterialPresentation, SessionCollaborationMaterialQuery } from '../types/session-collaboration-material';
+import type { SessionCollaborationUsage, SessionCollaborationUsageQuery } from '../types/session-collaboration-usage';
+import type { SessionCollaborationResourceQuery, SessionCollaborationResources } from '../types/session-collaboration-resources';
 import type {
   SessionDelegationPayload,
   SessionDelegationResult,
@@ -824,6 +833,7 @@ export type SessionActivitySnapshotResult = HostSuccess & {
   snapshot: SessionActivitySnapshot;
   runtimeAvailable: boolean;
 };
+export type SessionCollaborationQueryResult = HostSuccess & { page: SessionCollaborationPage };
 export type WorkspaceWebPreviewStartPayload = {
   mode?: WorkspacePreviewMode;
   targetPath?: string;
@@ -3011,6 +3021,12 @@ export type ImageGenerationTestResult = {
   result?: unknown;
 };
 
+export type SessionReferenceResolvePayload = import('../types/session-reference').SessionReferenceInput & { includeHistory?: boolean };
+export type SessionReferenceResolveResult = HostSuccess & {
+  reference: import('../types/session-reference').SessionReference;
+  messages?: RawMessage[];
+};
+
 export type SessionHistoryPayload = {
   sessionKey?: string;
   agentId?: string;
@@ -3036,6 +3052,7 @@ export type SessionSendWorkerPayload = {
   message: string;
   idempotencyKey: string;
   mode: 'send' | 'steer';
+  expectedRunId?: string;
 };
 export type SessionSendWorkerResult = HostSuccess & { phase: 'accepted' | 'queued' | 'steered' | 'rejected' | 'unknown'; run?: ScopedRunId; receipt?: { idempotencyKey: string; source: 'runtime-ack' | 'runtime-intervention'; queueItemId?: string } };
 export type SessionSummariesPayload = { sessionKeys?: string[]; limit?: number };
@@ -3058,7 +3075,7 @@ export type SessionArchivePayload = {
   originalWorkspaceId?: string | null;
   originalFolderId?: string | null;
 };
-export type SessionRestorePayload = { id: string; resumeOperationId?: string };
+export type SessionRestorePayload = { id: string; resumeOperationId?: string; expectedSessionGeneration?: string };
 export type SessionPermanentDeletePayload = { id: string };
 export type SessionListArchivedPayload = { agentId?: string };
 export type SessionListArchivedResult = HostSuccess & {
@@ -3231,6 +3248,9 @@ export type SessionExpandSelectorResult = HostSuccess & {
 export type SessionLongTaskControlPayload = SessionCompactionPayload;
 export type SessionLongTaskControlHistoryPayload = SessionCompactionPayload & {
   limit?: number;
+};
+export type SessionLongTaskControlHistoryQuery = SessionLongTaskControlHistoryPayload & {
+  guideReceipt?: { id: string; workspaceId: string; sessionGeneration: string; runId: string };
 };
 export type SessionLongTaskControlStatusResult = HostSuccess & LongTaskControlStatus;
 export type SessionLongTaskControlHistoryResult = HostSuccess & {
@@ -3641,6 +3661,7 @@ export type ChatCapabilityActionResult = {
 };
 export type ChatSendWithMediaPayload = {
   sessionKey: string;
+  sessionReferences?: import('../types/session-reference').SessionReferenceInput[];
   workspaceId?: string | null;
   message?: string;
   deliver?: boolean;
@@ -3649,6 +3670,7 @@ export type ChatSendWithMediaPayload = {
   expectedSessionGeneration?: string;
   media?: ChatMediaItem[];
   inputMode?: ChatInputMode;
+  expectedGuideRunId?: string;
   knowledgeScope?: WorkspaceKnowledgeScope;
   knowledgeMode?: KnowledgeInvocationMode;
   knowledgeReferences?: ChatKnowledgeReference[];
@@ -3666,6 +3688,7 @@ export type ChatSendWithMediaPayload = {
   runtimeIntensity?: RuntimeIntensityPreference;
 };
 export type ChatSendWithMediaResult = HostSuccess & {
+  sessionReferences?: import('../types/session-reference').SessionReferenceReceipt[];
   result?: { runId?: string };
   denial?: {
     code: 'TOKEN_BUDGET_EXCEEDED' | 'COST_BUDGET_EXCEEDED';
@@ -5978,6 +6001,12 @@ export type HostApiContract = {
   };
   sessionActivity: {
     snapshot: (payload: SessionActivitySnapshotPayload) => SessionActivitySnapshotResult;
+    read: (payload: SessionActivityReadQuery) => SessionActivitySnapshotResult;
+    query: (payload: SessionCollaborationQuery) => SessionCollaborationQueryResult;
+    modelUsage: (payload: SessionCollaborationUsageQuery) => HostSuccess & { usage: SessionCollaborationUsage };
+    resources: (payload: SessionCollaborationResourceQuery) => HostSuccess & { resources: SessionCollaborationResources };
+    watch: (payload: SessionCollaborationWatch) => HostSuccess & { watch: SessionCollaborationWatchResult };
+    cancelWatch: (payload: { id: string; query: SessionCollaborationQuery }) => HostSuccess & { cancelled: boolean };
   };
   git: {
     init: () => GitOperationResult;
@@ -6303,12 +6332,20 @@ export type HostApiContract = {
     testImageGeneration: (payload: ImageGenerationTestPayload) => ImageGenerationTestResult;
   };
   sessions: {
+    collaborationSender: () => HostSuccess & { source: { scope: AutonomySessionScope; name: string } | null; reason?: string };
+    collaborationContext: (payload: SessionCollaborationQuery) => HostSuccess & { taskContext: SessionCollaborationTaskContext };
+    collaborationHints: (payload: SessionCollaborationQuery) => HostSuccess & { hints: SessionCollaborationHints };
+    collaborationMaterials: (payload: SessionCollaborationMaterialQuery) => HostSuccess & { materials: SessionCollaborationMaterialPage };
+    presentCollaborationMaterial: (payload: SessionCollaborationMaterialPresentation) => HostSuccess & { recorded: boolean };
+    collaborationMessages: (payload: SessionCollaborationMessageQuery) => HostSuccess & { messages: SessionCollaborationMessagePage };
+    sendCollaborationMessage: (payload: SessionCollaborationMessageInput & { expectedSource: AutonomySessionScope }) => HostSuccess & { receipt: SessionCollaborationMessageReceipt | null; phase: SessionCollaborationMessageReceipt['phase']; error?: string };
     delegate: (payload: SessionDelegationPayload) => SessionDelegationResult;
     dispatchPlanTask: (payload: ProjectPlanDispatchPayload) => SessionDelegationResult;
     dispatchSystemProject: (payload: SystemProjectDispatchPayload) => SessionDelegationResult;
     delete: (payload: SessionDeletePayload) => SessionDeleteResult;
     rename: (payload: SessionRenamePayload) => HostSuccess;
     summaries: (payload?: SessionSummariesPayload) => SessionSummariesResult;
+    resolveReference: (payload: SessionReferenceResolvePayload) => SessionReferenceResolveResult;
     history: (payload: SessionHistoryPayload) => SessionHistoryResult;
     sendWorker: (payload: SessionSendWorkerPayload) => SessionSendWorkerResult;
     patchThinking: (payload: SessionPatchThinkingPayload) => HostSuccess & { result?: unknown };
@@ -6320,7 +6357,7 @@ export type HostApiContract = {
     recallOriginal: (payload: SessionRecallOriginalPayload) => SessionRecallOriginalResult;
     expandSelector: (payload: SessionExpandSelectorPayload) => SessionExpandSelectorResult;
     longTaskControlStatus: (payload: SessionLongTaskControlPayload) => SessionLongTaskControlStatusResult;
-    longTaskControlHistory: (payload: SessionLongTaskControlHistoryPayload) => SessionLongTaskControlHistoryResult;
+    longTaskControlHistory: (payload: SessionLongTaskControlHistoryQuery) => SessionLongTaskControlHistoryResult;
     resumeCheckpoints: (payload: SessionLongTaskControlHistoryPayload) => SessionResumeCheckpointsResult;
     restoreCheckpoint: (payload: SessionRestoreCheckpointPayload) => SessionRestoreCheckpointResult;
     checkpointDiff: (payload: SessionRestoreCheckpointPayload) => SessionCheckpointDiffResult;

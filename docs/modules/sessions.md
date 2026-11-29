@@ -1,5 +1,9 @@
 # 会话、运行与连续性
 
+
+
+最后一次异步来源读取完成后，查询会用当前 visibility、A2A allow 与 sandbox 策略再次核对已读取候选。读取期间撤销访问返回 `unavailable/not-visible`，并清除结果、分页游标和读取计数。
+
 > 面向问题：Session、Run、Task、Workspace 分别是什么？聊天记录怎样保存和恢复？fork、handoff、archive、delete 和 checkpoint 各自改变哪些事实？
 
 ## 1. 五个对象不能混写
@@ -20,7 +24,63 @@ agent:<agentId>:<suffix>
 
 默认主会话是 `agent:main:main`。session key 不是 runId，也不是 Task Ledger node id。session stop 不完成任务；archive 不删除任务；run abort 不替代 session stop。
 
+### 跨会话身份读取
+
+`hostApi.sessionActivity.read({ scope, expectedBindingRevision?, expectedExecution? })` 读取显式的 workspace/project、sessionKey 和 sessionGeneration。Main 使用 typed `host:invoke`，经自己的 Gateway WebSocket 调用已有 `session.activitySnapshot`；Runtime 从原 SessionStore 和运行 registry 取得当前身份，并从执行域与 TaskSystem 读取原任务引用。
+
+`snapshot.readModel.sources` 分别标明会话、ScopedRun、任务、执行域、Workspace binding 和后台来源。`ready` 是已读事实，`empty` 是 owner 确认的空任务或无当前运行；`not_read` 表示尚未查询，`unavailable` 表示 owner 缺失或不可读，`stale` 表示代次或绑定已改变，`unknown` 表示缺少身份核验依据。消费者按来源状态读取值与 `readAt`。
+
+同 key 跨工作区、旧 generation、旧执行域或绑定 revision 会被拒绝。Runtime 读取后复核 session 与执行域，Main 在异步返回边界再次核对，reset 会丢弃整份旧关联。查询使用现有 SQLite 的只读连接；Workspace 选择、会话、任务、模型配置与资源准入保持原 owner 状态。
+
 ## 2. 持久化模型
+
+### 会话发现与轻量详情
+
+`hostApi.sessionActivity.query({ requester, workspace?, target?, search?, fields?, limit?, cursor? })` 与 agent 的 `sessions_list({ collaboration: true })` 消费同一读取合同。`requester` 绑定原 workspace/project/sessionKey/generation，`target` 固定详情的目标范围；`workspace` 过滤项目，`search` 匹配会话 metadata 与原 TaskSystem 目标。
+
+列表默认 20 条，最多 50 条，单次检查最多 100 个可见候选。游标绑定读取者、过滤条件、可见候选和原 metadata 身份，metadata 或读取策略变化、reset 均返回 stale。字段可选择 goal、tasks、run、actions、origin、execution；未选择的字段为 not_read。目标摘要最多 512 个 Unicode 字符，原任务 digest/revision 与详情引用保留，完整任务目标可通过 A1 `read` 接口按需取得。
+
+agent 使用 `session_status({ readOnly: true, scope: row.detail.scope })` 读取目标详情；不指定 scope 时读取当前运行的会话。只读模式拒绝模型更改，跳过转录用量与状态卡的配置写入。读取结果包含原任务目标、writer/observer 引用、ScopedRun、实际工具/进程动作和逐来源状态。
+
+查询先应用既有 visibility、A2A allow 与 sandbox 读取策略，再读取任务和动作；它不读取完整 transcript，不调用摘要模型，也不切换活动工作区。实际动作从原 session-task effect request 和 bash process owner 投影，工具的 ScopedRun 使用 Main 原准入结果；待准入、缺少归属或运行中尚未观测到动作时保留 unknown。同 key/generation 的准入工作区或项目不符返回 unavailable/scope-mismatch。搜索无法核验的目标计入 unknownMatches；每个执行根在一次查询中只尝试一个任务连接，旧 schema 保持原数据并返回 unavailable。
+
+协作模式使用上述 workspace、search、fields、limit、cursor 参数；混入旧列表模式的过滤或转录参数会被拒绝。Main、UI 和工具共同校验返回范围、字段选择与读取预算，缺少 session owner 的行不携带任务或运行事实。
+
+回复的旧 requester、当前会话行或详情代次返回 `stale/generation-changed`，同代范围不符返回 `stale/scope-mismatch`。`not_read` 的 `readAt` 为 null，未知搜索匹配保留 unknown；重复会话行、未知原因码和失败页的分页游标被共同拒绝为 `unknown/protocol-unverified`。
+
+Workspace、Gateway 或 Host 读取失败返回 `unavailable/owner-unavailable`；读取已返回但合法页缺失时为 `unknown/protocol-unverified`。Main、UI 与只读会话工具保留请求者身份并清除事实和分页，参数与发送者身份仍在读取前校验。
+
+`sessions_watch({ scope, condition, run?, cursor?, timeoutMs? })` 与 typed `sessionActivity.watch` 按原 owner 条件等待。`run-terminal` 使用原 ScopedRun，`task-receipt` 等待 TaskSystem 回执，`idle` 仅表示会话空闲；`changed` 和 `blocking-changed` 补读已变化的原来源。单次最长 25 秒，返回游标可供重连与去重；页面卸载通过 `cancelWatch` 释放该读取者的等待，不发送消息或调用目标模型。
+
+系统总览和项目会话面板提供同一个会话协作视图，可搜索其他会话的目标、查看已观测动作并选中来源详情。列表分页读取，详情和历史按需打开；更新保留搜索、选择和键盘焦点。会话、worker 历史和任务入口使用既有导航，来源未读取或不可用时显示相应状态。
+
+协作消息使用 finding、status、request、handoff、result 用途和稳定意图 ID，携带源目标会话代次及原任务/证据引用。工具的来源绑定当前运行，Main 发送入口读取活动 Workspace/Session owner，并核对用户预览的源 scope。消息仍是 inter_session 数据；同 ID 异内容、过期意图、旧代和失效任务引用被原发送入口拒绝。
+
+消息意图在原 shared state SQLite 中保留首次来源和派发回执。相同意图重试返回原记录；缺失派发回执时保持 unknown。`sessions.collaborationMessages` 按当前读取者和目标 scope 分页读取有界摘要，指定原 ID 后读取完整意图与回执；读取不创建数据库或修改投递状态。
+
+选中会话后可展开消息区，查看用途、发件/收件代次、投递阶段、原正文和回复。发送前预览 Main 当前来源；草稿按源目标完整身份保留，明确接受后清空。unknown 保留原 ID 与内容，使用“回读原回执”核对结果。原会话控制目录继续打开对应 owner 的引导、分支、接力和迁移入口。
+
+同源目标代次、任务和完全相同内容的 finding/status 突发由原消息 owner 合并，回执携带 coalescedTo 原意图引用；request/handoff/result 保持独立。实际协作模型调用在原 Task Trace 标记 coordination，原价格、用量、预算和队列决定继续由各自 owner 提供。
+
+`sessions.collaborationContext` 读取当前目标 scope 的原 TaskSystem 合同、checkpoint、证据和有界上下文。Main 在读取前后核对活动读取者，切换工作区或会话换代会丢弃旧结果。observer 保留只读引用身份，读取不取得 claim；旧 Ledger WorkingContext 在缺少已验证关联时显示 association-not-verified，不隐式桥接或迁移。
+
+系统页的材料查询使用 Main 返回的实际活动读取者，并保留所选材料来源。模型消费和响应记录绑定请求开始时的模型调用回执，会话切换任务后仍归入原任务。
+
+模型载荷的异步处理结束后再次核对材料来源和有效状态，移除已撤销、过期或来源失效的正文。来源会话删除后，留存材料仍受当前会话可见性、跨 agent 和 sandbox 策略约束。
+
+`task_control.publishMaterial` 将当前任务的事实、主张、决策候选、产物、冲突和交接记录发布到原 TaskSystem。发布携带稳定 `material.id`、摘要、证据引用、敏感性及可选适用条件和到期时间。来源绑定当前运行与会话代次。摘要字节或产物哈希经当前任务证据确认后可标为 `evidence-backed`，缺少对应证据的事实保留为 `claim`。相同意图重试返回首次发布回执。
+
+在会话协作面板展开“共享材料”，可按任务、文件、主题或证据查询当前工作区内可见会话的材料。列表提供有界摘要和分页，选中后按原材料版本读取完整摘要、适用条件、产物哈希与证据引用。详情加载时折叠面板会保留当前读取，重新展开后显示原选中版本；新的搜索和选择会使旧请求失效。受限材料仅由原发布会话代次读取。模型可通过 `sessions_list({ materials: { search, taskNodeId, file, evidenceRef } })` 使用同一入口，详情传入结果中的 `source` 作为 `target`，并附原 `ref`。
+
+发布替代版本时使用新的材料 ID，并在 `supersedes` 指明原版本。冲突记录以 `conflictsWith` 保存各方引用；已核实材料的替代同样需要可核实证据。冲突历史按有界扫描读取，预算耗尽且未确认到有效冲突时状态保留为 `unknown`。当前任务 writer 可通过 `revokeMaterial` 携带原引用和原因撤销。材料面板跟踪所选版本的状态变化，任务修订、证据或产物变化、期限和来源缺失分别回读。源会话删除后，关联同一任务的授权读者可按原引用查看留存证据回执。
+
+模型工具的持久回复保存材料引用。模型在当次运行中选中原版本后，运行时先完成载荷回调，再从实际请求中识别原引用、核对可见性和材料状态，并在现有工具回复预算内带入内容。最终选择由原 owner 在一次有界批次中读取，正文保留主张或证据已核实的标签。JSON 格式变化不影响核验；丢失引用结构的文本不带入材料正文。原生 Ollama 等待载荷处理完成后发送结果，诊断字节数按最终请求计算。Task Trace 分别保留检索候选、实际打开的界面详情、模型引用、请求所带材料和已收到的响应摘要哈希。
+
+选中会话后展开“模型消耗”，可以分别查看当前代次会话累计、任务子树和当前或最近有记录的运行。会话累计从原 transcript 中读取该代次的模型回复，跳过 fork 继承片段和重复调用；任务和运行消耗读取去重后的 Task Trace 调用回执。缓存读取、写入、已知费用小计、价格版本和协调分类随来源展示，尚未结算、缺价与冲突各自保留对应状态。
+
+展开资源详情可以读取所选会话代次的进程树、终端句柄、预留端口、受管工作树和准入队列。收集结束后再次核对读取者身份与会话可见性；读取期间权限撤销、读取者换代或工作区变化会清除原资源详情。每个来源显示采样时间，进程树按 PID 与创建标记去重，过期或无法核对的测量显示来源状态。Gateway 进程按共享资源呈现，终端的计数来自原句柄。只带逻辑会话标识的端口、浏览器和辅助进程使用未知状态。
+
+资源详情按宿主、项目和会话显示 provider 已花费、预留、活动调用和未知计数。准入区分别显示关闸、等待、活动许可和关闸期间拒绝数。模型消耗区提供排队、执行、验证、恢复时长及原任务入口，协调调用仍可按原运行和尝试下钻。
 
 核心实现：
 
@@ -402,3 +462,29 @@ Chat activity panel 只把与当前 workspace/run/gateway generation 匹配的�
 - 当前结论：**可重建会话索引与会话能力预设均为 NO-GO**，原因是缺少实测查询压力与消费需求语料，而不是技术不可行。
 - 本决策不新增索引、store、adapter 或 preset；冻结 `SessionEffectivePolicy` 语义，不建多机 SessionStore 适配器。
 - 重开条件与未来写集/owner 见决策记录第 3、5 节。
+
+## 协作提示
+
+选中会话后展开“协作提示”，按需读取原 TaskSystem 的当前任务、依赖状态、领取者、租约时间和未结算操作。与活动会话引用同一任务修订时明确标注；两任务记录过同一 checkpoint 文件时列出产物引用，实际写入资格继续由原任务领取和执行入口核对。准入观测来自 SessionAdmissionRegistry，区分在途许可与清退等待。
+
+“打开任务”跳转到原任务入口；提示读取与刷新不领取任务、不派发模型、不修改租约或资源。模型可调用 `sessions_list({ coordination: { target } })` 读取同一观测，target 使用发现结果中的完整会话作用域。权限或代次变化后清除旧结果。
+
+切换活动工作区或会话时，提示清除上一个读取者的观测并重新读取；切换期间仍在途的结果会失效。
+
+“连续性与恢复”读取原 TaskSystem 转移事件中的来源代次、任务修订和最多四个材料版本引用。历史位置分支只保留该位置之前的材料；分支仍为只读任务观察者。接力与环境迁移的状态来自原工作区操作日志，草稿只显示保留状态，恢复沿原 operationId 和会话入口执行。检出目录以摘要标识显示。
+
+同逻辑会话迁移后的内部材料读取，要求当前任务存在对应迁移引用，并继续验证材料版本、撤销状态和工作区权限。受限材料与跨工作区材料沿用原权限规则，引用不会授予访问或写入资格。材料的来源 run 和代次保持原值。
+
+协作页面使用窗口 sessionStorage 恢复有界界面状态：最多 64 个非空草稿、64 个视图选择和64个已确认订阅游标。草稿键包含真实发送者、目标的完整作用域和代次；发送前同步保存，存储失败时保留当前输入并停止发送。重载时“发送中”恢复为“结果未知”，沿原 ID 查询持久回执；原 owner 确认不存在后才提供原意图重试。该恢复范围是同一窗口重载，关闭窗口后的草稿由窗口生命周期管理。
+
+订阅游标在消费者成功处理结果后保存，重连和重载均使用原查询、条件、运行/材料引用对应的游标。消息、权限和材料正文不写入恢复快照；来源重置、不可读或读取者导航时清除显示内容并由原 Host/Gateway 路径复核。
+
+本窗口草稿列表保留原来源、目标和代次，换代后仍可查看与明确清除本地副本。清除不调用发送或取消消息。通知确认位置写入失败时保留上次已保存游标、暂停订阅并显示提示，重连或重新打开详情后重试。
+
+协作消息的 Main 入口先核对活动工作区、project、sessionKey 与 generation，再读取原消息 owner；返回前重新核对读取者。消息、任务上下文、材料读取期间的导航通知会使整个请求失效，包括切走后切回；拒绝结果不携带正文、回执或分页游标。伪造回执在原消息/回复哈希校验处被拒绝，原证据继续按 TaskSystem 留存引用读取。
+
+协作资源读取使用只读会话元数据与支出记录，不初始化或修复数据库。材料在最终载荷注入时保持原工具结果的字符和序列化大小预算，超出预算保留不可用状态。D4/D5按固定输入、独立配对身份、正确结果和完整指标覆盖率复核，缺项保留证据缺口。
+
+## 协作整链检查
+
+`tests/e2e/session-collaboration-center.spec.ts` 使用两个独立会话和一个子会话，沿原 Host/Gateway 入口串联发现、终态订阅、带来源消息、共享材料消费、资源回读和重连恢复。场景记录同一候选的源码树、脚本和输入哈希、原回执、模型调用及首个失败。各项功能场景继续由对应 Electron spec 覆盖。

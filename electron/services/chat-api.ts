@@ -54,11 +54,13 @@ type ChatSendWithMediaPayload = {
   idempotencyKey?: unknown;
   handoffOperationId?: unknown;
   expectedSessionGeneration?: unknown;
+  expectedGuideRunId?: unknown;
   media?: unknown;
   inputMode?: unknown;
   knowledgeScope?: unknown;
   knowledgeMode?: unknown;
   knowledgeReferences?: unknown;
+  sessionReferences?: unknown;
   activeTaskNodeId?: unknown;
   /** Area 2 §3.2: turn-scoped model override. */
   modelRef?: unknown;
@@ -440,6 +442,13 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
       if (!sessionKey || !idempotencyKey) {
         return { success: false, error: 'Invalid chat send payload' };
       }
+      if (body.expectedGuideRunId !== undefined &&
+          (body.inputMode !== 'guide' || typeof body.expectedSessionGeneration !== 'string' ||
+            typeof body.expectedGuideRunId !== 'string' || !body.expectedGuideRunId.trim() ||
+            (Array.isArray(body.media) && body.media.length > 0) ||
+            (Array.isArray(body.knowledgeReferences) && body.knowledgeReferences.length > 0))) {
+        return { success: false, error: 'CHAT_GUIDE_SCOPE_REQUIRED' };
+      }
       const requestedReasoningEffort =
         body.reasoningEffort === undefined
           ? undefined
@@ -493,7 +502,8 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           };
         }
 
-        const earlyMockResult = body.handoffOperationId ? null : handleMockChatSend({
+        const pinnedGuide = typeof body.expectedGuideRunId === 'string';
+        const earlyMockResult = body.handoffOperationId || pinnedGuide ? null : handleMockChatSend({
           sessionKey,
           message: typeof body.message === 'string' ? body.message : '',
           deliver: body.deliver ?? false,
@@ -512,15 +522,17 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
         }) : undefined;
         if (knowledgeReadScope?.expectedSessionGeneration && typeof body.expectedSessionGeneration === 'string'
           && body.expectedSessionGeneration !== knowledgeReadScope.expectedSessionGeneration) throw new Error('Knowledge session generation changed');
-        let message = applyToolUiResponseContract(typeof body.message === 'string' ? body.message : '');
-        const continuityMessage = await applyLongSessionContinuityContext(message, {
+        const originalText = typeof body.message === 'string' ? body.message : '';
+        // An in-run guide carries the user's input. The active run already has its task context.
+        let message = pinnedGuide ? originalText : applyToolUiResponseContract(originalText);
+        const continuityMessage = pinnedGuide ? null : await applyLongSessionContinuityContext(message, {
           gatewayManager,
           sessionKey,
           workspaceId: typeof body.workspaceId === 'string' ? body.workspaceId.trim() : '',
           activeTaskNodeId: typeof body.activeTaskNodeId === 'string' ? body.activeTaskNodeId : undefined,
           knowledgeReferences,
         });
-        message = continuityMessage?.message ?? await applyTaskLedgerContext(message, body.workspaceId, body.activeTaskNodeId);
+        if (!pinnedGuide) message = continuityMessage?.message ?? await applyTaskLedgerContext(message, body.workspaceId, body.activeTaskNodeId);
         const imageAttachments: Array<Record<string, unknown>> = [];
         const fileReferences: string[] = [];
         const media = normalizeMedia(body.media);
@@ -621,7 +633,8 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
         ) {
           rpcParams.inputMode = body.inputMode;
         }
-        if (workspaceId) {
+        if (typeof body.expectedGuideRunId === 'string') rpcParams.expectedGuideRunId = body.expectedGuideRunId;
+        if (workspaceId && !pinnedGuide) {
           // Validate ownership here; the runtime restores task context at the provider boundary.
           // Keep the user's message byte-for-byte intact in the visible transcript.
           await persistentTaskChatContext(workspaceId,sessionKey,gatewayManager,typeof rpcParams.workspaceDir==='string'?rpcParams.workspaceDir:undefined);
@@ -641,6 +654,10 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           rpcParams.workspaceId = knowledgeReadScope.identity.workspaceId;
           rpcParams.workspaceDir = knowledgeReadScope.identity.workspaceDir;
           rpcParams.workspaceFingerprint = computeWorkspaceFingerprint(knowledgeReadScope.identity.workspaceDir ?? '');
+        }
+        if (body.sessionReferences !== undefined) {
+          const { normalizeSessionReferenceInputs } = await import('../../shared/types/session-reference');
+          rpcParams.sessionReferences = normalizeSessionReferenceInputs(body.sessionReferences);
         }
         // Area 2 §3.2: forward turn-scoped model override to runtime chat.send.
         // Empty/null means "no turn override" — omit so resolution falls through.
@@ -743,6 +760,10 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           labelPrefix: 'Session server',
         });
         logger.info(`[chat:sendWithMedia] RPC result: ${JSON.stringify(result)}`);
+        if (typeof body.expectedGuideRunId === 'string' &&
+            (!isRecord(result) || result.steered !== true || result.runId !== body.expectedGuideRunId)) {
+          return { success: false, error: 'CHAT_GUIDE_OUTCOME_UNCONFIRMED' };
+        }
         const response = isRecord(result) && typeof result.runId === 'string'
           ? { runId: result.runId }
           : undefined;
@@ -761,6 +782,7 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           ...(response ? { result: response } : {}),
           ...(knowledgeDenials.length > 0 ? { knowledgeDenials } : {}),
           ...(isRecord(result) && Array.isArray(result.knowledgeReferences) ? { knowledgeReferences: normalizeKnowledgeReferences(result.knowledgeReferences) } : {}),
+          ...(isRecord(result) && Array.isArray(result.sessionReferences) ? { sessionReferences: result.sessionReferences as import('../../shared/types/session-reference').SessionReferenceReceipt[] } : {}),
         };
       } catch (error) {
         logger.error(`[chat:sendWithMedia] Error: ${String(error)}`);
