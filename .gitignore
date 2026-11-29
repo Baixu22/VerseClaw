@@ -2824,6 +2824,8 @@ openclaw_runtime/_tmp_*
 !/docs/dev/project-rag/EVALUATION-CONTRACT.md
 !/docs/dev/project-rag/INDEX-LIFECYCLE-CONTRACT.md
 !/docs/dev/project-rag/RESEARCH-CONTRACT.md
+!/docs/dev/chat-session-references-design.md
+!/docs/dev/chat-session-references-acceptance.md
 # END reviewed repository inputs
 
 # Ephemeral command and acceptance runs remain local unless curated elsewhere.
@@ -2969,3 +2971,51 @@ openclaw_runtime/_tmp_*
 !/harness/specs/fixtures/recovery-contract-eval/final-20261105/legacy-report.log
 # Exact retained execution registry acceptance logs.
 # Exact retained terminal ownership acceptance logs.
+
+# Preserve the exact context acceptance logs already tracked by local main.
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/build/
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/catalog.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/comms-compare.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/comms-replay.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/harness-plan.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/harness.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/matrix/execution.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/acceptance-r3/unit.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/first-review.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/desktop-build.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/electron.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/integration-r3/unit.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final/types-r4/types.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/build/candidate.json
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/build/result.json
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/build/runtime-build.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/comms-compare.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/comms-replay.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/harness-plan.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/harness.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/lint.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/capture.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/capture/execution.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/catalog-replay.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/checks.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/controls.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/prior-matrix.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/prior-matrix/execution.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/runtime.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/selection-outputs.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/selection-replay.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/mechanism/unit.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002/types/types.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/catalog.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/comms-compare.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/comms-replay.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/harness-plan.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/harness.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/matrix.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/matrix/execution.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/acceptance-r2/unit.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/desktop-build.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/integration-r2/electron.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/integration-r2/unit.log
+!/harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128/types-r3/types.log

@@ -917,6 +917,7 @@ export const sessionsLifecycleHandlers: GatewayRequestHandlers = {
     });
     const loaded = loadSessionEntry(key, { agentId: requestedAgent.agentId });
     const result = await restoreSessionWithLifecycle({
+      expectedSessionGeneration: p.expectedSessionGeneration,
       cfg,
       key,
       operationId: p.operationId,

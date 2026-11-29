@@ -674,7 +674,7 @@
   gap: 8px;
 }
 .composer-standalone-link { outline: none; }
-.composer-standalone-link:focus-visible > :is(.composer-reference-line, .composer-session-reference) {
+.composer-standalone-link:focus-visible > .composer-reference-line {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
   border-radius: 6px;

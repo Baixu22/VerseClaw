@@ -32,6 +32,7 @@ import { toRoutePath } from './lib/settings-overlay-routing';
 import { OverlayPortalProvider } from './components/ui/overlay-portal';
 
 const Chat = lazy(() => import('./pages/Chat').then((m) => ({ default: m.Chat })));
+const SessionReferencePage = lazy(() => import('./pages/Chat/SessionReferencePage').then(m => ({ default: m.SessionReferencePage })));
 const KnowledgeChat = lazy(() => import('./pages/Chat/KnowledgeChat').then((m) => ({ default: m.KnowledgeChat })));
 const Cron = lazy(() => import('./pages/Cron').then((m) => ({ default: m.Cron })));
 const Inbox = lazy(() => import('./pages/Inbox').then((m) => ({ default: m.Inbox })));
@@ -50,7 +51,9 @@ const UNKNOWN_ROUTE_PATH = '*';
 
 function ChatRoute() {
   const location = useLocation();
-  return new URLSearchParams(location.search).get('knowledge') === 'ask' ? <KnowledgeChat /> : <Chat />;
+  const query = new URLSearchParams(location.search);
+  if (query.get('knowledge') === 'ask') return <KnowledgeChat />;
+  return query.has('session') ? <SessionReferencePage><Chat /></SessionReferencePage> : <Chat />;
 }
 
 function WorkspaceCompatibilityRoute({

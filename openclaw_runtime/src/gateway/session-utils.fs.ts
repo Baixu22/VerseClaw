@@ -691,30 +691,44 @@ export async function readRecentSessionMessagesAsync(
   sessionFile?: string,
   opts?: ReadRecentSessionMessagesOptions,
 ): Promise<unknown[]> {
+  return (await readRecentSessionMessagesWindowAsync(sessionId, storePath, sessionFile, opts)).messages;
+}
+
+/** Preserve tail-read boundaries before projection removes tool or internal messages. */
+export async function readRecentSessionMessagesWindowAsync(
+  sessionId: string,
+  storePath: string | undefined,
+  sessionFile?: string,
+  opts?: ReadRecentSessionMessagesOptions,
+): Promise<{ messages: unknown[]; truncated: boolean }> {
   const normalized = normalizeRecentSessionReadOptions(opts);
   const { maxMessages } = normalized;
   if (maxMessages === 0) {
-    return [];
+    return { messages: [], truncated: false };
   }
 
   const filePath = findExistingTranscriptPath(sessionId, storePath, sessionFile);
   if (!filePath) {
-    return [];
+    return { messages: [], truncated: false };
   }
 
   let stat: fs.Stats;
   try {
     stat = await fs.promises.stat(filePath);
   } catch {
-    return [];
+    return { messages: [], truncated: false };
   }
   if (stat.size === 0) {
-    return [];
+    return { messages: [], truncated: false };
   }
   const lines = await readRecentTranscriptTailLinesAsync(filePath, stat, {
     ...normalized,
   });
-  return parseRecentTranscriptTailMessages(lines, maxMessages);
+  const messages = parseRecentTranscriptTailMessages(lines, maxMessages + 1);
+  return {
+    messages: messages.slice(-maxMessages),
+    truncated: stat.size > normalized.maxBytes || lines.length >= normalized.maxLines || messages.length > maxMessages,
+  };
 }
 
 export async function readRecentSessionMessagesWithStatsAsync(

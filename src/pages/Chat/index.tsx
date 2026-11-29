@@ -12,6 +12,8 @@ import { useMessageViewport } from '@/hooks/use-message-viewport';
 import { classifyDerivation, type SessionDerivation } from '@shared/types/session-derivation';
 import { SessionFamilyNavigation } from '@/components/chat/SessionFamilyNavigation';
 import { MessageReferenceProvider } from '@/components/assistant-render/MessageReferences';
+import { sessionReferenceUrl } from '@/lib/session-reference-client';
+import type { SessionReferenceInput } from '@shared/types/session-reference';
 import { maskChatSecrets } from '@/lib/chat-display-text';
 import { TaskLedgerSummaryPanel } from '@/components/task-ledger/TaskLedgerSummaryPanel';
 import { useSessionReadingPosition } from './use-session-reading-position';
@@ -1102,6 +1104,16 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
       }),
     });
   }, [activeWorkspace?.id, currentSessionKey, viewRevision]);
+
+  const openReferencedSession = useCallback(async (sessionKey: string, reference?: SessionReferenceInput) => {
+    await persistCurrentWorkspaceSessionState();
+    const input = reference ?? { reference: sessionKey, expectedSessionGeneration: sessions.find(session => session.key === sessionKey)?.sessionId };
+    navigate(sessionReferenceUrl(input), { state: { sessionReferenceOrigin: {
+      url: location.pathname + location.search, sessionKey: currentSessionKey, workspaceId: activeWorkspace?.id ?? null,
+      generation: sessions.find(session => session.key === currentSessionKey)?.sessionId,
+      parent: (location.state as { sessionReferenceOrigin?: import('./SessionReferencePage').SessionReferenceOrigin } | null)?.sessionReferenceOrigin,
+    } } });
+  }, [persistCurrentWorkspaceSessionState, sessions, navigate, location.pathname, location.search, location.state, currentSessionKey, activeWorkspace?.id]);
 
   const openFamilySession = useCallback(async (sessionKey: string) => {
     const target = sessions.find((session) => session.key === sessionKey);
@@ -3488,7 +3500,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
 
   return (
     <TooltipProvider>
-    <MessageReferenceProvider sessions={sessions} labels={sessionLabels} open={openFamilySession}>
+    <MessageReferenceProvider sessions={sessions} labels={sessionLabels} open={(key, reference) => { void openReferencedSession(key, reference).catch(() => toast.error(t('sessionReference.unavailable'))); }}>
     <div
       ref={splitContainerRef}
       data-testid="chat-page"

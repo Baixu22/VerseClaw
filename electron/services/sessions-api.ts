@@ -198,6 +198,7 @@ type ParsedTranscriptLine = {
 };
 
 type SessionPayload = {
+  expectedSessionGeneration?: unknown;
   resumeOperationId?: unknown;
   id?: unknown;
   sessionKey?: unknown;
@@ -1566,11 +1567,12 @@ async function restoreSession(
       agentId: parsed.agentId,
       operationKind: 'restore',
       expectedOperationId: payload.resumeOperationId,
-      requestDigest: buildSessionMutationRequestDigest('restore', { sessionKey }),
+      requestDigest: buildSessionMutationRequestDigest('restore', { sessionKey, ...(payload.expectedSessionGeneration ? { expectedSessionGeneration: payload.expectedSessionGeneration } : {}) }),
     });
     gate = await pinMutationWorkspace(gate, getOptionalWorkspaceId(payload));
     const result = await gatewayManager.rpc<Record<string, unknown>>('sessions.restore', {
       key: sessionKey,
+      ...(typeof payload.expectedSessionGeneration === 'string' ? { expectedSessionGeneration: payload.expectedSessionGeneration } : {}),
       operationId: gate.operationId,
     }, 30_000);
     if (result?.ok === false && result.operationId === gate.operationId && result.key === sessionKey) {
@@ -2182,6 +2184,20 @@ export function createSessionsApi(ctx: {
       );
 
       return { success: true, summaries };
+    },
+    resolveReference: async (payload) => {
+      const reference = { reference: payload.reference, expectedSessionGeneration: payload.expectedSessionGeneration };
+      if (!ctx.gatewayManager) return { success: false, reference: { ...reference, status: 'unavailable' } };
+      try {
+        const result = await ctx.gatewayManager.rpc<import('@shared/host-api/contract').SessionReferenceResolveResult>('sessions.describe', {
+          key: payload.reference, includeArchived: true, referenceHistory: payload.includeHistory === true,
+          ...(payload.expectedSessionGeneration ? { expectedSessionGeneration: payload.expectedSessionGeneration } : {}),
+        }, 15_000);
+        if (!result?.reference) return { success: false, reference: { ...reference, status: 'unavailable' } };
+        return { ...result, success: true };
+      } catch {
+        return { success: false, reference: { ...reference, status: 'unavailable' } };
+      }
     },
     history: async (payload) => {
       const body = isRecord(payload) ? payload as SessionPayload : {};

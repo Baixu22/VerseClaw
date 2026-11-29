@@ -22,6 +22,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../../openclaw_runtime/src/auto-reply/dispatch.js', () => ({
   dispatchInboundMessage: vi.fn().mockResolvedValue(undefined),
 }));
+vi.mock('../../openclaw_runtime/src/gateway/chat-session-references.js', () => ({
+  prepareChatSessionReferences: vi.fn(async ({ canRead }: { canRead: boolean }) => ({
+    context: canRead ? '\nReferenced permitted history.' : '',
+    receipts: [{ reference: 'agent:main:source', status: canRead ? 'active' : 'forbidden', readStatus: canRead ? 'read' : 'forbidden', messageCount: canRead ? 1 : 0 }],
+  })),
+}));
 
 vi.mock('../../openclaw_runtime/src/gateway/chat-abort.js', async (importOriginal) => {
   const mod = await importOriginal<Record<string, unknown>>();
@@ -267,6 +273,27 @@ describe('chat.send inputMode: interrupt', () => {
 });
 
 describe('chat.send inputMode: guide', () => {
+  it('injects references into guidance and returns the actual read receipt', async () => {
+    seedLedgerRoot(SESSION_KEY);
+    const { loadSessionEntry } = await import('../../openclaw_runtime/src/gateway/session-utils.js');
+    const { prepareChatSessionReferences } = await import('../../openclaw_runtime/src/gateway/chat-session-references.js');
+    const runs = await import('../../openclaw_runtime/src/agents/embedded-agent-runner/runs.js');
+    const prior = vi.mocked(loadSessionEntry).getMockImplementation()!;
+    vi.mocked(loadSessionEntry).mockReturnValue({ cfg: {}, canonicalKey: SESSION_KEY, entry: { sessionId: 'session-1' } } as never);
+    vi.mocked(runs.resolveActiveEmbeddedRunSessionId).mockReturnValue('session-1');
+    vi.mocked(runs.isEmbeddedAgentExecutionActive).mockReturnValue(true);
+    vi.mocked(runs.queueEmbeddedAgentMessageWithOutcomeAsync).mockResolvedValue({ queued: true } as never);
+    const context = makeContext(); context.chatAbortControllers.set(RUN_ID, makeAbortEntry(SESSION_KEY));
+    const respond = vi.fn();
+    try {
+      await chatHandlers['chat.send']({ context, respond, client: { connect: { scopes: ['operator.read'] } }, isWebchatConnect: () => false,
+        params: { sessionKey: SESSION_KEY, message: 'Use this reference', inputMode: 'guide', idempotencyKey: 'reference-guide',
+          sessionReferences: [{ reference: 'agent:main:source', expectedSessionGeneration: 'source-generation' }] } } as never);
+      expect(prepareChatSessionReferences).toHaveBeenCalledWith(expect.objectContaining({ canRead: true, generation: 'session-1' }));
+      expect(runs.queueEmbeddedAgentMessageWithOutcomeAsync).toHaveBeenCalledWith('session-1', 'Use this reference\nReferenced permitted history.', expect.anything());
+      expect(respond).toHaveBeenCalledWith(true, expect.objectContaining({ steered: true, sessionReferences: [expect.objectContaining({ readStatus: 'read' })] }), undefined);
+    } finally { vi.mocked(loadSessionEntry).mockImplementation(prior); }
+  });
   it('replays the original durable guide after its run ends and rejects changed content', async () => {
     seedLedgerRoot(SESSION_KEY);
     const { loadSessionEntry } = await import('../../openclaw_runtime/src/gateway/session-utils.js');
@@ -434,6 +461,21 @@ describe('chat.send inputMode: guide', () => {
 });
 
 describe('chat.send inputMode: queue', () => {
+  it('forwards saved reference authority through the internal drain rather than public RPC params', async () => {
+    const { loadSessionEntry } = await import('../../openclaw_runtime/src/gateway/session-utils.js');
+    const runs = await import('../../openclaw_runtime/src/agents/embedded-agent-runner/runs.js');
+    const prior = vi.mocked(loadSessionEntry).getMockImplementation()!;
+    vi.mocked(loadSessionEntry).mockReturnValue({ cfg: {}, canonicalKey: SESSION_KEY, entry: { sessionId: 'session-1' } } as never);
+    vi.mocked(runs.resolveActiveEmbeddedRunSessionId).mockReturnValue(undefined);
+    const referenceRead = { references: [{ reference: 'agent:main:source', expectedSessionGeneration: 'source-generation' }], senderGeneration: 'session-1', canRead: false };
+    enqueueUserMessage(SESSION_KEY, { text: 'Queued reference', referenceRead });
+    const send = vi.spyOn(chatHandlers, 'chat.send').mockImplementation(async options => { options.respond(true, { accepted: true }); });
+    try {
+      expect(await drainQueuedUserMessagesForSession(makeContext() as never, SESSION_KEY)).toMatchObject({ drained: true });
+      expect(send).toHaveBeenCalledWith(expect.objectContaining({ client: null, queuedReferenceReads: [referenceRead],
+        params: expect.objectContaining({ message: 'Queued reference', expectedSessionGeneration: 'session-1' }) }));
+    } finally { send.mockRestore(); vi.mocked(loadSessionEntry).mockImplementation(prior); }
+  });
   it('persists the queued message and broadcasts queue status', async () => {
     seedLedgerRoot(SESSION_KEY);
     const respond = vi.fn();

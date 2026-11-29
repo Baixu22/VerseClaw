@@ -46,6 +46,15 @@ function renderInApp(ui: ReactNode) {
 }
 
 describe('conversation text', () => {
+  it('renders the read receipt on the user turn carrying the reference', () => {
+    renderInApp(<MessageReferenceProvider sessions={[]} labels={{}} open={vi.fn()}>
+      <ChatMessage message={{ role: 'user', content: 'Continue the referenced discussion.', sessionReferences: [{
+        reference: 'agent:main:review', status: 'archived', title: 'Review notes', readStatus: 'read', messageCount: 20, truncated: true,
+      }] }} />
+    </MessageReferenceProvider>);
+    expect(screen.getByTestId('session-reference-reads')).toHaveTextContent('Review notes');
+    expect(screen.getByTestId('session-reference-reads')).toHaveTextContent('20');
+  });
   it('resolves exact session IDs and keys, preserving ambiguous IDs, fenced code and existing links', () => {
     const open = vi.fn();
     const sessions = [
@@ -59,7 +68,7 @@ describe('conversation text', () => {
     const buttons = screen.getAllByRole('button', { name: /Design/ });
     expect(buttons).toHaveLength(2);
     fireEvent.click(buttons[0]);
-    expect(open).toHaveBeenCalledWith('agent:main:design');
+    expect(open).toHaveBeenCalledWith('agent:main:design', { reference: 'agent:main:design', expectedSessionGeneration: 'generation-1' });
     expect(container.querySelector('pre')).toHaveTextContent('generation-1');
     expect(container.querySelector('pre button')).toBeNull();
     expect(container).toHaveTextContent('duplicate generation-12');

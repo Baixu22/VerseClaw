@@ -4,6 +4,7 @@
  * Communicates with OpenClaw Gateway through the Main-owned host API.
  */
 import { create } from 'zustand';
+import { collectSessionReferences } from '@/lib/session-reference-input';
 import { readSessionDerivationFacts } from '@shared/types/session-derivation';
 import { getTranscriptEntryId, mergeSessionActivity, readSessionListPages } from '@/lib/session-read-model';
 import { hostApi, type ChatSendWithMediaResult, type SessionLabelSummary } from '@/lib/host-api';
@@ -525,7 +526,7 @@ function preserveKnowledgeUsage(current: RawMessage[], next: RawMessage[]): RawM
     }
     if (index < 0) continue;
     used.add(index);
-    merged[index] = { ...merged[index], _knowledgeRefs: local._knowledgeRefs, _knowledgeRunId: local._knowledgeRunId,
+    merged[index] = { ...merged[index], ...(local.sessionReferences ? { sessionReferences: local.sessionReferences } : {}), _knowledgeRefs: local._knowledgeRefs, _knowledgeRunId: local._knowledgeRunId,
       _knowledgeRequestedCount: local._knowledgeRequestedCount, _knowledgeScope: local._knowledgeScope,
       _knowledgeMode: local._knowledgeMode };
   }
@@ -4337,6 +4338,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         knowledgeScope: opts?.knowledgeScope,
         knowledgeMode: opts?.knowledgeMode,
         knowledgeReferences: opts?.knowledgeReferences,
+        sessionReferences: opts?.sessionReferences ?? collectSessionReferences(trimmed, get().sessions),
         activeTaskNodeId: opts?.activeTaskNodeId,
         modelRefOverride: opts?.modelRefOverride,
         persistModelSelection: opts?.persistModelSelection,
@@ -4386,6 +4388,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     const knowledgeMode = opts?.knowledgeMode;
     const inputMode = opts?.inputMode;
     const knowledgeReferences = opts?.knowledgeReferences;
+    const sessionReferences = opts?.sessionReferences ?? collectSessionReferences(text, get().sessions);
     const activeTaskNodeId = opts?.activeTaskNodeId;
     const modelRefOverride = opts?.modelRefOverride ?? null;
     const reasoningEffort = opts?.reasoningEffort;
@@ -4679,6 +4682,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
           knowledgeScope,
           knowledgeMode,
           ...(knowledgeReferences && knowledgeReferences.length > 0 ? { knowledgeReferences } : {}),
+          ...(sessionReferences.length ? { sessionReferences } : {}),
           ...(inputMode ? { inputMode } : {}),
           ...(activeTaskNodeId ? { activeTaskNodeId } : {}),
           ...(modelRefOverride ? { modelRef: modelRefOverride } : {}),
@@ -4702,6 +4706,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
           knowledgeScope,
           knowledgeMode,
           ...(knowledgeReferences && knowledgeReferences.length > 0 ? { knowledgeReferences } : {}),
+          ...(sessionReferences.length ? { sessionReferences } : {}),
           ...(inputMode ? { inputMode } : {}),
           ...(activeTaskNodeId ? { activeTaskNodeId } : {}),
           ...(modelRefOverride ? { modelRef: modelRefOverride } : {}),
@@ -4769,6 +4774,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         }
         const latest = get();
         const boundUser = { ...userMsg, _knowledgeRunId: returnedRunId,
+          ...(result.sessionReferences ? { sessionReferences: result.sessionReferences } : {}),
           ...(result.knowledgeReferences ? { _knowledgeRefs: result.knowledgeReferences } : {}) };
         for (const entry of _pendingOptimisticUserMessages.get(currentSessionKey) ?? []) {
           if (entry.message.id === userMsg.id) entry.message = boundUser;

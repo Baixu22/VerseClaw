@@ -1541,6 +1541,7 @@ export const hostApi = {
       invokeHost('sessions', 'rename', { id, title })
     ),
     summaries: (input?: { sessionKeys?: string[]; limit?: number }) => invokeHost('sessions', 'summaries', input),
+    resolveReference: (input: import('@shared/host-api/contract').SessionReferenceResolvePayload) => invokeHost('sessions', 'resolveReference', input),
     history: (input: SessionHistoryPayload) => (
       invokeHost('sessions', 'history', input)
     ),

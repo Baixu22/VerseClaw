@@ -332,6 +332,7 @@ describe("runtime session archive/restore lifecycle", () => {
       cfg,
       key: SESSION_KEY,
       operationId: "restore-op-3",
+      expectedSessionGeneration: 'session-1',
       target: restoreTarget,
       canonicalKey: SESSION_KEY,
     });
@@ -339,12 +340,23 @@ describe("runtime session archive/restore lifecycle", () => {
     if (!restored.ok) return;
     expect(restored.previousSessionId).toBe("session-1");
     expect(restored.entry.sessionId).not.toBe("session-1");
+    expect(restored.entry.referenceRestoreLineage).toEqual({ generation: restored.entry.sessionId, previousGenerations: ['session-1'] });
     expect(fs.existsSync(restored.transcriptPath)).toBe(true);
     expect(fs.existsSync(path.join(tmpDir, "session-1.archived.jsonl"))).toBe(false);
     const store = loadSessionStore(storePath);
     expect(store[SESSION_KEY]?.sessionId).toBe(restored.entry.sessionId);
     const index = await readSessionArchiveIndex(resolveSessionArchiveIndexPath(storePath));
     expect(index.entries).toEqual([]);
+  });
+
+  it('refuses to restore a different archived generation before writing an intent', async () => {
+    await archiveSessionWithLifecycle({ cfg, key: SESSION_KEY, operationId: 'archive-pinned', target, entry, canonicalKey: SESSION_KEY });
+    const result = await restoreSessionWithLifecycle({ cfg, key: SESSION_KEY, operationId: 'restore-wrong-pin', target,
+      canonicalKey: SESSION_KEY, expectedSessionGeneration: 'another-generation' });
+    expect(result.ok).toBe(false);
+    expect(loadSessionStore(storePath)[SESSION_KEY]).toBeUndefined();
+    expect((await readSessionArchiveIndex(resolveSessionArchiveIndexPath(storePath))).entries).toHaveLength(1);
+    expect(readSessionMutationOperationJournal(storePath, 'restore-wrong-pin', 'session-restore')).toBeUndefined();
   });
 
   it("restores a legacy archive whose snapshot has no physical session id", async () => {

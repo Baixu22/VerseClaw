@@ -8,6 +8,14 @@ import {
   restoreLongTaskUserMessages,
   type LongTaskQueuedUserMessage,
 } from "./long-task-control/store.js";
+import { normalizeSessionReferenceInputs, type SessionReferenceInput } from '../../../shared/types/session-reference.js';
+
+/** Captured by authenticated chat.send; stored with the existing queue owner. */
+export type QueuedSessionReferenceRead = {
+  references: SessionReferenceInput[];
+  senderGeneration: string;
+  canRead: boolean;
+};
 
 export type QueuedUserMessage = {
   id: string;
@@ -20,12 +28,17 @@ export type QueuedUserMessage = {
   source: string;
   attempts?: number;
   lastError?: string;
+  referenceRead?: QueuedSessionReferenceRead;
 };
 
 type QueueDrainCallback = (sessionKey: string) => Promise<void>;
 let drainCallback: QueueDrainCallback | undefined;
 
 function toQueuedUserMessage(entry: LongTaskQueuedUserMessage): QueuedUserMessage {
+  const source = entry.payload.referenceRead as Partial<QueuedSessionReferenceRead> | undefined;
+  const referenceRead = source && typeof source.senderGeneration === 'string'
+    ? { references: normalizeSessionReferenceInputs(source.references), senderGeneration: source.senderGeneration, canRead: source.canRead === true }
+    : undefined;
   return {
     id: entry.id,
     text: entry.text,
@@ -37,6 +50,7 @@ function toQueuedUserMessage(entry: LongTaskQueuedUserMessage): QueuedUserMessag
     source: entry.source,
     attempts: entry.attempts,
     ...(entry.lastError ? { lastError: entry.lastError } : {}),
+    ...(referenceRead ? { referenceRead } : {}),
   };
 }
 
@@ -62,6 +76,7 @@ export function enqueueUserMessage(
     taskLedgerRootId?: string;
     source?: string;
     idempotencyKey?: string;
+    referenceRead?: QueuedSessionReferenceRead;
   },
 ): QueuedUserMessage {
   return toQueuedUserMessage(
@@ -73,6 +88,7 @@ export function enqueueUserMessage(
       taskLedgerRootId: msg.taskLedgerRootId,
       source: msg.source,
       idempotencyKey: msg.idempotencyKey,
+      ...(msg.referenceRead ? { payload: { referenceRead: msg.referenceRead } } : {}),
     }),
   );
 }

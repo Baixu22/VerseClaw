@@ -60,6 +60,7 @@ type ChatSendWithMediaPayload = {
   knowledgeScope?: unknown;
   knowledgeMode?: unknown;
   knowledgeReferences?: unknown;
+  sessionReferences?: unknown;
   activeTaskNodeId?: unknown;
   /** Area 2 §3.2: turn-scoped model override. */
   modelRef?: unknown;
@@ -654,6 +655,10 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           rpcParams.workspaceDir = knowledgeReadScope.identity.workspaceDir;
           rpcParams.workspaceFingerprint = computeWorkspaceFingerprint(knowledgeReadScope.identity.workspaceDir ?? '');
         }
+        if (body.sessionReferences !== undefined) {
+          const { normalizeSessionReferenceInputs } = await import('../../shared/types/session-reference');
+          rpcParams.sessionReferences = normalizeSessionReferenceInputs(body.sessionReferences);
+        }
         // Area 2 §3.2: forward turn-scoped model override to runtime chat.send.
         // Empty/null means "no turn override" — omit so resolution falls through.
         if (typeof body.modelRef === 'string' && body.modelRef.trim()) {
@@ -777,6 +782,7 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           ...(response ? { result: response } : {}),
           ...(knowledgeDenials.length > 0 ? { knowledgeDenials } : {}),
           ...(isRecord(result) && Array.isArray(result.knowledgeReferences) ? { knowledgeReferences: normalizeKnowledgeReferences(result.knowledgeReferences) } : {}),
+          ...(isRecord(result) && Array.isArray(result.sessionReferences) ? { sessionReferences: result.sessionReferences as import('../../shared/types/session-reference').SessionReferenceReceipt[] } : {}),
         };
       } catch (error) {
         logger.error(`[chat:sendWithMedia] Error: ${String(error)}`);

@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 1,
+  "driven_by": "agent",
+  "actor": "codex/session-references-01a22516",
+  "realHumanEvidence": false,
+  "candidate": "7efa7c1d54ccfde00cfd5b2ab05b5fc158159170",
+  "base": "d72d8316dd891bc8843cb277784a597c84551e00",
+  "scope": "conversation references and archive preview",
+  "unitTests": 138,
+  "electronJourneys": 1,
+  "checks": [
+    {
+      "phase": "unitfinal-r10",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 28.02,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "tests/unit/session-references.test.ts",
+            "tests/unit/session-reference-page.test.tsx",
+            "tests/unit/session-reference-lifecycle.test.ts",
+            "tests/unit/composer-references.test.ts",
+            "tests/unit/conversation-resource-cards.test.tsx",
+            "tests/unit/workspace-session.test.ts",
+            "--maxWorkers=1",
+            "--no-file-parallelism"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\unitfinal-r10-0.log"
+        }
+      ],
+      "receiptSha256": "bd3d6bf6352884ee9ef09210af03764e1558e121124a67f30e6dfa70218f909f"
+    },
+    {
+      "phase": "unithistory-r2",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 5.37,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "tests/unit/session-reference-history.test.ts",
+            "--maxWorkers=1",
+            "--no-file-parallelism"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\unithistory-r2-0.log"
+        }
+      ],
+      "receiptSha256": "556bd0d6c5185c48703645c1757d1091d6c47ace4ab2dca5cac6a8608ed5367c"
+    },
+    {
+      "phase": "typesnode-r5",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 43.86,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/@typescript/native-preview/bin/tsgo.js",
+            "--noEmit",
+            "-p",
+            "tsconfig.node.json",
+            "--composite",
+            "false"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\typesnode-r5-0.log"
+        }
+      ],
+      "receiptSha256": "275ece948f5b1cbf1910ee6eccb47b349af5f91dc87ebddd041441c82051da6c"
+    },
+    {
+      "phase": "typesweb-r5",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 10.6,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/@typescript/native-preview/bin/tsgo.js",
+            "--noEmit",
+            "-p",
+            "tsconfig.web.json",
+            "--composite",
+            "false"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\typesweb-r5-0.log"
+        }
+      ],
+      "receiptSha256": "82db236ca6ae553eb1f4ccb16d6ad295ec1809fe23187411416fe7f77744564e"
+    },
+    {
+      "phase": "buildserial-r1",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 76.15,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "D:/tmp/session-reference-implementation-20261129/build-serial.mjs",
+            "desktop"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\buildserial-r1-0.log"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "D:/tmp/session-reference-implementation-20261129/build-serial.mjs",
+            "renderer"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\buildserial-r1-1.log"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "scripts/versebrowser-build-provenance.mjs"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\buildserial-r1-2.log"
+        }
+      ],
+      "receiptSha256": "05a0042ac023631c23083ce4f0eae1e7ddebb884b6a4d84d0db592313f4f597a"
+    },
+    {
+      "phase": "buildrenderer-r11",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 44.62,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "D:/tmp/session-reference-implementation-20261129/build-serial.mjs",
+            "renderer"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\buildrenderer-r11-0.log"
+        }
+      ],
+      "receiptSha256": "894c61ed2ea76758a1358310461bfe1db07b42f8294500d6e7f66f4c285ae507"
+    },
+    {
+      "phase": "e2e-r11",
+      "status": "completed",
+      "exitCode": 0,
+      "commandStarted": true,
+      "treeExited": true,
+      "seconds": 12.08,
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/@playwright/test/cli.js",
+            "test",
+            "tests/e2e/chat-session-references.spec.ts",
+            "--workers=1"
+          ],
+          "exitCode": 0,
+          "log": "D:\\tmp\\session-reference-implementation-20261129\\e2e-r11-0.log"
+        }
+      ],
+      "receiptSha256": "f9e5f7c96986857052b492bc96c2ed9bf7c97f6668f910a2892ac201166a1752"
+    }
+  ],
+  "visual": {
+    "status": "passed",
+    "fixtures": "synthetic conversation data in real built renderer",
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "languages": [
+      "en",
+      "zh"
+    ],
+    "narrowViewport": 375,
+    "largestReadingSizePx": 22,
+    "manualReview": "agent inspected saved screenshots",
+    "modelResponse": "not invoked; input preparation and actual history tool tested separately"
+  },
+  "integration": {
+    "workspace": "D:\\ClawX-work\\session-references-20261129",
+    "primary": "D:/ClawX",
+    "status": "isolated-worktree",
+    "reason": "11 existing Runtime files required by the feature are removed in the primary working tree"
+  },
+  "sourceSha256": {
+    ".gitignore": "91bfc582473260a74acf4004aeef82897446bb0224c39196f76dd64f75d08cda",
+    "README.ja-JP.md": "94cf80ed7a1022a708744205bf6641dce5de8c503cd75b5dfe5f1b26ca6cae17",
+    "README.md": "60604c8ea8d0bc0eb0b388bad4351b0a6c59332e932f4bcf2d6c9576f8dab6d8",
+    "README.ru-RU.md": "63da16eeb940993cdec1142de2758dfb9d1c582ad68645c96be1dbd4bc24da55",
+    "README.zh-CN.md": "066fb5871f8583e997f469d57ca34bcc2e51e651ae6e3f03bd265330e2bf1248",
+    "docs/dev/chat-session-references-design.md": "8b9d7eba75b7737967563b90717d7a89441988505f49dc6c64efdd0a0e66287e",
+    "electron/services/chat-api.ts": "15f6a8a59dd40d1259106fad4d99cabf4b2e42cb329dbd9a19121ce2d33de365",
+    "electron/services/sessions-api.ts": "be98ea48c31bc34a87fe22b129908ad53d4a270d15bd88a8214b0ac43e1984ca",
+    "harness/specs/rules/session-reference-identity.md": "fe24389e92e0bbdfd79a58c2747ac18dfc5478f9c95da340c078f34518397fc2",
+    "harness/specs/scenarios/session-reference-navigation.md": "d5d989b4979d5c21bedbdfc005d9f7c0058551e47ea26f7b4fbeab1e86b8b487",
+    "harness/specs/tasks/chat-session-references.md": "8c11bf060f3579062f6f9cf7bd432a6a6776dbda93cea96474915728f6136ec1",
+    "openclaw_runtime/packages/gateway-protocol/src/schema/logs-chat.ts": "5fa0c4f26ff1ebd6c5b7f9cf7b0c8940b205e6980c5ac7319d28bedf06d52a59",
+    "openclaw_runtime/packages/gateway-protocol/src/schema/sessions.ts": "db9784aa59141f505b34339a737beab8fa61a34d885de766c567416f2802957e",
+    "openclaw_runtime/src/agents/tools/sessions-history-tool.ts": "2cf9d3523a2947e191cdfd3fda2a9efd9afb2ab0f3d40a7a7a8771557a1912fb",
+    "openclaw_runtime/src/config/sessions/types.ts": "4ae8890885952a7c7ce51bdc1b8f3bac4df66c2d11775f9ed521341e71a62705",
+    "openclaw_runtime/src/gateway/chat-session-references.ts": "e39c779a907175a7f8e38ff0ac7a1a79aac86babc9f9c64db6a1a37d537e2c90",
+    "openclaw_runtime/src/gateway/server-methods/chat.ts": "7c005704f3e4153913f8637c6266018ecdb8fc65e3363b70d2aa0be199b19afc",
+    "openclaw_runtime/src/gateway/server-methods/sessions.lifecycle.ts": "e9db1f6bd5f921f06b43eefcc70e614a66cf0374102b9fe4160f640bbba76eba",
+    "openclaw_runtime/src/gateway/server-methods/sessions.read.ts": "01832c42a84ecba66ca7814a18751bf87924916f6ea34c36eff5bc8969348258",
+    "openclaw_runtime/src/gateway/session-archive-service.test.ts": "92c3d07bfe1a101261381c4a87afcf038f2a4475a09cd985493ac32c555668d7",
+    "openclaw_runtime/src/gateway/session-archive-service.ts": "7e4296c6de1692c621f65825a1588835e27767db1acdcac52ad0b60233d55ec5",
+    "openclaw_runtime/src/gateway/session-reference-read.ts": "5feb4c31b1f54ed61c6bb711b50155cd61e14ae40167d303a7620e6cb86e0b1e",
+    "openclaw_runtime/src/plugins/session-entry-slot-keys.ts": "80682955f8cf9838a7599ff5f6f771359047b320cfdab2fca1b496318fbed49a",
+    "openclaw_runtime/src/sessions/user-turn-transcript.ts": "282c67fa6fbe62a34815e5cb2cfa14f58908e0615d3f34338b884ee75ef60add",
+    "scripts/repository-artifacts.json": "ea331e2b6d63e105944d2a0a283ec8f94cb6bf831b3964db50b08c38a8e98d56",
+    "shared/chat/types.ts": "0092963a1467880b8953de2b550ca9679a4d808026815062b8b9191cd7289560",
+    "shared/host-api/contract.ts": "9678f8eb05fa24a83842b56c27b406969cac1874dbf34d7351c31ecfdded8895",
+    "shared/i18n/locales/en/chat.json": "03e747f7dbfdcb74e961132ea1c71c636b6cda63ba7c6caa90de2ce00710c2d0",
+    "shared/i18n/locales/ja/chat.json": "feb9fe88e9cad7f8ac5322da8ad4a5b00a07e78040534c3e37a4e6e3b7746bb4",
+    "shared/i18n/locales/ru/chat.json": "9fed730fafe833acc3476a0663e94adc3edb1035d98aa0ad383b59b1b479284e",
+    "shared/i18n/locales/zh/chat.json": "0ba27cb6bb91bbd34ae56c2f68bbd4ac25fa8e8305d6675db318395ce6774c3f",
+    "shared/types/session-reference.ts": "d6c4d8e2828a2c1d37d128615545ef6354e681e0d7bef867850d28039b40d5e6",
+    "src/App.tsx": "5217f3e1f6f31a8a9582effe44c19ec56b907f5b5da24db2bbce58e509d369a2",
+    "src/components/assistant-render/MessageReferences.tsx": "8df5f1eb85021d854b285454359f7ecfd9eb6dbcaad549c65723428e5c7aeaf2",
+    "src/lib/composer-references.ts": "cb324ed1713dddc40f2e5faf57182d04b8a3c754c03bdb638407521a5368d764",
+    "src/lib/host-api.ts": "e64d8e94ab94f4b9176ac48cc082b62891ff29edc140a2d5cba73e80b80b7b53",
+    "src/lib/session-reference-client.ts": "89420a20355a7fd749dd5fe443660776967de91205b9790886a74244abb9cef6",
+    "src/lib/session-reference-input.ts": "c14bf8cea0ab7101aba68d9d95a49ed6f60cecdd8ba45555fd4c5ede55750037",
+    "src/lib/workspace-session.ts": "25be4efb9ab09c7b022c08b7015584681794a26ece3914a239d2aad228fd9ea2",
+    "src/pages/Chat/ChatInput.tsx": "f95a0b7fa4ed5298a86f1a33607724734e7589aa9d1ed39de8605dcd5e51b596",
+    "src/pages/Chat/ChatMessage.tsx": "99dc54e550a38e92b18f18d094497b0e7d4924e218cbe9640838dcef6bafe960",
+    "src/pages/Chat/SessionReferencePage.tsx": "fb309eedfa21551a61db8d1536f3bc5465e7b67aa1553beb3693742744cf658a",
+    "src/pages/Chat/index.tsx": "b000a7542448299771cc5f52e9e28cc327fa214defc3349e5db66e69f8f0e20b",
+    "src/stores/chat.ts": "7ddd5efed62895c0b7123762475e338f868489d291044938b8e6b5073ce1191a",
+    "src/styles/codex-conversation.css": "7cc7224d0c5cea6a91a71377da07cf38bfc2127bf3e9940bb99cf838158d11f5",
+    "tests/e2e/chat-session-references.spec.ts": "a3df36a0d8885a6c0b086f698bb8878c15856b2ec984558020d9f94d1812824d",
+    "tests/unit/conversation-resource-cards.test.tsx": "c363f017d58d1f92981ab3ccbf27ad6f2f19d9e478399e3252abac41e37d3dd2",
+    "tests/unit/session-reference-history.test.ts": "97bae4771ee2c65d0395af62a7c9d50cb1f576daafc3bcbbbc925d6321dad0c9",
+    "tests/unit/session-reference-lifecycle.test.ts": "d910631ebacdb2fb266d4f85fd8bf5bfa5847a19e4c6976f24c6b692bbd630cd",
+    "tests/unit/session-reference-page.test.tsx": "2dcc07b5613ebefe4921de0822d462a3120592e3f5e122da59585e36e79fa58a",
+    "tests/unit/session-references.test.ts": "b8ee7ca0eb6fa67f4bf55a3d6a71c58c9bb255bead35760233138a1b39c0950f"
+  },
+  "evidenceSha256": {
+    "archive-large-text-check.json": "9e555e2802c21d4097dc4d8b346bed93b9346ea95a38e6cf4a9c6c9ef53cbff1",
+    "archive-zh-dark-final.png": "f4204d844c6432be165f3c5af7a007a0c9ddefda35bf44c6691be0226a7707fc",
+    "archive-zh-light-final.png": "2fb415a72a23b54e90c8b7fd0a463ac57b54b226b6b90c44668a969c0ab5529b",
+    "archive-zh-narrow-final.png": "367b1c14cfe7a8e9ed89362d13a58a39fcc31771a46cc1c0b6d842739d9dec38",
+    "electron-archive-dark.png": "656a88d1ee352ced5fa13f7f1b21dc48a24655b9c3711f9aa39c443828877296",
+    "electron-archive-light.png": "7a4ab9ebb76306d4247625cfb9b5ceeb5c3c91f13ecab484827bd35064bd51e6",
+    "electron-archive-narrow-light.png": "101dcbb99d0a34b086bc793b79d1d055ee96a8a994482824043444ac8533aec4",
+    "electron-archive-narrow.png": "2c58878132ec80ecc127eb5bf04431bc4c881aefbef8e713a239df8a903ea50b",
+    "electron-missing-narrow.png": "ba48e27332ba7ae37de3e096ed79157c98948f9b5c2456d68b82ece6d93f4a3f",
+    "electron-process-cleanup.json": "956d319a2562fc3f95e53c82c190f0b8b4aa4fd98d170446f780df66d5efcddb",
+    "source-mutation-guard.json": "f79949a6ad86a970f165eb2700d7870e457c9d96f68fde6d41b5c43f892d5465"
+  }
+}

@@ -18,7 +18,6 @@ import type {
   TaskSessionSnapshot,
   TaskWriterDelegation,
   TaskCredential,
-  TaskWriterDelegation,
 } from "../../shared/task-system/types";
 import { getPersistedCoordinatorBinding, getProjectCoordinatorProfiles, getWorkspaceRootPathById } from "./workspaces-api";
 import type { GatewayManager } from "../gateway/manager";

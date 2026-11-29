@@ -51,6 +51,8 @@ import {
   resolveRequestedGlobalAgentId,
 } from "./sessions.shared.js";
 
+import { describeSessionReference, readSessionReferenceMessages } from '../session-reference-read.js';
+
 export const sessionsReadHandlers: GatewayRequestHandlers = {
   "sessions.list": async ({ params, respond, context }) => {
     if (!assertValidParams(params, validateSessionsListParams, "sessions.list", respond)) {
@@ -347,6 +349,14 @@ export const sessionsReadHandlers: GatewayRequestHandlers = {
       return;
     }
     const cfg = context.getRuntimeConfig();
+    if (p.includeArchived === true) {
+      const input = { reference: key, expectedSessionGeneration: p.expectedSessionGeneration };
+      const reference = await describeSessionReference(cfg, input);
+      const result = p.referenceHistory === true && reference.status === 'archived' ? await readSessionReferenceMessages(cfg, input)
+        : { reference };
+      respond(true, result, undefined);
+      return;
+    }
     const { target, storePath } = resolveGatewaySessionTargetFromKey(key, cfg);
     const archive = p.identityOnly === true ? await readSessionArchiveIndex(resolveSessionArchiveIndexPath(storePath)) : undefined;
     const store = loadSessionStore(storePath);

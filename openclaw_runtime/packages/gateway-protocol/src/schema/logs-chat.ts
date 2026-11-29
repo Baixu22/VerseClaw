@@ -136,6 +136,10 @@ export const ChatKnowledgeReferenceSchema = Type.Object(
 export const ChatSendParamsSchema = Type.Object(
   {
     sessionKey: ChatSendSessionKeyString,
+    sessionReferences: Type.Optional(Type.Array(Type.Object({
+      reference: Type.String({ minLength: 1, maxLength: 512 }),
+      expectedSessionGeneration: Type.Optional(NonEmptyString),
+    }, { additionalProperties: false }), { maxItems: 8 })),
     expectedSessionGeneration: Type.Optional(NonEmptyString),
     expectedGuideRunId: Type.Optional(NonEmptyString),
     requesterSessionKey: Type.Optional(NonEmptyString),

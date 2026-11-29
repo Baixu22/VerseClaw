@@ -155,6 +155,59 @@ button.chat-website-link { text-align: start; cursor: pointer; }
   color: var(--color-chat-secondary);
 }
 .chat-session-reference span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chat-session-reference small { flex: none; font-size: .8em; color: var(--color-chat-secondary); }
+.chat-session-reference[data-state='missing'] { background: transparent; color: var(--color-chat-secondary); text-decoration: line-through; }
+.chat-session-reference-reads { margin-top: 12px; color: var(--color-chat-secondary); font-size: 12px; text-align: start; }
+.chat-session-reference-reads summary { display: flex; align-items: baseline; gap: 6px; cursor: pointer; }
+.chat-session-reference-reads summary svg { flex: none; align-self: center; }
+.chat-session-reference-reads p { margin-top: 8px; }
+.chat-session-reference-reads code { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+.session-reference-page { height: 100%; overflow-y: auto; container-type: inline-size; background: hsl(var(--background)); }
+.session-reference-page > header { padding: 8px 20px; border-bottom: 1px solid hsl(var(--border)); }
+.session-reference-detail { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 32px 40px; }
+.session-reference-heading { display: flex; align-items: flex-start; gap: 24px; }
+.session-reference-overview { flex: 1; min-width: 0; }
+.session-reference-state { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--color-chat-secondary); font-size: 12px; }
+.session-reference-state time { margin-inline-start: 6px; padding-inline-start: 12px; border-inline-start: 1px solid var(--color-chat-tray-border); }
+.session-reference-heading h1 { margin-top: 10px; font-size: 24px; line-height: 1.35; overflow-wrap: anywhere; text-wrap: balance; }
+.session-reference-description { margin-top: 10px; color: var(--color-chat-secondary); font-size: 14px; line-height: 1.65; }
+.session-reference-restore { flex: none; margin-top: 28px; min-height: 40px; }
+.session-reference-identity { margin-top: 8px; color: var(--color-chat-secondary); font-size: 12px; }
+.session-reference-identity summary { display: flex; align-items: center; gap: 4px; width: fit-content; min-height: 28px; cursor: pointer; list-style: none; border-radius: 4px; }
+.session-reference-identity summary::-webkit-details-marker { display: none; }
+.session-reference-identity summary svg { transform: rotate(-90deg); }
+.session-reference-identity[open] summary svg { transform: rotate(0); }
+.session-reference-identity summary:hover { color: var(--color-chat-foreground); }
+.session-reference-identity summary:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 3px; }
+.session-reference-identity code { display: block; margin-top: 6px; overflow-wrap: anywhere; user-select: text; }
+.session-reference-history { margin-top: 20px; min-width: 0; overflow: hidden; border: 1px solid var(--color-chat-tray-border); border-radius: 16px; background: var(--color-transcript-paper); }
+.session-reference-history-chrome { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 20px; border-bottom: 1px solid var(--color-chat-tray-border); color: var(--color-chat-secondary); }
+.session-reference-history-chrome > span { display: flex; align-items: center; gap: 8px; }
+.session-reference-history-chrome h2 { font-size: 13px; font-weight: 500; }
+.session-reference-history-chrome > span { gap: 5px; font-size: 12px; }
+.session-reference-messages { display: flex; flex-direction: column; gap: 20px; margin: 0; padding: 24px; list-style: none; }
+.session-reference-messages > li { min-width: 0; max-width: 100%; }
+.session-reference-messages > [data-role='user'] { display: flex; align-self: flex-end; max-width: 88%; }
+.session-reference-messages > [data-role='assistant'] { width: 100%; }
+.session-reference-messages .codex-markdown p { text-wrap: pretty; }
+.session-reference-history-toggle { display: flex; width: 100%; min-height: 40px; align-items: center; justify-content: center; gap: 6px; padding: 10px 16px; border-top: 1px solid var(--color-chat-tray-border); color: var(--color-chat-secondary); font-size: 12px; cursor: pointer; }
+.session-reference-history-toggle:hover { background: var(--color-chat-menu-hover); color: var(--color-chat-foreground); }
+.session-reference-history-toggle:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -3px; }
+.session-reference-history-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 24px; color: var(--color-chat-secondary); font-size: 14px; text-align: center; }
+.session-reference-missing { display: flex; min-height: 100%; flex-direction: column; align-items: center; justify-content: center; padding: 32px 24px; text-align: center; }
+.session-reference-missing-icon { display: grid; place-items: center; width: 52px; height: 52px; margin-bottom: 20px; border-radius: 16px; background: var(--color-background-button-secondary); color: var(--color-chat-secondary); }
+.session-reference-missing h1 { font-size: 24px; line-height: 1.4; text-wrap: balance; }
+.session-reference-missing p { max-width: 34ch; margin-top: 10px; color: var(--color-chat-secondary); font-size: 14px; line-height: 1.6; }
+.session-reference-missing button { margin-top: 24px; min-height: 40px; }
+@container (max-width: 620px) {
+  .session-reference-detail { padding: 24px 16px 32px; }
+  .session-reference-heading { flex-direction: column; gap: 16px; }
+  .session-reference-heading h1 { font-size: 24px; }
+  .session-reference-restore { margin-top: 0; min-height: 44px; }
+  .session-reference-history-chrome { padding-inline: 16px; }
+  .session-reference-messages { gap: 20px; padding: 20px 16px; }
+  .session-reference-messages > [data-role='user'] { max-width: 94%; }
+}
 .chat-message-disclosure:hover, .chat-session-reference:hover { text-decoration: underline; }
 .chat-message-disclosure:focus-visible, .chat-session-reference:focus-visible { outline: 2px solid var(--color-border-focus); }
 

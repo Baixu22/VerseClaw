@@ -164,6 +164,8 @@ import {
 import { createProductionChatKnowledgeSourceAdapters } from "../../context-engine/chat-knowledge-source-adapters.js";
 import { stripEnvelopeFromMessage } from "../chat-sanitize.js";
 import { augmentChatHistoryWithCliSessionImports } from "../cli-session-history.js";
+import { readRecentSessionMessagesWindowAsync } from '../session-utils.fs.js';
+import { normalizeSessionReferenceInputs } from '../../../../shared/types/session-reference.js';
 import { isSuppressedControlReplyText } from "../control-reply-text.js";
 import {
   attachManagedOutgoingImagesToMessage,
@@ -185,7 +187,6 @@ import {
   readSessionMessagesAsync,
   resolveGatewayModelSupportsImages,
   resolveDeletedAgentIdFromSessionKey,
-  readRecentSessionMessagesAsync,
   resolveSessionModelRef,
   resolveSessionStoreKey,
 } from "../session-utils.js";
@@ -2621,13 +2622,14 @@ async function handleChatHistoryRequest({
     maxMessages: rawHistoryWindow.maxMessages + 1,
     maxLines: rawHistoryWindow.maxLines + 1,
   };
-  const localMessages =
+  const localWindow =
     sessionId && storePath
-      ? await readRecentSessionMessagesAsync(sessionId, storePath, entry?.sessionFile, {
+      ? await readRecentSessionMessagesWindowAsync(sessionId, storePath, entry?.sessionFile, {
           ...localHistoryReadOptions,
           maxBytes: Math.max(maxHistoryBytes * 2, 1024 * 1024),
         })
-      : [];
+      : { messages: [], truncated: false };
+  const localMessages = localWindow.messages;
   const overreadContextMessage =
     localMessages.length > rawHistoryWindow.maxMessages ? localMessages[0] : undefined;
   const localMessagesWithBoundaryFilter = dropLocalHistoryOverreadContextMessage(
@@ -2736,6 +2738,7 @@ async function handleChatHistoryRequest({
     sessionKey,
     sessionId,
     messages: bounded.messages,
+    truncated: localWindow.truncated || normalized.length >= max || bounded.messages.length < normalized.length || placeholderCount > 0,
     defaults,
     sessionInfo,
     thinkingLevel,
@@ -2777,6 +2780,13 @@ export async function drainQueuedUserMessagesForSession(
   }
 
   const combinedText = messages.map((message) => message.text).join("\n\n");
+  const queuedReferenceReads = messages.flatMap(message => message.referenceRead ? [message.referenceRead] : []);
+  const senderGeneration = queuedReferenceReads[0]?.senderGeneration;
+  if (senderGeneration && (queuedReferenceReads.some(read => read.senderGeneration !== senderGeneration)
+      || loadSessionEntry(sessionKey).entry?.sessionId !== senderGeneration)) {
+    restoreDrainingUserMessages(messages, 'reference_sender_generation_changed');
+    return { drained: false, messageCount: messages.length, queueCount: peekUserMessageCount(sessionKey), reason: 'reference_sender_generation_changed' };
+  }
   const firstAgentId = messages[0]?.agentId;
   const firstWorkspaceId = messages[0]?.workspaceId;
   const firstTaskLedgerRootId = messages[0]?.taskLedgerRootId;
@@ -2845,6 +2855,7 @@ export async function drainQueuedUserMessagesForSession(
         message: combinedText,
         deliver: false,
         idempotencyKey: syntheticIdempotencyKey,
+        ...(senderGeneration ? { expectedSessionGeneration: senderGeneration } : {}),
         ...(firstAgentId ? { agentId: firstAgentId } : {}),
         ...(firstWorkspaceId ? { workspaceId: firstWorkspaceId } : {}),
       },
@@ -2854,6 +2865,7 @@ export async function drainQueuedUserMessagesForSession(
       },
       context,
       client: null,
+      queuedReferenceReads,
       isWebchatConnect: () => false,
     } as never);
     if (!accepted) throw new Error(rejection ?? "Queued follow-up has no acceptance receipt");
@@ -3182,7 +3194,7 @@ export const chatHandlers: GatewayRequestHandlers = {
       runIds: res.aborted ? [runId] : [],
     });
   },
-  "chat.send": async ({ params, respond, context, client, replacementForRunId, replacementRunGuard }) => {
+  "chat.send": async ({ params, respond, context, client, replacementForRunId, replacementRunGuard, queuedReferenceReads }) => {
     let replacementDispatchPending = false;
     try {
     const chatSendReceivedAtMs = performance.now();
@@ -3242,6 +3254,7 @@ export const chatHandlers: GatewayRequestHandlers = {
       knowledgeScope?: unknown;
       knowledgeMode?: unknown;
       knowledgeReferences?: unknown;
+      sessionReferences?: unknown;
       inputMode?: unknown;
       reasoningEffort?: unknown;
       runtimeIntensity?: unknown;
@@ -3425,6 +3438,16 @@ export const chatHandlers: GatewayRequestHandlers = {
       requestWorkspaceDir: requestedWorkspaceDir,
       persistedWorkspaceDir: entry?.workspaceDir,
     });
+    const readScopes = client?.connect?.scopes ?? [];
+    const referenceInputs = normalizeSessionReferenceInputs(queuedReferenceReads?.flatMap(read => read.references) ?? p.sessionReferences);
+    const canReadReferences = queuedReferenceReads?.length
+      ? queuedReferenceReads.every(read => read.canRead && read.senderGeneration === entry?.sessionId)
+      : readScopes.includes('operator.read') || readScopes.includes('operator.admin');
+    const readReferences = async (signal?: AbortSignal) => referenceInputs.length
+      ? (await import('../chat-session-references.js')).prepareChatSessionReferences({
+          references: referenceInputs, cfg, sessionKey, generation: backingSessionId ?? undefined,
+          getRuntimeConfig: () => context.getRuntimeConfig(), workspaceDir, runId: clientRunId, signal, canRead: canReadReferences,
+        }) : { receipts: [], context: '' };
     // KS-04: renderer refs are an untrusted read-only retrieval intent. Resolve
     // them through the owner source adapters before dispatch; denied refs are
     // returned to the caller so the Chat UI can surface a visible reason.
@@ -3535,7 +3558,7 @@ export const chatHandlers: GatewayRequestHandlers = {
       normalizedAttachments.length === 0 && knowledgeScope === "none" ? {
       key: `chat-guide:${clientRunId}`,
       digest: createHash("sha256").update(JSON.stringify([
-        workspaceId ?? entry?.workspaceId, sessionKey, p.expectedSessionGeneration, p.expectedGuideRunId, inboundMessage,
+        workspaceId ?? entry?.workspaceId, sessionKey, p.expectedSessionGeneration, p.expectedGuideRunId, inboundMessage, referenceInputs,
       ])).digest("hex"),
     } : null;
     const guidePayload = p.expectedGuideRunId
@@ -3547,15 +3570,16 @@ export const chatHandlers: GatewayRequestHandlers = {
     }
     const replayGuide = () => {
       if (!guideRequest) return false;
-      const cached = context.dedupe.get(guideRequest.key)?.payload as { digest?: string; queued?: boolean } | undefined;
+      const cached = context.dedupe.get(guideRequest.key)?.payload as { digest?: string; queued?: boolean; sessionReferences?: unknown } | undefined;
       const persisted = cached?.queued ? undefined : readLongTaskInterventionReceipt(sessionKey, `chat:${clientRunId}:guide:event`);
       const receipt = persisted ? {
         digest: persisted.payload.guideRequestDigest,
         queued: persisted.mode === "guide" && persisted.status === "steered" && persisted.runId === p.expectedGuideRunId,
+        sessionReferences: persisted.payload.sessionReferences,
       } : cached;
       if (!receipt) return false;
       if (receipt?.digest === guideRequest.digest && receipt.queued) {
-        respond(true, guidePayload, undefined, { cached: true });
+        respond(true, { ...guidePayload, ...(receipt.sessionReferences ? { sessionReferences: receipt.sessionReferences } : {}) }, undefined, { cached: true });
       } else {
         respond(false, undefined, errorShape(ErrorCodes.INVALID_REQUEST,
           receipt?.digest === guideRequest.digest ? "CHAT_GUIDE_OUTCOME_UNCONFIRMED" : "CHAT_GUIDE_ID_CONFLICT"));
@@ -3765,6 +3789,9 @@ export const chatHandlers: GatewayRequestHandlers = {
             taskLedgerRootId,
             source: "queue",
             idempotencyKey: `chat:${clientRunId}:queue:item`,
+            ...(referenceInputs.length && backingSessionId ? { referenceRead: {
+              references: referenceInputs, senderGeneration: backingSessionId, canRead: canReadReferences,
+            } } : {}),
           });
           recordLongTaskInterventionEvent({
             idempotencyKey: `chat:${clientRunId}:queue:event`,
@@ -3830,9 +3857,10 @@ export const chatHandlers: GatewayRequestHandlers = {
             "chat-send",
           );
           try {
+            const guideRead = await readReferences(activeEntryForSession.entry.controller.signal);
             // This check and the queue's handle capture run synchronously in the same turn.
-            if (p.expectedGuideRunId && !isEmbeddedAgentExecutionActive({
-              runId: p.expectedGuideRunId, sessionKey, sessionId: activeSessionId,
+            if ((p.expectedGuideRunId || referenceInputs.length > 0) && !isEmbeddedAgentExecutionActive({
+              runId: activeEntryForSession.runId, sessionKey, sessionId: activeSessionId,
             })) {
               guideRunChanged();
               return;
@@ -3843,7 +3871,7 @@ export const chatHandlers: GatewayRequestHandlers = {
             }
             const outcome = await queueEmbeddedAgentMessageWithOutcomeAsync(
               activeSessionId,
-              inboundMessage,
+              inboundMessage + guideRead.context,
               { steeringMode: "all", debounceMs: 0 },
             );
             if (outcome.queued) {
@@ -3871,14 +3899,14 @@ export const chatHandlers: GatewayRequestHandlers = {
                 mode: "guide",
                 trigger: interventionPolicy.resumeTrigger ?? "guide",
                 status: "steered",
-                payload: { message: inboundMessage, ...(guideRequest ? {
+                payload: { message: inboundMessage, sessionReferences: guideRead.receipts, ...(guideRequest ? {
                   guideRequestDigest: guideRequest.digest, sessionGeneration: p.expectedSessionGeneration,
                 } : {}) },
               });
               if (guideRequest) {
-                context.dedupe.set(guideRequest.key, { ts: Date.now(), ok: true, payload: { digest: guideRequest.digest, queued: true } });
+                context.dedupe.set(guideRequest.key, { ts: Date.now(), ok: true, payload: { digest: guideRequest.digest, queued: true, sessionReferences: guideRead.receipts } });
               }
-              respond(true, guidePayload, undefined);
+              respond(true, { ...guidePayload, ...(guideRead.receipts.length ? { sessionReferences: guideRead.receipts } : {}) }, undefined);
               return;
             }
             if (guideRequest) {
@@ -4078,7 +4106,6 @@ export const chatHandlers: GatewayRequestHandlers = {
         payload: { runId: clientRunId },
       });
     }
-    const readScopes = client?.connect?.scopes ?? [];
     if (Array.isArray(p.knowledgeReferences) && p.knowledgeReferences.length > 0) {
       if (!readScopes.includes("operator.read") && !readScopes.includes("operator.admin")) {
         chatKnowledgeResolution.denied = normalizeChatKnowledgeReferences(
@@ -4114,6 +4141,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         }
       }
     }
+    const referenceRead = await readReferences(activeRunAbort.controller.signal);
     const chatKnowledgeDenials = chatKnowledgeResolution.denied;
     context.logGateway.info(
       `chat.send pre-ack ready runId=${clientRunId} sessionKey=${sessionKey} attachments=${normalizedAttachments.length}`,
@@ -4274,6 +4302,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         ...(chatSendTiming ? { chatSendTiming } : {}),
       });
       const ackPayload = {
+        ...(referenceRead.receipts.length ? { sessionReferences: referenceRead.receipts } : {}),
         runId: clientRunId,
         status: "started" as const,
         ...(serverTiming ? { serverTiming } : {}),
@@ -4337,6 +4366,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         normalizedAttachments.length > 0 ? getPersistedMediaForTranscript() : Promise.resolve([]);
       const userTurnMediaPromise = preparedUserTurnMediaPromise.then(buildChatSendUserTurnMedia);
       const baseUserTurnInput: UserTurnInput = {
+        ...(referenceRead.receipts.length ? { sessionReferences: referenceRead.receipts } : {}),
         text: rawMessage,
         timestamp: now,
         idempotencyKey: `${clientRunId}:user`,
@@ -4363,9 +4393,9 @@ export const chatHandlers: GatewayRequestHandlers = {
       const commandBody = injectThinking ? `/think ${p.thinking} ${parsedMessage}` : parsedMessage;
       const commandSource =
         !suppressCommandInterpretation && trimmedMessage.startsWith("/") ? "text" : undefined;
-      const messageForAgent = systemProvenanceReceipt
+      const messageForAgent = (systemProvenanceReceipt
         ? [systemProvenanceReceipt, parsedMessage].filter(Boolean).join("\n\n")
-        : parsedMessage;
+        : parsedMessage) + referenceRead.context;
       const {
         originatingChannel,
         originatingTo,

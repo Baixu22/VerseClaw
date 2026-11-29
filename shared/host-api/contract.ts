@@ -3021,6 +3021,12 @@ export type ImageGenerationTestResult = {
   result?: unknown;
 };
 
+export type SessionReferenceResolvePayload = import('../types/session-reference').SessionReferenceInput & { includeHistory?: boolean };
+export type SessionReferenceResolveResult = HostSuccess & {
+  reference: import('../types/session-reference').SessionReference;
+  messages?: RawMessage[];
+};
+
 export type SessionHistoryPayload = {
   sessionKey?: string;
   agentId?: string;
@@ -3069,7 +3075,7 @@ export type SessionArchivePayload = {
   originalWorkspaceId?: string | null;
   originalFolderId?: string | null;
 };
-export type SessionRestorePayload = { id: string; resumeOperationId?: string };
+export type SessionRestorePayload = { id: string; resumeOperationId?: string; expectedSessionGeneration?: string };
 export type SessionPermanentDeletePayload = { id: string };
 export type SessionListArchivedPayload = { agentId?: string };
 export type SessionListArchivedResult = HostSuccess & {
@@ -3655,6 +3661,7 @@ export type ChatCapabilityActionResult = {
 };
 export type ChatSendWithMediaPayload = {
   sessionKey: string;
+  sessionReferences?: import('../types/session-reference').SessionReferenceInput[];
   workspaceId?: string | null;
   message?: string;
   deliver?: boolean;
@@ -3681,6 +3688,7 @@ export type ChatSendWithMediaPayload = {
   runtimeIntensity?: RuntimeIntensityPreference;
 };
 export type ChatSendWithMediaResult = HostSuccess & {
+  sessionReferences?: import('../types/session-reference').SessionReferenceReceipt[];
   result?: { runId?: string };
   denial?: {
     code: 'TOKEN_BUDGET_EXCEEDED' | 'COST_BUDGET_EXCEEDED';
@@ -6337,6 +6345,7 @@ export type HostApiContract = {
     delete: (payload: SessionDeletePayload) => SessionDeleteResult;
     rename: (payload: SessionRenamePayload) => HostSuccess;
     summaries: (payload?: SessionSummariesPayload) => SessionSummariesResult;
+    resolveReference: (payload: SessionReferenceResolvePayload) => SessionReferenceResolveResult;
     history: (payload: SessionHistoryPayload) => SessionHistoryResult;
     sendWorker: (payload: SessionSendWorkerPayload) => SessionSendWorkerResult;
     patchThinking: (payload: SessionPatchThinkingPayload) => HostSuccess & { result?: unknown };
