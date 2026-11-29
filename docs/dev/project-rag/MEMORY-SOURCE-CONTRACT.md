@@ -27,7 +27,9 @@ Chat 的 memory 建议路由与独立搜索使用同一 backend 身份准备和�
 
 带取消信号的 Wiki 搜索将信号传给 MemorySearchManager 和逐条原生文件复读。取消释放调用方等待，迟到命中不会进入结果或触发 owner 复读。
 
-Memory Core 的 `memory_search` 将调用方取消和 15 秒期限传给搜索。内置索引把信号传给支持取消的远端 query embedding 客户端，取消的查询退出重试和 provider 回退。共享索引维护、已启动的内置本地 embedding 与 QMD 命令按自身生命周期结束，查询不再等待或使用它们迟到的结果。
+Memory Core 的 `memory_search` 将调用方取消和 15 秒期限传给搜索。内置索引把信号传给支持取消的远端 query embedding 客户端，取消的查询退出重试和 provider 回退。内置本地 embedding 与共享索引维护按自身生命周期完成，已结束的查询丢弃迟到结果。
+
+Wiki 共享搜索将已绑定的会话键传给 QMD，QMD 按配置检查查询范围。取消终止该查询的本地 QMD 或 MCPorter 调用进程，跳过命令重试和集合修复。共享索引更新和 MCPorter daemon 独立运行，服务端的处理期限仍由其自身配置管理。
 
 角色卡继续复用 Role Memory 的主开关、版本、作用域、过期、supersession 和 use-gate overlay。pin 的 namespace 在查询卡内容前核对，切换存储目录后不会读取前一 owner 的资料。poison 标记和秘密资料会被拒绝。
 

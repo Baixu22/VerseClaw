@@ -96,20 +96,27 @@ it("keeps a late native search hit and its raw-source coordinates instead of the
     },
   ]);
   const { signal } = new AbortController();
+  const sessionKey = "agent:other-agent:rag13";
   const result = await searchMemoryWiki({
     config: resolveMemoryWikiConfig({
       vaultMode: "isolated",
       vault: { path: "D:/tmp" },
       search: { backend: "shared", corpus: "memory" },
     }),
-    appConfig: { session: { store: "D:/tmp/project-rag-unused-query-session.json" } },
-    agentId: "other-agent",
+    appConfig: {
+      agents: { list: [{ id: "main" }, { id: "other-agent" }] },
+      session: { store: "D:/tmp/project-rag-unused-query-session.json" },
+    },
+    agentId: "main",
+    agentSessionKey: "agent:main:rag13",
+    readIdentity: { agentSessionKey: sessionKey },
     query: "RAG13_LATE_QUERY",
     searchBackend: "shared",
     searchCorpus: "memory",
     signal,
   });
   expect(result).toHaveLength(1);
+  expect(search).toHaveBeenCalledWith("RAG13_LATE_QUERY", { maxResults: 10, sessionKey, signal });
   expect(ownerRead).toHaveBeenCalledWith(expect.objectContaining({ agentId: "other-agent", signal }));
   expect(result[0].snippet).toBe(quote);
   expect(result[0]).toMatchObject({ startLine: hitLine, endLine: hitLine });

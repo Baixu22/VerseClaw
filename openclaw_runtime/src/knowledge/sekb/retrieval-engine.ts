@@ -157,8 +157,10 @@ export class RetrievalEngine {
       )
       .slice(0, Math.max(0, Math.trunc(topK)))
       .map((item) => item.principle);
-    for (const principle of ranked) {
-      this.#store.increment_retrieval_count(principle.principle_id);
+    if (!this.#confirmedOnly) {
+      for (const principle of ranked) {
+        this.#store.increment_retrieval_count(principle.principle_id);
+      }
     }
     return ranked;
   }

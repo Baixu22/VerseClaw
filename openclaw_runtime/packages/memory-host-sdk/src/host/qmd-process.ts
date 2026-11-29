@@ -153,15 +153,18 @@ export async function runCliCommand(params: {
   env: NodeJS.ProcessEnv;
   cwd: string;
   timeoutMs?: number;
+  signal?: AbortSignal;
   maxOutputChars: number;
   discardStdout?: boolean;
 }): Promise<{ stdout: string; stderr: string }> {
+  params.signal?.throwIfAborted();
   return await new Promise((resolve, reject) => {
     const child = spawn(params.spawnInvocation.command, params.spawnInvocation.argv, {
       env: params.env,
       cwd: params.cwd,
       shell: params.spawnInvocation.shell,
       windowsHide: params.spawnInvocation.windowsHide,
+      ...(params.signal ? { signal: params.signal, killSignal: "SIGKILL" } : {}),
     });
     let stdout = "";
     let stderr = "";
@@ -193,11 +196,15 @@ export async function runCliCommand(params: {
       if (timer) {
         clearTimeout(timer);
       }
-      reject(err);
+      reject(params.signal?.aborted ? params.signal.reason : err);
     });
     child.on("close", (code, signal) => {
       if (timer) {
         clearTimeout(timer);
+      }
+      if (params.signal?.aborted) {
+        reject(params.signal.reason);
+        return;
       }
       if (!discardStdout && (stdoutTruncated || stderrTruncated)) {
         reject(

@@ -168,9 +168,9 @@ describe('Project RAG confirmed experience lane', () => {
   });
 
   it('serves pinned confirmed candidates through the backend-only Gateway route', async () => {
-    const call = async (scopes: string[], query = 'nebula') => {
+    const call = async (scopes: string[], query = 'nebula', taskType = 'chat', contextTags: string[] = ['nebula']) => {
       const respond = vi.fn();
-      await roleOrchestrationHandlers['sekb.retrieve']({ params: { query, taskType: 'chat', readIdentity: identity() }, respond,
+      await roleOrchestrationHandlers['sekb.retrieve']({ params: { query, taskType, contextTags, readIdentity: identity() }, respond,
         context: { getRuntimeConfig: cfg }, client: { connect: { client: { mode: 'backend' }, scopes } } } as never);
       return respond.mock.calls[0];
     };
@@ -178,6 +178,11 @@ describe('Project RAG confirmed experience lane', () => {
     const result = (await call(['operator.admin']))[1];
     expect(result.candidates).toHaveLength(1);
     expect(result.candidates[0].sourceRef).toMatchObject({ domain: 'experience', authorityId: 'sekb', revision: getPrincipleVersion(principle) });
+    expect(result.candidates[0]).toMatchObject({ condition: principle.condition, action: principle.action, reason: principle.reason });
+    expect((await call(['operator.admin'], 'nebula', 'chat', ['different-context']))[1].candidates).toEqual([]);
+    expect((await call(['operator.admin'], 'nebula', 'different-task'))[1].candidates).toEqual([]);
+    expect((await call(['operator.admin'], 'unrelatedquery'))[1].candidates).toEqual([]);
+    expect(store.get_principle(principle.principle_id).retrieval_count).toBe(principle.retrieval_count);
     expect(store.list_adoption_events()).toEqual([]);
     const respond = vi.fn();
     await roleOrchestrationHandlers['sekb.recordExposure']({ params: { requestId: result.requestId,
