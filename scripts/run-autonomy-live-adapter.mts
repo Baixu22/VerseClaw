@@ -185,6 +185,15 @@ if (values.verify) {
     assert(task, 'LIVE_CASE_MISSING');
     const facts = (trace: Record<string, unknown>) => Object.fromEntries(Object.entries(trace).filter(([key]) => key !== 'generatedAt'));
     assert.deepEqual(facts(calls.trace), facts(raw.trace));
+    const snapshot: import('../shared/task-system/trace.js').TaskTraceSnapshot = raw.ownerSnapshot;
+    assert.equal(snapshot.descendants.length, 0, 'LIVE_OWNER_UNEXPECTED_CHILDREN');
+    assert.deepEqual(snapshot.usageEvents, snapshot.events.filter(event =>
+      ['model_call_started', 'model_usage', 'model_usage_conflict'].includes(event.kind)), 'LIVE_OWNER_USAGE_EVENTS_DRIFT');
+    assert.deepEqual(snapshot.runEvents, snapshot.events.filter(event =>
+      ['run_started', 'run_finished'].includes(event.kind)), 'LIVE_OWNER_RUN_EVENTS_DRIFT');
+    assert.deepEqual(readdirSync(trialDir).filter(path => /^wire-\d+\.(?:request|response)\.json$/.test(path)).sort(),
+      raw.wires.flatMap((wire: { sequence: number }) => [`wire-${wire.sequence}.request.json`, `wire-${wire.sequence}.response.json`]).sort(),
+      'LIVE_WIRE_FILE_COVERAGE');
     const owner = { traceSnapshot: () => raw.ownerSnapshot, domain: { id: raw.trace.authorityId }, now: () => raw.trace.generatedAt,
       assertCompletionEvidenceCurrent: () => { throw Error('LIVE_UNEXPECTED_COMPLETION_EVIDENCE'); } } as unknown as TaskSystemStore;
     assert.deepEqual(readTaskTrace(owner, { taskNodeId: raw.taskId }, () => { throw Error('LIVE_UNEXPECTED_ARTIFACT'); }), raw.trace,

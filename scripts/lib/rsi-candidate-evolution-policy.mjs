@@ -317,6 +317,7 @@ function persist(store, kind, id, payload, requireNew = false) {
 
 /** Reopen both source handles before deriving a version; acceptance stays with the original owner. */
 export async function generateConditionalExperience(store, input, reopen) {
+  input = structuredClone(input);
   assert(text(input.id) && text(input.actor) && typeof reopen === 'function', 'POLICY_INPUT_INVALID');
   const attempts = [];
   const sourceIds = new Map();
@@ -376,7 +377,8 @@ export function compareConditionalExperiences(store, left, right) {
 
 /** Explicit confirmation delegates to the existing principle owner; generation never invokes it. */
 export async function confirmConditionalExperience(store, distiller, candidate, options, reopen, deps) {
-  readConditionalExperienceCandidate(store, candidate);
+  candidate = readConditionalExperienceCandidate(store, candidate);
+  options = structuredClone(options);
   assert(text(options.sessionId) && text(options.actor) && typeof reopen === 'function', 'POLICY_CONFIRM_IDENTITY');
   assert(deps?.workspaceRoot && deps.requester, 'POLICY_CONFIRM_OWNER_REQUIRED');
   const { reopenLearningAttemptEvidence } = await import('../../openclaw_runtime/src/knowledge/sekb/policy-learning.js');
@@ -502,10 +504,12 @@ export function readConditionalExperienceLineageSources(store, candidate) {
 
 export function verifyConditionalExperiencePlan(store, candidate, plan) {
   validatePlan(plan);
-  const originals = new Set(), inputs = new Set();
+  const identities = new Set();
   for (const item of plan.splits.validation) {
-    assert(!originals.has(item.originalTaskId) && !inputs.has(item.inputDigest), 'POLICY_VALIDATION_DUPLICATE_TASK');
-    originals.add(item.originalTaskId); inputs.add(item.inputDigest);
+    const keys = new Set([`task:${item.originalTaskId}`, `input:${item.inputDigest}`, `family:${item.familyId}`,
+      ...item.sourceGroups.map(id => `source:${id}`)]);
+    assert([...keys].every(key => !identities.has(key)), 'POLICY_VALIDATION_DUPLICATE_TASK');
+    keys.forEach(key => identities.add(key));
   }
   const sources = readConditionalExperienceLineageSources(store, candidate);
   const cases = Object.entries({ training: plan.splits.training, development: plan.splits.validation, 'held-out': plan.splits.heldOut })

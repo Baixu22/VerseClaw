@@ -266,12 +266,14 @@ describe('versioned experience learning', () => {
     expect(plan.heldOutDigest).toBe(sha(JSON.stringify(legacy.splits.heldOut)));
   });
 
-  it.each(['original', 'input'] as const)('rejects aliased %s identities before conditional inference', async kind => {
+  it.each(['original', 'input', 'family', 'source'] as const)('rejects aliased %s identities before conditional inference', async kind => {
     const f = await setup();
     const candidate = await generateConditionalExperience(f.store, { id: 'duplicate-' + kind, actor: 'generator', kind: 'avoid-repeat-failure',
       reason: 'Inspect', attemptTrajectoryIds: f.trajectoryIds() }, attempt => reopenLearningAttempt(attempt, f.deps));
     const v = validationFixture(f, 'duplicate-' + kind), [first, second] = v.plan.splits.validation;
     if (kind === 'original') second.originalTaskId = first.originalTaskId;
+    else if (kind === 'family') second.familyId = first.familyId;
+    else if (kind === 'source') second.sourceGroups.push(first.sourceGroups[0]);
     else { second.input = structuredClone(first.input); second.inputDigest = first.inputDigest; }
     const plan = freezeEvolutionRun(f.store, v.plan);
     expect(() => verifyConditionalExperiencePlan(f.store, candidate, plan)).toThrow('POLICY_VALIDATION_DUPLICATE_TASK');
@@ -505,6 +507,50 @@ describe('versioned experience learning', () => {
       const id = await confirmConditionalExperience(f.store, distiller, candidate, { sessionId: 'session', actor: 'retry' }, reopen, f.deps);
       expect(f.store.get_principle(id).status).toBe('active');
     });
+
+  it('keeps the verified candidate and actor when the caller mutates them during confirmation', async () => {
+    const f = await lineageFixture();
+    const { DistillationTool } = await import('../../openclaw_runtime/src/knowledge/sekb/distillation-tool');
+    const distiller = new DistillationTool({ store: f.store });
+    const candidate = structuredClone(f.parent);
+    const options = { sessionId: 'session', actor: 'owner' };
+    writeFileSync(join(f.root, f.child.sourceAttempts[0].handle.resourceId), '{}');
+    const id = await confirmConditionalExperience(f.store, distiller, candidate, options, async source => {
+      const attempt = await reopenLearningAttempt(
+        f.store.get_trajectory(source.trajectoryId).metadata.learningAttempt as typeof f.failed, f.deps);
+      Object.assign(candidate, structuredClone(f.child));
+      options.sessionId = 'changed-session';
+      options.actor = 'changed-actor';
+      return attempt;
+    }, f.deps);
+    expect(id).toBe(f.parent.id);
+    expect(f.store.get_principle(id).metadata.policyCandidate).toEqual({ id: f.parent.id, version: f.parent.version });
+    expect(f.store.query_principles({}).map(row => row.principle_id)).toEqual([f.parent.id]);
+    expect(f.store.find_trajectory('sekb-policy:confirmation:' + f.parent.id)?.metadata.policyEntry).toMatchObject({
+      payload: { candidateVersion: f.parent.version, sessionId: 'session', actor: 'owner' },
+    });
+    await expect(confirmConditionalExperience(f.store, distiller, f.child, { sessionId: 'session', actor: 'owner' },
+      source => reopenLearningAttempt(f.store.get_trajectory(source.trajectoryId).metadata.learningAttempt as typeof f.failed, f.deps), f.deps))
+      .rejects.toThrow('SOURCE_UNREADABLE');
+    expect(f.store.find_trajectory('sekb-policy:confirmation:' + f.child.id)).toBeNull();
+  });
+
+  it('keeps generation inputs fixed while reopening original attempts', async () => {
+    const f = await setup();
+    const input = { id: 'generation-snapshot', actor: 'generator', kind: 'avoid-repeat-failure',
+      reason: 'Inspect first', attemptTrajectoryIds: f.trajectoryIds(), parent: undefined as Exclude<ConditionalExperienceCandidate['parent'], null> | undefined };
+    const expected = structuredClone(input);
+    const candidate = await generateConditionalExperience(f.store, input, async attempt => {
+      input.id = 'changed-id';
+      input.actor = 'changed-actor';
+      input.reason = 'changed-reason';
+      input.parent = { id: 'unread-parent', version: sha('unread-parent') };
+      return reopenLearningAttempt(attempt, f.deps);
+    });
+    expect(candidate).toMatchObject({ id: expected.id, actor: expected.actor, reason: expected.reason, parent: null });
+    expect(f.store.find_trajectory('sekb-policy:candidate:' + expected.id)).not.toBeNull();
+    expect(f.store.find_trajectory('sekb-policy:candidate:changed-id')).toBeNull();
+  });
 
   it('preserves confirmation callback failures and requires evidence read context', async () => {
     const f = await setup();
