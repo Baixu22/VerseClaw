@@ -153,6 +153,7 @@
         "loading": "Reading session sources…",
         "stale": "The last observation is retained; its source needs a fresh read.",
         "results": "Recent results",
+        "noTaskResult": "No task result recorded",
         "resources": "Resources",
         "unknownMatches": "Goals with unknown matches: {{count}}",
         "more": "Next page",

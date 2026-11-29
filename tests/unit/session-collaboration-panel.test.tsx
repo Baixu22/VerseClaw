@@ -58,6 +58,31 @@ beforeEach(() => {
   mocks.watch.mockImplementation(() => new Promise(() => {})); mocks.cancel.mockResolvedValue({ success: true, cancelled: true });
 });
 describe('shared collaboration panel', () => {
+  it('shows the TaskSystem result state and explicit resource unread state in each row', async () => {
+    render(<MemoryRouter><SessionCollaborationPanel requester={input.requester} /></MemoryRouter>);
+    const row = await screen.findByTestId(`collaboration-row-${encodeURIComponent(b.sessionKey)}`);
+    const result = within(row).getByTestId(`collaboration-result-summary-${encodeURIComponent(b.sessionKey)}`);
+    const resources = within(row).getByTestId(`collaboration-resource-summary-${encodeURIComponent(b.sessionKey)}`);
+    expect(result.textContent).toContain('collaboration.results');
+    expect(result.textContent).toContain('task-panel');
+    expect(result.textContent).toContain('collaboration.hints.taskState.ready');
+    expect(resources.textContent).toContain('collaboration.sources.not_read');
+    expect(mocks.read).not.toHaveBeenCalled();
+    expect(mocks.activate).not.toHaveBeenCalled();
+  });
+
+  it('shows no task result only after the TaskSystem owner returns an empty result', async () => {
+    mocks.query.mockImplementation(async query => {
+      const result = page(query);
+      for (const item of result.items) item.sources.tasks = { owner: 'TaskSystem', state: 'empty', value: [], readAt: 1 };
+      return { success: true, page: result };
+    });
+    render(<MemoryRouter><SessionCollaborationPanel requester={input.requester} /></MemoryRouter>);
+    const row = await screen.findByTestId(`collaboration-row-${encodeURIComponent(b.sessionKey)}`);
+    expect(within(row).getByTestId(`collaboration-result-summary-${encodeURIComponent(b.sessionKey)}`).textContent)
+      .toContain('collaboration.noTaskResult');
+  });
+
   it.each(['during-read', 'before-refresh'])('clears a previously visible list and fences late details when access is revoked %s', async timing => {
     let release!: (value: unknown) => void;
     let waiting = false;
@@ -145,11 +170,14 @@ describe('shared collaboration panel', () => {
     await waitFor(() => expect(mocks.query).toHaveBeenCalledWith(expect.objectContaining({ target, limit: 1 })));
     expect(mocks.read).not.toHaveBeenCalled();
     const filter = screen.getByTestId('collaboration-search') as HTMLInputElement;
+    const list = screen.getByTestId('collaboration-list') as HTMLDivElement;
+    list.scrollTop = 48;
     filter.focus(); fireEvent.change(filter, { target: { value: 'workspace-b' } });
     await waitFor(() => expect(mocks.query).toHaveBeenCalledWith(expect.objectContaining({ search: 'workspace-b' })));
     act(() => mocks.notification?.({ method: 'sessions.changed' }));
     await waitFor(() => expect(screen.getByTestId(`collaboration-row-${encodeURIComponent(b.sessionKey)}`).getAttribute('aria-pressed')).toBe('true'));
     expect(document.activeElement).toBe(filter); expect(filter.value).toBe('workspace-b'); expect(mocks.activate).not.toHaveBeenCalled();
+    expect(list.scrollTop).toBe(48);
     mounted.unmount(); await waitFor(() => expect(mocks.cancel).toHaveBeenCalledWith(expect.objectContaining({ query: expect.objectContaining({ target: expect.objectContaining({ sessionGeneration: b.sessionGeneration }) }) })));
   });
   it('recovers an expired page cursor while keeping the filter and selected session', async () => {

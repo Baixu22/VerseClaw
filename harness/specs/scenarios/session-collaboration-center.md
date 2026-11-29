@@ -25,7 +25,7 @@ Workspace/Gateway 读取抛错和 UI Host 读取失败保留 unavailable/owner-u
 
 A3 使用原运行终态缓存与 TaskSystem 事件等待条件，按 scope/游标补读，运行终态、空闲与任务回执分别返回。覆盖重复事件、读取中变化、25 秒总时限、取消、缺失来源、旧代和重连；退出时释放原监听。
 
-A4 的系统总览和项目会话面板共用 SessionCollaborationPanel。查询来源、分页、选中详情和监听均按原 scope 读取；自动更新保留搜索、选中和焦点，卸载取消原等待。四语及宽窄、主题与 reduced-motion 旅程覆盖原会话、worker 和任务入口。
+A4 的系统总览和项目会话面板共用 SessionCollaborationPanel。每行显示原 TaskSystem 结果状态和资源来源状态；列表资源保持 not_read，选中详情后才读取资源 owner。查询来源、分页、选中详情和监听均按原 scope 读取；自动更新保留搜索、选中、列表位置和焦点，卸载取消原等待。四语及宽窄、主题与 reduced-motion 旅程覆盖原会话、worker 和任务入口。
 
 B1 的消息意图不接受调用者输入的来源或权限字段。按原运行/Main owner 绑定来源，Gateway 拒绝异内容同 ID、未签发的运行来源、不可见目标、旧代、任务修订不符和过期输入。typed provenance 保持 inter_session，原 actor/run 与创建时间由首次原回执保留。
 

@@ -32,6 +32,11 @@ test('shared overview reads two original workspace owners and preserves focus an
     const filter = panel.getByTestId('collaboration-search');
     await filter.fill('Beta');
     const row = panel.getByTestId(`collaboration-row-${encodeURIComponent(beta.sessionKey)}`);
+    const resultSummary = row.getByTestId(`collaboration-result-summary-${encodeURIComponent(beta.sessionKey)}`);
+    await expect(resultSummary).toContainText('Recent results');
+    await expect(resultSummary).toContainText(beta.taskNodeId);
+    await expect(resultSummary).toContainText(/ready|in progress|paused|in review|cancelling|accepted|cancelled/u);
+    await expect(row.getByTestId(`collaboration-resource-summary-${encodeURIComponent(beta.sessionKey)}`)).toContainText('Not read');
     const beforeSelection = await collaborationReads('query');
     await row.press('Enter');
     await expect(panel.getByTestId('collaboration-detail')).toContainText('Beta collaboration goal');

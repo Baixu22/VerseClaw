@@ -153,6 +153,7 @@
         "loading": "正在读取会话来源…",
         "stale": "保留上次观测；当前来源需要重新读取。",
         "results": "最近结果",
+        "noTaskResult": "尚无任务结果记录",
         "resources": "资源",
         "unknownMatches": "目标匹配未知：{{count}} 项",
         "more": "下一页",

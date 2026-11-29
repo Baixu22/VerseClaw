@@ -161,13 +161,21 @@ export function SessionCollaborationPanel({ requester, workspace }: { requester?
       <div className="max-h-80 divide-y divide-border overflow-y-auto rounded-md border border-border" data-testid="collaboration-list">
         {page?.items.map(item => {
           const scope = item.detail?.scope, active = scope && selectedKey === collaborationScopeKey(scope);
+          const taskResults = item.sources.tasks.state === 'ready'
+            ? item.sources.tasks.value.map(task => `${task.taskNodeId} · ${t(`collaboration.hints.taskState.${task.state}`)}`).join(' · ')
+            : item.sources.tasks.state === 'empty' ? t('collaboration.noTaskResult') : sourceText(item.sources.tasks.state);
           return <button key={scope ? collaborationScopeKey(scope) : item.sessionKey} type="button" className={`block w-full space-y-1 p-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${active ? 'bg-black/5 dark:bg-white/10' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}
             disabled={!scope} aria-pressed={Boolean(active)} data-session-key={item.sessionKey} data-testid={`collaboration-row-${encodeURIComponent(item.sessionKey)}`}
             onClick={() => { if (scope) { updateView(viewKey, { selected: scope }); setSelectedRow({ key: `${viewKey}:${collaborationScopeKey(scope)}`, row: item }); setDetailState(null); } }}>
             <span className="flex flex-wrap items-center justify-between gap-2"><span className="break-words text-sm font-medium">{item.label}</span><span className="text-xs text-muted-foreground">{t(`collaboration.status.${item.status}`)}</span></span>
             <span className="block break-words text-sm">{item.sources.goal.state === 'ready' ? item.sources.goal.value?.text : sourceText(item.sources.goal.state)}</span>
             <span className="block break-words text-xs text-muted-foreground">{item.sources.actions.state === 'ready' ? item.sources.actions.value.map(action => action.label).join(' · ') : sourceText(item.sources.actions.state)}</span>
-            <span className="block text-xs text-muted-foreground">{t('collaboration.resources')}: {sourceText('not_read')}</span>
+            <span className="block break-words text-xs text-muted-foreground" data-testid={`collaboration-result-summary-${encodeURIComponent(item.sessionKey)}`}>
+              {t('collaboration.results')}: {taskResults}
+            </span>
+            <span className="block text-xs text-muted-foreground" data-testid={`collaboration-resource-summary-${encodeURIComponent(item.sessionKey)}`}>
+              {t('collaboration.resources')}: {sourceText('not_read')}
+            </span>
           </button>;
         })}
       </div>
