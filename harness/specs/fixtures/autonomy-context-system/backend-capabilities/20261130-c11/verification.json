@@ -1,0 +1,104 @@
+{
+  "schema": "AutonomyC11Verification/v1",
+  "driven_by": "agent",
+  "actor": "codex/autonomy-c11-01a22829",
+  "nodeId": "TF-1012",
+  "parentNodeId": "TF-0967",
+  "branch": "codex/autonomy-context-c11-20261130",
+  "candidate": {
+    "commit": "3e7683e200640b59a2804cf6d993d78d91e52096",
+    "tree": "889ea9ea51b7de6c223e4fb9ef1b171a733c890b",
+    "dirtySourceFiles": 0
+  },
+  "retainedPriorAttempts": [
+    {
+      "stage": "independent-code-review-r1",
+      "actor": "Linnaeus (01a22848-7a94-71d3-85c8-70725849146f)",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "findingsCount": 4,
+      "disposition": "addressed-in-bce70a8f4"
+    },
+    {
+      "stage": "independent-acceptance-r1",
+      "actor": "Gauss (01a22859-8131-7ed3-b222-dbbc58808718)",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "candidateCommit": "bce70a8f484eb1951c4dfc09a299c57f558d5bf2",
+      "verdict": "FAIL",
+      "reason": "buildBackendCompatibilityRows still reported manual-compaction: effective for registered codex harness without compact(); prepareSubagentSpawn() lacked dedicated regression test",
+      "disposition": "addressed-in-3e7683e20"
+    }
+  ],
+  "gates": {
+    "rootTargetedUnit": {
+      "command": "node node_modules/vitest/vitest.mjs run tests/unit/autonomy-context-backend-capabilities.test.ts tests/unit/long-session-effective-policy.test.ts tests/unit/context-engine-registry-default-on.test.ts --maxWorkers=1 --no-file-parallelism",
+      "exitCode": 0,
+      "filesPassed": 3,
+      "testsPassed": 26,
+      "testsFailed": 0,
+      "testsSkipped": 0
+    },
+    "runtimeTargetedUnit": {
+      "command": "node scripts/run-vitest.mjs src/context-engine/context-orchestrator.test.ts src/context-engine/context-candidate.test.ts --maxWorkers=1 --no-file-parallelism",
+      "cwd": "openclaw_runtime",
+      "exitCode": 0,
+      "filesPassed": 2,
+      "testsPassed": 25,
+      "testsFailed": 0,
+      "testsSkipped": 0
+    },
+    "adjacentRegressionUnit": {
+      "command": "node node_modules/vitest/vitest.mjs run tests/unit/autonomy-host-readiness.test.ts tests/unit/autonomy-context-model-call.test.ts --maxWorkers=1 --no-file-parallelism",
+      "exitCode": 0,
+      "filesPassed": 2,
+      "testsPassed": 46,
+      "testsFailed": 0,
+      "testsSkipped": 0
+    },
+    "typecheckNode": {
+      "command": "node_modules/.bin/tsgo.cmd --noEmit -p tsconfig.node.json --composite false",
+      "exitCode": 0,
+      "touchedFileErrors": 0
+    },
+    "typecheckTouchedTestAndRuntime": {
+      "command": "tsgo --noEmit on tsconfig.test.json and openclaw_runtime/tsconfig.json (filtered to 7 touched TS files)",
+      "touchedFileErrors": 0,
+      "note": "Pre-existing unrelated errors in other repo files remain distinct; zero errors in any C11 touched file or openclaw_runtime/src."
+    },
+    "contractCheck": {
+      "command": "node scripts/contract-check.mjs",
+      "exitCode": 0
+    },
+    "commsReplay": {
+      "command": "node scripts/comms/replay.mjs",
+      "exitCode": 0
+    },
+    "commsCompare": {
+      "command": "node scripts/comms/compare.mjs",
+      "exitCode": 0,
+      "result": "PASS"
+    },
+    "checkNoBom": {
+      "command": "node scripts/check-no-bom.mjs",
+      "exitCode": 0
+    },
+    "eslintTouchedRoot": {
+      "command": "node node_modules/eslint/bin/eslint.js shared/types/session-effective-policy.ts tests/unit/autonomy-context-backend-capabilities.test.ts",
+      "exitCode": 0,
+      "errors": 0,
+      "warnings": 0
+    },
+    "harnessValidate": {
+      "command": "node harness/src/cli.mjs validate --spec harness/specs/tasks/autonomy-context-c11.md",
+      "exitCode": 0
+    },
+    "evidenceGenerator": {
+      "command": "node openclaw_runtime/node_modules/tsx/dist/cli.mjs --tsconfig tsconfig.test.json scripts/generate-autonomy-c11-evidence.mts",
+      "exitCode": 0
+    }
+  },
+  "dependencyNote": {
+    "TF0674": "done",
+    "TF0960": "done",
+    "TF0961": "proposed (code and development acceptance integrated on main; formal Task Forest closure remains bound to TF-0950 full integration)"
+  }
+}
