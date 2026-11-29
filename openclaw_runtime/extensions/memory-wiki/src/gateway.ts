@@ -38,7 +38,9 @@ import type { MemoryWikiRerankService } from "./retrieval-rerank.js";
 import { retrieveMemoryWiki } from "./retrieval/plan-service.js";
 import { memoryWikiNamespaceId } from "./owner-read.js";
 import {
+  RETRIEVAL_PROFILES,
   normalizeRetrievalPolicy,
+  waitForRetrievalOperation,
   type RetrievalCapabilitySnapshotV1,
   type RetrievalSpendBudget,
 } from "openclaw/plugin-sdk/knowledge-retrieval";
@@ -304,6 +306,26 @@ export function registerMemoryWikiGatewayMethods(params: {
   const cancelledRetrievals = new Map<string, number>();
   const retrievalKey = (identity: MemoryWikiReadIdentity, requestId: string) =>
     JSON.stringify([identity.workspaceId, identity.agentSessionKey, identity.sessionId, requestId]);
+  const withResearchRetrieval = async <T>(
+    identity: MemoryWikiReadIdentity,
+    requestId: string | undefined,
+    run: (signal?: AbortSignal) => Promise<T>,
+  ): Promise<T> => {
+    if (requestId === undefined) return run();
+    if (!requestId || requestId.length > 128) throw new Error("Invalid Research retrieval request ID");
+    const key = retrievalKey(identity, requestId);
+    if ((cancelledRetrievals.get(key) ?? 0) > Date.now())
+      throw new Error("Research retrieval cancelled before admission");
+    if (retrievals.has(key) || retrievals.size >= 32)
+      throw new Error("Research retrieval already active or at capacity");
+    const controller = new AbortController();
+    retrievals.set(key, controller);
+    try {
+      return await run(controller.signal);
+    } finally {
+      retrievals.delete(key);
+    }
+  };
   api.registerGatewayMethod(
     "wiki.retrieval.cancel",
     async ({ params: request, respond, client }) => {
@@ -388,40 +410,34 @@ export function registerMemoryWikiGatewayMethods(params: {
             researchBudget &&
             (evaluation ||
               profile !== "research" ||
+              typeof researchBudget.requestId !== "string" ||
               researchBudget.requestId !== readStringParam(request, "requestId"))
           )
             throw new Error("Research budget must match its retrieval request");
-          const key = researchBudget ? retrievalKey(identity, researchBudget.requestId) : undefined;
-          if (key && (cancelledRetrievals.get(key) ?? 0) > Date.now())
-            throw new Error("Research retrieval cancelled before admission");
-          if (key && (retrievals.has(key) || retrievals.size >= 32))
-            throw new Error("Research retrieval already active or at capacity");
-          const controller = key ? new AbortController() : undefined;
-          if (key && controller) retrievals.set(key, controller);
           respond(
             true,
-            await retrieveMemoryWiki({
-              config,
-              appConfig,
-              identity,
-              query: readStringParam(request, "query") ?? "",
-              profile,
-              mode: evaluation ? "manual" : mode,
-              evaluationPolicy,
-              explicitRefs: refs.filter((ref) => ref !== undefined),
-              deadlineAtMs: request.deadlineAtMs as number | undefined,
-              allowRemote: request.allowRemote as boolean | undefined,
-              researchBudget,
-              signal: controller?.signal,
-              requestId: readStringParam(request, "requestId"),
-              projection: params.projection,
-              embedding: params.embedding,
-              vector: params.vector,
-              rerank: params.rerank,
-              observability: params.observability,
-            }).finally(() => {
-              if (key) retrievals.delete(key);
-            }),
+            await withResearchRetrieval(identity, researchBudget?.requestId, (signal) =>
+              retrieveMemoryWiki({
+                config,
+                appConfig,
+                identity,
+                query: readStringParam(request, "query") ?? "",
+                profile,
+                mode: evaluation ? "manual" : mode,
+                evaluationPolicy,
+                explicitRefs: refs.filter((ref) => ref !== undefined),
+                deadlineAtMs: request.deadlineAtMs as number | undefined,
+                allowRemote: request.allowRemote as boolean | undefined,
+                researchBudget,
+                signal,
+                requestId: readStringParam(request, "requestId"),
+                projection: params.projection,
+                embedding: params.embedding,
+                vector: params.vector,
+                rerank: params.rerank,
+                observability: params.observability,
+              }),
+            ),
           );
         } catch (error) {
           respondError(respond, error);
@@ -803,26 +819,43 @@ export function registerMemoryWikiGatewayMethods(params: {
     async ({ params: requestParams, respond, client }) => {
       try {
         const identity = readIdentity(requestParams, client);
-        await syncImportedSourcesIfNeeded(config, appConfig);
         const query = readStringParam(requestParams, "query", { required: true });
         const maxResults = readPositiveIntegerParam(requestParams, "maxResults");
         const searchBackend = readEnumParam(requestParams, "backend", WIKI_SEARCH_BACKENDS);
         const searchCorpus = readEnumParam(requestParams, "corpus", WIKI_SEARCH_CORPORA);
         const mode = readEnumParam(requestParams, "mode", WIKI_SEARCH_MODES);
         const agentId = resolveGatewayAgentId(requestParams, appConfig, identity);
+        const requestId = readStringParam(requestParams, "requestId");
+        const deadline = requestParams.deadlineAtMs;
+        let timeout: AbortSignal | undefined;
+        if (requestParams.requestId !== undefined || deadline !== undefined) {
+          if (!requestId || typeof deadline !== "number" || !Number.isSafeInteger(deadline))
+            throw new Error("Invalid Research search request ID or deadline");
+          const remaining = deadline - Date.now();
+          if (remaining <= 0) throw new Error("Research search deadline exceeded");
+          timeout = AbortSignal.timeout(Math.min(remaining, RETRIEVAL_PROFILES.research.deadlineMs));
+        }
         respond(
           true,
-          await searchMemoryWiki({
-            config,
-            appConfig,
-            ...(agentId ? { agentId } : {}),
-            agentSessionKey: identity.agentSessionKey,
-            query,
-            maxResults,
-            searchBackend,
-            searchCorpus,
-            mode,
-            readIdentity: identity,
+          await withResearchRetrieval(identity, requestId, async (cancel) => {
+            const signal = cancel && timeout ? AbortSignal.any([cancel, timeout]) : undefined;
+            signal?.throwIfAborted();
+            const synced = syncImportedSourcesIfNeeded(config, appConfig);
+            await (signal ? waitForRetrievalOperation(synced, signal) : synced);
+            const results = searchMemoryWiki({
+              config,
+              appConfig,
+              ...(agentId ? { agentId } : {}),
+              agentSessionKey: identity.agentSessionKey,
+              query,
+              maxResults,
+              searchBackend,
+              searchCorpus,
+              mode,
+              readIdentity: identity,
+              signal,
+            });
+            return signal ? waitForRetrievalOperation(results, signal) : results;
           }),
         );
       } catch (error) {

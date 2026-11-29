@@ -68,9 +68,9 @@ describe('Project RAG owner-side plan', () => {
       registerMemoryPromptSupplement: vi.fn(), registerMemoryCorpusSupplement: vi.fn(),
       registerService: vi.fn(), registerTool: vi.fn(), registerCli: vi.fn(),
     } as unknown as OpenClawPluginApi);
-    const invoke = async (method: string, request: Record<string, unknown>) => {
+    const invoke = async (method: string, request: Record<string, unknown>, readIdentity = f.identity) => {
       const respond = vi.fn();
-      await methods.get(method)!({ params: { ...request, readIdentity: f.identity }, respond,
+      await methods.get(method)!({ params: { ...request, readIdentity }, respond,
         client: { connect: { client: { mode: 'backend' } } } } as unknown as Parameters<Handler>[0]);
       expect(respond).toHaveBeenCalledOnce();
       return respond.mock.calls[0];
@@ -109,6 +109,34 @@ describe('Project RAG owner-side plan', () => {
     const [late, , error] = await invoke('wiki.retrieve', { query: 'gateway', profile: 'research', mode: 'suggest',
       requestId: 'research-cancel-before-admission', researchBudget: { requestId: 'research-cancel-before-admission', maxTokens: 4000, maxCostUsd: 0.0125 } });
     expect(late).toBe(false); expect(JSON.stringify(error)).toContain('cancelled before admission');
+    const scopedSearch = { query: 'gateway configuration', corpus: 'all', deadlineAtMs: Date.now() + 30000 };
+    sync.mockClear();
+    const [lateSearch, , lateSearchError] = await invoke('wiki.search', {
+      ...scopedSearch, requestId: 'research-cancel-before-admission',
+    });
+    expect(lateSearch).toBe(false); expect(JSON.stringify(lateSearchError)).toContain('cancelled before admission');
+    const [expiredSearch, , expiredError] = await invoke('wiki.search', {
+      ...scopedSearch, requestId: 'expired-search-fixture', deadlineAtMs: Date.now() - 1,
+    });
+    expect(expiredSearch).toBe(false); expect(JSON.stringify(expiredError)).toContain('deadline exceeded');
+    expect(sync).not.toHaveBeenCalled();
+
+    const requestId = 'active-search-fixture';
+    let markStarted!: () => void;
+    const started = new Promise<void>(resolve => { markStarted = resolve; });
+    sync.mockImplementationOnce(() => {
+      markStarted();
+      return new Promise<never>(() => {});
+    });
+    const activeSearch = invoke('wiki.search', { ...scopedSearch, requestId });
+    await started;
+    await invoke('wiki.retrieval.cancel', { requestId }, { ...f.identity, sessionId: 'different-session' });
+    const [duplicateSearch, , duplicateError] = await invoke('wiki.search', { ...scopedSearch, requestId });
+    expect(duplicateSearch).toBe(false); expect(JSON.stringify(duplicateError)).toContain('already active');
+    await invoke('wiki.retrieval.cancel', { requestId });
+    const [activeSuccess, , activeError] = await activeSearch;
+    expect(activeSuccess).toBe(false); expect(JSON.stringify(activeError)).toContain('Research retrieval cancelled');
+    expect(sync).toHaveBeenCalledOnce();
     const [wrongBudget] = await invoke('wiki.retrieve', { query: 'gateway', profile: 'research', requestId: 'one-request',
       researchBudget: { requestId: 'another-request', maxTokens: 4000, maxCostUsd: 0.0125 } });
     expect(wrongBudget).toBe(false);

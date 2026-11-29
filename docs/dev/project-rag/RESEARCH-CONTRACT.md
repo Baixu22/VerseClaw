@@ -48,7 +48,9 @@
 
 Research 读取已选择的本地或远端 embedding/rerank。远端路径为同一请求预分配最多 4,000 tokens 和 USD 0.0125，规划与支持判断使用剩余的 12,000 tokens 和 USD 0.0375，总上限保持不变。每个实际发送批次通过 Provider Spend 的原 SQLite 事务检查 host/project/session 和请求累计预留；缓存命中不预留。费率取当前模型配置中的正数 input 价格且 output 为零，缺失或默认零价格返回 `remote-retrieval-cost-unquoted`；embedding adapter 还须声明单次发送和输入用量回读能力。指定的 Qwen3-VL 默认模型保持不变。
 
-远端用量来自 provider 回执，缺失时保留未知负债，并拒绝同请求继续新增付费调用。失败响应和超额用量保留原始消费；发送前 owner 变化取消未发送预留。取消沿 `wiki.retrieval.cancel` 传到同 owner 的检索控制器，保留五分钟取消标记以拒绝迟到启动。Main 尚未收到检索费用回执时显示 inFlight 和未知费用。
+远端用量来自 provider 回执，缺失时保留未知负债，并拒绝同请求继续新增付费调用。失败响应和超额用量保留原始消费，发送前 owner 变化取消未发送预留。Main 尚未收到检索费用回执时显示 inFlight 和未知费用。
+
+取消沿 `wiki.retrieval.cancel` 传到同 owner 的检索控制器。Wiki 检索和「记忆」或「全部来源」的词法搜索共用五分钟取消标记，拒绝晚到的同一请求。词法搜索收到原请求期限，终止等待并把信号传给 Wiki 页面读取与原生记忆复读。
 
 上下文增强关闭时，DCS 内部 Context Ladder 同时停止读取 BlockStore；配置开关与环境变量开关均执行这一约束。
 

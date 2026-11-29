@@ -95,6 +95,7 @@ it("keeps a late native search hit and its raw-source coordinates instead of the
       source: "memory",
     },
   ]);
+  const { signal } = new AbortController();
   const result = await searchMemoryWiki({
     config: resolveMemoryWikiConfig({
       vaultMode: "isolated",
@@ -106,9 +107,10 @@ it("keeps a late native search hit and its raw-source coordinates instead of the
     query: "RAG13_LATE_QUERY",
     searchBackend: "shared",
     searchCorpus: "memory",
+    signal,
   });
   expect(result).toHaveLength(1);
-  expect(ownerRead).toHaveBeenCalledWith(expect.objectContaining({ agentId: "other-agent" }));
+  expect(ownerRead).toHaveBeenCalledWith(expect.objectContaining({ agentId: "other-agent", signal }));
   expect(result[0].snippet).toBe(quote);
   expect(result[0]).toMatchObject({ startLine: hitLine, endLine: hitLine });
   expect(result[0].sourceRef).toMatchObject({
@@ -121,4 +123,41 @@ it("keeps a late native search hit and its raw-source coordinates instead of the
       endLine: hitLine,
     },
   });
+});
+
+it("ends the search wait and skips owner reads when a memory provider returns after cancellation", async () => {
+  let markStarted!: () => void;
+  const started = new Promise<void>((resolve) => { markStarted = resolve; });
+  let resolveSearch!: (hits: unknown[]) => void;
+  const pending = new Promise<unknown[]>((resolve) => { resolveSearch = resolve; });
+  search.mockImplementationOnce(() => {
+    markStarted();
+    return pending;
+  });
+  const controller = new AbortController();
+  const result = searchMemoryWiki({
+    config: resolveMemoryWikiConfig({
+      vaultMode: "isolated",
+      vault: { path: "D:/tmp" },
+      search: { backend: "shared", corpus: "memory" },
+    }),
+    appConfig: { session: { store: "D:/tmp/project-rag-unused-query-session.json" } },
+    query: "held memory search",
+    signal: controller.signal,
+  });
+  await started;
+  const reason = new Error("Search cancelled");
+  const cancelled = expect(result).rejects.toBe(reason);
+  controller.abort(reason);
+  await cancelled;
+  resolveSearch([{
+    path: "memory/late.md",
+    startLine: 1,
+    endLine: 1,
+    score: 0.9,
+    snippet: "late result",
+    source: "memory",
+  }]);
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  expect(ownerRead).not.toHaveBeenCalled();
 });

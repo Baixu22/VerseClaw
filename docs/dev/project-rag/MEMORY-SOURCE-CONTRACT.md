@@ -25,6 +25,8 @@ Chat 的 memory 建议路由与独立搜索使用同一 backend 身份准备和�
 
 `memory-host-search` 允许调用方传入 `expectedRuntimePluginId`，并随成功获得的 manager 返回 `isCurrent()`，用于异步操作后的来源复验。Wiki 的共享记忆查询使用该绑定，原生来源读取也复用它；同一 plugin 重新注册了 runtime 时，旧 manager 的结果失效。仅提供公共资料的桥接 plugin 不能满足显式原生 owner pin；未要求该 pin 的既有 sidecar 调用继续沿原契约运行。
 
+带取消信号的 Wiki 搜索会释放对共享记忆搜索的等待，并把信号传给逐条原生文件复读。已启动且不接收取消信号的 MemorySearchManager 查询按自身生命周期结束，迟到命中不会进入结果或触发 owner 复读。
+
 角色卡继续复用 Role Memory 的主开关、版本、作用域、过期、supersession 和 use-gate overlay。pin 的 namespace 在查询卡内容前核对，切换存储目录后不会读取前一 owner 的资料。poison 标记和秘密资料会被拒绝。
 
 Gateway 在会话路径检查后同步复读角色卡 pin，关闭、删除、更新或撤回的卡片退出结果。请求使用已有 runtime config 版本标识核对读取前后的配置，并在路径 IO 后重新获取会话身份。

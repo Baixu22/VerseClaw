@@ -14,8 +14,9 @@ import {
 import { getActiveMemorySearchManager } from "openclaw/plugin-sdk/memory-host-search";
 import { normalizePluginsConfig } from "openclaw/plugin-sdk/plugin-config-runtime";
 import {
-  readNativeMemorySource,
   boundOwnerReadSnapshot,
+  readNativeMemorySource,
+  waitForRetrievalOperation,
 } from "openclaw/plugin-sdk/knowledge-retrieval";
 import {
   extractTranscriptIdentityFromSessionsMemoryHit,
@@ -295,16 +296,23 @@ export async function listMemoryWikiPagePaths(rootDir: string): Promise<string[]
   return files.toSorted((left, right) => left.localeCompare(right));
 }
 
-export async function readQueryableWikiPages(rootDir: string): Promise<QueryableWikiPage[]> {
+export async function readQueryableWikiPages(
+  rootDir: string,
+  signal?: AbortSignal,
+): Promise<QueryableWikiPage[]> {
+  signal?.throwIfAborted();
   const files = await listMemoryWikiPagePaths(rootDir);
-  return readQueryableWikiPagesByPaths(rootDir, files);
+  return readQueryableWikiPagesByPaths(rootDir, files, signal);
 }
 
 async function readQueryableWikiPagesByPaths(
   rootDir: string,
   files: string[],
+  signal?: AbortSignal,
 ): Promise<QueryableWikiPage[]> {
+  signal?.throwIfAborted();
   const canonicalRoot = await fs.realpath(rootDir);
+  signal?.throwIfAborted();
   const pages = await Promise.all(
     files.map(async (relativePath) => {
       // Digest paths are projection data. They cannot select files outside the owner.
@@ -316,7 +324,9 @@ async function readQueryableWikiPagesByPaths(
         const relative = path.relative(canonicalRoot, absolutePath);
         if (path.isAbsolute(relative) || relative === ".." || relative.startsWith(`..${path.sep}`))
           return null;
-        const bytes = await fs.readFile(absolutePath);
+        signal?.throwIfAborted();
+        const bytes = await fs.readFile(absolutePath, { signal });
+        signal?.throwIfAborted();
         if (bytes.length > 2_097_152) throw new Error("Wiki source exceeds the owner read budget.");
         const raw = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
         const summary = toWikiPageSummary({ absolutePath, relativePath, raw });
@@ -348,11 +358,16 @@ function parseClaimsDigest(raw: string): QueryDigestClaim[] {
   });
 }
 
-async function readQueryDigestBundle(rootDir: string): Promise<QueryDigestBundle | null> {
+async function readQueryDigestBundle(
+  rootDir: string,
+  signal?: AbortSignal,
+): Promise<QueryDigestBundle | null> {
+  signal?.throwIfAborted();
   const [agentDigestRaw, claimsDigestRaw] = await Promise.all([
-    fs.readFile(path.join(rootDir, AGENT_DIGEST_PATH), "utf8").catch(() => null),
-    fs.readFile(path.join(rootDir, CLAIMS_DIGEST_PATH), "utf8").catch(() => null),
+    fs.readFile(path.join(rootDir, AGENT_DIGEST_PATH), { encoding: "utf8", signal }).catch(() => null),
+    fs.readFile(path.join(rootDir, CLAIMS_DIGEST_PATH), { encoding: "utf8", signal }).catch(() => null),
   ]);
+  signal?.throwIfAborted();
   if (!agentDigestRaw && !claimsDigestRaw) {
     return null;
   }
@@ -1459,8 +1474,9 @@ async function searchWikiCorpus(params: {
   mode: WikiSearchMode;
   config: ResolvedMemoryWikiConfig;
   readContext: ReadAdmissionContextV1;
+  signal?: AbortSignal;
 }): Promise<WikiSearchResult[]> {
-  const digest = await readQueryDigestBundle(params.rootDir);
+  const digest = await readQueryDigestBundle(params.rootDir, params.signal);
   const candidatePaths = digest
     ? buildDigestCandidatePaths({
         digest,
@@ -1472,8 +1488,9 @@ async function searchWikiCorpus(params: {
   const seenPaths = new Set<string>();
   const candidatePages =
     candidatePaths.length > 0
-      ? await readQueryableWikiPagesByPaths(params.rootDir, candidatePaths)
-      : await readQueryableWikiPages(params.rootDir);
+      ? await readQueryableWikiPagesByPaths(params.rootDir, candidatePaths, params.signal)
+      : await readQueryableWikiPages(params.rootDir, params.signal);
+  params.signal?.throwIfAborted();
   for (const page of candidatePages) {
     seenPaths.add(page.relativePath);
   }
@@ -1483,6 +1500,7 @@ async function searchWikiCorpus(params: {
       page,
       config: params.config,
       context: params.readContext,
+      signal: params.signal,
     });
     if (read.status === "denied") return [];
     const result = toWikiSearchResult(page, params.query, params.mode);
@@ -1498,7 +1516,12 @@ async function searchWikiCorpus(params: {
   const remainingPaths = (await listMemoryWikiPagePaths(params.rootDir)).filter(
     (relativePath) => !seenPaths.has(relativePath),
   );
-  const remainingPages = await readQueryableWikiPagesByPaths(params.rootDir, remainingPaths);
+  const remainingPages = await readQueryableWikiPagesByPaths(
+    params.rootDir,
+    remainingPaths,
+    params.signal,
+  );
+  params.signal?.throwIfAborted();
   return [...results, ...remainingPages.flatMap(admittedResult)];
 }
 
@@ -1537,7 +1560,12 @@ export async function searchMemoryWiki(params: {
   searchCorpus?: WikiSearchCorpus;
   mode?: WikiSearchMode;
   readIdentity?: MemoryWikiReadIdentity;
+  signal?: AbortSignal;
 }): Promise<WikiSearchResult[]> {
+  const { signal } = params;
+  const wait = <T>(operation: Promise<T>) =>
+    signal ? waitForRetrievalOperation(operation, signal) : operation;
+  signal?.throwIfAborted();
   const sessionKey = params.readIdentity?.agentSessionKey ?? params.agentSessionKey;
   params = {
     ...params,
@@ -1555,7 +1583,8 @@ export async function searchMemoryWiki(params: {
     sandboxed: params.sandboxed,
     operation: "wiki_search",
   });
-  await initializeMemoryWikiVault(effectiveConfig);
+  await wait(initializeMemoryWikiVault(effectiveConfig));
+  signal?.throwIfAborted();
   const maxResults = normalizePositiveInteger(params.maxResults, 10);
   const mode = params.mode ?? "auto";
 
@@ -1575,35 +1604,44 @@ export async function searchMemoryWiki(params: {
         mode,
         config: effectiveConfig,
         readContext,
+        signal,
       })
     : [];
 
+  signal?.throwIfAborted();
   const sharedMemoryManager = shouldSearchSharedMemory(effectiveConfig, params.appConfig)
-    ? await resolveActiveMemoryManager({
-        appConfig: params.appConfig,
-        agentId: params.agentId,
-        agentSessionKey: params.agentSessionKey,
-      })
+    ? await wait(
+        resolveActiveMemoryManager({
+          appConfig: params.appConfig,
+          agentId: params.agentId,
+          agentSessionKey: params.agentSessionKey,
+        }),
+      )
     : null;
+  signal?.throwIfAborted();
   let rawMemoryResults = sharedMemoryManager
-    ? await sharedMemoryManager.manager.search(params.query, { maxResults })
+    ? await wait(sharedMemoryManager.manager.search(params.query, { maxResults }))
     : [];
+  signal?.throwIfAborted();
   if (sharedMemoryManager && !sharedMemoryManager.isCurrent()) rawMemoryResults = [];
   if (
     params.appConfig &&
     shouldEnforceSessionVisibility(params) &&
     rawMemoryResults.some((hit) => hit.source === "sessions")
   ) {
-    rawMemoryResults = await filterMemoryWikiSearchHitsBySessionVisibility({
-      cfg: params.appConfig,
-      agentId: params.agentId,
-      requesterSessionKey: params.agentSessionKey,
-      sandboxed: params.sandboxed === true,
-      hits: rawMemoryResults,
-    });
+    rawMemoryResults = await wait(
+      filterMemoryWikiSearchHitsBySessionVisibility({
+        cfg: params.appConfig,
+        agentId: params.agentId,
+        requesterSessionKey: params.agentSessionKey,
+        sandboxed: params.sandboxed === true,
+        hits: rawMemoryResults,
+      }),
+    );
   }
   const memoryResults: WikiSearchResult[] = [];
   for (const hit of rawMemoryResults) {
+    signal?.throwIfAborted();
     // Transcript hits keep their existing visibility path; native file snippets
     // are replaced only by a fresh read from the selected memory owner.
     if (hit.source === "sessions") {
@@ -1619,7 +1657,9 @@ export async function searchMemoryWiki(params: {
         agentSessionKey: params.readIdentity?.agentSessionKey ?? params.agentSessionKey,
       },
       lookup: hit.path,
+      signal,
     });
+    signal?.throwIfAborted();
     if (read.status !== "admitted") continue;
     if (
       !Number.isSafeInteger(hit.startLine) ||
@@ -1653,6 +1693,7 @@ export async function searchMemoryWiki(params: {
     });
   }
 
+  signal?.throwIfAborted();
   const merged = mergeWikiSearchCorpusResults({
     wikiResults,
     memoryResults,
@@ -1663,9 +1704,11 @@ export async function searchMemoryWiki(params: {
     merged.map(async (result) => {
       if (result.corpus !== "wiki" || !result.sourceRef) return result;
       const page = (
-        await readQueryableWikiPagesByPaths(effectiveConfig.vault.path, [
-          result.sourceRef.subjectId,
-        ])
+        await readQueryableWikiPagesByPaths(
+          effectiveConfig.vault.path,
+          [result.sourceRef.subjectId],
+          signal,
+        )
       )[0];
       if (!page) return null;
       const read = readMemoryWikiOwnerSnapshot({
@@ -1673,10 +1716,12 @@ export async function searchMemoryWiki(params: {
         config: effectiveConfig,
         context: readContext,
         pin: result.sourceRef,
+        signal,
       });
       return read.status === "admitted" ? result : null;
     }),
   );
+  signal?.throwIfAborted();
   return current.filter(
     (result): result is WikiSearchResult =>
       result !== null && (result.corpus !== "memory" || sharedMemoryManager?.isCurrent() === true),

@@ -244,6 +244,7 @@ export async function retrieveMemoryWiki(input: {
             searchBackend: "local",
             maxResults: plan.budget.candidateK,
             readIdentity: input.identity,
+            signal,
           });
           const hits: RetrievalHit<WikiCandidate>[] = [],
             denied = [];

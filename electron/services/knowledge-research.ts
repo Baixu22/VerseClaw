@@ -95,9 +95,9 @@ export function createKnowledgeResearchApi(options: {
                 researchBudget: { requestId: plan.requestId, ...retrievalBudget },
                 deadlineAtMs, readIdentity: scope.identity, requestId: plan.requestId }, signal, deadlineAtMs)
               : await rpc<Record<string, unknown>>('wiki.search', { query, corpus: plan.scope.corpus, maxResults: 120,
-                readIdentity: scope.identity }, signal, deadlineAtMs);
+                deadlineAtMs, readIdentity: scope.identity, requestId: plan.requestId }, signal, deadlineAtMs);
             signal.throwIfAborted();
-            if (plan.scope.corpus === 'wiki') signal.addEventListener('abort', cancelRetrieval, { once: true });
+            signal.addEventListener('abort', cancelRetrieval, { once: true });
             let response: Record<string, unknown>;
             try { response = await retrieve(); }
             finally { signal.removeEventListener('abort', cancelRetrieval); }

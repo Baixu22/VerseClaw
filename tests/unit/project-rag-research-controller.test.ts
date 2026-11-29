@@ -495,6 +495,29 @@ describe('Research Main owner and Host contract', () => {
     expect((fixture.modelCalls[0][4] as { references: unknown[] }).references).toHaveLength(1);
     expect(fixture.read).toHaveBeenCalled();
   });
+  it.each(['memory', 'all'] as const)('cancels the owner-bound %s search in Gateway', async corpus => {
+    const fixture = setup();
+    let markStarted!: () => void;
+    const started = new Promise<void>(resolve => { markStarted = resolve; });
+    fixture.rpc.mockImplementationOnce(() => {
+      markStarted();
+      return new Promise<never>(() => {});
+    });
+    const start = await fixture.api.researchStart({ ...fixture.request, corpus });
+    expect(start.success).toBe(true);
+    await started;
+    const readIdentity = { workspaceId: scope.workspaceId, agentSessionKey: scope.sessionKey, sessionId: scope.sessionId };
+    expect(fixture.rpc).toHaveBeenCalledWith('wiki.search', expect.objectContaining({
+      corpus, requestId: fixture.request.requestId, readIdentity: expect.objectContaining(readIdentity),
+      deadlineAtMs: start.research?.plan.budget.deadlineAtMs,
+    }), expect.any(Number));
+    expect((await fixture.api.researchCancel(fixture.selected)).success).toBe(true);
+    expect(fixture.rpc).toHaveBeenCalledWith('wiki.retrieval.cancel', {
+      requestId: fixture.request.requestId, readIdentity: expect.objectContaining(readIdentity),
+    }, 5000);
+    expect((await fixture.terminal()).research?.stopReason).toBe('cancelled');
+    expect(fixture.read).not.toHaveBeenCalled();
+  });
   it('maps opposite support verdicts to separate occurrences of identical planner claims', async () => {
     const fixture = setup();
     const model = hostState.model!;
