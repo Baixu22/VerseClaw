@@ -100,31 +100,34 @@ def require_processes_exited(report):
             if not isinstance(expected, str) or not SHA256_RE.fullmatch(expected):
                 raise ValueError('Invalid retained report sha256')
             retained_path = retained.get('path')
-            if isinstance(retained_path, str) and Path(retained_path).is_file():
-                if hashlib.sha256(Path(retained_path).read_bytes()).hexdigest() != expected:
-                    raise ValueError('Retained report hash differs')
+            if not isinstance(retained_path, str) or not retained_path.strip() or not Path(retained_path).is_file():
+                raise ValueError('Missing retained report file')
+            if hashlib.sha256(Path(retained_path).read_bytes()).hexdigest() != expected:
+                raise ValueError('Retained report hash differs')
     for step in report['steps']:
-        if 'liveProcessIdsAfter' in step:
-            live = step['liveProcessIdsAfter']
-            if not isinstance(live, list) or len(live) != 0:
-                raise ValueError('Step left live processes')
-        if 'observedProcesses' in step:
-            observed = step['observedProcesses']
-            if not isinstance(observed, list):
-                raise ValueError('Invalid observedProcesses')
-            if observed and psutil is None:
-                raise ValueError('Cannot verify observedProcesses without psutil')
-            for item in observed:
-                if (not isinstance(item, dict) or type(item.get('pid')) is not int or item['pid'] <= 0
-                        or not isinstance(item.get('createdAt'), (int, float))
-                        or isinstance(item.get('createdAt'), bool)):
-                    raise ValueError('Invalid observed process entry')
-                try:
-                    proc = psutil.Process(item['pid'])
-                    if proc.is_running() and abs(proc.create_time() - item['createdAt']) < 0.001:
-                        raise ValueError('Observed process is still running')
-                except psutil.NoSuchProcess:
-                    pass
+        if 'liveProcessIdsAfter' not in step:
+            raise ValueError('Missing liveProcessIdsAfter')
+        live = step['liveProcessIdsAfter']
+        if not isinstance(live, list) or len(live) != 0:
+            raise ValueError('Step left live processes')
+        if 'observedProcesses' not in step:
+            raise ValueError('Missing observedProcesses')
+        observed = step['observedProcesses']
+        if not isinstance(observed, list):
+            raise ValueError('Invalid observedProcesses')
+        if observed and psutil is None:
+            raise ValueError('Cannot verify observedProcesses without psutil')
+        for item in observed:
+            if (not isinstance(item, dict) or type(item.get('pid')) is not int or item['pid'] <= 0
+                    or not isinstance(item.get('createdAt'), (int, float))
+                    or isinstance(item.get('createdAt'), bool)):
+                raise ValueError('Invalid observed process entry')
+            try:
+                proc = psutil.Process(item['pid'])
+                if proc.is_running() and abs(proc.create_time() - item['createdAt']) < 0.001:
+                    raise ValueError('Observed process is still running')
+            except psutil.NoSuchProcess:
+                pass
 
 
 def verify_report(report, plan):

@@ -68,7 +68,8 @@ class SerialResultsTest(unittest.TestCase):
                 result = {**counts, 'success': True, 'testResults': [{'name': str(root / name), 'status': 'passed',
                            'assertionResults': [{'status': 'passed'}]}]}
                 step = {'file': name, 'argv': ['node', 'vitest', 'run', name], 'tests': counts,
-                        'exitCode': 0, 'resourceStop': None}
+                        'exitCode': 0, 'resourceStop': None,
+                        'observedProcesses': [], 'liveProcessIdsAfter': []}
                 for key, data in [('stdout', b''), ('stderr', b''), ('result', json.dumps(result).encode())]:
                     path = root / (name + '.' + key)
                     path.write_bytes(data)
@@ -144,6 +145,26 @@ class SerialResultsTest(unittest.TestCase):
             live_after['steps'][0]['liveProcessIdsAfter'] = [999999]
             with self.assertRaises(ValueError):
                 verify_report(live_after, plan)
+
+            missing_live = deepcopy(report)
+            del missing_live['steps'][0]['liveProcessIdsAfter']
+            with self.assertRaises(ValueError):
+                verify_report(missing_live, plan)
+
+            missing_observed = deepcopy(report)
+            del missing_observed['steps'][0]['observedProcesses']
+            with self.assertRaises(ValueError):
+                verify_report(missing_observed, plan)
+
+            missing_retained_path = deepcopy(report)
+            missing_retained_path['retainedReport']['path'] = str(root / 'does-not-exist.json')
+            with self.assertRaises(ValueError):
+                verify_report(missing_retained_path, plan)
+
+            omitted_retained_path = deepcopy(report)
+            del omitted_retained_path['retainedReport']['path']
+            with self.assertRaises(ValueError):
+                verify_report(omitted_retained_path, plan)
 
             missing_psutil_report = deepcopy(report)
             missing_psutil_report['steps'][0]['observedProcesses'] = [{'pid': os.getpid(), 'createdAt': 123456.0}]
