@@ -119,6 +119,45 @@ async function main(): Promise<void> {
   ] as unknown as AgentMessage[];
   const multimodalSummary = inspectMultimodalMaterials(multimodalMessages);
 
+  // Capture Gateway compatibility rows when a native codex harness is registered without compact().
+  clearAgentHarnesses();
+  registerAgentHarness({
+    id: "codex",
+    label: "Codex Without Compact",
+    contextEngineHostCapabilities: ["bootstrap", "after-turn"],
+    supports: () => ({ supported: true }),
+    runAttempt: async () => ({} as never),
+  });
+  const noCompactGatewayPolicy = buildSessionEffectivePolicy({
+    cfg: {
+      agents: { defaults: { contextTokens: 64_000 }, list: [{ id: "main" }] },
+    } as OpenClawConfig,
+    workspaceId: "workspace:c11",
+    sessionKey: "agent:main:main",
+    agentId: "main",
+    entry: {
+      sessionId: "sess-no-compact",
+      updatedAt: FIXED_NOW,
+      modelProvider: "openai",
+      model: "gpt-5.4",
+      agentRuntimeOverride: "codex",
+      contextTokens: 64_000,
+    } as SessionEntry,
+    activeRun: { runId: "run-no-compact", sessionId: "sess-no-compact", startedAtMs: FIXED_NOW },
+    capabilityObservation: { state: "missing", reason: "no-observation" } as never,
+    queuedCount: 0,
+    nowMs: FIXED_NOW,
+  });
+  clearAgentHarnesses();
+  registerAgentHarness({
+    id: "codex",
+    label: "Codex App Server",
+    contextEngineHostCapabilities: CODEX_APP_SERVER_CONTEXT_ENGINE_HOST.capabilities,
+    supports: () => ({ supported: true }),
+    runAttempt: async () => ({} as never),
+    compact: async () => ({ ok: true, compacted: false }),
+  });
+
   const matrixCases = [
     {
       caseId: "host-editable-openclaw-wire-observed",
@@ -220,6 +259,7 @@ async function main(): Promise<void> {
     },
     {
       caseId: "native-harness-without-compact-not-compaction-owner",
+      gatewayCompatibility: noCompactGatewayPolicy.compatibility,
       policy: resolveBackendContextPolicy({
         runtime: "opaque-native-no-compact",
         kind: "native",

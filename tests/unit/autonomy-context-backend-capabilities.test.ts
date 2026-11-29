@@ -673,6 +673,17 @@ describe("C11 backend-capability context policy consumption", () => {
     expect(
       policy.contextPolicy?.operations.find((o) => o.operation === "manual-compaction")?.status,
     ).toBe("unverified");
+    expect(
+      policy.compatibility.find((row) => row.parameter === "manual-compaction"),
+    ).toMatchObject({
+      backend: "codex",
+      status: "unsupported",
+    });
+    expect(
+      policy.compatibility.some(
+        (row) => row.parameter === "manual-compaction" && row.status === "effective",
+      ),
+    ).toBe(false);
 
     const direct = resolveBackendContextPolicy({
       runtime: "custom-native-no-compact",
@@ -783,6 +794,60 @@ describe("C11 backend-capability context policy consumption", () => {
     });
     expect(subsequentCompact).toMatchObject({ ok: true, compacted: false, reason: "legacy" });
     expect(inspectContextEngineEffectiveState(engine, "broken-compact-plugin")).toMatchObject({
+      effectiveId: "legacy",
+      owner: "core",
+      ownsCompaction: false,
+      quarantined: true,
+      fallbackApplied: true,
+      permissionExpanded: false,
+    });
+  });
+
+  it("quarantines a plugin whose prepareSubagentSpawn() throws and routes subsequent calls to legacy", async () => {
+    registerContextEngineForOwner(
+      "broken-subagent-plugin",
+      async () => ({
+        info: { id: "broken-subagent-plugin", name: "Broken Subagent", ownsCompaction: true },
+        async ingest() {
+          return { ingested: false };
+        },
+        async assemble(params) {
+          return { messages: params.messages, estimatedTokens: 0 };
+        },
+        async compact() {
+          return { ok: true, compacted: false };
+        },
+        async prepareSubagentSpawn() {
+          throw new Error("subagent spawn hook failed");
+        },
+      }),
+      "plugin:broken-context",
+      { allowSameOwnerRefresh: true },
+    );
+
+    const cfg = makeBaseConfig({
+      plugins: { slots: { contextEngine: "broken-subagent-plugin" } },
+    });
+    const engine = await resolveContextEngine(cfg);
+    await expect(
+      engine.prepareSubagentSpawn?.({
+        parentSessionKey: "agent:main:main",
+        childSessionKey: "agent:main:child",
+      }),
+    ).rejects.toThrow("subagent spawn hook failed");
+
+    expect(
+      listContextEngineQuarantines().some((q) => q.engineId === "broken-subagent-plugin"),
+    ).toBe(true);
+    expect(engine.info.id).toBe("legacy");
+    expect(resolveContextEngineOwnerPluginId(engine)).toBeUndefined();
+    const subsequentAssemble = await engine.assemble({
+      sessionId: "sess-subagent",
+      messages: [{ role: "user", content: "preserved" }] as AgentMessage[],
+      tokenBudget: 8_000,
+    });
+    expect(subsequentAssemble.messages).toEqual([{ role: "user", content: "preserved" }]);
+    expect(inspectContextEngineEffectiveState(engine, "broken-subagent-plugin")).toMatchObject({
       effectiveId: "legacy",
       owner: "core",
       ownsCompaction: false,

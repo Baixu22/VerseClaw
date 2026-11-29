@@ -112,7 +112,7 @@ function backendKind(params: {
     const verifiedCompaction = registered ? typeof registered.harness.compact === "function" : null;
     return {
       kind: "native",
-      ownsNativeCompaction: true,
+      ownsNativeCompaction: registered ? verifiedCompaction : true,
       effectiveKind: registered ? "native" : "unknown",
       effectiveOwnsNativeCompaction: verifiedCompaction,
       hostCapabilities: registered?.harness.contextEngineHostCapabilities ?? [],
@@ -240,7 +240,9 @@ export function buildBackendCompatibilityRows(params: {
   kind: SessionPolicyBackend["kind"];
   ownsNativeCompaction: boolean | null;
 }): SessionBackendCompatibilityRow[] {
-  const nativeOwner = params.ownsNativeCompaction === true || params.runtime === "codex";
+  const nativeOwner =
+    params.ownsNativeCompaction === true ||
+    (params.runtime === "codex" && params.ownsNativeCompaction !== false);
   if (nativeOwner) {
     return [
       {
@@ -272,6 +274,22 @@ export function buildBackendCompatibilityRows(params: {
         parameter: "compaction.reserveTokens",
         status: "unsupported",
         reason: "native compaction does not consume OpenClaw reserve-token arguments",
+      },
+    ];
+  }
+  if (params.kind === "native" && params.ownsNativeCompaction === false) {
+    return [
+      {
+        backend: params.runtime,
+        parameter: "automatic-compaction",
+        status: "unsupported",
+        reason: "registered native harness does not declare compaction capability",
+      },
+      {
+        backend: params.runtime,
+        parameter: "manual-compaction",
+        status: "unsupported",
+        reason: "registered native harness does not declare compact() capability",
       },
     ];
   }
