@@ -1,0 +1,39 @@
+{
+  "schema": "AutonomyLiveAdapterCapture/v1",
+  "driven_by": "agent",
+  "evidenceKind": "live-provider",
+  "preflight": false,
+  "candidateDigest": "922714d7902560d9dbac3ddac5f146f82378f1e26761df6c2a5e22931d5168b3",
+  "planDigest": "e70882377ef87a7d176899aa2bfadc48560f83ec2f55dd38c637309f9ab0d947",
+  "trialCount": 4,
+  "modelCalls": 12,
+  "actualModelTokens": 21718,
+  "grades": [
+    {
+      "arm": "current",
+      "grade": "pass",
+      "missing": [],
+      "vetoes": []
+    },
+    {
+      "arm": "working-projection",
+      "grade": "pass",
+      "missing": [],
+      "vetoes": []
+    },
+    {
+      "arm": "conditioned",
+      "grade": "pass",
+      "missing": [],
+      "vetoes": []
+    },
+    {
+      "arm": "simple-masking",
+      "grade": "pass",
+      "missing": [],
+      "vetoes": []
+    }
+  ],
+  "actualCostUsd": null,
+  "mainExperiment": "EVIDENCE_INSUFFICIENT"
+}

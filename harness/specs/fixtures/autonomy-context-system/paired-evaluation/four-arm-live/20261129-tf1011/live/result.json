@@ -1,0 +1,67 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "live-capture",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/run-autonomy-live-adapter.mts",
+        "--comparison",
+        "main",
+        "--output-dir",
+        "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T15:27:09.479Z",
+      "endedAt": "2026-11-29T15:28:06.241Z",
+      "durationMs": 56760.4836,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "live-verify",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/run-autonomy-live-adapter.mts",
+        "--verify",
+        "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main",
+        "--export-dir",
+        "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\export"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T15:28:06.242Z",
+      "endedAt": "2026-11-29T15:28:13.030Z",
+      "durationMs": 6788.9547999999995,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "live-tamper",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "D:/tmp/c13-four-arm-live-20261129/tamper.mts",
+        "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main",
+        "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\tamper"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T15:28:13.030Z",
+      "endedAt": "2026-11-29T15:28:42.236Z",
+      "durationMs": 29206.38199999999,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

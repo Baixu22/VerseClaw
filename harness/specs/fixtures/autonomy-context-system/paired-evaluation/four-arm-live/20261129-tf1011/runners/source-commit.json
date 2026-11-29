@@ -1,0 +1,26 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "review": "r7",
+  "paths": [
+    ".gitattributes",
+    "README.ja-JP.md",
+    "README.md",
+    "README.ru-RU.md",
+    "README.zh-CN.md",
+    "harness/specs/tasks/autonomy-context-c13.md",
+    "openclaw_runtime/src/agents/embedded-agent-runner/run/preemptive-compaction.ts",
+    "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+    "scripts/lib/autonomy-live-adapter.mts",
+    "scripts/run-autonomy-live-adapter.mts",
+    "shared/autonomy-context-experiment.ts",
+    "tests/unit/autonomy-context-paired-behavior.test.ts",
+    "harness/specs/tasks/autonomy-context-c13-main-live.md",
+    "scripts/lib/autonomy-live-history.mts",
+    "tests/unit/autonomy-live-history.test.ts"
+  ]
+}

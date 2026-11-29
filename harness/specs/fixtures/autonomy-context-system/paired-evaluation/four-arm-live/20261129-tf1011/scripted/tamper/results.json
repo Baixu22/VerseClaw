@@ -1,0 +1,36 @@
+{
+  "driven_by": "agent",
+  "sourceIntegrity": "112e0e866bd49da0d6cf512677dcea8fd587eeeb7c7ecdcc341e484cf2703f6c",
+  "results": [
+    {
+      "name": "omitted-arm",
+      "expected": "LIVE_EXECUTION_COVERAGE",
+      "exitCode": 1,
+      "rejected": true
+    },
+    {
+      "name": "history-mode",
+      "expected": "LIVE_HISTORY_MODE_DRIFT",
+      "exitCode": 1,
+      "rejected": true
+    },
+    {
+      "name": "history-text",
+      "expected": "LIVE_HISTORY_PROJECTION_DRIFT",
+      "exitCode": 1,
+      "rejected": true
+    },
+    {
+      "name": "history-source",
+      "expected": "LIVE_HISTORY_OBSERVATION_BYTES",
+      "exitCode": 1,
+      "rejected": true
+    },
+    {
+      "name": "history-owner",
+      "expected": "LIVE_HISTORY_ORIGINAL_OWNER_DRIFT",
+      "exitCode": 1,
+      "rejected": true
+    }
+  ]
+}

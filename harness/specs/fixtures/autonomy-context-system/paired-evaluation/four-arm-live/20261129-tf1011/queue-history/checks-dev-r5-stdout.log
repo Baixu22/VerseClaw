@@ -1,0 +1,6 @@
+{"name":"lint","exitCode":0}
+{"name":"harness","exitCode":0}
+{"name":"harness-plan","exitCode":0}
+{"name":"comms-replay","exitCode":0}
+{"name":"comms-compare","exitCode":0}
+{"phase":"checks","passed":true}

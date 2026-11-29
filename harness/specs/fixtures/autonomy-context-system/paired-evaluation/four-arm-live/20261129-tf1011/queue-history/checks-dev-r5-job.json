@@ -1,0 +1,229 @@
+{
+  "id": "tf1011-20261129-checks-dev-r5",
+  "owner": "codex/autoresearch-01a21c8d",
+  "threadId": "01a21c8d-a769-7a50-9798-977f9400874b",
+  "title": "TF1011 checks-dev-r5",
+  "argv": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "D:/tmp/c13-four-arm-live-20261129/gate.mjs",
+    "checks",
+    "checks-dev-r5"
+  ],
+  "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+  "resources": {
+    "memoryMiB": 1280,
+    "commitMiB": 1792,
+    "cpuSlots": 1,
+    "diskMiB": 1024,
+    "heavy": true,
+    "exclusive": [
+      "tf1011-01a21c8d"
+    ]
+  },
+  "dependsOn": [
+    "tf1011-20261129-types-dev-r5"
+  ],
+  "priority": 5,
+  "maxSeconds": 2400,
+  "bindings": [
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\.gitattributes",
+      "sha256": "f248f861b876c2c7c2b413e2453d460c44535b6de423db2ed63df470d008c232"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.ja-JP.md",
+      "sha256": "d80d4aa216ac60d8f0230cea1f4c1aa6bc7c8ec31819805de2a8beba2dd65a6e"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.md",
+      "sha256": "10f97d399a1ae832a372ee737e413cc1c2c48591080cd424d8fab8c982db0d6e"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.ru-RU.md",
+      "sha256": "017c4e22d223b74c69ced3e4322a4e28c32c10759abac9f1fe30db6ead00bebc"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.zh-CN.md",
+      "sha256": "1067c6812d4a28d3f0141c64b158c5aa5132c86658fd13a8e7250eb1b86dfbd1"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\harness\\specs\\tasks\\autonomy-context-c13.md",
+      "sha256": "6b779a521d88b91afb388a5067d2afae33a7619c6ba00368068d0dc3b78b8675"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime\\src\\agents\\embedded-agent-runner\\run\\preemptive-compaction.ts",
+      "sha256": "6a63191a18efe56a7dca560222a0ed9a0467eb734039306c8164f2dc6e83addc"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime\\src\\context-engine\\registry\\context-item-registry.ts",
+      "sha256": "0d139f6412d46ec5e4a0f20a88cd2520603cccc87101667c7cebbb5b8be9525b"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\lib\\autonomy-live-adapter.mts",
+      "sha256": "0dc1a56b75e4d382a46f0c6e94aaa4c04a471c301ff3e8280aefea78f323431f"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\run-autonomy-live-adapter.mts",
+      "sha256": "998086bad0eb3f91d26eed0e7d33914291bc924b3d670c2172747f348b3557a9"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\shared\\autonomy-context-experiment.ts",
+      "sha256": "dc1b72cf2b3f5cb9c0d4d1e4411d5ed7de7e7df91071979851301d074aa0b97d"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\tests\\unit\\autonomy-context-paired-behavior.test.ts",
+      "sha256": "33f09186a71c93f9c39c6c9cf5f2b3518045286075efa145cc0b35d16afddcaa"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\harness\\specs\\tasks\\autonomy-context-c13-main-live.md",
+      "sha256": "5200533bef1127daa386cca340f78a2e5b179ca17f0353f2a92863dbe0ea82d9"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\lib\\autonomy-live-history.mts",
+      "sha256": "62a6f8eb626e0e0ec6c62cf7554ac7d990681a41c45a0ac44822ffdf9407238c"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\tests\\unit\\autonomy-live-history.test.ts",
+      "sha256": "3091fe168e1611fb977b3f7f09e61771af4d576701a9c205a24b4fd72ecd05f6"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\package.json",
+      "sha256": "530e698d34113a56d56ab1e664e85604fca6350bc51e5759858f27031ca35e16"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\pnpm-lock.yaml",
+      "sha256": "b21110b2298d264663635cd9f841117007fd82e07025f7c0bbbac5841ab8c572"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\gate.mjs",
+      "sha256": "7eb154fff0de10626ce1759c236c73dc95fbeee8162ff884e2e42d8ddd386a3d"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\build.mjs",
+      "sha256": "0f7c62d69ef7d4281195478007ec3d6c76c1af26377b3daf1c3f5fe33e39c977"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\tsconfig.json",
+      "sha256": "0a0bb0d0a86b42e5331b120f30c8afd30aec574110055ce88a4be643de3c884d"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\tamper.mts",
+      "sha256": "b5c1c29b8da8c7cca6a4f233dc6664f91d831f306a6aac10bcfcc3cc30fad56a"
+    },
+    {
+      "path": "D:\\tmp\\tf1003-tf1008-20261129\\eslint.config.mjs",
+      "sha256": "7123ab6e9b1bb91f6bf6f21247bd74a46487f23054923f0eb0810d1b9b7a8f9c"
+    }
+  ],
+  "status": "completed",
+  "createdAt": 1795962410.331278,
+  "updatedAt": 1795962695.6953583,
+  "driven_by": "agent",
+  "processes": [
+    {
+      "pid": 18320,
+      "createdAt": 1795962685.3111744,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 18504,
+      "createdAt": 1795962685.4207783,
+      "name": "git.exe"
+    },
+    {
+      "pid": 25976,
+      "createdAt": 1795962685.3052883,
+      "name": "node.exe"
+    },
+    {
+      "pid": 37168,
+      "createdAt": 1795962685.4285278,
+      "name": "git.exe"
+    },
+    {
+      "pid": 33232,
+      "createdAt": 1795962686.139408,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 36944,
+      "createdAt": 1795962686.1361275,
+      "name": "node.exe"
+    },
+    {
+      "pid": 5764,
+      "createdAt": 1795962692.3003788,
+      "name": "git.exe"
+    },
+    {
+      "pid": 10124,
+      "createdAt": 1795962691.9862652,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 19000,
+      "createdAt": 1795962691.9819698,
+      "name": "node.exe"
+    },
+    {
+      "pid": 31544,
+      "createdAt": 1795962692.29208,
+      "name": "git.exe"
+    },
+    {
+      "pid": 22008,
+      "createdAt": 1795962691.2869968,
+      "name": "node.exe"
+    },
+    {
+      "pid": 25216,
+      "createdAt": 1795962691.29068,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 33340,
+      "createdAt": 1795962691.6118526,
+      "name": "git.exe"
+    },
+    {
+      "pid": 37676,
+      "createdAt": 1795962691.599331,
+      "name": "git.exe"
+    }
+  ],
+  "peaks": {
+    "rssMiB": 445.902,
+    "commitMiB": 421.824,
+    "processCount": 6,
+    "cpuPercent": 170.79,
+    "cpuSecondsObserved": 5.297,
+    "readBytesObserved": 21237504,
+    "writeBytesObserved": 7374418
+  },
+  "waitReasons": [],
+  "commandDigest": "ababd69ca3fb531cc3484e36c2fdbbfee9dfe0a0f0acacdf2e7da4a57d667bcf",
+  "reservedAt": 1795962684.4597733,
+  "managed": true,
+  "supervisor": {
+    "pid": 34216,
+    "createdAt": 1795962684.493078
+  },
+  "root": {
+    "pid": 25976,
+    "createdAt": 1795962685.3052883
+  },
+  "startedAt": 1795962685.307532,
+  "currentUsage": {
+    "rssMiB": 0,
+    "commitMiB": 0,
+    "processCount": 0,
+    "cpuPercent": 0,
+    "cpuSecondsObserved": 0,
+    "readBytesObserved": 0,
+    "writeBytesObserved": 0
+  },
+  "liveProcesses": [],
+  "exitCode": 0,
+  "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1011-20261129-checks-dev-r5\\receipt.json",
+  "receiptSha256": "b4ef7a7fb7175dce0d4e53671b1f7740678f7189bb7ef103721e737807d7582f"
+}

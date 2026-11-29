@@ -1,0 +1,34 @@
+autoreview target: local
+branch: codex/c13-four-arm-live-20261129
+engine: codex
+model: ccs-ai/gpt-6.1-sol
+thinking: high
+tools: on
+web_search: off
+bundle: 91359 chars
+codex thread: 01a2276f-d67e-7131-a4f8-363345c4983a
+codex turn started
+codex activity: 2 hidden tool/status events
+我会只读核对当前差异、历史投影 owner 和离线回放校验，重点检查干预匹配、调用完整性与授权上限。
+codex activity: 10 hidden tool/status events
+codex activity: 9 hidden tool/status events
+codex activity: 5 hidden tool/status events
+已核对四臂配置、历史模式绑定和准备区间校验。接下来检查原始 Task、wire 与投影回执之间的对应关系，确认遗漏或改写能否被回放拒绝；本次也按 ponytail 技能要求优先复用现有 owner 契约判断问题。
+codex activity: 10 hidden tool/status events
+codex activity: 5 hidden tool/status events
+codex activity: 6 hidden tool/status events
+codex activity: 7 hidden tool/status events
+codex activity: 4 hidden tool/status events
+codex activity: 2 hidden tool/status events
+发现遮蔽历史回放存在全局目录状态竞争：多次请求回读会并行重建投影，而每次重建都修改同一个环境变量。我正在核对清理顺序及其对后续 archive owner 读取的影响。
+codex activity: 3 hidden tool/status events
+codex activity: 1 hidden tool/status events
+{"findings":[{"body":"Request receipts are read concurrently by `Promise.all` in `runAutonomyExperimentTrial`, and each simple-masking receipt now rebuilds history through this function. Overlapping rebuilds overwrite the same process-wide archive root across awaits. If rebuild A finishes before B, B restores A's already-deleted scratch directory rather than the original environment value. Archive verification also resolves this global root, so overlapping rebuilds for different checkpoints can read the wrong directory and reject valid archives. Serialize the entire environment override/rebuild/cleanup interval, or pass an explicit root through the archive owner without modifying process.env.","category":"bug","code_location":{"file_path":"scripts/lib/autonomy-live-history.mts","line":139},"confidence":0.97,"priority":"P2","title":"[P2] Isolate archive roots during concurrent history rebuilds"}],"overall_confidence":0.94,"overall_correctness":"patch is incorrect","overall_explanation":"The new masking replay introduces a process-global archive-root race on the existing parallel receipt-readback path. Read-only source inspection was performed; tests and model calls were not run."}
+codex usage: input_tokens=1539535 cached_input_tokens=1265217 output_tokens=8000 reasoning_output_tokens=5245
+autoreview findings: 1
+[P2] [P2] Isolate archive roots during concurrent history rebuilds
+scripts/lib/autonomy-live-history.mts:139
+Request receipts are read concurrently by `Promise.all` in `runAutonomyExperimentTrial`, and each simple-masking receipt now rebuilds history through this function. Overlapping rebuilds overwrite the same process-wide archive root across awaits. If rebuild A finishes before B, B restores A's already-deleted scratch directory rather than the original environment value. Archive verification also resolves this global root, so overlapping rebuilds for different checkpoints can read the wrong directory and reject valid archives. Serialize the entire environment override/rebuild/cleanup interval, or pass an explicit root through the archive owner without modifying process.env.
+
+overall: patch is incorrect (0.94)
+The new masking replay introduces a process-global archive-root race on the existing parallel receipt-readback path. Read-only source inspection was performed; tests and model calls were not run.

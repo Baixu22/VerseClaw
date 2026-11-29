@@ -1,0 +1,24 @@
+{
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "files": {
+    ".gitattributes": "f248f861b876c2c7c2b413e2453d460c44535b6de423db2ed63df470d008c232",
+    "README.ja-JP.md": "d80d4aa216ac60d8f0230cea1f4c1aa6bc7c8ec31819805de2a8beba2dd65a6e",
+    "README.md": "10f97d399a1ae832a372ee737e413cc1c2c48591080cd424d8fab8c982db0d6e",
+    "README.ru-RU.md": "017c4e22d223b74c69ced3e4322a4e28c32c10759abac9f1fe30db6ead00bebc",
+    "README.zh-CN.md": "1067c6812d4a28d3f0141c64b158c5aa5132c86658fd13a8e7250eb1b86dfbd1",
+    "harness/specs/tasks/autonomy-context-c13.md": "6b779a521d88b91afb388a5067d2afae33a7619c6ba00368068d0dc3b78b8675",
+    "openclaw_runtime/src/agents/embedded-agent-runner/run/preemptive-compaction.ts": "6a63191a18efe56a7dca560222a0ed9a0467eb734039306c8164f2dc6e83addc",
+    "openclaw_runtime/src/context-engine/registry/context-item-registry.ts": "0d139f6412d46ec5e4a0f20a88cd2520603cccc87101667c7cebbb5b8be9525b",
+    "scripts/lib/autonomy-live-adapter.mts": "0dc1a56b75e4d382a46f0c6e94aaa4c04a471c301ff3e8280aefea78f323431f",
+    "scripts/run-autonomy-live-adapter.mts": "998086bad0eb3f91d26eed0e7d33914291bc924b3d670c2172747f348b3557a9",
+    "shared/autonomy-context-experiment.ts": "dc1b72cf2b3f5cb9c0d4d1e4411d5ed7de7e7df91071979851301d074aa0b97d",
+    "tests/unit/autonomy-context-paired-behavior.test.ts": "33f09186a71c93f9c39c6c9cf5f2b3518045286075efa145cc0b35d16afddcaa",
+    "harness/specs/tasks/autonomy-context-c13-main-live.md": "5200533bef1127daa386cca340f78a2e5b179ca17f0353f2a92863dbe0ea82d9",
+    "scripts/lib/autonomy-live-history.mts": "62a6f8eb626e0e0ec6c62cf7554ac7d990681a41c45a0ac44822ffdf9407238c",
+    "tests/unit/autonomy-live-history.test.ts": "3091fe168e1611fb977b3f7f09e61771af4d576701a9c205a24b4fd72ecd05f6"
+  }
+}
