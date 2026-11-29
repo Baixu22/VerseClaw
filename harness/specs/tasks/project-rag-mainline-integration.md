@@ -2,31 +2,58 @@
 lifecycleStatus: active
 implementationStatus: in_progress
 id: project-rag-mainline-integration
-title: 将经过验证的 G2 检索修复接入主线
+title: 将 G2 六项 RAG 开发交付接入同一主线候选
 scenario: gateway-backend-communication
 taskType: runtime-bridge
-intent: 确保来源撤权、模型取消、语义支持与费用判断在日常运行版本生效。
+intent: 将 G2 检索修复、生效能力、证据单元、配对评测、记忆经验和 Research 接入同一源码候选。
 diffBase: 3fea1bee8
 touchedAreas:
   - eslint.config.mjs
   - openclaw_runtime/src/knowledge/retrieval/**
   - openclaw_runtime/src/plugin-sdk/knowledge-retrieval.ts
   - openclaw_runtime/src/agents/provider-spend-budget.ts
+  - openclaw_runtime/src/context-engine/chat-knowledge-intent.ts
+  - openclaw_runtime/src/context-engine/chat-knowledge-source-adapters.ts
+  - openclaw_runtime/src/context-engine/project-rag-packing*.ts
+  - openclaw_runtime/src/gateway/server-methods/role-orchestration-methods.ts
+  - openclaw_runtime/src/knowledge/sekb/retrieval-engine.ts
+  - openclaw_runtime/src/memory/native-memory-source.ts
+  - openclaw_runtime/src/plugin-sdk/memory-host-search.ts
+  - openclaw_runtime/src/plugins/memory-runtime.ts
   - openclaw_runtime/src/gateway/server-methods/sessions.run-control.ts
   - openclaw_runtime/src/plugins/*embedding*.ts
   - openclaw_runtime/extensions/memory-wiki/**
+  - openclaw_runtime/extensions/memory-core/src/memory-search-cancellation.test.ts
+  - openclaw_runtime/extensions/memory-core/src/memory/manager*.ts
+  - openclaw_runtime/extensions/memory-core/src/memory/qmd-manager*.ts
+  - openclaw_runtime/extensions/memory-core/src/memory/search-manager.ts
+  - openclaw_runtime/extensions/memory-core/src/tools*.ts
+  - openclaw_runtime/packages/markdown-core/src/ir*.ts
+  - openclaw_runtime/packages/memory-host-sdk/src/host/qmd-process.ts
+  - openclaw_runtime/packages/memory-host-sdk/src/host/types.ts
+  - openclaw_runtime/scripts/lib/plugin-sdk-entrypoints.json
+  - openclaw_runtime/test/vitest/vitest.shared.config.ts
+  - openclaw_runtime/tsconfig.json
   - electron/services/knowledge*.ts
   - shared/knowledge/**
   - shared/host-api/contract.ts
   - shared/host-api/host-action-timeouts.ts
+  - shared/i18n/locales/*/knowledge.json
+  - shared/i18n/locales/*/settings.json
+  - src/components/settings/KnowledgeOperationsDiagnostics.tsx
+  - src/components/settings/KnowledgeOperationsSettings.tsx
+  - src/pages/Chat/KnowledgeResearchProgress.tsx
   - src/lib/host-api/knowledge/library.ts
   - src/lib/knowledge-research.ts
   - tests/unit/project-rag-*.test.ts
   - tests/unit/host-action-timeouts.test.ts
   - tests/unit/knowledge-evidence-qa.test.ts
+  - tests/unit/knowledge-operations-settings.test.tsx
   - tests/e2e/project-rag-*.spec.ts
   - scripts/knowledge-rag-*
   - scripts/lib/project-rag-*
+  - scripts/lib/rsi-responses-provider.d.mts
+  - scripts/lib/rsi-responses-provider.mjs
   - scripts/build-rag-policy-verifier.mjs
   - scripts/build-openclaw-runtime.mjs
   - scripts/bundle-openclaw-runtime.mjs
@@ -34,6 +61,7 @@ touchedAreas:
   - scripts/verify-bundled-node.mjs
   - harness/specs/fixtures/project-rag/**
   - harness/specs/tasks/project-rag-*.md
+  - harness/specs/rules/project-rag-long-term-boundary.md
   - docs/dev/project-rag/**
   - docs/modules/knowledge-base.md
   - README*.md
@@ -51,11 +79,19 @@ requiredTests:
   - tests/unit/project-rag-rerank-provider.test.ts
   - tests/unit/project-rag-plan-owner.test.ts
   - tests/unit/project-rag-research-controller.test.ts
+  - tests/unit/project-rag-operations-status.test.ts
+  - tests/unit/project-rag-evidence-units.test.ts
+  - tests/unit/project-rag-paired-answers.test.ts
+  - tests/unit/project-rag-sekb-attribution.test.ts
+  - openclaw_runtime/extensions/memory-core/src/memory/qmd-manager.cancellation.test.ts
+  - tests/e2e/project-rag-settings-operations.spec.ts
+  - tests/e2e/project-rag-research.spec.ts
 expectedUserBehavior:
   - 查询期间失去读取权限的来源退出当前候选。
   - 取消、替换或禁用模型后，旧请求停止发送并丢弃迟到结果。
   - 多轮检索给出可核对的证据支持与费用状态。
   - 部分问题有冲突时保留其他已获支持的问题，并继续显示未解决的缺口。
+  - 知识设置读回当前工作区的有效检索能力，Research 步骤关联实际 DCS 保留证据。
 acceptance:
   - 重排成功、失败、缺少模型、超时和撤权都有明确结果。原始来源及兄弟片段一同接受复验。
   - 预算、语义支持及最终保留源在对应集成路径有效，查询、语料、成本与来源的读回绑定候选。
@@ -68,6 +104,6 @@ docs:
     - docs/dev/project-rag/RESEARCH-CONTRACT.md
 ---
 
-对应 TF-0974。主线的实际合入和原 G2 的 Windows 完整验收分别按磁盘产物记录。
+对应 TF-0974。集成范围包含 TF-0975 至 TF-0979 各自的开发交付，逐项行为和评测仍以各节点的任务规范为准。主线合入与 G2 的 Windows 完整验收分别按同候选的磁盘产物记录。
 
 集成前置修复使用现有 `normalizeRunScope` 构造会话协作收据的 RunId，覆盖 `sessions.run-control.ts`，并随本候选执行类型检查。
