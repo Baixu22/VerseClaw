@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, ArrowLeft, ChevronRight } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ChevronRight, MessageSquare } from 'lucide-react';
 import type { ChatSession } from '@shared/chat/types';
 import { classifyDerivation, deriveSessionLineage, type SessionDerivation } from '@shared/types/session-derivation';
 
@@ -27,6 +27,10 @@ export function SessionFamilyNavigation({ session, sessions, derivation, onNavig
   const showRelations = hops.length > 1 || Boolean(problem);
   return <nav aria-label={t('sessionFamily.navigation')} data-testid="session-family-navigation"
     className="session-family-nav mb-1 flex min-w-0 flex-col border-b border-border/50 pb-1">
+    <div className="session-family-nav__hint" data-testid="session-family-explanation">
+      <MessageSquare aria-hidden="true" />
+      <span>{t('sessionFamily.description')}</span>
+    </div>
     {relation.parentSessionKey && (parent
       ? <button type="button" data-testid="session-family-source" onClick={() => onNavigate(parent.key)}
           title={`${kind} · ${name(parent)}`} aria-label={`${t('session.navigation.source')}: ${name(parent)}`} className={ROW}>

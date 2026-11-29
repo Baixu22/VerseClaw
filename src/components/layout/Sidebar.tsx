@@ -1507,7 +1507,7 @@ export function Sidebar() {
                                 const rect = event.currentTarget.getBoundingClientRect();
                                 setProjectMenu((current) => (current?.workspaceId === group.workspace.id ? null : {
                                   workspaceId: group.workspace.id,
-                                  top: Math.min(window.innerHeight - 200, rect.bottom + 2),
+                                  top: Math.min(window.innerHeight - 280, rect.bottom + 2),
                                   left: Math.min(window.innerWidth - 200, Math.max(8, rect.right - 196)),
                                 }));
                               }}
@@ -1668,6 +1668,41 @@ export function Sidebar() {
                 >
                   <span className="codex-dropdown__icon"><OfficialFolderClosedIcon size={16} /></span>
                   <span className="codex-dropdown__text">{t('chat:sidebar.createFolder')}</span>
+                </button>
+                <div className="codex-dropdown__sep" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="codex-dropdown__item"
+                  data-testid={`sidebar-project-open-review-${ws.id}`}
+                  onClick={() => {
+                    setProjectMenu(null);
+                    const openReview = () => navigate('/', {
+                      state: { workspacePanelIntent: { panel: 'review', view: 'changes' } },
+                    });
+                    if (ws.id === activeWorkspaceId) openReview();
+                    else void switchWorkspace(ws.id).then(openReview);
+                  }}
+                >
+                  <span className="codex-dropdown__icon"><GitCompare className="h-4 w-4" /></span>
+                  <span className="codex-dropdown__text">{t('chat:sidebar.openProjectGit')}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="codex-dropdown__item"
+                  data-testid={`sidebar-project-open-audit-${ws.id}`}
+                  onClick={() => {
+                    setProjectMenu(null);
+                    const openAudit = () => navigate('/', {
+                      state: { workspacePanelIntent: { panel: 'audit' } },
+                    });
+                    if (ws.id === activeWorkspaceId) openAudit();
+                    else void switchWorkspace(ws.id).then(openAudit);
+                  }}
+                >
+                  <span className="codex-dropdown__icon"><Activity className="h-4 w-4" /></span>
+                  <span className="codex-dropdown__text">{t('chat:sidebar.openProjectAudit')}</span>
                 </button>
                 <div className="codex-dropdown__sep" />
                 <button

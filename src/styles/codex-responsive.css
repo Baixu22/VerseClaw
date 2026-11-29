@@ -7,6 +7,29 @@
   min-width: 0;
 }
 
+[data-testid='chat-page'] {
+  container: chat-page / inline-size;
+}
+
+[data-testid='chat-conversation-column'] {
+  overflow-x: clip;
+}
+
+/* When the chat canvas is too narrow to host both the transcript and a 352px
+ * side workspace panel (for instance at 640px with the sidebar expanded), give
+ * the open workspace panel the full canvas width on an opaque surface rather
+ * than squeezing the conversation column into an overlapping sliver. */
+@container chat-page (max-width: 560px) {
+  [data-testid='artifact-panel-aside'][data-open='true'][data-placement='side'] {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    width: 100% !important;
+    border-left: 0;
+    background: var(--color-chat-canvas, var(--color-background-surface));
+  }
+}
+
 .chat-toolbar-shell {
   container: chat-toolbar / inline-size;
 }

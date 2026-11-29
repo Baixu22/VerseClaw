@@ -442,6 +442,17 @@
     "timeline": "Git 生命周期",
     "timelineDescription": "提交、切换、重置、变基及其他引用移动",
     "timelineEmpty": "暂无 Git 生命周期记录",
+    "timelineAll": "审批与 Git 动态",
+    "timelineAllDescription": "当前工作区的权限决策与 Git 引用移动记录",
+    "timelineApprovals": "权限审批",
+    "timelineApprovalsDescription": "当前工作区的高风险命令、写入与 Git 审批记录",
+    "timelinePending": "待处理审批",
+    "timelinePendingDescription": "等待明确批准或拒绝的挂起请求",
+    "approvalsEmpty": "暂无权限审批记录",
+    "pendingEmpty": "暂无待处理审批",
+    "approve": "批准",
+    "deny": "拒绝",
+    "decisionFailed": "提交审批决定失败",
     "timelineUnavailable": "Git 生命周期暂不可用",
     "reflogUnavailable": "Git 生命周期暂不可用",
     "approvalsUnavailable": "审批记录暂不可用",
@@ -2439,6 +2450,8 @@
     "createFolder": "新建分组",
     "untitledFolder": "未命名分组",
     "switchToProject": "切换到 {{name}}",
+    "openProjectGit": "Git 审查与工作树",
+    "openProjectAudit": "审批与审计",
     "clearSearch": "清除搜索",
     "searchNoResults": "未找到会话",
     "empty": "还没有会话",
@@ -2984,9 +2997,10 @@
   },
   "sessionFamily": {
     "toggle": "展开或收起 {{count}} 个派生会话",
-    "navigation": "会话家族",
+    "navigation": "会话关系",
+    "description": "此处记录会话来源关系；Git 分支与工作树单独管理。",
     "kind": {
-      "fork": "分支",
+      "fork": "会话分支",
       "handoff": "续接",
       "spawn": "子代理",
       "unknown": "来源不可用"
@@ -3029,6 +3043,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "执行阶段",
     "verification": {
       "unavailable": "不可用",
       "pending": "等待验证回执",

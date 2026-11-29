@@ -3,17 +3,30 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { WorkspaceAuditPanel } from '@/components/file-preview/WorkspaceAuditPanel';
 
 const mocks = vi.hoisted(() => ({
-  workspace: { id: 'one', name: 'Workspace one' }, approvals: vi.fn(), status: vi.fn(), reflog: vi.fn(), copy: vi.fn(),
+  workspace: { id: 'one', name: 'Workspace one' },
+  approvals: vi.fn(),
+  decideApproval: vi.fn(),
+  status: vi.fn(),
+  reflog: vi.fn(),
+  worktrees: vi.fn(),
+  copy: vi.fn(),
 }));
 vi.mock('@/stores/workspaces', () => ({ useWorkspacesStore: Object.assign((selector: (state: unknown) => unknown) => selector({activeWorkspace:mocks.workspace}), {getState:()=>({activeWorkspace:mocks.workspace})}) }));
-vi.mock('@/lib/host-api', () => ({hostApi:{permissions:{approvals:mocks.approvals},git:{status:mocks.status,reflog:mocks.reflog}}}));
+vi.mock('@/lib/host-api', () => ({
+  hostApi: {
+    permissions: { approvals: mocks.approvals, decideApproval: mocks.decideApproval },
+    git: { status: mocks.status, reflog: mocks.reflog, worktrees: mocks.worktrees },
+  },
+}));
 vi.mock('@/components/tool-ui/shared/use-copy-to-clipboard',()=>({useCopyToClipboard:()=>({copiedId:null,copy:mocks.copy})}));
 vi.mock('react-i18next', () => ({useTranslation:()=>({t:(key:string)=>key,i18n:{language:'en'}})}));
 
 beforeEach(()=>{
   vi.clearAllMocks();mocks.workspace={id:'one',name:'Workspace one'};
-  mocks.status.mockResolvedValue({status:{isRepository:true,branch:'main',clean:true,changes:[]}});
+  mocks.status.mockResolvedValue({status:{isRepository:true,repoRoot:'D:/workspace/one',branch:'main',clean:true,changes:[]}});
   mocks.reflog.mockResolvedValue({entries:[]});mocks.approvals.mockResolvedValue({approvals:[]});
+  mocks.worktrees.mockResolvedValue({success:true,worktrees:[{path:'D:/workspace/one',branch:'main',head:'abc123'}]});
+  mocks.decideApproval.mockResolvedValue({success:true});
 });
 
 describe('Workspace audit',()=>{
@@ -56,5 +69,43 @@ describe('Workspace audit',()=>{
     await act(async()=>resolveOld({entries:[{hash:'old',shortHash:'old',selector:'HEAD@{0}',subject:'Obsolete commit',date:1}]}));
     expect(screen.queryByText('Obsolete commit')).toBeNull();
     expect(screen.getAllByTestId('workspace-audit-git-row')).toHaveLength(1);
+  });
+
+  it('surfaces linked worktree identity, updates section headings by filter, and submits inline approval decisions', async () => {
+    mocks.status.mockResolvedValue({
+      status: { isRepository: true, repoRoot: 'D:/workspace/one-wt', branch: 'codex/ui-polish', clean: false, changes: [{ path: 'a.ts' }] },
+    });
+    mocks.worktrees.mockResolvedValue({
+      success: true,
+      worktrees: [
+        { path: 'D:/workspace/one', branch: 'main', head: '111111' },
+        { path: 'D:/workspace/one-wt', branch: 'codex/ui-polish', head: '222222' },
+      ],
+    });
+    mocks.approvals
+      .mockResolvedValueOnce({
+        approvals: [
+          { id: 'pending-1', source: 'git', risk: 'dangerous', status: 'pending', mode: 'acceptEdits', requestedAt: 10, command: 'git push origin codex/ui-polish' },
+        ],
+      })
+      .mockResolvedValueOnce({
+        approvals: [
+          { id: 'pending-1', source: 'git', risk: 'dangerous', status: 'approved', mode: 'acceptEdits', requestedAt: 10, resolvedAt: 20, command: 'git push origin codex/ui-polish' },
+        ],
+      });
+    render(<WorkspaceAuditPanel />);
+    await screen.findByTestId('workspace-audit-worktree-kind');
+    expect(screen.getByTestId('workspace-audit-branch')).toHaveAttribute('data-git-kind', 'worktree');
+    expect(screen.getByTestId('workspace-audit-section-title')).toHaveTextContent('approvals.timelineAll');
+    fireEvent.click(screen.getByTestId('workspace-audit-filter-approvals'));
+    expect(screen.getByTestId('workspace-audit-section-title')).toHaveTextContent('approvals.timelineApprovals');
+    fireEvent.click(screen.getByTestId('workspace-audit-filter-git'));
+    expect(screen.getByTestId('workspace-audit-section-title')).toHaveTextContent('approvals.timeline');
+    fireEvent.click(screen.getByTestId('workspace-audit-filter-pending'));
+    expect(screen.getByTestId('workspace-audit-section-title')).toHaveTextContent('approvals.timelinePending');
+    fireEvent.click(screen.getByTestId('workspace-audit-approval-row').querySelector('summary')!);
+    fireEvent.click(screen.getByTestId('workspace-audit-approve'));
+    await waitFor(() => expect(mocks.decideApproval).toHaveBeenCalledWith({ id: 'pending-1', decision: 'approved' }));
+    await waitFor(() => expect(screen.queryAllByTestId('workspace-audit-approval-row')).toHaveLength(0));
   });
 });

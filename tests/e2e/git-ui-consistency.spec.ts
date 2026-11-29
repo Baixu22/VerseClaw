@@ -64,6 +64,9 @@ for(const theme of ['light','dark'] as const){
    await panel.getByTestId('workspace-git-history').locator('summary').click();
    await panel.getByTestId('workspace-git-tool-drawer').locator(':scope > summary').click();
    const tabs=panel.getByTestId('workspace-git-tool-tabs');
+   const currentWorktree=panel.getByTestId('workspace-git-worktree-row').filter({hasText:'D:/workspace/git-style'});
+   await expect(currentWorktree).toHaveAttribute('data-current','true');
+   await expect(currentWorktree).toContainText('Current');
    const protectedRow=panel.getByTestId('workspace-git-worktree-row').filter({hasText:'codex/active-review'});
    await expect(protectedRow.getByRole('button',{name:'Remove',exact:true})).toBeDisabled();
    await panel.getByTestId('workspace-git-create-worktree').locator('summary').click();

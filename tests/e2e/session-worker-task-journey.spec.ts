@@ -586,6 +586,8 @@ for (const language of ['en', 'zh', 'ja', 'ru'] as const) {
         await selectDerivedSession(page, childKey);
         await expect(projectScope).toHaveAttribute('data-project-workspace', project.workspaceId);
         await expect(page.getByTestId('chat-composer-input')).toHaveValue(draft);
+        await expect(page.getByTestId('workspace-subagent-panel').getByTestId('session-delegation-stages'))
+          .toContainText(locale.delegationStages.summaryTitle);
         const acceptedStage = page.getByTestId('workspace-subagent-panel').locator('[data-stage="acceptance"]');
         try { await expect(acceptedStage).toHaveAttribute('data-status', 'accepted'); }
         catch (error) {

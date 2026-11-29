@@ -442,6 +442,17 @@
     "timeline": "Git lifecycle",
     "timelineDescription": "Commits, checkouts, resets, rebases, and other ref movement",
     "timelineEmpty": "No Git lifecycle entries yet",
+    "timelineAll": "Approvals & Git activity",
+    "timelineAllDescription": "Permission decisions and Git reference movements for this workspace",
+    "timelineApprovals": "Permission approvals",
+    "timelineApprovalsDescription": "High-risk commands, file writes, and Git actions reviewed in this workspace",
+    "timelinePending": "Pending approvals",
+    "timelinePendingDescription": "Requests waiting for an explicit decision before continuing",
+    "approvalsEmpty": "No permission approvals recorded yet",
+    "pendingEmpty": "No pending approvals",
+    "approve": "Approve",
+    "deny": "Deny",
+    "decisionFailed": "Could not submit approval decision",
     "timelineUnavailable": "Git lifecycle is unavailable",
     "reflogUnavailable": "Git history is unavailable",
     "approvalsUnavailable": "Approvals are unavailable",
@@ -2439,6 +2450,8 @@
     "createFolder": "New folder",
     "untitledFolder": "Untitled folder",
     "switchToProject": "Switch to {{name}}",
+    "openProjectGit": "Git review & worktrees",
+    "openProjectAudit": "Approvals & audit",
     "clearSearch": "Clear search",
     "searchNoResults": "No conversations found",
     "empty": "No conversations yet",
@@ -2984,9 +2997,10 @@
   },
   "sessionFamily": {
     "toggle": "Show or hide {{count}} descendants",
-    "navigation": "Session family",
+    "navigation": "Conversation lineage",
+    "description": "Session links track conversation ancestry; Git branches and worktrees are separate.",
     "kind": {
-      "fork": "Fork",
+      "fork": "Conversation fork",
       "handoff": "Handoff",
       "spawn": "Worker",
       "unknown": "Source unavailable"
@@ -3029,6 +3043,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "Execution stages",
     "verification": {
       "unavailable": "Unavailable",
       "pending": "Awaiting verifier receipts",

@@ -1275,13 +1275,13 @@
 .codex-sidebar .project-tasks:not([data-flat='true']) .ws-time-slice { padding-left: 34px; }
 .codex-sidebar .project-tasks:not([data-flat='true']) .ws-tree[data-has-groups='true'] .task-select { --task-indent: 50px; }
 
-/* Related conversations share the normal row rhythm. The chevron belongs to
+/* Related conversations share the normal row rhythm. The disclosure belongs to
  * the parent; its count sits at the trailing edge. Descendants use one quiet
  * marker rather than a stack of implementation-shaped badges. */
 .session-family__parent, .session-family__child { position: relative; min-width: 0; }
-.session-family__toggle { position: absolute; inset: 3px auto 3px 6px; z-index: 2; width: 24px; padding: 0; border-radius: 5px; color: var(--color-text-foreground-tertiary); }
-.session-family__toggle svg { width: 13px; height: 13px; margin: auto; transition: rotate 150ms ease; }
-.session-family__toggle[aria-expanded='true'] svg { rotate: 90deg; }
+.session-family__toggle { position: absolute; inset: 3px auto 3px 6px; z-index: 2; display: grid; place-items: center; width: 24px; padding: 0; border-radius: 5px; color: var(--color-text-foreground-tertiary); transition: background-color 120ms ease, color 120ms ease; }
+.session-family__toggle svg { width: 13px; height: 13px; }
+.session-family__toggle[aria-expanded='true'] { background: var(--color-background-row-hover); color: var(--color-text-foreground); }
 .session-family__toggle:hover { background: var(--color-background-row-hover); color: var(--color-text-foreground); }
 .session-family__toggle:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 1px; }
 .session-family__count { position: absolute; top: 5px; right: 9px; z-index: 3; min-width: 18px; color: var(--color-text-foreground-tertiary); font-size: 11px; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; pointer-events: none; }
@@ -1290,7 +1290,9 @@
 .codex-sidebar .session-family__parent .task-row:is(:hover, :has(:focus-visible), [data-force-actions='true']) .task-select { padding-right: var(--task-actions-w); }
 .session-family__children { position: relative; margin-left: 16px; }
 .session-family__children::before { content: ''; position: absolute; top: 2px; bottom: 8px; left: 7px; width: 1px; background: color-mix(in srgb, var(--color-text-foreground) 18%, transparent); pointer-events: none; }
+.session-family-nav__hint { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 2px 8px 4px; padding: 2px 0 2px 8px; border-left: 2px solid var(--color-border-heavy); color: var(--color-text-foreground-secondary); font-size: 10px; line-height: 14px; }
+.session-family-nav__hint svg { width: 12px; height: 12px; flex: none; margin-top: 1px; color: var(--color-text-foreground-tertiary); }
 .codex-sidebar .session-family__child::before { content: ''; position: absolute; top: 15px; left: 0; width: 8px; border-top: 1px solid color-mix(in srgb, var(--color-text-foreground) 18%, transparent); pointer-events: none; }
 .codex-sidebar .session-family__child .task-select { --task-indent: 30px; --task-title-gutter: 4px; }
 .codex-sidebar .session-family__child .task-row:not(.selected) .task-title:not(.task-title--unread) { color: var(--cdx-text-2); font-weight: 400; }
-@media (prefers-reduced-motion: reduce) { .session-family__toggle svg { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .session-family__toggle { transition: none; } }

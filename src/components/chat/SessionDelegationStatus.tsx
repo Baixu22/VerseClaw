@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Activity } from 'lucide-react';
 import type { SessionDelegationReceipt } from '@shared/types/session-delegation';
 import type { SessionActivitySnapshot, SessionActivitySubagent } from '@shared/types/session-activity';
 import type { TaskEvidence, TaskView } from '@shared/task-system/types';
@@ -60,12 +61,14 @@ export function SessionDelegationStatus({ workspaceId, sessionKey, generation, r
     continuation: matchingBatch?.delivery.waitingForRequesterTurn ? 'waiting' : batch?.generationState === 'mismatch' ? 'fenced' : 'unavailable',
   };
   if (!receipt && !worker && !batch && !currentTask && !childSessionKey && currentQueue === null) return null;
-  return <div data-testid="session-delegation-stages" className="space-y-2 rounded bg-surface-input p-2 text-xs">
-    <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1">
+  const hasActiveStage = Object.values(stages).some((status) => status === 'running' || status === 'started' || status === 'steered');
+  return <section data-testid="session-delegation-stages" aria-label={t('delegationStages.summaryTitle')} className="session-delegation-status">
+    <h3 className="session-delegation-status__title" data-active={hasActiveStage ? 'true' : 'false'}><Activity aria-hidden="true" />{t('delegationStages.summaryTitle')}</h3>
+    <dl className="session-delegation-status__stages">
     {Object.entries(stages).map(([stage, status]) => <div key={stage} className="contents">
-      <dt className="text-muted-foreground">{t(`delegationStages.label.${stage}`)}</dt>
+      <dt>{t(`delegationStages.label.${stage}`)}</dt>
       <dd data-stage={stage} data-status={status} data-recorded-criteria={stage === 'verification' ? recordedCriteria.size : undefined}
-        data-candidate={stage === 'verification' ? latestReceipt?.candidate : undefined} className="min-w-0 break-words">{t(`delegationStages.${stage === 'verification' ? 'verification' : stage === 'acceptance' && currentTask ? 'taskAcceptance' : 'status'}.${status}`,
+        data-candidate={stage === 'verification' ? latestReceipt?.candidate : undefined} className="session-delegation-status__value">{t(`delegationStages.${stage === 'verification' ? 'verification' : stage === 'acceptance' && currentTask ? 'taskAcceptance' : 'status'}.${status}`,
         { count: recordedCriteria.size, total: criteria.length })}</dd>
     </div>)}
     </dl>
@@ -93,6 +96,6 @@ export function SessionDelegationStatus({ workspaceId, sessionKey, generation, r
     </section>}
     {onOpenResources && (waves.length > 0 || currentQueue !== null || waitingWorker) && <button
       type="button" data-testid="delegation-open-resources" onClick={onOpenResources}
-      className="underline underline-offset-2">{t('delegationStages.capacity.openResources')}</button>}
-  </div>;
+      className="session-delegation-status__resources">{t('delegationStages.capacity.openResources')}</button>}
+  </section>;
 }

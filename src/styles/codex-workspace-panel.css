@@ -754,3 +754,64 @@
 @media (prefers-reduced-motion: reduce) {
   .codex-workspace-sweep { transition: none; }
 }
+
+.session-delegation-status {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-background-surface);
+  color: var(--color-text-foreground);
+  font-size: 12px;
+}
+.session-delegation-status__title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-foreground-secondary);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+}
+.session-delegation-status__title svg { width: 14px; height: 14px; color: var(--color-text-foreground-secondary); }
+.session-delegation-status__title[data-active='true'] svg { color: var(--color-text-accent); }
+.session-delegation-status__stages { display: grid; gap: 3px; margin: 0; }
+.session-delegation-status__stages > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; min-width: 0; padding: 3px 0; }
+.session-delegation-status__stages dt { min-width: 0; color: var(--color-text-foreground-secondary); }
+.session-delegation-status__value { max-width: 100%; margin: 0; padding: 2px 7px; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-background-elevated-secondary); color: var(--color-text-foreground-secondary); font-size: 11px; line-height: 16px; text-align: center; overflow-wrap: anywhere; }
+.session-delegation-status__value[data-status='accepted'],
+.session-delegation-status__value[data-status='completed'],
+.session-delegation-status__value[data-status='delivered'],
+.session-delegation-status__value[data-status='recorded'],
+.session-delegation-status__value[data-status='verified'] { border-color: color-mix(in srgb, var(--color-text-success) 30%, var(--color-border)); background: color-mix(in srgb, var(--color-text-success) 8%, transparent); color: var(--color-text-success); }
+.session-delegation-status__value[data-status='running'],
+.session-delegation-status__value[data-status='started'],
+.session-delegation-status__value[data-status='steered'] { border-color: color-mix(in srgb, var(--color-text-accent) 30%, var(--color-border)); background: color-mix(in srgb, var(--color-text-accent) 8%, transparent); color: var(--color-text-accent); }
+.session-delegation-status__value[data-status='pending'],
+.session-delegation-status__value[data-status='partial'],
+.session-delegation-status__value[data-status='in-flight'],
+.session-delegation-status__value[data-status='approval-pending'],
+.session-delegation-status__value[data-status='yielded'],
+.session-delegation-status__value[data-status='queued'],
+.session-delegation-status__value[data-status='in_progress'],
+.session-delegation-status__value[data-status='suspended'],
+.session-delegation-status__value[data-status='fenced'],
+.session-delegation-status__value[data-status='waiting'],
+.session-delegation-status__value[data-status='unknown'],
+.session-delegation-status__value[data-status='outcome-unknown'] { border-color: color-mix(in srgb, var(--color-text-warning) 30%, var(--color-border)); background: color-mix(in srgb, var(--color-text-warning) 8%, transparent); color: var(--color-text-warning); }
+.session-delegation-status__value[data-status='rejected'],
+.session-delegation-status__value[data-status='error'],
+.session-delegation-status__value[data-status='aborted'],
+.session-delegation-status__value[data-status='failed'],
+.session-delegation-status__value[data-status='discarded'] { border-color: color-mix(in srgb, var(--color-text-error) 30%, var(--color-border)); background: color-mix(in srgb, var(--color-text-error) 8%, transparent); color: var(--color-text-error); }
+.session-delegation-status > section { display: grid; gap: 4px; min-width: 0; padding-top: 8px; border-top: 1px solid var(--color-border); line-height: 1.5; overflow-wrap: anywhere; }
+.session-delegation-status > section > p:first-child { margin: 0; font-weight: 600; }
+.session-delegation-status > section p { margin: 0; }
+.session-delegation-status > section ul { display: grid; gap: 4px; margin: 2px 0 0; padding: 0; list-style: none; }
+.session-delegation-status > section li { padding: 6px 8px; border-radius: var(--radius-md); background: var(--color-background-elevated-secondary); }
+.session-delegation-status__resources { justify-self: start; min-height: 28px; padding: 4px 7px; border-radius: var(--radius-md); color: var(--color-text-accent); text-align: left; text-decoration: underline; text-underline-offset: 2px; }
+.session-delegation-status__resources:hover { background: var(--color-background-row-hover); }
+.session-delegation-status__resources:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 1px; }

@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next';
 import {
   Activity,
   ChevronDown,
+  FolderGit2,
   GitBranch,
   GitCommitHorizontal,
   RefreshCw,
@@ -21,11 +22,12 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { isLinkedWorktreePath, pathEquals } from '@/lib/git-ui';
 import { cn } from '@/lib/utils';
 import { hostApi } from '@/lib/host-api';
 import { useWorkspacesStore } from '@/stores/workspaces';
-import type { GitReflogEntry, GitRepositoryStatus } from '@shared/types/git';
-import type { PermissionApprovalEvent } from '@shared/types/workspace';
+import type { GitReflogEntry, GitRepositoryStatus, GitWorktree } from '@shared/types/git';
+import type { PermissionApprovalDecision, PermissionApprovalEvent } from '@shared/types/workspace';
 import { isExternalWriteApproval } from '@/lib/permission-approval-display';
 import { useCopyToClipboard } from '@/components/tool-ui/shared/use-copy-to-clipboard';
 
@@ -103,8 +105,11 @@ export function WorkspaceAuditPanel() {
   const [approvals, setApprovals] = useState<PermissionApprovalEvent[]>([]);
   const [reflog, setReflog] = useState<GitReflogEntry[]>([]);
   const [repositoryStatus, setRepositoryStatus] = useState<GitRepositoryStatus | null>(null);
+  const [worktrees, setWorktrees] = useState<GitWorktree[]>([]);
   const [filter, setFilter] = useState<AuditFilter>('all');
   const [loading, setLoading] = useState(false);
+  const [decidingId, setDecidingId] = useState<string | null>(null);
+  const [decisionError, setDecisionError] = useState<string | null>(null);
   const [reflogError, setReflogError] = useState(false);
   const [approvalsError, setApprovalsError] = useState(false);
   const [truncated, setTruncated] = useState(false);
@@ -118,6 +123,7 @@ export function WorkspaceAuditPanel() {
       setApprovals([]);
       setReflog([]);
       setRepositoryStatus(null);
+      setWorktrees([]);
       setReflogError(false);
       setApprovalsError(false);
       setTruncated(false);
@@ -126,10 +132,13 @@ export function WorkspaceAuditPanel() {
     setLoading(true);
     setReflogError(false);
     setApprovalsError(false);
-    const [approvalResult, statusResult, reflogResult] = await Promise.allSettled([
+    const [approvalResult, statusResult, reflogResult, worktreeResult] = await Promise.allSettled([
       hostApi.permissions.approvals({ workspaceId, includeExpired: true, limit: 200 }),
       hostApi.git.status(),
       hostApi.git.reflog({ limit: 300 }),
+      typeof hostApi.git.worktrees === 'function'
+        ? hostApi.git.worktrees()
+        : Promise.resolve({ success: false, worktrees: [] as GitWorktree[] }),
     ]);
     if (request !== revision.current || useWorkspacesStore.getState().activeWorkspace?.id !== workspaceId) return;
     setLoadedWorkspace(workspaceId);
@@ -137,6 +146,11 @@ export function WorkspaceAuditPanel() {
     else { setApprovals([]); setApprovalsError(true); }
     if (statusResult.status === 'fulfilled') setRepositoryStatus(statusResult.value.status);
     else setRepositoryStatus(null);
+    if (worktreeResult.status === 'fulfilled' && worktreeResult.value?.success && Array.isArray(worktreeResult.value.worktrees)) {
+      setWorktrees(worktreeResult.value.worktrees);
+    } else {
+      setWorktrees([]);
+    }
     if (reflogResult.status === 'fulfilled' && Array.isArray(reflogResult.value?.entries)) {
       setReflog(reflogResult.value.entries);
       setReflogError(false);
@@ -148,6 +162,24 @@ export function WorkspaceAuditPanel() {
     }
     setLoading(false);
   }, [workspaceId]);
+
+  const handleApprovalDecision = useCallback(async (id: string, decision: PermissionApprovalDecision) => {
+    if (typeof hostApi.permissions.decideApproval !== 'function' || decidingId) return;
+    setDecidingId(id);
+    setDecisionError(null);
+    try {
+      const result = await hostApi.permissions.decideApproval({ id, decision });
+      if (result && result.success === false) {
+        setDecisionError(result.error || t('approvals.decisionFailed'));
+        return;
+      }
+      await refreshAudit();
+    } catch {
+      setDecisionError(t('approvals.decisionFailed'));
+    } finally {
+      setDecidingId(null);
+    }
+  }, [decidingId, refreshAudit, t]);
 
   useEffect(() => {
     const owner = revision;
@@ -172,7 +204,24 @@ export function WorkspaceAuditPanel() {
     })),
   ].sort((left, right) => right.timestamp - left.timestamp), [approvals, reflog]);
 
-  const currentItems = loadedWorkspace === workspaceId ? items : [];
+  const currentItems = useMemo(
+    () => (loadedWorkspace === workspaceId ? items : []),
+    [items, loadedWorkspace, workspaceId],
+  );
+  const counts = useMemo(() => {
+    let approvalCount = 0;
+    let gitCount = 0;
+    let pendingCount = 0;
+    for (const item of currentItems) {
+      if (item.kind === 'git') {
+        gitCount += 1;
+      } else {
+        approvalCount += 1;
+        if (item.approval.status === 'pending') pendingCount += 1;
+      }
+    }
+    return { all: currentItems.length, approvals: approvalCount, git: gitCount, pending: pendingCount };
+  }, [currentItems]);
   const search = query.trim().toLocaleLowerCase();
   const visibleItems = currentItems.filter(item => {
     if (filter === 'git' && item.kind !== 'git') return false;
@@ -183,10 +232,42 @@ export function WorkspaceAuditPanel() {
     return text.toLocaleLowerCase().includes(search);
   });
   const currentStatus = loadedWorkspace === workspaceId ? repositoryStatus : null;
+  const currentWorktrees = loadedWorkspace === workspaceId ? worktrees : [];
+  const repoRoot = currentStatus?.repoRoot ?? currentStatus?.workspaceRoot ?? activeWorkspace?.rootPath;
+  const linkedWorktree = Boolean(
+    currentStatus?.isRepository
+    && repoRoot
+    && currentWorktrees.some((tree) => pathEquals(tree.path, repoRoot))
+    && isLinkedWorktreePath(currentWorktrees, repoRoot),
+  );
   const branch = currentStatus?.detached
     ? 'HEAD'
     : currentStatus?.branch || t(loading ? 'workspace.git.loading' : 'approvals.notRepository');
   const repositoryReady = Boolean(currentStatus?.isRepository);
+  const sectionTitle = filter === 'git'
+    ? t('approvals.timeline')
+    : filter === 'approvals'
+      ? t('approvals.timelineApprovals')
+      : filter === 'pending'
+        ? t('approvals.timelinePending')
+        : t('approvals.timelineAll');
+  const sectionDescription = filter === 'git'
+    ? t('approvals.timelineDescription')
+    : filter === 'approvals'
+      ? t('approvals.timelineApprovalsDescription')
+      : filter === 'pending'
+        ? t('approvals.timelinePendingDescription')
+        : t('approvals.timelineAllDescription');
+  const emptyMessage = search
+    ? t('gitSurface.noMatches')
+    : filter === 'pending'
+      ? t('approvals.pendingEmpty')
+      : filter === 'approvals'
+        ? t('approvals.approvalsEmpty')
+        : repositoryStatus && !repositoryReady
+          ? t('approvals.notRepository')
+          : t('approvals.timelineEmpty');
+  const canDecideApprovals = typeof hostApi.permissions.decideApproval === 'function';
 
   return (
     <div className="git-surface git-audit flex h-full min-h-0 flex-col bg-background" data-testid="workspace-audit-panel" aria-busy={loading}>
@@ -213,10 +294,22 @@ export function WorkspaceAuditPanel() {
           </Button>
         </div>
         <div className="mt-2 flex min-w-0 items-center gap-2 text-2xs text-muted-foreground">
-          <span className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-foreground">
-            <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+          <span
+            className="inline-flex min-w-0 items-center gap-1.5 truncate font-mono text-foreground"
+            data-testid="workspace-audit-branch"
+            data-git-kind={linkedWorktree ? 'worktree' : 'branch'}
+            title={repoRoot}
+          >
+            {linkedWorktree
+              ? <FolderGit2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              : <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
             {branch}
           </span>
+          {linkedWorktree ? (
+            <span className="git-audit-worktree-chip shrink-0" data-testid="workspace-audit-worktree-kind">
+              {t('composer.git.kindWorktree')}
+            </span>
+          ) : null}
           <span className="truncate">{currentStatus && repositoryState(currentStatus, t)}</span>
           {repositoryReady && (repositoryStatus?.ahead || repositoryStatus?.behind) ? (
             <span className="shrink-0 tabular-nums">↑{repositoryStatus.ahead} ↓{repositoryStatus.behind}</span>
@@ -240,6 +333,15 @@ export function WorkspaceAuditPanel() {
               onClick={() => setFilter(value)}
             >
               {value === 'all' ? t('approvals.filterAll') : value === 'approvals' ? t('approvals.filterApprovals') : value === 'pending' ? t('approvals.status.pending') : t('approvals.filterGit')}
+              {counts[value] > 0 ? (
+                <span
+                  className="git-segment-count"
+                  data-tone={value === 'pending' ? 'warning' : undefined}
+                  aria-hidden="true"
+                >
+                  {counts[value]}
+                </span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -251,9 +353,14 @@ export function WorkspaceAuditPanel() {
 
       <div className="min-h-0 flex-1 overflow-y-auto">
         <div className="border-b border-black/[0.07] px-3 py-2 dark:border-white/[0.09]">
-          <p className="text-xs font-medium text-foreground">{t('approvals.timeline')}</p>
-          <p className="mt-0.5 text-2xs text-muted-foreground">{t('approvals.timelineDescription')}</p>
+          <p className="text-xs font-medium text-foreground" data-testid="workspace-audit-section-title">{sectionTitle}</p>
+          <p className="mt-0.5 text-2xs text-muted-foreground" data-testid="workspace-audit-section-description">{sectionDescription}</p>
         </div>
+        {decisionError ? (
+          <div role="alert" className="border-b border-black/[0.07] px-3 py-1.5 text-2xs text-red-700 dark:border-white/[0.09] dark:text-red-400">
+            {decisionError}
+          </div>
+        ) : null}
         {(reflogError || approvalsError) ? (
           <div className="border-b border-black/[0.07] px-3 py-1.5 text-2xs text-amber-700 dark:border-white/[0.09] dark:text-amber-400">
             {reflogError && approvalsError
@@ -272,12 +379,19 @@ export function WorkspaceAuditPanel() {
           <p className="px-4 py-8 text-xs text-muted-foreground" role="status">{t('workspace.git.loading')}</p>
         ) : visibleItems.length === 0 && !reflogError && !approvalsError ? (
           <div className="flex min-h-32 items-center justify-center px-4 text-center text-xs text-muted-foreground">
-            {search ? t('gitSurface.noMatches') : repositoryStatus && !repositoryReady ? t('approvals.notRepository') : t('approvals.timelineEmpty')}
+            {emptyMessage}
           </div>
         ) : (
-          <div className="divide-y divide-black/[0.07] dark:divide-white/[0.09]">
+          <div className="git-audit-list" data-testid="workspace-audit-list">
             {visibleItems.map((item) => (
-              <AuditRow key={item.id} item={item} locale={i18n.language} t={t} />
+              <AuditRow
+                key={item.id}
+                item={item}
+                locale={i18n.language}
+                t={t}
+                deciding={item.kind === 'approval' && decidingId === item.approval.id}
+                onDecide={canDecideApprovals ? handleApprovalDecision : undefined}
+              />
             ))}
           </div>
         )}
@@ -286,7 +400,19 @@ export function WorkspaceAuditPanel() {
   );
 }
 
-function AuditRow({ item, locale, t }: { item: AuditItem; locale: string; t: T }) {
+function AuditRow({
+  item,
+  locale,
+  t,
+  deciding,
+  onDecide,
+}: {
+  item: AuditItem;
+  locale: string;
+  t: T;
+  deciding: boolean;
+  onDecide?: (id: string, decision: PermissionApprovalDecision) => Promise<void>;
+}) {
   const { copiedId, copy } = useCopyToClipboard();
   const approval = item.kind === 'approval' ? item.approval : null;
   const externalWrite = approval && isExternalWriteApproval(approval);
@@ -320,10 +446,40 @@ function AuditRow({ item, locale, t }: { item: AuditItem; locale: string; t: T }
       </summary>
       <div className="git-detail">
         <dl>{details.map(detail => <div key={detail.label}><dt>{detail.label}</dt><dd className="font-mono">{detail.value}</dd></div>)}</dl>
-        <Button variant="ghost" size="sm" className="git-audit-copy gap-1.5" onClick={() => void copy(details.map(detail => detail.label + ': ' + detail.value).join('\n'), item.id)}>
-          {copiedId === item.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-          {t(copiedId === item.id ? 'toolUi.actions.copied' : 'gitSurface.copyDetails')}
-        </Button>
+        <div className="git-audit-actions">
+          {approval?.status === 'pending' && onDecide ? (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 rounded-full px-2.5 text-xs"
+                disabled={deciding}
+                data-testid="workspace-audit-approve"
+                onClick={() => void onDecide(approval.id, 'approved')}
+              >
+                <Check className="mr-1 h-3.5 w-3.5" />
+                {t('approvals.approve')}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="git-danger h-7 rounded-full px-2.5 text-xs"
+                disabled={deciding}
+                data-testid="workspace-audit-deny"
+                onClick={() => void onDecide(approval.id, 'denied')}
+              >
+                <X className="mr-1 h-3.5 w-3.5" />
+                {t('approvals.deny')}
+              </Button>
+            </>
+          ) : null}
+          <Button variant="ghost" size="sm" className="git-audit-copy gap-1.5" onClick={() => void copy(details.map(detail => detail.label + ': ' + detail.value).join('\n'), item.id)}>
+            {copiedId === item.id ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            {t(copiedId === item.id ? 'toolUi.actions.copied' : 'gitSurface.copyDetails')}
+          </Button>
+        </div>
       </div>
     </details>
   );

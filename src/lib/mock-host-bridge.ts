@@ -754,6 +754,52 @@ let pendingApproval: Record<string, unknown> | null = null;
 let approvalResolver: ((decision: 'approved' | 'denied') => void) | null = null;
 /** Flipped by `terminal.open` / `terminal.close`, read by `terminal.status`. */
 let mockTerminalOpen = false;
+const mockAuditApprovals: Array<Record<string, unknown>> = [
+  {
+    id: 'mock-audit-pending-push',
+    workspaceId: DEMO_WORKSPACE.id,
+    sessionKey: 'agent:main:release-notes',
+    source: 'git',
+    risk: 'dangerous',
+    status: 'pending',
+    mode: 'acceptEdits',
+    command: 'git push origin codex/ui-polish --force-with-lease',
+    cwd: DEMO_WORKSPACE.rootPath,
+    reason: 'Confirm publishing the reviewed UI branch.',
+    requestedAt: NOW - 60_000,
+  },
+  {
+    id: 'mock-audit-approved-test',
+    workspaceId: DEMO_WORKSPACE.id,
+    sessionKey: ACTIVE_SESSION_KEY,
+    source: 'terminal',
+    risk: 'write',
+    status: 'approved',
+    mode: 'acceptEdits',
+    command: 'pnpm vitest run tests/unit/workspace-audit-panel.test.tsx',
+    cwd: DEMO_WORKSPACE.rootPath,
+    requestedAt: NOW - 180_000,
+    resolvedAt: NOW - 170_000,
+  },
+];
+function demoGitReflog() {
+  return [
+    {
+      hash: '8fa87d5a412ec41770dfc70394e596dcbc0bff9b',
+      shortHash: '8fa87d5',
+      selector: 'HEAD@{0}',
+      subject: 'commit: unify workspace git worktree and session delegation surfaces',
+      date: NOW - 120_000,
+    },
+    {
+      hash: '4085cd46b9a604e0617e91feff33f6ee8c24d7f0',
+      shortHash: '4085cd4',
+      selector: 'HEAD@{1}',
+      subject: 'checkout: moving from main to codex/ui-polish',
+      date: NOW - 420_000,
+    },
+  ];
+}
 
 const MOCK_SCENARIOS: ReadonlySet<MockScenario> = new Set<MockScenario>([
   'full', 'approval', 'abort', 'toolui', 'toolcall', 'ask', 'planonly', 'carryover', 'thinking', 'deepseek', 'rail',
@@ -872,6 +918,7 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
 
   'workspaces.getActive': () => workspaceSnapshot(),
   'workspaces.list': () => workspaceSnapshot(),
+  'workspaces.switch': () => ({ success: true, ...workspaceSnapshot() }),
   'workspaces.portfolio': () => systemPortfolioPreviewEnabled()
     ? systemPortfolioPreview() : ({ scope: 'system', profiles: [] } satisfies SystemPortfolio),
   'workspaces.projectSummary': (req) => {
@@ -1087,6 +1134,7 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
    * `success` — not `ok` — is what `HostSuccess` declares and what consumers
    * gate on (`chat.ts` drops a ledger snapshot whose `success` is falsy). */
   'git.status': () => ({ success: true, status: demoGitStatus() }),
+  'git.reflog': () => ({ success: true, entries: demoGitReflog(), truncated: false }),
   'git.branches': () => ({
     success: true,
     branches: [
@@ -1128,18 +1176,33 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
     return { success: true };
   },
 
-  'permissions.approvals': () => ({ ok: true, approvals: pendingApproval ? [pendingApproval] : [] }),
+  'permissions.approvals': (req) => {
+    const payload = (req.payload ?? {}) as { sessionKey?: string; status?: string };
+    const all = pendingApproval ? [pendingApproval, ...mockAuditApprovals] : [...mockAuditApprovals];
+    const approvals = all.filter((entry) => {
+      if (payload.sessionKey && entry.sessionKey !== payload.sessionKey) return false;
+      if (payload.status && entry.status !== payload.status) return false;
+      return true;
+    });
+    return { ok: true, approvals };
+  },
   'permissions.decideApproval': (req) => {
     const payload = (req.payload ?? {}) as { id?: string; decision?: 'approved' | 'denied' };
-    const decided = pendingApproval;
-    pendingApproval = null;
-    approvalResolver?.(payload.decision === 'denied' ? 'denied' : 'approved');
-    approvalResolver = null;
-    return {
-      ok: true,
-      success: true,
-      approval: decided ? { ...decided, status: payload.decision ?? 'approved' } : undefined,
-    };
+    const nextStatus = payload.decision === 'denied' ? 'denied' : 'approved';
+    if (pendingApproval && (!payload.id || pendingApproval.id === payload.id)) {
+      const decided = { ...pendingApproval, status: nextStatus, resolvedAt: Date.now() };
+      pendingApproval = null;
+      approvalResolver?.(nextStatus);
+      approvalResolver = null;
+      return { ok: true, success: true, approval: decided };
+    }
+    const existing = mockAuditApprovals.find((entry) => entry.id === payload.id);
+    if (existing) {
+      existing.status = nextStatus;
+      existing.resolvedAt = Date.now();
+      return { ok: true, success: true, approval: { ...existing } };
+    }
+    return { ok: true, success: true };
   },
   'permissions.decisionEvents': () => ({ ok: true, events: [] }),
   'agentBrowser.tasks': () => [],

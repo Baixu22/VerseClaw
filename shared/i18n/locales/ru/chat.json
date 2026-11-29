@@ -442,6 +442,17 @@
     "timeline": "Жизненный цикл Git",
     "timelineDescription": "Коммиты, переключения, сбросы, rebase и другие перемещения ссылок",
     "timelineEmpty": "Записей жизненного цикла Git пока нет",
+    "timelineAll": "Одобрения и активность Git",
+    "timelineAllDescription": "Решения по разрешениям и перемещения ссылок Git для этой рабочей области",
+    "timelineApprovals": "Одобрения разрешений",
+    "timelineApprovalsDescription": "Рискованные команды, запись файлов и операции Git в этой рабочей области",
+    "timelinePending": "Ожидающие одобрения",
+    "timelinePendingDescription": "Запросы, ожидающие явного решения для продолжения",
+    "approvalsEmpty": "Записей об одобрениях пока нет",
+    "pendingEmpty": "Нет ожидающих одобрений",
+    "approve": "Одобрить",
+    "deny": "Отклонить",
+    "decisionFailed": "Не удалось отправить решение по одобрению",
     "timelineUnavailable": "Жизненный цикл Git недоступен",
     "reflogUnavailable": "Жизненный цикл Git недоступен",
     "approvalsUnavailable": "Записи одобрений недоступны",
@@ -2439,6 +2450,8 @@
     "createFolder": "Новая папка",
     "untitledFolder": "Безымянная папка",
     "switchToProject": "Переключиться на {{name}}",
+    "openProjectGit": "Git-обзор и worktree",
+    "openProjectAudit": "Одобрения и аудит",
     "clearSearch": "Очистить поиск",
     "searchNoResults": "Диалоги не найдены",
     "empty": "Диалогов пока нет",
@@ -2984,9 +2997,10 @@
   },
   "sessionFamily": {
     "toggle": "Показать или скрыть потомков: {{count}}",
-    "navigation": "Связанные сеансы",
+    "navigation": "Связи бесед",
+    "description": "Здесь показано происхождение беседы. Ветки и worktree Git управляются отдельно.",
     "kind": {
-      "fork": "Ветка",
+      "fork": "Ветка беседы",
       "handoff": "Передача",
       "spawn": "Исполнитель",
       "unknown": "Источник недоступен"
@@ -3029,6 +3043,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "Этапы выполнения",
     "verification": {
       "unavailable": "Недоступно",
       "pending": "Ожидание квитанций проверки",
