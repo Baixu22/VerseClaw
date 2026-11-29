@@ -2,9 +2,14 @@
 from copy import deepcopy
 import hashlib
 import json
+import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 from session_task_serial_validation import require_all_passed, require_step_files, require_step_result, verify_report
 
@@ -82,6 +87,67 @@ class SerialResultsTest(unittest.TestCase):
             stale_counts['steps'][0]['tests']['numPassedTests'] = 0
             with self.assertRaises(ValueError):
                 verify_report(stale_counts, plan)
+
+    def test_verifies_source_hashes_and_process_exits(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            src = root / 'src.ts'
+            src.write_bytes(b'export const ok = true;\n')
+            src_sha = hashlib.sha256(src.read_bytes()).hexdigest()
+            plan = {'candidate': {'commit': 'candidate'}, 'root': directory,
+                    'files': ['a.test.ts'], 'expectedTests': 1,
+                    'sources': [{'path': 'src.ts', 'sha256': src_sha}]}
+            counts = dict(numTotalTests=1, numPassedTests=1, numFailedTests=0, numPendingTests=0, numTodoTests=0)
+            result = {**counts, 'success': True, 'testResults': [{'name': str(root / 'a.test.ts'), 'status': 'passed',
+                       'assertionResults': [{'status': 'passed'}]}]}
+            step = {'file': 'a.test.ts', 'argv': ['node', 'vitest', 'run', 'a.test.ts'], 'tests': counts,
+                    'exitCode': 0, 'resourceStop': None, 'observedProcesses': [], 'liveProcessIdsAfter': []}
+            for key, data in [('stdout', b''), ('stderr', b''), ('result', json.dumps(result).encode())]:
+                path = root / ('a.test.ts.' + key)
+                path.write_bytes(data)
+                step[key + 'Path'] = str(path)
+                step[key + 'Sha256'] = hashlib.sha256(data).hexdigest()
+            retained_path = root / 'retained.json'
+            retained_path.write_bytes(b'{"status":"passed"}')
+            report = {
+                'candidate': plan['candidate'],
+                'sources': [{'path': 'src.ts', 'sha256': src_sha}],
+                'retainedReport': {
+                    'path': str(retained_path),
+                    'sha256': hashlib.sha256(retained_path.read_bytes()).hexdigest(),
+                    'originalStatus': 'passed',
+                    'observedProcessesNowExited': True,
+                },
+                'steps': [step],
+            }
+            self.assertEqual(verify_report(report, plan)['numPassedTests'], 1)
+
+            bad_hash = deepcopy(report)
+            bad_hash['sources'][0]['sha256'] = '0' * 64
+            with self.assertRaises(ValueError):
+                verify_report(bad_hash, plan)
+
+            missing_sources = deepcopy(report)
+            del missing_sources['sources']
+            with self.assertRaises(ValueError):
+                verify_report(missing_sources, plan)
+
+            unexited_retained = deepcopy(report)
+            unexited_retained['retainedReport']['observedProcessesNowExited'] = False
+            with self.assertRaises(ValueError):
+                verify_report(unexited_retained, plan)
+
+            live_after = deepcopy(report)
+            live_after['steps'][0]['liveProcessIdsAfter'] = [999999]
+            with self.assertRaises(ValueError):
+                verify_report(live_after, plan)
+
+            if psutil is not None:
+                me = psutil.Process(os.getpid())
+                still_running = deepcopy(report)
+                still_running['steps'][0]['observedProcesses'] = [{'pid': me.pid, 'createdAt': me.create_time()}]
+                with self.assertRaises(ValueError):
+                    verify_report(still_running, plan)
 
 
 if __name__ == '__main__':

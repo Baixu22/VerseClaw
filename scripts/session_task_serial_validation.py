@@ -2,9 +2,15 @@
 import argparse
 import hashlib
 import json
+import re
 from pathlib import Path
+try:
+    import psutil
+except ImportError:
+    psutil = None
 
 COUNT_FIELDS = ('numTotalTests', 'numPassedTests', 'numFailedTests', 'numPendingTests', 'numTodoTests')
+SHA256_RE = re.compile(r'^[0-9a-f]{64}$')
 
 
 def require_all_passed(result):
@@ -41,10 +47,91 @@ def require_step_result(step, result, root):
     return counts
 
 
+def require_sources(report, plan):
+    has_plan_sources = 'sources' in plan and plan['sources'] is not None
+    has_report_sources = 'sources' in report and report['sources'] is not None
+    if not has_plan_sources and not has_report_sources:
+        return
+    sources = report.get('sources')
+    if not isinstance(sources, list) or not sources:
+        raise ValueError('Missing or invalid source hashes in report')
+    seen = set()
+    normalized_report = []
+    root = Path(plan['root'])
+    for entry in sources:
+        if not isinstance(entry, dict):
+            raise ValueError('Invalid source entry')
+        rel = entry.get('path')
+        expected = entry.get('sha256')
+        if not isinstance(rel, str) or not rel.strip() or rel in seen:
+            raise ValueError('Missing or duplicate source path')
+        if not isinstance(expected, str) or not SHA256_RE.fullmatch(expected):
+            raise ValueError('Invalid source sha256: ' + rel)
+        source_path = root / rel
+        if not source_path.is_file():
+            raise ValueError('Missing source file: ' + rel)
+        actual = hashlib.sha256(source_path.read_bytes()).hexdigest()
+        if actual != expected:
+            raise ValueError('Source hash differs: ' + rel)
+        seen.add(rel)
+        normalized_report.append((rel, expected))
+    if has_plan_sources:
+        plan_sources = plan.get('sources')
+        if not isinstance(plan_sources, list) or not plan_sources:
+            raise ValueError('Invalid source hashes in plan')
+        normalized_plan = []
+        for entry in plan_sources:
+            if not isinstance(entry, dict) or not isinstance(entry.get('path'), str) or not isinstance(entry.get('sha256'), str):
+                raise ValueError('Invalid plan source entry')
+            normalized_plan.append((entry['path'], entry['sha256']))
+        if normalized_report != normalized_plan:
+            raise ValueError('Report sources differ from verification plan')
+
+
+def require_processes_exited(report):
+    retained = report.get('retainedReport')
+    if retained is not None:
+        if not isinstance(retained, dict) or retained.get('observedProcessesNowExited') is not True:
+            raise ValueError('Retained report processes have not exited')
+        if retained.get('originalStatus') != 'passed':
+            raise ValueError('Retained report did not pass')
+        if 'sha256' in retained:
+            expected = retained.get('sha256')
+            if not isinstance(expected, str) or not SHA256_RE.fullmatch(expected):
+                raise ValueError('Invalid retained report sha256')
+            retained_path = retained.get('path')
+            if isinstance(retained_path, str) and Path(retained_path).is_file():
+                if hashlib.sha256(Path(retained_path).read_bytes()).hexdigest() != expected:
+                    raise ValueError('Retained report hash differs')
+    for step in report['steps']:
+        if 'liveProcessIdsAfter' in step:
+            live = step['liveProcessIdsAfter']
+            if not isinstance(live, list) or len(live) != 0:
+                raise ValueError('Step left live processes')
+        if 'observedProcesses' in step:
+            observed = step['observedProcesses']
+            if not isinstance(observed, list):
+                raise ValueError('Invalid observedProcesses')
+            for item in observed:
+                if (not isinstance(item, dict) or type(item.get('pid')) is not int or item['pid'] <= 0
+                        or not isinstance(item.get('createdAt'), (int, float))
+                        or isinstance(item.get('createdAt'), bool)):
+                    raise ValueError('Invalid observed process entry')
+                if psutil is not None:
+                    try:
+                        proc = psutil.Process(item['pid'])
+                        if proc.is_running() and abs(proc.create_time() - item['createdAt']) < 0.001:
+                            raise ValueError('Observed process is still running')
+                    except psutil.NoSuchProcess:
+                        pass
+
+
 def verify_report(report, plan):
     if report['candidate'] != plan['candidate']:
         raise ValueError('Candidate differs from the verification plan')
+    require_sources(report, plan)
     require_step_files(report['steps'], plan['files'], complete=True)
+    require_processes_exited(report)
     counts = dict.fromkeys(COUNT_FIELDS, 0)
     for step in report['steps']:
         if step['exitCode'] != 0 or step.get('resourceStop'):

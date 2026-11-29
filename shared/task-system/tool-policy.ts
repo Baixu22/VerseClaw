@@ -26,7 +26,14 @@ const READ_ONLY_GH_PR_SUBCOMMANDS = new Set(["checks", "diff", "list", "status",
 const READ_ONLY_GH_ISSUE_SUBCOMMANDS = new Set(["list", "status", "view"]);
 
 const UNSAFE_RG_FLAGS = new Set(["--pre", "--pre-glob", "--hostname-bin"]);
-const UNSAFE_GIT_FLAGS = new Set(["--ext-diff", "--textconv", "--output", "-o", "--open-files-in-pager"]);
+const UNSAFE_GIT_FLAGS = new Set([
+  "--ext-diff",
+  "--textconv",
+  "--output",
+  "-o",
+  "--open-files-in-pager",
+  "--paginate",
+]);
 // Covers argument expansion in Bash, zsh, cmd, and PowerShell.
 const UNSAFE_UNQUOTED_SHELL_EXPANSIONS = new Set(["$", "*", "?", "{", "}", "[", "]", "@", "(", ")", "^", "~", "#"]);
 
@@ -151,7 +158,7 @@ function hasUnsafeGitFlag(tokens: readonly string[]): boolean {
     const normalized = normalizeLowercaseStringOrEmpty(token);
     return (
       UNSAFE_GIT_FLAGS.has(normalized) ||
-      token.startsWith("-O") ||
+      /^-[^-]*[oO]/.test(token) ||
       normalized.startsWith("--output=") ||
       normalized.startsWith("--open-files-in-pager=")
     );
@@ -176,7 +183,7 @@ function resolveGitSubcommand(
     }
     if (token.startsWith("-")) {
       const bare = token.includes("=") ? token.slice(0, token.indexOf("=")) : token;
-      if (UNSAFE_GIT_GLOBAL_FLAGS.has(bare) || /^-[cC]/.test(token)) {
+      if (UNSAFE_GIT_GLOBAL_FLAGS.has(bare) || /^-[^-]*[cCp]/.test(token)) {
         return { unsafeFlag: true };
       }
       if (!token.includes("=") && GIT_GLOBAL_FLAGS_WITH_VALUE.has(token)) {

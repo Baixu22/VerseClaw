@@ -88,6 +88,10 @@ describe("git command read-only classification", () => {
     expect(isReadOnlyExec("git -c core.pager=x status")).toBe(false);
     expect(isReadOnlyExec("git -c core.pager=/tmp/evil diff")).toBe(false);
     expect(isReadOnlyExec("git -c alias.st=!sh st")).toBe(false);
+    expect(isReadOnlyExec("git -pc diff --no-textconv --no-ext-diff")).toBe(false);
+    expect(isReadOnlyExec("git grep -nOecho const -- shared/task-system/tool-policy.ts")).toBe(false);
+    expect(isReadOnlyExec("git grep -lOecho const")).toBe(false);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff -no/tmp/out")).toBe(false);
     expect(isReadOnlyExec("git --config-env=core.pager=EVIL status")).toBe(false);
   });
 
