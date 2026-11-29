@@ -135,7 +135,9 @@ export function createKnowledgeResearchApi(options: {
                 updatedAt: source.updatedAt, truncated: source.readRange?.truncated }] : [];
             });
             const gaps = [
-              ...(response.status && response.status !== 'complete' ? ['retrieval-partial'] : []),
+              ...(response.status === 'partial' || response.status === 'cancelled' || response.status === 'unavailable'
+                ? ['retrieval-partial']
+                : []),
               ...(plan.scope.corpus !== 'wiki' ? ['multi-owner-lexical-retrieval'] : []),
               ...evidence.sourceSet.rejections.map(() => 'owner-read-rejected'),
               ...sources.flatMap(source => [...(!source.updatedAt ? ['source-freshness-unknown'] : []), ...(source.truncated ? ['source-range-partial'] : [])]),

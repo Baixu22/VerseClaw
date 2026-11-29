@@ -26,6 +26,7 @@ touchedAreas:
   - harness/specs/tasks/project-rag-research-trace-binding.md
   - openclaw_runtime/scripts/lib/plugin-sdk-entrypoints.json
   - openclaw_runtime/test/vitest/vitest.shared.config.ts
+  - openclaw_runtime/tsconfig.json
 requiredProfiles:
   - fast
   - comms

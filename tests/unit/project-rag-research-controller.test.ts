@@ -444,6 +444,7 @@ describe('Research Main owner and Host contract', () => {
         researchBudget: { requestId: 'main-research-fixture', maxTokens: 4000, maxCostUsd: 0.0125 },
         readIdentity: { workspaceId: scope.workspaceId, agentSessionKey: scope.sessionKey, sessionId: scope.sessionId } });
       return { status: 'complete', effectiveProfile: 'hybrid', plan: { planId: 'retrieval-plan',
+        status: 'complete',
         generations: [{ namespaceId: 'wiki-owner', lane: 'lexical', generation: 'wiki-generation' }] },
         lanes: [{ lane: 'lexical', namespaceId: 'wiki-owner', queryFamily: 'lookup', status: 'available', candidateCount: 1, elapsedMs: 3 }],
         fallbackReasons: ['rerank-unavailable'], receiptId: 'retrieval-receipt', receiptStatus: 'recorded', filters: [],
