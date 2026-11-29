@@ -19,6 +19,26 @@ import type { RetrievalResultV2, RetrievalSpendUsage } from '../../shared/knowle
 type ResearchActions = Pick<CompleteHostServiceRegistry['knowledge'], 'researchStart' | 'researchStatus' | 'researchCancel'>;
 type Run = { input: KnowledgeResearchPayload; controller: AbortController; scope?: KnowledgeReadScope; result?: ResearchResultV1; finished: boolean; expiresAt: number };
 
+const optionalRetrievalFallbacks = new Set([
+  'rerank-unavailable',
+  'rerank-unavailable:Rerank provider is not configured',
+  'lexical:page-lexical-fallback',
+  'dense:vector_index_disabled',
+  'dense:vector-index-unavailable',
+]);
+
+function hasOnlyOptionalRetrievalFallbacks(result: Partial<RetrievalResultV2<unknown>>) {
+  const { fallbackReasons, lanes } = result;
+  return result.snapshotStatus === 'current'
+    && Array.isArray(fallbackReasons) && fallbackReasons.length > 0
+    && fallbackReasons.every(reason => optionalRetrievalFallbacks.has(reason))
+    && Array.isArray(lanes) && lanes.some(lane => (lane.lane === 'lexical' || lane.lane === 'exact')
+      && lane.status === 'available' && lane.candidateCount > 0)
+    && lanes.every(lane => lane.status === 'available' || (lane.lane === 'dense' && lane.status === 'unavailable'
+      && optionalRetrievalFallbacks.has('dense:' + lane.reason)))
+    && !result.stages?.some(stage => stage.stage === 'owner-verification' && stage.status !== 'complete');
+}
+
 export function createKnowledgeResearchApi(options: {
   gatewayManager: GatewayManager;
   rows: (response: unknown) => Array<Record<string, unknown>>;
@@ -134,10 +154,11 @@ export function createKnowledgeResearchApi(options: {
                 contentDigest: source.citation!.contentDigest, sourceRef: pin, conflictGroupId: source.conflictGroupId,
                 updatedAt: source.updatedAt, truncated: source.readRange?.truncated }] : [];
             });
+            const incompleteRetrieval = status === 'partial'
+              ? !sources.length || !hasOnlyOptionalRetrievalFallbacks(retrievalResult)
+              : status === 'cancelled' || status === 'disabled' || status === 'unavailable';
             const gaps = [
-              ...(response.status === 'partial' || response.status === 'cancelled' || response.status === 'unavailable'
-                ? ['retrieval-partial']
-                : []),
+              ...(incompleteRetrieval ? ['retrieval-partial'] : []),
               ...(plan.scope.corpus !== 'wiki' ? ['multi-owner-lexical-retrieval'] : []),
               ...evidence.sourceSet.rejections.map(() => 'owner-read-rejected'),
               ...sources.flatMap(source => [...(!source.updatedAt ? ['source-freshness-unknown'] : []), ...(source.truncated ? ['source-range-partial'] : [])]),
@@ -154,7 +175,7 @@ export function createKnowledgeResearchApi(options: {
               return typeof ref.namespaceId === 'string' && typeof ref.subjectId === 'string'
                 ? [{ domain: 'wiki', namespaceId: ref.namespaceId, subjectId: ref.subjectId }] : [];
             }) : [];
-            return { evidence: sources, partial: gaps.length > 0 || response.status === 'partial', gaps, conflicts, denied,
+            return { evidence: sources, partial: gaps.length > 0, gaps, conflicts, denied,
               remoteSpend: response.remoteSpend as RetrievalSpendUsage | undefined, trace };
           },
           planNext: async ({ evidence, gaps, round, maxTokens, maxCostUsd, signal }) => {

@@ -70,6 +70,8 @@ Trace 只保存结构化诊断字段，不复制来源正文或模型提示。Ch
 
 `recomputeResearchCoverage` 按最终 `RetainedEvidenceManifest/v1` 重新计算覆盖。被预算丢弃的引用形成缺口；冲突组按整体保留，依赖丢弃证据的推断清除。缺少来源、检索路径、freshness、费用用量或完整引用组时，结果带相应缺口并返回 partial/unavailable。
 
+配置未启用的向量检索或重排，以及通过 owner 复验的页面词法回退，继续显示在逐跳检索回执中。每项问题都有充分且通过独立支持核对的最终证据时，Research 可完整交付。索引代际不可用、owner 复验失败、通道取消或未知退化原因仍产生检索缺口。
+
 ## 验证入口
 
 - `tests/unit/project-rag-research-controller.test.ts`：预算冻结、多轮补查、停止、owner 撤权、链接上限和 DCS 复算，以及 Main 的请求准入。

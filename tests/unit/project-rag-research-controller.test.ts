@@ -426,7 +426,7 @@ describe('bounded Project RAG Research controller', () => {
 
 describe('Research Main owner and Host contract', () => {
   beforeEach(() => { hostState.changed = false; hostState.model = undefined; hostState.scopeCheck = undefined; });
-  function setup(options: { modelReceipt?: boolean; body?: string } = {}) {
+  function setup(options: { modelReceipt?: boolean; body?: string; retrieval?: Record<string, unknown> } = {}) {
     const source = evidence('port', options.body ?? 'Gateway port is 8080.', 'port.md');
     const read = vi.fn(async () => {
       const context = deriveReadAdmissionContext({ principalId: 'operator', sessionId: scope.sessionId,
@@ -443,13 +443,14 @@ describe('Research Main owner and Host contract', () => {
       expect(payload).toMatchObject({ profile: 'research', mode: 'suggest', allowRemote: true,
         researchBudget: { requestId: 'main-research-fixture', maxTokens: 4000, maxCostUsd: 0.0125 },
         readIdentity: { workspaceId: scope.workspaceId, agentSessionKey: scope.sessionKey, sessionId: scope.sessionId } });
-      return { status: 'complete', effectiveProfile: 'hybrid', plan: { planId: 'retrieval-plan',
+      return { status: 'complete', snapshotStatus: 'current', effectiveProfile: 'hybrid', plan: { planId: 'retrieval-plan',
         status: 'complete',
         generations: [{ namespaceId: 'wiki-owner', lane: 'lexical', generation: 'wiki-generation' }] },
         lanes: [{ lane: 'lexical', namespaceId: 'wiki-owner', queryFamily: 'lookup', status: 'available', candidateCount: 1, elapsedMs: 3 }],
         fallbackReasons: ['rerank-unavailable'], receiptId: 'retrieval-receipt', receiptStatus: 'recorded', filters: [],
         remoteSpend: { calls: 0, reservedTokens: 0, reservedCostUsd: 0, actualTokens: 0, actualCostUsd: 0 },
-        results: [{ sourceRef: source.sourceRef, lookup: source.lookup, title: source.title }] };
+        results: [{ sourceRef: source.sourceRef, lookup: source.lookup, title: source.title }],
+        ...options.retrieval };
     });
     const modelCalls: unknown[][] = [];
     hostState.model = args => {
@@ -494,6 +495,35 @@ describe('Research Main owner and Host contract', () => {
     expect(fixture.modelCalls[0][1]).not.toContain('Gateway port is 8080.');
     expect((fixture.modelCalls[0][4] as { references: unknown[] }).references).toHaveLength(1);
     expect(fixture.read).toHaveBeenCalled();
+  });
+  it('keeps an admitted lexical answer complete while showing the optional fallbacks', async () => {
+    const fallbackReasons = ['rerank-unavailable', 'rerank-unavailable:Rerank provider is not configured',
+      'dense:vector_index_disabled', 'lexical:page-lexical-fallback'];
+    const fixture = setup({ retrieval: { status: 'partial', effectiveProfile: 'lexical', fallbackReasons,
+      lanes: [
+        { lane: 'lexical', status: 'available', candidateCount: 1, reason: 'page-lexical-fallback' },
+        { lane: 'dense', status: 'unavailable', candidateCount: 0, reason: 'vector_index_disabled' },
+      ] } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result).toMatchObject({ status: 'complete', stopReason: 'covered',
+      usage: { rounds: 1, queries: 1, planningModelCalls: 2 }, gaps: [] });
+    expect(result.steps[0].trace?.retrieval).toMatchObject({ status: 'partial', effectiveProfile: 'lexical', fallbackReasons });
+  });
+  it.each([
+    { name: 'missing diagnostics', retrieval: { fallbackReasons: [] } },
+    { name: 'unavailable configured generation', retrieval: { fallbackReasons: ['rerank-unavailable', 'dense:vector_generation_unavailable'] } },
+    { name: 'changed snapshot', retrieval: { snapshotStatus: 'changed' } },
+    { name: 'failed owner verification', retrieval: { stages: [{ stage: 'owner-verification', status: 'partial' }] } },
+    { name: 'cancelled dense lane', retrieval: { fallbackReasons: ['dense:vector_index_disabled'],
+      lanes: [{ lane: 'lexical', status: 'available', candidateCount: 1 },
+        { lane: 'dense', status: 'cancelled', candidateCount: 0, reason: 'vector_index_disabled' }] } },
+  ])('keeps the Research gap for $name', async ({ retrieval }) => {
+    const fixture = setup({ retrieval: { status: 'partial', ...retrieval } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result.status).toBe('partial');
+    expect(result.gaps).toEqual(expect.arrayContaining([expect.objectContaining({ reason: 'retrieval-partial' })]));
   });
   it.each(['memory', 'all'] as const)('cancels the owner-bound %s search in Gateway', async corpus => {
     const fixture = setup();
