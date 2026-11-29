@@ -73,9 +73,15 @@ node openclaw_runtime/node_modules/tsx/dist/cli.mjs --tsconfig openclaw_runtime/
 
 准备时要求工作树干净，复验上下文报告绑定的装配源码与当前候选的 tracked regular blob 及工作树字节相同。计划分别记录生成器候选和上下文来源候选；证据提交或新生成器代码可以继承此前未变化的装配实现。回放报告的 `contextArtifactDigest` 逐题绑定完整上下文文件，覆盖来源 pin、retained manifest 和消息正文。每个请求保留这些原件、最终请求体，以及文件、消息、input 和 request 摘要。输出目录只能创建一次。
 
-`check <directory> <plan-digest> <candidate> <manifest-relative-path> <manifest-digest> <new-report.json>` 读取 `RagPairedAnswerResults/v1` 清单。每个 slot 的收据绑定计划、唯一请求 ID、实际发送的 JSON body、原始响应和答案文件；读回器重建预期请求，再核对实际请求、响应模型和答案。实际请求归档保存 transport 使用的 `JSON.stringify(body)` 原始字节，其摘要必须等于冻结的 requestDigest；重新排版或含重复 JSON 键的记录不能替代发送原件。缺失 usage、未完成或 unknown 请求返回 `partial`。当前读回只接受 `scripted-provider`；真实 provider 结果待加入执行器绑定收据后接入。`complete` 表示全体请求完成且用量已知，答案正确性由后续独立评分提供。
+`check <directory> <plan-digest> <candidate> <manifest-relative-path> <manifest-digest> <new-report.json>` 读取 `scripted-provider` 的 `RagPairedAnswerResults/v1` 清单。每个 slot 的收据绑定计划、唯一请求 ID、实际发送的 JSON body、原始响应和答案文件。读回器重建预期请求，再核对实际请求、响应模型和答案。请求归档保存 transport 使用的 `JSON.stringify(body)` 原始字节，其摘要必须等于冻结的 requestDigest。缺失 usage、未完成或 unknown 请求返回 `partial`。`complete` 表示全体请求完成且用量已知，答案正确性由独立评分提供。
 
-这两个命令负责准备和核对文件，均不发送模型请求。真实执行前仍须冻结费率、费用上限、当前 owner/egress 准入和请求唯一性；已发送但状态未知的请求保留负债，不重发。历史 27 题生成的 54-slot 计划属于开发诊断，新来源族的晋级评测使用独立的数据和运行计划。
+`dispatch <directory> <plan-digest> <candidate> <approved-plan.json> <approved-plan-digest>` 执行已批准的配对请求。使用项目的 TypeScript loader 运行该命令，例如从仓库执行 `pnpm --dir openclaw_runtime exec tsx ../scripts/knowledge-rag-paired-answers.mjs dispatch ...`。
+
+批准文件的 schema 为 `RagPairedAnswerDispatch/v1`。它绑定生成候选 `candidate`、输入计划摘要 `planDigest`、本次 `runId` 和截止时间 `expiresAt`（epoch 毫秒）。`ownerConfig` 提供生效配置的绝对 `path` 与 `digest`，`workspaceId`、`workspaceDir`、`sessionKey` 和 `sessionId` 确定当前 owner。`providerRef` 为 `ccs-ai`，`endpoint` 与生效配置的 Responses 地址一致，`apiKeyEnv` 只记录凭据环境变量名。`prices` 固定每百万 token 的 `input`、`output`、`cacheRead`、`cacheWrite` 费率，`timeoutMs`、`maxTokens` 和 `maxCostUsd` 约束实际派发。
+
+发送前重新核对当前候选、owner 会话、保留引用和 provider 出口。Provider Spend 按实际请求摘要和批准文件摘要预留，并通过稳定的请求 ID 拒绝重复派发。发送后状态未知的请求保留预留并结束该批。组织后续运行时保留原负债和请求原件。
+
+`check-live <directory> <plan-digest> <candidate> <manifest-digest> <approved-plan-digest> <new-report.json>` 读取 `dispatch/results.json`，用同一 Provider Spend 账本逐槽复算请求、原始响应、token 和费用。低于全部槽完成且费用已知的结果为 `partial`。准备和核对文件均不发送请求。历史 27 题生成的 54-slot 计划属于开发诊断，新来源族的晋级评测使用独立的数据和运行计划。
 
 TF-0975 的能力读回与 TF-0976/0977 的离线候选已具备开发证据；Windows 前置验证继续排队。答案评测提前固定新题集、模型、提示、采样参数、请求与来源身份、成本预留、超时与评分。按当前模型约定使用 `ccs-ai/gpt-6.1-sol`；历史生成器不同，因此两臂均生成新回答。保持相同的 6,000 字符证据预算，交错执行两个策略；未知请求不重发。
 

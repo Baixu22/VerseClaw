@@ -25,6 +25,8 @@ function readPinned(root, pin) {
   return JSON.parse(bytes.toString('utf8'));
 }
 
+export { readPinned as readPairedAnswerArtifact };
+
 function requestFor(settings, question, messages) {
   assert(Object.keys(settings).every(key => ['model', 'expectedResponseModel', 'instructions', 'maxOutputTokens'].includes(key)),
     'Unexpected generation setting; credentials do not belong in a plan');
@@ -181,17 +183,27 @@ export function verifyPairedAnswerInputs(directory, pin, expectedCandidate) {
 }
 
 /** A caller must archive the actual transport request and raw reply, not its summary. */
-export function verifyPairedAnswerResults(directory, manifestPin, expectedPlanPin, expectedCandidate) {
+export function verifyPairedAnswerResults(directory, manifestPin, expectedPlanPin, expectedCandidate, dispatch) {
   const plan = verifyPairedAnswerInputs(directory, expectedPlanPin, expectedCandidate);
   const manifest = readPinned(directory, manifestPin);
   assert(manifest.schema === 'RagPairedAnswerResults/v1' && manifest.driven_by === 'agent'
     && manifest.candidate === expectedCandidate && isDeepStrictEqual(manifest.plan, expectedPlanPin), 'Answer manifest identity mismatch');
-  assert.equal(manifest.providerEvidence, 'scripted-provider', 'Live evidence requires a bound dispatcher receipt');
-  assert(manifest.receipts.length === plan.slots.length, 'Incomplete result inventory');
+  const live = manifest.providerEvidence === 'live-provider';
+  if (live) {
+    assert(dispatch && isDeepStrictEqual(manifest.dispatch, dispatch.pin) && manifest.runId === dispatch.runId,
+      'Live evidence requires a bound dispatcher receipt');
+  } else {
+    assert.equal(manifest.providerEvidence, 'scripted-provider', 'Invalid provider evidence');
+    assert(!dispatch, 'A live dispatch cannot use scripted results');
+  }
+  assert(Array.isArray(manifest.receipts)
+    && (live ? manifest.receipts.length <= plan.slots.length : manifest.receipts.length === plan.slots.length),
+  'Incomplete result inventory');
   const seen = new Set(), responseIds = new Set(), clientRequestIds = new Set(), rows = [];
-  for (const pin of manifest.receipts) {
+  for (const [index, pin] of manifest.receipts.entries()) {
     const receipt = readPinned(directory, pin), slot = plan.slots.find(s => s.slotId === receipt.slotId);
     assert(slot && !seen.has(slot.slotId), 'Duplicate or unknown result'); seen.add(slot.slotId);
+    if (live) assert.equal(slot.slotId, plan.slots[index].slotId, 'Live result order changed');
     assert(receipt.candidate === expectedCandidate && receipt.planDigest === expectedPlanPin.digest
       && receipt.requestDigest === slot.requestDigest && receipt.inputDigest === slot.inputDigest,
     'Answer request identity mismatch');
@@ -207,6 +219,7 @@ export function verifyPairedAnswerResults(directory, manifestPin, expectedPlanPi
     assert.equal(hashJson(actualRequest.input), slot.inputDigest, 'Actual input changed');
     if (receipt.status === 'unknown' || receipt.status === 'started') {
       assert(receipt.response == null && receipt.answer == null, 'Unknown request claimed response evidence');
+      if (live) dispatch.verify(receipt, slot, null, null);
       rows.push({ slotId: slot.slotId, status: 'unknown', usage: null, actualModel: null });
       continue;
     }
@@ -218,8 +231,15 @@ export function verifyPairedAnswerResults(directory, manifestPin, expectedPlanPi
     assert(receipt.completedAt <= Date.now(), 'Request completion is in the future');
     const answer = readPinned(directory, receipt.answer);
     assert(answer.text === response.text && answer.textDigest === sha256(response.text), 'Answer differs from provider response');
+    if (live) dispatch.verify(receipt, slot, response, raw);
     rows.push({ slotId: slot.slotId, status: response.status, actualModel: response.model,
       usage: response.usage, complete: response.status === 'completed' && response.text.trim().length > 0 && !response.functionCalls.length });
+  }
+  if (live) {
+    for (const slot of plan.slots.slice(rows.length)) {
+      dispatch.verify(null, slot, null, null);
+      rows.push({ slotId: slot.slotId, status: 'not-dispatched', usage: null, actualModel: null });
+    }
   }
   return { schema: 'RagPairedAnswerReadback/v1', driven_by: 'agent', candidate: expectedCandidate,
     planDigest: expectedPlanPin.digest, providerEvidence: manifest.providerEvidence, rows,

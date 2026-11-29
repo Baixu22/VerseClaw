@@ -1,3 +1,5 @@
+import type { ResponsesReply } from './rsi-responses-provider.mjs';
+
 export interface RagArtifactPin { path: string; digest: string }
 export interface RagPairedAnswerSettings {
   model: 'ccs-ai/gpt-6.1-sol';
@@ -45,13 +47,29 @@ export function preparePairedAnswersFromRepository(repository: string, config: {
   settings: RagPairedAnswerSettings;
 }, output: string): { plan: RagPairedAnswerPlan; pin: RagArtifactPin };
 export function verifyPairedAnswerInputs(directory: string, pin: RagArtifactPin, expectedCandidate: string): RagPairedAnswerPlan;
+export function readPairedAnswerArtifact<T = unknown>(directory: string, pin: RagArtifactPin): T;
+export interface RagPairedResultReceipt {
+  slotId: string;
+  clientRequestId: string;
+  status: string;
+  startedAt: number;
+  completedAt?: number;
+  request: RagArtifactPin;
+  response: RagArtifactPin | null;
+  answer: RagArtifactPin | null;
+}
 export function verifyPairedAnswerResults(directory: string, manifestPin: RagArtifactPin,
-  expectedPlanPin: RagArtifactPin, expectedCandidate: string): {
+  expectedPlanPin: RagArtifactPin, expectedCandidate: string, dispatch?: {
+    pin: RagArtifactPin;
+    runId: string;
+    verify(receipt: RagPairedResultReceipt | null, slot: RagPairedAnswerPlan['slots'][number],
+      response: ResponsesReply | null, raw: unknown): void;
+  }): {
     schema: 'RagPairedAnswerReadback/v1';
     driven_by: 'agent';
     candidate: string;
     planDigest: string;
-    providerEvidence: 'scripted-provider';
+    providerEvidence: 'scripted-provider' | 'live-provider';
     rows: Array<{
       slotId: string;
       status: string;

@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createResponsesProvider } from '../../scripts/lib/rsi-responses-provider.mjs';
+import { dispatchPairedAnswers } from '../../scripts/lib/project-rag-paired-dispatch';
 import { jsonBytes, sha256 } from '../../scripts/lib/project-rag-corpus.mjs';
 import {
   preparePairedAnswerInputs,
@@ -225,6 +226,45 @@ describe('paired Project RAG answer freeze and readback', () => {
     const result = verifyPairedAnswerResults(f.root, run.manifestPin, f.prepared.pin, candidate);
     expect(result.status).toBe('complete');
     expect(result.rows).toHaveLength(4);
+  });
+
+  it('denies an unbound dispatch plan before invoking the provider', async () => {
+    const f = fixture();
+    const send = vi.fn();
+    vi.stubGlobal('fetch', send);
+    const approved = writeJson(f.root, 'approval.json', {
+      schema: 'RagPairedAnswerDispatch/v1', candidate, planDigest: sha256('different plan'),
+    });
+    await expect(dispatchPairedAnswers({
+      repository: f.root, directory: f.root, planDigest: f.prepared.pin.digest, candidate,
+      dispatchPath: join(f.root, approved.path), dispatchDigest: approved.digest,
+    })).rejects.toThrow('Dispatch scope does not match the paired plan');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('calls the admission hook before transport and records the original response body', async () => {
+    const raw = JSON.stringify(rawPayload('transport-1', '答案'));
+    const transport = vi.fn(async (_url: string, _init: RequestInit) => new Response(raw));
+    const beforeSend = vi.fn();
+    const onResponseBody = vi.fn();
+    const send = createResponsesProvider({ endpoint: 'https://provider.example/v1/responses',
+      model: settings.model, apiKey: 'fixture', timeoutMs: 1000, maxOutputTokens: settings.maxOutputTokens,
+      transport, beforeSend, onResponseBody });
+    beforeSend.mockRejectedValueOnce(new Error('scope withdrawn'));
+    await expect(send({ instructions: settings.instructions, input: 'question' })).rejects.toThrow();
+    expect(transport).not.toHaveBeenCalled();
+    await send({ instructions: settings.instructions, input: 'question', clientRequestId: 'request-2' });
+    const [, init] = transport.mock.calls[0];
+    expect(init.body).toBe(beforeSend.mock.calls[1][0].body);
+    expect(new Headers(init.headers).get('x-client-request-id')).toBe('request-2');
+    expect(onResponseBody).toHaveBeenCalledExactlyOnceWith(raw);
+  });
+
+  it('requires spend-owner verification for any live manifest', async () => {
+    const f = fixture(), run = await scriptedRun(f);
+    const relabelled = replaceJson(f.root, run.manifestPin, { ...run.manifest, providerEvidence: 'live-provider' });
+    expect(() => verifyPairedAnswerResults(f.root, relabelled, f.prepared.pin, candidate))
+      .toThrow('Live evidence requires a bound dispatcher receipt');
   });
 
   it('rejects an altered actual request after its receipt pin is refreshed', async () => {

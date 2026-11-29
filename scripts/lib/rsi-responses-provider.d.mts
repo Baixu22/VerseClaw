@@ -47,6 +47,7 @@ export interface ResponsesRequestEvidence {
   headers: {
     accept: 'application/json';
     'content-type': 'application/json';
+    'x-client-request-id'?: string;
   };
   redirect: 'error';
   cache: 'no-store';
@@ -68,6 +69,8 @@ export interface ResponsesProviderOptions {
   timeoutMs: number;
   maxOutputTokens: number;
   transport?: ResponsesTransport;
+  beforeSend?: (wire: { url: string; body: string; signal: AbortSignal }) => void | Promise<void>;
+  onResponseBody?: (raw: string) => void;
   reasoningEffort?: 'low';
   jsonSchema?: Record<string, unknown>;
   tools?: ReadonlyArray<Record<string, unknown>>;
@@ -87,4 +90,4 @@ export function parseResponsesReply(payload: unknown): ResponsesReply;
 
 export function createResponsesProvider(
   options: ResponsesProviderOptions,
-): (input: { instructions: string; input: unknown }) => Promise<ResponsesProviderResult>;
+): (input: { instructions: string; input: unknown; clientRequestId?: string }) => Promise<ResponsesProviderResult>;

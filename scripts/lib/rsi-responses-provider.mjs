@@ -256,6 +256,8 @@ export function createResponsesProvider({
   timeoutMs,
   maxOutputTokens,
   transport,
+  beforeSend,
+  onResponseBody,
   reasoningEffort,
   jsonSchema,
   tools,
@@ -269,14 +271,18 @@ export function createResponsesProvider({
   const send = transport ?? (url.protocol === 'http:' ? sendLoopback : globalThis.fetch);
   if (typeof send !== 'function') throw new Error('transport must be a function');
 
-  return async ({ instructions, input }) => {
+  return async ({ instructions, input, clientRequestId }) => {
     const body = buildResponsesRequest({ model, instructions, input, maxOutputTokens, reasoningEffort, jsonSchema, tools });
+    if (clientRequestId !== undefined && (typeof clientRequestId !== 'string' || !/^[a-zA-Z0-9:_-]{1,128}$/.test(clientRequestId))) {
+      throw new Error('Invalid Responses client request id');
+    }
     const request = {
       url: url.href,
       method: 'POST',
       headers: {
         accept: 'application/json',
         'content-type': 'application/json',
+        ...(clientRequestId ? { 'x-client-request-id': clientRequestId } : {}),
       },
       redirect: 'error',
       cache: 'no-store',
@@ -298,19 +304,22 @@ export function createResponsesProvider({
       let fetched;
       try {
         fetched = await Promise.race([
-          Promise.resolve().then(() =>
-            send(url.href, {
+          Promise.resolve().then(async () => {
+            const wireBody = JSON.stringify(body);
+            if (beforeSend) await beforeSend({ url: url.href, body: wireBody, signal: controller.signal });
+            controller.signal.throwIfAborted();
+            return send(url.href, {
               method: request.method,
               headers: {
                 ...request.headers,
                 authorization: `Bearer ${apiKey}`,
               },
-              body: JSON.stringify(body),
+              body: wireBody,
               redirect: 'error',
               cache: 'no-store',
               signal: controller.signal,
-            }),
-          ),
+            });
+          }),
           deadline,
         ]);
       } catch {
@@ -348,6 +357,7 @@ export function createResponsesProvider({
       if (typeof raw !== 'string') {
         throw new Error('Responses response body failed (invalid body)');
       }
+      onResponseBody?.(raw);
 
       let payload;
       try {

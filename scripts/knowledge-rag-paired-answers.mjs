@@ -23,6 +23,25 @@ if (command === 'prepare') {
   writeFileSync(output, jsonBytes(report), { flag: 'wx' });
   console.log(JSON.stringify({ status: report.status, slots: report.rows.length, providerEvidence: report.providerEvidence }));
   if (report.status !== 'complete') process.exitCode = 1;
+} else if (command === 'dispatch') {
+  const [directory, planDigest, candidate, dispatchPath, dispatchDigest] = args;
+  assert(directory && planDigest && candidate && dispatchPath && dispatchDigest && args.length === 5,
+    'Usage: dispatch <directory> <plan-digest> <candidate> <approved-plan.json> <approved-plan-digest>');
+  const { dispatchPairedAnswers } = await import('./lib/project-rag-paired-dispatch.ts');
+  const result = await dispatchPairedAnswers({ repository: repo, directory: resolve(directory), planDigest,
+    candidate, dispatchPath: resolve(dispatchPath), dispatchDigest });
+  console.log(JSON.stringify(result));
+  if (result.stopReason !== 'complete') process.exitCode = 1;
+} else if (command === 'check-live') {
+  const [directory, planDigest, candidate, manifestDigest, dispatchDigest, output] = args;
+  assert(directory && planDigest && candidate && manifestDigest && dispatchDigest && output && args.length === 6,
+    'Usage: check-live <directory> <plan-digest> <candidate> <manifest-digest> <approved-plan-digest> <new-report.json>');
+  const { verifyLivePairedAnswerResults } = await import('./lib/project-rag-paired-dispatch.ts');
+  const report = verifyLivePairedAnswerResults(resolve(directory), { path: 'dispatch/results.json', digest: manifestDigest },
+    { path: 'plan.json', digest: planDigest }, candidate, dispatchDigest);
+  writeFileSync(output, jsonBytes(report), { flag: 'wx' });
+  console.log(JSON.stringify({ status: report.status, slots: report.rows.length, runId: report.runId }));
+  if (report.status !== 'complete') process.exitCode = 1;
 } else {
-  throw new Error('Choose prepare or check; neither command dispatches model requests');
+  throw new Error('Choose prepare, check, dispatch, or check-live');
 }

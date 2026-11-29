@@ -640,13 +640,34 @@ export function wrapProviderSpendStream(
 }
 
 /** Read only the provider owner's reservations for this run; unknown charges stay held. */
-export function providerSpendForRun(runId: string, options: DatabaseOptions = {}) {
+function providerSpendRowsForRun(runId: string, options: DatabaseOptions) {
   const { db } = openOpenClawStateDatabase(options),
     sql = getNodeSqliteKysely<DB>(db);
-  const rows = executeSqliteQuerySync(
+  return executeSqliteQuerySync(
     db,
     sql.selectFrom("provider_spend_calls").selectAll().where("run_id", "=", runId),
   ).rows.filter((row) => row.state !== "cancelled");
+}
+
+/** Read back dispatch and usage facts without exposing reservation owner tokens. */
+export function providerSpendReceiptsForRun(runId: string, options: DatabaseOptions = {}) {
+  return providerSpendRowsForRun(runId, options).map(row => ({
+    callId: row.call_id,
+    provider: row.provider,
+    model: row.model,
+    requestDigest: row.request_digest,
+    scopeJson: row.scope_json,
+    state: row.state,
+    reservedTokens: row.reserved_tokens,
+    reservedCostMicros: row.reserved_cost_micros,
+    tokens: row.actual_tokens,
+    costMicros: row.actual_cost_micros,
+    evidenceRef: row.reconciliation_ref,
+  }));
+}
+
+export function providerSpendForRun(runId: string, options: DatabaseOptions = {}) {
+  const rows = providerSpendRowsForRun(runId, options);
   return {
     calls: rows.length,
     modelRefs: [...new Set(rows.map((row) => `${row.provider}/${row.model}`))].sort(),
