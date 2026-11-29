@@ -168,6 +168,7 @@ Verse Claw は、組み込み OpenClaw Runtime 上に構築された Electron �
 - 明示的な経験カタログ実験では、経験なし、適格な全件、条件付き、同規模のランダム抽出を比較できます。提供、最終保持、実際の送信を別々に記録します。[リクエスト収集の契約](harness/specs/tasks/autonomy-context-c09.md)を参照してください。
 - 任意の手順的経験は、検証済みの選択機会に基づいて有効なカタログから外れ、条件の再出現時に復帰できます。原本と固定・重要な項目を保持し、既存のownerで復帰後の採用と読込コストを記録します。
 - [経験学習](harness/specs/tasks/autonomy-context-c10.md)は元の試行、反例、バージョン履歴と分離した転移ライブラリを保持します。[対応実験](harness/specs/tasks/autonomy-context-c13.md)は介入を固定し、owner記録からタスク結果、全呼び出しコストと実行時間を再計算します。
+- 実モデル実験の `--comparison main` は同じチェックポイントから4群を実行し、各群を最大4リクエストに制限します。既定の `relevance` はカタログの2群比較を維持し、保存したリクエストと成果物をオフラインで再検証できます。
 - VToken は retired。旧 env/config では production assembly / sidecar を再有効化できません。
 - VerseGit と VerseShell は既定で無効です。ホスト統合は以下の責務と権限の境界を維持します。
 - Dreams は retired。Image Generation は developer/test gate で、通常の製品 navigation ではありません。

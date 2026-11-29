@@ -7,6 +7,7 @@ harness/specs/fixtures/autonomy-context-system/experience-selection/live-matrix/
 harness/specs/fixtures/autonomy-context-system/experience-selection/request-matrix/** -text whitespace=-trailing-space,-blank-at-eof
 harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/** -text whitespace=-trailing-space,-blank-at-eof
 harness/specs/fixtures/autonomy-context-system/paired-evaluation/20261129-tf1003-tf1008/** -text whitespace=-trailing-space,-blank-at-eof
+harness/specs/fixtures/autonomy-context-system/paired-evaluation/four-arm-live/** -text whitespace=-trailing-space,-blank-at-eof
 harness/specs/fixtures/autonomy-context-system/policy-learning/20261129-tf1003-tf1008/** -text whitespace=-trailing-space,-blank-at-eof
 
 # Imported VerseBrowser sources retain their manifest-bound bytes when patched.
