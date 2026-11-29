@@ -71,6 +71,41 @@ describe("sessions.patch backend workspace binding", () => {
     expect(loadSessionStore(storePath, { skipCache: true })[key]?.workspaceDir).toBe(realpathSync(root));
   });
 
+  it("persists the workspace identity with its generation and directory", async () => {
+    const sessionId = await create();
+    const [ok, patched] = await call("sessions.patch", { workspaceDir: root, workspaceId: "project-1", expectedSessionId: sessionId });
+    expect(ok).toBe(true);
+    expect(patched.entry).toMatchObject({ sessionId, workspaceDir: realpathSync(root), workspaceId: "project-1" });
+    expect(snapshot()[key]).toMatchObject({ sessionId, workspaceId: "project-1" });
+  });
+
+  it("requires a backend workspace directory and generation when binding workspace identity", async () => {
+    const sessionId = await create();
+    const before = snapshot();
+    const [missingDirectory, , directoryError] = await call("sessions.patch", { workspaceId: "project-1", expectedSessionId: sessionId });
+    expect(missingDirectory).toBe(false);
+    expect(directoryError.message).toContain("workspaceId requires workspaceDir");
+    const [missingGeneration, , generationError] = await call("sessions.patch", { workspaceDir: root, workspaceId: "project-1" });
+    expect(missingGeneration).toBe(false);
+    expect(generationError.message).toContain("expectedSessionId is required for workspaceId");
+    const [untrusted, , clientError] = await call("sessions.patch",
+      { workspaceDir: root, workspaceId: "project-1", expectedSessionId: sessionId }, "ui");
+    expect(untrusted).toBe(false);
+    expect(clientError.message).toContain("reserved for backend callers");
+    expect(snapshot()).toEqual(before);
+  });
+
+  it("blocks a workspace identity change during an active session run", async () => {
+    const sessionId = await create();
+    await call("sessions.patch", { workspaceDir: root, workspaceId: "project-1", expectedSessionId: sessionId });
+    const before = snapshot();
+    const [ok, , error] = await call("sessions.patch",
+      { workspaceDir: root, workspaceId: "project-2", expectedSessionId: sessionId }, "backend", "visible");
+    expect(ok).toBe(false);
+    expect(error.message).toBe("SESSION_WORKSPACE_SWITCH_BLOCKED");
+    expect(snapshot()).toEqual(before);
+  });
+
   it("rejects a workspace override from a non-backend client", async () => {
     const sessionId = await create();
     const before = snapshot();

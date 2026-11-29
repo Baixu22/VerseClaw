@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "SessionCollaborationA3AttemptHistory/v1",
+  "driven_by": "agent",
+  "attempts": [
+    {
+      "jobId": "tf0921-a3-watch-e2e-r1",
+      "status": "failed",
+      "commandStarted": true,
+      "exitCode": 1,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r1\\receipt.json",
+      "receiptSha256": "a00350fec5db227d45a95d7929152be0996c1b0bf90f18d77681ceea3fb592e9",
+      "failureExcerpt": "Get-FileHash : �޷�����Get-FileHash����ʶ��Ϊ cmdlet���������ű��ļ�������г�������ơ��������Ƶ�ƴд���������·������ȷ"
+    },
+    {
+      "jobId": "tf0921-a3-watch-e2e-r3",
+      "status": "failed",
+      "commandStarted": true,
+      "exitCode": 1,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r3\\receipt.json",
+      "receiptSha256": "f17b278496fd2c4ff544b2962a4fdd2b6e7a4144d459d29498128f545c61f23b",
+      "failureExcerpt": "Error: Original coordinator task owner missing"
+    },
+    {
+      "jobId": "tf0921-a3-watch-e2e-r5",
+      "status": "failed",
+      "commandStarted": false,
+      "exitCode": null,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r5\\receipt.json",
+      "receiptSha256": "4c8c7ff494c85b74472c5532014093d7371018ec266602c2318f87014058e177",
+      "admissionReasons": [
+        {
+          "code": "physical_memory",
+          "availableMiB": 3521.984,
+          "requiredMiB": 3584
+        }
+      ]
+    },
+    {
+      "jobId": "tf0921-a3-watch-e2e-r6",
+      "status": "failed",
+      "commandStarted": false,
+      "exitCode": null,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r6\\receipt.json",
+      "receiptSha256": "eb222f32632d7d4c7fb8e007573ee305c9c1446714887cf4af53c161d492659b",
+      "admissionReasons": [
+        {
+          "code": "physical_memory",
+          "availableMiB": 3388.793,
+          "requiredMiB": 3392
+        }
+      ]
+    },
+    {
+      "jobId": "tf0921-a3-watch-e2e-r7",
+      "status": "failed",
+      "commandStarted": true,
+      "exitCode": 1,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r7\\receipt.json",
+      "receiptSha256": "00c99fd5f6b4c06583d8138d040aa961e11dbf8ec48b60ac801ce3594922eff6"
+    },
+    {
+      "jobId": "tf0921-a3-watch-e2e-r8",
+      "status": "failed",
+      "commandStarted": true,
+      "exitCode": 1,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r8\\receipt.json",
+      "receiptSha256": "6caa5fa3845b74c682ea1826c097ab574a5b9b76ad1f3ad0ac8c279925700672",
+      "failureExcerpt": "aceId\":\"watch-project\",\"projectId\":\"watch-project\",\"sessionKey\":\"agent:main:session-1795897605060-watchproject\",\"sessionGeneration\":\"b081c7f1-0b48-476f-97bf-32b6d999e249\"},\"state\":\"unavailable\",\"reason\":\"owner-missing\",\"items\":[],\"nextCursor\":null,\"scanned\":0,\"unknownMatches\":0,\"capturedAt\":1795897617850},\"event\":null}"
+    },
+    {
+      "jobId": "tf0921-a3-watch-e2e-r9",
+      "status": "failed",
+      "commandStarted": true,
+      "exitCode": 1,
+      "receiptPath": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r9\\receipt.json",
+      "receiptSha256": "3996254b87e558613018aec34bec030ee0a32f0f2cc1381d257c08e9d3c9a119",
+      "failureExcerpt": "> 46 |     expect(stale.watch.state).toBe('stale'); expect(stale.watch.page.reason).toBe('generation-changed');"
+    }
+  ]
+}

@@ -4,8 +4,12 @@ id: session-collaboration-a3
 title: A3 按原 owner 等待运行终态和任务回执
 scenario: gateway-backend-communication
 taskType: runtime-bridge
-diffBase: 25cc9abe099282721cf90e01c550506dd6fca703
+diffBase: 3fea1bee88f6a6581cf241e67fa0cbe79fcda52e
 intent: 提供有界、可取消、绑定会话代次和游标的只读条件等待，UI 与 agent 复用原运行和任务 owner。
+expectedUserBehavior:
+  - 等待明确目标会话的运行终态、TaskSystem 回执或状态变化，并可区分 idle 与任务完成。
+  - 取消、超时、目标换代和来源不可用返回可辨识状态，重复读取使用游标避免重复通知。
+  - UI 与 agent 使用同一只读等待合同；被动等待不调用目标模型、不修改任务或 claim。
 touchedAreas:
   - shared/types/session-collaboration-watch.ts
   - shared/session-collaboration-watch.ts
@@ -13,6 +17,10 @@ touchedAreas:
   - shared/host-api/contract.ts
   - openclaw_runtime/src/gateway/server-methods/agent-job.ts
   - openclaw_runtime/src/gateway/server-methods/session-collaboration-watch.ts
+  - openclaw_runtime/src/gateway/session-reset-service.ts
+  - openclaw_runtime/src/gateway/server-methods/sessions.lifecycle.ts
+  - openclaw_runtime/src/gateway/server-methods/sessions.run-control.ts
+  - openclaw_runtime/packages/gateway-protocol/src/schema/sessions.ts
   - openclaw_runtime/src/gateway/server-methods/session-activity.ts
   - openclaw_runtime/src/agents/tools/sessions-watch-tool.ts
   - openclaw_runtime/src/agents/openclaw-tools.ts
@@ -25,6 +33,12 @@ touchedAreas:
   - src/stores/session-collaboration.ts
   - tests/unit/session-collaboration-watch.test.ts
   - tests/unit/session-collaboration-query.test.ts
+  - tests/unit/session-collaboration-message-envelope.test.ts
+  - tests/unit/session-collaboration-recovery-view.test.tsx
+  - tests/unit/chat-api-workspace-fingerprint.test.ts
+  - tests/unit/session-collaboration-boundary-retention.test.ts
+  - openclaw_runtime/src/gateway/server-methods/sessions.workspace-binding.test.ts
+  - tests/e2e/fixtures/session-collaboration.ts
   - tests/e2e/session-collaboration-watch.spec.ts
   - harness/specs/tasks/session-collaboration-a3.md
   - harness/specs/scenarios/session-collaboration-center.md
@@ -48,7 +62,8 @@ requiredProfiles:
   - fast
   - comms
 requiredTests:
-  - pnpm exec vitest run tests/unit/session-collaboration-watch.test.ts tests/unit/session-collaboration-query.test.ts --maxWorkers=1 --no-file-parallelism
+  - pnpm exec vitest run tests/unit/session-collaboration-watch.test.ts tests/unit/session-collaboration-query.test.ts tests/unit/session-collaboration-recovery-view.test.tsx --maxWorkers=1 --no-file-parallelism
+  - pnpm exec vitest run tests/unit/session-collaboration-message-envelope.test.ts --maxWorkers=1 --no-file-parallelism
   - pnpm run typecheck
   - pnpm run contract:check
   - pnpm run comms:replay
@@ -72,4 +87,6 @@ docs:
 
 取消按原读取者、等待 ID 和原 scope 匹配。运行事件与 session/task SQLite 文件变化只唤醒一次原 owner 回读；不扫描 transcript，也不建立新的任务、运行或投递状态库。重连从当前 owner 与上次游标补读，缺失来源保持 unknown/stale。
 
-用户已授权连续推进剩余节点的开发，验收仍延期。此叶源码和回归可以接续前叶开发提交；Task Forest 完成状态仍由恢复后的同候选磁盘验收决定。
+README 翻译无需更新。本叶的 Gateway 等待合同和会话协作行为由 `docs/modules/sessions.md` 记录，README 不列举这些内部接口。
+
+用户授权继续完成本叶开发；开发完成后进入验收。Task Forest 完成状态由同候选验收证据决定。

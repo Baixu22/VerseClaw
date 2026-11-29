@@ -66,6 +66,24 @@ it('resumes from the acknowledged watch cursor after reload without replaying th
   expect(mocks.watch.mock.lastCall?.[0]).toMatchObject({ cursor: 'confirmed-cursor', query }); again();
 });
 
+it('drops an expired watch cursor before resubscribing after reconnect', async () => {
+  const { subscribeSessionCollaboration, useSessionCollaborationUi } = await import('../../src/stores/session-collaboration');
+  const request = parseSessionCollaborationWatch({ id: 'expired-watch-cursor', query, condition: 'changed' });
+  const key = JSON.stringify([request.query, request.condition, null, null]);
+  expect(useSessionCollaborationUi.getState().acknowledgeWatch(key, 'expired-cursor')).toBe(true);
+  mocks.watch.mockImplementationOnce(async input => ({ success: true, watch: {
+    schemaVersion: 'SessionCollaborationWatch/v1', id: input.id, state: 'stale', cursor: null,
+    page: emptySessionCollaborationPage(input.query, 'stale', 'scope-mismatch'), event: null,
+  } }));
+  const stop = subscribeSessionCollaboration(request, vi.fn());
+  try {
+    await waitFor(() => expect(useSessionCollaborationUi.getState().watchCursors[key]).toBeUndefined());
+    act(() => mocks.status?.({ state: 'running' }));
+    await waitFor(() => expect(mocks.watch).toHaveBeenCalledTimes(2));
+    expect(mocks.watch.mock.calls[1][0].cursor).toBeUndefined();
+  } finally { stop(); }
+});
+
 it('does not persist a watch cursor before its consumer accepts the update', async () => {
   const { subscribeSessionCollaboration } = await import('../../src/stores/session-collaboration');
   mocks.watch.mockImplementationOnce(async (input: SessionCollaborationWatch) => ({ success: true, watch: {

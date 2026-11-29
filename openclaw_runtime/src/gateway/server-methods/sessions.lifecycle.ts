@@ -650,7 +650,11 @@ export const sessionsLifecycleHandlers: GatewayRequestHandlers = {
       return;
     }
     let workspaceDir: string | undefined;
+    const workspaceId = normalizeOptionalString(p.workspaceId);
     try {
+      if (p.workspaceId !== undefined && !workspaceId) throw new Error("workspaceId must be non-empty");
+      if (workspaceId && !p.workspaceDir) throw new Error("workspaceId requires workspaceDir");
+      if (workspaceId && !p.expectedSessionId) throw new Error("expectedSessionId is required for workspaceId");
       workspaceDir = resolveBackendSessionWorkspace(p, client);
       if (workspaceDir && !p.expectedSessionId) throw new Error("expectedSessionId is required for workspaceDir");
     } catch (error) {
@@ -678,20 +682,25 @@ export const sessionsLifecycleHandlers: GatewayRequestHandlers = {
         if (p.expectedSessionId && existing?.sessionId !== p.expectedSessionId) {
           return { ok: false as const, error: errorShape(ErrorCodes.INVALID_REQUEST, "SESSION_GENERATION_CHANGED") };
         }
-        if (workspaceDir && existing) {
+        if ((workspaceDir || workspaceId) && existing) {
           const identity = { agentId: target.agentId, canonicalSessionKey: target.canonicalKey, expectedSessionId: existing.sessionId };
           const admission = sessionAdmissionRegistry.snapshot(identity);
           if (admission?.fenced) return { ok: false as const, error: errorShape(ErrorCodes.INVALID_REQUEST, "SESSION_WORKSPACE_SWITCH_BLOCKED") };
-          const currentWorkspace = existing.workspaceDir ?? resolveAgentWorkspaceDir(cfg, target.agentId);
-          let currentRoot: string;
-          try {
-            currentRoot = realpathSync(currentWorkspace);
-          } catch (error) {
-            if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-            // An unmaterialized default workspace has no existing directory identity.
-            currentRoot = path.resolve(currentWorkspace);
+          let directoryChanged = false;
+          if (workspaceDir) {
+            const currentWorkspace = existing.workspaceDir ?? resolveAgentWorkspaceDir(cfg, target.agentId);
+            let currentRoot: string;
+            try {
+              currentRoot = realpathSync(currentWorkspace);
+            } catch (error) {
+              if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+              // An unmaterialized default workspace has no existing directory identity.
+              currentRoot = path.resolve(currentWorkspace);
+            }
+            directoryChanged = path.relative(currentRoot, workspaceDir) !== "";
           }
-          if (path.relative(currentRoot, workspaceDir) !== "") {
+          const workspaceIdentityChanged = Boolean(workspaceId && existing.workspaceId !== workspaceId);
+          if (directoryChanged || workspaceIdentityChanged) {
             const tracked = readTrackedSessionRunState({ context, requestedKey: key, canonicalKey: target.canonicalKey,
               agentId: target.agentId, defaultAgentId: resolveDefaultAgentId(cfg), includeHidden: true, expectedSessionId: existing.sessionId });
             if (tracked === "unknown") {
@@ -717,8 +726,12 @@ export const sessionsLifecycleHandlers: GatewayRequestHandlers = {
           patch: p,
           loadGatewayModelCatalog: context.loadGatewayModelCatalog,
         });
-        if (result.ok && workspaceDir) {
-          result.entry = { ...result.entry, workspaceDir };
+        if (result.ok && (workspaceDir || workspaceId)) {
+          result.entry = {
+            ...result.entry,
+            ...(workspaceDir ? { workspaceDir } : {}),
+            ...(workspaceId ? { workspaceId } : {}),
+          };
           store[primaryKey] = result.entry;
         }
         return result;

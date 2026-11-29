@@ -1,0 +1,173 @@
+{
+  "schemaVersion": "SessionCollaborationA3Checks/v1",
+  "driven_by": "agent",
+  "realHumanEvidence": false,
+  "candidate": {
+    "commit": "3fea1bee88f6a6581cf241e67fa0cbe79fcda52e",
+    "tree": "9bb3fb82e281c55293b82ea5ced094fa11a2c631",
+    "workingDiffSha256": "b9f60dcf3d7bee6fe57f8584d4fe19df247177af6011c75100fab968b4cea656"
+  },
+  "unit": {
+    "status": "pass",
+    "command": "pnpm exec vitest run tests/unit/session-collaboration-watch.test.ts tests/unit/session-collaboration-query.test.ts tests/unit/session-collaboration-recovery-view.test.tsx tests/unit/session-collaboration-message-envelope.test.ts tests/unit/chat-api-workspace-fingerprint.test.ts tests/unit/session-collaboration-boundary-retention.test.ts --maxWorkers=1 --no-file-parallelism",
+    "testFiles": 10,
+    "tests": 98,
+    "failures": 0,
+    "jsonReport": "unit-results.json",
+    "resourceReceipt": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-focused-unit-r11\\receipt.json"
+  },
+  "gatewayWorkspaceBindingUnit": {
+    "status": "pass",
+    "testFile": "openclaw_runtime/src/gateway/server-methods/sessions.workspace-binding.test.ts",
+    "tests": 18,
+    "failures": 0,
+    "runner": "temporary Vitest alias maps the missing installed knowledge-retrieval export to its same-repo source entrypoint",
+    "jsonReport": "workspace-binding-unit-results.json",
+    "resourceReceipt": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-gateway-binding-unit-r2\\receipt.json"
+  },
+  "e2e": {
+    "status": "pass",
+    "testFile": "tests/e2e/session-collaboration-watch.spec.ts",
+    "passed": 1,
+    "failed": 0,
+    "candidateCommit": "3fea1bee88f6a6581cf241e67fa0cbe79fcda52e",
+    "readbacks": "owner-readbacks.json",
+    "resourceReceipt": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf0921-a3-watch-e2e-r10\\receipt.json",
+    "resourceReceiptSha256": "7831ad161ae12e48e555d78d7658421d7c6f618e86398e5be2735d3eca1a4de1",
+    "peakRssMiB": 2714.234,
+    "peakCommitMiB": 3761.988,
+    "sourceUnchanged": true,
+    "inputBindingsMatchCurrent": true,
+    "workspaceStateUnchanged": true,
+    "modelCallsBefore": 1,
+    "modelCallsAfter": 1,
+    "watchResults": {
+      "terminal": {
+        "state": "satisfied",
+        "event": {
+          "owner": "runtime",
+          "kind": "run-terminal",
+          "status": "ok"
+        },
+        "pageState": "ready",
+        "pageReason": null
+      },
+      "idle": {
+        "state": "satisfied",
+        "event": {
+          "owner": "sessions",
+          "kind": "idle"
+        },
+        "pageState": "ready",
+        "pageReason": null
+      },
+      "repeat": {
+        "state": "timeout",
+        "event": null,
+        "pageState": "ready",
+        "pageReason": null
+      },
+      "cancelled": {
+        "state": "cancelled",
+        "event": null,
+        "pageState": "ready",
+        "pageReason": null
+      },
+      "disconnected": {
+        "state": "unavailable",
+        "event": null,
+        "pageState": "unavailable",
+        "pageReason": "owner-unavailable"
+      },
+      "reconnected": {
+        "state": "timeout",
+        "event": null,
+        "pageState": "ready",
+        "pageReason": null
+      },
+      "missing": {
+        "state": "unavailable",
+        "event": null,
+        "pageState": "unavailable",
+        "pageReason": "owner-missing"
+      },
+      "stale": {
+        "state": "stale",
+        "event": null,
+        "pageState": "stale",
+        "pageReason": "generation-changed"
+      }
+    }
+  },
+  "typecheck": {
+    "status": "pass",
+    "report": "typecheck-report.json",
+    "durationMs": 23785,
+    "projects": {
+      "build-versebrowser.mjs": 0,
+      "generate-ext-bridge.mjs": 0,
+      "pnpm run typecheck:node": 0,
+      "pnpm run typecheck:web": 0,
+      "pnpm run typecheck:test": 0
+    }
+  },
+  "contract": {
+    "status": "pass",
+    "logPath": "D:\\tmp\\tf0921-contract-final.log",
+    "logSha256": "c078443b7963d0e8abcf71a53f7f80b539711f7709f5e4ae1e54c17ce9d24e10"
+  },
+  "eslint": {
+    "status": "pass",
+    "logPath": "D:\\tmp\\tf0921-eslint-final.json",
+    "logSha256": "90f39708da2d87b5bbf2efe442e821cddb13b44c09f5139b46cc9fd5aa216955"
+  },
+  "diffCheck": {
+    "status": "pass",
+    "logPath": "D:\\tmp\\tf0921-diff-check-final.json",
+    "logSha256": "e574182c00d34011fdaf60a1af291ab57e5cc49b6bef70ba3f51a94fabcba059"
+  },
+  "comms": {
+    "status": "pass",
+    "replayCommand": "pnpm run comms:replay",
+    "comparison": "PASS",
+    "reportPath": "artifacts/comms/compare-report.json",
+    "reportSha256": "d2039a3f2a67657bb0ec66a7772aa32d339e4590da11b93970f5f4d689bec161",
+    "candidate": {
+      "commit": "3fea1bee88f6a6581cf241e67fa0cbe79fcda52e",
+      "tree": "9bb3fb82e281c55293b82ea5ced094fa11a2c631"
+    },
+    "failures": []
+  },
+  "harness": {
+    "status": "pass",
+    "spec": "harness/specs/tasks/session-collaboration-a3.md",
+    "validate": "pass",
+    "dryRun": "pass",
+    "reportPath": "artifacts/harness/latest.json",
+    "reportSha256": "57be8175445848c648d7fa024445189a0298d597788fac5ca4076a2cb4806614",
+    "coveredPaths": [
+      "docs/modules/sessions.md",
+      "harness/specs/tasks/session-collaboration-a3.md",
+      "openclaw_runtime/packages/gateway-protocol/src/schema/sessions.ts",
+      "openclaw_runtime/src/gateway/server-methods/session-collaboration-watch.ts",
+      "openclaw_runtime/src/gateway/server-methods/sessions.lifecycle.ts",
+      "openclaw_runtime/src/gateway/server-methods/sessions.run-control.ts",
+      "openclaw_runtime/src/gateway/server-methods/sessions.workspace-binding.test.ts",
+      "openclaw_runtime/src/gateway/session-reset-service.ts",
+      "shared/session-collaboration-watch.ts",
+      "src/stores/session-collaboration.ts",
+      "tests/e2e/fixtures/session-collaboration.ts",
+      "tests/e2e/session-collaboration-watch.spec.ts",
+      "tests/unit/chat-api-workspace-fingerprint.test.ts",
+      "tests/unit/session-collaboration-boundary-retention.test.ts",
+      "tests/unit/session-collaboration-query.test.ts",
+      "tests/unit/session-collaboration-recovery-view.test.tsx",
+      "tests/unit/session-collaboration-watch.test.ts"
+    ],
+    "uncoveredPaths": []
+  },
+  "notes": [
+    "The runtime workspace-binding Vitest file required a temporary local alias because the installed openclaw dependency did not export knowledge-retrieval. The same 18-test suite then passed.",
+    "All automated evidence is agent-driven and realHumanEvidence is false."
+  ]
+}

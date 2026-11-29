@@ -1,0 +1,1201 @@
+{
+  "numTotalTestSuites": 10,
+  "numPassedTestSuites": 10,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 98,
+  "numPassedTests": 98,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1795901617424,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) keeps pinned guide content stable when coordinator context changes between retries",
+          "status": "passed",
+          "title": "keeps pinned guide content stable when coordinator context changes between retries",
+          "duration": 1035.9897999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) keeps user text unchanged while restoring a task started without manual coordinator setup",
+          "status": "passed",
+          "title": "keeps user text unchanged while restoring a task started without manual coordinator setup",
+          "duration": 378.6181000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) forwards workspaceId to Gateway rpcParams when renderer sends it",
+          "status": "passed",
+          "title": "forwards workspaceId to Gateway rpcParams when renderer sends it",
+          "duration": 31.21010000000024,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) produces workspaceFingerprint from workspace rootPath and forwards to Gateway",
+          "status": "passed",
+          "title": "produces workspaceFingerprint from workspace rootPath and forwards to Gateway",
+          "duration": 31.2487000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) omits workspaceFingerprint when workspaceId is absent (no workspace scope)",
+          "status": "passed",
+          "title": "omits workspaceFingerprint when workspaceId is absent (no workspace scope)",
+          "duration": 30.5036999999993,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) forwards workspaceId but omits workspaceFingerprint when rootPath lookup fails",
+          "status": "passed",
+          "title": "forwards workspaceId but omits workspaceFingerprint when rootPath lookup fails",
+          "duration": 33.18119999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) does not call getWorkspaceRootPathById when workspaceId is absent",
+          "status": "passed",
+          "title": "does not call getWorkspaceRootPathById when workspaceId is absent",
+          "duration": 60.24229999999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) uses the active coordinator environment and verified session generation",
+          "status": "passed",
+          "title": "uses the active coordinator environment and verified session generation",
+          "duration": 46.524500000000444,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) fails closed for paused or generation-mismatched coordinator bindings",
+          "status": "passed",
+          "title": "fails closed for paused or generation-mismatched coordinator bindings",
+          "duration": 2.019000000000233,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) materializes a pending handoff generation after the first successful Chat send",
+          "status": "passed",
+          "title": "materializes a pending handoff generation after the first successful Chat send",
+          "duration": 37.0667999999996,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) forwards the ambient logical deadline to Gateway chat.send (NET-E)",
+          "status": "passed",
+          "title": "forwards the ambient logical deadline to Gateway chat.send (NET-E)",
+          "duration": 34.71489999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)"
+          ],
+          "fullName": "chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout) omits deadlineAtMs when no logical deadline is ambient (NET-E)",
+          "status": "passed",
+          "title": "omits deadlineAtMs when no logical deadline is ambient (NET-E)",
+          "duration": 35.332000000000335,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795901653418,
+      "endTime": 1795901655175.332,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/tests/unit/chat-api-workspace-fingerprint.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "retains exact material evidence after source checkout cleanup and refuses wrong scopes or a missing retained object",
+          "status": "passed",
+          "title": "retains exact material evidence after source checkout cleanup and refuses wrong scopes or a missing retained object",
+          "duration": 4088.5948,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795901646289,
+      "endTime": 1795901650377.5947,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/tests/unit/session-collaboration-boundary-retention.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity keeps the stable intent separate from runtime attempts and verifies all payload bytes",
+          "status": "passed",
+          "title": "keeps the stable intent separate from runtime attempts and verifies all payload bytes",
+          "duration": 2.929300000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity rejects model-supplied source before owner reads",
+          "status": "passed",
+          "title": "rejects model-supplied source before owner reads",
+          "duration": 0.8139000000001033,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity rejects model-supplied sourceRun before owner reads",
+          "status": "passed",
+          "title": "rejects model-supplied sourceRun before owner reads",
+          "duration": 0.2697000000000571,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity rejects model-supplied actor before owner reads",
+          "status": "passed",
+          "title": "rejects model-supplied actor before owner reads",
+          "duration": 0.2036000000000513,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity rejects model-supplied permissions before owner reads",
+          "status": "passed",
+          "title": "rejects model-supplied permissions before owner reads",
+          "duration": 0.19830000000001746,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity rejects model-supplied owner before owner reads",
+          "status": "passed",
+          "title": "rejects model-supplied owner before owner reads",
+          "duration": 0.32130000000006476,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity binds a real tool issuance to its original run and removes it after transport settles",
+          "status": "passed",
+          "title": "binds a real tool issuance to its original run and removes it after transport settles",
+          "duration": 2.768199999999979,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity rejects invalid sources and generations, leaving the durable owner to bind message IDs",
+          "status": "passed",
+          "title": "rejects invalid sources and generations, leaving the durable owner to bind message IDs",
+          "duration": 1.6605000000001837,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity reports delivery only after the original target runs or completes successfully",
+          "status": "passed",
+          "title": "reports delivery only after the original target runs or completes successfully",
+          "duration": 0.868199999999888,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "collaboration message identity"
+          ],
+          "fullName": "collaboration message identity keeps the sidecar untrusted and refuses a receipt for another target scope",
+          "status": "passed",
+          "title": "keeps the sidecar untrusted and refuses a receipt for another target scope",
+          "duration": 1.5910000000001219,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795901659051,
+      "endTime": 1795901659062.591,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/tests/unit/session-collaboration-message-envelope.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "uses the same Main-owned Gateway for watch and cancellation",
+          "status": "passed",
+          "title": "uses the same Main-owned Gateway for watch and cancellation",
+          "duration": 437.2525000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reads a TaskSystem owner receipt through the Gateway watch without writing owner state",
+          "status": "passed",
+          "title": "reads a TaskSystem owner receipt through the Gateway watch without writing owner state",
+          "duration": 382.8863999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "wakes a task-receipt watch from the TaskSystem owner database",
+          "status": "passed",
+          "title": "wakes a task-receipt watch from the TaskSystem owner database",
+          "duration": 374.8117999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "returns the same TaskSystem receipt through the sessions_watch agent tool",
+          "status": "passed",
+          "title": "returns the same TaskSystem receipt through the sessions_watch agent tool",
+          "duration": 398.3075000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "exposes coordination observations through the existing sessions_list and Gateway route without writes",
+          "status": "passed",
+          "title": "exposes coordination observations through the existing sessions_list and Gateway route without writes",
+          "duration": 421.83339999999953,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reads a bounded final material batch through the Gateway and rejects a reset during its reply",
+          "status": "passed",
+          "title": "reads a bounded final material batch through the Gateway and rejects a reset during its reply",
+          "duration": 375.27660000000105,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reads model and resource details for a verified requester outside the active workspace",
+          "status": "passed",
+          "title": "reads model and resource details for a verified requester outside the active workspace",
+          "duration": 448.59219999999914,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "clears a finished resource read when visibility changes",
+          "status": "passed",
+          "title": "clears a finished resource read when visibility changes",
+          "duration": 303.70150000000103,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "clears a finished resource read when requester generation changes",
+          "status": "passed",
+          "title": "clears a finished resource read when requester generation changes",
+          "duration": 341.3071,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "clears a finished resource read when requester workspace changes",
+          "status": "passed",
+          "title": "clears a finished resource read when requester workspace changes",
+          "duration": 446.1880000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "releases cancelled and expired Gateway waits while their initial owner reads are pending",
+          "status": "passed",
+          "title": "releases cancelled and expired Gateway waits while their initial owner reads are pending",
+          "duration": 366.4538999999986,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail returns the same owner-backed scopes, goals, actions and task references through UI and both existing session tools without mutation",
+          "status": "passed",
+          "title": "returns the same owner-backed scopes, goals, actions and task references through UI and both existing session tools without mutation",
+          "duration": 415.8564000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail keeps owned runs running without observed actions and rejects empty ready actions across consumers",
+          "status": "passed",
+          "title": "keeps owned runs running without observed actions and rejects empty ready actions across consumers",
+          "duration": 400.97860000000037,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail distinguishes failed owner reads from missing reply envelopes across Main, UI and both tools",
+          "status": "passed",
+          "title": "distinguishes failed owner reads from missing reply envelopes across Main, UI and both tools",
+          "duration": 381.17079999999805,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail filters by real TaskSystem goals and workspace without switching the active workspace",
+          "status": "passed",
+          "title": "filters by real TaskSystem goals and workspace without switching the active workspace",
+          "duration": 356.7962000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail keeps an unverifiable goal unknown while filtering metadata rows that have no session identity",
+          "status": "passed",
+          "title": "keeps an unverifiable goal unknown while filtering metadata rows that have no session identity",
+          "duration": 341.7852000000021,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail reuses one read-only TaskSystem connection per execution root and reads no transcript bytes",
+          "status": "passed",
+          "title": "reuses one read-only TaskSystem connection per execution root and reads no transcript bytes",
+          "duration": 399.9199000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail attempts an incompatible TaskSystem schema only once per execution root and preserves its bytes",
+          "status": "passed",
+          "title": "attempts an incompatible TaskSystem schema only once per execution root and preserves its bytes",
+          "duration": 385.77360000000044,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail returns bounded Unicode goals and preserves the full TaskSystem objective at the A1 detail entry",
+          "status": "passed",
+          "title": "returns bounded Unicode goals and preserves the full TaskSystem objective at the A1 detail entry",
+          "duration": 383.0519999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail reads an original in-flight tool request with its own run identity and removes it when the owner settles",
+          "status": "passed",
+          "title": "reads an original in-flight tool request with its own run identity and removes it when the owner settles",
+          "duration": 418.27040000000125,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail preserves a foreign admission scope for the same key and generation and rejects its actions across consumers",
+          "status": "passed",
+          "title": "preserves a foreign admission scope for the same key and generation and rejects its actions across consumers",
+          "duration": 471.7452000000012,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail pages using a scoped metadata cursor and rejects old generations and cursor identities",
+          "status": "passed",
+          "title": "pages using a scoped metadata cursor and rejects old generations and cursor identities",
+          "duration": 596.7813999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail invalidates a cursor after metadata label or effective visibility changes",
+          "status": "passed",
+          "title": "invalidates a cursor after metadata label or effective visibility changes",
+          "duration": 430.0568000000021,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail keeps unselected fields not_read and bounds discovery to a single 100-candidate scan",
+          "status": "passed",
+          "title": "keeps unselected fields not_read and bounds discovery to a single 100-candidate scan",
+          "duration": 587.3302000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail distinguishes verified empty tasks, idle runs, unavailable owners and unknown activity",
+          "status": "passed",
+          "title": "distinguishes verified empty tasks, idle runs, unavailable owners and unknown activity",
+          "duration": 434.33490000000165,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail fences reset during the owner join and never reuses a current-session result for another workspace",
+          "status": "passed",
+          "title": "fences reset during the owner join and never reuses a current-session result for another workspace",
+          "duration": 336.0623999999989,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail applies original self visibility before hydrating task details",
+          "status": "passed",
+          "title": "applies original self visibility before hydrating task details",
+          "duration": 345.59020000000237,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail applies original tree visibility before hydrating task details",
+          "status": "passed",
+          "title": "applies original tree visibility before hydrating task details",
+          "duration": 347.6221000000005,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail applies original agent visibility before hydrating task details",
+          "status": "passed",
+          "title": "applies original agent visibility before hydrating task details",
+          "duration": 374.3711000000003,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rechecks visibility authorization after owner hydration across all consumers",
+          "status": "passed",
+          "title": "rechecks visibility authorization after owner hydration across all consumers",
+          "duration": 453.068299999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rechecks a2a authorization after owner hydration across all consumers",
+          "status": "passed",
+          "title": "rechecks a2a authorization after owner hydration across all consumers",
+          "duration": 450.9654999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rechecks sandbox authorization after owner hydration across all consumers",
+          "status": "passed",
+          "title": "rechecks sandbox authorization after owner hydration across all consumers",
+          "duration": 386.3752999999997,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rechecks final-owner-await authorization after owner hydration across all consumers",
+          "status": "passed",
+          "title": "rechecks final-owner-await authorization after owner hydration across all consumers",
+          "duration": 379.4506000000001,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail uses existing A2A allow rules and sandbox clamps without accepting policy overrides from parameters",
+          "status": "passed",
+          "title": "uses existing A2A allow rules and sandbox clamps without accepting policy overrides from parameters",
+          "duration": 394.7469000000019,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects model edits, spoofed requesters and stale sender generations on readOnly tool requests",
+          "status": "passed",
+          "title": "rejects model edits, spoofed requesters and stale sender generations on readOnly tool requests",
+          "duration": 311.6363999999994,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects malformed, unselected and cross-scope replies consistently at Main, UI and tool consumers",
+          "status": "passed",
+          "title": "rejects malformed, unselected and cross-scope replies consistently at Main, UI and tool consumers",
+          "duration": 540.5387999999984,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail preserves unknown search matches and rejects a fabricated empty page across consumers",
+          "status": "passed",
+          "title": "preserves unknown search matches and rejects a fabricated empty page across consumers",
+          "duration": 349.879399999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects an unbounded or authority-bearing query before owner hydration: {\"limit\":51}",
+          "status": "passed",
+          "title": "rejects an unbounded or authority-bearing query before owner hydration: {\"limit\":51}",
+          "duration": 312.83120000000054,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects an unbounded or authority-bearing query before owner hydration: {\"limit\":0}",
+          "status": "passed",
+          "title": "rejects an unbounded or authority-bearing query before owner hydration: {\"limit\":0}",
+          "duration": 314.53510000000097,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects an unbounded or authority-bearing query before owner hydration: {\"fields\":[\"unknown\"]}",
+          "status": "passed",
+          "title": "rejects an unbounded or authority-bearing query before owner hydration: {\"fields\":[\"unknown\"]}",
+          "duration": 336.1987999999983,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects an unbounded or authority-bearing query before owner hydration: {\"cursor\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "status": "passed",
+          "title": "rejects an unbounded or authority-bearing query before owner hydration: {\"cursor\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}",
+          "duration": 325.84590000000026,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "A2 shared session discovery and detail"
+          ],
+          "fullName": "A2 shared session discovery and detail rejects an unbounded or authority-bearing query before owner hydration: {\"requester\":{\"workspaceId\":\"workspace-a\",\"projectId\":\"workspace-a\",\"sessionKey\":\"agent:main:a2-a\",\"sessionGeneration\":\"generation-a\",\"writeClaim\":true}}",
+          "status": "passed",
+          "title": "rejects an unbounded or authority-bearing query before owner hydration: {\"requester\":{\"workspaceId\":\"workspace-a\",\"projectId\":\"workspace-a\",\"sessionKey\":\"agent:main:a2-a\",\"sessionGeneration\":\"generation-a\",\"writeClaim\":true}}",
+          "duration": 292.8371999999981,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rechecks modelUsage access after the final Host workspace await",
+          "status": "passed",
+          "title": "rechecks modelUsage access after the final Host workspace await",
+          "duration": 370.7830000000031,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rechecks resources access after the final Host workspace await",
+          "status": "passed",
+          "title": "rechecks resources access after the final Host workspace await",
+          "duration": 343.45270000000164,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795901628392,
+      "endTime": 1795901645660.4526,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/tests/unit/session-collaboration-query.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [],
+          "fullName": "recovers an interrupted send after a renderer reload under the original scoped ID",
+          "status": "passed",
+          "title": "recovers an interrupted send after a renderer reload under the original scoped ID",
+          "duration": 21.765100000000075,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "resumes from the acknowledged watch cursor after reload without replaying the same notification",
+          "status": "passed",
+          "title": "resumes from the acknowledged watch cursor after reload without replaying the same notification",
+          "duration": 73.10100000000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "drops an expired watch cursor before resubscribing after reconnect",
+          "status": "passed",
+          "title": "drops an expired watch cursor before resubscribing after reconnect",
+          "duration": 90.99369999999999,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not persist a watch cursor before its consumer accepts the update",
+          "status": "passed",
+          "title": "does not persist a watch cursor before its consumer accepts the update",
+          "duration": 80.42399999999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "delivers every repeated owner transition before acknowledging its cursor",
+          "status": "passed",
+          "title": "delivers every repeated owner transition before acknowledging its cursor",
+          "duration": 76.20710000000008,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "pauses on a cursor save failure and retries the last saved cursor after reconnect",
+          "status": "passed",
+          "title": "pauses on a cursor save failure and retries the last saved cursor after reconnect",
+          "duration": 156.10849999999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "keeps old-generation drafts inspectable and makes capacity available after explicit discard",
+          "status": "passed",
+          "title": "keeps old-generation drafts inspectable and makes capacity available after explicit discard",
+          "duration": 341.1324000000002,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "shows the material subscription recovery warning when its cursor cannot be saved",
+          "status": "passed",
+          "title": "shows the material subscription recovery warning when its cursor cannot be saved",
+          "duration": 48.97149999999965,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "ignores corrupt window recovery data and keeps stored drafts scoped to both generations",
+          "status": "passed",
+          "title": "ignores corrupt window recovery data and keeps stored drafts scoped to both generations",
+          "duration": 1.572400000000016,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "clears a material body when its source resets and does not retain the old contents",
+          "status": "passed",
+          "title": "clears a material body when its source resets and does not retain the old contents",
+          "duration": 28.945400000000063,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "clears material contents on navigation and rejects an in-flight response for the previous reader",
+          "status": "passed",
+          "title": "clears material contents on navigation and rejects an in-flight response for the previous reader",
+          "duration": 78.85190000000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "does not dispatch a message when its recovery intent cannot be saved",
+          "status": "passed",
+          "title": "does not dispatch a message when its recovery intent cannot be saved",
+          "duration": 46.829499999999825,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reads an unknown original receipt automatically when opening after reload without sending",
+          "status": "passed",
+          "title": "reads an unknown original receipt automatically when opening after reload without sending",
+          "duration": 14.411799999999857,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "reauthorizes a selected material for the new reader after navigation before displaying fresh content",
+          "status": "passed",
+          "title": "reauthorizes a selected material for the new reader after navigation before displaying fresh content",
+          "duration": 31.384700000000066,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "checks an old-generation intent through the current reader and never associates its receipt with a replacement draft",
+          "status": "passed",
+          "title": "checks an old-generation intent through the current reader and never associates its receipt with a replacement draft",
+          "duration": 62.020100000000184,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [],
+          "fullName": "rejects an archived receipt that arrives after reader navigation",
+          "status": "passed",
+          "title": "rejects an archived receipt that arrives after reader navigation",
+          "duration": 95.32670000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795901656424,
+      "endTime": 1795901657672.3267,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/tests/unit/session-collaboration-recovery-view.test.tsx"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits keeps repeated changed transitions distinct while replaying one cursor idempotently",
+          "status": "passed",
+          "title": "keeps repeated changed transitions distinct while replaying one cursor idempotently",
+          "duration": 10.594400000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits keeps repeated blocking-changed transitions distinct while replaying one cursor idempotently",
+          "status": "passed",
+          "title": "keeps repeated blocking-changed transitions distinct while replaying one cursor idempotently",
+          "duration": 0.8763000000000147,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits rejects an exhausted changed sequence before emitting another event",
+          "status": "passed",
+          "title": "rejects an exhausted changed sequence before emitting another event",
+          "duration": 0.5894000000000119,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits rejects an exhausted blocking-changed sequence before emitting another event",
+          "status": "passed",
+          "title": "rejects an exhausted blocking-changed sequence before emitting another event",
+          "duration": 0.2958000000000425,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits does not confuse an idle session with task acceptance and does not repeat an acknowledged idle event",
+          "status": "passed",
+          "title": "does not confuse an idle session with task acceptance and does not repeat an acknowledged idle event",
+          "duration": 1.0598999999999705,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits binds cursors to scope and condition while ignoring fresh observation timestamps",
+          "status": "passed",
+          "title": "binds cursors to scope and condition while ignoring fresh observation timestamps",
+          "duration": 0.5079999999999814,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits acknowledges a terminal event across row changes and a temporarily absent owner outcome",
+          "status": "passed",
+          "title": "acknowledges a terminal event across row changes and a temporarily absent owner outcome",
+          "duration": 1.0494999999999663,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits returns a real owner receipt once without turning session idleness into acceptance",
+          "status": "passed",
+          "title": "returns a real owner receipt once without turning session idleness into acceptance",
+          "duration": 0.8781999999999925,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits rereads changes arriving during an owner read and releases its listener",
+          "status": "passed",
+          "title": "rereads changes arriving during an owner read and releases its listener",
+          "duration": 0.5495000000000232,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits finishes cancellation and a deadline while the owner read is still pending",
+          "status": "passed",
+          "title": "finishes cancellation and a deadline while the owner read is still pending",
+          "duration": 1.9062000000000126,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits returns the original owner generation rejection without publishing a notification",
+          "status": "passed",
+          "title": "returns the original owner generation rejection without publishing a notification",
+          "duration": 0.2310000000000514,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits returns a material invalidation for the original reference once across a resumed cursor",
+          "status": "passed",
+          "title": "returns a material invalidation for the original reference once across a resumed cursor",
+          "duration": 0.6353999999999473,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits distinguishes repeated material state transitions and replays the same cursor idempotently",
+          "status": "passed",
+          "title": "distinguishes repeated material state transitions and replays the same cursor idempotently",
+          "duration": 0.6041000000000167,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits reads terminal identity from the existing runtime owner and rejects the old generation",
+          "status": "passed",
+          "title": "reads terminal identity from the existing runtime owner and rejects the old generation",
+          "duration": 0.5267999999999802,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "scoped collaboration waits"
+          ],
+          "fullName": "scoped collaboration waits rejects mixed watch requests before subscribing",
+          "status": "passed",
+          "title": "rejects mixed watch requests before subscribing",
+          "duration": 0.6721999999999753,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795901657942,
+      "endTime": 1795901657963.672,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/tests/unit/session-collaboration-watch.test.ts"
+    }
+  ]
+}

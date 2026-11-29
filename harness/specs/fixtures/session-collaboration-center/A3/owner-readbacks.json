@@ -1,0 +1,1185 @@
+{
+  "driven_by": "agent",
+  "actor": "session-collaboration-watch",
+  "sourceCandidate": "3fea1bee88f6a6581cf241e67fa0cbe79fcda52e",
+  "before": {
+    "success": true,
+    "profiles": [
+      {
+        "id": "default",
+        "name": "默认工作区",
+        "rootPath": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\.tmp\\e2e-runs\\verse-claw-e2e-run-66yEfd\\verse-claw-e2e-home-8lPV0n\\.openclaw\\workspace",
+        "agentId": "main",
+        "selectedAgentId": "main",
+        "activeSessionKey": "agent:main:main",
+        "agentBindings": {
+          "main": {
+            "workspaceId": "default",
+            "agentId": "main",
+            "sessionKey": "agent:main:main"
+          }
+        },
+        "permissionMode": "readOnly",
+        "createdAt": 1795900132476,
+        "updatedAt": 1795900133074,
+        "lastOpenedAt": 1795900132476,
+        "state": {
+          "chatFooter": {
+            "contextRangeVisible": true,
+            "tokenUsageVisible": true,
+            "workContextVisible": true
+          },
+          "composerRunState": "idle",
+          "activeTopicId": null,
+          "knowledgeScope": "none",
+          "knowledgeMode": "suggest",
+          "artifactPanel": {
+            "open": false,
+            "expanded": false,
+            "tabs": []
+          },
+          "turnSummaryExpanded": {},
+          "turnSummaryStepDetailsExpanded": {}
+        },
+        "sessionStates": {
+          "agent:main:main": {
+            "chatFooter": {
+              "contextRangeVisible": true,
+              "tokenUsageVisible": true,
+              "workContextVisible": true
+            },
+            "composerRunState": "idle",
+            "activeTopicId": null,
+            "knowledgeScope": "none",
+            "knowledgeMode": "suggest",
+            "artifactPanel": {
+              "open": false,
+              "expanded": false,
+              "tabs": []
+            },
+            "turnSummaryExpanded": {},
+            "turnSummaryStepDetailsExpanded": {}
+          }
+        },
+        "sessionFolders": [],
+        "sessionFolderAssignments": {}
+      },
+      {
+        "id": "watch-project",
+        "name": "Watch project",
+        "rootPath": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+        "agentId": "main",
+        "selectedAgentId": "main",
+        "activeSessionKey": "agent:main:session-1795900132878-watchproject",
+        "projectCoordinatorSessionKey": "agent:main:session-1795900132878-watchproject",
+        "agentBindings": {
+          "main": {
+            "workspaceId": "watch-project",
+            "agentId": "main",
+            "sessionKey": "agent:main:session-1795900132878-watchproject"
+          }
+        },
+        "permissionMode": "fullAccess",
+        "createdAt": 1795900132882,
+        "updatedAt": 1795900140733,
+        "lastOpenedAt": 1795900132882,
+        "state": {
+          "chatFooter": {
+            "contextRangeVisible": true,
+            "tokenUsageVisible": true,
+            "workContextVisible": true
+          },
+          "composerRunState": "idle",
+          "activeTopicId": null,
+          "knowledgeScope": "none",
+          "knowledgeMode": "suggest",
+          "artifactPanel": {
+            "open": false,
+            "expanded": false,
+            "tabs": []
+          },
+          "turnSummaryExpanded": {},
+          "turnSummaryStepDetailsExpanded": {},
+          "readingPosition": {
+            "scrollTop": 0,
+            "pinned": true
+          }
+        },
+        "sessionStates": {
+          "agent:main:session-1795900132878-watchproject": {
+            "chatFooter": {
+              "contextRangeVisible": true,
+              "tokenUsageVisible": true,
+              "workContextVisible": true
+            },
+            "composerRunState": "idle",
+            "activeTopicId": null,
+            "knowledgeScope": "none",
+            "knowledgeMode": "suggest",
+            "artifactPanel": {
+              "open": false,
+              "expanded": false,
+              "tabs": []
+            },
+            "turnSummaryExpanded": {},
+            "turnSummaryStepDetailsExpanded": {},
+            "readingPosition": {
+              "scrollTop": 0,
+              "pinned": true
+            }
+          }
+        },
+        "sessionFolders": [],
+        "sessionFolderAssignments": {},
+        "coordinatorBindings": {
+          "agent:main:session-1795900132878-watchproject": {
+            "schemaVersion": 1,
+            "workspaceId": "watch-project",
+            "agentId": "main",
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+            "taskLedgerReferences": [
+              {
+                "direction": "workboard-to-task-ledger",
+                "taskLedgerNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                "source": "runtime"
+              }
+            ],
+            "activeTaskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+            "environment": {
+              "kind": "local",
+              "canonicalRoot": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+              "backend": "git",
+              "branch": "main",
+              "detachedHead": false,
+              "setupProfile": null
+            },
+            "archiveRestorePolicy": "restore",
+            "state": "active",
+            "bindingRevision": 1,
+            "invalidationReason": null,
+            "createdAt": "2026-11-28T21:09:00.697Z",
+            "updatedAt": "2026-11-28T21:09:00.733Z"
+          }
+        }
+      }
+    ],
+    "activeWorkspaceId": "watch-project",
+    "activeWorkspace": {
+      "id": "watch-project",
+      "name": "Watch project",
+      "rootPath": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+      "agentId": "main",
+      "selectedAgentId": "main",
+      "activeSessionKey": "agent:main:session-1795900132878-watchproject",
+      "projectCoordinatorSessionKey": "agent:main:session-1795900132878-watchproject",
+      "agentBindings": {
+        "main": {
+          "workspaceId": "watch-project",
+          "agentId": "main",
+          "sessionKey": "agent:main:session-1795900132878-watchproject"
+        }
+      },
+      "permissionMode": "fullAccess",
+      "createdAt": 1795900132882,
+      "updatedAt": 1795900140733,
+      "lastOpenedAt": 1795900132882,
+      "state": {
+        "chatFooter": {
+          "contextRangeVisible": true,
+          "tokenUsageVisible": true,
+          "workContextVisible": true
+        },
+        "composerRunState": "idle",
+        "activeTopicId": null,
+        "knowledgeScope": "none",
+        "knowledgeMode": "suggest",
+        "artifactPanel": {
+          "open": false,
+          "expanded": false,
+          "tabs": []
+        },
+        "turnSummaryExpanded": {},
+        "turnSummaryStepDetailsExpanded": {},
+        "readingPosition": {
+          "scrollTop": 0,
+          "pinned": true
+        }
+      },
+      "sessionStates": {
+        "agent:main:session-1795900132878-watchproject": {
+          "chatFooter": {
+            "contextRangeVisible": true,
+            "tokenUsageVisible": true,
+            "workContextVisible": true
+          },
+          "composerRunState": "idle",
+          "activeTopicId": null,
+          "knowledgeScope": "none",
+          "knowledgeMode": "suggest",
+          "artifactPanel": {
+            "open": false,
+            "expanded": false,
+            "tabs": []
+          },
+          "turnSummaryExpanded": {},
+          "turnSummaryStepDetailsExpanded": {},
+          "readingPosition": {
+            "scrollTop": 0,
+            "pinned": true
+          }
+        }
+      },
+      "sessionFolders": [],
+      "sessionFolderAssignments": {},
+      "coordinatorBindings": {
+        "agent:main:session-1795900132878-watchproject": {
+          "schemaVersion": 1,
+          "workspaceId": "watch-project",
+          "agentId": "main",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+          "taskLedgerReferences": [
+            {
+              "direction": "workboard-to-task-ledger",
+              "taskLedgerNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+              "source": "runtime"
+            }
+          ],
+          "activeTaskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+          "environment": {
+            "kind": "local",
+            "canonicalRoot": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+            "backend": "git",
+            "branch": "main",
+            "detachedHead": false,
+            "setupProfile": null
+          },
+          "archiveRestorePolicy": "restore",
+          "state": "active",
+          "bindingRevision": 1,
+          "invalidationReason": null,
+          "createdAt": "2026-11-28T21:09:00.697Z",
+          "updatedAt": "2026-11-28T21:09:00.733Z"
+        }
+      }
+    }
+  },
+  "after": {
+    "success": true,
+    "profiles": [
+      {
+        "id": "default",
+        "name": "默认工作区",
+        "rootPath": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\.tmp\\e2e-runs\\verse-claw-e2e-run-66yEfd\\verse-claw-e2e-home-8lPV0n\\.openclaw\\workspace",
+        "agentId": "main",
+        "selectedAgentId": "main",
+        "activeSessionKey": "agent:main:main",
+        "agentBindings": {
+          "main": {
+            "workspaceId": "default",
+            "agentId": "main",
+            "sessionKey": "agent:main:main"
+          }
+        },
+        "permissionMode": "readOnly",
+        "createdAt": 1795900132476,
+        "updatedAt": 1795900133074,
+        "lastOpenedAt": 1795900132476,
+        "state": {
+          "chatFooter": {
+            "contextRangeVisible": true,
+            "tokenUsageVisible": true,
+            "workContextVisible": true
+          },
+          "composerRunState": "idle",
+          "activeTopicId": null,
+          "knowledgeScope": "none",
+          "knowledgeMode": "suggest",
+          "artifactPanel": {
+            "open": false,
+            "expanded": false,
+            "tabs": []
+          },
+          "turnSummaryExpanded": {},
+          "turnSummaryStepDetailsExpanded": {}
+        },
+        "sessionStates": {
+          "agent:main:main": {
+            "chatFooter": {
+              "contextRangeVisible": true,
+              "tokenUsageVisible": true,
+              "workContextVisible": true
+            },
+            "composerRunState": "idle",
+            "activeTopicId": null,
+            "knowledgeScope": "none",
+            "knowledgeMode": "suggest",
+            "artifactPanel": {
+              "open": false,
+              "expanded": false,
+              "tabs": []
+            },
+            "turnSummaryExpanded": {},
+            "turnSummaryStepDetailsExpanded": {}
+          }
+        },
+        "sessionFolders": [],
+        "sessionFolderAssignments": {}
+      },
+      {
+        "id": "watch-project",
+        "name": "Watch project",
+        "rootPath": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+        "agentId": "main",
+        "selectedAgentId": "main",
+        "activeSessionKey": "agent:main:session-1795900132878-watchproject",
+        "projectCoordinatorSessionKey": "agent:main:session-1795900132878-watchproject",
+        "agentBindings": {
+          "main": {
+            "workspaceId": "watch-project",
+            "agentId": "main",
+            "sessionKey": "agent:main:session-1795900132878-watchproject"
+          }
+        },
+        "permissionMode": "fullAccess",
+        "createdAt": 1795900132882,
+        "updatedAt": 1795900140733,
+        "lastOpenedAt": 1795900132882,
+        "state": {
+          "chatFooter": {
+            "contextRangeVisible": true,
+            "tokenUsageVisible": true,
+            "workContextVisible": true
+          },
+          "composerRunState": "idle",
+          "activeTopicId": null,
+          "knowledgeScope": "none",
+          "knowledgeMode": "suggest",
+          "artifactPanel": {
+            "open": false,
+            "expanded": false,
+            "tabs": []
+          },
+          "turnSummaryExpanded": {},
+          "turnSummaryStepDetailsExpanded": {},
+          "readingPosition": {
+            "scrollTop": 0,
+            "pinned": true
+          }
+        },
+        "sessionStates": {
+          "agent:main:session-1795900132878-watchproject": {
+            "chatFooter": {
+              "contextRangeVisible": true,
+              "tokenUsageVisible": true,
+              "workContextVisible": true
+            },
+            "composerRunState": "idle",
+            "activeTopicId": null,
+            "knowledgeScope": "none",
+            "knowledgeMode": "suggest",
+            "artifactPanel": {
+              "open": false,
+              "expanded": false,
+              "tabs": []
+            },
+            "turnSummaryExpanded": {},
+            "turnSummaryStepDetailsExpanded": {},
+            "readingPosition": {
+              "scrollTop": 0,
+              "pinned": true
+            }
+          }
+        },
+        "sessionFolders": [],
+        "sessionFolderAssignments": {},
+        "coordinatorBindings": {
+          "agent:main:session-1795900132878-watchproject": {
+            "schemaVersion": 1,
+            "workspaceId": "watch-project",
+            "agentId": "main",
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+            "taskLedgerReferences": [
+              {
+                "direction": "workboard-to-task-ledger",
+                "taskLedgerNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                "source": "runtime"
+              }
+            ],
+            "activeTaskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+            "environment": {
+              "kind": "local",
+              "canonicalRoot": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+              "backend": "git",
+              "branch": "main",
+              "detachedHead": false,
+              "setupProfile": null
+            },
+            "archiveRestorePolicy": "restore",
+            "state": "active",
+            "bindingRevision": 1,
+            "invalidationReason": null,
+            "createdAt": "2026-11-28T21:09:00.697Z",
+            "updatedAt": "2026-11-28T21:09:00.733Z"
+          }
+        }
+      }
+    ],
+    "activeWorkspaceId": "watch-project",
+    "activeWorkspace": {
+      "id": "watch-project",
+      "name": "Watch project",
+      "rootPath": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+      "agentId": "main",
+      "selectedAgentId": "main",
+      "activeSessionKey": "agent:main:session-1795900132878-watchproject",
+      "projectCoordinatorSessionKey": "agent:main:session-1795900132878-watchproject",
+      "agentBindings": {
+        "main": {
+          "workspaceId": "watch-project",
+          "agentId": "main",
+          "sessionKey": "agent:main:session-1795900132878-watchproject"
+        }
+      },
+      "permissionMode": "fullAccess",
+      "createdAt": 1795900132882,
+      "updatedAt": 1795900140733,
+      "lastOpenedAt": 1795900132882,
+      "state": {
+        "chatFooter": {
+          "contextRangeVisible": true,
+          "tokenUsageVisible": true,
+          "workContextVisible": true
+        },
+        "composerRunState": "idle",
+        "activeTopicId": null,
+        "knowledgeScope": "none",
+        "knowledgeMode": "suggest",
+        "artifactPanel": {
+          "open": false,
+          "expanded": false,
+          "tabs": []
+        },
+        "turnSummaryExpanded": {},
+        "turnSummaryStepDetailsExpanded": {},
+        "readingPosition": {
+          "scrollTop": 0,
+          "pinned": true
+        }
+      },
+      "sessionStates": {
+        "agent:main:session-1795900132878-watchproject": {
+          "chatFooter": {
+            "contextRangeVisible": true,
+            "tokenUsageVisible": true,
+            "workContextVisible": true
+          },
+          "composerRunState": "idle",
+          "activeTopicId": null,
+          "knowledgeScope": "none",
+          "knowledgeMode": "suggest",
+          "artifactPanel": {
+            "open": false,
+            "expanded": false,
+            "tabs": []
+          },
+          "turnSummaryExpanded": {},
+          "turnSummaryStepDetailsExpanded": {},
+          "readingPosition": {
+            "scrollTop": 0,
+            "pinned": true
+          }
+        }
+      },
+      "sessionFolders": [],
+      "sessionFolderAssignments": {},
+      "coordinatorBindings": {
+        "agent:main:session-1795900132878-watchproject": {
+          "schemaVersion": 1,
+          "workspaceId": "watch-project",
+          "agentId": "main",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+          "taskLedgerReferences": [
+            {
+              "direction": "workboard-to-task-ledger",
+              "taskLedgerNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+              "source": "runtime"
+            }
+          ],
+          "activeTaskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+          "environment": {
+            "kind": "local",
+            "canonicalRoot": "D:\\ClawX-work\\session-collaboration-tf0921-20261128\\test-results\\session-collaboration-watc-0ddf2-d-reset-without-model-calls\\watch-project",
+            "backend": "git",
+            "branch": "main",
+            "detachedHead": false,
+            "setupProfile": null
+          },
+          "archiveRestorePolicy": "restore",
+          "state": "active",
+          "bindingRevision": 1,
+          "invalidationReason": null,
+          "createdAt": "2026-11-28T21:09:00.697Z",
+          "updatedAt": "2026-11-28T21:09:00.733Z"
+        }
+      }
+    }
+  },
+  "terminal": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-terminal",
+      "state": "satisfied",
+      "cursor": "WyJmYWNkMThhZTg0NGQyMzE0OWMzZDZjMDgwZmMwNTBhNWM1MGQ3NGFkYzFhZWE0OTJlNjFiY2ZiZmFhYjVjM2ZlIiwiNjU3YjdjYWU0YzQwMzY5MGJmNjE5NmY3NzQwNDY1ZDcwODVmOGM3NTE5MjZkYzZkMDlhNjNjMjI5ZGY3NjcxMiIsMF0",
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "ready",
+        "items": [
+          {
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "label": "Watch project coordinator",
+            "status": "idle",
+            "detail": {
+              "scope": {
+                "workspaceId": "watch-project",
+                "projectId": "watch-project",
+                "sessionKey": "agent:main:session-1795900132878-watchproject",
+                "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+              }
+            },
+            "sources": {
+              "session": {
+                "owner": "sessions",
+                "state": "ready",
+                "readAt": 1795900145601,
+                "value": {
+                  "scope": {
+                    "workspaceId": "watch-project",
+                    "projectId": "watch-project",
+                    "sessionKey": "agent:main:session-1795900132878-watchproject",
+                    "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+                  },
+                  "agentId": "main"
+                }
+              },
+              "goal": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145617,
+                "value": {
+                  "text": "Watch project collaboration goal",
+                  "truncated": false
+                }
+              },
+              "tasks": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145617,
+                "value": [
+                  {
+                    "authorityId": "906b52d15fb858ac0f84b963a19b789064fac92ffcd4c48f63fa46d267112d60",
+                    "taskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                    "revision": 1,
+                    "digest": "de2b881c743405c5a95f1a6867340c135310795db3c544125aa31010f4045173",
+                    "state": "doing",
+                    "referenceOnly": false,
+                    "claim": {
+                      "sessionKey": "agent:main:session-1795900132878-watchproject",
+                      "generation": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+                      "epoch": 1,
+                      "state": "active"
+                    }
+                  }
+                ]
+              },
+              "run": {
+                "owner": "runtime",
+                "state": "empty",
+                "readAt": 1795900145601,
+                "value": null
+              },
+              "actions": {
+                "owner": "session-task-effects/bash-processes",
+                "state": "empty",
+                "value": [],
+                "readAt": 1795900145601
+              },
+              "origin": {
+                "owner": "sessions",
+                "state": "ready",
+                "value": {
+                  "spawnedBy": null,
+                  "parentSessionKey": null
+                },
+                "readAt": 1795900145601
+              },
+              "execution": {
+                "owner": "execution-domain",
+                "state": "not_read",
+                "readAt": null,
+                "value": null,
+                "reason": "source-not-read"
+              }
+            }
+          }
+        ],
+        "nextCursor": null,
+        "scanned": 1,
+        "unknownMatches": 0,
+        "capturedAt": 1795900145627
+      },
+      "event": {
+        "id": "runtime:collaboration-setup:agent:main:session-1795900132878-watchproject:f589d1db-5572-40de-abe6-2a612e7a72e2:1795900145283",
+        "owner": "runtime",
+        "kind": "run-terminal",
+        "status": "ok"
+      }
+    }
+  },
+  "idle": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-idle",
+      "state": "satisfied",
+      "cursor": "WyI3ZjRjM2I2YjM2ODE2YmZjZGE4MGZjYTAyOGY0NjBiOTQxZDVkMjdkZWVlNTAwNDBiNWZkOWYxMDdhZjA3N2YzIiwiODk1NDk3MGY2NjJjZjA2ODdjNjU2MmYzOGVjOGNiMTY1MDQ0ZDg1OTZmOWZmMTRkNTcxOWE4OTUwYmQ0NzgzMSIsMF0",
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "ready",
+        "items": [
+          {
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "label": "Watch project coordinator",
+            "status": "idle",
+            "detail": {
+              "scope": {
+                "workspaceId": "watch-project",
+                "projectId": "watch-project",
+                "sessionKey": "agent:main:session-1795900132878-watchproject",
+                "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+              }
+            },
+            "sources": {
+              "session": {
+                "owner": "sessions",
+                "state": "ready",
+                "readAt": 1795900145660,
+                "value": {
+                  "scope": {
+                    "workspaceId": "watch-project",
+                    "projectId": "watch-project",
+                    "sessionKey": "agent:main:session-1795900132878-watchproject",
+                    "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+                  },
+                  "agentId": "main"
+                }
+              },
+              "goal": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145670,
+                "value": {
+                  "text": "Watch project collaboration goal",
+                  "truncated": false
+                }
+              },
+              "tasks": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145670,
+                "value": [
+                  {
+                    "authorityId": "906b52d15fb858ac0f84b963a19b789064fac92ffcd4c48f63fa46d267112d60",
+                    "taskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                    "revision": 1,
+                    "digest": "de2b881c743405c5a95f1a6867340c135310795db3c544125aa31010f4045173",
+                    "state": "doing",
+                    "referenceOnly": false,
+                    "claim": {
+                      "sessionKey": "agent:main:session-1795900132878-watchproject",
+                      "generation": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+                      "epoch": 1,
+                      "state": "active"
+                    }
+                  }
+                ]
+              },
+              "run": {
+                "owner": "runtime",
+                "state": "empty",
+                "readAt": 1795900145660,
+                "value": null
+              },
+              "actions": {
+                "owner": "session-task-effects/bash-processes",
+                "state": "empty",
+                "value": [],
+                "readAt": 1795900145660
+              },
+              "origin": {
+                "owner": "sessions",
+                "state": "ready",
+                "value": {
+                  "spawnedBy": null,
+                  "parentSessionKey": null
+                },
+                "readAt": 1795900145660
+              },
+              "execution": {
+                "owner": "execution-domain",
+                "state": "not_read",
+                "readAt": null,
+                "value": null,
+                "reason": "source-not-read"
+              }
+            }
+          }
+        ],
+        "nextCursor": null,
+        "scanned": 1,
+        "unknownMatches": 0,
+        "capturedAt": 1795900145677
+      },
+      "event": {
+        "id": "idle:8954970f662cf0687c6562f38ec8cb165044d8596f9ff14d5719a8950bd47831",
+        "owner": "sessions",
+        "kind": "idle"
+      }
+    }
+  },
+  "repeat": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-repeat",
+      "state": "timeout",
+      "cursor": "WyI3ZjRjM2I2YjM2ODE2YmZjZGE4MGZjYTAyOGY0NjBiOTQxZDVkMjdkZWVlNTAwNDBiNWZkOWYxMDdhZjA3N2YzIiwiODk1NDk3MGY2NjJjZjA2ODdjNjU2MmYzOGVjOGNiMTY1MDQ0ZDg1OTZmOWZmMTRkNTcxOWE4OTUwYmQ0NzgzMSIsMF0",
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "ready",
+        "items": [
+          {
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "label": "Watch project coordinator",
+            "status": "idle",
+            "detail": {
+              "scope": {
+                "workspaceId": "watch-project",
+                "projectId": "watch-project",
+                "sessionKey": "agent:main:session-1795900132878-watchproject",
+                "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+              }
+            },
+            "sources": {
+              "session": {
+                "owner": "sessions",
+                "state": "ready",
+                "readAt": 1795900145695,
+                "value": {
+                  "scope": {
+                    "workspaceId": "watch-project",
+                    "projectId": "watch-project",
+                    "sessionKey": "agent:main:session-1795900132878-watchproject",
+                    "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+                  },
+                  "agentId": "main"
+                }
+              },
+              "goal": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145707,
+                "value": {
+                  "text": "Watch project collaboration goal",
+                  "truncated": false
+                }
+              },
+              "tasks": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145707,
+                "value": [
+                  {
+                    "authorityId": "906b52d15fb858ac0f84b963a19b789064fac92ffcd4c48f63fa46d267112d60",
+                    "taskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                    "revision": 1,
+                    "digest": "de2b881c743405c5a95f1a6867340c135310795db3c544125aa31010f4045173",
+                    "state": "doing",
+                    "referenceOnly": false,
+                    "claim": {
+                      "sessionKey": "agent:main:session-1795900132878-watchproject",
+                      "generation": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+                      "epoch": 1,
+                      "state": "active"
+                    }
+                  }
+                ]
+              },
+              "run": {
+                "owner": "runtime",
+                "state": "empty",
+                "readAt": 1795900145695,
+                "value": null
+              },
+              "actions": {
+                "owner": "session-task-effects/bash-processes",
+                "state": "empty",
+                "value": [],
+                "readAt": 1795900145695
+              },
+              "origin": {
+                "owner": "sessions",
+                "state": "ready",
+                "value": {
+                  "spawnedBy": null,
+                  "parentSessionKey": null
+                },
+                "readAt": 1795900145695
+              },
+              "execution": {
+                "owner": "execution-domain",
+                "state": "not_read",
+                "readAt": null,
+                "value": null,
+                "reason": "source-not-read"
+              }
+            }
+          }
+        ],
+        "nextCursor": null,
+        "scanned": 1,
+        "unknownMatches": 0,
+        "capturedAt": 1795900145715
+      },
+      "event": null
+    }
+  },
+  "cancelled": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-cancel",
+      "state": "cancelled",
+      "cursor": "WyIyNWRlOGM3ODRiYTI0YWVlMGRlZmI1NDk2ZGJlMTkzNDcwYjRiZThiMDQwYTNjMTI3NzA4MmE0MmI2NThhNTlhIiwiODk1NDk3MGY2NjJjZjA2ODdjNjU2MmYzOGVjOGNiMTY1MDQ0ZDg1OTZmOWZmMTRkNTcxOWE4OTUwYmQ0NzgzMSIsMF0",
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "ready",
+        "items": [
+          {
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "label": "Watch project coordinator",
+            "status": "idle",
+            "detail": {
+              "scope": {
+                "workspaceId": "watch-project",
+                "projectId": "watch-project",
+                "sessionKey": "agent:main:session-1795900132878-watchproject",
+                "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+              }
+            },
+            "sources": {
+              "session": {
+                "owner": "sessions",
+                "state": "ready",
+                "readAt": 1795900145815,
+                "value": {
+                  "scope": {
+                    "workspaceId": "watch-project",
+                    "projectId": "watch-project",
+                    "sessionKey": "agent:main:session-1795900132878-watchproject",
+                    "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+                  },
+                  "agentId": "main"
+                }
+              },
+              "goal": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145825,
+                "value": {
+                  "text": "Watch project collaboration goal",
+                  "truncated": false
+                }
+              },
+              "tasks": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900145825,
+                "value": [
+                  {
+                    "authorityId": "906b52d15fb858ac0f84b963a19b789064fac92ffcd4c48f63fa46d267112d60",
+                    "taskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                    "revision": 1,
+                    "digest": "de2b881c743405c5a95f1a6867340c135310795db3c544125aa31010f4045173",
+                    "state": "doing",
+                    "referenceOnly": false,
+                    "claim": {
+                      "sessionKey": "agent:main:session-1795900132878-watchproject",
+                      "generation": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+                      "epoch": 1,
+                      "state": "active"
+                    }
+                  }
+                ]
+              },
+              "run": {
+                "owner": "runtime",
+                "state": "empty",
+                "readAt": 1795900145815,
+                "value": null
+              },
+              "actions": {
+                "owner": "session-task-effects/bash-processes",
+                "state": "empty",
+                "value": [],
+                "readAt": 1795900145815
+              },
+              "origin": {
+                "owner": "sessions",
+                "state": "ready",
+                "value": {
+                  "spawnedBy": null,
+                  "parentSessionKey": null
+                },
+                "readAt": 1795900145815
+              },
+              "execution": {
+                "owner": "execution-domain",
+                "state": "not_read",
+                "readAt": null,
+                "value": null,
+                "reason": "source-not-read"
+              }
+            }
+          }
+        ],
+        "nextCursor": null,
+        "scanned": 1,
+        "unknownMatches": 0,
+        "capturedAt": 1795900145833
+      },
+      "event": null
+    }
+  },
+  "disconnected": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-disconnected",
+      "state": "unavailable",
+      "cursor": null,
+      "event": null,
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "unavailable",
+        "reason": "owner-unavailable",
+        "items": [],
+        "nextCursor": null,
+        "scanned": 0,
+        "unknownMatches": 0,
+        "capturedAt": 1795900146099
+      }
+    }
+  },
+  "reconnected": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-reconnected",
+      "state": "timeout",
+      "cursor": "WyI3ZjRjM2I2YjM2ODE2YmZjZGE4MGZjYTAyOGY0NjBiOTQxZDVkMjdkZWVlNTAwNDBiNWZkOWYxMDdhZjA3N2YzIiwiODk1NDk3MGY2NjJjZjA2ODdjNjU2MmYzOGVjOGNiMTY1MDQ0ZDg1OTZmOWZmMTRkNTcxOWE4OTUwYmQ0NzgzMSIsMF0",
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "ready",
+        "items": [
+          {
+            "sessionKey": "agent:main:session-1795900132878-watchproject",
+            "label": "Watch project coordinator",
+            "status": "idle",
+            "detail": {
+              "scope": {
+                "workspaceId": "watch-project",
+                "projectId": "watch-project",
+                "sessionKey": "agent:main:session-1795900132878-watchproject",
+                "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+              }
+            },
+            "sources": {
+              "session": {
+                "owner": "sessions",
+                "state": "ready",
+                "readAt": 1795900152623,
+                "value": {
+                  "scope": {
+                    "workspaceId": "watch-project",
+                    "projectId": "watch-project",
+                    "sessionKey": "agent:main:session-1795900132878-watchproject",
+                    "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+                  },
+                  "agentId": "main"
+                }
+              },
+              "goal": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900152634,
+                "value": {
+                  "text": "Watch project collaboration goal",
+                  "truncated": false
+                }
+              },
+              "tasks": {
+                "owner": "TaskSystem",
+                "state": "ready",
+                "readAt": 1795900152634,
+                "value": [
+                  {
+                    "authorityId": "906b52d15fb858ac0f84b963a19b789064fac92ffcd4c48f63fa46d267112d60",
+                    "taskNodeId": "06de9590d876a8ef851f883d0cdf4b5dbec565ec90a5db95b1593c84bf5dc37c",
+                    "revision": 1,
+                    "digest": "de2b881c743405c5a95f1a6867340c135310795db3c544125aa31010f4045173",
+                    "state": "doing",
+                    "referenceOnly": false,
+                    "claim": {
+                      "sessionKey": "agent:main:session-1795900132878-watchproject",
+                      "generation": "f589d1db-5572-40de-abe6-2a612e7a72e2",
+                      "epoch": 1,
+                      "state": "active"
+                    }
+                  }
+                ]
+              },
+              "run": {
+                "owner": "runtime",
+                "state": "empty",
+                "readAt": 1795900152623,
+                "value": null
+              },
+              "actions": {
+                "owner": "session-task-effects/bash-processes",
+                "state": "empty",
+                "value": [],
+                "readAt": 1795900152624
+              },
+              "origin": {
+                "owner": "sessions",
+                "state": "ready",
+                "value": {
+                  "spawnedBy": null,
+                  "parentSessionKey": null
+                },
+                "readAt": 1795900152623
+              },
+              "execution": {
+                "owner": "execution-domain",
+                "state": "not_read",
+                "readAt": null,
+                "value": null,
+                "reason": "source-not-read"
+              }
+            }
+          }
+        ],
+        "nextCursor": null,
+        "scanned": 1,
+        "unknownMatches": 0,
+        "capturedAt": 1795900152640
+      },
+      "event": null
+    }
+  },
+  "missing": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-owner-missing",
+      "state": "unavailable",
+      "cursor": null,
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:missing-watch-owner",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "unavailable",
+        "reason": "owner-missing",
+        "items": [],
+        "nextCursor": null,
+        "scanned": 0,
+        "unknownMatches": 0,
+        "capturedAt": 1795900152652
+      },
+      "event": null
+    }
+  },
+  "stale": {
+    "success": true,
+    "watch": {
+      "schemaVersion": "SessionCollaborationWatch/v1",
+      "id": "e2e-stale",
+      "state": "stale",
+      "cursor": null,
+      "page": {
+        "schemaVersion": "SessionCollaborationQuery/v1",
+        "requester": {
+          "workspaceId": "watch-project",
+          "projectId": "watch-project",
+          "sessionKey": "agent:main:session-1795900132878-watchproject",
+          "sessionGeneration": "f589d1db-5572-40de-abe6-2a612e7a72e2"
+        },
+        "state": "stale",
+        "reason": "generation-changed",
+        "items": [],
+        "nextCursor": null,
+        "scanned": 0,
+        "unknownMatches": 0,
+        "capturedAt": 1795900152715
+      },
+      "event": null
+    }
+  },
+  "modelCallsBefore": 1,
+  "modelCallsAfter": 1
+}

@@ -83,8 +83,8 @@ describe('chat-api workspaceId + workspaceFingerprint forwarding (D3 closeout)',
     const { createChatApi } = await import('@electron/services/chat-api');
     const api = createChatApi({ gatewayManager: gatewayManager as never });
     const request = { sessionKey: 'agent:main:main', workspaceId: 'ws-app', expectedSessionGeneration: 'generation-1',
-      expectedGuideRunId: 'original-run', inputMode: 'guide', message: 'Keep this exact guidance.',
-      knowledgeScope: 'none', idempotencyKey: 'stable-guide-request' };
+      expectedGuideRunId: 'original-run', inputMode: 'guide' as const, message: 'Keep this exact guidance.',
+      knowledgeScope: 'none' as const, idempotencyKey: 'stable-guide-request' };
     expect(await api.sendWithMedia(request)).toMatchObject({ success: true, result: { runId: 'original-run' } });
     getPersistedCoordinatorBindingMock.mockResolvedValue(coordinatorBinding({ bindingRevision: 2 }));
     expect(await api.sendWithMedia(request)).toMatchObject({ success: true, result: { runId: 'original-run' } });

@@ -1,0 +1,256 @@
+{
+  "numTotalTestSuites": 2,
+  "numPassedTestSuites": 2,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 18,
+  "numPassedTests": 18,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1795902572501,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding distinguishes old-generation and unidentified active controllers",
+          "status": "passed",
+          "title": "distinguishes old-generation and unidentified active controllers",
+          "duration": 10.645599999999831,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding persists a canonical existing workspace for backend callers",
+          "status": "passed",
+          "title": "persists a canonical existing workspace for backend callers",
+          "duration": 1176.5619000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding persists the workspace identity with its generation and directory",
+          "status": "passed",
+          "title": "persists the workspace identity with its generation and directory",
+          "duration": 763.1627999999982,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding requires a backend workspace directory and generation when binding workspace identity",
+          "status": "passed",
+          "title": "requires a backend workspace directory and generation when binding workspace identity",
+          "duration": 201.69330000000264,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding blocks a workspace identity change during an active session run",
+          "status": "passed",
+          "title": "blocks a workspace identity change during an active session run",
+          "duration": 657.4776999999995,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding rejects a workspace override from a non-backend client",
+          "status": "passed",
+          "title": "rejects a workspace override from a non-backend client",
+          "duration": 180.66240000000107,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding requires authenticated admin scope for a backend workspace override",
+          "status": "passed",
+          "title": "requires authenticated admin scope for a backend workspace override",
+          "duration": 211.4981000000007,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding adopts the same generation idempotently and rejects a stale generation",
+          "status": "passed",
+          "title": "adopts the same generation idempotently and rejects a stale generation",
+          "duration": 627.8191000000006,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding validates an alias before migrating its canonical key",
+          "status": "passed",
+          "title": "validates an alias before migrating its canonical key",
+          "duration": 621.5921000000017,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding preserves the current directory when a visible run blocks a switch",
+          "status": "passed",
+          "title": "preserves the current directory when a visible run blocks a switch",
+          "duration": 238.32050000000163,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding preserves the current directory when a hidden run blocks a switch",
+          "status": "passed",
+          "title": "preserves the current directory when a hidden run blocks a switch",
+          "duration": 185.28750000000218,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding rejects a missing directory before creating a session",
+          "status": "passed",
+          "title": "rejects a missing directory before creating a session",
+          "duration": 206.58360000000175,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding requires the physical generation before binding a directory",
+          "status": "passed",
+          "title": "requires the physical generation before binding a directory",
+          "duration": 219.35249999999724,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding rejects a file as a workspace directory",
+          "status": "passed",
+          "title": "rejects a file as a workspace directory",
+          "duration": 137.0590000000011,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding releases its admission fence after the workspace metadata commits",
+          "status": "passed",
+          "title": "releases its admission fence after the workspace metadata commits",
+          "duration": 538.029599999998,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding preserves the existing identity and transcript pointer during metadata binding",
+          "status": "passed",
+          "title": "preserves the existing identity and transcript pointer during metadata binding",
+          "duration": 528.3449,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding rejects an in-flight admission without closing or releasing its permit",
+          "status": "passed",
+          "title": "rejects an in-flight admission without closing or releasing its permit",
+          "duration": 136.35949999999866,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "sessions.patch backend workspace binding"
+          ],
+          "fullName": "sessions.patch backend workspace binding normalizes both sides of an alias while retaining the active generation",
+          "status": "passed",
+          "title": "normalizes both sides of an alias while retaining the active generation",
+          "duration": 513.9071000000004,
+          "failureMessages": [],
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795902595765,
+      "endTime": 1795902602919.907,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/session-collaboration-tf0921-20261128/openclaw_runtime/src/gateway/server-methods/sessions.workspace-binding.test.ts"
+    }
+  ]
+}

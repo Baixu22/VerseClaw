@@ -18,16 +18,22 @@ export async function createCollaborationProject(app: ElectronApplication, root:
   const project = await createSessionChainProject(app, root, name);
   const ledger = await hostInvoke<TaskLedgerSnapshotResult>(app, 'taskLedger', 'createNode', { workspaceId: project.workspaceId,
     node: { title: `${name} collaboration goal`, kind: 'task', status: 'todo' }, idempotencyKey: `${name}-binding` });
+  const ledgerNode = ledger.snapshot.nodes.find(node => node.title === `${name} collaboration goal`);
+  if (!ledgerNode) throw new Error('Task Ledger did not return the collaboration goal');
   await hostInvoke(app, 'workspaces', 'bindCoordinator', { ...project, agentId: 'main', expectedRevision: 0,
-    taskLedgerNodeIds: [ledger.snapshot.nodes.find(node => node.title === `${name} collaboration goal`)!.id],
+    taskLedgerNodeIds: [ledgerNode.id],
     environment: { kind: 'local', rootPath: root }, archiveRestorePolicy: 'restore' });
   const store = new TaskSystemStore(resolveTaskDomain(root));
   let taskNodeId: string;
   try {
-    const task = store.sessionSnapshot(project.sessionKey, project.generation).task;
-    if (!task) throw new Error('Original coordinator task owner missing');
-    taskNodeId = task.contract.taskNodeId;
+    const adopted = store.create({ objective: `${name} collaboration goal`, target: root, constraints: [],
+      acceptance: [{ id: 'fixture-owner', description: 'The original coordinator owns the fixture task',
+        verification: { kind: 'owner-receipt', owner: 'session-collaboration-fixture' } }],
+    }, `${name}-task-system-adoption`, ledgerNode.id, { source: 'task-ledger-core', sessionKey: project.sessionKey });
+    taskNodeId = adopted.task.contract.taskNodeId;
     store.claim(taskNodeId, project.sessionKey, project.generation, `${name}-claim`);
+    const task = store.sessionSnapshot(project.sessionKey, project.generation).task;
+    if (!task || task.contract.taskNodeId !== taskNodeId) throw new Error('Original coordinator task owner missing');
   } finally { store.close(); }
   const setupRunId = await establishCollaborationScope(app, project);
   return { ...project, taskNodeId, setupRunId, scope: parseSessionCollaborationQuery({ requester: {
@@ -43,6 +49,9 @@ export async function enableCollaborationFixtureVisibility(app: ElectronApplicat
 }
 
 export async function establishCollaborationScope(app: ElectronApplication, project: { workspaceId: string; rootPath: string; sessionKey: string; generation: string }) {
+  await hostInvoke(app, 'gateway', 'rpc', { method: 'sessions.patch', params: {
+    key: project.sessionKey, expectedSessionId: project.generation, workspaceDir: project.rootPath, workspaceId: project.workspaceId,
+  } });
   const result = await hostInvoke<{ runId: string }>(app, 'gateway', 'rpc', { method: 'sessions.send', params: {
     key: project.sessionKey, expectedSessionId: project.generation, workspaceId: project.workspaceId, workspaceDir: project.rootPath,
     message: 'Fixture setup: acknowledge the existing session without tools.', idempotencyKey: `collaboration-setup:${project.sessionKey}:${project.generation}`,
@@ -70,7 +79,8 @@ export async function createCollaborationChild(app: ElectronApplication, parent:
   const child = await hostInvoke<{ key: string; sessionId: string }>(app, 'gateway', 'rpc', { method: 'sessions.create',
     params: { agentId: 'main', parentSessionKey: parent.sessionKey, label: 'Original observer child' } });
   await hostInvoke(app, 'workspaces', 'saveState', { id: parent.workspaceId, sessionKey: child.key, state: {} });
-  await hostInvoke(app, 'gateway', 'rpc', { method: 'sessions.patch', params: { key: child.key, workspaceDir: parent.rootPath, expectedSessionId: child.sessionId } });
+  await hostInvoke(app, 'gateway', 'rpc', { method: 'sessions.patch', params: { key: child.key, workspaceDir: parent.rootPath,
+    workspaceId: parent.workspaceId, expectedSessionId: child.sessionId } });
   const store = new TaskSystemStore(resolveTaskDomain(parent.rootPath));
   try { store.inheritReference(parent.sessionKey, parent.generation, child.key, child.sessionId); } finally { store.close(); }
   const project = { workspaceId: parent.workspaceId, rootPath: parent.rootPath, sessionKey: child.key, generation: child.sessionId };

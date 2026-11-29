@@ -64,7 +64,7 @@ export async function waitForSessionCollaboration(input: SessionCollaborationWat
       const row = page.items[0];
       if (!row) return result('unknown');
       if (request.condition === 'task-receipt' && row.sources.tasks.state !== 'ready') return result('unknown');
-      if (request.condition === 'task-receipt' && observation.receiptTruncated && sequence > 0 && sequence < (observation.receiptFloor ?? 0)) return result('unknown');
+      if (request.condition === 'task-receipt' && observation.receiptTruncated && sequence < (observation.receiptFloor ?? 0)) return result('unknown');
       const terminal = observation.terminal ?? null;
       let fingerprint: string;
       if (request.materialRef) {

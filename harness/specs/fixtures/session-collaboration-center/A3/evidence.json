@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "SessionCollaborationA3Evidence/v1",
+  "nodeId": "TF-0921",
+  "task": "session-collaboration-a3",
+  "title": "A3 按原 owner 等待运行终态和任务回执",
+  "status": "acceptance-passed",
+  "driven_by": "agent",
+  "actor": "codex/session-collaboration-tf0921-20261128",
+  "realHumanEvidence": false,
+  "generatedAt": "2026-11-29T05:59:44+08:00",
+  "candidate": {
+    "commit": "3fea1bee88f6a6581cf241e67fa0cbe79fcda52e",
+    "tree": "9bb3fb82e281c55293b82ea5ced094fa11a2c631",
+    "workingDiffSha256": "b9f60dcf3d7bee6fe57f8584d4fe19df247177af6011c75100fab968b4cea656"
+  },
+  "acceptance": {
+    "ownerBoundWaitsAndDistinctIdle": {
+      "status": "pass",
+      "e2e": [
+        "terminal",
+        "idle"
+      ]
+    },
+    "timeoutsCancellationReconnectAndGenerationChange": {
+      "status": "pass",
+      "e2e": [
+        "repeat",
+        "cancelled",
+        "disconnected",
+        "reconnected",
+        "missing",
+        "stale"
+      ]
+    },
+    "repeatedEventsMissingSourcesAndListenerRelease": {
+      "status": "pass",
+      "unitTests": 98,
+      "e2e": [
+        "repeat",
+        "missing",
+        "cancelled"
+      ]
+    },
+    "noModelCallsOrWorkspaceMutation": {
+      "status": "pass",
+      "modelCallsBefore": 1,
+      "modelCallsAfter": 1,
+      "workspaceBeforeEqualsAfter": true
+    },
+    "workspaceIdentityPersistsAcrossReset": {
+      "status": "pass",
+      "e2e": "stale generation after reset",
+      "gatewayUnitTests": 18
+    }
+  },
+  "evidenceFiles": [
+    "REPORT.md",
+    "checks.json",
+    "source-binding.json",
+    "unit-results.json",
+    "workspace-binding-unit-results.json",
+    "typecheck-report.json",
+    "owner-readbacks.json",
+    "first-failures.json",
+    "SHA256SUMS"
+  ]
+}

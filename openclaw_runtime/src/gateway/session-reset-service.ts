@@ -1289,6 +1289,8 @@ export async function performGatewaySessionReset(params: {
         queueDebounceMs: currentEntry?.queueDebounceMs,
         queueCap: currentEntry?.queueCap,
         queueDrop: currentEntry?.queueDrop,
+        workspaceId: currentEntry?.workspaceId,
+        workspaceDir: currentEntry?.workspaceDir,
         spawnedBy: currentEntry?.spawnedBy,
         spawnedWorkspaceDir: currentEntry?.spawnedWorkspaceDir,
         spawnedCwd: currentEntry?.spawnedCwd,

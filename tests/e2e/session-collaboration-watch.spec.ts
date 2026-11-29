@@ -20,7 +20,7 @@ test('scoped owner watch reads terminal, idle, cancellation, reconnect and reset
     const runWatch = parseSessionCollaborationWatch({ id: 'e2e-terminal', query, condition: 'run-terminal', timeoutMs: 0,
       run: { runId: project.setupRunId, scope: { workspaceId: scope.workspaceId, projectId: scope.projectId, sessionKey: scope.sessionKey } } });
     const terminal = await hostInvoke<{ watch: SessionCollaborationWatchResult }>(app, 'sessionActivity', 'watch', runWatch);
-    expect(terminal.watch).toMatchObject({ state: 'satisfied', event: { kind: 'run-terminal', owner: 'runtime', status: 'ok' } });
+    expect(terminal.watch, JSON.stringify(terminal.watch)).toMatchObject({ state: 'satisfied', event: { kind: 'run-terminal', owner: 'runtime', status: 'ok' } });
     const watch = parseSessionCollaborationWatch({ id: 'e2e-idle', query, condition: 'idle', timeoutMs: 0 });
     const idle = await hostInvoke<{ watch: SessionCollaborationWatchResult }>(app, 'sessionActivity', 'watch', watch);
     expect(idle.watch.state).toBe('satisfied'); expect(idle.watch.event?.kind).toBe('idle');

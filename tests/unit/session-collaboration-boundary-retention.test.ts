@@ -21,6 +21,7 @@ it('retains exact material evidence after source checkout cleanup and refuses wr
   const bytes = 'Original accepted evidence\n', sha256 = createHash('sha256').update(bytes).digest('hex');
   const source = parseSessionCollaborationQuery({ requester: { workspaceId: 'workspace', projectId: 'workspace', sessionKey: 'agent:main:source', sessionGeneration: 'source-generation' } }).requester;
   const viewer = { ...source, sessionKey: 'agent:main:viewer' as typeof source.sessionKey, sessionGeneration: 'viewer-generation' };
+  const otherViewer = parseSessionCollaborationQuery({ requester: { workspaceId: 'other', projectId: 'other', sessionKey: 'agent:main:viewer', sessionGeneration: 'viewer-generation' } }).requester;
   try {
     mkdirSync(repository); git(repository, 'init', '-q', '-b', 'main');
     git(repository, 'config', 'user.name', 'Agent fixture'); git(repository, 'config', 'user.email', 'agent@example.invalid');
@@ -44,7 +45,7 @@ it('retains exact material evidence after source checkout cleanup and refuses wr
     writeFileSync(join(repository, 'artifact.txt'), 'Unrelated current checkout bytes');
     expect(reader.readRetainedArtifact(claim.taskNodeId, retainedId).toString()).toBe(bytes);
     expect(reader.readHistoricalSharedMaterial({ ...viewer, sessionGeneration: 'reset' }, source, ref)).toBeNull();
-    expect(reader.readHistoricalSharedMaterial({ ...viewer, workspaceId: 'other', projectId: 'other' }, source, ref)).toBeNull();
+    expect(reader.readHistoricalSharedMaterial(otherViewer, source, ref)).toBeNull();
     expect(reader.readHistoricalSharedMaterial(viewer, source, { ...ref, contentDigest: '0'.repeat(64) })).toBeNull();
     const receipt = reader.retentionReceipts(claim.taskNodeId).find(item => item.receiptId === retainedId)!;
     expect(() => reader.readRetainedArtifact('other-task', retainedId)).toThrow('TASK_RETENTION_RECEIPT_NOT_FOUND');

@@ -102,7 +102,7 @@ export function subscribeSessionCollaboration(input: SessionCollaborationWatch, 
   onRecoveryFailure?.(false);
   const recoveryKey = JSON.stringify([original.query, original.condition, original.run ?? null, original.materialRef ?? null]);
   let active = true, pending: SessionCollaborationWatch | null = null,
-    cursor = original.cursor ?? useSessionCollaborationUi.getState().watchCursors[recoveryKey];
+    cursor: string | undefined = original.cursor ?? useSessionCollaborationUi.getState().watchCursors[recoveryKey];
   let reconnectPending = false;
   const events = new Set<string>();
   const failed = (request: SessionCollaborationWatch, state: 'unknown' | 'unavailable') => onUpdate({

@@ -112,6 +112,8 @@ describe('scoped collaboration waits', () => {
     current.receiptTruncated = true; current.receiptFloor = 100;
     const gap = await waitForSessionCollaboration({ ...input, cursor: first.cursor! }, { read: async () => current, subscribe: () => () => {} });
     expect(gap.state).toBe('unknown'); expect(gap.event).toBeNull();
+    const initialGap = await waitForSessionCollaboration(input, { read: async () => current, subscribe: () => () => {} });
+    expect(initialGap.state).toBe('unknown'); expect(initialGap.event).toBeNull();
   });
   it('rereads changes arriving during an owner read and releases its listener', async () => {
     let wake!: () => void, count = 0;

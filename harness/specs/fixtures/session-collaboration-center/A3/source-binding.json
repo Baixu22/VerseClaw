@@ -1,0 +1,84 @@
+{
+  "schemaVersion": "SessionCollaborationA3SourceBinding/v1",
+  "driven_by": "agent",
+  "actor": "codex/session-collaboration-tf0921-20261128",
+  "commit": "3fea1bee88f6a6581cf241e67fa0cbe79fcda52e",
+  "tree": "9bb3fb82e281c55293b82ea5ced094fa11a2c631",
+  "workingTreeDirty": true,
+  "workingDiffSha256": "b9f60dcf3d7bee6fe57f8584d4fe19df247177af6011c75100fab968b4cea656",
+  "modifiedSources": [
+    {
+      "path": "docs/modules/sessions.md",
+      "sha256": "8ee2ac4dc4b3cb66f9c2ae8838b57905dce1818cb462eb14cb38ccfb1eff8a10"
+    },
+    {
+      "path": "harness/specs/tasks/session-collaboration-a3.md",
+      "sha256": "7fec72d1dc8b3bd7aada5fbeb275ca2077cd9b0290e17a3a2040a857f11f4024"
+    },
+    {
+      "path": "openclaw_runtime/packages/gateway-protocol/src/schema/sessions.ts",
+      "sha256": "188d69c3fc3b8ad1b8b978d496a6c4cb483327fd3bdfad875d83cc2a2e70388d"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/server-methods/session-collaboration-watch.ts",
+      "sha256": "83d43f5a132d073d45df2fae6c512be3dcdb955a0a2f1f95110bcf1c11fd37da"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/server-methods/sessions.lifecycle.ts",
+      "sha256": "e3c6f0964bf2c9f4b0cf6048c4edd5e68c9965fa7a61598d53c486e1542acbf6"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/server-methods/sessions.run-control.ts",
+      "sha256": "fa85e2a4e6561459a5be5642ac6fe7c19a677dc15e8e829579680bb7c081e5fe"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/server-methods/sessions.workspace-binding.test.ts",
+      "sha256": "726a73054be9edbcaef4b2b85a8d45dd4ca99a5c9ecb9fb4f37832dedc52b8aa"
+    },
+    {
+      "path": "openclaw_runtime/src/gateway/session-reset-service.ts",
+      "sha256": "5b2b3ef03ba4fc3e43878c2d5191ae83c2ee6c09beed059eb43eddc5b6ba63d7"
+    },
+    {
+      "path": "shared/session-collaboration-watch.ts",
+      "sha256": "2af38c719fc9cf14dda2f50d54569ddac847b8e5a054cf10445c16c2353ca6a1"
+    },
+    {
+      "path": "src/stores/session-collaboration.ts",
+      "sha256": "5f90f4976cbb1659656738f3498572c6ef66fdf063326e558a04197033ac8dcb"
+    },
+    {
+      "path": "tests/e2e/fixtures/session-collaboration.ts",
+      "sha256": "324fa455176e4dbf22fffa2ff0444a5303990d06a5250b12700d3625d143851f"
+    },
+    {
+      "path": "tests/e2e/session-collaboration-watch.spec.ts",
+      "sha256": "f38519941b7adcea501ccce8176646bf69885b82a348d5da612b73028de4b5fa"
+    },
+    {
+      "path": "tests/unit/chat-api-workspace-fingerprint.test.ts",
+      "sha256": "1b905c6a9986ff2f49e948d2e109fd9c10ee57fc4f51abf9b88cd8adf8e42c90"
+    },
+    {
+      "path": "tests/unit/session-collaboration-boundary-retention.test.ts",
+      "sha256": "30a51511782a9d35c669c65720780786e8f5ea7fc365b67e74bd491e7acf77dc"
+    },
+    {
+      "path": "tests/unit/session-collaboration-query.test.ts",
+      "sha256": "71a2b5725e4001b7279a8b99f5d7c5b71debd73e2dd038532a79fe8a86badb24"
+    },
+    {
+      "path": "tests/unit/session-collaboration-recovery-view.test.tsx",
+      "sha256": "27c9fae7c36b9b0f52f8b948d2b54a8e10e7ad4ac2bda2b161b4f58da74e2506"
+    },
+    {
+      "path": "tests/unit/session-collaboration-watch.test.ts",
+      "sha256": "e308995c87d354df76ec37c724bc1d8f01092032b799c3589773cbd867a745f9"
+    }
+  ],
+  "e2eJobId": "tf0921-a3-watch-e2e-r10",
+  "e2eCommandDigest": "b366f8cface0c119525d9cd54f3d45677599da5e7a7a2f8ea07c4cbc89c4b253",
+  "e2eInputBindingCount": 22,
+  "e2eInputBindingDrift": [],
+  "e2eSourceUnchanged": true
+}

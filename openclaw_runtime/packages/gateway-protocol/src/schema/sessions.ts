@@ -399,6 +399,7 @@ export const SessionsPatchParamsSchema = Type.Object(
   {
     key: NonEmptyString,
     expectedSessionId: Type.Optional(NonEmptyString),
+    workspaceId: Type.Optional(NonEmptyString),
     workspaceDir: Type.Optional(NonEmptyString),
     agentId: Type.Optional(NonEmptyString),
     label: Type.Optional(Type.Union([SessionLabelString, Type.Null()])),

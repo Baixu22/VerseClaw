@@ -57,6 +57,7 @@ import { cancelSessionCollaborationWatch, watchSessionCollaboration } from '../.
 import { createSessionActivityApi } from '../../electron/services/session-activity-api';
 import { readSessionCollaborationPage } from '../../src/lib/session-read-model';
 import { createSessionsListTool } from '../../openclaw_runtime/src/agents/tools/sessions-list-tool';
+import { createSessionsWatchTool } from '../../openclaw_runtime/src/agents/tools/sessions-watch-tool';
 import { querySessionCollaborationMaterialBatchTool } from '../../openclaw_runtime/src/agents/tools/session-collaboration-query';
 import { materialReference } from '../../shared/types/session-collaboration-material';
 import { createSessionStatusTool } from '../../openclaw_runtime/src/agents/tools/session-status-tool';
@@ -168,6 +169,67 @@ it('uses the same Main-owned Gateway for watch and cancellation', async () => {
     return { watch: result };
   });
   await expect(api.watch(request)).resolves.toMatchObject({ watch: { state: 'stale', page: { reason: 'scope-mismatch', items: [] } } });
+});
+
+it('reads a TaskSystem owner receipt through the Gateway watch without writing owner state', async () => {
+  const credential = tasksA.binding(A, 'generation-a')!.claim!;
+  const artifact = 'watch-owner-receipt.txt';
+  const bytes = 'A3 TaskSystem receipt';
+  writeFileSync(join(workspaceA, artifact), bytes);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const receipt = tasksA.recordOwnerEvidence(credential, 'owner', 'candidate-a', {
+    owner: 'fixture-owner', verifierReceiptId: 'a3-owner-receipt', effectReceiptId: 'a3-effect-receipt',
+    evidenceDigest: sha256, artifacts: [{ path: artifact, sha256 }],
+  });
+  const before = ownerState();
+  const request = parseSessionCollaborationWatch({ id: 'task-receipt-owner',
+    query: query({ target: scope(), limit: 1, fields: ['run', 'actions', 'tasks'] }), condition: 'task-receipt', timeoutMs: 0 });
+  const context = { chatAbortControllers: runs, getRuntimeConfig: () => mocks.cfg } as never;
+  const result = await watchSessionCollaboration(request, context, 'fixture-window');
+  expect(result).toMatchObject({ state: 'satisfied', event: { owner: 'TaskSystem', kind: 'task-receipt',
+    taskNodeId: receipt.taskNodeId, revision: receipt.revision, receiptId: receipt.receiptId, status: 'owner_verified' } });
+  expect(ownerState()).toEqual(before);
+});
+
+it('wakes a task-receipt watch from the TaskSystem owner database', async () => {
+  const credential = tasksA.binding(A, 'generation-a')!.claim!;
+  const request = parseSessionCollaborationWatch({ id: 'task-receipt-change',
+    query: query({ target: scope(), limit: 1, fields: ['run', 'actions', 'tasks'] }), condition: 'task-receipt', timeoutMs: 5_000 });
+  const context = { chatAbortControllers: runs, getRuntimeConfig: () => mocks.cfg } as never;
+  const pending = watchSessionCollaboration(request, context, 'fixture-window');
+  await new Promise(resolve => setTimeout(resolve, 50));
+  const artifact = 'watch-owner-receipt-change.txt';
+  const bytes = 'A3 TaskSystem receipt change';
+  writeFileSync(join(workspaceA, artifact), bytes);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const receipt = tasksA.recordOwnerEvidence(credential, 'owner', 'candidate-a', {
+    owner: 'fixture-owner', verifierReceiptId: 'a3-owner-change-receipt', effectReceiptId: 'a3-owner-change-effect',
+    evidenceDigest: sha256, artifacts: [{ path: artifact, sha256 }],
+  });
+  await expect(pending).resolves.toMatchObject({ state: 'satisfied', event: { kind: 'task-receipt',
+    taskNodeId: receipt.taskNodeId, receiptId: receipt.receiptId, status: 'owner_verified' } });
+});
+
+it('returns the same TaskSystem receipt through the sessions_watch agent tool', async () => {
+  const credential = tasksA.binding(A, 'generation-a')!.claim!;
+  const artifact = 'sessions-watch-owner-receipt.txt';
+  const bytes = 'A3 sessions_watch receipt';
+  writeFileSync(join(workspaceA, artifact), bytes);
+  const sha256 = createHash('sha256').update(bytes).digest('hex');
+  const receipt = tasksA.recordOwnerEvidence(credential, 'owner', 'candidate-a', {
+    owner: 'fixture-owner', verifierReceiptId: 'a3-tool-owner-receipt', effectReceiptId: 'a3-tool-owner-effect',
+    evidenceDigest: sha256, artifacts: [{ path: artifact, sha256 }],
+  });
+  const gateway = vi.fn(async (request: { method: string; params: Record<string, unknown> }) => {
+    expect(request.method).toBe('session.activitySnapshot');
+    return runtimeSnapshot<{ watch: unknown }>(request.params);
+  });
+  const tool = createSessionsWatchTool({ agentSessionKey: A, agentSessionId: 'generation-a', callGateway: gateway as never });
+  const result = await tool.execute('sessions-watch-receipt', { scope: scope(), condition: 'task-receipt', timeoutMs: 0 });
+  expect(result.details).toMatchObject({ state: 'satisfied', event: { owner: 'TaskSystem', kind: 'task-receipt',
+    taskNodeId: receipt.taskNodeId, receiptId: receipt.receiptId, status: 'owner_verified' } });
+  expect(gateway).toHaveBeenCalledTimes(2);
+  expect(gateway.mock.calls.map(([call]) => Object.keys(call.params)[0])).toEqual(['query', 'watch']);
 });
 
 it('exposes coordination observations through the existing sessions_list and Gateway route without writes', async () => {

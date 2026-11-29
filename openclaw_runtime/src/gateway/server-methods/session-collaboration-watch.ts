@@ -42,9 +42,10 @@ async function observation(request: SessionCollaborationWatch, context: GatewayR
     const store = new TaskSystemStore(access.domain, undefined, access, true);
     try {
       if (access.domain.id !== reference.authorityId) throw new Error('TASK_AUTHORITY_STALE');
-      const events = store.history(reference.taskNodeId, 0, 100, 'desc');
-      result.receiptFloor = events.at(-1)?.seq; result.receiptTruncated = events.length === 100;
-      result.receipts = events.flatMap(event => {
+      const events = store.history(reference.taskNodeId, 0, 101, 'desc');
+      const receiptPage = events.slice(0, 100);
+      result.receiptFloor = receiptPage.at(-1)?.seq; result.receiptTruncated = events.length > receiptPage.length;
+      result.receipts = receiptPage.flatMap(event => {
         if (!['evidence', 'owner_verified', 'accepted'].includes(event.kind)) return [];
         const payload = JSON.parse(event.json) as { revision?: number; receiptId?: string };
         if (payload.revision !== reference.revision) return [];
