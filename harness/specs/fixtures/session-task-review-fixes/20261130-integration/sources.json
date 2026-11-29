@@ -1,0 +1,103 @@
+{
+  "candidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "sources": [
+    {
+      "path": "shared/task-system/tool-policy.ts",
+      "sha256": "9deb4fe626068fb334815279c111deb4c8ca07ad9de2feec0cbc922324c9d0c3",
+      "gitBlob": "2490d20970a0b90d15ea975d8eceddb66a8006ee"
+    },
+    {
+      "path": "shared/task-system/runtime.ts",
+      "sha256": "586d6ea7cadf79cbef610c34f59de7016cb3a2f842374dff260690c476eb7086",
+      "gitBlob": "6e88702500b47d8bccf34181488b1f45ffd6a849"
+    },
+    {
+      "path": "electron/services/task-system-service.ts",
+      "sha256": "a05714ae902ebcdd14a87bbb0ea63960fcbfdb3869e7eaebd59291b2b0f1a5bc",
+      "gitBlob": "8148ce660447f4860d0b5f6dee683aaea122790f"
+    },
+    {
+      "path": "electron/services/task-ledger-service.ts",
+      "sha256": "0d1be5ec7fdd5666a81340b1ad65810c9b0a3430889cbe2e7abe41474282910c",
+      "gitBlob": "470da5c4b9201e6f852ae0df128efd1de6fceb6c"
+    },
+    {
+      "path": "electron/services/workspaces-api.ts",
+      "sha256": "a054207519d3337237e1481bb281e266166cd62cfdcaf96a80b81c23946228ef",
+      "gitBlob": "e3640ea938d88cb599b0fde82f18ba21ae3d41b9"
+    },
+    {
+      "path": "electron/services/sessions-api.ts",
+      "sha256": "e766aba8332848d10d8afffd35112d925ce622e63223de04539d2c912f799361",
+      "gitBlob": "903121d327ef6b01e9f3b5098ff5e094e3fe2a50"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/tool-mutation.ts",
+      "sha256": "a38d069789f5b20d041c983a55d8d173618b812f249f59eaef12ef8fff383a7f",
+      "gitBlob": "b63be07657c087210a4126892687668b1de881d0"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/tool-mutation.test.ts",
+      "sha256": "468f84fb5550316a03a8ca78751707910dcbf8c5f030a35b1ffe4cf026e8d037",
+      "gitBlob": "f723f3df27968254e70075c66d82e16fffdd148f"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/execution-task-barrier.ts",
+      "sha256": "7796c8a6b672ac6f5d4c9ecb23c60b3184e4ba746466f83c5fa7eb327f975752",
+      "gitBlob": "228baef44445d63fc3570ff644888b0e96d6c530"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/tools/persistent-task-tool.ts",
+      "sha256": "225dbd409a5467025f038f323dec6a9115455b26a1d7d7ea366f27bc34d206b9",
+      "gitBlob": "0b36bb432a397eb05291190392d738c551c5d7e2"
+    },
+    {
+      "path": "src/stores/chat.ts",
+      "sha256": "ff5d98b54d1bc86408735123234e39cc9d752212aa33b6a023ff7d46b55a55da",
+      "gitBlob": "cf9e561b63ef2bd64a096087f2eaf809afc946e6"
+    },
+    {
+      "path": "src/pages/Chat/index.tsx",
+      "sha256": "e889e5f0dcd8362a4b732fb0b08b1915b7666a0f8609637f5a27efb99c151111",
+      "gitBlob": "2259ea274f626ddbd5678f01101f6a09b27ed857"
+    },
+    {
+      "path": "src/pages/TaskLedger/ManagedTasks.tsx",
+      "sha256": "24770a133db9f7e20bebb38131600e1d8a204efc057504ad322002c631d58ac5",
+      "gitBlob": "0811677eb8867c129be61d7a328bc02b3351b68d"
+    },
+    {
+      "path": "scripts/session_task_serial_validation.py",
+      "sha256": "b12ab7656c54dd1968d8b329692070094893602b3b85a6cbba8b5eb9ed5588df",
+      "gitBlob": "413bc6896b8116d0a2fc23926cdaa61d3d382a2d"
+    },
+    {
+      "path": "scripts/session_task_serial_validation_test.py",
+      "sha256": "3f8d6f3c22db5d66766db3a471db0660e3693590fc17a9861c3bead5476b7890",
+      "gitBlob": "49932445811bc9b01a4280dfc96ec46acbb0266d"
+    },
+    {
+      "path": "tests/unit/session-task-review-fixes.test.ts",
+      "sha256": "d0e819bd6b6574eed8e203ec996e4d03872edb483cbd4747b6442d44b926032f",
+      "gitBlob": "e22bebf96c90bf5bacd11301f2d1c677a99d9f83"
+    },
+    {
+      "path": "tests/unit/autonomy-context-semantic-state.test.ts",
+      "sha256": "4081d3009e476d4c8be1ca9cd93ad7d9dbe164b2ef29d9478c1916b4ab08d385",
+      "gitBlob": "18fd0f013b8f8cbfaa718ab42dd60c1abf21737d"
+    },
+    {
+      "path": "tests/e2e/session-task-review-fixes.spec.ts",
+      "sha256": "0b4c8c79b566dadaf68aef2015b7ed6bb5411dcd4971c06ea7de3f755db23ec5",
+      "gitBlob": "c3095bf350fb5ca11604768d3b836e9ae09fa7ae"
+    },
+    {
+      "path": "harness/specs/tasks/session-task-review-fixes-20261125.md",
+      "sha256": "e9db4d5f192ca2529a37c3cd4a7fdbb4ad577783f1f35886776d4e6deee36702",
+      "gitBlob": "2c734eb6991888dfb99b3c027088fe9e034cda17"
+    }
+  ]
+}
