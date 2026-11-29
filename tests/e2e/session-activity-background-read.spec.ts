@@ -399,11 +399,19 @@ test('opens an environment only after observed sources and respects a manual dis
 test('keeps environment summaries bounded and opens a worker only on demand', async ({ launchElectronApp }, testInfo) => {
   const app = await launchElectronApp({ skipSetup: true });
   try {
-    const hostApi: Record<string, unknown> = baseHostApiMocks({ success: true, runtimeAvailable: true, snapshot: sessionActivitySnapshot({
-      git: { ...CLEAN_REPOSITORY, clean: false, unstagedCount: 1, changes: [{
+    const sessionGit = {
+      ...CLEAN_REPOSITORY,
+      repoRoot: 'C:/workspace-session-activity',
+      branch: 'feature/session-status',
+      clean: false,
+      unstagedCount: 1,
+      changes: [{
         path: 'src/pages/Chat/SessionActivityPanel.tsx', absolutePath: 'C:/workspace-session-activity/src/pages/Chat/SessionActivityPanel.tsx',
         status: 'M', staged: false, unstaged: true, untracked: false, conflicted: false, bucket: 'unstaged', additions: 48, deletions: 8,
-      }] },
+      }],
+    };
+    const hostApi: Record<string, unknown> = baseHostApiMocks({ success: true, runtimeAvailable: true, snapshot: sessionActivitySnapshot({
+      git: sessionGit,
       subagents: Array.from({ length: 7 }, (_, index) => ({
         id: `environment-worker-${index}`, childSessionKey: `agent:worker:environment-${index}`,
         role: index === 0 ? 'reviewer' : 'explorer', task: index === 0 ? 'Review the environment changes' : `Inspect source ${index}`,
@@ -411,6 +419,20 @@ test('keeps environment summaries bounded and opens a worker only on demand', as
       })),
       backgroundRead: { state: 'known', readAt: READ_AT, failedAt: null },
     }) });
+    hostApi[stableStringify(['git', 'status', null])] = { success: true, status: sessionGit };
+    hostApi[stableStringify(['git', 'prList', { state: 'open', limit: 100 }])] = {
+      success: true,
+      pullRequests: [{
+        number: 42,
+        title: 'Show session branch status',
+        state: 'OPEN',
+        headRefName: sessionGit.branch,
+        baseRefName: 'main',
+        url: 'https://github.com/example/repository/pull/42',
+        isDraft: true,
+      }],
+    };
+    hostApi[stableStringify(['git', 'openPr', { number: 42 }])] = { success: true };
     hostApi[stableStringify(['sessions', 'history', { sessionKey: 'agent:worker:environment-0', agentId: 'worker', expectedParentSessionKey: SESSION_KEY }])] = {
       success: true, sessionGeneration: 'environment-worker-generation-0',
       messages: [{ role: 'assistant', content: 'Worker evidence opened from the environment' }], hasMore: false,
@@ -443,15 +465,23 @@ test('keeps environment summaries bounded and opens a worker only on demand', as
     await toggle.click();
     await expect(rail).toHaveAttribute('data-layer', 'overlay');
     await expect(page.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
-    await page.setViewportSize({ width: 390, height: 720 });
+    await page.setViewportSize({ width: 320, height: 720 });
     const railBounds = await rail.boundingBox();
     expect(railBounds).not.toBeNull();
     expect(railBounds!.x).toBeGreaterThanOrEqual(0);
-    expect(railBounds!.x + railBounds!.width).toBeLessThanOrEqual(390);
+    expect(railBounds!.x + railBounds!.width).toBeLessThanOrEqual(320);
     expect(await rail.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+    const gitDelta = page.getByTestId('session-activity-git-delta');
+    await expect(gitDelta).toBeVisible();
+    expect(await gitDelta.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     await page.screenshot({ path: testInfo.outputPath('session-status-rail-narrow.png') });
     await page.setViewportSize({ width: 1600, height: 1000 });
     await expect(page.getByTestId('session-activity-sources')).toContainText('review');
+    const pullRequest = page.getByTestId('session-activity-pull-request');
+    await expect(pullRequest).toContainText('PR #42');
+    await expect(pullRequest).toContainText('Show session branch status');
+    await expect(pullRequest).toContainText('草稿');
+    await pullRequest.click();
     await expect(page.getByTestId('session-activity-subagent-environment-worker-0')).toBeVisible();
     await expect(page.getByTestId('session-activity-subagent-environment-worker-1')).toBeHidden();
     await page.getByTestId('session-activity-more-subagents').locator(':scope > summary').press('Enter');

@@ -85,6 +85,8 @@ expectedUserBehavior:
   - Workspace expand/collapse changes its width; closing hides it while preserving mounted tabs and selected content. Reopening restores the current tab. Workers are entered through the environment rather than the workspace launcher.
   - Turn headers show at most two useful counts. Diagnostics sit at the end of the disclosure; history tool calls and their results share one expandable row, with unmatched results retained.
   - Session status uses one continuous surface. Running and failed processes remain visible regardless of history length; completed processes are available in a keyboard-accessible history disclosure.
+  - Session Git shows an open pull request only when the active repository root and branch match the session snapshot; its row shows the title and draft/open state and opens that pull request.
+  - In narrow session rails, Git deltas and review actions reflow without clipping or horizontal overflow.
   - An opened process uses the shared terminal surface with a live status, full-output copying and bounded scrolling. Incoming output follows only while the reader remains at the end.
   - Assistant messages use one text column without avatars. User-facing progress remains visible without duplicating the live reply when history catches up. Completed replies expose a compact, content-aligned footer for copy, quote into the composer and eligible fork, with timestamp and token usage in the same row.
   - Active runs default to a compact disclosure with only the current tool animated. Reasoning, execution graphs and passive Tool UI records open on demand; pending approvals and errors remain visible. Explicit expansion and the completed-run preference still apply.
@@ -130,6 +132,8 @@ acceptance:
   - While waiting for the next tool or reply, the existing particle status animation stays inline at 20px; it does not reserve an avatar gutter or compete with the active tool animation.
   - Native keyboard disclosure exposes passive command, diff, plan and test records; questions, approvals, failed commands and failed test reports stay directly accessible.
   - Agent-driven screenshots cover light, dark and narrow layouts with long paths, long command output and long file diffs.
+  - The session pull-request row appears for the matching repository branch, stays hidden for another branch, and opens through the typed Host API.
+  - The Git changes row and its review action fit a 320px chat viewport without horizontal overflow.
   - Summary badges, file headers, command headers and their actions do not overflow their owning surface. File-change cards stay within the turn disclosure bounds at desktop and narrow widths; only an explicitly expanded diff may scroll inside its own region.
   - Keyboard activation can expand and collapse details and long previews without concealing the final response or losing copy content. Call chips preserve the tool target, status and expansion affordance without widening the transcript.
   - Structured code and output preserve leading indentation and trailing newlines; only native clipboard CRLF conversion is normalized in Windows assertions.

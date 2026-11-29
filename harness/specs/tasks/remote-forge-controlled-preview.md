@@ -85,8 +85,10 @@ touchedAreas:
 expectedUserBehavior:
   - DCS edit and full-file write results show one structured code diff with a copyable text fallback, completeness state, and the same request and journal lineage as the underlying mutation.
   - Users can inspect GitHub pull request details, commits, bounded file content, diffs, checks, reviews, and readiness through a typed host-api-backed surface without renderer-owned GitHub transport.
+  - The PR number field has an editable, keyboard-accessible decrement/increment control; lookup and review evidence remain readable in narrow panels.
   - Pagination, truncation, missing head SHA, stale head, stale readiness, stale approval, and unknown branch-protection state remain visible and fail closed.
   - Review comments and metadata mutations require an action-bound one-time approval tied to provider, repository, pull request, head SHA, action, and payload digest.
+  - At narrow widths, the PR lookup and loaded summary have no horizontal overflow; number controls update the selected number and clamp decrement at one.
   - Merge remains disabled by default and can only run for the charter-named sandbox repository after Main re-reads head and readiness immediately before the approved action.
   - Users and MCP callers can request but never self-grant a merge approval, and stale head, readiness, strategy, payload, or sandbox policy always requires a fresh request.
   - A real DCS-enabled coding turn exposes independently measured knowledge, working-memory, and tool-registry prompt growth against the same per-turn injection ledger, including explicit truncation or drop evidence when the fixed budget is exceeded.

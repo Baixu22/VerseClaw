@@ -79,7 +79,13 @@
       "detached": "Detached HEAD",
       "changes": "{{count}} changes",
       "conflicts": "Conflicts",
-      "clean": "Clean"
+      "clean": "Clean",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "Open",
+        "draft": "Draft",
+        "openAction": "Open pull request #{{number}}: {{title}}"
+      }
     },
     "taskKinds": {
       "mission": "Mission",

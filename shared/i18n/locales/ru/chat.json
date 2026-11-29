@@ -79,7 +79,13 @@
       "detached": "Отсоединённый HEAD",
       "changes": "Изменений: {{count}}",
       "conflicts": "Конфликты",
-      "clean": "Чисто"
+      "clean": "Чисто",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "Открыт",
+        "draft": "Черновик",
+        "openAction": "Открыть PR #{{number}}: {{title}}"
+      }
     },
     "taskKinds": {
       "mission": "Миссия",

@@ -20,7 +20,8 @@ import {
   Trash2,
   Check,
   X,
-  ChevronRight,
+  Minus,
+  Plus,
   GitFork,
   CornerDownRight,
   Bot,
@@ -552,7 +553,9 @@ function SessionFolderTreeInner({
               onClick={() => toggle()} onKeyDown={(event) => {
                 if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); toggle(event.key === 'ArrowRight'); }
               }}>
-              <ChevronRight aria-hidden="true" />
+              {expanded
+                ? <Minus className="h-3 w-3" aria-hidden="true" />
+                : <Plus className="h-3 w-3" aria-hidden="true" />}
             </button>
           ) : row.originKey && row.sourceStatus !== 'resolved' ? (
             <span className="ws-family-kind" title={t(`chat:sessionFamily.${row.sourceStatus === 'parent-missing' || row.sourceStatus === 'parent-unloaded' ? 'missing' : row.sourceStatus === 'bound-exceeded' ? 'bound-exceeded' : row.sourceStatus === 'cycle' ? 'cycle' : 'conflict'}`)}>

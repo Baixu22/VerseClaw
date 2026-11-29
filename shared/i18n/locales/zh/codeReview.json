@@ -68,6 +68,8 @@
     "repositoryPlaceholder": "hello-world",
     "number": "PR 编号",
     "numberPlaceholder": "42",
+    "numberDecrease": "减小 PR 编号",
+    "numberIncrease": "增加 PR 编号",
     "read": "读取 Pull Request",
     "loading": "正在读取远程证据...",
     "empty": "输入 GitHub 仓库和 Pull Request 编号，检查有界的只读证据。",

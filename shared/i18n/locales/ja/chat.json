@@ -79,7 +79,13 @@
       "detached": "デタッチ HEAD",
       "changes": "{{count}} 件の変更",
       "conflicts": "競合",
-      "clean": "クリーン"
+      "clean": "クリーン",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "オープン",
+        "draft": "ドラフト",
+        "openAction": "PR #{{number}} を開く：{{title}}"
+      }
     },
     "taskKinds": {
       "mission": "ミッション",

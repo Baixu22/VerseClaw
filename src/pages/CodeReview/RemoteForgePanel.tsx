@@ -7,6 +7,8 @@ import {
   FileCode2,
   GitPullRequest,
   Loader2,
+  Minus,
+  Plus,
   RefreshCw,
   ShieldAlert,
 } from 'lucide-react';
@@ -76,6 +78,15 @@ export function RemoteForgePanel() {
   const [pullRequest, setPullRequest] = useState<RemoteForgePullRequestReadV1 | null>(null);
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
   const [content, setContent] = useState<RemoteForgeContent | null>(null);
+  const currentPrNumber = Number(number);
+  const canAdjustPrNumber = Number.isSafeInteger(currentPrNumber) && currentPrNumber > 0;
+
+  const adjustPrNumber = (delta: -1 | 1) => {
+    const nextNumber = currentPrNumber + delta;
+    if (canAdjustPrNumber && Number.isSafeInteger(nextNumber) && nextNumber > 0) {
+      setNumber(String(nextNumber));
+    }
+  };
 
   const selectedArtifact = useMemo(
     () => pullRequest && selectedPath ? artifactForFile(pullRequest, selectedPath) : undefined,
@@ -142,47 +153,84 @@ export function RemoteForgePanel() {
 
   return (
     <main data-testid="remote-forge-panel" className="min-h-0 flex-1 overflow-auto">
-      <section className="border-b border-border/60 px-4 py-5 sm:px-6">
-        <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_120px_auto] md:items-end">
-          <label className="text-sm font-medium text-foreground">
+      <section data-testid="remote-forge-lookup" className="border-b border-border/60 px-4 py-5 sm:px-6">
+        <div className="grid min-w-0 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_120px_auto] md:items-end">
+          <label className="min-w-0 text-sm font-medium text-foreground">
             <span>{t('remote.owner')}</span>
             <input
               data-testid="remote-forge-owner"
               value={owner}
               onChange={(event) => setOwner(event.target.value)}
-              className="mt-2 h-10 w-full rounded-md border border-border bg-surface-input px-3 text-sm outline-none focus:border-foreground/30"
+              className="mt-2 h-10 w-full min-w-0 rounded-md border border-border bg-surface-input px-3 text-sm outline-none focus:border-foreground/30"
               placeholder={t('remote.ownerPlaceholder')}
             />
           </label>
-          <label className="text-sm font-medium text-foreground">
+          <label className="min-w-0 text-sm font-medium text-foreground">
             <span>{t('remote.repository')}</span>
             <input
               data-testid="remote-forge-repository"
               value={repository}
               onChange={(event) => setRepository(event.target.value)}
-              className="mt-2 h-10 w-full rounded-md border border-border bg-surface-input px-3 text-sm outline-none focus:border-foreground/30"
+              className="mt-2 h-10 w-full min-w-0 rounded-md border border-border bg-surface-input px-3 text-sm outline-none focus:border-foreground/30"
               placeholder={t('remote.repositoryPlaceholder')}
             />
           </label>
-          <label className="text-sm font-medium text-foreground">
+          <label className="min-w-0 text-sm font-medium text-foreground">
             <span>{t('remote.number')}</span>
-            <input
-              data-testid="remote-forge-number"
-              inputMode="numeric"
-              min={1}
-              type="number"
-              value={number}
-              onChange={(event) => setNumber(event.target.value)}
-              className="mt-2 h-10 w-full rounded-md border border-border bg-surface-input px-3 text-sm outline-none focus:border-foreground/30"
-              placeholder={t('remote.numberPlaceholder')}
-            />
+            <span
+              data-testid="remote-forge-number-control"
+              className="mt-2 flex h-10 w-full min-w-0 items-stretch overflow-hidden rounded-md border border-border bg-surface-input focus-within:border-foreground/30"
+            >
+              <button
+                type="button"
+                data-testid="remote-forge-number-previous"
+                aria-label={t('remote.numberDecrease')}
+                title={t('remote.numberDecrease')}
+                disabled={loading || !canAdjustPrNumber || currentPrNumber <= 1}
+                onClick={() => adjustPrNumber(-1)}
+                className="grid w-8 shrink-0 place-items-center border-r border-border text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10"
+              >
+                <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <span className="flex shrink-0 items-center pl-2 text-xs text-muted-foreground" aria-hidden="true">#</span>
+              <input
+                data-testid="remote-forge-number"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                type="text"
+                value={number}
+                onChange={(event) => setNumber(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    adjustPrNumber(1);
+                  } else if (event.key === 'ArrowDown') {
+                    event.preventDefault();
+                    adjustPrNumber(-1);
+                  }
+                }}
+                className="h-full min-w-0 flex-1 appearance-none border-0 bg-transparent px-1 text-center text-sm tabular-nums text-foreground outline-none"
+                placeholder={t('remote.numberPlaceholder')}
+              />
+              <button
+                type="button"
+                data-testid="remote-forge-number-next"
+                aria-label={t('remote.numberIncrease')}
+                title={t('remote.numberIncrease')}
+                disabled={loading || !canAdjustPrNumber || !Number.isSafeInteger(currentPrNumber + 1)}
+                onClick={() => adjustPrNumber(1)}
+                className="grid w-8 shrink-0 place-items-center border-l border-border text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary disabled:cursor-not-allowed disabled:opacity-40 dark:hover:bg-white/10"
+              >
+                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </span>
           </label>
           <button
             type="button"
             data-testid="remote-forge-read"
             disabled={loading}
             onClick={() => void loadPullRequest()}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-10 min-w-0 items-center justify-center gap-2 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
             <span>{loading ? t('remote.loading') : t('remote.read')}</span>
@@ -222,13 +270,13 @@ export function RemoteForgePanel() {
             <section aria-labelledby="remote-forge-summary" className="border-b border-border/60 pb-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
-                  <p className="text-sm text-muted-foreground">
+                  <p className="break-all text-sm text-muted-foreground">
                     {pullRequest.repository} #{pullRequest.detail.number}
                   </p>
-                  <h2 id="remote-forge-summary" data-testid="remote-forge-title" className="mt-1 text-xl font-medium text-foreground">
+                  <h2 id="remote-forge-summary" data-testid="remote-forge-title" className="mt-1 break-words text-xl font-medium text-foreground">
                     {pullRequest.detail.title}
                   </h2>
-                  <p className="mt-2 text-sm text-muted-foreground">
+                  <p className="mt-2 break-all text-sm text-muted-foreground">
                     {pullRequest.detail.headRef} &rarr; {pullRequest.detail.baseRef}
                   </p>
                 </div>

@@ -79,7 +79,13 @@
       "detached": "游离 HEAD",
       "changes": "{{count}} 项变更",
       "conflicts": "冲突",
-      "clean": "干净"
+      "clean": "干净",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "开放",
+        "draft": "草稿",
+        "openAction": "打开 PR #{{number}}：{{title}}"
+      }
     },
     "taskKinds": {
       "mission": "任务目标",
