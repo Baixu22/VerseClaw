@@ -1,0 +1,28 @@
+{
+  "schema": "AutonomyC11Manifest/v1",
+  "driven_by": "agent",
+  "actor": "codex/autonomy-c11-01a22829",
+  "candidate": {
+    "commit": "3e7683e200640b59a2804cf6d993d78d91e52096",
+    "tree": "889ea9ea51b7de6c223e4fb9ef1b171a733c890b"
+  },
+  "sources": {
+    "shared/types/session-effective-policy.ts": "sha256:19ea3bb3310ba05211d4d34cc167f5a7c802eefce23b1b58263c76db720a0b96",
+    "openclaw_runtime/src/context-engine/backend-capability-policy.ts": "sha256:4f40609a3bd5525957ab02ba19f275f32ff4b675bf6d7f7dbdf4981c65eb275d",
+    "openclaw_runtime/src/gateway/session-effective-policy.ts": "sha256:8e8737f711d14505ad9410b36a7adeb1d2b10d1f35d1bdbc8e812da96c6b1689",
+    "openclaw_runtime/src/agents/harness/context-engine-lifecycle.ts": "sha256:630c0c88176bb9347a1ec0c0c8c564a3508573652a4160d166adcea796ed843c",
+    "openclaw_runtime/src/context-engine/registry.ts": "sha256:09756cfff3b22f21f9194ad2e714a4259440847bb64fd3b621d22829c93040e2",
+    "openclaw_runtime/src/context-engine/context-orchestrator.ts": "sha256:50f748012df60f4404b3f5b73daa072ab7514f850997d93f530a5c4dd37d9763",
+    "tests/unit/autonomy-context-backend-capabilities.test.ts": "sha256:cb95c0f3a29dc35e6ea65c340f9b442cb2154c5472927d3ba1c0bf102b424506",
+    "scripts/generate-autonomy-c11-evidence.mts": "sha256:69d53c060f440c7fedba4e4857e7d7efdeced32cc5a1497a3ac3f9e049fa643e",
+    "harness/specs/tasks/autonomy-context-c11.md": "sha256:38ad23aea06118fe9af4f14dfa0d90c67bbf959a4cd05d21d783400a27a89a48",
+    "docs/modules/context-and-memory.md": "sha256:b50ad85e96cc977450ed23f351ffbd4194d7a70a1e67254177e629031417dd64"
+  },
+  "evidence": {
+    "harness/specs/fixtures/autonomy-context-system/backend-capabilities/20261130-c11/backend-capability-matrix.json": "sha256:93ca54769bcedd051438efd9fcf919fc8d614a663ade466343fb1a0c54b92bee",
+    "harness/specs/fixtures/autonomy-context-system/backend-capabilities/20261130-c11/effective-application-receipts.json": "sha256:d71dba203242b979315856190c95e64cc8f880edfa2f10da4106a65e5eca44ca",
+    "harness/specs/fixtures/autonomy-context-system/backend-capabilities/20261130-c11/degradation-cases.json": "sha256:241dd89ee098dd5af88905c6870a3bbf50096a0d1cfbf71af859d62134a6b7f7",
+    "harness/specs/fixtures/autonomy-context-system/backend-capabilities/20261130-c11/verification.json": "sha256:22929f43185c4343635e6a04ced6aea0e4c5b1248686e4e51105b2ee6944a3ce",
+    "harness/specs/fixtures/autonomy-context-system/backend-capabilities/20261130-c11/REPORT.md": "sha256:d3dd42869cac9e3c5e4d83e5b646068b8b610c824eaf8f1c17a6a72e252465bf"
+  }
+}

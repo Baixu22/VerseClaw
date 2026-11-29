@@ -20,6 +20,14 @@ import {
 import { isRecord } from "../runtime-core/index.js";
 import type { RuntimeContextProvider } from "../runtime-core/index.js";
 import type { AgentMessage } from "../agents/runtime/index.js";
+import type {
+  SessionContextApplicationReceipt,
+  SessionContextPolicy,
+} from "../../../shared/types/session-effective-policy.js";
+import {
+  resolveBackendContextPolicy,
+  type BackendContextPolicyInput,
+} from "./backend-capability-policy.js";
 import {
   computeMemoryExtraSystemPrompt,
   resolveMemoryInjectPilotConfig,
@@ -161,6 +169,10 @@ export type ContextOrchestratorLineage = {
   error?: string;
   /** Present only when a native capability declaration was received. */
   nativeContext?: NativeContextNegotiation;
+  /** Present when backend capability policy negotiation was evaluated for this turn. */
+  backendPolicy?: SessionContextPolicy;
+  /** Effective application receipt separating projection from wire/usage evidence. */
+  applicationReceipt?: SessionContextApplicationReceipt;
   /**
    * A2b: the start-of-session plan this turn was decided on, with per-source
    * requested/applied/dropped and reasons. Absent when no request was made.
@@ -212,6 +224,11 @@ export type ContextOrchestratorInput = {
    * existing memory/vtoken flag decisions byte-for-byte unchanged.
    */
   nativeContextCapabilities?: NativeContextCapabilities;
+  /**
+   * C11 backend capability policy input. Absent leaves existing orchestrator
+   * behavior byte-for-byte unchanged.
+   */
+  backendContextPolicy?: BackendContextPolicyInput;
   /**
    * FP-P0-05: turn identifier. When supplied, memory-pilot and VToken charge the
    * turn-wide shared injection budget (the same ledger the DCS Assembler and the
@@ -295,6 +312,7 @@ const DEFAULT_STAGES: ContextOrchestratorStage[] = ["memory", "vtoken"];
 let lastLineage: ContextOrchestratorLineage | null = null;
 const lineageByTurn = new Map<string, ContextOrchestratorLineage>();
 const nativeNegotiationByTurn = new Map<string, NativeContextNegotiation>();
+const backendPolicyByTurn = new Map<string, SessionContextPolicy>();
 
 function rememberLineage(lineage: ContextOrchestratorLineage): void {
   lastLineage = lineage;
@@ -306,6 +324,51 @@ function rememberNativeNegotiation(
   negotiation: NativeContextNegotiation,
 ): void {
   if (turnId) nativeNegotiationByTurn.set(turnId, negotiation);
+}
+
+function rememberBackendPolicy(
+  turnId: string | undefined,
+  policy: SessionContextPolicy | undefined,
+): void {
+  if (!turnId) return;
+  if (policy) backendPolicyByTurn.set(turnId, policy);
+  else backendPolicyByTurn.delete(turnId);
+}
+
+function gateUnsupportedBackendCandidates(turnId: string): void {
+  const policy = backendPolicyByTurn.get(turnId);
+  if (!policy || policy.receipt.policyRollback) return;
+  const messageReplacement = policy.operations.find(
+    (entry) => entry.operation === "message-replacement",
+  );
+  if (
+    !messageReplacement ||
+    (messageReplacement.status !== "unsupported" && messageReplacement.status !== "ignored")
+  ) {
+    return;
+  }
+  const collection = getContextCandidateCollection(turnId);
+  if (!collection || collection.diagnostics.finalized) return;
+  const keptCandidates: typeof collection.candidates = [];
+  const keptLineageIndexes: typeof collection.candidateLineageIndexes = [];
+  for (let index = 0; index < collection.candidates.length; index += 1) {
+    const candidate = collection.candidates[index];
+    if (candidate && candidate.target === "message_replacement") {
+      const lineage = collection.lineage[collection.candidateLineageIndexes[index] ?? -1];
+      if (lineage) {
+        lineage.disposition = "skip";
+        lineage.charsRequested = 0;
+        lineage.charsApplied = 0;
+        lineage.reason = "skip-channel";
+        lineage.novelty = undefined;
+      }
+      continue;
+    }
+    keptCandidates.push(candidate);
+    keptLineageIndexes.push(collection.candidateLineageIndexes[index] ?? -1);
+  }
+  collection.candidates = keptCandidates;
+  collection.candidateLineageIndexes = keptLineageIndexes;
 }
 
 function gateBlockStoreInjectionForNativeContext(turnId: string): void {
@@ -348,6 +411,7 @@ export function resetContextOrchestratorLineageForTests(): void {
   lastLineage = null;
   lineageByTurn.clear();
   nativeNegotiationByTurn.clear();
+  backendPolicyByTurn.clear();
 }
 
 export type ContextOrchestratorCandidateInput = Omit<
@@ -435,6 +499,7 @@ export function finalizeContextOrchestratorTurn(params: {
 } {
   const wasFinalized = getContextCandidateCollection(params.turnId)?.diagnostics.finalized === true;
   gateBlockStoreInjectionForNativeContext(params.turnId);
+  gateUnsupportedBackendCandidates(params.turnId);
   const ledger = beginTurnInjectionBudget({ turnId: params.turnId });
   if (params.dcsProjectionEnabled === true) {
     reserveTurnInjectionCapacity(ledger, DCS_PROJECTION_CHANNELS, KNOWLEDGE_INJECTION_CHAR_BUDGET);
@@ -514,6 +579,19 @@ export function finalizeContextOrchestratorTurn(params: {
     turnLineage.candidates = collection.lineage;
     turnLineage.candidateDiagnostics = collection.diagnostics;
     turnLineage.totalCharsAdded = collection.diagnostics.charsApplied;
+    if (turnLineage.applicationReceipt) {
+      const projectedAnything =
+        collection.diagnostics.charsApplied > 0 || Boolean(projected.projection.messageReplacement);
+      const projectionStatus = projectedAnything ? "projected" : "not-projected";
+      turnLineage.applicationReceipt = {
+        ...turnLineage.applicationReceipt,
+        projectionStatus,
+        appliedOnWire:
+          turnLineage.applicationReceipt.wireStatus === "observed"
+            ? projectionStatus === "projected"
+            : null,
+      };
+    }
     for (const source of turnLineage.sources) {
       const entries = collection.lineage.filter((entry) => entry.sourceId === source.id);
       if (entries.length === 0) continue;
@@ -559,6 +637,7 @@ export function finalizeContextOrchestratorTurn(params: {
 export function endContextOrchestratorTurn(turnId: string): ContextCandidateCollection | undefined {
   lineageByTurn.delete(turnId);
   nativeNegotiationByTurn.delete(turnId);
+  backendPolicyByTurn.delete(turnId);
   return endContextCandidateCollection(turnId);
 }
 
@@ -741,9 +820,26 @@ export async function computeContextExtraSystemPrompt(
   const started = Date.now();
   const stagesRequested = resolveStages(options.stages);
   const log = options.log;
-  const nativeContext = resolveNativeContextNegotiation(cfg, input.nativeContextCapabilities);
+  const nativeContext = resolveNativeContextNegotiation(
+    cfg,
+    input.nativeContextCapabilities ?? input.backendContextPolicy?.explicitNativeCapabilities,
+  );
   const hasNativeDeclaration = nativeContext.nativeMemory || nativeContext.nativeContextGating;
   rememberNativeNegotiation(input.turnId, nativeContext);
+  const backendPolicy = input.backendContextPolicy
+    ? resolveBackendContextPolicy({
+        ...input.backendContextPolicy,
+        explicitNativeCapabilities:
+          input.backendContextPolicy.explicitNativeCapabilities ??
+          (hasNativeDeclaration
+            ? {
+                nativeMemory: nativeContext.nativeMemory,
+                nativeContextGating: nativeContext.nativeContextGating,
+              }
+            : undefined),
+      })
+    : undefined;
+  rememberBackendPolicy(input.turnId, backendPolicy);
   const lineage: ContextOrchestratorLineage = {
     unbudgeted: !input.turnId,
     turnId: input.turnId,
@@ -762,6 +858,9 @@ export async function computeContextExtraSystemPrompt(
     totalCharsAdded: 0,
     durationMs: 0,
     ...(hasNativeDeclaration ? { nativeContext } : {}),
+    ...(backendPolicy
+      ? { backendPolicy, applicationReceipt: structuredClone(backendPolicy.receipt) }
+      : {}),
   };
 
   const deferProjection = input.deferProjection === true && input.turnId !== undefined;

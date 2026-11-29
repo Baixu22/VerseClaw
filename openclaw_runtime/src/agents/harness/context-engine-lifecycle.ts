@@ -3,7 +3,12 @@
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { isDeepStrictEqual } from "node:util";
+import type { SessionContextApplicationReceipt } from "../../../../shared/types/session-effective-policy.js";
 import type { MemoryCitationsMode } from "../../config/types.memory.js";
+import {
+  inspectMultimodalMaterials,
+  resolveBackendContextPolicy,
+} from "../../context-engine/backend-capability-policy.js";
 import { collectCompassContext } from "../../context-engine/compass-context.js";
 import {
   contextMessageReplacementText,
@@ -15,6 +20,7 @@ import {
   finalizeContextOrchestratorTurn,
 } from "../../context-engine/context-orchestrator.js";
 import { isContextEnhancementKillSwitchEngaged } from "../../context-engine/enhancement-kill-switch.js";
+import { inspectContextEngineEffectiveState } from "../../context-engine/registry.js";
 import {
   beginTurnInjectionBudget,
   endTurnInjectionBudget,
@@ -22,6 +28,7 @@ import {
 import type {
   AssembleResult,
   ContextEngine,
+  ContextEngineHostCapability,
   ContextEngineProjectContextFile,
   ContextEngineRuntimeContext,
   ContextEngineSkillMetadata,
@@ -35,20 +42,47 @@ import {
 import { stripRuntimeContextCustomMessages } from "../internal-runtime-context.js";
 import type { AgentMessage } from "../runtime/index.js";
 import type { SessionWriteLockAcquireTimeoutConfig } from "../session-write-lock.js";
+import { getRegisteredAgentHarness } from "./registry.js";
 import type { AgentHarnessAttemptParams, AgentHarnessAttemptResult } from "./types.js";
 
 export type HarnessContextEngine = ContextEngine;
+
+type NativeContextProjectionKey = {
+  provider: string | null;
+  modelId: string | null;
+  capabilityGeneration: string | null;
+  multimodalDigest: string;
+};
 
 // Carry the existing turn owner across the SDK call without changing plugin
 // engine identity or making embedded assembly pay a second time.
 type NativeContextBudgetAttempt = {
   turnId: string;
   cfg: AgentHarnessAttemptParams["config"];
-  previous?: { original: AgentMessage[]; assembled: AssembleResult; admitted: AssembleResult };
+  provider: string | null;
+  modelId: string | null;
+  capabilityGeneration: string | null;
+  previous?: {
+    key: NativeContextProjectionKey;
+    original: AgentMessage[];
+    assembled: AssembleResult;
+    admitted: AssembleResult;
+  };
 };
 type NativeContextBudgetScope = {
+  turnId: string;
   cfg: AgentHarnessAttemptParams["config"];
-  admit: (original: AgentMessage[], assembled: AssembleResult) => AssembleResult;
+  backendId: string;
+  ownsNativeCompaction: boolean;
+  hostCapabilities: readonly ContextEngineHostCapability[];
+  provider: string | null;
+  modelId: string | null;
+  capabilityGeneration: string | null;
+  admit: (
+    original: AgentMessage[],
+    assembled: AssembleResult,
+    key?: NativeContextProjectionKey,
+  ) => AssembleResult;
 };
 // Source hosts and built plugin SDKs can load distinct module instances. Share
 // the scope, but route admission back to the attempt's original ledger owner.
@@ -58,6 +92,35 @@ const nativeContextBudgetGlobal = globalThis as typeof globalThis & {
 };
 const nativeContextBudget = (nativeContextBudgetGlobal[nativeContextBudgetKey] ??=
   new AsyncLocalStorage<NativeContextBudgetScope>());
+
+const harnessApplicationReceiptByTurn = new Map<string, SessionContextApplicationReceipt>();
+let lastHarnessApplicationReceipt: SessionContextApplicationReceipt | null = null;
+
+function recordHarnessApplicationReceipt(
+  turnId: string | undefined,
+  receipt: SessionContextApplicationReceipt,
+): void {
+  lastHarnessApplicationReceipt = receipt;
+  if (turnId) {
+    harnessApplicationReceiptByTurn.set(turnId, receipt);
+  }
+}
+
+export function getHarnessContextApplicationReceipt(
+  turnId: string,
+): SessionContextApplicationReceipt | undefined {
+  const receipt = harnessApplicationReceiptByTurn.get(turnId);
+  return receipt ? structuredClone(receipt) : undefined;
+}
+
+export function getLastHarnessContextApplicationReceipt(): SessionContextApplicationReceipt | null {
+  return lastHarnessApplicationReceipt ? structuredClone(lastHarnessApplicationReceipt) : null;
+}
+
+export function resetHarnessContextApplicationReceiptsForTests(): void {
+  harnessApplicationReceiptByTurn.clear();
+  lastHarnessApplicationReceipt = null;
+}
 
 export async function runWithHarnessContextBudget(
   params: AgentHarnessAttemptParams,
@@ -82,11 +145,34 @@ export async function runWithHarnessContextBudget(
       cfg: params.config,
       seal: false,
     }).projection.systemPromptAddition;
-    const attempt: NativeContextBudgetAttempt = { turnId, cfg: params.config };
+    const backendId = params.agentHarnessId?.trim() || "native";
+    const registeredHarness = getRegisteredAgentHarness(backendId)?.harness;
+    const ownsNativeCompaction = registeredHarness
+      ? typeof registeredHarness.compact === "function"
+      : false;
+    const hostCapabilities = registeredHarness?.contextEngineHostCapabilities ?? [];
+    const capabilityGeneration =
+      typeof (params as { capabilityGeneration?: unknown }).capabilityGeneration === "string"
+        ? ((params as { capabilityGeneration?: string }).capabilityGeneration ?? null)
+        : null;
+    const attempt: NativeContextBudgetAttempt = {
+      turnId,
+      cfg: params.config,
+      provider: params.provider ?? null,
+      modelId: params.modelId ?? null,
+      capabilityGeneration,
+    };
     return await nativeContextBudget.run(
       {
+        turnId,
         cfg: params.config,
-        admit: (original, assembled) => admitNativeAssembly(attempt, original, assembled),
+        backendId,
+        ownsNativeCompaction,
+        hostCapabilities,
+        provider: params.provider ?? null,
+        modelId: params.modelId ?? null,
+        capabilityGeneration,
+        admit: (original, assembled, key) => admitNativeAssembly(attempt, original, assembled, key),
       },
       () =>
         run({
@@ -106,12 +192,21 @@ function admitNativeAssembly(
   scope: NativeContextBudgetAttempt,
   original: AgentMessage[],
   assembled: AssembleResult,
+  key?: NativeContextProjectionKey,
 ): AssembleResult {
+  const normalizedKey: NativeContextProjectionKey = key ?? {
+    provider: scope.provider,
+    modelId: scope.modelId,
+    capabilityGeneration: scope.capabilityGeneration,
+    multimodalDigest: inspectMultimodalMaterials(original).digest,
+  };
   const previous = scope.previous;
-  // A native startup retry may request the same projection again. Reuse only
-  // byte-equivalent input/output; never charge it twice or reuse a stale plan.
+  // A native startup retry may request the same projection again. Reuse only when
+  // model, capability generation, multimodal digest, and input/output are identical;
+  // model/generation/multimodal changes must recompute budget and available ops.
   if (
     previous &&
+    isDeepStrictEqual(previous.key, normalizedKey) &&
     isDeepStrictEqual(previous.original, original) &&
     isDeepStrictEqual(previous.assembled, assembled)
   ) {
@@ -166,7 +261,7 @@ function admitNativeAssembly(
       ? undefined
       : assembled.contextProjection,
   };
-  scope.previous = structuredClone({ original, assembled, admitted });
+  scope.previous = structuredClone({ key: normalizedKey, original, assembled, admitted });
   return admitted;
 }
 
@@ -230,20 +325,65 @@ export async function assembleHarnessContextEngine(params: {
   citationsMode?: MemoryCitationsMode;
   modelId: string;
   prompt?: string;
+  provider?: string;
+  capabilityGeneration?: string | null;
+  previousCapabilityGeneration?: string | null;
+  wireObserved?: boolean;
+  usageObserved?: boolean;
+  actualTokens?: number | null;
+  actualCostUsd?: number | null;
+  policyDisabled?: boolean;
 }) {
   if (!params.contextEngine) {
     return undefined;
   }
   const messages = stripRuntimeContextCustomMessages(params.messages);
   const scope = nativeContextBudget.getStore();
+  const multimodal = inspectMultimodalMaterials(messages);
+  const policyDisabled = params.policyDisabled === true;
+  const effectiveTokenBudget =
+    policyDisabled
+      ? params.tokenBudget
+      : typeof params.tokenBudget === "number" && Number.isFinite(params.tokenBudget)
+      ? Math.max(0, params.tokenBudget - multimodal.reservedTokens)
+      : params.tokenBudget;
+  const effectiveProvider = params.provider ?? scope?.provider ?? null;
+  const effectiveCapabilityGeneration =
+    params.capabilityGeneration !== undefined
+      ? params.capabilityGeneration
+      : (scope?.capabilityGeneration ?? null);
   if (scope && isContextEnhancementKillSwitchEngaged(scope.cfg)) {
+    const engineState = inspectContextEngineEffectiveState(params.contextEngine);
+    const policy = resolveBackendContextPolicy({
+      runtime: scope.backendId,
+      kind: scope.backendId === "openclaw" ? "openclaw" : "native",
+      ownsNativeCompaction: scope.ownsNativeCompaction,
+      hostCapabilities: scope.hostCapabilities,
+      provider: effectiveProvider,
+      model: params.modelId,
+      observedProvider: scope.provider,
+      observedModel: scope.modelId,
+      capabilityGeneration: effectiveCapabilityGeneration,
+      previousCapabilityGeneration: params.previousCapabilityGeneration ?? null,
+      generationState: effectiveCapabilityGeneration ? "effective" : "unverified",
+      contextEngine: engineState,
+      baseContextTokens: params.tokenBudget ?? null,
+      messages,
+      projectionStatus: "skipped",
+      wireObserved: params.wireObserved === true,
+      usageObserved: params.usageObserved === true,
+      actualTokens: params.actualTokens ?? null,
+      actualCostUsd: params.actualCostUsd ?? null,
+      policyDisabled: params.policyDisabled === true,
+    });
+    recordHarnessApplicationReceipt(scope.turnId, policy.receipt);
     return { messages, estimatedTokens: 0 };
   }
   const result = await params.contextEngine.assemble({
     sessionId: params.sessionId,
     sessionKey: params.sessionKey,
     messages: scope ? structuredClone(messages) : messages,
-    tokenBudget: params.tokenBudget,
+    tokenBudget: effectiveTokenBudget,
     ...(params.availableTools ? { availableTools: params.availableTools } : {}),
     ...(params.activeTools ? { activeTools: params.activeTools } : {}),
     ...(params.projectContextFiles ? { projectContextFiles: params.projectContextFiles } : {}),
@@ -253,7 +393,42 @@ export async function assembleHarnessContextEngine(params: {
     ...(params.prompt !== undefined ? { prompt: params.prompt } : {}),
   });
   const assembled = ensureAssembleResultShape(result, params.contextEngine.info.id);
-  return scope ? scope.admit(messages, assembled) : assembled;
+  const admitted = scope
+    ? scope.admit(messages, assembled, {
+        provider: effectiveProvider,
+        modelId: params.modelId,
+        capabilityGeneration: effectiveCapabilityGeneration,
+        multimodalDigest: multimodal.digest,
+      })
+    : assembled;
+  const engineState = inspectContextEngineEffectiveState(params.contextEngine);
+  const projected =
+    Boolean(admitted.systemPromptAddition?.trim()) ||
+    !isDeepStrictEqual(messages, admitted.messages);
+  const policy = resolveBackendContextPolicy({
+    runtime: scope?.backendId ?? "openclaw",
+    kind: scope && scope.backendId !== "openclaw" ? "native" : "openclaw",
+    ownsNativeCompaction: scope ? scope.ownsNativeCompaction : false,
+    hostCapabilities: scope?.hostCapabilities,
+    provider: effectiveProvider,
+    model: params.modelId,
+    observedProvider: scope?.provider ?? effectiveProvider,
+    observedModel: scope?.modelId ?? params.modelId,
+    capabilityGeneration: effectiveCapabilityGeneration,
+    previousCapabilityGeneration: params.previousCapabilityGeneration ?? null,
+    generationState: effectiveCapabilityGeneration ? "effective" : "unverified",
+    contextEngine: engineState,
+    baseContextTokens: params.tokenBudget ?? null,
+    messages,
+    projectionStatus: projected ? "projected" : "not-projected",
+    wireObserved: params.wireObserved === true,
+    usageObserved: params.usageObserved === true,
+    actualTokens: params.actualTokens ?? null,
+    actualCostUsd: params.actualCostUsd ?? null,
+    policyDisabled: params.policyDisabled === true,
+  });
+  recordHarnessApplicationReceipt(scope?.turnId, policy.receipt);
+  return admitted;
 }
 
 /**
@@ -443,7 +618,21 @@ export async function runHarnessContextEngineMaintenance(params: {
   executionMode?: "foreground" | "background";
   onDeferredMaintenance?: (promise: Promise<void>) => void;
   config?: SessionWriteLockAcquireTimeoutConfig;
+  /** True when a native backend already owns compaction for this session. */
+  ownsNativeCompaction?: boolean;
 }) {
+  const scope = nativeContextBudget.getStore();
+  if (
+    params.reason === "compaction" &&
+    (params.ownsNativeCompaction === true || scope?.ownsNativeCompaction === true)
+  ) {
+    return {
+      changed: false,
+      bytesFreed: 0,
+      rewrittenEntries: 0,
+      reason: "native-backend-owns-compaction-no-dual-owner",
+    };
+  }
   return await runContextEngineMaintenance({
     contextEngine: params.contextEngine,
     sessionId: params.sessionId,
