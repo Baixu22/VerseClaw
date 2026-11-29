@@ -314,8 +314,11 @@ describe('bounded Project RAG Research controller', () => {
   });
   it('clears source-derived output after an owner scope change', async () => {
     let reads = 0;
-    const result = await run({ assertScope: async () => { if (++reads > 3) throw new Error('Workspace changed'); } });
+    const result = await run({ assertScope: async () => { if (++reads > 3) throw new Error('Workspace changed'); },
+      retrieve: async () => ({ evidence: [evidence('port')], partial: false,
+        trace: { route: 'wiki.retrieve', status: 'complete' } }) });
     expect(result.stopReason).toBe('scope-changed'); expect(result.evidence).toEqual([]); expect(result.coverage).toEqual([]); expect(result.graph.edges).toEqual([]);
+    expect(result.steps).toEqual([]);
   });
   it('bounds owner links to two hops, ignores external and escaping paths, and returns graph truncation', async () => {
     const initial = evidence('root', Array.from({ length: 40 }, (_, index) => `[guide${index}](g${index}.md)`).join('\n') + '\n[external](https://example.org/x.md)\n[escape](../../x.md)');
