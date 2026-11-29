@@ -80,6 +80,11 @@ import type { SessionCollaborationQuery, SessionCollaborationPage } from '../typ
 import type { SessionCollaborationWatch, SessionCollaborationWatchResult } from '../types/session-collaboration-watch';
 import type { SessionCollaborationMessageInput, SessionCollaborationMessageReceipt, SessionCollaborationMessageQuery, SessionCollaborationMessagePage } from '../types/session-collaboration-message';
 import type { AutonomySessionScope } from '../types/identity-scope';
+import type { SessionCollaborationTaskContext } from '../types/session-collaboration-context';
+import type { SessionCollaborationHints } from '../types/session-collaboration-hints';
+import type { SessionCollaborationMaterialPage, SessionCollaborationMaterialPresentation, SessionCollaborationMaterialQuery } from '../types/session-collaboration-material';
+import type { SessionCollaborationUsage, SessionCollaborationUsageQuery } from '../types/session-collaboration-usage';
+import type { SessionCollaborationResourceQuery, SessionCollaborationResources } from '../types/session-collaboration-resources';
 import type {
   SessionDelegationPayload,
   SessionDelegationResult,
@@ -5991,6 +5996,8 @@ export type HostApiContract = {
     snapshot: (payload: SessionActivitySnapshotPayload) => SessionActivitySnapshotResult;
     read: (payload: SessionActivityReadQuery) => SessionActivitySnapshotResult;
     query: (payload: SessionCollaborationQuery) => SessionCollaborationQueryResult;
+    modelUsage: (payload: SessionCollaborationUsageQuery) => HostSuccess & { usage: SessionCollaborationUsage };
+    resources: (payload: SessionCollaborationResourceQuery) => HostSuccess & { resources: SessionCollaborationResources };
     watch: (payload: SessionCollaborationWatch) => HostSuccess & { watch: SessionCollaborationWatchResult };
     cancelWatch: (payload: { id: string; query: SessionCollaborationQuery }) => HostSuccess & { cancelled: boolean };
   };
@@ -6319,6 +6326,10 @@ export type HostApiContract = {
   };
   sessions: {
     collaborationSender: () => HostSuccess & { source: { scope: AutonomySessionScope; name: string } | null; reason?: string };
+    collaborationContext: (payload: SessionCollaborationQuery) => HostSuccess & { taskContext: SessionCollaborationTaskContext };
+    collaborationHints: (payload: SessionCollaborationQuery) => HostSuccess & { hints: SessionCollaborationHints };
+    collaborationMaterials: (payload: SessionCollaborationMaterialQuery) => HostSuccess & { materials: SessionCollaborationMaterialPage };
+    presentCollaborationMaterial: (payload: SessionCollaborationMaterialPresentation) => HostSuccess & { recorded: boolean };
     collaborationMessages: (payload: SessionCollaborationMessageQuery) => HostSuccess & { messages: SessionCollaborationMessagePage };
     sendCollaborationMessage: (payload: SessionCollaborationMessageInput & { expectedSource: AutonomySessionScope }) => HostSuccess & { receipt: SessionCollaborationMessageReceipt | null; phase: SessionCollaborationMessageReceipt['phase']; error?: string };
     delegate: (payload: SessionDelegationPayload) => SessionDelegationResult;

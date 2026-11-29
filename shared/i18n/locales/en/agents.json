@@ -1,5 +1,101 @@
 {
     "collaboration": {
+        "budget": {
+            "disabled": "Budget disabled",
+            "scopes": {
+                "host": "Host",
+                "project": "Project",
+                "session": "Session"
+            },
+            "spentTokens": "Spent tokens",
+            "heldTokens": "Held tokens",
+            "spentCost": "Known spent (USD)",
+            "heldCost": "Known held (USD)",
+            "activeCalls": "Active calls",
+            "unknownUsage": "Calls with unknown usage",
+            "unknownCost": "Calls with unknown cost",
+            "admission": "Admission",
+            "admissionStates": {
+                "fenced": "Closed to new permits",
+                "waiting": "Waiting",
+                "active": "Active permits",
+                "idle": "No active or waiting permits"
+            },
+            "rejectedWhileFenced": "Rejected while closed"
+        },
+        "resourceDetails": {
+            "shared": "Shared",
+            "reservations": "Reserved ports",
+            "count": "Count",
+            "rss": "Resident memory",
+            "cpu": "CPU",
+            "activePermits": "Active permits",
+            "waiters": "Waiting",
+            "pids": "Process IDs",
+            "kinds": {
+                "process": "Process tree",
+                "terminal": "Terminals",
+                "browser": "Browser sessions",
+                "background-port": "Observed ports",
+                "worktree": "Managed worktrees",
+                "admission-permit": "Execution admission",
+                "provider": "Provider budget",
+                "durable-helper": "Background helpers",
+                "shared-gateway": "Gateway process"
+            }
+        },
+        "usage": {
+            "timingTitle": "Task phases",
+            "phaseNames": {
+                "queue": "Queue",
+                "execution": "Execution",
+                "verification": "Verification",
+                "recovery": "Recovery"
+            },
+            "title": "Model usage",
+            "session": "Session transcript",
+            "task": "Task subtree",
+            "run": "Current or last recorded run",
+            "calls": "Observed calls",
+            "tokens": "Tokens",
+            "knownTokens": "Known tokens",
+            "cacheRead": "Cache reads",
+            "cacheWrite": "Cache writes",
+            "cost": "Estimated cost (USD)",
+            "subtotal": "Known cost subtotal (USD)",
+            "missingUsage": "Calls with missing usage",
+            "missingPrice": "Calls with missing price",
+            "conflict": "Conflicting observations",
+            "coordination": "Coordination",
+            "observations": "Recent calls for this session",
+            "attempt": "Attempt {{attempt}}",
+            "callTokens": "{{tokens}} tokens",
+            "priceVersion": "Price version",
+            "priceVersions": "Price versions"
+        },
+        "materials": {
+            "title": "Shared materials",
+            "filter": "Task, file, topic, or evidence",
+            "search": "Search",
+            "empty": "No matching materials. Try a different task, file, or topic.",
+            "unavailable": "The material source is unavailable.",
+            "moreToRead": "Continue to the next page to search the remaining sources.",
+            "version": "Version {{version}} · Task revision {{revision}}",
+            "evidence": "Evidence",
+            "changed": "Material status changed to {{state}}.",
+            "related": "Related version",
+            "retained": "Retained evidence",
+            "states": {
+                "claim": "Claim",
+                "evidence-backed": "Evidence-backed",
+                "expired": "Expired",
+                "stale": "Stale",
+                "superseded": "Superseded",
+                "revoked": "Revoked",
+                "conflict": "Conflict",
+                "unknown": "Source unknown"
+            }
+        },
         "messages": {
             "title": "Messages and replies",
             "from": "From",
@@ -35,7 +131,8 @@
                 "replied": "Replied",
                 "rejected": "Rejected",
                 "expired": "Expired"
-            }
+            },
+            "recoverySaveFailed": "Recovery storage is unavailable. Your draft is kept in this page; sending is paused until it can be saved."
         },
         "controls": {
             "title": "Original session controls",
@@ -93,6 +190,94 @@
             "actions": "Actions",
             "origin": "Origin",
             "execution": "Execution domain"
+        },
+        "hints": {
+            "title": "Coordination hints",
+            "description": "Read task and admission observations. Open the original task to take an action; its owner checks current eligibility.",
+            "observedAt": "Observed at {{time}}",
+            "writer": "Recorded writer: {{session}} · epoch {{epoch}} · {{state}} · lease ends {{time}}",
+            "writerUnknown": "No writer receipt is available.",
+            "pending": "{{count}} task operations await settlement.",
+            "dependencies": "Prerequisites not yet accepted",
+            "noTask": "No task is currently linked to this session.",
+            "role": {
+                "observer": "This session has a read-only task reference.",
+                "bound": "This session is linked to the recorded task writer."
+            },
+            "relation": {
+                "same-task": "You and this session refer to the same task revision.",
+                "shared-artifact": "Both tasks recorded these file paths. Check each task before coordinating writes.",
+                "different": "The current task references are distinct.",
+                "unknown": "A comparison with your active task is unavailable."
+            },
+            "claim": {
+                "active": "active",
+                "paused": "paused",
+                "recovery_required": "recovery required",
+                "released": "released"
+            },
+            "taskState": {
+                "ready": "ready",
+                "doing": "in progress",
+                "paused": "paused",
+                "review": "in review",
+                "cancelling": "cancelling",
+                "done": "accepted",
+                "cancelled": "cancelled",
+                "unknown": "unknown"
+            },
+            "admission": {
+                "fenced": "Admission is fenced: {{active}} active permits; {{waiting}} drain waiters.",
+                "observed": "Admission observation: {{active}} active permits; {{waiting}} drain waiters."
+            },
+            "taskUnavailable": "TaskSystem is unavailable; the task association is unknown."
+        },
+        "continuity": {
+            "title": "Continuity and recovery",
+            "description": "References retain their original version and source. Access and execution permissions are checked by their owners.",
+            "bounded": "Only the most recent references are shown.",
+            "material": "Read {{id}} · v{{version}}",
+            "task": "Task {{id}} · revision {{revision}}",
+            "pending": "Awaiting creation",
+            "draftRetained": "Original draft retained",
+            "firstSend": "First delivery",
+            "checkout": "Checkout reference",
+            "open": "Open session and recovery",
+            "kind": {
+                "fork": "Fork",
+                "handoff": "Handoff",
+                "migration": "Execution migration"
+            },
+            "phase": {
+                "creating": "Creating",
+                "ready": "Ready",
+                "sending": "Sending",
+                "accepted": "Accepted",
+                "sent": "Sent",
+                "failed": "Failed",
+                "unknown": "Outcome unknown",
+                "intent": "Intent recorded",
+                "fenced": "Fenced",
+                "drained": "Drained",
+                "reserved": "Reserved",
+                "session-committed": "Session moved",
+                "task-committed": "Task transferred",
+                "binding-committed": "Binding saved",
+                "confirmed": "Confirmed"
+            }
+        },
+        "recovery": {
+            "title": "Saved drafts in this window ({{count}})",
+            "description": "Drafts keep their original source, target and session generation. Discarding removes this local copy; it does not cancel a sent message.",
+            "discard": "Discard saved draft",
+            "watchSaveFailed": "The notification cursor could not be saved, so this subscription is paused. Reopen the detail or reconnect to retry; a displayed notification may be replayed.",
+            "phases": {
+                "draft": "Draft",
+                "sending": "Sending",
+                "unknown": "Delivery unknown",
+                "retry": "Original message ready to retry"
+            },
+            "receipt": "Original receipt: {{state}}"
         }
     },
     "title": "Agents",

@@ -31,7 +31,9 @@ Trajectory reads prepare their session data when requested; closing a connection
 
 Git initialization and worktree creation or switching are available inside the project menu, alongside the existing workspace choices.
 
-Session tools support bounded discovery and read-only details for other sessions, including task goals, run references, observed actions and source availability. See [Sessions](docs/modules/sessions.md).
+Session tools support bounded discovery and read-only details for other sessions, including task goals, run references, observed actions and source availability. Task writers can publish versioned findings and artifact references with evidence. Shared materials are searchable in the current workspace, with exact version changes and model use recorded by their owners. Conflict history is bounded, and incomplete reads remain unknown. See [Sessions](docs/modules/sessions.md).
+
+The collaboration detail shows model usage by session generation, task subtree, and original run, along with resource owners, task phases, and separate host, project, and session budgets. [Session activity](docs/modules/sessions.md).
 
 Session controls retain drafts and show outcomes confirmed by their owners. Archive settings lists interrupted archive, restore and delete operations and continues the saved operation. Context changes verify the session generation; Storage preserves checkouts owned by tasks or sessions. Checkpoint recovery sends the current session generation and uses the conversation’s recorded working directory. Chat reads current connection readiness and session controls from the Gateway after reload.
 
@@ -85,6 +87,10 @@ Verse Claw is an Electron desktop application built on an embedded OpenClaw runt
 This repository is more than a renderer wrapper. It contains the React UI, Electron Main host, typed cross-process contracts, the vendored OpenClaw runtime, VerseBrowser, the VerseShell execution foundation, retired VToken source, executable Harness specifications and the build/evidence/release pipeline.
 
 > **Current status:** `0.4.9-alpha.0`, controlled preview. Windows x64 local workflows are the primary acceptance target. macOS/Linux have build targets, but platform-specific runtime validation is separate. Release, GA, live readiness and product approval are not implied by component graduation or agent-driven evidence.
+
+
+Session reads recheck access before returning results and discard collected details when access is withdrawn during a read.
+
 
 ## What is in the product
 
@@ -446,3 +452,13 @@ Manual compression becomes available after the current session's runs and lifecy
 Global-session forks and command hooks use the selected agent, or the configured default agent when none is selected.
 
 Initial and updated compaction summaries preserve active user-designated statements as complete verbatim lines. The [2026-11-16 recovery acceptance](harness/specs/fixtures/recovery-contract-eval/ga-20261106/final-candidate-6115256e-20261116/REPORT.zh-CN.md) records 505 passing regression executions, 120/120 preserved facts and 15/15 correct candidate fault outcomes; two legacy runs match all 15 slots. GA remains NO_GO: recovery P50/P95 is 17.439/83.204 seconds, and the build timing and source LOC gates fail.
+
+Coordination hints in session details show original task prerequisites, recorded writer leases, shared artifact references, and admission observations. Open the original task to act; passive reads do not acquire work or dispatch models.
+
+Forks and task transfers retain bounded references to the original collaboration material versions. Session details show their sources and the existing handoff or migration stage, with links to inspect the material and resume through the original session controls.
+
+Reloading the same app window restores collaboration drafts and acknowledged watch cursors. An interrupted send resumes as an unknown result and reads its original receipt before retrying. Materials are reread after reconnect or reader changes; stale source contents are cleared.
+
+Saved drafts remain inspectable with their original session generations and can be discarded explicitly. A failed notification cursor save pauses that subscription and shows a recovery warning.
+
+Collaboration message reads use the active desktop session identity. Navigation or a session reset invalidates in-flight message, task-context and material reads, including a switch away and back.

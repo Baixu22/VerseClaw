@@ -50,6 +50,8 @@ import { recordPermissionDecisionEvent } from './permissions-api';
 import { commitTaskLedgerEvents, normalizeTaskLedgerWorkspaceId } from './task-ledger-service';
 import { normalizeRunScope, normalizeTaskReference } from '@shared/types/identity-scope';
 import type { SessionHandoffOperation } from '@shared/types/session-handoff';
+import type { AutonomySessionScope } from '@shared/types/identity-scope';
+import type { CollaborationContinuityOperation } from '@shared/types/session-collaboration-continuity';
 import type { ExecutionMigrationOperation, WorkspaceExecutionMigrationPayload } from '@shared/types/execution-migration';
 import {
   parseSessionTaskEffectRequest,
@@ -70,14 +72,14 @@ const workspaceNavigationObservers=new Set<()=>void>();
 export function observeWorkspaceNavigation(observer:()=>void):()=>void {
   workspaceNavigationObservers.add(observer);return()=>{workspaceNavigationObservers.delete(observer);};
 }
-function publishWorkspaceNavigation(before:WorkspaceProfile[],after:WorkspaceProfile[]) {
+function publishWorkspaceNavigation(before:WorkspaceProfile[],after:WorkspaceProfile[],activeWorkspaceChanged:boolean) {
   const navigation=(profiles:WorkspaceProfile[])=>JSON.stringify(profiles.map(profile=>({
     id:profile.id,name:profile.name,rootPath:profile.rootPath,activeSessionKey:profile.activeSessionKey,
     sessionKeys:Object.keys(profile.sessionStates??{}).sort(),agentBindings:profile.agentBindings,
     bindingKeys:Object.keys(profile.coordinatorBindings??{}).sort(),coordinator:profile.projectCoordinatorSessionKey,
     folders:profile.sessionFolders,assignments:profile.sessionFolderAssignments,archived:profile.archivedSessionKeys,
   })));
-  if(navigation(before)!==navigation(after))for(const observer of workspaceNavigationObservers)observer();
+  if(activeWorkspaceChanged||navigation(before)!==navigation(after))for(const observer of workspaceNavigationObservers)observer();
 }
 
 type WorkspaceCreateBody = {
@@ -500,6 +502,7 @@ async function writeDocument(document: WorkspaceStoreDocument, coordinatorMutati
   // A UI-state save may have read before a writer claim was issued. Only the
   // serialized coordinator owner replaces its own fields.
   const current = (store.get('profiles') ?? []) as WorkspaceProfile[];
+  const previousActiveWorkspaceId = store.get('activeWorkspaceId');
   const profiles = coordinatorMutation ? current.map((profile) => {
     const updated = document.profiles.find((entry) => entry.id === profile.id);
     if (!updated) return profile;
@@ -518,7 +521,7 @@ async function writeDocument(document: WorkspaceStoreDocument, coordinatorMutati
   });
   store.set('profiles', profiles);
   if (!coordinatorMutation) store.set('activeWorkspaceId', document.activeWorkspaceId);
-  publishWorkspaceNavigation(current,profiles);
+  publishWorkspaceNavigation(current,profiles,previousActiveWorkspaceId!==store.get('activeWorkspaceId'));
 }
 
 function toSnapshot(document: WorkspaceStoreDocument): WorkspaceSnapshot {
@@ -732,6 +735,33 @@ export async function readWorkspaceHandoffOperation(input: {
   return operations.toSorted((left, right) => right.createdAt.localeCompare(left.createdAt))[0] ?? null;
 }
 
+export async function readWorkspaceCollaborationContinuity(scope: AutonomySessionScope): Promise<CollaborationContinuityOperation[]> {
+  const document = await readDocument();
+  const entries: Array<{ at: string; value: CollaborationContinuityOperation }> = [];
+  const checkout = (root: string) => createHash('sha256').update(root).digest('hex').slice(0, 16);
+  for (const profile of document.profiles) {
+    if (profile.id === scope.workspaceId) for (const operation of Object.values(profile.handoffOperations ?? {})) {
+      if ((operation.sourceSessionKey !== scope.sessionKey || operation.sourceGeneration !== scope.sessionGeneration)
+        && (operation.sessionKey !== scope.sessionKey || operation.sessionGeneration !== scope.sessionGeneration)) continue;
+      entries.push({ at: operation.updatedAt, value: { kind: 'handoff', id: operation.id, phase: operation.phase,
+        sourceWorkspaceId: operation.workspaceId, targetWorkspaceId: operation.workspaceId,
+        sourceSessionKey: operation.sourceSessionKey, sourceGeneration: operation.sourceGeneration,
+        sessionKey: operation.sessionKey, generation: operation.sessionGeneration, draftRetained: Boolean(operation.draftInput),
+        firstSendIdempotencyKey: operation.firstSendIdempotencyKey, ...(operation.receipt ? { run: operation.receipt.run } : {}) } });
+    }
+    for (const operation of Object.values(profile.executionMigrations ?? {})) {
+      if (operation.sessionKey !== scope.sessionKey || !((operation.workspaceId === scope.workspaceId && operation.sourceGeneration === scope.sessionGeneration)
+        || (operation.targetWorkspaceId === scope.workspaceId && operation.targetGeneration === scope.sessionGeneration))) continue;
+      entries.push({ at: operation.updatedAt, value: { kind: 'migration', id: operation.id, phase: operation.phase,
+        sourceWorkspaceId: operation.workspaceId, targetWorkspaceId: operation.targetWorkspaceId,
+        sourceSessionKey: operation.sessionKey, sourceGeneration: operation.sourceGeneration,
+        sessionKey: operation.sessionKey, generation: operation.targetGeneration, draftRetained: false,
+        sourceCheckout: checkout(operation.sourceRoot), targetCheckout: checkout(operation.targetRoot) } });
+    }
+  }
+  return [...new Map(entries.sort((a, b) => b.at.localeCompare(a.at)).map(item => [item.value.kind + ':' + item.value.id, item.value])).values()].slice(0, 8);
+}
+
 export async function updateWorkspaceHandoffOperation(
   workspaceId: string,
   operationId: string,
@@ -826,6 +856,7 @@ async function migrateWorkspaceExecution(ctx: WorkspacesApiContext, input: Works
       }]});
       const store=await getWorkspaceStore();
       const latest=(store.get('profiles')??[]) as WorkspaceProfile[];
+      const previousActiveWorkspaceId=store.get('activeWorkspaceId');
       const sourceState=source.sessionStates?.[operation.sessionKey]??{};
       const activate=active&&store.get('activeWorkspaceId')===source.id&&source.activeSessionKey===operation.sessionKey;
       const profiles=latest.map(profile=>{
@@ -854,7 +885,7 @@ async function migrateWorkspaceExecution(ctx: WorkspacesApiContext, input: Works
       }
       store.set('profiles',profiles);
       if(activate)store.set('activeWorkspaceId',target.id);
-      publishWorkspaceNavigation(latest,profiles);
+      publishWorkspaceNavigation(latest,profiles,previousActiveWorkspaceId!==store.get('activeWorkspaceId'));
       return binding;
     },
   },ctx.gatewayManager);
