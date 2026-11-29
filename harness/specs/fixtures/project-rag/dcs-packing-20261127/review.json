@@ -1,0 +1,71 @@
+{
+  "schema": "G2DevelopmentReview/v1",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "base": "f4eebff90e7d9fe7d4bdd1dd261ef3f00dd4f50b",
+  "sourceDigests": {
+    "openclaw_runtime/src/context-engine/chat-knowledge-intent.ts": "85675cc563e0f84fdaffb923a67901f5f52295a72cab6cadc0c3dea9ebf0cf57",
+    "openclaw_runtime/src/context-engine/project-rag-packing.ts": "01b209f75e5481e6cb6690d55858406189957041689418e567fd968a6b57fff3",
+    "openclaw_runtime/src/context-engine/project-rag-packing.test.ts": "f517f19b6981e71bdba6d3e44c5a12042a410003f9a79f598488aa3e6785fa23",
+    "scripts/knowledge-rag-evidence-units.ts": "9a72653c51a5fbb753bc15385fc421d51038e88f069fa5929c64b257e97a453a"
+  },
+  "reviews": [
+    {
+      "agent": "g2_dcs_design",
+      "result": "no-actionable-findings",
+      "scope": "Formatter, packer, tests, owner evaluator, production caller, text consumer, DCS charge and retained manifest",
+      "testsRunByReviewer": false,
+      "observations": [
+        "full-v1 production default unchanged",
+        "compact requires matching owner snapshot and rechecks admission",
+        "complete SourceRef JSON, citations, exact body and atomic conflicts retained",
+        "messageText narrows AgentMessage and preserves exact assertions"
+      ]
+    },
+    {
+      "agent": "g2_dcs_experiment_review",
+      "result": "no-actionable-findings",
+      "scope": "Four-arm script and development replay artifacts",
+      "testsRunByReviewer": false,
+      "readback": {
+        "rows": 108,
+        "messages": 626,
+        "oldArmReproductions": 54,
+        "historicalMessages": 27,
+        "sameProfilePairs": 54,
+        "coverageChecks": 432,
+        "coverageMismatches": 0,
+        "inputDigests": 90
+      },
+      "observations": [
+        "Same-profile comparisons isolate prompt packaging",
+        "QA-06-2 full support restored at 5833 chars",
+        "QA-01-2 partial support restored at 5726 chars",
+        "final input hash invariant present; clean-candidate rerun required"
+      ]
+    }
+  ],
+  "candidate": "37cacf6591394c1c64b85dbf2c1c77de1035c159",
+  "finalArtifactReadback": {
+    "actor": "codex-rag-optimization",
+    "result": "passed",
+    "candidate": "37cacf6591394c1c64b85dbf2c1c77de1035c159",
+    "reportDigest": "sha256:fd63a9dd5319e508d4837e4654ba641013ac65d61dba2aca073309154e5780a7",
+    "terminalDigest": "sha256:c43bab06d4a4b7fbbe05180e016bef8c3400155669df622163b79de71c225904"
+  },
+  "finalIndependentReadback": {
+    "reviewer": "g2_dcs_experiment_review",
+    "model": "ccs-ai/gpt-6.1-sol",
+    "driven_by": "agent",
+    "candidate": "37cacf6591394c1c64b85dbf2c1c77de1035c159",
+    "result": "passed",
+    "sourceCommitBlobMatches": 14,
+    "stepLogDigestMatches": 12,
+    "testsPassed": 36,
+    "experimentRows": 108,
+    "messages": 626,
+    "inputDigestMatches": 90,
+    "reportDigest": "sha256:fd63a9dd5319e508d4837e4654ba641013ac65d61dba2aca073309154e5780a7",
+    "terminalDigest": "sha256:c43bab06d4a4b7fbbe05180e016bef8c3400155669df622163b79de71c225904"
+  }
+}

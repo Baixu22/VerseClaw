@@ -100,6 +100,9 @@ export interface MemorySearchManager {
       sessionKey?: string;
       qmdSearchModeOverride?: "query" | "search" | "vsearch";
       onDebug?: (debug: MemorySearchRuntimeDebug) => void;
+      /** Cancellation for this search request. */
+      signal?: AbortSignal;
+      /** Limit consideration to these enabled chunk sources. */
       sources?: MemorySource[];
     },
   ): Promise<MemorySearchResult[]>;

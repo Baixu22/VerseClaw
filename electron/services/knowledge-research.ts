@@ -1,7 +1,8 @@
 import type { GatewayManager } from '../gateway/manager';
 import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import type { KnowledgeSourceRef } from '../../shared/host-api/contract';
-import type { KnowledgeResearchPayload, KnowledgeResearchRequestPayload, ResearchEvidence, ResearchResultV1 } from '../../shared/knowledge/research';
+import type { KnowledgeResearchPayload, KnowledgeResearchRequestPayload, ResearchEvidence, ResearchResultV1,
+  ResearchRetrievalTraceV1 } from '../../shared/knowledge/research';
 import { isMemorySourceRef } from '../../shared/knowledge/memory';
 import { isExperienceSourceRef } from '../../shared/knowledge/experience';
 import { normalizeSourceRefV2, isOwnerReadSnapshotV1, evaluateOwnerReadSnapshot, matchOwnerReadPin, type SourceRefV2 } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
@@ -13,10 +14,30 @@ import { retrieveSelectedSourceSetEvidence } from './knowledge-source-set-answer
 import { bindKnowledgeQaClaims, buildKnowledgeSupportPrompt, runKnowledgeModel, selectKnowledgeModelSources,
   validateKnowledgeSupportOutput } from './knowledge-evidence-qa';
 import { logger } from '../utils/logger';
-import type { RetrievalSpendUsage } from '../../shared/knowledge/retrieval';
+import type { RetrievalResultV2, RetrievalSpendUsage } from '../../shared/knowledge/retrieval';
 
 type ResearchActions = Pick<CompleteHostServiceRegistry['knowledge'], 'researchStart' | 'researchStatus' | 'researchCancel'>;
 type Run = { input: KnowledgeResearchPayload; controller: AbortController; scope?: KnowledgeReadScope; result?: ResearchResultV1; finished: boolean; expiresAt: number };
+
+const optionalRetrievalFallbacks = new Set([
+  'rerank-unavailable',
+  'rerank-unavailable:Rerank provider is not configured',
+  'lexical:page-lexical-fallback',
+  'dense:vector_index_disabled',
+  'dense:vector-index-unavailable',
+]);
+
+function hasOnlyOptionalRetrievalFallbacks(result: Partial<RetrievalResultV2<unknown>>) {
+  const { fallbackReasons, lanes } = result;
+  return result.snapshotStatus === 'current'
+    && Array.isArray(fallbackReasons) && fallbackReasons.length > 0
+    && fallbackReasons.every(reason => optionalRetrievalFallbacks.has(reason))
+    && Array.isArray(lanes) && lanes.some(lane => (lane.lane === 'lexical' || lane.lane === 'exact')
+      && lane.status === 'available' && lane.candidateCount > 0)
+    && lanes.every(lane => lane.status === 'available' || (lane.lane === 'dense' && lane.status === 'unavailable'
+      && optionalRetrievalFallbacks.has('dense:' + lane.reason)))
+    && !result.stages?.some(stage => stage.stage === 'owner-verification' && stage.status !== 'complete');
+}
 
 export function createKnowledgeResearchApi(options: {
   gatewayManager: GatewayManager;
@@ -94,13 +115,27 @@ export function createKnowledgeResearchApi(options: {
                 researchBudget: { requestId: plan.requestId, ...retrievalBudget },
                 deadlineAtMs, readIdentity: scope.identity, requestId: plan.requestId }, signal, deadlineAtMs)
               : await rpc<Record<string, unknown>>('wiki.search', { query, corpus: plan.scope.corpus, maxResults: 120,
-                readIdentity: scope.identity }, signal, deadlineAtMs);
+                deadlineAtMs, readIdentity: scope.identity, requestId: plan.requestId }, signal, deadlineAtMs);
             signal.throwIfAborted();
-            if (plan.scope.corpus === 'wiki') signal.addEventListener('abort', cancelRetrieval, { once: true });
+            signal.addEventListener('abort', cancelRetrieval, { once: true });
             let response: Record<string, unknown>;
             try { response = await retrieve(); }
             finally { signal.removeEventListener('abort', cancelRetrieval); }
             await waitForRetrievalOperation(assertKnowledgeReadScopeCurrent(gatewayManager, scope), signal);
+            const retrievalResult = response as unknown as Partial<RetrievalResultV2<unknown>>;
+            const status = (['complete', 'partial', 'cancelled', 'disabled', 'unavailable'] as const)
+              .find(value => value === response.status) ?? 'unknown';
+            const trace: ResearchRetrievalTraceV1 = {
+              route: plan.scope.corpus === 'wiki' ? 'wiki.retrieve' : 'wiki.search',
+              status,
+              ...(retrievalResult.effectiveProfile ? { effectiveProfile: retrievalResult.effectiveProfile } : {}),
+              ...(retrievalResult.plan?.planId ? { planId: retrievalResult.plan.planId } : {}),
+              ...(retrievalResult.plan?.generations ? { generations: retrievalResult.plan.generations } : {}),
+              ...(retrievalResult.lanes ? { lanes: retrievalResult.lanes } : {}),
+              ...(retrievalResult.fallbackReasons ? { fallbackReasons: retrievalResult.fallbackReasons } : {}),
+              ...(retrievalResult.receiptId ? { receiptId: retrievalResult.receiptId } : {}),
+              ...(retrievalResult.receiptStatus ? { receiptStatus: retrievalResult.receiptStatus } : {}),
+            };
             const rows = options.rows(response).slice(0, plan.budget.maxSources);
             const refs: KnowledgeSourceRef[] = rows.flatMap(row => {
               const sourceRef = normalizeSourceRefV2(row.sourceRef);
@@ -119,8 +154,11 @@ export function createKnowledgeResearchApi(options: {
                 contentDigest: source.citation!.contentDigest, sourceRef: pin, conflictGroupId: source.conflictGroupId,
                 updatedAt: source.updatedAt, truncated: source.readRange?.truncated }] : [];
             });
+            const incompleteRetrieval = status === 'partial'
+              ? !sources.length || !hasOnlyOptionalRetrievalFallbacks(retrievalResult)
+              : status === 'cancelled' || status === 'disabled' || status === 'unavailable';
             const gaps = [
-              ...(response.status && response.status !== 'complete' ? ['retrieval-partial'] : []),
+              ...(incompleteRetrieval ? ['retrieval-partial'] : []),
               ...(plan.scope.corpus !== 'wiki' ? ['multi-owner-lexical-retrieval'] : []),
               ...evidence.sourceSet.rejections.map(() => 'owner-read-rejected'),
               ...sources.flatMap(source => [...(!source.updatedAt ? ['source-freshness-unknown'] : []), ...(source.truncated ? ['source-range-partial'] : [])]),
@@ -137,8 +175,8 @@ export function createKnowledgeResearchApi(options: {
               return typeof ref.namespaceId === 'string' && typeof ref.subjectId === 'string'
                 ? [{ domain: 'wiki', namespaceId: ref.namespaceId, subjectId: ref.subjectId }] : [];
             }) : [];
-            return { evidence: sources, partial: gaps.length > 0 || response.status === 'partial', gaps, conflicts, denied,
-              remoteSpend: response.remoteSpend as RetrievalSpendUsage | undefined };
+            return { evidence: sources, partial: gaps.length > 0, gaps, conflicts, denied,
+              remoteSpend: response.remoteSpend as RetrievalSpendUsage | undefined, trace };
           },
           planNext: async ({ evidence, gaps, round, maxTokens, maxCostUsd, signal }) => {
             try {

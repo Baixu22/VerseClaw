@@ -545,6 +545,7 @@ export function createMemoryWikiObservabilityService(options: {
       ];
       return {
         schema: "RetrievalObservabilitySnapshot/v1",
+        namespaceId,
         workspaceId: identity.workspaceId!,
         receipts: rows,
         policies: active,

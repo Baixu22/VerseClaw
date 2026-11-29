@@ -8,6 +8,8 @@ import type {
   ResearchResultV1,
   ResearchReview,
   ResearchScope,
+  ResearchRetrievalTraceV1,
+  ResearchStepTraceV1,
   ResearchSupport,
   ResearchStopReason,
 } from "../../../../shared/knowledge/research.js";
@@ -331,6 +333,7 @@ export async function runResearchPlan(options: {
     gaps?: string[];
     conflicts?: ResearchReview["conflicts"];
     denied?: Array<{ domain: string; namespaceId: string; subjectId: string }>;
+    trace?: ResearchRetrievalTraceV1;
   }>;
   verify: (source: ResearchEvidence, signal: AbortSignal) => Promise<boolean>;
   planNext: (input: {
@@ -473,13 +476,20 @@ export async function runResearchPlan(options: {
   let planningNotes: string[] = [];
   let partial = false,
     stop: ResearchStopReason | undefined;
-  type Query = { text: string; depth: number; sourceId?: string };
+  type Query = {
+    text: string;
+    depth: number;
+    origin: ResearchStepTraceV1["origin"];
+    parentRound?: number;
+    sourceId?: string;
+  };
   let pending: Query[] = [
-    { text: plan.query, depth: 0 },
+    { text: plan.query, depth: 0, origin: "request" },
     ...plan.questions
       .filter((question) => queryKey(question) !== queryKey(plan.query))
-      .map((text) => ({ text, depth: 0 })),
+      .map((text) => ({ text, depth: 0, origin: "decomposed-question" as const })),
   ];
+  const sourceStepById = new Map<string, number>();
   const refreshGaps = () => {
     result.gaps = [
       ...plan.questions
@@ -550,7 +560,7 @@ export async function runResearchPlan(options: {
       }
       result.graph.nodes = [...new Set([...result.graph.nodes, source.lookup, lookup])];
       result.graph.edges.push({ sourceId: source.id, lookup, depth: depth + 1 });
-      pending.push({ text: lookup, depth: depth + 1, sourceId: source.id });
+      pending.push({ text: lookup, depth: depth + 1, origin: "source-link", sourceId: source.id });
     }
   };
   try {
@@ -590,6 +600,7 @@ export async function runResearchPlan(options: {
             actualCostUsd: null,
           };
         }
+        const gapsBefore = structuredClone(result.gaps);
         publish();
         const response = await bounded(options.retrieve(query.text, signal));
         if (response.remoteSpend) {
@@ -642,6 +653,7 @@ export async function runResearchPlan(options: {
           if (previous) invalidate(previous);
         }
         const fresh: ResearchEvidence[] = [];
+        const freshForStep: ResearchEvidence[] = [];
         for (const source of response.evidence) {
           if (blocked.has(parent(source))) continue;
           if (
@@ -691,6 +703,7 @@ export async function runResearchPlan(options: {
             continue;
           }
           result.evidence.push(...group);
+          freshForStep.push(...group);
           added += group.length;
           group.forEach((source) => addLinks(source, query.depth));
           refreshGaps();
@@ -713,6 +726,7 @@ export async function runResearchPlan(options: {
             conflicts.findIndex((other) => JSON.stringify(other) === JSON.stringify(conflict)) ===
             index,
         );
+        const stepIndex = result.steps.length;
         result.steps.push({
           schema: "ResearchStep/v1",
           round,
@@ -720,7 +734,21 @@ export async function runResearchPlan(options: {
           status: response.partial ? "partial" : "complete",
           newEvidence: added,
           sourceIds: result.evidence.map((source) => source.id),
+          trace: {
+            schema: "ResearchStepTrace/v1",
+            origin: query.origin,
+            ...(query.parentRound === undefined ? {} : { parentRound: query.parentRound }),
+            ...(query.sourceId ? { parentSourceId: query.sourceId } : {}),
+            linkDepth: query.depth,
+            newSourceIds: freshForStep.map((source) => source.id),
+            ...(response.trace ? { retrieval: response.trace } : {}),
+            dcsManifestTurnIds: [],
+            dcsRetainedSourceIds: [],
+            supportVerdicts: [],
+            gapsBefore,
+          },
         });
+        freshForStep.forEach((source) => sourceStepById.set(source.id, stepIndex));
         refreshGaps();
         publish();
         if (stop) break;
@@ -808,6 +836,16 @@ export async function runResearchPlan(options: {
             )
               throw new Error("Invalid research semantic support receipt");
             seenSupport.add(verdict.index);
+            const coverage = review.coverage[verdict.index];
+            const stepIndex = coverage ? sourceStepById.get(coverage.sourceId) : undefined;
+            const step = stepIndex === undefined ? undefined : result.steps[stepIndex];
+            if (coverage && step?.trace && support?.runId)
+              step.trace.supportVerdicts.push({
+                question: coverage.question,
+                sourceId: coverage.sourceId,
+                runId: support.runId,
+                status: verdict.status,
+              });
           }
           const validCoverage = review.coverage.flatMap((row, index) => {
             const verdict = support?.verdicts.find((item) => item.index === index);
@@ -841,6 +879,17 @@ export async function runResearchPlan(options: {
               index,
           );
           const projection = recomputeResearchCoverage(result, finalRetained);
+          const retainedSourceIds = new Set(projection.evidence.map((source) => source.id));
+          for (const step of result.steps) {
+            if (step.round !== round || !step.trace) continue;
+            step.trace.dcsManifestTurnIds = [...new Set([
+              planning.retainedEvidence.turnId,
+              finalRetained.turnId,
+            ])];
+            step.trace.dcsRetainedSourceIds = step.trace.newSourceIds.filter((sourceId) =>
+              retainedSourceIds.has(sourceId),
+            );
+          }
           if (projection.evidence.length < result.evidence.length) {
             result.evidence = projection.evidence;
             result.coverage = projection.coverage;
@@ -873,6 +922,8 @@ export async function runResearchPlan(options: {
                 pending.find((query) => queryKey(query.text) === queryKey(text)) ?? {
                   text,
                   depth: 0,
+                  origin: "planner" as const,
+                  parentRound: round,
                 },
             ),
           );
@@ -941,6 +992,8 @@ export async function runResearchPlan(options: {
   refreshGaps();
   result.phase = "finished";
   result.stopReason = stop;
+  const finalStep = result.steps[result.steps.length - 1];
+  if (stop && finalStep?.trace) finalStep.trace.stopReason = stop;
   result.status =
     stop === "cancelled"
       ? "cancelled"

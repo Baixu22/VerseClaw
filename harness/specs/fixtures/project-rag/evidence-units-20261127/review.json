@@ -1,0 +1,18 @@
+{
+  "actor": "g2_chunk_design",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "candidate": "74d3d79688a9a9c6d531e0883cbd491f01e7abd8",
+  "method": "static review of working changes, then exact source-digest match to the clean candidate",
+  "verdict": "no-findings-in-reviewed-scope",
+  "testsRunByReviewer": false,
+  "resolvedFindings": [
+    "Strategy stored in profile.version and verified through SQLite readback",
+    "List container identity prevents merging nested or separate lists"
+  ],
+  "files": {
+    "openclaw_runtime/packages/markdown-core/src/ir.ts": "f08847c706ecb81c6f783673b2c1b15e5da33137eeecf0bb3d9713b1973a3172",
+    "openclaw_runtime/src/knowledge/retrieval/chunker.ts": "27aa5598c710ce94d177f4ef81ace8be58e4b4911f0ee0f1c986b07437ea0466",
+    "tests/unit/project-rag-evidence-units.test.ts": "d73b4fbc6bb2ae5f96233d51c2afce8a04778d6d99435a8f4cfc99c7bdff75c5"
+  }
+}

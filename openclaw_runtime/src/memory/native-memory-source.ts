@@ -14,7 +14,8 @@ import { getAgentRunContext } from "../infra/agent-events.js";
 import { normalizeAgentId } from "../routing/session-key.js";
 import { normalizePluginsConfig } from "../plugins/config-state.js";
 import { getActiveMemorySearchManager } from "../plugins/memory-runtime.js";
-import { getMemoryRuntime, getMemoryCapabilityRegistration } from "../plugins/memory-state.js";
+import { getMemoryCapabilityRegistration } from "../plugins/memory-state.js";
+import { awaitWithAbort } from "../utils/await-with-abort.js";
 import {
   createOwnerReadSnapshot,
   deriveReadAdmissionContext,
@@ -91,17 +92,23 @@ export async function readNativeMemorySource(input: {
       return deny("invalid_context");
     const sessionGeneration = session?.sessionId ?? internalRead?.sessionId;
     const sessionWorkspaceId = session?.workspaceId;
-    const { manager } = await getActiveMemorySearchManager({
-      cfg,
-      agentId,
-      purpose: "status",
-      expectedRuntimePluginId: slot,
-    });
-    if (!manager) return deny("not_found");
-    const runtime = getMemoryRuntime();
+    const owner = await awaitWithAbort(
+      getActiveMemorySearchManager({
+        cfg,
+        agentId,
+        purpose: "status",
+        expectedRuntimePluginId: slot,
+      }),
+      input.signal,
+    );
+    if (!owner.manager || !("isCurrent" in owner) || !owner.isCurrent()) return deny("not_found");
+    const { manager, isCurrent } = owner;
     const status = manager.status();
     const canonicalPath = async (directory: string) => {
-      const resolved = (await realpath(path.resolve(directory))).replace(/\\/g, "/");
+      input.signal?.throwIfAborted();
+      const resolved = (
+        await awaitWithAbort(realpath(path.resolve(directory)), input.signal)
+      ).replace(/\\/g, "/");
       return process.platform === "win32" ? resolved.toLowerCase() : resolved;
     };
     const workspaceDir = status.workspaceDir ?? resolveAgentWorkspaceDir(cfg, agentId);
@@ -145,7 +152,13 @@ export async function readNativeMemorySource(input: {
     )
       return deny("namespace_mismatch");
     const lookup = input.sourceRef?.subjectId ?? input.lookup.replace(/^native-memory:/, "");
-    const file = await manager.readFile({ relPath: lookup, raw: true });
+    input.signal?.throwIfAborted();
+    if (!isCurrent()) return deny("invalid_context");
+    // Cancel the local owner wait even when the selected provider has no abortable IO.
+    const file = await awaitWithAbort(
+      manager.readFile({ relPath: lookup, raw: true }),
+      input.signal,
+    );
     if (
       (await canonicalPath(
         manager.status().workspaceDir ?? resolveAgentWorkspaceDir(cfg, agentId),
@@ -165,15 +178,24 @@ export async function readNativeMemorySource(input: {
       : undefined;
     if (currentSessionRoot !== sessionRoot || currentSession?.workspaceId !== sessionWorkspaceId)
       return deny("scope_mismatch");
+    const latestSession = identity.agentSessionKey
+      ? getSessionEntry({
+          agentId,
+          sessionKey: identity.agentSessionKey,
+          storePath: resolveStorePath(cfg.session?.store, { agentId }),
+        })
+      : undefined;
     if (
       !currentPlugins.enabled ||
       currentPlugins.slots.memory !== slot ||
       currentPlugins.entries[slot]?.enabled === false ||
       currentPlugins.deny.includes(slot) ||
       !resolveMemorySearchConfig(cfg, agentId) ||
-      getMemoryRuntime() !== runtime ||
+      !isCurrent() ||
       getMemoryCapabilityRegistration()?.runtimePluginId !== slot ||
-      currentSession?.sessionId !== session?.sessionId ||
+      latestSession?.sessionId !== session?.sessionId ||
+      latestSession?.workspaceId !== currentSession?.workspaceId ||
+      latestSession?.workspaceDir !== currentSession?.workspaceDir ||
       (trustedInternalRead &&
         getAgentRunContext(input.internalRunId!)?.internalKnowledgeRead !== internalRead) ||
       input.signal?.aborted

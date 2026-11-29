@@ -1,0 +1,68 @@
+{
+  "schema": "G2PairedInputReview/v1",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "base": "56401fe50cf8aeb91deee7153d3e574c089bbd19",
+  "sourceDigests": {
+    "scripts/lib/project-rag-paired-answers.mjs": "sha256:b0586ff16a72a161658a601131b70884d8f3a8d4db38f9763b4cbf96231d879f",
+    "scripts/lib/project-rag-paired-answers.d.mts": "sha256:32dfba33cea04ed46c19a45a0ef9ff13b897c5972686ff312353245fd462b432",
+    "scripts/knowledge-rag-paired-answers.mjs": "sha256:3283e5c8f9b1035ce6b91fa705db1eb6be394439d478f060dcd0df6f9d6b4b90",
+    "scripts/knowledge-rag-evidence-units.ts": "sha256:2920a1115c7646647e1350442fed83ad3708efe24f94bd99ddd1b287b467068b",
+    "tests/unit/project-rag-paired-answers.test.ts": "sha256:0986bc490318723101eb2971c256699c898fb5d27f9363ae0bf70473c7dea776"
+  },
+  "reviews": [
+    {
+      "agent": "g2_resource_recovery",
+      "result": "no-unresolved-actionable-findings",
+      "scope": "Git candidate admission, full context artifact binding, exact wire request bytes and raw response readback",
+      "resolvedFindings": [
+        "Candidate source checks now use realpath, regular tracked Git blob and working tree digests",
+        "Report parse and digest use one byte snapshot",
+        "Exact wire request digest rejects duplicate JSON keys",
+        "Full contextArtifactDigest rejects source/manifest substitutions"
+      ],
+      "note": "Low-level file-only preparation is documented; CLI always uses repository admission"
+    },
+    {
+      "agent": "g2_paired_contract",
+      "result": "no-high-confidence-findings",
+      "scope": "Full library/CLI, fixtures, repository admission, unknown statuses, slot/model/response uniqueness",
+      "observations": [
+        "19 focused tests reviewed; reviewer did not execute tests",
+        "Current scripted provider boundary is explicit",
+        "Partial/unknown cannot become complete"
+      ]
+    }
+  ],
+  "testsRunByReviewers": false,
+  "candidate": "72599eb69cc6b221db07c48f912075471d59df88",
+  "finalTerminalDigest": "sha256:ed2a9332b789a2ad14749459ab391d3aa4f2b74ab1063193da15f6dd5d732f65",
+  "finalExperimentDigest": "sha256:3d57dc108cb5b81b0db9e8698866455bfac46a6ed276ef48e108dfab4aa58364",
+  "finalIndependentReadback": {
+    "agent": "g2_resource_recovery",
+    "model": "ccs-ai/gpt-6.1-sol",
+    "driven_by": "agent",
+    "status": "passed",
+    "candidate": "72599eb69cc6b221db07c48f912075471d59df88",
+    "checks": {
+      "terminalSteps": 13,
+      "stepLogHashes": 13,
+      "sourceCommitBlobMatches": 14,
+      "contextArtifactDigests": 108,
+      "contextMessageDigests": 108,
+      "preparedSlots": 54,
+      "exactWireBodies": 54,
+      "rawResponseAnswerUsageChains": 54,
+      "testsPassed": 19,
+      "modelCalls": 0
+    },
+    "digests": {
+      "terminal": "sha256:ed2a9332b789a2ad14749459ab391d3aa4f2b74ab1063193da15f6dd5d732f65",
+      "experiment": "sha256:3d57dc108cb5b81b0db9e8698866455bfac46a6ed276ef48e108dfab4aa58364",
+      "plan": "sha256:155fbab19913e237d2db4122ccc9e5f0a86e8d4f2d418e4c6fabdfb03148405f",
+      "wireManifest": "sha256:910c302b104de0c34b52a08259b607bc08445e3b208495b17b7588ef56f34d72",
+      "wireReadback": "sha256:d61d358bb0cd0a7ea1409367ad8ac634d66b473547c86131dddf56d914a237b0"
+    },
+    "wireSupplement": "scripted-wire-r2 was checked separately after terminal; archives unmodified init.body"
+  }
+}

@@ -1,0 +1,178 @@
+{
+  "candidate": "72599eb69cc6b221db07c48f912075471d59df88",
+  "actor": "codex-rag-optimization",
+  "driven_by": "agent",
+  "startedAt": "2026-11-28T01:54:02.415920+00:00",
+  "steps": [
+    {
+      "id": "unit",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "--config",
+        "<evidence-root>\\vitest-o4-paired.mts",
+        "--reporter=json",
+        "--outputFile=<evidence-root>\\o4-paired-development-72599eb69\\unit.json"
+      ],
+      "exitCode": 0,
+      "logSha256": "1f8b18c2aba199b2bc2ced57636068d3599fb607f95ed17adb4a78a44f797cd1"
+    },
+    {
+      "id": "types",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "node_modules/@typescript/native-preview/bin/tsgo",
+        "-p",
+        "<evidence-root>\\tsconfig.o4-paired.json",
+        "--pretty",
+        "false"
+      ],
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "lint",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "node_modules/eslint/bin/eslint.js",
+        "scripts/knowledge-rag-paired-answers.mjs",
+        "scripts/lib/project-rag-paired-answers.mjs",
+        "scripts/knowledge-rag-evidence-units.ts",
+        "tests/unit/project-rag-paired-answers.test.ts",
+        "--max-warnings",
+        "0"
+      ],
+      "exitCode": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "contract",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "scripts/contract-check.mjs"
+      ],
+      "exitCode": 0,
+      "logSha256": "1da8e86468137f802419573013ae77adf92a595f8e982ff4c80fb8c78c35cc52"
+    },
+    {
+      "id": "harness",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "harness/src/cli.mjs",
+        "validate",
+        "--spec",
+        "harness/specs/tasks/project-rag-paired-answer-input.md"
+      ],
+      "exitCode": 0,
+      "logSha256": "255fc8197b68f764eb450eaa0b1793edb49f242f9251f1acd74eeb96eb0f2cfa"
+    },
+    {
+      "id": "dryrun",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "harness/src/cli.mjs",
+        "run",
+        "--spec",
+        "harness/specs/tasks/project-rag-paired-answer-input.md",
+        "--dry-run"
+      ],
+      "exitCode": 0,
+      "logSha256": "31eb7870c8e8436b595b32d4289d6993aafbd70cb77ffad2d570701545a5464d"
+    },
+    {
+      "id": "replay",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "scripts/comms/replay.mjs"
+      ],
+      "exitCode": 0,
+      "logSha256": "926f3894e3d6339dbcc147d74b89d7628c76266644ebdf3dcfb361dbb8ae12f7"
+    },
+    {
+      "id": "compare",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "scripts/comms/compare.mjs"
+      ],
+      "exitCode": 0,
+      "logSha256": "1385a60b0cab657c1d3a211576b53a6ab3859a7d1252d1bf1e1c0a2336b282a6"
+    },
+    {
+      "id": "retention",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "scripts/check-repository-artifacts.mjs"
+      ],
+      "exitCode": 0,
+      "logSha256": "679b110514b5b8bbe95314fd5746764234a6877089f39dc489b66391f6565de6"
+    },
+    {
+      "id": "contextReplay",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "openclaw_runtime/node_modules/tsx/dist/cli.mjs",
+        "--tsconfig",
+        "openclaw_runtime/tsconfig.json",
+        "scripts/knowledge-rag-evidence-units.ts",
+        "D:/tmp/g2-tf0946-20261125-01a21178",
+        "<evidence-root>\\o4-paired-development-72599eb69\\experiment",
+        "sha256:f50405357241698c6673c333d6aedc5fa56f8f3d956c8d28d84986bf813ebf13",
+        "<evidence-root>\\o3-development-74d3d7968\\experiment\\report.json",
+        "sha256:46607a92128e076fc83227ed0ee3b0a44253d35200eaf06959cf344d7b8366a6"
+      ],
+      "exitCode": 0,
+      "logSha256": "421427d44e4cbe207b9a4464cbd9352832278c7ea9821c0263ff45a5cce91c3e"
+    },
+    {
+      "id": "prepare",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "scripts/knowledge-rag-paired-answers.mjs",
+        "prepare",
+        "<evidence-root>\\o4-paired-development-72599eb69\\config.json",
+        "<evidence-root>\\o4-paired-development-72599eb69\\paired"
+      ],
+      "exitCode": 0,
+      "logSha256": "d814d3734b85bd350b3ff3b359f8b6cc71ff9267b752c5a74c622028e762bb9c"
+    },
+    {
+      "id": "scriptedCapture",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "<evidence-root>\\paired-scripted-capture.mjs",
+        "<repository>",
+        "<evidence-root>\\o4-paired-development-72599eb69\\paired",
+        "sha256:155fbab19913e237d2db4122ccc9e5f0a86e8d4f2d418e4c6fabdfb03148405f"
+      ],
+      "exitCode": 0,
+      "logSha256": "7adc7bcb3f2a62d173cf568070d17d05272b9f5f7c19652593cf3d4ed777bb7e"
+    },
+    {
+      "id": "readback",
+      "argv": [
+        "C:/Program Files/nodejs/node.exe",
+        "scripts/knowledge-rag-paired-answers.mjs",
+        "check",
+        "<evidence-root>\\o4-paired-development-72599eb69\\paired",
+        "sha256:155fbab19913e237d2db4122ccc9e5f0a86e8d4f2d418e4c6fabdfb03148405f",
+        "72599eb69cc6b221db07c48f912075471d59df88",
+        "scripted-results.json",
+        "sha256:df56995356c5bc3b887c52553928c7d34de5ee2b03e81f2a6b9a42d713b09766",
+        "<evidence-root>\\o4-paired-development-72599eb69\\paired-readback.json"
+      ],
+      "exitCode": 0,
+      "logSha256": "0629abe77570d52cb18bc78335942fc282288001a0ade40441093c9b00520828"
+    }
+  ],
+  "status": "passed",
+  "tests": 19,
+  "contextRows": 108,
+  "slots": 54,
+  "scriptedResponses": 54,
+  "modelCalls": 0,
+  "clean": true,
+  "endCandidate": "72599eb69cc6b221db07c48f912075471d59df88",
+  "finishedAt": "2026-11-28T01:55:48.550922+00:00",
+  "originalTerminalDigest": "sha256:ed2a9332b789a2ad14749459ab391d3aa4f2b74ab1063193da15f6dd5d732f65"
+}

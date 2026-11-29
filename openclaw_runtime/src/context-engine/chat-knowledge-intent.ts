@@ -476,11 +476,25 @@ export function createResolvedChatKnowledgeRef(params: {
   };
 }
 
+export type KnowledgePromptFormat = "full-v1" | "source-deduplicated-v1";
+
 /**
  * DCS packer for an admitted ref. The packed block is injected through the
  * dcs-knowledge ContextCandidate channel, never as a raw Main-side prompt edit.
  */
-export function packResolvedChatKnowledgeRef(ref: ResolvedChatKnowledgeRef): string {
+export function packResolvedChatKnowledgeRef(
+  ref: ResolvedChatKnowledgeRef,
+  format: KnowledgePromptFormat = "full-v1",
+): string {
+  // Only omit fields whose identical values remain in the complete source JSON.
+  if (
+    format === "source-deduplicated-v1" &&
+    (!ref.ownerSnapshot ||
+      ref.owner !== ref.ownerSnapshot.source.authorityId ||
+      ref.subjectId !== ref.ownerSnapshot.source.subjectId ||
+      ref.revision !== ref.ownerSnapshot.source.revision)
+  )
+    throw new Error("Compact knowledge formatting requires a matching owner-bound snapshot");
   if (
     ref.ownerSnapshot &&
     (evaluateOwnerReadSnapshot(ref.ownerSnapshot, ref.ownerSnapshot.context) ||
@@ -491,7 +505,9 @@ export function packResolvedChatKnowledgeRef(ref: ResolvedChatKnowledgeRef): str
   return [
     `[Knowledge reference: ${ref.title} (${ref.lookup})]`,
     "refId: " + (ref.intentId ?? ref.refId),
-    `owner: ${ref.owner}; subjectId: ${ref.subjectId}; revision: ${ref.revision}; digest: ${ref.contentDigest}`,
+    format === "source-deduplicated-v1"
+      ? `digest: ${ref.contentDigest}`
+      : `owner: ${ref.owner}; subjectId: ${ref.subjectId}; revision: ${ref.revision}; digest: ${ref.contentDigest}`,
     ...(ref.ownerSnapshot ? [`source: ${JSON.stringify(ref.ownerSnapshot.source)}`] : []),
     "---",
     ref.content,

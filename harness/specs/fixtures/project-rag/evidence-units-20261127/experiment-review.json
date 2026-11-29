@@ -1,0 +1,13 @@
+{
+  "actor": "g2_local_corpus",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "candidate": "74d3d79688a9a9c6d531e0883cbd491f01e7abd8",
+  "verdict": "no-findings-in-reviewed-experiment",
+  "method": "read-only verification of input pins, current owner reads, SQLite roundtrip, fixed budgets and production DCS outcomes",
+  "testsRunByReviewer": false,
+  "sourceDirty": false,
+  "reportSha256": "46607a92128e076fc83227ed0ee3b0a44253d35200eaf06959cf344d7b8366a6",
+  "terminalSha256": "fc3e2dbc3f51ea43a14fd61eb775b518304290800c9686dfd4da678cf999d4d4",
+  "metricBoundary": "Token counts describe locally tokenized production-format document inputs; no provider calls or billing claim."
+}

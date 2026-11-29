@@ -183,6 +183,45 @@ describe('bounded Project RAG Research controller', () => {
     expect(result).toMatchObject({ status: 'complete', stopReason: 'covered', phase: 'finished', gaps: [],
       usage: { rounds: 2, queries: 4, planningModelCalls: 2, reservedPlanningTokens: 16000, reservedCostUsd: 0.05, actualPlanningTokens: 240, actualCostUsd: 0.0002 } });
     expect(result.evidence).toHaveLength(2); expect(result.inferences).toHaveLength(1);
+    expect(result.steps.map(step => step.trace?.origin)).toEqual(['request', 'decomposed-question', 'decomposed-question', 'planner']);
+    expect(result.steps[1].trace?.newSourceIds).toEqual([]);
+    expect(result.steps[3].trace).toMatchObject({ parentRound: 1, newSourceIds: ['backup'],
+      dcsManifestTurnIds: ['test-turn'], dcsRetainedSourceIds: ['backup'], stopReason: 'covered' });
+    expect(result.steps[0].trace?.supportVerdicts).toEqual([
+      { question: 'Gateway port', sourceId: 'port', runId: 'support-round-1', status: 'supported' },
+    ]);
+  });
+  it('binds source links to retrieval receipts, DCS retention, support verdicts, and gaps', async () => {
+    const root = evidence('root', 'See [child](child.md).', 'root.md');
+    const child = evidence('child', 'The child states that the port is 8080.', 'child.md');
+    const queries: string[] = [];
+    const result = await run({ retrieve: async query => {
+      queries.push(query);
+      return {
+        evidence: [query === 'Gateway port' ? root : child],
+        partial: false,
+        trace: {
+          route: 'wiki.retrieve', status: 'complete', effectiveProfile: 'hybrid', planId: `plan-${queries.length}`,
+          generations: [{ namespaceId: 'wiki-owner', lane: 'lexical', generation: `generation-${queries.length}` }],
+          lanes: [{ lane: 'lexical', namespaceId: 'wiki-owner', queryFamily: 'lookup', status: 'available',
+            candidateCount: 1, elapsedMs: 4 }],
+          fallbackReasons: [], receiptId: `receipt-${queries.length}`, receiptStatus: 'recorded',
+        },
+      };
+    }, planNext: async ({ plan, evidence: sources, round }) => ({
+      review: round === 2 ? review({ coverage: [{ question: plan.query, sourceId: 'child', quote: 'port is 8080', answer: '8080' }] }) : review(),
+      ...(round === 2 ? { support: { runId: 'support-run', verdicts: [{ index: 0, status: 'supported' as const, reason: 'The source supports the answer.' }] } } : {}),
+      retainedEvidence: manifest(sources), actualTokens: 10, actualCostUsd: 0.0001,
+    }) });
+    expect(queries).toEqual(['Gateway port', 'child.md']);
+    expect(result.steps[0].trace).toMatchObject({ origin: 'request', newSourceIds: ['root'], dcsRetainedSourceIds: ['root'],
+      dcsManifestTurnIds: ['test-turn'],
+      retrieval: { route: 'wiki.retrieve', planId: 'plan-1', receiptId: 'receipt-1', receiptStatus: 'recorded',
+        lanes: [{ lane: 'lexical', status: 'available', candidateCount: 1 }] } });
+    expect(result.steps[1].trace).toMatchObject({ origin: 'source-link', parentSourceId: 'root', linkDepth: 1,
+      newSourceIds: ['child'], dcsRetainedSourceIds: ['child'], stopReason: 'covered',
+      supportVerdicts: [{ question: 'Gateway port', sourceId: 'child', runId: 'support-run', status: 'supported' }] });
+    expect(result.steps[1].trace?.gapsBefore).toContainEqual({ schema: 'EvidenceGap/v1', question: 'Gateway port', reason: 'not-covered' });
   });
   it('stops repeated normalized queries without another retrieval or model call', async () => {
     const retrieve = vi.fn(async () => ({ evidence: [evidence('port')], partial: false }));
@@ -275,8 +314,11 @@ describe('bounded Project RAG Research controller', () => {
   });
   it('clears source-derived output after an owner scope change', async () => {
     let reads = 0;
-    const result = await run({ assertScope: async () => { if (++reads > 3) throw new Error('Workspace changed'); } });
+    const result = await run({ assertScope: async () => { if (++reads > 3) throw new Error('Workspace changed'); },
+      retrieve: async () => ({ evidence: [evidence('port')], partial: false,
+        trace: { route: 'wiki.retrieve', status: 'complete' } }) });
     expect(result.stopReason).toBe('scope-changed'); expect(result.evidence).toEqual([]); expect(result.coverage).toEqual([]); expect(result.graph.edges).toEqual([]);
+    expect(result.steps).toEqual([]);
   });
   it('bounds owner links to two hops, ignores external and escaping paths, and returns graph truncation', async () => {
     const initial = evidence('root', Array.from({ length: 40 }, (_, index) => `[guide${index}](g${index}.md)`).join('\n') + '\n[external](https://example.org/x.md)\n[escape](../../x.md)');
@@ -384,7 +426,7 @@ describe('bounded Project RAG Research controller', () => {
 
 describe('Research Main owner and Host contract', () => {
   beforeEach(() => { hostState.changed = false; hostState.model = undefined; hostState.scopeCheck = undefined; });
-  function setup(options: { modelReceipt?: boolean; body?: string } = {}) {
+  function setup(options: { modelReceipt?: boolean; body?: string; retrieval?: Record<string, unknown> } = {}) {
     const source = evidence('port', options.body ?? 'Gateway port is 8080.', 'port.md');
     const read = vi.fn(async () => {
       const context = deriveReadAdmissionContext({ principalId: 'operator', sessionId: scope.sessionId,
@@ -401,7 +443,14 @@ describe('Research Main owner and Host contract', () => {
       expect(payload).toMatchObject({ profile: 'research', mode: 'suggest', allowRemote: true,
         researchBudget: { requestId: 'main-research-fixture', maxTokens: 4000, maxCostUsd: 0.0125 },
         readIdentity: { workspaceId: scope.workspaceId, agentSessionKey: scope.sessionKey, sessionId: scope.sessionId } });
-      return { status: 'complete', filters: [], remoteSpend: { calls: 0, reservedTokens: 0, reservedCostUsd: 0, actualTokens: 0, actualCostUsd: 0 }, results: [{ sourceRef: source.sourceRef, lookup: source.lookup, title: source.title }] };
+      return { status: 'complete', snapshotStatus: 'current', effectiveProfile: 'hybrid', plan: { planId: 'retrieval-plan',
+        status: 'complete',
+        generations: [{ namespaceId: 'wiki-owner', lane: 'lexical', generation: 'wiki-generation' }] },
+        lanes: [{ lane: 'lexical', namespaceId: 'wiki-owner', queryFamily: 'lookup', status: 'available', candidateCount: 1, elapsedMs: 3 }],
+        fallbackReasons: ['rerank-unavailable'], receiptId: 'retrieval-receipt', receiptStatus: 'recorded', filters: [],
+        remoteSpend: { calls: 0, reservedTokens: 0, reservedCostUsd: 0, actualTokens: 0, actualCostUsd: 0 },
+        results: [{ sourceRef: source.sourceRef, lookup: source.lookup, title: source.title }],
+        ...options.retrieval };
     });
     const modelCalls: unknown[][] = [];
     hostState.model = args => {
@@ -436,11 +485,68 @@ describe('Research Main owner and Host contract', () => {
     expect(response.research).toMatchObject({ status: 'complete', stopReason: 'covered', usage: { planningModelCalls: 2, actualPlanningTokens: 200 } });
     expect(fixture.modelCalls).toHaveLength(2);
     expect(response.research?.coverage[0].semanticSupport?.runId).toBe('support-run');
+    expect(response.research?.steps[0].trace?.retrieval).toMatchObject({ route: 'wiki.retrieve', status: 'complete',
+      effectiveProfile: 'hybrid', planId: 'retrieval-plan', receiptId: 'retrieval-receipt', receiptStatus: 'recorded',
+      lanes: [{ lane: 'lexical', status: 'available' }], fallbackReasons: ['rerank-unavailable'] });
+    expect(response.research?.steps[0].trace).toMatchObject({ dcsManifestTurnIds: ['test-turn'],
+      dcsRetainedSourceIds: ['memory-wiki:wiki-owner:port.md:0-21'] });
     expect(fixture.rpc).toHaveBeenCalledTimes(1);
     expect(fixture.modelCalls[0][5]).toMatchObject({ budget: { maxInputTokens: 4976, maxOutputTokens: 1024, maxCostUsd: 0.01875, maxCalls: 1 } });
     expect(fixture.modelCalls[0][1]).not.toContain('Gateway port is 8080.');
     expect((fixture.modelCalls[0][4] as { references: unknown[] }).references).toHaveLength(1);
     expect(fixture.read).toHaveBeenCalled();
+  });
+  it('keeps an admitted lexical answer complete while showing the optional fallbacks', async () => {
+    const fallbackReasons = ['rerank-unavailable', 'rerank-unavailable:Rerank provider is not configured',
+      'dense:vector_index_disabled', 'lexical:page-lexical-fallback'];
+    const fixture = setup({ retrieval: { status: 'partial', effectiveProfile: 'lexical', fallbackReasons,
+      lanes: [
+        { lane: 'lexical', status: 'available', candidateCount: 1, reason: 'page-lexical-fallback' },
+        { lane: 'dense', status: 'unavailable', candidateCount: 0, reason: 'vector_index_disabled' },
+      ] } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result).toMatchObject({ status: 'complete', stopReason: 'covered',
+      usage: { rounds: 1, queries: 1, planningModelCalls: 2 }, gaps: [] });
+    expect(result.steps[0].trace?.retrieval).toMatchObject({ status: 'partial', effectiveProfile: 'lexical', fallbackReasons });
+  });
+  it.each([
+    { name: 'missing diagnostics', retrieval: { fallbackReasons: [] } },
+    { name: 'unavailable configured generation', retrieval: { fallbackReasons: ['rerank-unavailable', 'dense:vector_generation_unavailable'] } },
+    { name: 'changed snapshot', retrieval: { snapshotStatus: 'changed' } },
+    { name: 'failed owner verification', retrieval: { stages: [{ stage: 'owner-verification', status: 'partial' }] } },
+    { name: 'cancelled dense lane', retrieval: { fallbackReasons: ['dense:vector_index_disabled'],
+      lanes: [{ lane: 'lexical', status: 'available', candidateCount: 1 },
+        { lane: 'dense', status: 'cancelled', candidateCount: 0, reason: 'vector_index_disabled' }] } },
+  ])('keeps the Research gap for $name', async ({ retrieval }) => {
+    const fixture = setup({ retrieval: { status: 'partial', ...retrieval } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result.status).toBe('partial');
+    expect(result.gaps).toEqual(expect.arrayContaining([expect.objectContaining({ reason: 'retrieval-partial' })]));
+  });
+  it.each(['memory', 'all'] as const)('cancels the owner-bound %s search in Gateway', async corpus => {
+    const fixture = setup();
+    let markStarted!: () => void;
+    const started = new Promise<void>(resolve => { markStarted = resolve; });
+    fixture.rpc.mockImplementationOnce(() => {
+      markStarted();
+      return new Promise<never>(() => {});
+    });
+    const start = await fixture.api.researchStart({ ...fixture.request, corpus });
+    expect(start.success).toBe(true);
+    await started;
+    const readIdentity = { workspaceId: scope.workspaceId, agentSessionKey: scope.sessionKey, sessionId: scope.sessionId };
+    expect(fixture.rpc).toHaveBeenCalledWith('wiki.search', expect.objectContaining({
+      corpus, requestId: fixture.request.requestId, readIdentity: expect.objectContaining(readIdentity),
+      deadlineAtMs: start.research?.plan.budget.deadlineAtMs,
+    }), expect.any(Number));
+    expect((await fixture.api.researchCancel(fixture.selected)).success).toBe(true);
+    expect(fixture.rpc).toHaveBeenCalledWith('wiki.retrieval.cancel', {
+      requestId: fixture.request.requestId, readIdentity: expect.objectContaining(readIdentity),
+    }, 5000);
+    expect((await fixture.terminal()).research?.stopReason).toBe('cancelled');
+    expect(fixture.read).not.toHaveBeenCalled();
   });
   it('maps opposite support verdicts to separate occurrences of identical planner claims', async () => {
     const fixture = setup();

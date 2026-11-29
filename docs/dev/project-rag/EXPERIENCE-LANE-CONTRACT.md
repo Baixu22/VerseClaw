@@ -4,7 +4,13 @@ Runtime Lessons 通过现有 SEKB owner 检索已确认且启用的原则。候�
 
 检索需要确认来源中的 session、source system、integrity、确认时间和 revoke key。仅有 active 状态、标题、标签或 pinned/criticality 不能产生相关内容命中。Project RAG 的受控检索复用 RetrievalEngine 的独立 confirmed-content 模式；历史 RSI 检索策略保留原定义。
 
-来源读服务复验 SEKB 开关、确认状态、scope、ACL、sensitivity、retention 和当前 session generation。正文及行为字段改变会产生新内容版本；检索和采用计数不改变内容版本。SourceSet、Studio 和知识页通过受限的 Host/Gateway owner 路径回源，拒绝无 pin 经验和冲突的 corpus。Runtime Lessons 仍为显式选择，自动读取不会从单次排名推导授权。
+知识页的任务类型和条件标签由检索输入显式提供，沿 Host 和 Gateway 传给现有 RetrievalEngine。提供标签时，候选需要匹配至少一项标签，并继续检查任务意图与正文的相关性。Chat 的 Runtime Lessons 使用 `chat` 类型，按消息中的内容匹配已确认的聊天经验。经验的 condition、action、reason 保留原文供模型判断适用性。
+
+来源读服务复验 SEKB 开关、确认状态、scope、ACL、sensitivity、retention 和当前 session generation。正文及行为字段改变会产生新内容版本。Project RAG 候选检索只读原则及计数，展示和采用经各自事件记录。SourceSet、Studio 和知识页通过受限的 Host/Gateway owner 路径回源，拒绝无 pin 经验和冲突的 corpus。Runtime Lessons 仍为显式选择，自动读取不会从单次排名推导授权。
+
+检索回源绑定排序时的内容版本，使标题、条件、操作、原因与 owner 正文来自同一版本。完成异步会话检查后，Gateway 使用当前 SEKB 配置同步复读完整 pin，再返回候选；已修改、撤回、过期或换库的来源退出。UI exposure 也在最终记录前执行相同复读，失效候选不产生展示收据。
+
+单独打开经验引用时也在会话检查后同步复读完整 pin。整个请求绑定既有 runtime config 版本标识；配置在读取期间改变时，请求返回身份失效，下一次读取使用新配置。
 
 归因复用 `sekb_attribution_events` SQLite 表与同 run 事务：
 

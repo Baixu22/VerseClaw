@@ -73,21 +73,22 @@ export async function getActiveMemorySearchManager(params: {
   const selected = resolveMemoryRuntimePluginIds(params.cfg)[0];
   if (
     params.expectedRuntimePluginId &&
-    getMemoryCapabilityRegistration()?.runtimePluginId !== params.expectedRuntimePluginId
+    (selected !== params.expectedRuntimePluginId ||
+      getMemoryCapabilityRegistration()?.runtimePluginId !== params.expectedRuntimePluginId)
   )
     return { manager: null, error: "selected memory plugin is unavailable" };
   if (!runtime) {
     return { manager: null, error: "memory plugin unavailable" };
   }
+  const isCurrent = () =>
+    getMemoryRuntime() === runtime &&
+    (!params.expectedRuntimePluginId ||
+      getMemoryCapabilityRegistration()?.runtimePluginId === params.expectedRuntimePluginId) &&
+    resolveMemoryRuntimePluginIds(params.cfg)[0] === selected;
   const result = await runtime.getMemorySearchManager(params);
-  if (
-    getMemoryRuntime() !== runtime ||
-    (params.expectedRuntimePluginId &&
-      getMemoryCapabilityRegistration()?.runtimePluginId !== params.expectedRuntimePluginId) ||
-    resolveMemoryRuntimePluginIds(params.cfg)[0] !== selected
-  )
+  if (!isCurrent())
     return { manager: null, error: "memory owner changed during manager resolution" };
-  return result;
+  return { ...result, isCurrent };
 }
 
 /** Resolves current memory backend config without constructing a manager. */

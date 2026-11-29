@@ -79,7 +79,7 @@ export type IndexStatusV1 = {
 };
 export type RetrievalCapabilitySnapshotV1 = {
   schema: "RetrievalCapabilitySnapshot/v1";
-  owner: { namespaceId: string; workspaceId: string; sessionId: string };
+  owner: { namespaceId: string; workspaceId: string; sessionId: string; sessionKey?: string };
   config: ProjectRagConfigV2;
   status: "enabled" | "ready" | "degraded" | "disabled";
   reasons: string[];
@@ -87,6 +87,7 @@ export type RetrievalCapabilitySnapshotV1 = {
   embedding?: KnowledgeEmbeddingStatus;
   vector?: KnowledgeVectorStatus;
   rerank?: KnowledgeRerankStatus;
+  componentReadFailures?: Array<'embedding' | 'vector' | 'rerank'>;
 };
 export type KnowledgeOperationsResult = {
   success: boolean;

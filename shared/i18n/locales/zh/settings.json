@@ -1209,7 +1209,64 @@
       "storage-budget": "索引发布空间预算已超出。",
       "index-lag": "部分来源变更正在等待索引。",
       "dense-unavailable": "此方案的 embedding 或向量检索不可用。",
-      "rerank-unavailable": "此方案的重排不可用。"
+      "rerank-unavailable": "此方案的重排不可用。",
+      "embedding-space-unavailable": "向量模型还没有活动向量空间。",
+      "vector-generation-unavailable": "当前向量空间还没有活动索引代际。",
+      "embedding-space-mismatch": "索引代际与当前向量空间不一致。",
+      "rerank-failed": "本次请求的重排失败。",
+      "rerank-timeout": "本次请求的重排超时。"
+    },
+    "savedProfile": "已保存的检索方案",
+    "components": {
+      "embedding": "向量模型",
+      "vector": "向量索引",
+      "rerank": "重排"
+    },
+    "configured": "已配置",
+    "componentReadFailed": "运行时未能读取该组件状态。",
+    "details": "运行详情与最近检索",
+    "lastRetrieval": "当前会话最近一次检索",
+    "loadingReceipt": "正在读取检索记录…",
+    "receiptUnavailable": "暂时无法读取检索记录。",
+    "noReceipt": "当前会话还没有检索记录。",
+    "notObserved": "尚未观测到",
+    "none": "无",
+    "fallbackRecorded": "本次请求记录了降级。",
+    "fields": {
+      "namespace": "来源命名空间",
+      "session": "会话代际",
+      "embeddingModel": "向量模型",
+      "dimensions": "向量维度",
+      "space": "向量空间",
+      "vectorGeneration": "活动向量代际",
+      "vectorRows": "已索引向量数",
+      "backendRequested": "已配置的向量后端",
+      "backendEffective": "活动向量后端",
+      "rerankModel": "已配置的重排模型",
+      "request": "请求",
+      "observedAt": "观测时间",
+      "requestedProfile": "请求方案",
+      "effectiveProfile": "实际检索路径",
+      "result": "请求结果",
+      "sourceDomains": "来源域",
+      "retainedSources": "DCS 最终保留来源数",
+      "rerank": "本次重排结果"
+    },
+    "paths": {
+      "local": "本地",
+      "quality": "质量",
+      "research": "研究",
+      "hybrid": "混合检索",
+      "lexical": "词法检索",
+      "exact": "精确来源",
+      "none": "未检索"
+    },
+    "retrievalStates": {
+      "complete": "完成",
+      "partial": "部分完成",
+      "unavailable": "不可用",
+      "cancelled": "已取消",
+      "skipped": "已跳过"
     }
   }
 }

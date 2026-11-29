@@ -1,0 +1,703 @@
+{
+  "schema": "RagPairedAnswerReadback/v1",
+  "driven_by": "agent",
+  "candidate": "72599eb69cc6b221db07c48f912075471d59df88",
+  "planDigest": "sha256:155fbab19913e237d2db4122ccc9e5f0a86e8d4f2d418e4c6fabdfb03148405f",
+  "providerEvidence": "scripted-provider",
+  "rows": [
+    {
+      "slotId": "00000",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00001",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00002",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00003",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00004",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00005",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00006",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00007",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00008",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00009",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00010",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00011",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00012",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00013",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00014",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00015",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00016",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00017",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00018",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00019",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00020",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00021",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00022",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00023",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00024",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00025",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00026",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00027",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00028",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00029",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00030",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00031",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00032",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00033",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00034",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00035",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00036",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00037",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00038",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00039",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00040",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00041",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00042",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00043",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00044",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00045",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00046",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00047",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00048",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00049",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00050",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00051",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00052",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    },
+    {
+      "slotId": "00053",
+      "status": "completed",
+      "actualModel": "ccs-ai/gpt-6.1-sol",
+      "usage": {
+        "inputTokens": 10,
+        "outputTokens": 2,
+        "totalTokens": 12
+      },
+      "complete": true
+    }
+  ],
+  "status": "complete",
+  "promotion": false,
+  "originalReadbackDigest": "sha256:d61d358bb0cd0a7ea1409367ad8ac634d66b473547c86131dddf56d914a237b0",
+  "experimentDigest": "sha256:3d57dc108cb5b81b0db9e8698866455bfac46a6ed276ef48e108dfab4aa58364",
+  "contextArtifactDigestsVerified": 108,
+  "historicalMessageMatches": 27,
+  "o3MessageMatches": 54,
+  "sourceDigests": {
+    "scripts/knowledge-rag-evidence-units.ts": "sha256:2920a1115c7646647e1350442fed83ad3708efe24f94bd99ddd1b287b467068b",
+    "scripts/lib/project-rag-query-grade.mjs": "sha256:3f62fbd93dd853ada9d79e5ce191261ae9172af764592b36cde321daa3bc57ad",
+    "openclaw_runtime/src/knowledge/retrieval/chunker.ts": "sha256:27aa5598c710ce94d177f4ef81ace8be58e4b4911f0ee0f1c986b07437ea0466",
+    "openclaw_runtime/src/knowledge/retrieval/citation.ts": "sha256:c6f04dab6141296071100389076644c99a8ea72fdbb2c93e0f631cf891b71478",
+    "openclaw_runtime/packages/markdown-core/src/ir.ts": "sha256:f08847c706ecb81c6f783673b2c1b15e5da33137eeecf0bb3d9713b1973a3172",
+    "openclaw_runtime/src/knowledge/retrieval/index-profile.ts": "sha256:d1829a8995272fcad601eaf89ae1ebf326bc8293fc819c894560f5d6ea551565",
+    "openclaw_runtime/src/knowledge/retrieval/projection-store.ts": "sha256:3984584870e579fc716815f0e1685f0e09899f03d49b69b1c62136199ae9a798",
+    "openclaw_runtime/extensions/memory-wiki/src/owner-read.ts": "sha256:a54f637ba7f22e8ae9c9b59dd169d45d4cf9f358d16232d45165b98c35438db3",
+    "openclaw_runtime/src/context-engine/project-rag-packing.ts": "sha256:01b209f75e5481e6cb6690d55858406189957041689418e567fd968a6b57fff3",
+    "openclaw_runtime/src/context-engine/context-candidate.ts": "sha256:1b11005625d43f6900df6d2356b1807f3f75cd4a230054703b4d060405c405a4",
+    "openclaw_runtime/src/context-engine/chat-knowledge-intent.ts": "sha256:85675cc563e0f84fdaffb923a67901f5f52295a72cab6cadc0c3dea9ebf0cf57",
+    "openclaw_runtime/src/context-engine/turn-injection-budget.ts": "sha256:6f3ff109bb3232cb0b72569cc9fb97a7492727629bdf30c01a2d54bdd2fb6ad8",
+    "openclaw_runtime/src/runtime-core/knowledge-owner-read.ts": "sha256:faeaa718edb637020e1cd109c1b77cb8b662189a82307cbe0d4360356f18c06f",
+    "openclaw_runtime/src/knowledge/retrieval/plan.ts": "sha256:a0f4ce359e9929f74267cd1e306511e3bccad49de1388792f586213df5685a49"
+  },
+  "modelCalls": 0,
+  "answerQualityMeasured": false,
+  "summary": [
+    {
+      "arm": "structure",
+      "comparisonArm": "structure",
+      "packingFormat": "full-v1",
+      "answerable": 18,
+      "completeSelected": 11,
+      "completeRetained": 11,
+      "requestedChars": 150609,
+      "requestedBodyChars": 20502,
+      "requestedWrapperChars": 130107,
+      "budgetDroppedUnits": 3,
+      "changedContexts": 0,
+      "gains": [],
+      "losses": []
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "comparisonArm": "structure",
+      "packingFormat": "full-v1",
+      "answerable": 18,
+      "completeSelected": 12,
+      "completeRetained": 11,
+      "requestedChars": 155748,
+      "requestedBodyChars": 25618,
+      "requestedWrapperChars": 130130,
+      "budgetDroppedUnits": 6,
+      "changedContexts": 27,
+      "gains": [],
+      "losses": []
+    },
+    {
+      "arm": "structure-source-deduplicated-v1",
+      "comparisonArm": "structure",
+      "packingFormat": "source-deduplicated-v1",
+      "answerable": 18,
+      "completeSelected": 11,
+      "completeRetained": 11,
+      "requestedChars": 139956,
+      "requestedBodyChars": 20502,
+      "requestedWrapperChars": 119454,
+      "budgetDroppedUnits": 0,
+      "changedContexts": 27,
+      "gains": [],
+      "losses": []
+    },
+    {
+      "arm": "adjacent-structure-v1-source-deduplicated-v1",
+      "comparisonArm": "adjacent-structure-v1",
+      "packingFormat": "source-deduplicated-v1",
+      "answerable": 18,
+      "completeSelected": 12,
+      "completeRetained": 12,
+      "requestedChars": 145095,
+      "requestedBodyChars": 25618,
+      "requestedWrapperChars": 119477,
+      "budgetDroppedUnits": 1,
+      "changedContexts": 27,
+      "gains": [
+        "QA-01-2",
+        "QA-06-2"
+      ],
+      "losses": []
+    }
+  ],
+  "exactWireCaptureFollowup": {
+    "actor": "codex-rag-optimization",
+    "driven_by": "agent",
+    "responses": 54,
+    "modelCalls": 0,
+    "status": "complete",
+    "readbackDigest": "sha256:d61d358bb0cd0a7ea1409367ad8ac634d66b473547c86131dddf56d914a237b0",
+    "manifestDigest": "sha256:910c302b104de0c34b52a08259b607bc08445e3b208495b17b7588ef56f34d72",
+    "capturedBytes": "Unmodified init.body from the injected Responses transport"
+  }
+}

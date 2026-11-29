@@ -43,7 +43,6 @@ import {
   type MemoryEmbeddingProbeResult,
   type MemoryProviderStatus,
   type MemorySearchManager,
-  type MemorySearchRuntimeDebug,
   type MemorySearchResult,
   type MemorySource,
   type MemorySyncProgressUpdate,
@@ -62,6 +61,7 @@ import {
   uniqueValues,
 } from "openclaw/plugin-sdk/string-coerce-runtime";
 import { asRecord } from "../dreaming-shared.js";
+import { waitForMemoryOperation } from "./manager-async-state.js";
 import { resolveQmdCollectionPatternFlags, type QmdCollectionPatternFlag } from "./qmd-compat.js";
 import {
   countChokidarWatchedEntries,
@@ -271,48 +271,22 @@ type QmdManagerRuntimeConfig = {
   contextLimits: ReturnType<typeof resolveAgentContextLimits>;
 };
 type BuiltinQmdMcpTool = "query" | "search" | "vector_search" | "deep_search";
-type QmdMcporterSearchParams =
-  | {
-      mcporter: ResolvedQmdMcporterConfig;
-      tool: string;
-      searchCommand?: string;
-      explicitToolOverride: true;
-      query: string;
-      limit: number;
-      minScore: number;
-      collection?: string;
-      timeoutMs: number;
-    }
-  | {
-      mcporter: ResolvedQmdMcporterConfig;
-      tool: BuiltinQmdMcpTool;
-      searchCommand?: string;
-      explicitToolOverride: false;
-      query: string;
-      limit: number;
-      minScore: number;
-      collection?: string;
-      timeoutMs: number;
-    };
-type QmdMcporterAcrossCollectionsParams =
-  | {
-      tool: string;
-      searchCommand?: string;
-      explicitToolOverride: true;
-      query: string;
-      limit: number;
-      minScore: number;
-      collectionNames: string[];
-    }
-  | {
-      tool: BuiltinQmdMcpTool;
-      searchCommand?: string;
-      explicitToolOverride: false;
-      query: string;
-      limit: number;
-      minScore: number;
-      collectionNames: string[];
-    };
+type QmdMcporterSearchRequest = {
+  tool: string;
+  searchCommand?: string;
+  query: string;
+  limit: number;
+  minScore: number;
+  signal?: AbortSignal;
+};
+type QmdMcporterSearchParams = QmdMcporterSearchRequest & {
+  mcporter: ResolvedQmdMcporterConfig;
+  collection?: string;
+  timeoutMs: number;
+};
+type QmdMcporterAcrossCollectionsParams = QmdMcporterSearchRequest & {
+  collectionNames: string[];
+};
 
 export class QmdMemoryManager implements MemorySearchManager {
   static async create(params: {
@@ -1190,15 +1164,11 @@ export class QmdMemoryManager implements MemorySearchManager {
 
   async search(
     query: string,
-    opts?: {
-      maxResults?: number;
-      minScore?: number;
-      sessionKey?: string;
-      qmdSearchModeOverride?: "query" | "search" | "vsearch";
-      onDebug?: (debug: MemorySearchRuntimeDebug) => void;
-      sources?: MemorySource[];
-    },
+    opts?: Parameters<MemorySearchManager["search"]>[1],
   ): Promise<MemorySearchResult[]> {
+    const signal = opts?.signal;
+    const wait = <T>(operation: Promise<T>) => waitForMemoryOperation(operation, signal);
+    signal?.throwIfAborted();
     if (!this.isScopeAllowed(opts?.sessionKey)) {
       this.logScopeDenied(opts?.sessionKey);
       return [];
@@ -1207,9 +1177,9 @@ export class QmdMemoryManager implements MemorySearchManager {
     if (!trimmed) {
       return [];
     }
-    await this.maybeWarmSession(opts?.sessionKey);
-    await this.maybeSyncDirtySearchState();
-    await this.waitForPendingUpdateBeforeSearch();
+    await wait(this.maybeWarmSession(opts?.sessionKey));
+    await wait(this.maybeSyncDirtySearchState());
+    await wait(this.waitForPendingUpdateBeforeSearch());
     const resultLimit = Math.min(
       this.qmd.limits.maxResults,
       opts?.maxResults ?? this.qmd.limits.maxResults,
@@ -1229,70 +1199,42 @@ export class QmdMemoryManager implements MemorySearchManager {
     const runSearchAttempt = async (
       allowMissingCollectionRepair: boolean,
     ): Promise<QmdQueryResult[]> => {
+      signal?.throwIfAborted();
       try {
         if (mcporterEnabled) {
-          const minScore = opts?.minScore ?? 0;
-          if (explicitSearchTool) {
-            if (collectionNames.length > 1) {
-              return await this.runMcporterAcrossCollections({
-                tool: explicitSearchTool,
-                searchCommand: qmdSearchCommand,
-                explicitToolOverride: true,
-                query: trimmed,
-                limit,
-                minScore,
-                collectionNames,
-              });
-            }
-            return await this.runQmdSearchViaMcporter({
-              mcporter: this.qmd.mcporter,
-              tool: explicitSearchTool,
-              searchCommand: qmdSearchCommand,
-              explicitToolOverride: true,
-              query: trimmed,
-              limit,
-              minScore,
-              collection: collectionNames[0],
-              timeoutMs: this.qmd.limits.timeoutMs,
-            });
-          }
-          const tool = this.resolveQmdMcpTool(qmdSearchCommand);
-          if (collectionNames.length > 1) {
-            return await this.runMcporterAcrossCollections({
-              tool,
-              searchCommand: qmdSearchCommand,
-              explicitToolOverride: false,
-              query: trimmed,
-              limit,
-              minScore,
-              collectionNames,
-            });
-          }
-          return await this.runQmdSearchViaMcporter({
-            mcporter: this.qmd.mcporter,
-            tool,
+          const request = {
+            tool: explicitSearchTool || this.resolveQmdMcpTool(qmdSearchCommand),
             searchCommand: qmdSearchCommand,
-            explicitToolOverride: false,
             query: trimmed,
             limit,
-            minScore,
+            minScore: opts?.minScore ?? 0,
+            signal,
+          };
+          if (collectionNames.length > 1) {
+            return await this.runMcporterAcrossCollections({ ...request, collectionNames });
+          }
+          return await this.runQmdSearchViaMcporter({
+            ...request,
+            mcporter: this.qmd.mcporter,
             collection: collectionNames[0],
             timeoutMs: this.qmd.limits.timeoutMs,
           });
         }
-        const collectionGroups = await this.resolveCollectionSearchGroups(collectionNames);
+        const collectionGroups = await wait(this.resolveCollectionSearchGroups(collectionNames));
         if (collectionGroups.length > 1) {
           return await this.runQueryAcrossCollectionGroups(
             trimmed,
             limit,
             collectionGroups,
             qmdSearchCommand,
+            signal,
           );
         }
         const args = this.buildSearchArgs(qmdSearchCommand, trimmed, limit);
         args.push(...this.buildCollectionFilterArgs(collectionGroups[0] ?? collectionNames));
-        return await this.runQmdSearch(args, qmdSearchCommand);
+        return await this.runQmdSearch(args, qmdSearchCommand, signal);
       } catch (err) {
+        signal?.throwIfAborted();
         if (allowMissingCollectionRepair && this.isMissingCollectionSearchError(err)) {
           throw err;
         }
@@ -1307,21 +1249,23 @@ export class QmdMemoryManager implements MemorySearchManager {
             `qmd ${qmdSearchCommand} does not support configured flags; retrying search with qmd query`,
           );
           try {
-            const collectionGroups = await this.resolveCollectionSearchGroups(collectionNames);
+            const collectionGroups = await wait(this.resolveCollectionSearchGroups(collectionNames));
             if (collectionGroups.length > 1) {
               return await this.runQueryAcrossCollectionGroups(
                 trimmed,
                 limit,
                 collectionGroups,
                 "query",
+                signal,
               );
             }
             const fallbackArgs = this.buildSearchArgs("query", trimmed, limit);
             fallbackArgs.push(
               ...this.buildCollectionFilterArgs(collectionGroups[0] ?? collectionNames),
             );
-            return await this.runQmdSearch(fallbackArgs, "query");
+            return await this.runQmdSearch(fallbackArgs, "query", signal);
           } catch (fallbackErr) {
+            signal?.throwIfAborted();
             log.warn(`qmd query fallback failed: ${String(fallbackErr)}`);
             throw fallbackErr instanceof Error ? fallbackErr : new Error(String(fallbackErr));
           }
@@ -1336,18 +1280,20 @@ export class QmdMemoryManager implements MemorySearchManager {
     try {
       parsed = await runSearchAttempt(true);
     } catch (err) {
-      if (!(await this.tryRepairMissingCollectionSearch(err))) {
+      signal?.throwIfAborted();
+      if (!(await wait(this.tryRepairMissingCollectionSearch(err)))) {
         throw err instanceof Error ? err : new Error(String(err));
       }
       parsed = await runSearchAttempt(false);
     }
+    signal?.throwIfAborted();
     const results: MemorySearchResult[] = [];
     for (const entry of parsed) {
       const docHints = this.normalizeDocHints({
         preferredCollection: entry.collection,
         preferredFile: entry.file,
       });
-      const doc = await this.resolveDocLocation(entry.docid, docHints);
+      const doc = await wait(this.resolveDocLocation(entry.docid, docHints));
       if (!doc) {
         continue;
       }
@@ -1373,6 +1319,7 @@ export class QmdMemoryManager implements MemorySearchManager {
       effectiveMode: effectiveSearchMode,
       fallback: searchFallbackReason,
     });
+    signal?.throwIfAborted();
     let ranked = results;
     if (opts?.sources?.length) {
       const allow = new Set(opts.sources);
@@ -2038,7 +1985,7 @@ export class QmdMemoryManager implements MemorySearchManager {
 
   private async runQmd(
     args: string[],
-    opts?: { timeoutMs?: number; discardOutput?: boolean },
+    opts?: { timeoutMs?: number; discardOutput?: boolean; signal?: AbortSignal },
   ): Promise<{ stdout: string; stderr: string }> {
     return await runCliCommand({
       commandSummary: `qmd ${args.join(" ")}`,
@@ -2051,6 +1998,7 @@ export class QmdMemoryManager implements MemorySearchManager {
       env: this.env,
       cwd: this.workspaceDir,
       timeoutMs: opts?.timeoutMs,
+      signal: opts?.signal,
       maxOutputChars: this.maxQmdOutputChars,
       // Large `qmd update` runs can easily exceed the output cap; keep only stderr.
       discardStdout: opts?.discardOutput,
@@ -2060,11 +2008,15 @@ export class QmdMemoryManager implements MemorySearchManager {
   private async runQmdSearch(
     args: string[],
     command: "query" | "search" | "vsearch",
+    signal?: AbortSignal,
   ): Promise<QmdQueryResult[]> {
+    signal?.throwIfAborted();
     try {
-      const result = await this.runQmd(args, { timeoutMs: this.qmd.limits.timeoutMs });
+      const result = await this.runQmd(args, { timeoutMs: this.qmd.limits.timeoutMs, signal });
+      signal?.throwIfAborted();
       return parseQmdQueryJson(result.stdout, result.stderr);
     } catch (err) {
+      signal?.throwIfAborted();
       const recovered = this.parseFailedQmdSearchJson(err, command);
       if (recovered) {
         return recovered;
@@ -2205,7 +2157,7 @@ export class QmdMemoryManager implements MemorySearchManager {
 
   private async runMcporter(
     args: string[],
-    opts?: { timeoutMs?: number },
+    opts?: { timeoutMs?: number; signal?: AbortSignal },
   ): Promise<{ stdout: string; stderr: string }> {
     const spawnInvocation = resolveCliSpawnInvocation({
       command: "mcporter",
@@ -2220,6 +2172,7 @@ export class QmdMemoryManager implements MemorySearchManager {
       env: this.env,
       cwd: this.workspaceDir,
       timeoutMs: opts?.timeoutMs,
+      signal: opts?.signal,
       maxOutputChars: this.maxQmdOutputChars,
     });
   }
@@ -2227,7 +2180,9 @@ export class QmdMemoryManager implements MemorySearchManager {
   private async runQmdSearchViaMcporter(
     params: QmdMcporterSearchParams,
   ): Promise<QmdQueryResult[]> {
-    await this.ensureMcporterDaemonStarted(params.mcporter);
+    const { signal } = params;
+    signal?.throwIfAborted();
+    await waitForMemoryOperation(this.ensureMcporterDaemonStarted(params.mcporter), signal);
 
     // If the version is already known as v1 but we received a stale "query" tool name
     // (e.g. from runMcporterAcrossCollections iterating after the first collection
@@ -2283,13 +2238,15 @@ export class QmdMemoryManager implements MemorySearchManager {
           "--timeout",
           String(Math.max(0, params.timeoutMs)),
         ],
-        { timeoutMs: resolveQmdMcporterSearchProcessTimeoutMs(params.timeoutMs) },
+        { timeoutMs: resolveQmdMcporterSearchProcessTimeoutMs(params.timeoutMs), signal },
       );
+      signal?.throwIfAborted();
       // If we got here with the v2 "query" tool, confirm v2 for future calls.
       if (useUnifiedQueryTool && this.qmdMcpToolVersion === null) {
         this.markQmdV2();
       }
     } catch (err) {
+      signal?.throwIfAborted();
       // If the v2 "query" tool is not found, fall back to v1 tool names.
       // No need to guard on qmdMcpToolVersion !== "v1" here — if the version
       // were already "v1", effectiveTool would have been resolved to a v1 tool
@@ -2303,15 +2260,8 @@ export class QmdMemoryManager implements MemorySearchManager {
         this.markQmdV1Fallback();
         const v1Tool = this.resolveQmdMcpTool(params.searchCommand ?? "query");
         return this.runQmdSearchViaMcporter({
-          mcporter: params.mcporter,
+          ...params,
           tool: v1Tool,
-          searchCommand: params.searchCommand,
-          explicitToolOverride: false,
-          query: params.query,
-          limit: params.limit,
-          minScore: params.minScore,
-          collection: params.collection,
-          timeoutMs: params.timeoutMs,
         });
       }
       throw err;
@@ -3179,6 +3129,7 @@ export class QmdMemoryManager implements MemorySearchManager {
     limit: number,
     collectionGroups: string[][],
     command: "query" | "search" | "vsearch",
+    signal?: AbortSignal,
   ): Promise<QmdQueryResult[]> {
     log.debug(
       `qmd ${command} multi-source collection grouping active (${collectionGroups.length} groups)`,
@@ -3187,7 +3138,7 @@ export class QmdMemoryManager implements MemorySearchManager {
     for (const collectionNames of collectionGroups) {
       const args = this.buildSearchArgs(command, query, limit);
       args.push(...this.buildCollectionFilterArgs(collectionNames));
-      const parsed = await this.runQmdSearch(args, command);
+      const parsed = await this.runQmdSearch(args, command, signal);
       for (const entry of parsed) {
         const defaultCollection = collectionNames.length === 1 ? collectionNames[0] : undefined;
         const normalizedHints = this.normalizeDocHints({
@@ -3258,30 +3209,14 @@ export class QmdMemoryManager implements MemorySearchManager {
     params: QmdMcporterAcrossCollectionsParams,
   ): Promise<QmdQueryResult[]> {
     const bestByDocId = new Map<string, QmdQueryResult>();
-    for (const collectionName of params.collectionNames) {
-      const parsed = params.explicitToolOverride
-        ? await this.runQmdSearchViaMcporter({
-            mcporter: this.qmd.mcporter,
-            tool: params.tool,
-            searchCommand: params.searchCommand,
-            explicitToolOverride: true,
-            query: params.query,
-            limit: params.limit,
-            minScore: params.minScore,
-            collection: collectionName,
-            timeoutMs: this.qmd.limits.timeoutMs,
-          })
-        : await this.runQmdSearchViaMcporter({
-            mcporter: this.qmd.mcporter,
-            tool: params.tool,
-            searchCommand: params.searchCommand,
-            explicitToolOverride: false,
-            query: params.query,
-            limit: params.limit,
-            minScore: params.minScore,
-            collection: collectionName,
-            timeoutMs: this.qmd.limits.timeoutMs,
-          });
+    const { collectionNames, ...search } = params;
+    for (const collection of collectionNames) {
+      const parsed = await this.runQmdSearchViaMcporter({
+        ...search,
+        mcporter: this.qmd.mcporter,
+        collection,
+        timeoutMs: this.qmd.limits.timeoutMs,
+      });
       for (const entry of parsed) {
         if (typeof entry.docid !== "string" || !entry.docid.trim()) {
           continue;

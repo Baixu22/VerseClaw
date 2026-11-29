@@ -17,7 +17,6 @@ import {
   type MemoryEmbeddingProbeResult,
   type MemoryProviderStatus,
   type MemorySearchManager,
-  type MemorySearchRuntimeDebug,
   type MemorySearchResult,
   type MemorySource,
   type MemorySyncProgressUpdate,
@@ -34,7 +33,11 @@ import {
   type EmbeddingProviderRuntime,
 } from "./embeddings.js";
 import { bm25RankToScore, buildFtsQuery, mergeHybridResults } from "./hybrid.js";
-import { awaitPendingManagerWork, startAsyncSearchSync } from "./manager-async-state.js";
+import {
+  awaitPendingManagerWork,
+  startAsyncSearchSync,
+  waitForMemoryOperation,
+} from "./manager-async-state.js";
 import { MEMORY_BATCH_FAILURE_LIMIT } from "./manager-batch-state.js";
 import {
   closeManagedCacheEntries,
@@ -587,19 +590,15 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
 
   async search(
     query: string,
-    opts?: {
-      maxResults?: number;
-      minScore?: number;
-      sessionKey?: string;
-      qmdSearchModeOverride?: "query" | "search" | "vsearch";
-      onDebug?: (debug: MemorySearchRuntimeDebug) => void;
-      /** When set, only these chunk sources are considered (must be enabled for this manager). */
-      sources?: MemorySource[];
-    },
+    opts?: Parameters<MemorySearchManager["search"]>[1],
   ): Promise<MemorySearchResult[]> {
+    const signal = opts?.signal;
+    const wait = <T>(operation: Promise<T>) => waitForMemoryOperation(operation, signal);
+    signal?.throwIfAborted();
     opts?.onDebug?.({ backend: "builtin" });
+    signal?.throwIfAborted();
     if (this.providerRequirement.mode === "required") {
-      await this.ensureProviderInitialized();
+      await wait(this.ensureProviderInitialized());
       this.assertRequiredProviderAvailable("search");
     }
     let hasIndexedContent = this.hasIndexedContent();
@@ -617,8 +616,9 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
         // A fresh process may search before background sync, and a legacy index may
         // retain chunks after its identity metadata was lost. The existing safe
         // sync path rebuilds only once the current provider can prove the identity.
-        await this.sync({ reason: "search", force: !hasIndexedContent });
+        await wait(this.sync({ reason: "search", force: !hasIndexedContent }));
       } catch (err) {
+        signal?.throwIfAborted();
         log.warn(`memory sync failed (search-bootstrap): ${String(err)}`);
       }
       hasIndexedContent = this.hasIndexedContent();
@@ -642,7 +642,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
       },
     });
     if (preflight.shouldInitializeProvider) {
-      await this.ensureProviderInitialized();
+      await wait(this.ensureProviderInitialized());
       this.assertRequiredProviderAvailable("search");
     }
     if (!this.provider && this.providerLifecycle.mode === "degraded") {
@@ -654,6 +654,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
         );
         return false;
       });
+      signal?.throwIfAborted();
       if (activatedFallback) {
         this.refreshIndexIdentityDirty({
           providerKeyKnown: this.providerInitialized,
@@ -705,6 +706,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
         log.warn(`memory search: FTS keyword query failed: ${formatErrorMessage(err)}`);
         return [];
       });
+      signal?.throwIfAborted();
       const resultSets =
         fullQueryResults.length > 0
           ? [fullQueryResults]
@@ -732,6 +734,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
               })(),
             );
 
+      signal?.throwIfAborted();
       // Merge and deduplicate results, keeping highest score for each chunk
       const seenIds = new Map<string, (typeof resultSets)[0][0]>();
       for (const results of resultSets) {
@@ -749,6 +752,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
         temporalDecay: hybrid.temporalDecay,
         workspaceDir: this.workspaceDir,
       });
+      signal?.throwIfAborted();
       const sorted = decayed.toSorted((a, b) => b.score - a.score);
       return this.selectScoredResults(sorted, maxResults, minScore, 0);
     }
@@ -770,8 +774,9 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
 
     let queryVec: number[];
     try {
-      queryVec = await this.embedQueryWithRetry(cleaned);
+      queryVec = await this.embedQueryWithRetry(cleaned, signal);
     } catch (err) {
+      signal?.throwIfAborted();
       const message = formatErrorMessage(err);
       const activatedFallback = this.shouldFallbackOnError(err)
         ? await this.activateFallbackProvider(message).catch((fallbackErr: unknown) => {
@@ -781,6 +786,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
             return false;
           })
         : false;
+      signal?.throwIfAborted();
       if (activatedFallback) {
         if (
           this.refreshIndexIdentityDirty({
@@ -790,7 +796,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
           return [];
         }
         keywordResults = await loadKeywordResults();
-        queryVec = await this.embedQueryWithRetry(cleaned);
+        queryVec = await this.embedQueryWithRetry(cleaned, signal);
       } else if (!this.provider && this.fts.enabled && this.fts.available) {
         log.warn(`memory search: embeddings unavailable; using keyword-only results: ${message}`);
         return this.selectScoredResults(keywordResults, maxResults, minScore, 0);
@@ -798,6 +804,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
         throw err;
       }
     }
+    signal?.throwIfAborted();
     const hasVector = queryVec.some((v) => v !== 0);
     const vectorResults = hasVector
       ? await this.searchVector(queryVec, candidates, sourceFilterList).catch((err: unknown) => {
@@ -806,6 +813,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
         })
       : [];
 
+    signal?.throwIfAborted();
     if (!hybrid.enabled || !this.fts.enabled || !this.fts.available) {
       return vectorResults.filter((entry) => entry.score >= minScore).slice(0, maxResults);
     }
@@ -818,6 +826,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
       mmr: hybrid.mmr,
       temporalDecay: hybrid.temporalDecay,
     });
+    signal?.throwIfAborted();
     const strict = merged.filter((entry) => entry.score >= minScore);
     if (strict.length > 0 || keywordResults.length === 0) {
       return strict.slice(0, maxResults);

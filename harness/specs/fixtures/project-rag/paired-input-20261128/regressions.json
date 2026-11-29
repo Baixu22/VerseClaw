@@ -1,0 +1,35 @@
+{
+  "driven_by": "agent",
+  "candidate": "72599eb69cc6b221db07c48f912075471d59df88",
+  "redRuns": [
+    {
+      "reportDigest": "sha256:4a0d5900c0a7cf3af175322a19cfa40b621f4a985e89691a3e29568fbcc62c32",
+      "passed": 6,
+      "failed": 1,
+      "failureNames": [
+        "paired Project RAG answer freeze and readback rejects a provider response id reused across slots"
+      ]
+    },
+    {
+      "reportDigest": "sha256:00672834a352b824874b1e30d66028a72d6e6d437c17601592ea333d781f28cf",
+      "passed": 17,
+      "failed": 1,
+      "failureNames": [
+        "paired Project RAG answer freeze and readback rejects source pins substituted in both context files while their message text stays unchanged"
+      ]
+    },
+    {
+      "reportDigest": "sha256:91e1642cbaf6f707af66651b0e9b71f3f953fb61303dd815a366b23592bc0b60",
+      "passed": 0,
+      "failed": 1,
+      "failureNames": [
+        "paired Project RAG answer freeze and readback rejects duplicate input keys in actual wire bytes even when JSON parsing restores the expected object"
+      ]
+    }
+  ],
+  "green": {
+    "tests": 19,
+    "failed": 0,
+    "reportDigest": "sha256:37486a169e13fc0e3119412397f3233daa4f9ca8dbe3a0b9aea4bcf969b15fa5"
+  }
+}

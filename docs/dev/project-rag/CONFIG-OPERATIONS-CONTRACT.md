@@ -34,6 +34,12 @@
 
 `RetrievalCapabilitySnapshot/v1` 同时回读配置、来源 owner、`IndexStatus/v1`、embedding、向量和重排状态：
 
+面板分别展示已保存的检索方案、运行组件和当前会话最近一次检索。重排状态 `ready` 在此显示为“已配置”；实际是否执行、是否降级由检索收据的阶段结果说明。展开详情可读取模型、维度、embedding space、活动向量代际与配置/实际后端。状态读取失败只显示组件名称与稳定原因，不展示 provider 原始异常。
+
+Dense 能力需要 embedding 与 vector 就绪、活动向量代际存在且 space ID 一致。有效空代际保持可用，向量数为零；没有当前空间代际时显示缺口。向量服务在 embedding 换代后同步返回不可用，直到新代际发布或恢复到已有代际的空间。
+
+最近检索沿现有 `observabilityStatus` 读取，按 namespace、workspace 和物理会话代际绑定；切换来源库或会话时丢弃在途旧响应。详情开启时才轮询历史记录，显示请求 ID、实际路径、降级、来源域、重排结果和最终 DCS 保留数量。缺少 DCS 收据显示“尚未观测到”，已观测的空清单显示 0。
+
 | 状态 | 条件 |
 |---|---|
 | disabled | 当前 owner 未启用索引 |

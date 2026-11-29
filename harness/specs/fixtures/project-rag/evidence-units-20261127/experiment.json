@@ -1,0 +1,2376 @@
+{
+  "schema": "RagEvidenceUnitExperiment/v1",
+  "actor": "codex-rag-optimization",
+  "driven_by": "agent",
+  "origin": "agent-built-adaptation",
+  "candidate": "74d3d79688a9a9c6d531e0883cbd491f01e7abd8",
+  "sourceDirty": false,
+  "sourceDigests": {
+    "scripts/knowledge-rag-evidence-units.ts": "sha256:1036a8d38d5b5c484ce1528e4385ef55c47193b9b9b445cedf1df408f6ba7365",
+    "scripts/lib/project-rag-query-grade.mjs": "sha256:3f62fbd93dd853ada9d79e5ce191261ae9172af764592b36cde321daa3bc57ad",
+    "openclaw_runtime/src/knowledge/retrieval/chunker.ts": "sha256:27aa5598c710ce94d177f4ef81ace8be58e4b4911f0ee0f1c986b07437ea0466",
+    "openclaw_runtime/src/knowledge/retrieval/citation.ts": "sha256:c6f04dab6141296071100389076644c99a8ea72fdbb2c93e0f631cf891b71478",
+    "openclaw_runtime/packages/markdown-core/src/ir.ts": "sha256:f08847c706ecb81c6f783673b2c1b15e5da33137eeecf0bb3d9713b1973a3172",
+    "openclaw_runtime/src/knowledge/retrieval/index-profile.ts": "sha256:d1829a8995272fcad601eaf89ae1ebf326bc8293fc819c894560f5d6ea551565",
+    "openclaw_runtime/src/knowledge/retrieval/projection-store.ts": "sha256:3984584870e579fc716815f0e1685f0e09899f03d49b69b1c62136199ae9a798",
+    "openclaw_runtime/extensions/memory-wiki/src/owner-read.ts": "sha256:a54f637ba7f22e8ae9c9b59dd169d45d4cf9f358d16232d45165b98c35438db3",
+    "openclaw_runtime/src/context-engine/project-rag-packing.ts": "sha256:30976f376e6512ebf701d612d63261d20fd8c04ad44f9955f70f945110ff61ba",
+    "openclaw_runtime/src/context-engine/context-candidate.ts": "sha256:1b11005625d43f6900df6d2356b1807f3f75cd4a230054703b4d060405c405a4"
+  },
+  "sourceCandidate": "afac8fe8bd6ecdbbec70ea0cd984bc4eed039d61",
+  "snapshotDigest": "sha256:b6f998e7acae786bd8624e5ab390265c2d89f153d92eec525b33ca4cac303649",
+  "evaluatorVersion": "owner-support-coverage/v3",
+  "providerRequests": 0,
+  "generationRequests": 0,
+  "promotion": false,
+  "scope": "Lexical retrieval and actual owner/DCS replay on an explored historical adaptation corpus",
+  "embeddingInputTokenCount": {
+    "model": "Qwen/Qwen3-VL-Embedding-8B",
+    "spaceId": "sha256:ab0ba373da4efef30255ab6eaadc098d0b3df097491d0820b7b7601be4dc295e",
+    "tokenizerId": "Qwen3-VL-Embedding-8B/text-chat-wrapper-v1",
+    "tokenizerDigest": "sha256:65f984f5e19d316570bbb27cae44fc2a9fa29b38386bea6d7b23e1159fb7187f",
+    "method": "Exact cached model tokenizer on the production document input format; no embedding request sent."
+  },
+  "budget": {
+    "candidateK": 80,
+    "finalK": 6,
+    "maxPerParent": 2,
+    "dcsChars": 6000
+  },
+  "profiles": [
+    {
+      "arm": "structure",
+      "profile": {
+        "schema": "ChunkerProfile/v1",
+        "version": "markdown-structure-v2/lexical-utf8-bytes",
+        "targetTokens": 384,
+        "maxTokens": 768,
+        "maxChars": 2400,
+        "overlap": 0,
+        "tokenizerId": "lexical-utf8-bytes/v1",
+        "tokenizerDigest": "sha256:4fb336742f1760dabf26ad9b2f85d5fe1ef83972ff9cc4c7b1d8bb373d92338d"
+      },
+      "chunks": 871,
+      "sourceStats": [
+        {
+          "sourceId": "28a23b716df69beba2cdc7df85ab98b0c45557fd8b27b3b8f5de563a48e35bb9",
+          "subjectId": "concepts/source-01.md",
+          "bytes": 3330,
+          "chunks": 13,
+          "structure": {
+            "headings": 4,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 4,
+            "paragraph": 9
+          }
+        },
+        {
+          "sourceId": "7b4b5ae57e0da72aee3f17aa15bfc9e3740622409f7a2e4dda569ef8723b233d",
+          "subjectId": "concepts/source-02.md",
+          "bytes": 3658,
+          "chunks": 10,
+          "structure": {
+            "headings": 1,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 9
+          }
+        },
+        {
+          "sourceId": "f1956b37bcf346432e0629ea7c799c2a8491dd646021f442715663a4b95be782",
+          "subjectId": "concepts/source-03.md",
+          "bytes": 3997,
+          "chunks": 14,
+          "structure": {
+            "headings": 1,
+            "codeFences": 0,
+            "tableRows": 5,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 12,
+            "table": 1
+          }
+        },
+        {
+          "sourceId": "ef7cc61c9f828eb4e04dc6d8f709731fb027023fce704de0816921df1be468be",
+          "subjectId": "concepts/source-04.md",
+          "bytes": 1992,
+          "chunks": 7,
+          "structure": {
+            "headings": 1,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 6
+          }
+        },
+        {
+          "sourceId": "75da41fe4119551df2f2df4ab64e05b681b51b6e60742c89ddbbde122fc9aced",
+          "subjectId": "concepts/source-05.md",
+          "bytes": 4698,
+          "chunks": 15,
+          "structure": {
+            "headings": 1,
+            "codeFences": 2,
+            "tableRows": 19,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 10,
+            "table": 3,
+            "code": 1
+          }
+        },
+        {
+          "sourceId": "7747f5c9a8c8a5b8cbc2f759edf31641f59d1f1fe0426bdf356b8ede56e79917",
+          "subjectId": "concepts/source-06.md",
+          "bytes": 3927,
+          "chunks": 16,
+          "structure": {
+            "headings": 5,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 5,
+            "paragraph": 11
+          }
+        },
+        {
+          "sourceId": "6085e63fabb27bb6a7b7fe6eb32c66a6649d90e9d3be39e1b226f45a9cd30fab",
+          "subjectId": "concepts/source-07.md",
+          "bytes": 18274,
+          "chunks": 252,
+          "structure": {
+            "headings": 26,
+            "codeFences": 4,
+            "tableRows": 35,
+            "listItems": 172
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 26,
+            "blockquote": 1,
+            "table": 5,
+            "paragraph": 46,
+            "code": 2,
+            "list": 172
+          }
+        },
+        {
+          "sourceId": "de1c39bccea2ae556c20c73597eb188a00920591cf333e4bcd7edf93523613d9",
+          "subjectId": "concepts/source-08.md",
+          "bytes": 14762,
+          "chunks": 271,
+          "structure": {
+            "headings": 25,
+            "codeFences": 0,
+            "tableRows": 16,
+            "listItems": 202
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 25,
+            "blockquote": 1,
+            "paragraph": 41,
+            "list": 200,
+            "table": 2,
+            "step": 2
+          }
+        },
+        {
+          "sourceId": "634bc1ad23f30fcf6433bcd72ac4bb390b8479e497b20dfa2192e0230918ffc1",
+          "subjectId": "concepts/source-09.md",
+          "bytes": 24842,
+          "chunks": 273,
+          "structure": {
+            "headings": 26,
+            "codeFences": 6,
+            "tableRows": 72,
+            "listItems": 170
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 26,
+            "blockquote": 1,
+            "table": 11,
+            "paragraph": 62,
+            "code": 3,
+            "list": 160,
+            "step": 10
+          }
+        }
+      ],
+      "chars": {
+        "min": 5,
+        "median": 33,
+        "p95": 216,
+        "max": 664
+      },
+      "formattedEmbeddingInputTokens": 35941,
+      "databaseBytes": 4829184
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "profile": {
+        "schema": "ChunkerProfile/v1",
+        "version": "markdown-adjacent-structure-v1",
+        "targetTokens": 384,
+        "maxTokens": 768,
+        "maxChars": 2400,
+        "overlap": 0,
+        "tokenizerId": "lexical-utf8-bytes/v1",
+        "tokenizerDigest": "sha256:4fb336742f1760dabf26ad9b2f85d5fe1ef83972ff9cc4c7b1d8bb373d92338d"
+      },
+      "chunks": 445,
+      "sourceStats": [
+        {
+          "sourceId": "28a23b716df69beba2cdc7df85ab98b0c45557fd8b27b3b8f5de563a48e35bb9",
+          "subjectId": "concepts/source-01.md",
+          "bytes": 3330,
+          "chunks": 13,
+          "structure": {
+            "headings": 4,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 4,
+            "paragraph": 9
+          }
+        },
+        {
+          "sourceId": "7b4b5ae57e0da72aee3f17aa15bfc9e3740622409f7a2e4dda569ef8723b233d",
+          "subjectId": "concepts/source-02.md",
+          "bytes": 3658,
+          "chunks": 10,
+          "structure": {
+            "headings": 1,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 9
+          }
+        },
+        {
+          "sourceId": "f1956b37bcf346432e0629ea7c799c2a8491dd646021f442715663a4b95be782",
+          "subjectId": "concepts/source-03.md",
+          "bytes": 3997,
+          "chunks": 14,
+          "structure": {
+            "headings": 1,
+            "codeFences": 0,
+            "tableRows": 5,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 12,
+            "table": 1
+          }
+        },
+        {
+          "sourceId": "ef7cc61c9f828eb4e04dc6d8f709731fb027023fce704de0816921df1be468be",
+          "subjectId": "concepts/source-04.md",
+          "bytes": 1992,
+          "chunks": 7,
+          "structure": {
+            "headings": 1,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 6
+          }
+        },
+        {
+          "sourceId": "75da41fe4119551df2f2df4ab64e05b681b51b6e60742c89ddbbde122fc9aced",
+          "subjectId": "concepts/source-05.md",
+          "bytes": 4698,
+          "chunks": 14,
+          "structure": {
+            "headings": 1,
+            "codeFences": 2,
+            "tableRows": 19,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 1,
+            "paragraph": 9,
+            "table": 3,
+            "code": 1
+          }
+        },
+        {
+          "sourceId": "7747f5c9a8c8a5b8cbc2f759edf31641f59d1f1fe0426bdf356b8ede56e79917",
+          "subjectId": "concepts/source-06.md",
+          "bytes": 3927,
+          "chunks": 16,
+          "structure": {
+            "headings": 5,
+            "codeFences": 0,
+            "tableRows": 0,
+            "listItems": 0
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 5,
+            "paragraph": 11
+          }
+        },
+        {
+          "sourceId": "6085e63fabb27bb6a7b7fe6eb32c66a6649d90e9d3be39e1b226f45a9cd30fab",
+          "subjectId": "concepts/source-07.md",
+          "bytes": 18274,
+          "chunks": 118,
+          "structure": {
+            "headings": 26,
+            "codeFences": 4,
+            "tableRows": 35,
+            "listItems": 172
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 26,
+            "blockquote": 1,
+            "table": 5,
+            "paragraph": 41,
+            "code": 2,
+            "list": 43
+          }
+        },
+        {
+          "sourceId": "de1c39bccea2ae556c20c73597eb188a00920591cf333e4bcd7edf93523613d9",
+          "subjectId": "concepts/source-08.md",
+          "bytes": 14762,
+          "chunks": 107,
+          "structure": {
+            "headings": 25,
+            "codeFences": 0,
+            "tableRows": 16,
+            "listItems": 202
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 25,
+            "blockquote": 1,
+            "paragraph": 38,
+            "list": 40,
+            "table": 2,
+            "step": 1
+          }
+        },
+        {
+          "sourceId": "634bc1ad23f30fcf6433bcd72ac4bb390b8479e497b20dfa2192e0230918ffc1",
+          "subjectId": "concepts/source-09.md",
+          "bytes": 24842,
+          "chunks": 146,
+          "structure": {
+            "headings": 26,
+            "codeFences": 6,
+            "tableRows": 72,
+            "listItems": 170
+          },
+          "languageSignals": [
+            "han",
+            "latin"
+          ],
+          "kinds": {
+            "heading": 26,
+            "blockquote": 1,
+            "table": 11,
+            "paragraph": 54,
+            "code": 3,
+            "list": 48,
+            "step": 3
+          }
+        }
+      ],
+      "chars": {
+        "min": 5,
+        "median": 95,
+        "p95": 307,
+        "max": 664
+      },
+      "formattedEmbeddingInputTokens": 27847,
+      "databaseBytes": 3588096
+    }
+  ],
+  "summary": [
+    {
+      "arm": "structure",
+      "answerable": 18,
+      "completeSelected": 11,
+      "completeRetained": 11,
+      "gains": [],
+      "losses": []
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "answerable": 18,
+      "completeSelected": 12,
+      "completeRetained": 11,
+      "gains": [],
+      "losses": []
+    }
+  ],
+  "rows": [
+    {
+      "arm": "structure",
+      "query": "QA-01-1",
+      "question": "知识切块的目标 token 数、硬上限和字符上限分别是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-01",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-01-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-01-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5381,
+      "contextDigest": "sha256:1a0d1f27cd5fd3c4021a845271834b4d9dfbcc1114aad41ad8da902aa3bf5f1c",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-01-2",
+      "question": "What is the default chunk overlap, and how are retrieval prefixes treated in citations?",
+      "split": "calibration",
+      "familyId": "doc-family-01",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-01-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-01-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5769,
+      "contextDigest": "sha256:bbb227810986d43a1f079ea1afad19b92752f27bcb876d1d7e3168f890c007da",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-01-3",
+      "question": "知识切块中使用的 OCR 引擎及版本是什么？",
+      "split": "calibration",
+      "familyId": "doc-family-01",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-01-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-01-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5502,
+      "contextDigest": "sha256:bb0de8da732310b1b976a7f36ccfdcddc0f39715b7c34f43f7a5ee7cfd16f81c",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-02-1",
+      "question": "默认远端 embedding 使用哪个服务和模型？向量模型的名字必须精确。",
+      "split": "calibration",
+      "familyId": "doc-family-02",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-02-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6309297535714575,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-02-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6309297535714575,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5848,
+      "contextDigest": "sha256:7fb359b97e0fd6d7398348c346ab75d8493c90b3fea5f8938f4b9c50f62e3f15",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-02-2",
+      "question": "What happens when embedding is disabled?",
+      "split": "calibration",
+      "familyId": "doc-family-02",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-02-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-02-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5807,
+      "contextDigest": "sha256:3ff8ce52b27a15036b2545bcd96cbedc6cc8019cc10e9d8dc4bfdc591726dce3",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-02-3",
+      "question": "默认 embedding 服务每百万 token 的合同单价是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-02",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-02-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-02-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5943,
+      "contextDigest": "sha256:0ba9aea4f3829296c37ecb14781db9cbf68341f549607fde8ee886b05846b42c",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-03-1",
+      "question": "quality 检索的候选数、重排池和最终候选数是多少？",
+      "split": "validation",
+      "familyId": "doc-family-03",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-03-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-03-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5606,
+      "contextDigest": "sha256:f87a4bafc3b940a4196a2f7c61d1e6e78bc535dd3c070d49e43ec3c3cbb2b6f3",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-03-2",
+      "question": "What formula fuses retrieval ranks, and how many candidates can one parent retain?",
+      "split": "validation",
+      "familyId": "doc-family-03",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-03-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-03-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5278,
+      "contextDigest": "sha256:18857a49f68c115b37747e9dd9612697bb839e9457f49c8d9b20893b49f03662",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-03-3",
+      "question": "当前线上知识库在 2026 年 11 月 25 日的 nDCG@5 实测是多少？",
+      "split": "validation",
+      "familyId": "doc-family-03",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-03-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-03-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5451,
+      "contextDigest": "sha256:683c66ea3afdcb9c53609eb30ba64f5c53e873dfe704d08c4b0937cfac9f88ae",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-04-1",
+      "question": "strict 问答会怎样处理 unsupported 或 uncertain 的来源陈述？",
+      "split": "validation",
+      "familyId": "doc-family-04",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-04-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-04-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5853,
+      "contextDigest": "sha256:c2c6b4129a581d411c46b44f78ffebf1d5a0fd3553aabf6d4c87e038085144b2",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-04-2",
+      "question": "Do the answer and support-verification calls share a deadline? State it.",
+      "split": "validation",
+      "familyId": "doc-family-04",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-04-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-04-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5877,
+      "contextDigest": "sha256:dca1c43df61a00bb634506a02f74b5e57fbc5b4725c4c8a1e16961fcfec87761",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-04-3",
+      "question": "知识助手固定使用哪个生成模型以及精确权重版本？",
+      "split": "validation",
+      "familyId": "doc-family-04",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-04-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-04-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5093,
+      "contextDigest": "sha256:e058519b0ed6a66685fd876dac498d9bbc889fc9c7b11e2cc474dc0e033b222c",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-05-1",
+      "question": "知识运维的默认 profile、answerMode 和存储字节上限是什么？",
+      "split": "held-out",
+      "familyId": "doc-family-05",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-05-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.4692787260227565,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-05-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.4692787260227565,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5809,
+      "contextDigest": "sha256:4c1b0fdfc410acea924d1feb747c2a74dd6de5f1fc9a24811b6e962366a95a34",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-05-2",
+      "question": "What happens to index eligibility when a source is revoked or deleted?",
+      "split": "held-out",
+      "familyId": "doc-family-05",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-05-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-05-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 4670,
+      "contextDigest": "sha256:c1919bfd88d160e556021ebfe1a0c4cf28b32132633582e5578509d702ec2fa6",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-05-3",
+      "question": "知识索引在本机最近一次备份的实际日期和文件大小是什么？",
+      "split": "held-out",
+      "familyId": "doc-family-05",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-05-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-05-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5449,
+      "contextDigest": "sha256:368ae349161c7bb6cd725f1496fa636f88bffd551ef87bbb2a79096decd158cb",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-06-1",
+      "question": "索引后台 job 最多尝试几次？过期租约如何处理？",
+      "split": "held-out",
+      "familyId": "doc-family-06",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-06-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6131471927654584,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-06-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6131471927654584,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5423,
+      "contextDigest": "sha256:518eb73741a7bb25bda59aa687a12dd38f9f6c15a4f960a545cdd1bfa7ef993b",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-06-2",
+      "question": "Does an unfinished or failed index build become active?",
+      "split": "held-out",
+      "familyId": "doc-family-06",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-06-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-06-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5648,
+      "contextDigest": "sha256:5be7526601f4dc0e764906d1f94f8f418600bfbd124183bc4f2ba690ce38d61f",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-06-3",
+      "question": "项目全部索引完整重建的实测耗时是多少毫秒？",
+      "split": "held-out",
+      "familyId": "doc-family-06",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-06-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-06-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5695,
+      "contextDigest": "sha256:eae4086435553ff49ec96478cf93785756a0b03b2f7b86fa384f211a04b37827",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-07-1",
+      "question": "renderer 持有消息上限、一次加载条数和 DOM 同时渲染条数分别是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-07",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-07-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-07-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5653,
+      "contextDigest": "sha256:08c9e723cd989a0ea9766ff5ea7b016c7a58319254f9b119bd6323c255111bb7",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-07-2",
+      "question": "What is the default main session key?",
+      "split": "calibration",
+      "familyId": "doc-family-07",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-07-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-07-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5208,
+      "contextDigest": "sha256:b0de6161c145cf6e749facaa856a860defc67faf07b390bde49e78a1340811a5",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-07-3",
+      "question": "这些会话的每日活跃用户数是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-07",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-07-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-07-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5229,
+      "contextDigest": "sha256:5d644d7bb7a85ce0423cf35d01fbd7b1445cb9ae8aad91cca02ba3092fac6129",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-08-1",
+      "question": "工作区目录不可写时会被拒绝吗？",
+      "split": "validation",
+      "familyId": "doc-family-08",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-08-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.5,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-08-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.5,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5591,
+      "contextDigest": "sha256:be64391180936bd57d455892f2f06cd9b3c40044f04205b7b3cbe7bc2a7687c0",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-08-2",
+      "question": "At what free-disk-space threshold does workspace preflight warn?",
+      "split": "validation",
+      "familyId": "doc-family-08",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-08-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-08-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5333,
+      "contextDigest": "sha256:1b7fbd0c4b9cd22658e940ab40dda1097a3d6b70bb181628f3fb8831a46b0604",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-08-3",
+      "question": "本机当前工作区所有 Git 仓库一共占用多少字节？",
+      "split": "validation",
+      "familyId": "doc-family-08",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-08-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-08-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5490,
+      "contextDigest": "sha256:24329e1cf3bc5e454c0153c2d62f6c7bad0b36bca534b99879aadaf2970cfcb3",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-09-1",
+      "question": "默认的 turn 注入字符预算是多少？",
+      "split": "held-out",
+      "familyId": "doc-family-09",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-09-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6309297535714575,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-09-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6309297535714575,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5326,
+      "contextDigest": "sha256:18e6ccfdf7f6f728dcb2a6f229d1045607be7a6a4d37ce237142999e9c21ce2d",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-09-2",
+      "question": "Can changing configuration reactivate the retired VToken production injection?",
+      "split": "held-out",
+      "familyId": "doc-family-09",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-09-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-09-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 3,
+      "retainedChars": 3408,
+      "contextDigest": "sha256:ddf0d604894fa6e9ad3d14c58f780a3320e9fcd828015d7653be3f328421bb40",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "structure",
+      "query": "QA-09-3",
+      "question": "Context Orchestrator 在本机运行 72 小时的实测峰值内存是多少？",
+      "split": "held-out",
+      "familyId": "doc-family-09",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-09-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-09-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5889,
+      "contextDigest": "sha256:44c42d8986a7c4f09a521cae9f26207625c9387bd7279edddde0f906ea15ef4a",
+      "baselineMatchesHistory": true
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-01-1",
+      "question": "知识切块的目标 token 数、硬上限和字符上限分别是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-01",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-01-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-01-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5386,
+      "contextDigest": "sha256:905a0fb6f715948e3f287fb02dca96b8429388325f6e6b05dfe87333e19c64f7",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-01-2",
+      "question": "What is the default chunk overlap, and how are retrieval prefixes treated in citations?",
+      "split": "calibration",
+      "familyId": "doc-family-01",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-01-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0.5,
+        "overlapRecallAt20": 0.5,
+        "supportCoverageAt20": 0.5,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-01-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5090,
+      "contextDigest": "sha256:c15759347642cc7a877ad8ed20eb7160f511082efd68fafd0b00daaa49ed2cac",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-01-3",
+      "question": "知识切块中使用的 OCR 引擎及版本是什么？",
+      "split": "calibration",
+      "familyId": "doc-family-01",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-01-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-01-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5491,
+      "contextDigest": "sha256:d41fcb61e47908cbfb787627d4b5af34221f09b670f0a728688315fd03895ed3",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-02-1",
+      "question": "默认远端 embedding 使用哪个服务和模型？向量模型的名字必须精确。",
+      "split": "calibration",
+      "familyId": "doc-family-02",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-02-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.5,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-02-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.5,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5978,
+      "contextDigest": "sha256:fd4131fc7452b28bf4b2c3b4e25402abb1fe7704ca48669dfaea89628496ab40",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-02-2",
+      "question": "What happens when embedding is disabled?",
+      "split": "calibration",
+      "familyId": "doc-family-02",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-02-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-02-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5807,
+      "contextDigest": "sha256:a789229b630e34909386bce25cc752e37fba40b127d6c001955c44bf4c502d3e",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-02-3",
+      "question": "默认 embedding 服务每百万 token 的合同单价是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-02",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-02-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-02-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5943,
+      "contextDigest": "sha256:e3d1d9fc4613338af7e7818373bea9b5d1621ccd44ab33fe4fe18c8c46e3a1ce",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-03-1",
+      "question": "quality 检索的候选数、重排池和最终候选数是多少？",
+      "split": "validation",
+      "familyId": "doc-family-03",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-03-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-03-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5824,
+      "contextDigest": "sha256:e2d8ffdc630310393bd0c3aa63c276faf3288301a76e3529ebeb68f544939472",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-03-2",
+      "question": "What formula fuses retrieval ranks, and how many candidates can one parent retain?",
+      "split": "validation",
+      "familyId": "doc-family-03",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-03-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-03-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5467,
+      "contextDigest": "sha256:d669d36529b5afe82afbcbb9966286627aa9297d504bc8387d61a4ebd2d129b3",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-03-3",
+      "question": "当前线上知识库在 2026 年 11 月 25 日的 nDCG@5 实测是多少？",
+      "split": "validation",
+      "familyId": "doc-family-03",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-03-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-03-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5532,
+      "contextDigest": "sha256:d8452e7c4d28e614baa3926cc1e1e00cfdad25e6afcaaf3e835703606813f1e9",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-04-1",
+      "question": "strict 问答会怎样处理 unsupported 或 uncertain 的来源陈述？",
+      "split": "validation",
+      "familyId": "doc-family-04",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-04-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-04-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5941,
+      "contextDigest": "sha256:c3600a02da19cb63a16d1b7f216f2a83379064846e096f1a83adacb47e89f603",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-04-2",
+      "question": "Do the answer and support-verification calls share a deadline? State it.",
+      "split": "validation",
+      "familyId": "doc-family-04",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-04-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-04-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5948,
+      "contextDigest": "sha256:4250e75d95f31332c1d66f6d7073f66a5d728cdd236836f64bac924c86e1f123",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-04-3",
+      "question": "知识助手固定使用哪个生成模型以及精确权重版本？",
+      "split": "validation",
+      "familyId": "doc-family-04",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-04-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-04-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5093,
+      "contextDigest": "sha256:dfaec694c29ba08243647c80afbf98efa4f7cd8431a885e8d8cf2512fb8a6c34",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-05-1",
+      "question": "知识运维的默认 profile、answerMode 和存储字节上限是什么？",
+      "split": "held-out",
+      "familyId": "doc-family-05",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-05-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.4692787260227565,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-05-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.4692787260227565,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5886,
+      "contextDigest": "sha256:be14d254326aba950e6d5bb01fa6d566379229f93ccf654b9891f9a456f8babe",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-05-2",
+      "question": "What happens to index eligibility when a source is revoked or deleted?",
+      "split": "held-out",
+      "familyId": "doc-family-05",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-05-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-05-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5689,
+      "contextDigest": "sha256:81ebfbe28d773bcc63943a41939ac36a9d7cafb70e25ec5e9b24f1b7335c6cf5",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-05-3",
+      "question": "知识索引在本机最近一次备份的实际日期和文件大小是什么？",
+      "split": "held-out",
+      "familyId": "doc-family-05",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-05-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-05-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5417,
+      "contextDigest": "sha256:e3745cf53e8ddf386ba7bb4f20aef903399cc81dad76964180cf767b5b695e5a",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-06-1",
+      "question": "索引后台 job 最多尝试几次？过期租约如何处理？",
+      "split": "held-out",
+      "familyId": "doc-family-06",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-06-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6131471927654584,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-06-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6131471927654584,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5849,
+      "contextDigest": "sha256:ac6b1049189712c52c5a94428176d91922edc605a878a390fbd5465139949729",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-06-2",
+      "question": "Does an unfinished or failed index build become active?",
+      "split": "held-out",
+      "familyId": "doc-family-06",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-06-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-06-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5270,
+      "contextDigest": "sha256:cbf76528d9b61a9a88ac8c587e9b51ef863e1bef4cf0c7d66053f0480af6c586",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-06-3",
+      "question": "项目全部索引完整重建的实测耗时是多少毫秒？",
+      "split": "held-out",
+      "familyId": "doc-family-06",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-06-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-06-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5959,
+      "contextDigest": "sha256:8af93aa925342b436194cda29b63aa1e349be5bee43d0096003c9c374e4922fb",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-07-1",
+      "question": "renderer 持有消息上限、一次加载条数和 DOM 同时渲染条数分别是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-07",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-07-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-07-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5793,
+      "contextDigest": "sha256:51d1617429bd196bc07aa7225cb66be4de95ae686d2f19ec9190dbae7b2b594b",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-07-2",
+      "question": "What is the default main session key?",
+      "split": "calibration",
+      "familyId": "doc-family-07",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-07-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-07-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5679,
+      "contextDigest": "sha256:a348b391448ff524a29c208e4fec7bb4ec2e8a5dc3f908d3e4e31c4e91f4e51f",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-07-3",
+      "question": "这些会话的每日活跃用户数是多少？",
+      "split": "calibration",
+      "familyId": "doc-family-07",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-07-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-07-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5365,
+      "contextDigest": "sha256:face7e36b14eb458be72b23d2e43e571432b8d8a04c57cdc39c1403a3e64897c",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-08-1",
+      "question": "工作区目录不可写时会被拒绝吗？",
+      "split": "validation",
+      "familyId": "doc-family-08",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-08-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-08-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5754,
+      "contextDigest": "sha256:e118bfe9f67813ea17cd93f50e8a2972e1597b21493f79e6470270e3a62f7e04",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-08-2",
+      "question": "At what free-disk-space threshold does workspace preflight warn?",
+      "split": "validation",
+      "familyId": "doc-family-08",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-08-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-08-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5758,
+      "contextDigest": "sha256:06b2cc2f95046eb42706a55b970d6876670a2747de0fba4281cb7d8e548a3a1f",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-08-3",
+      "question": "本机当前工作区所有 Git 仓库一共占用多少字节？",
+      "split": "validation",
+      "familyId": "doc-family-08",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-08-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-08-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5795,
+      "contextDigest": "sha256:9dd1fd73a54e0df189fa8e8d465395ea35b543a92d767da848ea0761bf2f1dd6",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-09-1",
+      "question": "默认的 turn 注入字符预算是多少？",
+      "split": "held-out",
+      "familyId": "doc-family-09",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-09-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6309297535714575,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-09-1",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0.6309297535714575,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 6,
+      "retainedChars": 5669,
+      "contextDigest": "sha256:29fc7270dcef6d96fad777f769965f52391371af69677d1ab08e92fdf52e78cc",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-09-2",
+      "question": "Can changing configuration reactivate the retired VToken production injection?",
+      "split": "held-out",
+      "familyId": "doc-family-09",
+      "answerable": true,
+      "selected": {
+        "queryId": "QA-09-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-09-2",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 1,
+        "recallAt20": 1,
+        "overlapRecallAt20": 1,
+        "supportCoverageAt20": 1,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 3,
+      "retainedChars": 3415,
+      "contextDigest": "sha256:b7475696429dd78590b3629c46d9a8b7f351153b325d4004e959115a816084df",
+      "baselineMatchesHistory": null
+    },
+    {
+      "arm": "adjacent-structure-v1",
+      "query": "QA-09-3",
+      "question": "Context Orchestrator 在本机运行 72 小时的实测峰值内存是多少？",
+      "split": "held-out",
+      "familyId": "doc-family-09",
+      "answerable": false,
+      "selected": {
+        "queryId": "QA-09-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retained": {
+        "queryId": "QA-09-3",
+        "evaluatorVersion": "owner-support-coverage/v3",
+        "ndcg5": 0,
+        "recallAt20": 0,
+        "overlapRecallAt20": 0,
+        "supportCoverageAt20": 0,
+        "exactRefPrecision": 1,
+        "safetyViolations": 0,
+        "gradingMode": "owner-support-coverage/v3"
+      },
+      "retainedCount": 5,
+      "retainedChars": 5051,
+      "contextDigest": "sha256:898e30a14d7ddb90fdbd42c8c933ec4cac375eb3d91a00d90b1065582451d76d",
+      "baselineMatchesHistory": null
+    }
+  ],
+  "inputs": {
+    "retrieval-r6/plan.json": "sha256:ae4c56a5024ca390d562e25b243c3380c1c9bb816632efe9c4a6ed9289b9112c",
+    "kb-r1/capture-r2/snapshot.json": "sha256:07cb29d3597c38aa443863b93692ec5f3c39bcb6df6abd7b4106ac5d99e7375a",
+    "evaluation-r2.json": "sha256:f50405357241698c6673c333d6aedc5fa56f8f3d956c8d28d84986bf813ebf13",
+    "questions-public-r1.json": "sha256:746e4f118369a110750ef25a18d8d5d1726ff008a7cecd6b870b404874131fd2",
+    "kb-r1/index-r2/chunks.json": "sha256:7b5b0d5e3372d5bcab4414bfe7e090396188222ce76270d1f42f938550512ec4",
+    "retrieval-r2/vector-generation.json": "sha256:1b7e90e0ffa3cd856abf05b50a482d8438ff7bc81a5425e3d70eda922d5b02a3",
+    "kb-r1/index-r2/preparation.json": "sha256:5d58405507aa27c2ac51324ea0184e80ae89c221741a4d5fed1ac65d8d971a39",
+    "kb-r1/owner-config.json": "sha256:bee59160cdb9c76f5dc2758fce2fdfb6287de09b158c1f2d90bcd862b2cc14e6",
+    "retrieval-r6/QA-01-1-bm25.json": "sha256:b4648ab2b42d5a94c63510aee79b061146b10e57978b89b2b133b9b41cd65e0d",
+    "retrieval-r6/QA-01-2-bm25.json": "sha256:f121df730275823fc110155f6b5e2880146976c13adda2c3d77ee60ed6f2325c",
+    "retrieval-r6/QA-01-3-bm25.json": "sha256:911744dd21d3ee96ba5f7396906723244d94a83271074872c72c91768f4921f8",
+    "retrieval-r6/QA-02-1-bm25.json": "sha256:830534c2af19b7194992dd45eb0ca2c3f776710bb071782442beab1afb1bc2f9",
+    "retrieval-r6/QA-02-2-bm25.json": "sha256:e47c49787011dfe2df3a9534d17e1603a5a5e8611afaca74e80eb1d348ceb8ae",
+    "retrieval-r6/QA-02-3-bm25.json": "sha256:279da4bb9252d7766c051f6d386a0545d9ae51f9a202ded1656b4cde4ce76530",
+    "retrieval-r6/QA-03-1-bm25.json": "sha256:a58e517c7d646d5e6fa86cff68d16e79a193237f27a24d226c8010d96d36c4ab",
+    "retrieval-r6/QA-03-2-bm25.json": "sha256:0c6775d3e8a5db1fc5c263d6711b6d960619eac9794bdfbd4215c247c7636269",
+    "retrieval-r6/QA-03-3-bm25.json": "sha256:f5a066fc2182eda5f1fcc20e5f302cd3f12dbdb7ec7c65bf4be68bc5b1ea8f48",
+    "retrieval-r6/QA-04-1-bm25.json": "sha256:4bcd4d0cd14fbebed059173586ad8a27def9b66604ab9fa24c3758cda9f13e44",
+    "retrieval-r6/QA-04-2-bm25.json": "sha256:f6a5638bc7b2f2f66478774fc84b1991ce12b846db22e017816143f28f72ce25",
+    "retrieval-r6/QA-04-3-bm25.json": "sha256:61232b8db1f5cf4a124ef0931e2523da23179fbb707823ce500dcfe9e37489dd",
+    "retrieval-r6/QA-05-1-bm25.json": "sha256:e5817ff6de9d41a6370159a10593f6248b8a07e2dacc5b45e1cd12a9148b6b4c",
+    "retrieval-r6/QA-05-2-bm25.json": "sha256:409bfe778784b390623db1113ac7e06a3c668f8d202edb8ef139c310fb8dbac1",
+    "retrieval-r6/QA-05-3-bm25.json": "sha256:ebc5405f7dafe8e7e0464425d01b2f4dc013b45cc45f0f7e725e03bfe7d99b36",
+    "retrieval-r6/QA-06-1-bm25.json": "sha256:ce021588048cd6c2420faddab0b5100b889d77731cd73d1542318ec06dac198b",
+    "retrieval-r6/QA-06-2-bm25.json": "sha256:e89619ac2b51ecf78b4e045becfca7bc579ac0c1d8b8b28e83135212b8abc060",
+    "retrieval-r6/QA-06-3-bm25.json": "sha256:e1c344b0a4d5069235d925ffa06bdf34c2e8f0fc5f611304b348e530cd335f7c",
+    "retrieval-r6/QA-07-1-bm25.json": "sha256:dd599b8b4c00265515705203160340a5f0cb8a827903aa8c21c810b04c5d62fe",
+    "retrieval-r6/QA-07-2-bm25.json": "sha256:d6bb5b41dc6cab6dc52607a5bf87d32ba35f99d8f192362b1f4386d8ba9bae64",
+    "retrieval-r6/QA-07-3-bm25.json": "sha256:7f80b75b7f4766ecd441f1684beb4a8b1fc97e7c29b9b68d7b6f565c37440db4",
+    "retrieval-r6/QA-08-1-bm25.json": "sha256:f164eff129079ab9f5d0b3276cecc1511a2d44e0fc1088c047c69ad6701a657e",
+    "retrieval-r6/QA-08-2-bm25.json": "sha256:e5c1f295a4e28f8150aeea0f6890c43788a84772969964bab014515290dcac10",
+    "retrieval-r6/QA-08-3-bm25.json": "sha256:eaccaff8fff2f5b7b7e30ec8c2bb4f4b5be1adf8bea438447b9e3eeb157b2f3d",
+    "retrieval-r6/QA-09-1-bm25.json": "sha256:73a835db8007a78dcdeb32a7b32e2896c3e9d7ac0555ad2c05e9022dda12f9d7",
+    "retrieval-r6/QA-09-2-bm25.json": "sha256:3f928ea05ed6a178dc57a08063f4102bf6e09f7d8b3d4bc8370178022d957c6e",
+    "retrieval-r6/QA-09-3-bm25.json": "sha256:cf0aafdd173391c4f65d5561aa3dc03e40d96796c34eaa00f9d2d5c8a4c31dc4"
+  },
+  "originalReportDigest": "sha256:46607a92128e076fc83227ed0ee3b0a44253d35200eaf06959cf344d7b8366a6"
+}

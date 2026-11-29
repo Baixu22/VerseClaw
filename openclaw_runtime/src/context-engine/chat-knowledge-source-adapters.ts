@@ -241,6 +241,11 @@ export class RoleMemoryChatKnowledgeSourceAdapter implements ChatKnowledgeSource
   constructor(private readonly options: OwnerReadOptions = {}) {}
 
   async resolve(ref: ChatKnowledgeReferenceIntent): Promise<ChatKnowledgeSourceAdapterResult> {
+    return this.resolveCurrent(ref);
+  }
+
+  /** Recheck the pinned card after asynchronous Gateway identity checks. */
+  resolveCurrent(ref: ChatKnowledgeReferenceIntent): ChatKnowledgeSourceAdapterResult {
     if (!isRoleMemoryEnabled() || !isMemoryStoreConfigured()) return denied("not_found");
     const namespaceId = `memory-slot:${digestOwnerReadContent(resolveRoleMemoryStorePath()).slice(7)}`;
     if (
@@ -341,6 +346,11 @@ export class SekbChatKnowledgeSourceAdapter implements ChatKnowledgeSourceAdapte
   ) {}
 
   async resolve(ref: ChatKnowledgeReferenceIntent): Promise<ChatKnowledgeSourceAdapterResult> {
+    return this.resolveCurrent(ref);
+  }
+
+  /** Final synchronous read after Gateway identity checks; no async gap before publishing a pin. */
+  resolveCurrent(ref: ChatKnowledgeReferenceIntent): ChatKnowledgeSourceAdapterResult {
     if (!isSekbEnabled(this.options.cfg)) return denied("not_found");
     try {
       const namespaceId = this.store.get_source_namespace_id();

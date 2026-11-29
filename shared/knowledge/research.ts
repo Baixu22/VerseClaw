@@ -1,6 +1,6 @@
 import type { SourceRefV2 } from './owner-read-contract.js';
 import type { RetainedEvidenceManifestV1 } from './packing.js';
-import type { RetrievalSpendUsage } from './retrieval.js';
+import type { RetrievalGeneration, RetrievalLaneReceipt, RetrievalResultV2, RetrievalSpendUsage } from './retrieval.js';
 
 export type ResearchScope = Readonly<{
   fingerprint: string;
@@ -60,13 +60,45 @@ export type ResearchReview = {
   conflicts: Array<{ description: string; citations: ResearchQuote[] }>;
   gaps: string[];
 };
+export type ResearchRetrievalTraceV1 = {
+  route: 'wiki.retrieve' | 'wiki.search';
+  status: RetrievalResultV2<unknown>['status'] | 'unknown';
+  effectiveProfile?: RetrievalResultV2<unknown>['effectiveProfile'];
+  planId?: string;
+  generations?: readonly RetrievalGeneration[];
+  lanes?: RetrievalLaneReceipt[];
+  fallbackReasons?: string[];
+  receiptId?: string;
+  receiptStatus?: 'recorded' | 'unavailable';
+};
+export type ResearchStepTraceV1 = {
+  schema: 'ResearchStepTrace/v1';
+  origin: 'request' | 'decomposed-question' | 'planner' | 'source-link';
+  parentRound?: number;
+  parentSourceId?: string;
+  linkDepth: number;
+  newSourceIds: string[];
+  retrieval?: ResearchRetrievalTraceV1;
+  dcsManifestTurnIds: string[];
+  dcsRetainedSourceIds: string[];
+  supportVerdicts: Array<{
+    question: string;
+    sourceId: string;
+    runId: string;
+    status: 'supported' | 'unsupported' | 'uncertain';
+  }>;
+  gapsBefore: EvidenceGapV1[];
+  stopReason?: ResearchStopReason;
+};
 export type ResearchStepV1 = {
   schema: 'ResearchStep/v1';
   round: number;
   query: string;
   status: 'complete' | 'partial' | 'cancelled';
   newEvidence: number;
+  /** Cumulative owner-verified sources available after this step. */
   sourceIds: string[];
+  trace?: ResearchStepTraceV1;
 };
 export type ResearchStopReason = 'covered' | 'no-new-evidence' | 'repeated-query' | 'queries-exhausted'
   | 'round-budget' | 'query-budget' | 'evidence-budget' | 'deadline' | 'cancelled' | 'scope-changed' | 'unavailable';
