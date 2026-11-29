@@ -80,6 +80,6 @@ docs:
 
 # 六节点组合候选
 
-本规格合并 C10 与 C13 的变更归属校验，继承各节点原验收要求。起点为 `deb42e331fbb62022ebbd6188ac9797318e54cfe`，Harness validate 和 run --dry-run 均使用该 `--since`。验证冻结提交、原始输入、工具结果和证据摘要，代码审查发现保留首次失败和修复回归。
+本规格合并 C10 与 C13 的变更归属校验，继承各节点原验收要求。开发起点为 `deb42e331fbb62022ebbd6188ac9797318e54cfe`，最终候选整合本地主线 `406b62a406fec4b5785a252479253ba817e48dff`；Harness validate 和 run --dry-run 使用后者作为 `--since`。验证冻结提交、原始输入、工具结果和证据摘要，代码审查发现保留首次失败和修复回归。
 
 C10 交付 `paired-failure-analysis.json`、`strategy-candidate-lineage.json`、`validation-decision.json`、`frozen-transfer-manifest.json`。C13 交付 `preregistered-comparisons.json`、`paired-task-results.json`、`intervention-readback.json`、`full-cost-ledger.json`、`ablation-report.json`、`adoption-verdict.json`。采集及模拟标记 agent 驱动；统计样本不足继续按原门槛输出 `EVIDENCE_INSUFFICIENT`。
