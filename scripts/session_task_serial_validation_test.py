@@ -5,7 +5,10 @@ import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
+from unittest import mock
+import session_task_serial_validation
 try:
     import psutil
 except ImportError:
@@ -141,6 +144,29 @@ class SerialResultsTest(unittest.TestCase):
             live_after['steps'][0]['liveProcessIdsAfter'] = [999999]
             with self.assertRaises(ValueError):
                 verify_report(live_after, plan)
+
+            missing_psutil_report = deepcopy(report)
+            missing_psutil_report['steps'][0]['observedProcesses'] = [{'pid': os.getpid(), 'createdAt': 123456.0}]
+            with mock.patch.object(session_task_serial_validation, 'psutil', None):
+                with self.assertRaises(ValueError):
+                    verify_report(missing_psutil_report, plan)
+
+            class FakeNoSuchProcess(Exception):
+                pass
+
+            class FakeProcess:
+                def __init__(self, pid):
+                    if pid != os.getpid():
+                        raise FakeNoSuchProcess()
+                def is_running(self):
+                    return True
+                def create_time(self):
+                    return 123456.0
+
+            fake_psutil = SimpleNamespace(Process=FakeProcess, NoSuchProcess=FakeNoSuchProcess)
+            with mock.patch.object(session_task_serial_validation, 'psutil', fake_psutil):
+                with self.assertRaises(ValueError):
+                    verify_report(missing_psutil_report, plan)
 
             if psutil is not None:
                 me = psutil.Process(os.getpid())

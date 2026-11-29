@@ -112,18 +112,19 @@ def require_processes_exited(report):
             observed = step['observedProcesses']
             if not isinstance(observed, list):
                 raise ValueError('Invalid observedProcesses')
+            if observed and psutil is None:
+                raise ValueError('Cannot verify observedProcesses without psutil')
             for item in observed:
                 if (not isinstance(item, dict) or type(item.get('pid')) is not int or item['pid'] <= 0
                         or not isinstance(item.get('createdAt'), (int, float))
                         or isinstance(item.get('createdAt'), bool)):
                     raise ValueError('Invalid observed process entry')
-                if psutil is not None:
-                    try:
-                        proc = psutil.Process(item['pid'])
-                        if proc.is_running() and abs(proc.create_time() - item['createdAt']) < 0.001:
-                            raise ValueError('Observed process is still running')
-                    except psutil.NoSuchProcess:
-                        pass
+                try:
+                    proc = psutil.Process(item['pid'])
+                    if proc.is_running() and abs(proc.create_time() - item['createdAt']) < 0.001:
+                        raise ValueError('Observed process is still running')
+                except psutil.NoSuchProcess:
+                    pass
 
 
 def verify_report(report, plan):
