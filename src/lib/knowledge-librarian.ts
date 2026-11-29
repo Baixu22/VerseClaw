@@ -4,6 +4,7 @@ import type {
   KnowledgeDraftType,
   KnowledgeSourceRef,
   KnowledgeSourceSetAnswerSource,
+  KnowledgeAnswerFromSourceSetResult,
 } from '@shared/host-api/contract';
 import type { AnswerClaimV1, CitationV2, KnowledgeAnswerMode } from '@shared/knowledge/answer';
 
@@ -33,6 +34,7 @@ export type KnowledgeLibrarianRetrievalInspector = {
 };
 
 export type KnowledgeLibrarianGroundedAnswer = {
+  temporaryExcerpt?: KnowledgeAnswerFromSourceSetResult['temporaryExcerpt'];
   question: string;
   answer: string;
   sources: KnowledgeLibrarianGroundedSource[];

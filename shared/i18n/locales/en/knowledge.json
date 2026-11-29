@@ -171,6 +171,16 @@
     "typeHint": "Filter and browse this source type",
     "countLabel": "{{count}} pages"
   },
+  "questionTarget": {
+    "label": "Reading scope",
+    "choose": "Choose the material to read",
+    "page": "Current document",
+    "selection": "Selected passage",
+    "source-set": "Source set",
+    "project": "Project knowledge",
+    "excerpt": "Excerpt from this selection",
+    "unavailable": "The selected material is unavailable or has changed. Reopen it or choose another reading scope."
+  },
   "sourceSet": {
     "title": "Current Source Set",
     "savedSets": "Saved sets",

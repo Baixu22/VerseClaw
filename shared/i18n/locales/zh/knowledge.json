@@ -749,6 +749,16 @@
     "typeHint": "筛选并浏览此类来源",
     "countLabel": "{{count}} 个页面"
   },
+  "questionTarget": {
+    "label": "读取范围",
+    "choose": "选择本次要读的资料",
+    "page": "当前文档",
+    "selection": "本次选区",
+    "source-set": "来源集",
+    "project": "项目知识",
+    "excerpt": "本次选区摘录",
+    "unavailable": "所选资料已变更或无法读取。请重新打开资料，或选择其他读取范围。"
+  },
   "sourceSet": {
     "title": "当前 Source Set",
     "savedSets": "已保存的集合",

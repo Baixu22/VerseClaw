@@ -38,7 +38,8 @@ function restore(): Position | null {
   } catch { return null; }
 }
 
-export function KnowledgeBotLauncher({ onOpen, hidden = false, activity = 'idle' }: {
+export function KnowledgeBotLauncher({ onOpen, onCaptureSelection, hidden = false, activity = 'idle' }: {
+  onCaptureSelection?: () => void;
   onOpen: () => void;
   hidden?: boolean;
   activity?: KnowledgeBotState;
@@ -111,6 +112,7 @@ export function KnowledgeBotLauncher({ onOpen, hidden = false, activity = 'idle'
         onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
         onPointerDown={(event) => {
           if (event.button !== 0 || !event.isPrimary) return;
+          onCaptureSelection?.();
           springBack.current?.cancel();
           reveal.current?.cancel();
           suppressClick.current = false;

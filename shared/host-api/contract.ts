@@ -4740,7 +4740,15 @@ export type KnowledgeSourceSetAnswerSource = {
   updatedAt?: string;
   readRange?: { fromLine: number; toLine: number; totalLines?: number; truncated: boolean };
 };
+/** The renderer selects material; the owner authorizes each durable read. */
+export type KnowledgeQuestionTarget =
+  | { kind: 'project' }
+  | { kind: 'source-set' }
+  | { kind: 'page'; displayedText?: string }
+  | { kind: 'selection'; text: string; displayedText?: string };
+
 export type KnowledgeAnswerFromSourceSetPayload = {
+  target?: KnowledgeQuestionTarget;
   requestId?: string;
   answerMode?: KnowledgeAnswerMode;
   question: string;
@@ -4754,6 +4762,7 @@ export type KnowledgeAnswerFromSourceSetPayload = {
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 };
 export type KnowledgeAnswerFromSourceSetResult = HostSuccess & {
+  temporaryExcerpt?: { text: string; start: number; end: number };
   answerMode?: KnowledgeAnswerMode;
   retainedEvidence?: RetainedEvidenceManifestV1;
   question: string;

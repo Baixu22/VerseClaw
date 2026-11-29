@@ -5,6 +5,9 @@
 import { afterAll, vi } from 'vitest';
 import '@testing-library/jest-dom';
 
+if (typeof Element !== 'undefined' && !Element.prototype.scrollIntoView)
+  Element.prototype.scrollIntoView = vi.fn();
+
 // Provide a minimal `electron` mock so tests that transitively import
 // main-process code (logger, store, etc.) don't blow up when the Electron
 // binary is not present (e.g. CI with ELECTRON_SKIP_BINARY_DOWNLOAD=1).

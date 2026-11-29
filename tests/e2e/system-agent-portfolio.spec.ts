@@ -70,7 +70,12 @@ test('system portfolio reads two project owners and preserves navigation, isolat
     const modelCalls = llm.log.length;
     await page.getByTestId('sidebar-nav-system').click();
     const card = (id: string) => page.getByTestId(`portfolio-project-${id}`);
+    await expect(page.getByTestId('system-global-control')).toBeVisible();
+    await expect(page.getByTestId('system-global-control-title')).toBeVisible();
+    await expect(page.getByTestId('system-control-state')).toHaveText('Running · New work can be admitted');
+    await expect(page.getByTestId('system-projects').getByRole('heading', { level: 2 })).toHaveText('Projects · 2');
     await expect(card(alpha.workspaceId)).toHaveAttribute('data-state', 'observed', { timeout: 45_000 });
+    await expect(page.getByTestId(`portfolio-coordinator-state-${alpha.workspaceId}`)).toHaveText('Available');
     await expect(card(beta.workspaceId)).toHaveAttribute('data-state', 'observed');
     await expect(card(alpha.workspaceId)).toContainText('Portfolio Alpha delivery');
     await expect(card(beta.workspaceId)).toContainText('Portfolio Beta delivery');
@@ -97,7 +102,17 @@ test('system portfolio reads two project owners and preserves navigation, isolat
         await hostInvoke(app, 'settings', 'set', { key: 'theme', value: theme });
         await page.reload();
         await expect(page.getByTestId('system-portfolio').getByRole('heading', { level: 1 })).toHaveText(title[locale]);
+        await expect(page.getByTestId('system-global-control')).toBeVisible();
+        await expect(page.getByTestId('system-control-state')).toHaveText({
+          en: 'Running · New work can be admitted', zh: '运行中 · 可接收新任务', ja: '実行中 · 新しい作業を受け付けています', ru: 'Выполняется · Новые задачи принимаются',
+        }[locale]);
+        await expect(page.getByTestId('system-projects').getByRole('heading', { level: 2 })).toHaveText({
+          en: 'Projects · 2', zh: '项目 · 2', ja: 'プロジェクト · 2', ru: 'Проекты · 2',
+        }[locale]);
         await expect(card(alpha.workspaceId)).toHaveAttribute('data-state', 'observed', { timeout: 45_000 });
+        await expect(page.getByTestId(`portfolio-coordinator-state-${alpha.workspaceId}`)).toHaveText({
+          en: 'Available', zh: '可用', ja: '利用可能', ru: 'Доступен',
+        }[locale]);
         const dimensions = await pinWindowContentSize(app, { width: theme === 'light' ? 1280 : 960, height: 800 });
         await expect(page.locator('html')).toHaveAttribute('lang', locale);
         if (theme === 'dark') await expect(page.locator('html')).toHaveClass(/dark/);

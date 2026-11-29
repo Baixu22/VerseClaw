@@ -61,6 +61,7 @@ import { cn } from '@/lib/utils';
 import { asRecord, getString, getSearchRows, getLookup, getTitle, getPageBody, type SearchRow } from './knowledge-view-utils';
 import { projectKnowledgeReviewItems, type KnowledgeReviewItem } from '@/lib/knowledge-review-items';
 import { KnowledgeReviewQueue, type KnowledgeReviewFilter } from './KnowledgeReviewQueue';
+import { editorSelection } from './knowledge-question-targets';
 import { KnowledgeLibrary } from './KnowledgeLibrary';
 import { KnowledgeRuntimeLessons } from './KnowledgeRuntimeLessons';
 import { KnowledgeGovernance } from './KnowledgeGovernance';
@@ -389,6 +390,21 @@ export function Knowledge() {
   const [assistantActivity, setAssistantActivity] = useState<KnowledgeBotState>('idle');
   const [assistantPresent, setAssistantPresent] = useState(false);
   const [assistantContext, setAssistantContext] = useState<KnowledgeChatContext | null>(null);
+  const editorElement = useRef<HTMLTextAreaElement>(null);
+  const previewElement = useRef<HTMLDivElement>(null);
+  const pendingPassage = useRef('');
+  function capturePassage() {
+    pendingPassage.current = editorSelection(editorElement.current, previewElement.current);
+  }
+  function openKnowledgeAssistant() {
+    const passage = editorSelection(editorElement.current, previewElement.current) || pendingPassage.current;
+    pendingPassage.current = '';
+    setAssistantContext({ ...(passage ? { target: { kind: 'selection' as const, text: passage } } : {}),
+      workspaceId: sourceWorkspace?.id ?? null, editorTitle, editorBody, editorSource, editorTags,
+      editorType, editorMode, query, sourceRefs: currentSourceRefs, sourceSetId: currentSourceSetId, sourceSetTitle, searchResult, selectedRow, selectedPage });
+    setAssistantPresent(true);
+    setAssistantOpen(true);
+  }
   const closeAssistant = useCallback(() => {
     setAssistantOpen(false);
   }, []);
@@ -1781,10 +1797,10 @@ export function Knowledge() {
                   </div>}
                   <div className={cn('grid min-h-0 flex-1 gap-0', effectiveEditorMode === 'split' ? 'grid-cols-2' : 'grid-cols-1')}>
                     {(effectiveEditorMode === 'edit' || effectiveEditorMode === 'split') && (
-                      <Textarea value={editorBody} onChange={(event) => setEditorBody(event.target.value)} className="h-full min-h-0 resize-none rounded-none border-0 bg-background p-5 font-mono text-sm leading-7 shadow-none focus-visible:ring-0" data-testid="knowledge-markdown-editor" />
+                      <Textarea ref={editorElement} value={editorBody} onChange={(event) => setEditorBody(event.target.value)} className="h-full min-h-0 resize-none rounded-none border-0 bg-background p-5 font-mono text-sm leading-7 shadow-none focus-visible:ring-0" data-testid="knowledge-markdown-editor" />
                     )}
                     {(effectiveEditorMode === 'preview' || effectiveEditorMode === 'split') && (
-                      <div className="h-full min-h-0 overflow-auto border-border/60 bg-background p-5 text-sm leading-7 lg:border-l [&_a]:text-primary [&_blockquote]:border-l-2 [&_blockquote]:border-black/20 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:rounded [&_code]:bg-black/5 [&_code]:px-1 [&_h1]:mb-4 [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:font-normal [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-normal [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-black/5 [&_pre]:p-3 [&_ul]:list-disc" data-testid="knowledge-markdown-preview">
+                      <div ref={previewElement} className="h-full min-h-0 overflow-auto border-border/60 bg-background p-5 text-sm leading-7 lg:border-l [&_a]:text-primary [&_blockquote]:border-l-2 [&_blockquote]:border-black/20 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:rounded [&_code]:bg-black/5 [&_code]:px-1 [&_h1]:mb-4 [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:font-normal [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-normal [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-black/5 [&_pre]:p-3 [&_ul]:list-disc" data-testid="knowledge-markdown-preview">
                         {(asRecord(selectedPage)?.sourceRef as import('@shared/knowledge/owner-read-contract').SourceRefV2 | undefined)?.locator && <p className="text-tiny text-muted-foreground" data-testid="knowledge-citation-range">
                           {t('librarian.evidence.rawRange', { from: (asRecord(selectedPage)?.sourceRef as import('@shared/knowledge/owner-read-contract').SourceRefV2).locator!.startLine,
                             to: (asRecord(selectedPage)?.sourceRef as import('@shared/knowledge/owner-read-contract').SourceRefV2).locator!.endLine })}
@@ -3087,14 +3103,7 @@ export function Knowledge() {
         </Card>
       </main>
 
-      <KnowledgeBotLauncher hidden={assistantPresent} activity={assistantActivity}
-        onOpen={() => {
-          const knowledgeContext: KnowledgeChatContext = { editorTitle, editorBody, editorSource, editorTags, editorType, editorMode, query, sourceRefs: currentSourceRefs, sourceSetId: currentSourceSetId, sourceSetTitle, searchResult, selectedRow, selectedPage };
-          setAssistantContext(knowledgeContext);
-          setAssistantPresent(true);
-          setAssistantOpen(true);
-        }}
-      />
+      <KnowledgeBotLauncher hidden={assistantPresent} activity={assistantActivity} onCaptureSelection={capturePassage} onOpen={openKnowledgeAssistant} />
       {assistantContext && <KnowledgeBotWindow open={assistantOpen} context={assistantContext} onActivityChange={setAssistantActivity}
         onClose={closeAssistant}
         onAfterClose={afterAssistantClose}

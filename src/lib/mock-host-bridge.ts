@@ -25,6 +25,10 @@
 
 import type { HostRequest } from '@shared/host-api/types';
 import { OPENCLAW_GATEWAY_PORT } from '@shared/gateway-endpoint';
+import type { WorkspaceProfile } from '@shared/types/workspace';
+import type { TaskId, WorkspaceId } from '@shared/types/identity-scope';
+import { systemProjectOwnerKey, type SystemPortfolio, type SystemProjectSnapshot } from '@shared/types/system-portfolio';
+import type { SystemControlChange, SystemControlState } from '@shared/types/system-control';
 import { emitMockAbort, runMockScript, type MockScenario } from './mock-run-script';
 
 /** Shape of the staged-file payload the composer sends. */
@@ -254,6 +258,121 @@ function workspaceSnapshot(extra?: Record<string, unknown>) {
 }
 
 const DEMO_WORKSPACE = currentWorkspace();
+
+const SYSTEM_PREVIEW_TIME = '2026-11-29T00:00:00.000Z';
+let systemPreviewControl: SystemControlState = {
+  revision: 1,
+  paused: false,
+  inFlightPolicy: 'settle-admitted-effects',
+  updatedAt: SYSTEM_PREVIEW_TIME,
+  recentRequests: [],
+};
+
+function systemPortfolioPreviewEnabled(): boolean {
+  return new URLSearchParams(window.location.search).get('systemPreview') === '1';
+}
+
+function systemPreviewProfiles(): WorkspaceProfile[] {
+  return ([
+    { id: 'orbit', name: 'Orbit workspace', bindingState: 'active' as const },
+    { id: 'atlas', name: 'Atlas workspace', bindingState: 'paused' as const },
+  ]).map(({ id, name, bindingState }) => {
+    const workspaceId = `ws-preview-${id}` as WorkspaceId;
+    const sessionKey = `agent:main:${id}-coordinator`;
+    const rootPath = `C:\\mock\\projects\\${id}`;
+    const binding = {
+      schemaVersion: 1 as const,
+      workspaceId,
+      agentId: 'agent-mock',
+      sessionKey,
+      sessionGeneration: `preview-generation-${id}`,
+      taskLedgerReferences: [],
+      environment: {
+        kind: 'local' as const,
+        canonicalRoot: rootPath,
+        backend: 'local-workspace' as const,
+        branch: 'main',
+        detachedHead: false,
+        setupProfile: null,
+      },
+      archiveRestorePolicy: 'restore' as const,
+      state: bindingState,
+      bindingRevision: 1,
+      invalidationReason: null,
+      createdAt: SYSTEM_PREVIEW_TIME,
+      updatedAt: SYSTEM_PREVIEW_TIME,
+    };
+    return {
+      ...DEMO_WORKSPACE,
+      id: workspaceId,
+      name,
+      rootPath,
+      activeSessionKey: sessionKey,
+      state: {},
+      permissionMode: 'readOnly',
+      coordinatorBindings: { [sessionKey]: binding },
+      projectCoordinatorSessionKey: sessionKey,
+    } satisfies WorkspaceProfile;
+  });
+}
+
+function systemProjectPreview(profile: WorkspaceProfile): SystemProjectSnapshot {
+  const orbit = profile.id === 'ws-preview-orbit';
+  const taskNodeId = `preview-${profile.id}-plan` as TaskId;
+  const firstTaskId = `preview-${profile.id}-task-1` as TaskId;
+  const nextTaskId = orbit ? `preview-${profile.id}-task-2` as TaskId : null;
+  const sessionKey = profile.projectCoordinatorSessionKey!;
+  return {
+    scope: 'project',
+    workspaceId: profile.id as SystemProjectSnapshot['workspaceId'],
+    ownerKey: systemProjectOwnerKey(profile),
+    observedAt: Date.parse(SYSTEM_PREVIEW_TIME),
+    coordinator: {
+      sessionKey: sessionKey as SystemProjectSnapshot['coordinator']['sessionKey'],
+      generation: profile.coordinatorBindings?.[sessionKey]?.sessionGeneration ?? null,
+      bindingRevision: 1,
+      state: orbit ? 'ready' : 'paused',
+    },
+    plan: {
+      taskNodeId,
+      objective: orbit ? 'Publish the workspace onboarding guide' : 'Review the workspace security policy',
+      state: orbit ? 'doing' : 'paused',
+      revision: 3,
+      nextAction: orbit ? 'Draft the setup and verification steps' : 'Resolve the pending access review',
+      nextTaskNodeId: nextTaskId,
+      pendingDecisions: orbit ? [] : ['Confirm the access review before assigning the next task.'],
+      tasks: [
+        { taskNodeId: firstTaskId, objective: orbit ? 'Collect installation notes' : 'Inventory existing permissions', state: 'done', revision: 1 },
+        ...(orbit ? [{ taskNodeId: nextTaskId!, objective: 'Draft setup instructions', state: 'doing' as const, revision: 2 }] : []),
+      ],
+    },
+    evidence: [{
+      taskNodeId: firstTaskId,
+      receiptId: `preview-receipt-${profile.id}`,
+      candidate: 'system-overview-preview',
+      revision: 1,
+      sha256: 'a'.repeat(64),
+      verifier: 'mock-preview',
+    }],
+    resources: {
+      activeTaskClaims: orbit ? 1 : 0,
+      pendingEffects: orbit ? 0 : 1,
+      costUsd: null,
+      observations: [],
+    },
+  };
+}
+
+function systemPortfolioPreview(): SystemPortfolio {
+  return {
+    scope: 'system',
+    profiles: systemPreviewProfiles().map(profile => ({
+      id: profile.id as SystemPortfolio['profiles'][number]['id'],
+      name: profile.name,
+      ownerKey: systemProjectOwnerKey(profile),
+    })),
+  };
+}
 
 /** One enabled provider account, so the composer's first-send gate opens. */
 const DEMO_ACCOUNT = {
@@ -747,9 +866,35 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
   }),
   'settings.get': () => ({}),
   'settings.set': () => ({ ok: true }),
+  'knowledge.status': () => ({ success: true, status: {
+    vaultMode: 'isolated', vaultPath: 'C:\\mock\\knowledge', vaultExists: true, pageCounts: {}, sourceCounts: {}, warnings: [],
+  } }),
 
   'workspaces.getActive': () => workspaceSnapshot(),
   'workspaces.list': () => workspaceSnapshot(),
+  'workspaces.portfolio': () => systemPortfolioPreviewEnabled()
+    ? systemPortfolioPreview() : ({ scope: 'system', profiles: [] } satisfies SystemPortfolio),
+  'workspaces.projectSummary': (req) => {
+    const payload = (req.payload ?? {}) as { workspaceId?: string; expectedOwnerKey?: string };
+    const profile = systemPreviewProfiles().find(entry => entry.id === payload.workspaceId);
+    if (!systemPortfolioPreviewEnabled() || !profile || systemProjectOwnerKey(profile) !== payload.expectedOwnerKey)
+      throw new Error('SYSTEM_PROJECT_UNAVAILABLE');
+    return systemProjectPreview(profile);
+  },
+  'workspaces.systemControl': () => ({ ...systemPreviewControl, recentRequests: [...systemPreviewControl.recentRequests] }),
+  'workspaces.setSystemControl': (req) => {
+    if (!systemPortfolioPreviewEnabled()) throw new Error('SYSTEM_CONTROL_UNAVAILABLE');
+    const change = (req.payload ?? {}) as SystemControlChange;
+    if (change.expectedRevision !== systemPreviewControl.revision) throw new Error('SYSTEM_CONTROL_STALE');
+    systemPreviewControl = {
+      revision: systemPreviewControl.revision + 1,
+      paused: change.paused,
+      inFlightPolicy: 'settle-admitted-effects',
+      updatedAt: new Date().toISOString(),
+      recentRequests: [...systemPreviewControl.recentRequests, { requestId: change.requestId, paused: change.paused }].slice(-16),
+    };
+    return { ...systemPreviewControl, recentRequests: [...systemPreviewControl.recentRequests] };
+  },
 
   /*
    * Folder mutations really mutate. Answering with a frozen snapshot here

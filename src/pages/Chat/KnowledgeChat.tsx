@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { Ellipsis, Minus, Sparkles, Trash2 } from 'lucide-react';
@@ -7,19 +7,24 @@ import { useKnowledgeBotActivity } from '@/components/knowledge-bot/use-knowledg
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { hostApi, type KnowledgeDraftType, type KnowledgeSearchResult, type KnowledgeSourceSet, type KnowledgeStatusResult, type KnowledgeStewardReviewResult } from '@/lib/host-api';
 import { errorMessageFrom } from '@/lib/user-error';
 import { createDraftPayloadFromGroundedAnswer, createErrorExperienceInboxPayloadFromGroundedAnswer, type KnowledgeLibrarianGroundedAnswer } from '@/lib/knowledge-librarian';
 import { type SearchRow, parseLibrarianCheckpoint, KNOWLEDGE_LIBRARIAN_STORAGE_KEY, type KnowledgeLibrarianMessage, type KnowledgeLibrarianCitation } from '../Knowledge/knowledge-view-utils';
 import { knowledgeConversationBusy, startKnowledgeQuestion } from '../Knowledge/knowledge-bot-run';
-import { conversationKey, conversationUnsaved, readConversation, subscribeConversations, updateConversation } from '../Knowledge/knowledge-conversations';
+import { conversationIsTemporary, conversationKey, conversationUnsaved, readConversation, subscribeConversations, updateConversation } from '../Knowledge/knowledge-conversations';
 import { useChatStore } from '@/stores/chat';
 import { activateWorkspaceScopedSession, workspaceOwnsSession } from '@/lib/workspace-session';
 import { KnowledgeAssistantMessage, KnowledgeAssistantPromptInput, KnowledgeAssistantErrorCard } from '../Knowledge/KnowledgeAssistant';
 import type { KnowledgeAnswerMode } from '@shared/knowledge/answer';
+import type { KnowledgeQuestionTarget } from '@shared/host-api/contract';
 import { useWorkspacesStore } from '@/stores/workspaces';
+import { initialReadingKind, readingChoices } from '../Knowledge/knowledge-question-targets';
 
 export type KnowledgeChatContext = {
+  target?: KnowledgeQuestionTarget;
+  scopeInstance?: string;
   homeSessionKey?: string;
   homeGeneration?: string;
   workspaceId?: string | null;
@@ -52,22 +57,58 @@ export function KnowledgeChat(props: KnowledgeChatProps = {}) {
   const location = useLocation();
   const workspaceId = useWorkspacesStore(state => state.activeWorkspaceId);
   const { t } = useTranslation('knowledge');
-  const context: KnowledgeChatContext = props.context ?? location.state?.knowledgeContext ?? {};
+  const context = useMemo<KnowledgeChatContext>(() => props.context ?? location.state?.knowledgeContext ?? {}, [props.context, location.state]);
+  const choices = useMemo(() => readingChoices(context), [context]);
+  const scopeInstance = useMemo(() => context.scopeInstance ?? crypto.randomUUID(), [context]);
+  const [picked, setPicked] = useState<{ origin: KnowledgeChatContext; kind: string } | null>(null);
+  const kind = picked?.origin === context ? picked.kind : initialReadingKind(context, choices);
+  const choice = choices.find(item => item.target.kind === kind);
   if (context.workspaceId !== undefined && context.workspaceId !== workspaceId) {
     return <p role="status" className="p-4 text-sm">{t('libraryFlow.workspaceChanged')}</p>;
   }
-  const checkpointKey = conversationKey(workspaceId, context);
-  return <KnowledgeChatThread key={JSON.stringify([checkpointKey, context.homeSessionKey])} {...props} context={context} workspaceId={workspaceId} checkpointKey={checkpointKey} />;
+  const picker = <Select value={kind || undefined} onValueChange={next => setPicked({ origin: context, kind: next })}>
+    <SelectTrigger
+      data-testid="knowledge-question-scope"
+      aria-label={t('questionTarget.label')}
+      className="knowledge-scope-trigger h-7 w-[min(13rem,42vw)] max-w-full min-w-0 rounded-md border-0 bg-surface-input px-2 text-xs shadow-none focus:ring-1 focus:ring-ring"
+    >
+      <SelectValue placeholder={t('questionTarget.choose')} />
+    </SelectTrigger>
+    <SelectContent position="popper" side="bottom" sideOffset={5} align="start"
+      data-testid="knowledge-question-scope-menu"
+      className="z-[110] max-h-[min(18rem,calc(100dvh-2rem))] w-[min(18rem,calc(100vw-1rem))] max-w-[calc(100vw-1rem)] [&_[data-radix-select-viewport]]:h-auto [&_[data-radix-select-viewport]]:max-h-[calc(100dvh-4rem)]">
+      {choices.map(item => <SelectItem key={item.target.kind} value={item.target.kind}
+        data-testid={`knowledge-question-scope-option-${item.target.kind}`}>
+        {t(`questionTarget.${item.target.kind}`)}{item.label ? ` · ${item.label}` : ''}
+      </SelectItem>)}
+    </SelectContent>
+  </Select>;
+  if (!choice) return <div className="flex items-center justify-between gap-2 p-3" data-testid="knowledge-scope-choice">
+    {picker}
+    {props.embedded && <button type="button" className="knowledge-bot-toolbar__collapse" onClick={props.onClose}
+      aria-label={t('librarian.bot.collapse')} data-testid="knowledge-bot-close"><Minus size={16} /></button>}
+  </div>;
+  const bound: KnowledgeChatContext = { ...context, target: choice.target, scopeInstance, sourceRefs: choice.refs,
+    sourceSetId: choice.setId ?? null, sourceSetTitle: choice.target.kind === 'source-set' ? context.sourceSetTitle : undefined };
+  const checkpointKey = conversationKey(workspaceId, bound);
+  return <KnowledgeChatThread key={JSON.stringify([checkpointKey, context.homeSessionKey])} {...props} context={bound} workspaceId={workspaceId} checkpointKey={checkpointKey} picker={picker} />;
 }
 
-function KnowledgeChatThread({ context, workspaceId, checkpointKey, embedded = false, onClose, onOpenCitation, onActivityChange }: KnowledgeChatProps & {
+function KnowledgeChatThread({ context, workspaceId, checkpointKey, picker, embedded = false, onClose, onOpenCitation, onActivityChange }: KnowledgeChatProps & {
   context: KnowledgeChatContext;
   workspaceId: string | null;
   checkpointKey: string;
+  picker: ReactElement;
 }) {
   const { t } = useTranslation(['knowledge', 'common']);
   const activeThread = useRef(true);
-  useEffect(() => { activeThread.current = true; return () => { activeThread.current = false; }; }, []);
+  useEffect(() => {
+    activeThread.current = true;
+    return () => {
+      activeThread.current = false;
+      if (conversationIsTemporary(checkpointKey)) updateConversation(checkpointKey, () => null);
+    };
+  }, [checkpointKey]);
   const navigate = useNavigate();
   const location = useLocation();
   const raw = useSyncExternalStore(subscribeConversations, () => readConversation(checkpointKey));
@@ -84,8 +125,6 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, embedded = f
   const legacy = useMemo(() => parseLibrarianCheckpoint(window.localStorage.getItem(KNOWLEDGE_LIBRARIAN_STORAGE_KEY)), []);
   const editorTitle = typeof context.editorTitle === 'string' ? context.editorTitle : previous?.editorTitle || t('workspace.untitled');
   const editorSource = typeof context.editorSource === 'string' ? context.editorSource : previous?.editorSource || '';
-  const currentSourceRefs = useMemo(() => Array.isArray(context.sourceRefs) ? context.sourceRefs : [], [context.sourceRefs]);
-  const currentSourceSetId = context.sourceSetId ?? null;
   const [status, setStatus] = useState<KnowledgeStatusResult['status'] | null>(null);
   const [running, setRunning] = useState<string | null>(null);
   const [answerMode, setAnswerMode] = useState<KnowledgeAnswerMode>('strict');
@@ -138,6 +177,7 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, embedded = f
 
   const draftKey = 'knowledge-draft:' + checkpointKey;
   const [librarianQuestion, setLibrarianQuestion] = useState(() => {
+    if (conversationIsTemporary(checkpointKey)) return context.initialQuestion ?? '';
     let draft = '';
     let consumed: string | undefined;
     try {
@@ -149,9 +189,10 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, embedded = f
     return incoming && consumed !== location.key && draft !== incoming ? [draft, incoming].filter(Boolean).join('\n\n') : draft;
   });
   useEffect(() => {
+    if (conversationIsTemporary(checkpointKey)) return;
     try { sessionStorage.setItem(draftKey, JSON.stringify({ text: librarianQuestion, entry: location.key })); }
     catch { /* The mounted editor still owns its draft. */ }
-  }, [draftKey, librarianQuestion, location.key]);
+  }, [checkpointKey, draftKey, librarianQuestion, location.key]);
   const [librarianError, setLibrarianError] = useState<string | null>(null);
   const [lastLibrarianQuestion, setLastLibrarianQuestion] = useState('');
   const [copiedLibrarianMessageId, setCopiedLibrarianMessageId] = useState<string | null>(null);
@@ -365,10 +406,8 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, embedded = f
 
   return (<div className="mx-auto flex h-full min-h-0 w-full max-w-5xl flex-col bg-background" data-testid="knowledge-chat-page" data-bot-state={botState} data-compact={embedded}>
           <header className={`flex shrink-0 items-center gap-3 text-left ${embedded ? 'justify-end px-3 py-1.5' : 'justify-between border-b border-black/10 px-4 py-3 dark:border-white/10'}`}>
-            {currentSourceRefs.length > 0 && <span className="mr-auto min-w-0 truncate text-xs font-medium" data-testid="knowledge-active-source-set">
-              {context.sourceSetTitle || t('sourceSet.title')} · {currentSourceRefs.length}
-            </span>}
-            {!currentSourceSetId && currentSourceRefs.length === 0 && legacy?.messages.length &&
+            <div className="mr-auto min-w-0" data-testid={context.target?.kind === 'source-set' ? 'knowledge-active-source-set' : undefined}>{picker}</div>
+            {context.target?.kind === 'project' && legacy?.messages.length &&
               (!legacy.vaultPath || legacy.vaultPath === status?.vaultPath) ? <details className="relative text-xs">
                 <summary className="cursor-pointer">{t('libraryFlow.archive')}</summary>
                 <div className="absolute left-0 top-full z-10 mt-1 max-h-60 w-64 space-y-2 overflow-auto rounded-md border border-border bg-surface-modal p-3 shadow">

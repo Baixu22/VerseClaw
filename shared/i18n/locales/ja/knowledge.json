@@ -749,6 +749,16 @@
     "typeHint": "このソース種別をフィルターして表示",
     "countLabel": "{{count}} ページ"
   },
+  "questionTarget": {
+    "label": "参照範囲",
+    "choose": "参照する資料を選択",
+    "page": "現在の文書",
+    "selection": "選択した箇所",
+    "source-set": "ソースセット",
+    "project": "プロジェクト資料",
+    "excerpt": "選択箇所からの抜粋",
+    "unavailable": "選択した資料が変更されたか、読み取れません。資料を開き直すか、別の参照範囲を選んでください。"
+  },
   "sourceSet": {
     "title": "現在の Source Set",
     "savedSets": "保存済みセット",

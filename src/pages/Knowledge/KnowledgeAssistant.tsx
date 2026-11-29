@@ -80,7 +80,7 @@ export function KnowledgeAssistantMessage({
   const intro = t('librarian.answerIntro', { count: groundedAnswer?.sources.length ?? 0 });
   const boundary = t('librarian.answerBoundary');
   const localTemplate = compact && groundedAnswer?.sources.length && groundedAnswer.answer === [intro, localBody, boundary].join('\n\n');
-  const candidateActions = groundedAnswer && <div className="flex flex-wrap gap-1" data-testid="knowledge-librarian-candidate-actions">
+  const candidateActions = groundedAnswer && !groundedAnswer.temporaryExcerpt && <div className="flex flex-wrap gap-1" data-testid="knowledge-librarian-candidate-actions">
     <Button type="button" variant="ghost" size="sm" className="h-7 rounded-md px-2 text-tiny font-normal text-muted-foreground hover:text-foreground" disabled={busy} onClick={() => onSaveDraft(groundedAnswer)} data-testid="knowledge-librarian-save-draft">
       <FilePlus2 className="mr-1.5 h-3 w-3" />{actionLabels.saveDraft}
     </Button>
@@ -106,13 +106,17 @@ export function KnowledgeAssistantMessage({
             <div className={compact ? 'space-y-2.5' : 'space-y-3'} data-testid="knowledge-librarian-grounded-answer">
               {/* Restraint: the grounding badge only earns space when grounding is
                   imperfect. A fully grounded answer says so by simply citing sources. */}
-              {groundedAnswer.groundingStatus !== 'grounded' ? (
+              {groundedAnswer.temporaryExcerpt ? <span className="text-xs text-muted-foreground" data-testid="knowledge-temporary-evidence">
+                {t('questionTarget.excerpt')}
+              </span> : groundedAnswer.groundingStatus !== 'grounded' ? (
                 <Badge variant="outline" className="border-black/10 bg-black/5 text-[10px] font-medium text-muted-foreground dark:border-white/10 dark:bg-white/10">
                   {sectionLabels.groundingStatus[groundedAnswer.groundingStatus]}
                 </Badge>
               ) : null}
               <div className="min-w-0" data-testid="knowledge-librarian-answer-section">
-                <AssistantMarkdown text={localTemplate ? localBody! : groundedAnswer.answer} isStreaming={false} />
+                {groundedAnswer.temporaryExcerpt
+                  ? <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{groundedAnswer.temporaryExcerpt.text}</blockquote>
+                  : <AssistantMarkdown text={localTemplate ? localBody! : groundedAnswer.answer} isStreaming={false} />}
               </div>
               {groundedAnswer.claims?.length ? <div className="flex flex-wrap gap-2 text-tiny text-muted-foreground" data-testid="knowledge-claim-status">
                 {groundedAnswer.claims.map((claim, index) => <span key={index}>

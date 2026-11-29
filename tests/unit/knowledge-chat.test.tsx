@@ -106,7 +106,7 @@ describe('Chat knowledge mode', () => {
     fireEvent.click(screen.getByTestId('knowledge-librarian-ask'));
     expect(await screen.findByTestId('knowledge-librarian-answer-section')).toHaveTextContent('A source-backed answer.');
     expect(screen.queryByText('80%')).not.toBeInTheDocument();
-    expect(knowledge.answerFromSourceSet).toHaveBeenCalledWith({ requestId: expect.any(String), question: 'What was decided?', sourceRefs: refs, sourceSetId: 'source-set-1', synthesis: true, history: [], answerMode: 'strict' });
+    expect(knowledge.answerFromSourceSet).toHaveBeenCalledWith({ target: { kind: 'source-set' }, requestId: expect.any(String), question: 'What was decided?', sourceRefs: refs, sourceSetId: 'source-set-1', synthesis: true, history: [], answerMode: 'strict' });
     expect(knowledge.search).not.toHaveBeenCalled();
     expect(knowledge.createDraft).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('knowledge-librarian-save-draft'));

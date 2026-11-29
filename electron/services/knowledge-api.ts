@@ -41,6 +41,8 @@ import {
 import { createContextBlockSink } from '../../openclaw_runtime/src/agents/harness/hook-context';
 import { isRuntimeLineage } from '../../openclaw_runtime/src/runtime-core/lineage';
 import { readBoundedKnowledgePage, retrieveSelectedSourceSetEvidence } from './knowledge-source-set-answer';
+import { excerptFromSelection, unavailableQuestionTarget, validateQuestionTarget } from './knowledge-question-target';
+import type { KnowledgeQuestionTarget } from '../../shared/host-api/contract';
 import { prepareKnowledgeReadScope, assertKnowledgeReadScopeCurrent } from './knowledge-read-scope';
 import { normalizeSourceRefV2, isOwnerReadSnapshotV1, evaluateOwnerReadSnapshot, matchOwnerReadPin, type SourceRefV2 } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
 import { isMemorySourceRef } from '../../shared/knowledge/memory';
@@ -3435,6 +3437,7 @@ export function createKnowledgeApi({
     } });
 
   async function buildAnswerFromSourceSet(input: {
+    target?: KnowledgeQuestionTarget;
     requestId?: string;
     answerMode?: KnowledgeAnswerMode;
     question: string;
@@ -3452,8 +3455,19 @@ export function createKnowledgeApi({
     };
     const answerMode = input.answerMode ?? 'strict';
     let sourceRefs = normalizeSourceRefs(input.sourceRefs);
+    validateQuestionTarget(input.target, sourceRefs, input.sourceSetId);
+    const sourceSet = input.sourceSetId ? await readSourceSet(input.sourceSetId) : null;
+    if (input.sourceSetId) {
+      if (!sourceSet || (input.workspaceId && sourceSet.metadata?.workspaceId && sourceSet.metadata.workspaceId !== input.workspaceId))
+        throw unavailableQuestionTarget('The selected source set is unavailable in this workspace.');
+      const savedRefs = normalizeSourceRefs(sourceSet.sourceRefs);
+      if (sourceRefs.length && JSON.stringify(sourceRefs) !== JSON.stringify(savedRefs))
+        throw unavailableQuestionTarget('The source set changed. Reopen it before continuing.');
+      sourceRefs = savedRefs;
+      if (!sourceRefs.length) throw unavailableQuestionTarget('The selected source set has no sources.');
+    }
     let retrieval: KnowledgeRetrievalReport | undefined;
-    if (sourceRefs.length === 0 && input.synthesis) {
+    if ((!input.target || input.target.kind === 'project') && sourceRefs.length === 0 && input.synthesis) {
       const previousQuestion = boundedKnowledgeHistory(input.history).filter(turn => turn.role === 'user').at(-1)?.content.slice(0, 500);
       const query = previousQuestion ? `${question}\n${previousQuestion}` : question;
       report('searching');
@@ -3464,8 +3478,7 @@ export function createKnowledgeApi({
           ...(normalizeSourceRefV2(row.sourceRef) ? { sourceRef: normalizeSourceRefV2(row.sourceRef) } : {}) }] : [];
       });
     }
-    const sourceSet = input.sourceSetId ? await readSourceSet(input.sourceSetId) : null;
-    const semanticRequested = input.semantic === true;
+    const semanticRequested = input.semantic === true && input.target?.kind !== 'selection';
     let embeddingProvider: RuntimeEmbeddingProvider | undefined;
     if (semanticRequested) {
       const deadlineAt = Date.now() + resolveEmbeddingDeadlineMs(process.env.KNOWLEDGE_EMBEDDING_DEADLINE_MS);
@@ -3493,6 +3506,28 @@ export function createKnowledgeApi({
       }
     }
     const readScope = await prepareKnowledgeReadScope(gatewayManager, { workspaceId: input.workspaceId }, embeddingProvider ? [embeddingProvider.id] : undefined);
+    if (input.target && sourceSet?.metadata?.workspaceId && sourceSet.metadata.workspaceId !== readScope.identity.workspaceId)
+      throw unavailableQuestionTarget('The selected source set is unavailable in this workspace');
+    if ((input.target?.kind === 'page' || input.target?.kind === 'selection') && input.target.displayedText !== undefined) {
+      const ref = sourceRefs[0];
+      const lookup = ref.path || ref.id;
+      const expected = input.target.displayedText;
+      const page = await rpc<Record<string, unknown>>('wiki.get', {
+        lookup, fromLine: 1, lineCount: expected.split(/\r?\n/u).length, corpus: 'wiki', readIdentity: readScope.identity,
+      }, 30_000);
+      await assertKnowledgeReadScopeCurrent(gatewayManager, readScope);
+      const snapshot = page.ownerSnapshot;
+      const pin = isOwnerReadSnapshotV1(snapshot) ? snapshot.source : normalizeSourceRefV2(page.sourceRef);
+      const content = page.content ?? page.body ?? (isRecord(page.page) ? page.page.content : undefined);
+      if (page.success === false || page.status === 'denied' || content !== expected || pin && pin.subjectId !== lookup)
+        throw unavailableQuestionTarget('The displayed document changed. Reopen it before asking.');
+      const revision = typeof page.revision === 'number' || typeof page.revision === 'string' ? String(page.revision) : undefined;
+      if (!pin && !revision) throw unavailableQuestionTarget('Reopen the document to bind the displayed version');
+      const boundRevision = pin?.revision ?? revision;
+      if (ref.revision && ref.revision !== boundRevision || ref.sourceRef && (!isOwnerReadSnapshotV1(snapshot) || matchOwnerReadPin(snapshot, ref.sourceRef)))
+        throw unavailableQuestionTarget('The displayed document changed. Reopen it before asking.');
+      sourceRefs = [{ ...ref, ...(pin ? { sourceRef: pin } : {}), revision: boundRevision }];
+    }
     const readEvidence = (selectedRefs: KnowledgeSourceRef[], semantic = false) => retrieveSelectedSourceSetEvidence({
       question, sourceRefs: selectedRefs,
       workspaceId: input.workspaceId ?? getString(sourceSet?.metadata?.workspaceId),
@@ -3512,6 +3547,34 @@ export function createKnowledgeApi({
     if (sourceRefs.length) report('reading');
     let evidence = await readEvidence(sourceRefs, semanticRequested);
     let { sources } = evidence;
+    if (input.target?.kind === 'page' || input.target?.kind === 'selection' && sourceRefs.length) {
+      const expected = sourceRefs[0];
+      const admitted = sources[0];
+      const subject = expected.sourceRef?.subjectId ?? expected.path ?? expected.id;
+      if (sources.length !== 1 || !admitted?.citation || admitted.citation.subjectId !== subject)
+        throw unavailableQuestionTarget('The selected document is unavailable or its version changed');
+    }
+    const currentSet = async (set: KnowledgeSourceSet) => {
+      const latest = await readSourceSet(set.id);
+      if (!latest || latest.metadata?.workspaceId !== set.metadata?.workspaceId ||
+          JSON.stringify(normalizeSourceRefs(latest.sourceRefs)) !== JSON.stringify(sourceRefs))
+        throw unavailableQuestionTarget('The source set changed. Reopen it before continuing.');
+      return latest;
+    };
+    const checkSelection = async () => {
+      await assertKnowledgeReadScopeCurrent(gatewayManager, readScope);
+      if (sourceSet && input.target?.kind === 'source-set') await currentSet(sourceSet);
+    };
+    if (input.target?.kind === 'selection') {
+      await checkSelection();
+      const temporaryExcerpt = excerptFromSelection(question, input.target.text);
+      return { success: true, question, answer: temporaryExcerpt.text, temporaryExcerpt, sources: [], unknowns: [],
+        suggestedNextActions: [], groundingStatus: 'partial', synthesisMode: 'source-excerpts', answerMode,
+        retrievalDiagnostics: buildRetrievalDiagnostics({ query: question, corpus: 'wiki', mode: 'selection', rows: [], reason: 'user-selected passage' }) };
+    }
+    const deliveryPins = input.target?.kind === 'page' || input.target?.kind === 'source-set'
+      ? sources.map(source => ({ id: source.id, path: source.path || source.lookup, revision: source.citation?.revision,
+        contentDigest: source.citation?.contentDigest, sourceRef: source.citation?.sourceRef })) : [];
     let unknowns = evidence.unknowns;
     let groundingStatus: KnowledgeAnswerFromSourceSetResult['groundingStatus'] = evidence.groundingStatus;
     let model: KnowledgeAnswerFromSourceSetResult['model'];
@@ -3520,7 +3583,8 @@ export function createKnowledgeApi({
     let synthesized: string | undefined;
     let retainedEvidence: KnowledgeAnswerFromSourceSetResult['retainedEvidence'];
     const packingUnknowns: string[] = [];
-    if (input.synthesis && (sources.length > 0 || answerMode === 'open') && (answerMode === 'open' || evidence.sourceSet.conflictSet.length === 0)) {
+    const projectScope = !input.target || input.target.kind === 'project';
+    if (input.synthesis && (sources.length > 0 || projectScope && answerMode === 'open') && (answerMode === 'open' || evidence.sourceSet.conflictSet.length === 0)) {
       try {
         const modelDeadline = Date.now() + 60_000;
         const modelRemaining = () => {
@@ -3533,7 +3597,7 @@ export function createKnowledgeApi({
           ...(source.citation?.sourceRef ? { sourceRef: source.citation.sourceRef } : {}) }));
         evidence = await readEvidence(pinned);
         sources = evidence.sources;
-        if (!sources.length && answerMode === 'strict') throw new Error('Knowledge owner read was invalidated before prompt assembly');
+        if (!sources.length && (answerMode === 'strict' || !projectScope)) throw new Error('Knowledge owner read was invalidated before prompt assembly');
         await assertKnowledgeReadScopeCurrent(gatewayManager, readScope);
         const sessionKey = readScope.identity.agentSessionKey;
         if (!sessionKey && sources.length) throw new Error('Knowledge model requires the current owner session');
@@ -3547,6 +3611,7 @@ export function createKnowledgeApi({
           ...(source.conflictGroupId ? { conflictGroupId: source.conflictGroupId } : {}),
         }));
         report('thinking');
+        if (input.target) await checkSelection();
         const result = await runKnowledgeModel(gatewayManager,
           buildKnowledgeQaPrompt({ question, history: input.history, sources: modelSelection.sources, answerMode }),
           'Knowledge Librarian', modelRemaining(), sessionKey ? { sessionKey, workspaceId: readScope.identity.workspaceId, workspaceDir: readScope.identity.workspaceDir, references } : undefined);
@@ -3569,6 +3634,7 @@ export function createKnowledgeApi({
           const supportRefs = references.filter(ref => modelSources.some(source => source.citation?.refId === ref.id));
           try {
             report('verifying');
+            if (input.target) await checkSelection();
             const support = await runKnowledgeModel(gatewayManager, buildKnowledgeSupportPrompt(question, bound, modelSources),
               'Knowledge claim support', modelRemaining(), { sessionKey: sessionKey!, workspaceId: readScope.identity.workspaceId,
                 workspaceDir: readScope.identity.workspaceDir, references: supportRefs });
@@ -3606,6 +3672,16 @@ export function createKnowledgeApi({
       }
     } else if (input.synthesis) {
       model = { status: 'unavailable', reason: evidence.sourceSet.conflictSet.length ? 'conflicting-sources' : 'no-admitted-sources' };
+    }
+    if (input.target) {
+      await checkSelection();
+      if (deliveryPins.length) {
+        const finalRead = await readEvidence(deliveryPins);
+        if (finalRead.sources.length !== deliveryPins.length || deliveryPins.some((pin, i) =>
+          finalRead.sources[i]?.citation?.contentDigest !== pin.contentDigest || finalRead.sources[i]?.citation?.revision !== pin.revision))
+          throw unavailableQuestionTarget('The selected sources changed during the answer');
+        await checkSelection();
+      }
     }
     const rows = sources.map((source) => ({
       id: source.id, title: source.title, lookup: source.lookup, pagePath: source.path ?? source.lookup,
@@ -4555,10 +4631,14 @@ export function createKnowledgeApi({
           }),
         };
       }
+      const sourceRefs = normalizeSourceRefs(body.sourceRefs);
+      if (body.target !== undefined && (!Array.isArray(body.sourceRefs) || sourceRefs.length !== body.sourceRefs.length))
+        throw Error('Invalid sources for the selected question scope');
       return buildAnswerFromSourceSet({
         question,
+        target: body.target as KnowledgeQuestionTarget | undefined,
         requestId: getString(body.requestId),
-        sourceRefs: normalizeSourceRefs(body.sourceRefs),
+        sourceRefs,
         artifactType: normalizeArtifactType(body.artifactType),
         sourceSetId: getString(body.sourceSetId),
         semantic: body.semantic === true,
