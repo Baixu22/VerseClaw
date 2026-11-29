@@ -1,4 +1,285 @@
 {
+    "collaboration": {
+        "budget": {
+            "disabled": "预算未启用",
+            "scopes": {
+                "host": "宿主",
+                "project": "项目",
+                "session": "会话"
+            },
+            "spentTokens": "已花费 Token",
+            "heldTokens": "预留 Token",
+            "spentCost": "已知花费（USD）",
+            "heldCost": "已知预留（USD）",
+            "activeCalls": "活动调用",
+            "unknownUsage": "用量未知的调用",
+            "unknownCost": "费用未知的调用",
+            "admission": "准入",
+            "admissionStates": {
+                "fenced": "已关闭准入",
+                "waiting": "等待中",
+                "active": "有活动许可",
+                "idle": "无活动或等待许可"
+            },
+            "rejectedWhileFenced": "关闭期间拒绝"
+        },
+        "resourceDetails": {
+            "shared": "共享",
+            "reservations": "预留端口",
+            "count": "数量",
+            "rss": "驻留内存",
+            "cpu": "CPU",
+            "activePermits": "有效准入",
+            "waiters": "等待数",
+            "pids": "进程 ID",
+            "kinds": {
+                "process": "进程树",
+                "terminal": "终端",
+                "browser": "浏览器会话",
+                "background-port": "观测端口",
+                "worktree": "受管工作树",
+                "admission-permit": "执行准入",
+                "provider": "模型预算",
+                "durable-helper": "后台辅助进程",
+                "shared-gateway": "Gateway 进程"
+            }
+        },
+        "usage": {
+            "timingTitle": "任务阶段",
+            "phaseNames": {
+                "queue": "排队",
+                "execution": "执行",
+                "verification": "验证",
+                "recovery": "恢复"
+            },
+            "title": "模型消耗",
+            "session": "当前代次会话累计",
+            "task": "任务子树",
+            "run": "当前或最近有记录的运行",
+            "calls": "已观测调用",
+            "tokens": "Token",
+            "knownTokens": "已知 Token",
+            "cacheRead": "缓存读取 Token",
+            "cacheWrite": "缓存写入 Token",
+            "cost": "估算费用（USD）",
+            "subtotal": "已知费用小计（USD）",
+            "missingUsage": "缺用量的调用",
+            "missingPrice": "缺价格的调用",
+            "conflict": "观测冲突",
+            "coordination": "协调消耗",
+            "observations": "本会话最近调用",
+            "attempt": "第 {{attempt}} 次尝试",
+            "callTokens": "{{tokens}} Token",
+            "priceVersion": "价格版本",
+            "priceVersions": "价格版本"
+        },
+        "materials": {
+            "title": "共享材料",
+            "filter": "任务、文件、主题或证据",
+            "search": "搜索",
+            "empty": "没有匹配的材料。可搜索其他任务、文件或主题。",
+            "unavailable": "材料来源不可用。",
+            "moreToRead": "继续下一页以搜索其余来源。",
+            "version": "材料版本 {{version}} · 任务修订 {{revision}}",
+            "evidence": "证据",
+            "changed": "材料状态已更新为{{state}}。",
+            "related": "相关版本",
+            "retained": "已留存证据",
+            "states": {
+                "claim": "主张",
+                "evidence-backed": "证据已核实",
+                "expired": "已过期",
+                "stale": "已失效",
+                "superseded": "已替代",
+                "revoked": "已撤销",
+                "conflict": "有冲突",
+                "unknown": "来源未知"
+            }
+        },
+        "messages": {
+            "title": "消息与回复",
+            "from": "发件会话",
+            "to": "收件会话",
+            "reply": "回复",
+            "replyUnknown": "尚未读取回复来源。",
+            "replyReference": "回复引用",
+            "allTasks": "全部任务",
+            "sender": "从 {{name}} 发送",
+            "sourceMissing": "当前发件身份不可用。",
+            "purpose": "用途",
+            "body": "消息正文",
+            "send": "发送",
+            "retryOriginal": "重试原消息",
+            "check": "回读原回执",
+            "purposes": {
+                "finding": "发现",
+                "status": "状态",
+                "request": "请求",
+                "handoff": "交接",
+                "result": "结果"
+            },
+            "states": {
+                "not_read": "尚未读取消息。",
+                "ready": "消息来源已读取。",
+                "empty": "此范围没有消息。",
+                "unavailable": "消息来源不可用。",
+                "stale": "会话身份已改变。",
+                "unknown": "投递结果未知，请先回读原回执。",
+                "accepted": "意图已接受",
+                "queued": "已排队",
+                "delivered": "已交给 agent",
+                "replied": "已回复",
+                "rejected": "已拒绝",
+                "expired": "已过期"
+            },
+            "recoverySaveFailed": "恢复存储暂不可用。草稿保留在当前页面，保存成功后才能发送。"
+        },
+        "controls": {
+            "title": "原会话控制",
+            "guide": "打开运行引导",
+            "interruptSend": "打开中断后发送",
+            "stop": "停止会话",
+            "compact": "整理上下文",
+            "truncate": "打开转录边界",
+            "fork": "打开分支",
+            "handoff": "打开接力",
+            "migrate": "打开执行环境迁移"
+        },
+        "title": "会话协作",
+        "description": "查找正在进行的工作，并按需读取原始来源。",
+        "refresh": "刷新",
+        "requesterMissing": "打开具有已知工作区的会话后，可读取相关工作。",
+        "search": "搜索会话和任务目标",
+        "loading": "正在读取会话来源…",
+        "stale": "保留上次观测；当前来源需要重新读取。",
+        "results": "最近结果",
+        "resources": "资源",
+        "unknownMatches": "目标匹配未知：{{count}} 项",
+        "more": "下一页",
+        "close": "关闭详情",
+        "openSession": "打开会话",
+        "openWorker": "读取 worker 历史",
+        "openTask": "打开任务",
+        "sourcesTitle": "来源与身份",
+        "page": {
+            "not_read": "尚未读取会话来源。",
+            "ready": "已列出 {{count}} 个会话。",
+            "empty": "没有匹配的会话。",
+            "unavailable": "会话来源当前不可用。",
+            "stale": "会话身份已改变，请刷新当前状态。",
+            "unknown": "部分会话来源尚无法核验。"
+        },
+        "status": {
+            "running": "运行中",
+            "idle": "空闲",
+            "unknown": "活动未知"
+        },
+        "sources": {
+            "ready": "可读取",
+            "empty": "为空",
+            "not_read": "未读取",
+            "unavailable": "不可用",
+            "stale": "已过期",
+            "unknown": "未知"
+        },
+        "fields": {
+            "session": "会话",
+            "goal": "目标",
+            "tasks": "任务",
+            "run": "运行",
+            "actions": "动作",
+            "origin": "来源关系",
+            "execution": "执行域"
+        },
+        "hints": {
+            "title": "协作提示",
+            "description": "读取原任务和准入观测。需操作时打开原任务，由该入口核对当前资格。",
+            "observedAt": "观测时间：{{time}}",
+            "writer": "原领取者：{{session}} · epoch {{epoch}} · {{state}} · 租约到期 {{time}}",
+            "writerUnknown": "当前没有可回读的写入者回执。",
+            "pending": "{{count}} 项任务操作尚待结算。",
+            "dependencies": "尚未验收的前置任务",
+            "noTask": "当前会话尚未关联任务。",
+            "role": {
+                "observer": "此会话持有任务的只读引用。",
+                "bound": "此会话关联原任务领取记录。"
+            },
+            "relation": {
+                "same-task": "你与此会话引用同一任务修订。",
+                "shared-artifact": "两任务均记录过这些文件路径；协作写入前请核对各自任务。",
+                "different": "当前引用的是不同任务。",
+                "unknown": "暂时无法与当前活动任务比较。"
+            },
+            "claim": {
+                "active": "活跃",
+                "paused": "已暂停",
+                "recovery_required": "需要恢复",
+                "released": "已释放"
+            },
+            "taskState": {
+                "ready": "就绪",
+                "doing": "进行中",
+                "paused": "已暂停",
+                "review": "待审查",
+                "cancelling": "取消中",
+                "done": "已验收",
+                "cancelled": "已取消",
+                "unknown": "未知"
+            },
+            "admission": {
+                "fenced": "准入已关闭：{{active}} 个在途许可，{{waiting}} 个清退等待。",
+                "observed": "准入观测：{{active}} 个在途许可，{{waiting}} 个清退等待。"
+            },
+            "taskUnavailable": "TaskSystem 来源不可用，暂时无法确认任务关联。"
+        },
+        "continuity": {
+            "title": "连续性与恢复",
+            "description": "引用保留原版本和来源，读取与执行资格由原入口核验。",
+            "bounded": "这里只列出最近的有界引用。",
+            "material": "读取 {{id}} · v{{version}}",
+            "task": "任务 {{id}} · 修订 {{revision}}",
+            "pending": "等待创建",
+            "draftRetained": "原草稿已保留",
+            "firstSend": "首次投递",
+            "checkout": "检出引用",
+            "open": "打开会话与恢复",
+            "kind": {
+                "fork": "分支",
+                "handoff": "接力",
+                "migration": "执行环境迁移"
+            },
+            "phase": {
+                "creating": "创建中",
+                "ready": "已就绪",
+                "sending": "发送中",
+                "accepted": "已接收",
+                "sent": "已发送",
+                "failed": "失败",
+                "unknown": "结果未知",
+                "intent": "意图已记录",
+                "fenced": "已隔离",
+                "drained": "已排空",
+                "reserved": "已预留",
+                "session-committed": "会话已迁移",
+                "task-committed": "任务已交接",
+                "binding-committed": "绑定已保存",
+                "confirmed": "已确认"
+            }
+        },
+        "recovery": {
+            "title": "本窗口保存的草稿（{{count}}）",
+            "description": "草稿保留原来源、目标与会话代次。清除仅移除本地副本，不会取消已发送的消息。",
+            "discard": "清除保存的草稿",
+            "watchSaveFailed": "通知确认位置保存失败，订阅已暂停。重新打开详情或恢复连接后重试，已显示的通知可能重放。",
+            "phases": {
+                "draft": "草稿",
+                "sending": "发送中",
+                "unknown": "送达结果未知",
+                "retry": "可重试原消息"
+            },
+            "receipt": "原消息回执：{{state}}"
+        }
+    },
     "title": "Agents",
     "subtitle": "创建新的 Agent，可以将特定频道路由到不同的人格配置或工作区。",
     "refresh": "刷新",

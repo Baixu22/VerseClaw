@@ -57,10 +57,16 @@ import { assertManagedTaskAdmission, openTaskSystem, persistentTaskChatContext }
 import { projectCoordinatorProfile, projectCoordinatorScope } from '../../shared/task-system/project-coordinator';
 import { routeRole } from '../../openclaw_runtime/src/agents/role-router';
 import type { RoleContract } from '../../openclaw_runtime/src/agents/role-contract';
-import { createWorkspacesApi, getActiveWorkspaceProfile, readWorkspaceHandoffOperation, updateWorkspaceHandoffOperation,
+import { createWorkspacesApi, getActiveWorkspaceProfile, observeWorkspaceNavigation, readWorkspaceHandoffOperation, readWorkspaceCollaborationContinuity, updateWorkspaceHandoffOperation,
   getWorkspaceRootPathById, getPersistedCoordinatorBinding, type WorkspaceCoordinatorLifecycleEvent } from './workspaces-api';
 import { handoffFirstSendKey, type SessionHandoffOperation } from '@shared/types/session-handoff';
-import { normalizeRunScope } from '@shared/types/identity-scope';
+import { normalizeRunScope, normalizeAutonomySessionScope, resolveProjectIdForWorkspace, type AutonomySessionScope, type WorkspaceId } from '@shared/types/identity-scope';
+import { createSessionCollaborationMessage, validateSessionCollaborationReceipt, verifySessionCollaborationMessage } from '@shared/session-collaboration-message';
+import { parseSessionCollaborationMessageInput, parseSessionCollaborationMessageQuery, validateSessionCollaborationMessagePage, type SessionCollaborationMessagePage } from '@shared/types/session-collaboration-message';
+import { parseSessionCollaborationQuery, validateSessionCollaborationPage, type SessionCollaborationPage } from '@shared/types/session-collaboration';
+import { emptyMaterialPage, parseSessionCollaborationMaterialQuery, validateMaterialPage } from '@shared/types/session-collaboration-material';
+import { emptyTaskContext, type SessionCollaborationTaskContext } from '@shared/types/session-collaboration-context';
+import { emptyCollaborationHints, parseCollaborationHintsQuery, validateCollaborationHints } from '@shared/types/session-collaboration-hints';
 import { classifyDerivation } from '@shared/types/session-derivation';
 import {
   executeSessionDelegation,
@@ -1862,6 +1868,31 @@ export function createSessionsApi(ctx: {
   };
 } = {}): CompleteHostServiceRegistry['sessions'] {
   const delegationStopEpochs = new Map<string, number>();
+  const readCollaborationSender = async () => {
+    const profile = await getActiveWorkspaceProfile();
+    if (!profile || !ctx.gatewayManager) return null;
+    const described = await ctx.gatewayManager.rpc<{ session?: { sessionId?: string } }>('sessions.describe', { key: profile.activeSessionKey }, 10_000);
+    if (!described.session?.sessionId) return null;
+    const scope = { workspaceId: profile.id as WorkspaceId, projectId: resolveProjectIdForWorkspace(profile.id as WorkspaceId),
+      sessionKey: profile.activeSessionKey, sessionGeneration: described.session.sessionId };
+    const candidate = normalizeAutonomySessionScope(scope, scope as Parameters<typeof normalizeAutonomySessionScope>[1]);
+    const query = parseSessionCollaborationQuery({ requester: candidate, target: candidate, fields: [], limit: 1 });
+    const result = await ctx.gatewayManager.rpc<{ page: SessionCollaborationPage }>('session.activitySnapshot', { query }, 10_000);
+    const page = validateSessionCollaborationPage(query, result?.page);
+    const after = await getActiveWorkspaceProfile();
+    if (page.state !== 'ready' || after?.id !== profile.id || after.activeSessionKey !== profile.activeSessionKey) return null;
+    return { scope: candidate, name: profile.name };
+  };
+  const collaborationReaderIssue = async (expected: AutonomySessionScope) => {
+    const active = await readCollaborationSender();
+    if (!active) return 'owner-unavailable' as const;
+    try { normalizeAutonomySessionScope(expected, active.scope); }
+    catch {
+      return expected.sessionGeneration === active.scope.sessionGeneration ? 'scope-mismatch' as const : 'generation-changed' as const;
+    }
+    const current = await ctx.gatewayManager!.rpc<{ session?: { sessionId?: string } }>('sessions.describe', { key: expected.sessionKey }, 10_000);
+    return current.session?.sessionId === expected.sessionGeneration ? null : 'generation-changed' as const;
+  };
   const delegationFlights = new Map<string, Promise<SessionDelegationResult>>();
   const delegationStore = ctx.delegationStore ?? {
     readAdmission: readSessionDelegationAdmission,
@@ -2222,6 +2253,142 @@ export function createSessionsApi(ctx: {
         return { success: false, error: 'Failed to load transcript' };
       }
     },
+    collaborationSender: async () => {
+      try { return { success: true, source: await readCollaborationSender() }; }
+      catch { return { success: true, source: null, reason: 'owner-unavailable' }; }
+    },
+    collaborationContext: async (payload) => {
+      const query = parseSessionCollaborationQuery(payload);
+      if (!query.target || query.limit !== 1) throw new TypeError('One context target required');
+      const failure = (reason: string) => ({ success: true, taskContext: emptyTaskContext(query.target!,
+        reason === 'owner-unavailable' ? 'unavailable' : 'stale', reason) });
+      let navigationChanged = false;
+      const stopNavigation = observeWorkspaceNavigation(() => { navigationChanged = true; });
+      try {
+        const before = await collaborationReaderIssue(query.requester);
+        if (before) return failure(before);
+        if (navigationChanged) return failure('scope-mismatch');
+        const result = await ctx.gatewayManager!.rpc<{ taskContext: SessionCollaborationTaskContext }>(
+          'session.activitySnapshot', { taskContext: query }, 15_000);
+        // The active reader may reset or switch while the original owner is being read.
+        const after = await collaborationReaderIssue(query.requester);
+        if (after) return failure(after);
+        if (navigationChanged) return failure('scope-mismatch');
+        if (!result?.taskContext || result.taskContext.schemaVersion !== 'SessionCollaborationTaskContext/v1')
+          return { success: true, taskContext: emptyTaskContext(query.target, 'unknown', 'protocol-unverified') };
+        normalizeAutonomySessionScope(result.taskContext.scope, query.target);
+        return { success: true, taskContext: result.taskContext };
+      } catch { return failure('owner-unavailable'); }
+      finally { stopNavigation(); }
+    },
+    collaborationHints: async (payload) => {
+      const query = parseCollaborationHintsQuery(payload);
+      const failure = (reason: string) => ({ success: true, hints: emptyCollaborationHints(query,
+        reason === 'owner-unavailable' ? 'unavailable' : 'stale', reason) });
+      let navigationChanged = false;
+      const stopNavigation = observeWorkspaceNavigation(() => { navigationChanged = true; });
+      try {
+        const before = await collaborationReaderIssue(query.requester);
+        if (before) return failure(before);
+        const result = await ctx.gatewayManager!.rpc<{ hints: unknown }>('session.activitySnapshot', { coordinationHints: query }, 15_000);
+        const continuityOperations = await readWorkspaceCollaborationContinuity(query.target);
+        const after = await collaborationReaderIssue(query.requester);
+        if (after) return failure(after);
+        const accessQuery = parseSessionCollaborationQuery({ ...query, fields: [] });
+        const access = await ctx.gatewayManager!.rpc<{ page: SessionCollaborationPage }>('session.activitySnapshot', { query: accessQuery }, 10_000);
+        if (navigationChanged) return failure('scope-mismatch');
+        const visible = validateSessionCollaborationPage(accessQuery, access?.page);
+        const hints = visible.state === 'ready' ? validateCollaborationHints(query, result?.hints)
+          : emptyCollaborationHints(query, visible.state, visible.reason);
+        if (hints.state === 'ready' || hints.state === 'empty') hints.continuityOperations = continuityOperations;
+        return { success: true, hints };
+      } catch { return failure('owner-unavailable'); }
+      finally { stopNavigation(); }
+    },
+    collaborationMaterials: async (payload) => {
+      const query = parseSessionCollaborationMaterialQuery(payload);
+      const failure = (reason: 'owner-unavailable' | 'scope-mismatch' | 'generation-changed') => ({ success: true,
+        materials: emptyMaterialPage(query, reason === 'owner-unavailable' ? 'unavailable' : 'stale', reason) });
+      let navigationChanged = false;
+      const stopNavigation = observeWorkspaceNavigation(() => { navigationChanged = true; });
+      try {
+        const before = await collaborationReaderIssue(query.requester);
+        if (before) return failure(before);
+        if (navigationChanged) return failure('scope-mismatch');
+        const result = await ctx.gatewayManager!.rpc<{ materials: unknown }>('session.activitySnapshot', { materials: query }, 15_000);
+        const after = await collaborationReaderIssue(query.requester);
+        if (navigationChanged) return failure('scope-mismatch');
+        return after ? failure(after) : { success: true, materials: validateMaterialPage(query, result?.materials) };
+      } catch { return failure('owner-unavailable'); }
+      finally { stopNavigation(); }
+    },
+    presentCollaborationMaterial: async ({ id, ...payload }) => {
+      const query = parseSessionCollaborationMaterialQuery(payload);
+      if (!/^[A-Za-z0-9._:-]{1,160}$/.test(id) || !query.target || !query.ref) throw new TypeError('Exact material presentation required');
+      const { requester, target, ref } = query;
+      try {
+        const source = await readCollaborationSender();
+        if (!source || !ctx.gatewayManager) return { success: true, recorded: false };
+        normalizeAutonomySessionScope(requester, source.scope);
+        const result = await ctx.gatewayManager.rpc<{ materials: unknown }>('session.activitySnapshot', { materials: query }, 15_000);
+        if (!validateMaterialPage(query, result.materials).detail) return { success: true, recorded: false };
+        const binding = await getPersistedCoordinatorBinding(requester.workspaceId, requester.sessionKey);
+        const { recordExecutionMaterialObservations } = await import('../../openclaw_runtime/src/agents/execution-task-authority');
+        const profile = await getActiveWorkspaceProfile();
+        if (profile?.id !== requester.workspaceId || profile.activeSessionKey !== requester.sessionKey ||
+            (binding?.sessionGeneration && binding.sessionGeneration !== requester.sessionGeneration))
+          return { success: true, recorded: false };
+        const count = recordExecutionMaterialObservations(binding?.environment.canonicalRoot ?? profile.rootPath,
+          [{ id, phase: 'presented', reader: requester, source: target, ref, run: null }]);
+        return { success: true, recorded: count > 0 };
+      } catch { return { success: true, recorded: false }; }
+    },
+    collaborationMessages: async (payload) => {
+      const query = parseSessionCollaborationMessageQuery(payload);
+      const unavailable = (state: 'unavailable' | 'unknown' | 'stale', reason: string): SessionCollaborationMessagePage => ({ schemaVersion: 'SessionCollaborationMessages/v1',
+        requester: query.requester, state, items: [], receipt: null, nextCursor: null, reason, capturedAt: Date.now() });
+      const failure = (reason: string) => ({ success: true, messages: unavailable(reason === 'owner-unavailable' ? 'unavailable' : 'stale', reason) });
+      let navigationChanged = false;
+      const stopNavigation = observeWorkspaceNavigation(() => { navigationChanged = true; });
+      try {
+        const before = await collaborationReaderIssue(query.requester);
+        if (before) return failure(before);
+        if (navigationChanged) return failure('scope-mismatch');
+        const result = await ctx.gatewayManager!.rpc<{ messages: unknown }>('session.activitySnapshot', { messages: query }, 15_000);
+        const after = await collaborationReaderIssue(query.requester);
+        if (after) return failure(after);
+        const accessQuery = parseSessionCollaborationQuery({ requester: query.requester, target: query.target, limit: 1, fields: [] });
+        // This owner query rechecks both identities at its read boundary; do not reopen a window with another await afterward.
+        const access = await ctx.gatewayManager!.rpc<{ page: SessionCollaborationPage }>('session.activitySnapshot', { query: accessQuery }, 10_000);
+        if (navigationChanged) return failure('scope-mismatch');
+        const visible = validateSessionCollaborationPage(accessQuery, access?.page);
+        if (visible.state !== 'ready') return { success: true, messages: unavailable(
+          visible.state === 'stale' ? 'stale' : visible.state === 'unavailable' ? 'unavailable' : 'unknown', visible.reason ?? 'protocol-unverified') };
+        const messages = validateSessionCollaborationMessagePage(query, result?.messages);
+        if (messages?.receipt) messages.receipt = validateSessionCollaborationReceipt(verifySessionCollaborationMessage(messages.receipt.message), messages.receipt);
+        return { success: true, messages: messages ?? unavailable('unknown', 'protocol-unverified') };
+      } catch { return { success: true, messages: unavailable('unavailable', 'owner-unavailable') }; }
+      finally { stopNavigation(); }
+    },
+    sendCollaborationMessage: async (payload) => {
+      const { expectedSource, ...input } = payload;
+      const intent = parseSessionCollaborationMessageInput(input);
+      let dispatched = false;
+      try {
+        const source = await readCollaborationSender();
+        if (!source || (await readSystemControl()).paused) return { success: false, phase: 'rejected', receipt: null, error: 'COLLABORATION_SOURCE_UNAVAILABLE' };
+        normalizeAutonomySessionScope(expectedSource, source.scope);
+        const message = createSessionCollaborationMessage(intent, { scope: source.scope, run: null, actor: 'operator' });
+        dispatched = true;
+        const result = await ctx.gatewayManager!.rpc<{ receipt: unknown }>('sessions.send', { key: intent.target.sessionKey,
+          expectedSessionId: intent.target.sessionGeneration, message: intent.message, idempotencyKey: intent.id, collaboration: message }, 30_000);
+        const receipt = validateSessionCollaborationReceipt(message, result?.receipt);
+        return { success: true, phase: receipt.phase, receipt };
+      } catch (error) {
+        return { success: false, phase: !dispatched || (error instanceof GatewayRpcError && ['INVALID_REQUEST', '-32600', '-32602'].includes(String(error.payload.code))) ? 'rejected' : 'unknown',
+          receipt: null, error: error instanceof Error ? error.message : String(error) };
+      }
+    },
     sendWorker: async (payload) => {
       if (!ctx.gatewayManager || !ctx.gatewayRpcForDelegation || !payload.message.trim() || !payload.idempotencyKey) {
         return { success: false, phase: 'rejected', error: 'Worker communication is unavailable' };
@@ -2251,7 +2418,9 @@ export function createSessionsApi(ctx: {
           params: { key: payload.childSessionKey, expectedSessionId: payload.expectedChildGeneration,
             workspaceId: payload.workspaceId, workspaceDir: binding?.environment.canonicalRoot ?? origin.delegation.workspaceDir ?? active.rootPath,
             requesterSessionKey: payload.parentSessionKey, expectedRequesterSessionId: payload.expectedParentGeneration,
-            message: payload.message, idempotencyKey: payload.idempotencyKey }, timeoutMs: 30_000 });
+            message: payload.message, idempotencyKey: payload.idempotencyKey,
+            ...(payload.expectedRunId !== undefined ? { expectedRunId: payload.expectedRunId } : {}),
+          }, timeoutMs: 30_000 });
         if (isRecord(result) && (result.success === false || result.ok === false)) return { success: false, phase: 'rejected', error: String(result.error ?? 'Worker send rejected') };
         if (isRecord(result) && (result.queued === true || result.steered === true)) return {
           success: true, phase: result.steered === true ? 'steered' : 'queued',
@@ -2517,6 +2686,7 @@ export function createSessionsApi(ctx: {
         key: sessionKey,
         ...(agentId ? { agentId } : {}),
         limit,
+        ...(payload.guideReceipt ? { guideReceipt: payload.guideReceipt } : {}),
       }, 10_000);
       return {
         success: true,

@@ -18,7 +18,7 @@
   --reply-ink: var(--color-chat-foreground);
   --reply-body: var(--color-transcript-prose);
   --reply-muted: color-mix(in srgb, var(--color-chat-secondary) 80%, var(--reply-ink));
-  --reply-link: color-mix(in srgb, var(--color-chat-running) 82%, var(--reply-ink));
+  --reply-link: var(--appearance-ink, color-mix(in srgb, var(--color-chat-running) 82%, var(--reply-ink)));
   --reply-code: color-mix(in srgb, var(--purple-400) 67%, var(--reply-ink));
   --reply-line: hsl(var(--conversation-border-heavy) / 0.65);
   color: var(--reply-body);
@@ -35,9 +35,13 @@
   --reply-code: color-mix(in srgb, var(--purple-300) 70%, var(--reply-ink));
 }
 
-.chat-user-message-card .codex-markdown {
+.chat-user-message-card :is(.codex-markdown, .chat-long-message-preview) {
   --reply-ink: var(--color-chat-message-text);
   color: var(--reply-ink);
+  font-family: var(--reading-family, inherit);
+  font-size: var(--reading-size, 14px);
+  font-weight: 445;
+  line-height: calc(var(--reading-size, 14px) * 22 / 14);
 }
 
 .chat-user-message-card .codex-markdown p { white-space: pre-wrap; }
@@ -153,7 +157,6 @@ button.chat-website-link { text-align: start; cursor: pointer; }
 .chat-session-reference span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-message-disclosure:hover, .chat-session-reference:hover { text-decoration: underline; }
 .chat-message-disclosure:focus-visible, .chat-session-reference:focus-visible { outline: 2px solid var(--color-border-focus); }
-.chat-user-message-card .codex-markdown p { white-space: pre-wrap; }
 
 /* Transcript and composer use the available conversation column. */
 .chat-conversation-measure {

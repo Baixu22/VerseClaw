@@ -9,13 +9,14 @@ import { isReadOnlyTaskTool } from './tool-policy.js';
 export function createTaskModelUsageRecorder(guard: ReturnType<typeof createTaskRuntimeGuard>) {
   const calls = new Map<string, TaskModelCall>();
   return {
-    start(callId: string, provider: string, model: string): void {
+    start(callId: string, provider: string, model: string, category?: TaskModelCall['category'], attemptIndex?: number): void {
       if (!guard?.runId || !guard.generation || !existsSync(guard.domain.database)) return;
       const store = new TaskSystemStore(guard.domain, undefined, guard.access);
       try {
         const credential = guard.credential ?? store.modelCallScope(guard.sessionKey, guard.generation, guard.runId)?.credential;
         if (!credential || credential.sessionKey !== guard.sessionKey || credential.generation !== guard.generation) return;
-        calls.set(callId, store.beginModelCall(credential, { callId, runId: guard.runId, provider, model }));
+        calls.set(callId, store.beginModelCall(credential, { callId, runId: guard.runId, provider, model,
+          ...(category ? { category } : {}), ...(attemptIndex === undefined ? {} : { attemptIndex }) }));
       } finally { store.close(); }
     },
     finish(callId: string, usage: TaskModelUsage): void {
@@ -29,12 +30,12 @@ export function createTaskModelUsageRecorder(guard: ReturnType<typeof createTask
 }
 
 /** Session lineage and generations come from the session owner; forks inherit no claim. */
-export function inheritPersistentTaskReference(workspace:string,sourceSessionKey:string,sourceGeneration:string,sessionKey:string,generation:string,access?:TaskAuthorityAccess) {
+export function inheritPersistentTaskReference(workspace:string,sourceSessionKey:string,sourceGeneration:string,sessionKey:string,generation:string,access?:TaskAuthorityAccess,before?:number) {
   if (!existsSync(workspace)) return null;
   const domain=access?.domain??resolveTaskDomain(workspace);
   if (!existsSync(domain.database)) return null;
   const store=new TaskSystemStore(domain,undefined,access);
-  try {return store.inheritReference(sourceSessionKey,sourceGeneration,sessionKey,generation);}
+  try {return store.inheritReference(sourceSessionKey,sourceGeneration,sessionKey,generation,before);}
   finally {store.close();}
 }
 

@@ -16,6 +16,7 @@ import type {
   TaskQuery,
   TaskPage,
   TaskSessionSnapshot,
+  TaskWriterDelegation,
   TaskCredential,
   TaskWriterDelegation,
 } from "../../shared/task-system/types";

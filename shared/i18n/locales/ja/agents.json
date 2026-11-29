@@ -1,4 +1,285 @@
 {
+    "collaboration": {
+        "budget": {
+            "disabled": "予算は無効です",
+            "scopes": {
+                "host": "ホスト",
+                "project": "プロジェクト",
+                "session": "セッション"
+            },
+            "spentTokens": "消費トークン",
+            "heldTokens": "予約トークン",
+            "spentCost": "確認済み消費額（USD）",
+            "heldCost": "確認済み予約額（USD）",
+            "activeCalls": "実行中の呼び出し",
+            "unknownUsage": "使用量不明の呼び出し",
+            "unknownCost": "費用不明の呼び出し",
+            "admission": "実行許可",
+            "admissionStates": {
+                "fenced": "新規許可を停止中",
+                "waiting": "待機中",
+                "active": "有効な許可あり",
+                "idle": "有効または待機中の許可なし"
+            },
+            "rejectedWhileFenced": "停止中の拒否数"
+        },
+        "resourceDetails": {
+            "shared": "共有",
+            "reservations": "予約済みポート",
+            "count": "件数",
+            "rss": "常駐メモリ",
+            "cpu": "CPU",
+            "activePermits": "有効な許可",
+            "waiters": "待機数",
+            "pids": "プロセス ID",
+            "kinds": {
+                "process": "プロセスツリー",
+                "terminal": "ターミナル",
+                "browser": "ブラウザーセッション",
+                "background-port": "観測済みポート",
+                "worktree": "管理ワークツリー",
+                "admission-permit": "実行許可",
+                "provider": "プロバイダー予算",
+                "durable-helper": "バックグラウンドヘルパー",
+                "shared-gateway": "Gateway プロセス"
+            }
+        },
+        "usage": {
+            "timingTitle": "タスクの段階",
+            "phaseNames": {
+                "queue": "待機",
+                "execution": "実行",
+                "verification": "検証",
+                "recovery": "復旧"
+            },
+            "title": "モデル使用量",
+            "session": "現在のセッション履歴",
+            "task": "タスクツリー",
+            "run": "現在または直近の記録済み実行",
+            "calls": "観測済みの呼び出し",
+            "tokens": "トークン",
+            "knownTokens": "確認済みのトークン",
+            "cacheRead": "キャッシュ読み取り",
+            "cacheWrite": "キャッシュ書き込み",
+            "cost": "推定費用（USD）",
+            "subtotal": "確認済み費用の小計（USD）",
+            "missingUsage": "使用量が不明な呼び出し",
+            "missingPrice": "料金が不明な呼び出し",
+            "conflict": "観測の競合",
+            "coordination": "連携コスト",
+            "observations": "このセッションの最近の呼び出し",
+            "attempt": "試行 {{attempt}}",
+            "callTokens": "{{tokens}} トークン",
+            "priceVersion": "料金バージョン",
+            "priceVersions": "料金バージョン"
+        },
+        "materials": {
+            "title": "共有資料",
+            "filter": "タスク、ファイル、トピック、または証拠",
+            "search": "検索",
+            "empty": "一致する資料がありません。別のタスク、ファイル、トピックで検索できます。",
+            "unavailable": "資料の情報源を読み取れません。",
+            "moreToRead": "次のページで残りの情報源を検索できます。",
+            "version": "バージョン {{version}} · タスク改訂 {{revision}}",
+            "evidence": "証拠",
+            "changed": "資料の状態が「{{state}}」に変わりました。",
+            "related": "関連バージョン",
+            "retained": "保存済み証拠",
+            "states": {
+                "claim": "主張",
+                "evidence-backed": "証拠確認済み",
+                "expired": "期限切れ",
+                "stale": "古い情報",
+                "superseded": "置き換え済み",
+                "revoked": "取り消し済み",
+                "conflict": "矛盾あり",
+                "unknown": "情報源不明"
+            }
+        },
+        "messages": {
+            "title": "メッセージと返信",
+            "from": "送信元",
+            "to": "送信先",
+            "reply": "返信",
+            "replyUnknown": "返信の情報源は未読です。",
+            "replyReference": "返信参照",
+            "allTasks": "すべてのタスク",
+            "sender": "{{name}} から送信",
+            "sourceMissing": "現在の送信元を確認できません。",
+            "purpose": "用途",
+            "body": "メッセージ",
+            "send": "送信",
+            "retryOriginal": "元のメッセージを再送",
+            "check": "元の受領記録を読む",
+            "purposes": {
+                "finding": "発見",
+                "status": "状態",
+                "request": "依頼",
+                "handoff": "引き継ぎ",
+                "result": "結果"
+            },
+            "states": {
+                "not_read": "メッセージは未読です。",
+                "ready": "メッセージの情報源を読みました。",
+                "empty": "この範囲にメッセージはありません。",
+                "unavailable": "メッセージの情報源を利用できません。",
+                "stale": "セッションの識別情報が変わりました。",
+                "unknown": "配信状況は不明です。元の受領記録を確認してください。",
+                "accepted": "意図を受理",
+                "queued": "待機列に追加",
+                "delivered": "agent に受け渡し",
+                "replied": "返信済み",
+                "rejected": "拒否",
+                "expired": "期限切れ"
+            },
+            "recoverySaveFailed": "復旧用の保存領域を利用できません。下書きはこの画面に保持され、保存できるまで送信を停止します。"
+        },
+        "controls": {
+            "title": "元のセッション操作",
+            "guide": "実行ガイドを開く",
+            "interruptSend": "中断後の送信を開く",
+            "stop": "セッション停止",
+            "compact": "コンテキスト整理",
+            "truncate": "履歴境界を開く",
+            "fork": "分岐を開く",
+            "handoff": "引き継ぎを開く",
+            "migrate": "実行環境移行を開く"
+        },
+        "title": "セッション連携",
+        "description": "進行中の作業を探し、元の情報を必要に応じて読みます。",
+        "refresh": "更新",
+        "requesterMissing": "ワークスペースが確認できるセッションを開くと、関連作業を読めます。",
+        "search": "セッションとタスク目標を検索",
+        "loading": "セッションの情報源を読み込み中…",
+        "stale": "前回の観測を保持しています。現在の情報源を再読込してください。",
+        "results": "最近の結果",
+        "resources": "リソース",
+        "unknownMatches": "目標の一致が不明：{{count}} 件",
+        "more": "次のページ",
+        "close": "詳細を閉じる",
+        "openSession": "セッションを開く",
+        "openWorker": "worker 履歴を読む",
+        "openTask": "タスクを開く",
+        "sourcesTitle": "情報源と識別情報",
+        "page": {
+            "not_read": "セッションの情報源は未読です。",
+            "ready": "表示中のセッション：{{count}}",
+            "empty": "一致するセッションはありません。",
+            "unavailable": "セッションの情報源を利用できません。",
+            "stale": "セッションの識別情報が変わりました。現在の状態を更新してください。",
+            "unknown": "一部の情報源を確認できません。"
+        },
+        "status": {
+            "running": "実行中",
+            "idle": "待機中",
+            "unknown": "活動不明"
+        },
+        "sources": {
+            "ready": "利用可能",
+            "empty": "空",
+            "not_read": "未読",
+            "unavailable": "利用不可",
+            "stale": "古い情報",
+            "unknown": "不明"
+        },
+        "fields": {
+            "session": "セッション",
+            "goal": "目標",
+            "tasks": "タスク",
+            "run": "実行",
+            "actions": "操作",
+            "origin": "由来",
+            "execution": "実行ドメイン"
+        },
+        "hints": {
+            "title": "連携のヒント",
+            "description": "元のタスクと実行許可の観測を表示します。操作は元のタスクを開き、現在の権限を確認して実行します。",
+            "observedAt": "観測日時：{{time}}",
+            "writer": "記録された担当：{{session}} · epoch {{epoch}} · {{state}} · リース期限 {{time}}",
+            "writerUnknown": "書き込み担当の記録を取得できません。",
+            "pending": "{{count}} 件のタスク操作が未確定です。",
+            "dependencies": "未承認の前提タスク",
+            "noTask": "このセッションに現在リンクされたタスクはありません。",
+            "role": {
+                "observer": "このセッションはタスクの読み取り専用参照を持ちます。",
+                "bound": "このセッションは元のタスク担当記録にリンクされています。"
+            },
+            "relation": {
+                "same-task": "現在のセッションと同じタスクのリビジョンを参照しています。",
+                "shared-artifact": "両タスクに同じファイルパスの記録があります。書き込み前に各タスクを確認してください。",
+                "different": "異なるタスクを参照しています。",
+                "unknown": "現在のタスクとの比較は取得できません。"
+            },
+            "claim": {
+                "active": "アクティブ",
+                "paused": "一時停止",
+                "recovery_required": "復旧が必要",
+                "released": "解放済み"
+            },
+            "taskState": {
+                "ready": "準備完了",
+                "doing": "進行中",
+                "paused": "一時停止",
+                "review": "レビュー中",
+                "cancelling": "キャンセル中",
+                "done": "承認済み",
+                "cancelled": "キャンセル済み",
+                "unknown": "不明"
+            },
+            "admission": {
+                "fenced": "実行許可は閉鎖中：使用中 {{active}} 件、終了待ち {{waiting}} 件。",
+                "observed": "実行許可の観測：使用中 {{active}} 件、終了待ち {{waiting}} 件。"
+            },
+            "taskUnavailable": "TaskSystem を取得できないため、タスクの関連付けは不明です。"
+        },
+        "continuity": {
+            "title": "継続と復旧",
+            "description": "参照は元の版と出典を保持します。アクセスと実行権限は元の管理機構で検証します。",
+            "bounded": "直近の参照を上限付きで表示します。",
+            "material": "{{id}} を読む · v{{version}}",
+            "task": "タスク {{id}} · 改訂 {{revision}}",
+            "pending": "作成待ち",
+            "draftRetained": "元の下書きを保持",
+            "firstSend": "初回送信",
+            "checkout": "チェックアウト参照",
+            "open": "セッションと復旧を開く",
+            "kind": {
+                "fork": "分岐",
+                "handoff": "引き継ぎ",
+                "migration": "実行環境の移行"
+            },
+            "phase": {
+                "creating": "作成中",
+                "ready": "準備完了",
+                "sending": "送信中",
+                "accepted": "受理済み",
+                "sent": "送信済み",
+                "failed": "失敗",
+                "unknown": "結果不明",
+                "intent": "意図を記録",
+                "fenced": "隔離済み",
+                "drained": "排出済み",
+                "reserved": "予約済み",
+                "session-committed": "セッション移行済み",
+                "task-committed": "タスク移管済み",
+                "binding-committed": "関連付け保存済み",
+                "confirmed": "確認済み"
+            }
+        },
+        "recovery": {
+            "title": "このウィンドウに保存した下書き（{{count}}）",
+            "description": "下書きは元の送信元、送信先、セッション世代を保持します。削除はローカルコピーのみが対象で、送信済みメッセージは取り消されません。",
+            "discard": "保存した下書きを削除",
+            "watchSaveFailed": "通知の確認位置を保存できないため、購読を一時停止しました。詳細を開き直すか再接続すると再試行します。表示済みの通知が再表示される場合があります。",
+            "phases": {
+                "draft": "下書き",
+                "sending": "送信中",
+                "unknown": "配信結果不明",
+                "retry": "元のメッセージを再試行可能"
+            },
+            "receipt": "元のメッセージの受領結果：{{state}}"
+        }
+    },
     "title": "Agents",
     "subtitle": "新しい Agent を作成し、特定のチャンネルを異なるパーソナリティやワークスペースにルーティングできます。",
     "refresh": "更新",
