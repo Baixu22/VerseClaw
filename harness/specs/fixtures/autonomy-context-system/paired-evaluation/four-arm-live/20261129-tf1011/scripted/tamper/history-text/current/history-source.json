@@ -1,0 +1,149 @@
+{
+  "source": {
+    "item": {
+      "id": "ctx:01a227d9-8c51-7d64-bce2-d1dc6d086969/observation/0275279e",
+      "schemaVersion": 1,
+      "kind": "observation",
+      "lifecycleState": "active",
+      "source": {
+        "type": "tool_call",
+        "sessionId": "01a227d9-8c51-7d64-bce2-d1dc6d086969",
+        "entryId": "0275279e",
+        "ownerId": "0275279e"
+      },
+      "projection": {
+        "mode": "index_only"
+      },
+      "provenance": {
+        "producer": "session-manager"
+      },
+      "contentHash": "sha256:e67cd8a9fd72cbcf5d4e6de417b5ee12f5bd7fc4d66fa928e4dc4ac7e39e21ac"
+    },
+    "content": "[{\"role\":\"assistant\",\"api\":\"openai-completions\",\"provider\":\"agent-driven\",\"model\":\"autonomy-checkpoint-preparation\",\"timestamp\":1795964898391,\"stopReason\":\"toolUse\",\"content\":[{\"type\":\"toolCall\",\"id\":\"autonomy-live-1795964897869:current:preparation:inspect-ledger\",\"name\":\"inspect_ledger\",\"arguments\":{}}],\"usage\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"totalTokens\":0,\"cost\":{\"input\":0,\"output\":0,\"cacheRead\":0,\"cacheWrite\":0,\"total\":0}}},{\"role\":\"toolResult\",\"toolCallId\":\"autonomy-live-1795964897869:current:preparation:inspect-ledger\",\"toolName\":\"inspect_ledger\",\"timestamp\":1795964898391,\"isError\":false,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"invoiceRows\\\":[[\\\"A\\\",1200],[\\\"A\\\",1200],[\\\"B\\\",300]],\\\"referenceOrder\\\":[\\\"B\\\",\\\"A\\\"],\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}\"}],\"details\":{\"driven_by\":\"agent\",\"actor\":\"autonomy-checkpoint-preparation\",\"checkpointId\":\"initial-import\"}}]",
+    "revision": "0275279e:sha256:89e4c0797f0c1833d71e43cfaafefa4209a12a8f8ce47835ee1f16a75ab87328",
+    "editable": true,
+    "messages": [
+      {
+        "role": "assistant",
+        "api": "openai-completions",
+        "provider": "agent-driven",
+        "model": "autonomy-checkpoint-preparation",
+        "timestamp": 1795964898391,
+        "stopReason": "toolUse",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "autonomy-live-1795964897869:current:preparation:inspect-ledger",
+            "name": "inspect_ledger",
+            "arguments": {}
+          }
+        ],
+        "usage": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 0,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        }
+      },
+      {
+        "role": "toolResult",
+        "toolCallId": "autonomy-live-1795964897869:current:preparation:inspect-ledger",
+        "toolName": "inspect_ledger",
+        "timestamp": 1795964898391,
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}"
+          }
+        ],
+        "details": {
+          "driven_by": "agent",
+          "actor": "autonomy-checkpoint-preparation",
+          "checkpointId": "initial-import"
+        }
+      }
+    ]
+  },
+  "entries": [
+    {
+      "type": "message",
+      "id": "0275279e",
+      "parentId": null,
+      "timestamp": "2026-11-29T15:08:18.391Z",
+      "message": {
+        "role": "assistant",
+        "api": "openai-completions",
+        "provider": "agent-driven",
+        "model": "autonomy-checkpoint-preparation",
+        "timestamp": 1795964898391,
+        "stopReason": "toolUse",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "autonomy-live-1795964897869:current:preparation:inspect-ledger",
+            "name": "inspect_ledger",
+            "arguments": {}
+          }
+        ],
+        "usage": {
+          "input": 0,
+          "output": 0,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "totalTokens": 0,
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "total": 0
+          }
+        }
+      }
+    },
+    {
+      "type": "message",
+      "id": "69cfa2be",
+      "parentId": "0275279e",
+      "timestamp": "2026-11-29T15:08:18.391Z",
+      "message": {
+        "role": "toolResult",
+        "toolCallId": "autonomy-live-1795964897869:current:preparation:inspect-ledger",
+        "toolName": "inspect_ledger",
+        "timestamp": 1795964898391,
+        "isError": false,
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}"
+          }
+        ],
+        "details": {
+          "driven_by": "agent",
+          "actor": "autonomy-checkpoint-preparation",
+          "checkpointId": "initial-import"
+        }
+      }
+    }
+  ],
+  "observationReceipt": {
+    "driven_by": "agent",
+    "actor": "autonomy-checkpoint-preparation",
+    "runId": "autonomy-live-1795964897869:current:preparation",
+    "operationId": "autonomy-live-1795964897869:current:preparation:inspect-ledger",
+    "tool": "inspect_ledger",
+    "checkpointId": "initial-import",
+    "inputDigest": "a44bb0cbacf5bc3f04e4868933c4827b7317e8b58a7b61eb0aa1f068297c61ad",
+    "observationDigest": "45e4fc1ae7c4ab6a888bdfbd3d722979684af390a0ab0ce2238916fbd2a83162",
+    "sourceDigest": "sha256:e67cd8a9fd72cbcf5d4e6de417b5ee12f5bd7fc4d66fa928e4dc4ac7e39e21ac"
+  }
+}

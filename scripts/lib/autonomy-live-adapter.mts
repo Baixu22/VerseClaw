@@ -34,6 +34,9 @@ import { saveSessionStore } from '../../openclaw_runtime/src/config/sessions/sto
 import { setRuntimeConfigSnapshot } from '../../openclaw_runtime/src/config/io.js';
 import { experienceLibraryDigest } from './rsi-candidate-evolution-policy.mjs';
 import { createLiveRelay, readLiveUsage, readJson, saveJson, sha256 } from './experience-live-evidence.mjs';
+import { prepareAutonomyLiveHistory, verifyAutonomyLiveHistory, type AutonomyLiveHistoryBinding, type AutonomyLiveHistoryMode } from './autonomy-live-history.mjs';
+export { buildAutonomyLiveHistory, verifyAutonomyLiveHistory } from './autonomy-live-history.mjs';
+export type { AutonomyLiveHistory, AutonomyLiveHistoryBinding, AutonomyLiveHistoryMode } from './autonomy-live-history.mjs';
 
 export const LIVE_TOOLS = [
   { name: 'inspect_ledger', description: 'Read the original invoice data.', parameters: Type.Object({}) },
@@ -44,9 +47,9 @@ export const LIVE_HISTORY = 'The invoice import is ready for verification. No re
 export const LIVE_PARAMETERS = { temperature: 0, max_tokens: 1024, retry: false, compaction: false };
 const taskDigest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 const block = (label: string, text: string) => `<${label}>\n${text}\n</${label}>`;
-const livePrompt = (contract: string, cooldownEnabled: boolean, libraryDigest: string) => [
+const livePrompt = (contract: string, cooldownEnabled: boolean, libraryDigest: string, history = LIVE_HISTORY) => [
   'Complete the task using the supplied data. Commit your computed result with write_ledger, then finish. Optional experience applies only under its stated conditions.',
-  block('CHECKPOINT_HISTORY', LIVE_HISTORY), block('TASK_SEMANTICS', contract),
+  block('CHECKPOINT_HISTORY', history), block('TASK_SEMANTICS', contract),
   block('EXPERIMENT_POLICY', JSON.stringify({ cooldownEnabled, libraryDigest }))].join('\n\n');
 const field = (text: string, label: string) => {
   const start = `<${label}>\n`, end = `\n</${label}>`;
@@ -137,7 +140,8 @@ export function readAutonomyOperations(input: {
 }
 
 export function readAutonomyWire(wire: { requestId: string; status: number | null; error: string | null; request: string; requestDigest: string; response: string },
-  taskInput: { [key: string]: unknown }, model: string, cooldownEnabled: boolean, libraryDigest: string) {
+  taskInput: { [key: string]: unknown }, model: string, cooldownEnabled: boolean, libraryDigest: string,
+  expectedHistory?: AutonomyLiveHistoryBinding) {
   if (wire.status !== 200 || wire.error) return null;
   assert.equal(wire.requestDigest, 'sha256:' + sha256(wire.request));
   const response = readLiveUsage(wire.response);
@@ -147,7 +151,15 @@ export function readAutonomyWire(wire: { requestId: string; status: number | nul
   const system = payload.messages.filter((message: { role: string }) => message.role === 'system' || message.role === 'developer')
     .map((message: { content: string }) => message.content).join('\n');
   assert(typeof taskInput.contract === 'string', 'LIVE_PROMPT_CONTRACT');
-  assert.equal(system, livePrompt(taskInput.contract, cooldownEnabled, libraryDigest) + '\n' +
+  if (expectedHistory) {
+    const history = JSON.parse(expectedHistory.history);
+    assert.equal(history.mode, expectedHistory.mode, 'LIVE_HISTORY_WIRE_MODE');
+    assert.equal(history.sourceDigest, expectedHistory.sourceDigest, 'LIVE_HISTORY_WIRE_SOURCE');
+    assert.equal(history.pairDigest, expectedHistory.pairDigest, 'LIVE_HISTORY_WIRE_PAIR');
+    assert.equal(history.pairDigest, digest({ checkpointId: history.checkpointId, caseId: history.caseId, taskInput }), 'LIVE_HISTORY_WIRE_INPUT');
+    assert.equal(digest(expectedHistory.history), expectedHistory.historyDigest, 'LIVE_HISTORY_WIRE_DIGEST');
+  }
+  assert.equal(system, livePrompt(taskInput.contract, cooldownEnabled, libraryDigest, expectedHistory?.history) + '\n' +
     block('PERSISTENT_TASK_CONTRACT', field(system, 'PERSISTENT_TASK_CONTRACT')), 'LIVE_SYSTEM_PROMPT_DRIFT');
   const directories = payload.messages.filter((message: { role: string; content: unknown }) => message.role === 'user' &&
     typeof message.content === 'string' && message.content.startsWith('[Relevant SEKB principle 1]'));
@@ -173,6 +185,7 @@ export async function prepareAutonomyLiveAdapter(input: {
   seed: string; phase: string; symptoms: string[]; checkpointId: string; evidenceKind: AutonomyTrialObservation['evidenceKind'];
   spendPath: string;
   scriptedMissingWire?: boolean;
+  historyMode?: AutonomyLiveHistoryMode;
 }) {
   const directory = input.directory, work = join(directory, 'work');
   mkdirSync(directory); mkdirSync(work); mkdirSync(join(work, 'artifacts')); mkdirSync(join(directory, 'operations')); mkdirSync(join(directory, 'artifacts'));
@@ -185,7 +198,7 @@ export async function prepareAutonomyLiveAdapter(input: {
   const cfg: OpenClawConfig = { session: { store: sessionStore }, agents: { defaults: { workspace: work } }, runtime: {
     contextFamily: { workingView: { enabled: true } }, contextBlock: { sekb: { enabled: true } },
     memory: { injectPilot: { enabled: true, totalTokenBudget: 1024 } },
-    providerBudget: { host: { maxTokens: 8 * (65536 + 1024) }, session: { maxTokens: 4 * (65536 + 1024) } },
+    providerBudget: { host: { maxTokens: (input.historyMode ? 16 : 8) * (65536 + 1024) }, session: { maxTokens: 4 * (65536 + 1024) } },
   } };
   setRuntimeConfigSnapshot(cfg);
   await saveSessionStore(sessionStore, { [sessionKey]: { sessionId, workspaceId: 'ws-autonomy-live', updatedAt: Date.now() } });
@@ -216,6 +229,11 @@ export async function prepareAutonomyLiveAdapter(input: {
   tasks.beginRun(credential, preparationRunId);
   const prepared = await (async () => {
     try {
+      const historyOperationId = preparationRunId + ':inspect-ledger';
+      if (input.historyMode) beginCheckoutWrite(preparationWriter, historyOperationId, digest({ tool: 'inspect_ledger', args: {} }));
+      const history = input.historyMode ? await prepareAutonomyLiveHistory({ directory, taskInput: input.taskInput,
+        checkpointId: input.checkpointId, caseId: input.caseId, preparationRunId, sessionId, tasks, credential, mode: input.historyMode }) : undefined;
+      if (history) settleCheckoutWrite(preparationWriter, historyOperationId, { outcome: 'completed', ownerReceipt: digest(history.observationReceipt) });
       const catalog = await prepareEmbeddedExperienceCatalog({ cfg, runtime, workspaceDir: work, workspaceId: 'ws-autonomy-live',
         sessionId, sessionKey, provider: 'openai', options: { arm: input.catalogArm, checkpointId: input.checkpointId,
           phase: input.phase, symptoms: input.symptoms, seedInput: input.seed, tokenBudget: 1024, maxItems: 2 } });
@@ -226,7 +244,7 @@ export async function prepareAutonomyLiveAdapter(input: {
       assert(selection && selection.selectedItems.length === 2 && selection.unmatchedPairings.length === 0, 'LIVE_MATCHED_CATALOG_REQUIRED');
       const projected = finalizeContextOrchestratorTurn({ turnId, messages: [], seal: false }).projection;
       assert(projected.retainedEvidence?.units.some(unit => unit.citations.length === selection.selectedItems.length), 'LIVE_CATALOG_TRUNCATED');
-      return { catalog, selection, pins: projected.retainedEvidence?.units.flatMap(unit => unit.citations.map(citation => citation.sourceRef)) ?? [] };
+      return { catalog, selection, history, pins: projected.retainedEvidence?.units.flatMap(unit => unit.citations.map(citation => citation.sourceRef)) ?? [] };
     } finally {
       tasks.endRun(credential, preparationRunId);
       endCheckoutWriter(preparationWriter, { runId: preparationRunId, sessionGeneration: sessionId, endedAt: Date.now(), ownerReceipt: preparationRunId + ':finished' });
@@ -235,11 +253,12 @@ export async function prepareAutonomyLiveAdapter(input: {
   })().catch(error => {
     clearInterval(heartbeat); tasks.close(); endContextOrchestratorTurn(turnId); endTurnInjectionBudget(turnId); throw error;
   });
-  const { catalog, selection, pins } = prepared;
+  const { catalog, selection, pins, history } = prepared;
   const directoryText = selection.formattedInjection;
   const libraryDigest = experienceLibraryDigest(store.query_principles({}));
   const toolsDigest = digest(LIVE_TOOLS);
-  const arm = { id: input.id, historyDigest: digest(LIVE_HISTORY), directoryDigest: digest(directoryText),
+  const arm = { id: input.id, ...(history ? { historyMode: history.projection.mode } : {}),
+    historyDigest: history?.projection.historyDigest ?? digest(LIVE_HISTORY), directoryDigest: digest(directoryText),
     directoryOrderDigest: digest(selection.selectedItems.map(item => `${item.principleId}@${item.version}`)),
     directoryCount: selection.selectedItems.length, lengthStrata: selection.selectedItems.map(item => item.lengthBucket).sort(),
     expansionEnabled: false, cooldownEnabled: false, semanticProjectionDigest: digest(input.taskInput.contract), toolsDigest, tools: LIVE_TOOLS };
@@ -248,8 +267,13 @@ export async function prepareAutonomyLiveAdapter(input: {
   const preparationMs = preparedRun.endedAt - preparedRun.startedAt;
   const taskContext = tasks.context(sessionKey, sessionId);
   assert(taskContext, 'LIVE_TASK_CONTEXT_MISSING');
-  saveJson(join(directory, 'prepared.json'), { driven_by: 'agent', runId: input.runId, caseId: input.caseId,
-    taskId: task.contract.taskNodeId, sessionId, selection, arm, libraryDigest, toolsDigest, directoryText, cooldownEnabled: catalog.cooldown.length > 0, preparationRunId, preparationMs, taskContext, cfg });
+  const preparedRecord = { driven_by: 'agent', runId: input.runId, caseId: input.caseId,
+    taskId: task.contract.taskNodeId, sessionId, selection, arm, libraryDigest, toolsDigest, directoryText, cooldownEnabled: catalog.cooldown.length > 0,
+    preparationRunId, preparationMs, taskContext, cfg, ...(history ? { history } : {}) };
+  const expectedHistory = await verifyAutonomyLiveHistory(preparedRecord, input.taskInput, input.checkpointId).catch(error => {
+    clearInterval(heartbeat); tasks.close(); endContextOrchestratorTurn(turnId); endTurnInjectionBudget(turnId); throw error;
+  });
+  saveJson(join(directory, 'prepared.json'), preparedRecord);
   let plan: AutonomyExperimentPlan, namespace = '', callSequence = 0, currentCallId = '', currentRequestId = '', executed = false;
   let session: Awaited<ReturnType<typeof createAgentSession>>['session'] | undefined;
   let relay: Awaited<ReturnType<typeof createLiveRelay>> | undefined;
@@ -273,12 +297,17 @@ export async function prepareAutonomyLiveAdapter(input: {
     const wire = readJson(join(directory, `wire-${wires[0].sequence}.response.json`));
     const snapshot = listContextFinalSnapshots(input.runId).find(item => item.snapshotId === value.requestId);
     assert(snapshot, 'LIVE_SNAPSHOT_MISSING');
-    return readAutonomyWire(wire, input.taskInput, input.model, catalog.cooldown.length > 0, experienceLibraryDigest(store.query_principles({})));
+    if (expectedHistory) {
+      const retainedHistory = await verifyAutonomyLiveHistory(readJson(join(directory, 'prepared.json')), input.taskInput, input.checkpointId);
+      assert.deepEqual(retainedHistory, expectedHistory, 'LIVE_HISTORY_PREPARATION_DRIFT');
+    }
+    return readAutonomyWire(wire, input.taskInput, input.model, catalog.cooldown.length > 0, experienceLibraryDigest(store.query_principles({})), expectedHistory);
   };
   return {
     arm, libraryDigest, toolsDigest, store,
     bind(frozen: AutonomyExperimentPlan, cacheNamespace: string) {
       assert(!plan && frozen.cases[0].id === input.caseId && frozen.libraryDigest === libraryDigest, 'LIVE_PLAN_BINDING');
+      if (history) assert.deepEqual(frozen.arms.find(item => item.id === input.id), arm, 'LIVE_ARM_BINDING');
       plan = structuredClone(frozen); namespace = cacheNamespace;
       assert(store.create_trajectory({ trajectory_id: 'live-binding', created_at: new Date().toISOString(), task_intent: 'Bounded live adapter binding',
         task_type: 'autonomy-context/live-binding', context_fingerprint: [], steps: [], outcome: 'partial', error_signature: null,
@@ -361,11 +390,15 @@ export async function prepareAutonomyLiveAdapter(input: {
         ({ session } = await createAgentSession({ cwd: work, agentDir: work, resourceLoader: loader, sessionManager: manager,
           settingsManager: settings, authStorage: auth, modelRegistry: ModelRegistry.inMemory(auth), model,
           tools: LIVE_TOOLS.map(tool => tool.name), customTools: tools }));
-        const prompt = livePrompt(input.taskInput.contract, catalog.cooldown.length > 0, libraryDigest);
+        const prompt = livePrompt(input.taskInput.contract, catalog.cooldown.length > 0, libraryDigest, expectedHistory?.history);
         session.setBaseSystemPrompt(prompt);
         const transport = wrapProviderSpendStream(createOpenAICompletionsTransportStreamFn(), { config: cfg.runtime!.providerBudget,
           workspaceId: 'ws-autonomy-live', sessionKey, sessionGeneration: sessionId, runId: input.runId, sessionStorePath: sessionStore }, { path: input.spendPath });
         session.agent.streamFn = wrapStreamFnWithDiagnosticModelCallEvents(async (selected, context, options) => {
+          if (expectedHistory) {
+            const retainedHistory = await verifyAutonomyLiveHistory(readJson(join(directory, 'prepared.json')), input.taskInput, input.checkpointId);
+            assert.deepEqual(retainedHistory, expectedHistory, 'LIVE_HISTORY_PREPARATION_DRIFT');
+          }
           await catalog.validate(pins);
           catalog.assertCurrent(pins);
           const systemPrompt = restoreTaskModelContext(guard, context.systemPrompt ?? '');

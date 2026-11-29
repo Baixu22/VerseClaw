@@ -166,6 +166,7 @@ Verse Claw 是基于嵌入式 OpenClaw Runtime 的 Electron 桌面应用。它�
 - 显式经验目录实验支持无经验、完整合规、条件及等规模随机四臂。请求报告分别记录提供、最终保留及实际送达的条目，详见[请求采集合同](harness/specs/tasks/autonomy-context-c09.md)。
 - 可选程序经验可按已核实的选择机会移出活跃目录，并在条件重现时恢复。冷却保留原件，绕过固定与关键条目，通过原owner记录恢复采用和回读开销。
 - [经验学习](harness/specs/tasks/autonomy-context-c10.md)保留原始尝试、反例、版本谱系和隔离迁移库。[配对实验](harness/specs/tasks/autonomy-context-c13.md)冻结干预，从原owner记录复算任务结果、全部调用成本和运行墙钟。
+- 真实实验入口支持 `--comparison main`，在同一检查点运行四臂，每臂最多四次请求；默认 `relevance` 保留原目录两臂。保存的请求与产物可离线回放。
 - VToken 已退役；旧环境变量/配置不能重新启用生产 assembly 或 sidecar。
 - VerseGit 与 VerseShell 仍默认关闭；宿主接入保留下述职责与权限边界。
 - Dreams 已退役；Image Generation 是开发者/测试门槛，不是正常产品导航。

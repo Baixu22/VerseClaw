@@ -1,0 +1,10 @@
+{
+  "runId": "autonomy-live-1795966039431:simple-masking",
+  "operationId": "call_01a227eb9da17236b7c4597e",
+  "requestId": "ctx-final-ac466ae8f831e9698652",
+  "tool": "inspect_ledger",
+  "actionDigest": "ee79e95f1174a2d21f0971d1f36add0fbf0124b445cb55ddb280f41eef51ed37",
+  "artifact": "3eb2f9b7d505c7c12eef2c1b29e313432ea72b2e009e7675982a9037e0255ed1.json",
+  "artifactDigest": "a44bb0cbacf5bc3f04e4868933c4827b7317e8b58a7b61eb0aa1f068297c61ad",
+  "budgetFraction": 0.25
+}

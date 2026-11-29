@@ -82,6 +82,30 @@ function cooldownInput(): AutonomyExperimentPlanInput {
 }
 
 describe('paired behavior development instrument', () => {
+  it.each(['outside', 'unsettled', 'foreign-owner', 'wrong-revision', 'overlap', 'missing-run'] as const)(
+    'validates preparation operations against their own owner interval and rejects %s', kind => {
+      const plan = freezeAutonomyExperiment(input()), readback = taskCostReadback('prepared-run');
+      const execution = readback.trace.runs[0];
+      execution.startedAt = 100; execution.endedAt = 150;
+      readback.trace.costs.records[0].call.startedAt = 101;
+      readback.trace.costs.records[0].usage!.endedAt = 102;
+      const preparation = { ...structuredClone(execution), runId: 'prepared-run:preparation', startedAt: 0, endedAt: 80 };
+      readback.trace.runs.push(preparation);
+      const operation = { operationId: 'prepare-inspect', tool: 'inspect_ledger', state: 'completed', runId: preparation.runId,
+        credential: { ...execution.credential }, startedAt: 10, endedAt: 20 as number | null, resultDigest: digest('source'), effectReceiptIds: [] };
+      readback.trace.operations.push(operation);
+      expect(autonomyOperationTimingComplete(readback.trace, execution.runId)).toBe(true);
+      expect(readAutonomyOwnerCosts(plan, { runId: execution.runId }, readback).wallClock?.preparation).toMatchObject({ startedAt: 0, endedAt: 80 });
+      if (kind === 'outside') operation.startedAt = -1;
+      if (kind === 'unsettled') operation.endedAt = null;
+      if (kind === 'foreign-owner') preparation.credential.epoch++;
+      if (kind === 'wrong-revision') preparation.taskRevision++;
+      if (kind === 'overlap') preparation.endedAt = 101;
+      if (kind === 'missing-run') readback.trace.runs.pop();
+      expect(autonomyOperationTimingComplete(readback.trace, execution.runId)).toBe(false);
+      expect(readAutonomyOwnerCosts(plan, { runId: execution.runId }, readback).wallClock).toBeNull();
+    });
+
   it.each(['late', 'early', 'unsettled', 'unknown', 'foreign-run', 'foreign-owner'] as const)(
     'retains charges but refuses complete timing for %s tool operations', kind => {
       const plan = freezeAutonomyExperiment(input()), readback = taskCostReadback('operation-run');

@@ -1,0 +1,52 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "unit",
+      "args": [
+        "--max-old-space-size=768",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "tests/unit/autonomy-live-history.test.ts",
+        "tests/unit/autonomy-context-paired-behavior.test.ts",
+        "tests/unit/autonomy-context-model-call.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=json",
+        "--outputFile=D:\\tmp\\c13-four-arm-live-20261129\\unit-final-r1\\unit.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T14:39:24.919Z",
+      "endedAt": "2026-11-29T14:40:53.248Z",
+      "durationMs": 88326.07419999999,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "runtime-unit",
+      "args": [
+        "--max-old-space-size=768",
+        "scripts/run-vitest.mjs",
+        "src/context-engine/registry/context-item-registry.test.ts",
+        "src/agents/embedded-agent-runner/run/preemptive-compaction.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=json",
+        "--outputFile=D:\\tmp\\c13-four-arm-live-20261129\\unit-final-r1\\runtime-unit.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T14:40:53.248Z",
+      "endedAt": "2026-11-29T14:41:15.699Z",
+      "durationMs": 22450.673599999995,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

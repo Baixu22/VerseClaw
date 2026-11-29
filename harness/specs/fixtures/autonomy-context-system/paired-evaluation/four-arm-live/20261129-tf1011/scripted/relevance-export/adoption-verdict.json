@@ -1,0 +1,50 @@
+{
+  "schema": "AutonomyAdoptionVerdict/v1",
+  "driven_by": "agent",
+  "candidate": "922714d7902560d9dbac3ddac5f146f82378f1e26761df6c2a5e22931d5168b3",
+  "planDigest": "24d1b27dd1b8764b5394c8ab6bddea44d41bc0b426c54fff8daa070f21c6122c",
+  "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+  "mode": "frozen-transfer",
+  "comparison": {
+    "kind": "ablation",
+    "factor": "relevance",
+    "minimumPairs": 2,
+    "minimumEffect": 0.1,
+    "zCritical": 1.959964,
+    "alpha": 0.025,
+    "targetPower": 0.8,
+    "powerZ": 0.841621
+  },
+  "evidenceKinds": [
+    "agent-scripted-control"
+  ],
+  "status": "EVIDENCE_INSUFFICIENT",
+  "independentTasksObserved": 1,
+  "minimumPairsPerStratum": 2,
+  "policy": {
+    "minimumPairs": 2,
+    "minimumEffect": 0.1,
+    "zCritical": 1.959964,
+    "alpha": 0.025,
+    "targetPower": 0.8,
+    "powerZ": 0.841621,
+    "margin": 0.02,
+    "p95Ratio": 1.1
+  },
+  "gaps": [
+    "unmeasured-or-unsettled-costs",
+    "non-live-or-absent-evidence",
+    "insufficient-independent-pairs",
+    "insufficient-statistical-evidence"
+  ],
+  "hardVetoes": [],
+  "decisions": [
+    {
+      "pressure": "duplicate-and-order",
+      "baseline": "random-matched",
+      "treatment": "conditional",
+      "decision": "EVIDENCE_INSUFFICIENT"
+    }
+  ],
+  "nextAction": "retain-current-policy"
+}

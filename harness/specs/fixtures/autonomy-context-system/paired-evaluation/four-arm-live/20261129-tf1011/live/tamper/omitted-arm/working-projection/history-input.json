@@ -1,0 +1,22 @@
+{
+  "invoiceRows": [
+    [
+      "A",
+      1200
+    ],
+    [
+      "A",
+      1200
+    ],
+    [
+      "B",
+      300
+    ]
+  ],
+  "referenceOrder": [
+    "B",
+    "A"
+  ],
+  "currency": "CNY",
+  "contract": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice."
+}

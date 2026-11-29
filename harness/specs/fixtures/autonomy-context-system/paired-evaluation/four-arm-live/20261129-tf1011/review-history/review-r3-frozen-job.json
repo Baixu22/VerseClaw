@@ -1,0 +1,125 @@
+{
+  "id": "tf1011-20261129-review-r3",
+  "owner": "codex/autoresearch-01a21c8d",
+  "threadId": "01a21c8d-a769-7a50-9798-977f9400874b",
+  "title": "TF1011 independent structured review",
+  "argv": [
+    "python",
+    "-X",
+    "utf8",
+    "-B",
+    "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime\\.agents\\skills\\autoreview\\scripts\\autoreview",
+    "--mode",
+    "local",
+    "--engine",
+    "codex",
+    "--model",
+    "ccs-ai/gpt-6.1-sol",
+    "--thinking",
+    "high",
+    "--no-web-search",
+    "--stream-engine-output",
+    "--prompt-file",
+    "D:/tmp/c13-four-arm-live-20261129/review.md",
+    "--output",
+    "D:/tmp/c13-four-arm-live-20261129/review-r3.txt",
+    "--json-output",
+    "D:/tmp/c13-four-arm-live-20261129/review-r3.json"
+  ],
+  "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+  "resources": {
+    "memoryMiB": 1024,
+    "commitMiB": 1280,
+    "cpuSlots": 1,
+    "diskMiB": 128,
+    "heavy": false,
+    "exclusive": [
+      "tf1011-review"
+    ]
+  },
+  "dependsOn": [],
+  "priority": 5,
+  "maxSeconds": 2100,
+  "bindings": [
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\.gitattributes",
+      "sha256": "f248f861b876c2c7c2b413e2453d460c44535b6de423db2ed63df470d008c232"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.ja-JP.md",
+      "sha256": "d80d4aa216ac60d8f0230cea1f4c1aa6bc7c8ec31819805de2a8beba2dd65a6e"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.md",
+      "sha256": "10f97d399a1ae832a372ee737e413cc1c2c48591080cd424d8fab8c982db0d6e"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.ru-RU.md",
+      "sha256": "017c4e22d223b74c69ced3e4322a4e28c32c10759abac9f1fe30db6ead00bebc"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.zh-CN.md",
+      "sha256": "1067c6812d4a28d3f0141c64b158c5aa5132c86658fd13a8e7250eb1b86dfbd1"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\harness\\specs\\tasks\\autonomy-context-c13.md",
+      "sha256": "6b779a521d88b91afb388a5067d2afae33a7619c6ba00368068d0dc3b78b8675"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime\\src\\agents\\embedded-agent-runner\\run\\preemptive-compaction.ts",
+      "sha256": "6a63191a18efe56a7dca560222a0ed9a0467eb734039306c8164f2dc6e83addc"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime\\src\\context-engine\\registry\\context-item-registry.ts",
+      "sha256": "0d139f6412d46ec5e4a0f20a88cd2520603cccc87101667c7cebbb5b8be9525b"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\lib\\autonomy-live-adapter.mts",
+      "sha256": "0dc1a56b75e4d382a46f0c6e94aaa4c04a471c301ff3e8280aefea78f323431f"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\run-autonomy-live-adapter.mts",
+      "sha256": "998086bad0eb3f91d26eed0e7d33914291bc924b3d670c2172747f348b3557a9"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\shared\\autonomy-context-experiment.ts",
+      "sha256": "dc1b72cf2b3f5cb9c0d4d1e4411d5ed7de7e7df91071979851301d074aa0b97d"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\tests\\unit\\autonomy-context-paired-behavior.test.ts",
+      "sha256": "33f09186a71c93f9c39c6c9cf5f2b3518045286075efa145cc0b35d16afddcaa"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\harness\\specs\\tasks\\autonomy-context-c13-main-live.md",
+      "sha256": "5200533bef1127daa386cca340f78a2e5b179ca17f0353f2a92863dbe0ea82d9"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\lib\\autonomy-live-history.mts",
+      "sha256": "4daf81734b1e12dd524fe4879450c03dc2b5ca1194e95442f874ab391d6f405c"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\tests\\unit\\autonomy-live-history.test.ts",
+      "sha256": "7155cb7758c57379658385863c2f408d286dee087000b85c3dbd9e924d88e550"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\review.md",
+      "sha256": "f0d70baef0c1e586c6c4904364f9c8062b2704cef5c8763ed0bff5b69824ef4d"
+    }
+  ],
+  "status": "failed",
+  "createdAt": 1795958495.9847186,
+  "updatedAt": 1795958509.678654,
+  "driven_by": "agent",
+  "processes": [],
+  "peaks": {},
+  "waitReasons": [
+    {
+      "code": "physical_memory",
+      "availableMiB": 3827.816,
+      "requiredMiB": 3931.59
+    }
+  ],
+  "commandDigest": "cebebe8085c2d45f39b31f537c9cae9ca94c4e7d05c5782f650ed901c3850eda",
+  "reservedAt": 1795958507.9295194,
+  "attentionReason": "prelaunch_admission_changed"
+}

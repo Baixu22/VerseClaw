@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "body": "Request receipts are read concurrently by `Promise.all` in `runAutonomyExperimentTrial`, and each simple-masking receipt now rebuilds history through this function. Overlapping rebuilds overwrite the same process-wide archive root across awaits. If rebuild A finishes before B, B restores A's already-deleted scratch directory rather than the original environment value. Archive verification also resolves this global root, so overlapping rebuilds for different checkpoints can read the wrong directory and reject valid archives. Serialize the entire environment override/rebuild/cleanup interval, or pass an explicit root through the archive owner without modifying process.env.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/autonomy-live-history.mts",
+        "line": 139
+      },
+      "confidence": 0.97,
+      "priority": "P2",
+      "title": "[P2] Isolate archive roots during concurrent history rebuilds"
+    }
+  ],
+  "overall_confidence": 0.94,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The new masking replay introduces a process-global archive-root race on the existing parallel receipt-readback path. Read-only source inspection was performed; tests and model calls were not run."
+}

@@ -201,7 +201,7 @@ export function createContextArchiveHandleForPayloadSync(
   input: ContextArchiveCreateInput,
 ): ArchiveHandle {
   const artifact = buildContextArchiveArtifact(input);
-  const filePath = resolveContextArchiveFilePath(artifact.handle);
+  const filePath = resolveContextArchiveFilePath(artifact.handle, input.archiveRoot);
   if (!filePath) {
     throw new Error(`Invalid context archive uri: ${artifact.handle.uri}`);
   }
@@ -235,7 +235,7 @@ export class ContextArchivePreparationError extends Error {
 /** C03 preparation owns a unique file; only the committed projection retains it. */
 export function prepareContextArchive(input: ContextArchiveCreateInput): PreparedContextArchive {
   const artifact = buildContextArchiveArtifact(input);
-  const original = resolveContextArchiveFilePath(artifact.handle);
+  const original = resolveContextArchiveFilePath(artifact.handle, input.archiveRoot);
   if (!original) throw new Error("Invalid prepared context archive URI");
   const fileName = randomUUID() + CONTEXT_ARCHIVE_FILE_SUFFIX;
   const filePath = path.join(path.dirname(original), fileName);
@@ -293,8 +293,9 @@ export function prepareContextArchive(input: ContextArchiveCreateInput): Prepare
 
 export async function verifyContextArchiveHandle(
   handle: ArchiveHandle,
+  archiveRoot?: string,
 ): Promise<ContextArchiveVerifyResult> {
-  const filePath = resolveContextArchiveFilePath(handle);
+  const filePath = resolveContextArchiveFilePath(handle, archiveRoot);
   if (!filePath) {
     return { ok: false, reason: "invalid_uri" };
   }
@@ -745,7 +746,7 @@ function resolveContextArchiveRoot(archiveRoot?: string): string {
   );
 }
 
-function resolveContextArchiveFilePath(handle: Pick<ArchiveHandle, "uri">): string | null {
+function resolveContextArchiveFilePath(handle: Pick<ArchiveHandle, "uri">, archiveRoot?: string): string | null {
   const match = /^context-archive:\/\/([^/]+)\/([^/]+)$/.exec(handle.uri);
   if (!match?.[1] || !match[2]) {
     return null;
@@ -755,7 +756,7 @@ function resolveContextArchiveFilePath(handle: Pick<ArchiveHandle, "uri">): stri
   if (!sessionId || !fileName || !fileName.endsWith(CONTEXT_ARCHIVE_FILE_SUFFIX)) {
     return null;
   }
-  return path.join(resolveContextArchiveRoot(), sessionId, fileName);
+  return path.join(resolveContextArchiveRoot(archiveRoot), sessionId, fileName);
 }
 
 function nonEmptyArchiveSegment(value: string, label: string): string {

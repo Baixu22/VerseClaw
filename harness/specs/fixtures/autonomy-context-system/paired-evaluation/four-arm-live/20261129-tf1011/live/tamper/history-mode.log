@@ -1,0 +1,20 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: LIVE_HISTORY_MODE_DRIFT
++ actual - expected
+
++ 'simple-masking'
+- 'rolling-summary'
+
+    at <anonymous> (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\run-autonomy-live-adapter.mts:216:12) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'simple-masking',
+  expected: 'rolling-summary',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

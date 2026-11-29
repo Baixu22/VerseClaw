@@ -1,0 +1,12 @@
+2026-11-29T13:12:50.626830Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-11-29T13:12:50.627627Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-11-29T13:12:50.636062Z  WARN codex_core_plugins::loader: failed to load plugin: plugin is not installed plugin="browser-use@openai-bundled" path=C:\Users\27933\.codex\plugins\cache\openai-bundled\browser-use
+2026-11-29T13:12:50.656256Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+2026-11-29T13:12:50.829636Z  WARN codex_models_manager::model_info: Unknown model gpt-5.6-luna is used. This will use fallback model metadata.
+2026-11-29T13:12:50.904256Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="versebrowser" error=目录名称无效。 (os error 267)
+2026-11-29T13:12:50.904256Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="pencil" error=系统找不到指定的路径。 (os error 3)
+2026-11-29T13:13:20.923918Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="chrome-devtools" error=timed out handshaking with MCP server after 29.9999995s: deadline has elapsed
+2026-11-29T13:17:14.063738Z  WARN codex_core::hook_runtime: after_agent hook failed; continuing turn_id=01a2276f-d7f8-7f20-a375-b1af92e66a8a hook_name=legacy_notify error=文件名或扩展名太长。 (os error 206)
+2026-11-29T13:17:14.112460Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: 系统找不到指定的路径。 (os error 3)
+2026-11-29T13:17:14.113050Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: 目录名称无效。 (os error 267)
+2026-11-29T13:17:14.114367Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: timed out handshaking with MCP server after 29.9999995s: deadline has elapsed

@@ -1,0 +1,10 @@
+{
+  "runId": "autonomy-live-1795966039431:working-projection",
+  "operationId": "call_01a227eb4956764b8db519e0",
+  "requestId": "ctx-final-933f1cae6617762adac8",
+  "tool": "inspect_ledger",
+  "actionDigest": "ee79e95f1174a2d21f0971d1f36add0fbf0124b445cb55ddb280f41eef51ed37",
+  "artifact": "08b5d5f1e1d60c78cff63b550f0a4b273ec8201f04ce7c99bc275cd3733c1c95.json",
+  "artifactDigest": "a44bb0cbacf5bc3f04e4868933c4827b7317e8b58a7b61eb0aa1f068297c61ad",
+  "budgetFraction": 0.25
+}

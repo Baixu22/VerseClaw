@@ -1,0 +1,10 @@
+2026-11-29T14:32:58.855054Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-11-29T14:32:58.855114Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-11-29T14:32:58.857626Z  WARN codex_core_plugins::loader: failed to load plugin: plugin is not installed plugin="browser-use@openai-bundled" path=C:\Users\27933\.codex\plugins\cache\openai-bundled\browser-use
+2026-11-29T14:32:58.861033Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+2026-11-29T14:32:58.941990Z  WARN codex_models_manager::model_info: Unknown model gpt-5.6-luna is used. This will use fallback model metadata.
+2026-11-29T14:32:58.949642Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="pencil" error=系统找不到指定的路径。 (os error 3)
+2026-11-29T14:32:58.949693Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="versebrowser" error=目录名称无效。 (os error 267)
+2026-11-29T14:36:07.360765Z  WARN codex_core::hook_runtime: after_agent hook failed; continuing turn_id=01a227b9-354a-7ac3-ba70-ecbaa0e5b749 hook_name=legacy_notify error=文件名或扩展名太长。 (os error 206)
+2026-11-29T14:36:07.420945Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: 系统找不到指定的路径。 (os error 3)
+2026-11-29T14:36:07.423832Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: 目录名称无效。 (os error 267)

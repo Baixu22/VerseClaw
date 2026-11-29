@@ -1,0 +1,16 @@
+{
+  "schema": "AutonomyExperimentExport/v1",
+  "driven_by": "agent",
+  "planDigest": "897bf295e40b4b7b7097c5dc8c866bce881c649a13e9d409ef172779aac92c96",
+  "candidate": "922714d7902560d9dbac3ddac5f146f82378f1e26761df6c2a5e22931d5168b3",
+  "sourceIntegritySha256": "112e0e866bd49da0d6cf512677dcea8fd587eeeb7c7ecdcc341e484cf2703f6c",
+  "exporterSources": {
+    "scripts/run-autonomy-live-adapter.mts": "998086bad0eb3f91d26eed0e7d33914291bc924b3d670c2172747f348b3557a9",
+    "shared/autonomy-context-experiment.ts": "dc1b72cf2b3f5cb9c0d4d1e4411d5ed7de7e7df91071979851301d074aa0b97d"
+  },
+  "files": {
+    "full-cost-ledger.json": "5f7a0f7e6a1450c3cc08cb1c2128e5e2bedbb614f32ef3f8c69d4ec7d20ed0a4",
+    "ablation-report.json": "2d3b506eeeb9c79a90d1fcca191c53b1e784d6be9baf0406c28b5b1ee3b93aac",
+    "adoption-verdict.json": "122e25311c548fa84c218cabf559b8ac067a42487b33fcdc15550b29e009bd15"
+  }
+}

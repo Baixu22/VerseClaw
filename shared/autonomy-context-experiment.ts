@@ -260,12 +260,19 @@ export type AutonomyTrialObservation = {
 export function autonomyOperationTimingComplete(trace: TaskTraceReport, runId: string): boolean {
   const runs = trace.runs.filter(run => run.runId === runId && run.credential.taskNodeId === trace.task.contract.taskNodeId);
   const owner = runs.length === 1 ? runs[0] : null;
+  const preparations = trace.runs.filter(run => run.runId === runId + ':preparation');
+  const preparation = preparations.length === 1 ? preparations[0] : null;
   return Boolean(owner && Number.isFinite(owner.startedAt) && owner.endedAt !== null &&
     Number.isFinite(owner.endedAt) && owner.endedAt >= owner.startedAt && Array.isArray(trace.operations) &&
-    trace.operations.every(operation => operation.runId === runId && isDeepStrictEqual(operation.credential, owner.credential) &&
-      Number.isFinite(operation.startedAt) && operation.startedAt >= owner.startedAt &&
-      operation.endedAt !== null && Number.isFinite(operation.endedAt) && operation.endedAt >= operation.startedAt &&
-      operation.endedAt <= owner.endedAt! && !['pending', 'started', 'unknown'].includes(operation.state)));
+    trace.operations.every(operation => {
+      const interval = operation.runId === runId ? owner : operation.runId === runId + ':preparation' ? preparation : null;
+      return Boolean(interval && isDeepStrictEqual(interval.credential, owner.credential) && interval.taskRevision === owner.taskRevision &&
+        Number.isFinite(interval.startedAt) && interval.endedAt !== null && Number.isFinite(interval.endedAt) && interval.endedAt >= interval.startedAt &&
+        (interval === owner || interval.endedAt <= owner.startedAt) && isDeepStrictEqual(operation.credential, owner.credential) &&
+        Number.isFinite(operation.startedAt) && operation.startedAt >= interval.startedAt &&
+        operation.endedAt !== null && Number.isFinite(operation.endedAt) && operation.endedAt >= operation.startedAt &&
+        operation.endedAt <= interval.endedAt && !['pending', 'started', 'unknown'].includes(operation.state));
+    }));
 }
 
 export function readAutonomyOwnerCosts(plan: AutonomyExperimentPlan, identity: { runId: string },

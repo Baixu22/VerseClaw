@@ -68,6 +68,8 @@ analyze 模式必须指定 `--capture <原采集目录>`。入口先复算原 Ta
 
 在 Runtime 目录运行 `node --import ./node_modules/tsx/dist/loader.mjs ../scripts/run-autonomy-live-adapter.mts --output-dir <新目录>`，从标准输入接收 endpoint、model、key。它使用隔离 Session、TaskSystem、SEKB 和 Context Orchestrator 执行随机匹配与条件目录相关性两臂；每臂最多四次请求，总计最多八次，禁用自动重试。`--preflight` 注册计划，`--scripted` 使用本地脚本提供方，`--verify <目录> --export-dir <新目录>` 回读原 wire、Task 账本与文件后导出成本及采用判决。
 
+显式传入 `--comparison main` 执行 current、simple-masking、working-projection、conditioned 四臂。四臂共享开发检查点、模型、工具和每臂预算，总上限十六次请求；前三臂使用相同的随机匹配目录，条件臂消费现有条件目录。历史干预保留检查点来源和实际投影，回放核对模式、完整臂集合、Context 快照与实际 wire。`--comparison relevance` 为原两臂模式。四臂开发验收见 [同检查点真实四臂](autonomy-context-c13-main-live.md)，主实验每层 26,173 独立配对门槛保持。
+
 原 Task 调用、工具执行和运行区间决定费用、结果及墙钟。分析前核对跨试次身份，漏记、来源错配与未结算保留 unknown；正文正确但实际操作错误按独立产物判分。货币费用缺少价格版本时单列已知小计。诊断报告包含后半程机会、重复失败和独立进展，样本或功效不足时保留 `EVIDENCE_INSUFFICIENT`。
 
 目录准备和实际执行分别保存原 Task 运行区间，合计进入墙钟预算与 p95；计划登记和其他臂的等待不算本臂执行。Task 已记录但未到达传输的调用保留完整费用身份与 missing-wire。`--scripted --scripted-missing-wire` 可演练这一失败路径并复算缺测报告。发送前后两份回执、最终 Context 摘要、模型调用身份和用量必须相符。

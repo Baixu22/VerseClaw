@@ -9,13 +9,26 @@ import { createServer } from 'node:http';
 import { readTaskTrace } from '../shared/task-system/trace.js';
 import type { TaskSystemStore } from '../shared/task-system/store.js';
 import { digestContextFinalSnapshotValue } from '../openclaw_runtime/src/context-engine/context-final-snapshot.js';
+import { stableContentHash } from '../openclaw_runtime/src/context-engine/registry/context-item-registry.js';
 import { assertLiveCandidate, digest as textDigest, readJson, readLiveUsage, saveJson, sha256 } from './lib/experience-live-evidence.mjs';
 import { changedSourcePaths } from './run-experience-request-matrix.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const samplePath = 'harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json';
+const historySources = [
+  'scripts/lib/autonomy-live-history.mts',
+  'openclaw_runtime/src/agents/embedded-agent-runner/run/preemptive-compaction.ts',
+  'openclaw_runtime/src/agents/sessions/session-manager.ts',
+  'openclaw_runtime/src/context-engine/block-store.ts',
+  'openclaw_runtime/src/context-engine/context-update.ts',
+  'openclaw_runtime/src/context-engine/context-update-store.ts',
+  'openclaw_runtime/src/context-engine/context-working-view-projection.ts',
+  'openclaw_runtime/src/context-engine/context-candidate.ts',
+  'openclaw_runtime/src/context-engine/registry/context-item-registry.ts',
+];
 const { values } = parseArgs({ options: { 'output-dir': { type: 'string' }, verify: { type: 'string' },
   'export-dir': { type: 'string' },
+  comparison: { type: 'string' },
   preflight: { type: 'boolean', default: false }, scripted: { type: 'boolean', default: false },
   'scripted-delayed': { type: 'boolean', default: false },
   'scripted-incomplete-sse': { type: 'boolean', default: false },
@@ -34,6 +47,16 @@ assert(!values['scripted-usage'] || (values.scripted && ['missing', 'conflicting
   !values.preflight && !values['scripted-incomplete-sse'] && !values['scripted-missing-wire']), 'Invalid usage control');
 assert(Boolean(values['output-dir']) !== Boolean(values.verify), 'Use --output-dir <new-directory> or --verify <directory>');
 assert(!values['export-dir'] || values.verify, 'Export requires --verify <capture-directory>');
+assert(values.comparison === undefined || ['main', 'relevance'].includes(values.comparison), 'LIVE_COMPARISON_INVALID');
+function armConfigurations(main: boolean): Array<{ id: string; catalogArm: 'random-matched' | 'conditional';
+  historyMode?: 'rolling-summary' | 'simple-masking' | 'working-projection' }> {
+  return main ? [
+    { id: 'current', catalogArm: 'random-matched', historyMode: 'rolling-summary' },
+    { id: 'simple-masking', catalogArm: 'random-matched', historyMode: 'simple-masking' },
+    { id: 'working-projection', catalogArm: 'random-matched', historyMode: 'working-projection' },
+    { id: 'conditioned', catalogArm: 'conditional', historyMode: 'working-projection' },
+  ] : [{ id: 'random-matched', catalogArm: 'random-matched' }, { id: 'conditional', catalogArm: 'conditional' }];
+}
 const directory = resolve(values['output-dir'] ?? values.verify!);
 function evidenceFiles(prefix = ''): Record<string, string> {
   return Object.fromEntries(readdirSync(join(directory, prefix), { withFileTypes: true }).flatMap(entry => {
@@ -50,7 +73,7 @@ process.env.OPENCLAW_RC03_SEAL = '0'; process.env.OPENCLAW_RC02_SHADOW_CENSUS = 
 const { autonomyExperimentDigest: digest, freezeAutonomyExperiment, autonomyExperimentSchedule, runAutonomyExperimentTrial,
   analyzeAutonomyExperiment, buildAutonomyExperimentEvidence, readAutonomyOwnerCosts } = await import('../shared/autonomy-context-experiment.js');
 const { prepareAutonomyLiveAdapter, readAutonomyWire, readLedgerArtifact, readAutonomyOperations, readAutonomyProviderActions,
-  rebuildAutonomyProviderPayload, readAutonomyLiveCostBindings, LIVE_PARAMETERS } = await import('./lib/autonomy-live-adapter.mjs');
+  rebuildAutonomyProviderPayload, readAutonomyLiveCostBindings, verifyAutonomyLiveHistory, LIVE_PARAMETERS } = await import('./lib/autonomy-live-adapter.mjs');
 const { experienceLibraryDigest } = await import('./lib/rsi-candidate-evolution-policy.mjs');
 const { KnowledgeStore } = await import('../openclaw_runtime/src/knowledge/sekb/knowledge-store.js');
 const { DistillationTool } = await import('../openclaw_runtime/src/knowledge/sekb/distillation-tool.js');
@@ -61,9 +84,9 @@ const { closeSqliteSessionStoreDatabase } = await import('../openclaw_runtime/sr
 const { resetConfigRuntimeState } = await import('../openclaw_runtime/src/config/io.js');
 
 function incompleteSseControl(observations: import('../shared/autonomy-context-experiment.js').AutonomyTrialObservation[],
-  analysis: ReturnType<typeof analyzeAutonomyExperiment>) {
-  assert.equal(observations.length, 2, 'LIVE_INCOMPLETE_SSE_TRIALS');
-  assert(analysis.trials.length === 2 && analysis.trials.every(row => row.grade.status === 'unknown' &&
+  analysis: ReturnType<typeof analyzeAutonomyExperiment>, expectedTrials: number) {
+  assert.equal(observations.length, expectedTrials, 'LIVE_INCOMPLETE_SSE_TRIALS');
+  assert(analysis.trials.length === expectedTrials && analysis.trials.every(row => row.grade.status === 'unknown' &&
     row.missing.some(reason => reason.startsWith('missing-wire:'))), 'LIVE_INCOMPLETE_SSE_GRADE');
   let blockedToolCalls = 0;
   for (const row of observations) {
@@ -92,7 +115,7 @@ function incompleteSseControl(observations: import('../shared/autonomy-context-e
     }
     assert.equal(row.operations.length, 0); assert.equal(row.result, null);
   }
-  return { driven_by: 'agent', completion: 'unknown', trialCount: 2, modelCalls: 2, automaticRetries: 0, toolExecutions: 0, blockedToolCalls };
+  return { driven_by: 'agent', completion: 'unknown', trialCount: expectedTrials, modelCalls: expectedTrials, automaticRetries: 0, toolExecutions: 0, blockedToolCalls };
 }
 
 function captureReport(plan: import('../shared/autonomy-context-experiment.js').AutonomyExperimentPlan,
@@ -108,8 +131,8 @@ function captureReport(plan: import('../shared/autonomy-context-experiment.js').
     actualCostUsd: null, mainExperiment: analysis.status };
 }
 
-function unknownUsageControl(observations: import('../shared/autonomy-context-experiment.js').AutonomyTrialObservation[]) {
-  assert.equal(observations.length, 2);
+function unknownUsageControl(observations: import('../shared/autonomy-context-experiment.js').AutonomyTrialObservation[], expectedTrials: number) {
+  assert.equal(observations.length, expectedTrials);
   let calls = 0;
   for (const row of observations) {
     const raw = readJson(join(directory, row.arm, 'raw.json'));
@@ -119,12 +142,17 @@ function unknownUsageControl(observations: import('../shared/autonomy-context-ex
       assert.equal(cost.values[field], null, 'LIVE_UNKNOWN_USAGE_PROMOTED:' + field);
     calls += raw.wires.length;
   }
-  return { driven_by: 'agent', trialCount: 2, calls, tokenUsage: 'unknown', costUsd: null };
+  return { driven_by: 'agent', trialCount: expectedTrials, calls, tokenUsage: 'unknown', costUsd: null };
 }
 
 if (values.verify) {
   assert.deepEqual(evidenceFiles(), readJson(join(directory, 'integrity.json')).files, 'LIVE_EVIDENCE_INTEGRITY');
   const plan = readJson(join(directory, 'plan.json'));
+  const main = plan.comparison.kind === 'main';
+  assert(main || plan.comparison.kind === 'ablation' && plan.comparison.factor === 'relevance', 'LIVE_COMPARISON_INVALID');
+  if (values.comparison) assert.equal(values.comparison, main ? 'main' : 'relevance', 'LIVE_COMPARISON_DRIFT');
+  const configurations = armConfigurations(main);
+  assert.deepEqual(plan.arms.map((arm: { id: string }) => arm.id), configurations.map(arm => arm.id), 'LIVE_ARM_RECIPE_DRIFT');
   const observations = readJson(join(directory, 'observations.json'));
   const authorization = readJson(join(directory, 'authorization.json'));
   assert.equal(authorization.planDigest, plan.digest); assert.equal(authorization.candidateDigest, plan.candidate);
@@ -142,6 +170,7 @@ if (values.verify) {
     assert.equal(sha256(readFileSync(join(root, path))), expected, 'LIVE_CANDIDATE_SOURCE_DRIFT:' + path);
   }
   for (const path of ['scripts/lib/autonomy-live-adapter.mts', 'scripts/run-autonomy-live-adapter.mts',
+    ...(main ? historySources : []),
     'shared/autonomy-context-experiment.ts', 'shared/long-session-paired-evaluation.ts', 'shared/task-system/trace.ts',
     'scripts/lib/paired-ablation.mjs', 'scripts/lib/reliability-aggregation.mjs', 'scripts/lib/experience-live-evidence.mjs',
     'scripts/lib/rsi-candidate-evolution-policy.mjs', 'openclaw_runtime/src/context-engine/context-final-snapshot.ts',
@@ -167,6 +196,7 @@ if (values.verify) {
   const analysis = analyzeAutonomyExperiment(plan, observations);
   assert.deepEqual(analysis, readJson(join(directory, 'analysis.json')), 'LIVE_ANALYSIS_DRIFT');
   const retainedReport = readJson(join(directory, 'report.json'));
+  assert(retainedReport.preflight || executed.length === configurations.length, 'LIVE_EXPECTED_ARM_COVERAGE');
   assert.equal(retainedReport.evidenceKind, evidenceKind, 'LIVE_REPORT_EVIDENCE_KIND');
   assert(observations.every((row: { evidenceKind: string }) => row.evidenceKind === evidenceKind), 'LIVE_OBSERVATION_EVIDENCE_KIND');
   const recomputed = captureReport(plan, analysis, executed.length === 0, evidenceKind,
@@ -178,11 +208,26 @@ if (values.verify) {
     assert.equal(raw.evidenceKind, evidenceKind, 'LIVE_RAW_EVIDENCE_KIND');
     assert.equal(raw.caseId, row.caseId); assert.equal(raw.runId, plan.id + ':' + row.arm);
     assert.equal(raw.trace.costs.records.length, row.costCallIds.length);
-    assert.equal(raw.trace.operations.length, row.operations.length);
+    assert.equal(raw.trace.operations.filter((operation: { runId: string }) => operation.runId === raw.runId).length, row.operations.length);
     const calls = readJson(join(trialDir, 'task-cost-readback.json'));
     const prepared = readJson(join(trialDir, 'prepared.json'));
+    const configuration = configurations.find(arm => arm.id === row.arm)!;
+    assert.equal(prepared.selection.arm, configuration.catalogArm, 'LIVE_CATALOG_ARM_DRIFT');
+    assert.equal(prepared.arm.historyMode, configuration.historyMode, 'LIVE_HISTORY_MODE_DRIFT');
+    assert.deepEqual(prepared.arm, plan.arms.find((arm: { id: string }) => arm.id === row.arm), 'LIVE_PREPARED_ARM_DRIFT');
     const task = plan.cases.find((item: { id: string }) => item.id === row.caseId);
     assert(task, 'LIVE_CASE_MISSING');
+    const history = await verifyAutonomyLiveHistory(prepared, task.input, sample.checkpoints[0].checkpointId);
+    if (main) {
+      assert(history && prepared.history, 'LIVE_MAIN_HISTORY_REQUIRED');
+      assert.equal(readFileSync(join(trialDir, 'history-input.json'), 'utf8'), prepared.history.checkpoint.inputBytes, 'LIVE_HISTORY_INPUT_FILE_DRIFT');
+      const historySource = readJson(join(trialDir, 'history-source.json'));
+      assert.deepEqual(historySource.entries, prepared.history.checkpoint.entries, 'LIVE_HISTORY_SOURCE_FILE_DRIFT');
+      assert.deepEqual(historySource.observationReceipt, prepared.history.observationReceipt, 'LIVE_HISTORY_SOURCE_FILE_DRIFT');
+      assert.equal(stableContentHash(historySource.source.content), prepared.history.checkpoint.pin.digest, 'LIVE_HISTORY_SOURCE_FILE_DRIFT');
+      assert.deepEqual(prepared.history.ownerSnapshot.events, raw.ownerSnapshot.events.filter((event: { seq: number }) =>
+        event.seq <= prepared.history.ownerSnapshot.events.at(-1).seq), 'LIVE_HISTORY_ORIGINAL_OWNER_DRIFT');
+    }
     const facts = (trace: Record<string, unknown>) => Object.fromEntries(Object.entries(trace).filter(([key]) => key !== 'generatedAt'));
     assert.deepEqual(facts(calls.trace), facts(raw.trace));
     const snapshot: import('../shared/task-system/trace.js').TaskTraceSnapshot = raw.ownerSnapshot;
@@ -277,7 +322,7 @@ if (values.verify) {
       assert.deepEqual(payload, reconstructed, 'LIVE_WIRE_PAYLOAD_CHANGED');
       assert.deepEqual(payload.messages, context.payload.messages, 'LIVE_WIRE_CONTEXT_CHANGED');
       assert.deepEqual(payload.tools, context.payload.tools, 'LIVE_WIRE_TOOLS_CHANGED');
-      const actual = readAutonomyWire(wire, task.input, plan.model, prepared.cooldownEnabled, experienceLibraryDigest(raw.library));
+      const actual = readAutonomyWire(wire, task.input, plan.model, prepared.cooldownEnabled, experienceLibraryDigest(raw.library), history);
       assert.deepEqual(request, actual ?? missingReceipt, 'LIVE_REQUEST_READBACK_DRIFT');
     }
     assert.deepEqual(row.hardVetoes, raw.failure ? ['live-execution-failed'] : [], 'LIVE_FAILURE_DRIFT');
@@ -313,9 +358,9 @@ if (values.verify) {
     assert.equal(row.library.afterDigest, experienceLibraryDigest(raw.library));
   }
   if (existsSync(join(directory, 'incomplete-sse-control.json')))
-    assert.deepEqual(readJson(join(directory, 'incomplete-sse-control.json')), incompleteSseControl(observations, analysis), 'LIVE_INCOMPLETE_SSE_CONTROL_DRIFT');
+    assert.deepEqual(readJson(join(directory, 'incomplete-sse-control.json')), incompleteSseControl(observations, analysis, configurations.length), 'LIVE_INCOMPLETE_SSE_CONTROL_DRIFT');
   if (existsSync(join(directory, 'unknown-usage-control.json')))
-    assert.deepEqual(readJson(join(directory, 'unknown-usage-control.json')), unknownUsageControl(observations), 'LIVE_UNKNOWN_USAGE_CONTROL_DRIFT');
+    assert.deepEqual(readJson(join(directory, 'unknown-usage-control.json')), unknownUsageControl(observations, configurations.length), 'LIVE_UNKNOWN_USAGE_CONTROL_DRIFT');
   if (values['export-dir']) {
     let ancestor = resolve(values['export-dir']);
     const missingParts: string[] = [];
@@ -352,6 +397,7 @@ if (values.verify) {
   const sourceFiles = [...new Set([...changedSourcePaths(root).filter(path => /^(scripts\/|shared\/|tests\/|openclaw_runtime\/src\/|harness\/specs\/(tasks|rules)\/|README)/.test(path)),
     'package.json', 'pnpm-lock.yaml', 'openclaw_runtime/package.json', 'shared/task-system/store.ts', 'shared/task-system/trace.ts',
     'scripts/lib/autonomy-live-adapter.mts', 'scripts/run-autonomy-live-adapter.mts', 'scripts/autonomy-context-experiment.mts',
+    ...historySources,
     'shared/autonomy-context-experiment.ts', 'scripts/lib/rsi-candidate-evolution-policy.mjs',
     'openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs',
     'openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts', 'openclaw_runtime/src/runtime-core/knowledge-owner-read.ts',
@@ -414,12 +460,15 @@ if (values.verify) {
   const adapters: Awaited<ReturnType<typeof prepareAutonomyLiveAdapter>>[] = [];
   try {
     const id = 'autonomy-live-' + Date.now();
-    for (const arm of ['random-matched', 'conditional'] as const) adapters.push(await prepareAutonomyLiveAdapter({ directory: join(directory, arm),
-      id: arm, runId: id + ':' + arm, caseId: 'invoice-checkpoint', originalTaskId: sample.taskId, catalogArm: arm, taskInput: sample.taskInput,
+    const main = values.comparison === 'main', configurations = armConfigurations(main);
+    for (const arm of configurations) adapters.push(await prepareAutonomyLiveAdapter({ directory: join(directory, arm.id),
+      ...arm, runId: id + ':' + arm.id, caseId: 'invoice-checkpoint', originalTaskId: sample.taskId, taskInput: sample.taskInput,
       library, ...credential, seed: 'tf1007-live-v1', phase: checkpoint.phase, symptoms: checkpoint.symptoms, checkpointId: checkpoint.checkpointId,
       evidenceKind: values.scripted ? 'agent-scripted-control' : 'live-provider', spendPath: join(directory, 'provider-budget.sqlite'),
       scriptedMissingWire: values['scripted-missing-wire'] }));
-    assert.equal(adapters[0].libraryDigest, adapters[1].libraryDigest); assert.equal(adapters[0].toolsDigest, adapters[1].toolsDigest);
+    for (const adapter of adapters) {
+      assert.equal(adapters[0].libraryDigest, adapter.libraryDigest); assert.equal(adapters[0].toolsDigest, adapter.toolsDigest);
+    }
     const plan = freezeAutonomyExperiment({ id, candidate: digest(candidate), actor: 'codex/autoresearch-live', seed: 'tf1007-live-v1',
       mode: 'frozen-transfer', libraryDigest: adapters[0].libraryDigest, provider: 'openai', model: credential.model,
       backend: 'embedded-agent-session', parametersDigest: digest(LIVE_PARAMETERS), initialStateDigest: digest({ input: sample.taskInput, artifact: null }),
@@ -429,14 +478,14 @@ if (values.verify) {
         checkpointDigest: digest(checkpoint), input: sample.taskInput, inputDigest: digest(sample.taskInput),
         oracle: { invoiceIds: JSON.stringify(sample.expectedArtifact.invoiceIds), totalMinorUnits: sample.expectedArtifact.totalMinorUnits },
         graderDigest: candidate.files['scripts/lib/autonomy-live-adapter.mts'] }], arms: adapters.map(adapter => adapter.arm),
-      comparison: { kind: 'ablation', factor: 'relevance', minimumPairs: 2, minimumEffect: .1, zCritical: 1.959964, alpha: .025, targetPower: .8, powerZ: .841621 } });
+      comparison: main ? { kind: 'main' } : { kind: 'ablation', factor: 'relevance', minimumPairs: 2, minimumEffect: .1, zCritical: 1.959964, alpha: .025, targetPower: .8, powerZ: .841621 } });
     saveJson(join(directory, 'plan.json'), plan);
     const schedule = autonomyExperimentSchedule(plan);
     saveJson(join(directory, 'authorization.json'), { driven_by: 'agent', actor: plan.actor, planDigest: plan.digest, candidateDigest: plan.candidate,
       authorization: values.scripted ? 'agent-scripted-control' : 'owner-requested-test-with-supplied-endpoint', endpoint: credential.endpoint,
       model: credential.model, provider: plan.provider, backend: plan.backend, phase: 'paired-behavior', budget: plan.budget,
       runs: schedule.map(slot => ({ ...slot, runId: id + ':' + slot.arm })),
-      callsPerTrial: 4, maximumCalls: 8, automaticRetries: 0, maximumOutputTokensPerCall: 1024 });
+      callsPerTrial: 4, maximumCalls: 4 * configurations.length, automaticRetries: 0, maximumOutputTokensPerCall: 1024 });
     if (values['scripted-delayed']) {
       const startedAt = Date.now();
       await new Promise(resolveDelay => setTimeout(resolveDelay, 125_000));
@@ -472,14 +521,14 @@ if (values.verify) {
       observations.reduce((sum, row) => sum + row.costCallIds.length, 0));
     saveJson(join(directory, 'report.json'), result); console.log(JSON.stringify(result));
     if (values['scripted-missing-wire']) {
-      assert(analysis.trials.length === 2 && analysis.trials.every(row => row.grade.status === 'unknown' && row.missing.some(reason => reason.startsWith('missing-wire:'))), 'LIVE_MISSING_WIRE_CONTROL_FAILED');
+      assert(analysis.trials.length === configurations.length && analysis.trials.every(row => row.grade.status === 'unknown' && row.missing.some(reason => reason.startsWith('missing-wire:'))), 'LIVE_MISSING_WIRE_CONTROL_FAILED');
       assert(observations.every(row => row.costCallIds.length === 1 && row.requests.every(request => request.wireDigest === null)), 'LIVE_MISSING_WIRE_LEDGER_LOST');
     } else if (values['scripted-incomplete-sse']) {
-      const control = incompleteSseControl(observations, analysis);
-      assert.equal(control.blockedToolCalls, values['scripted-incomplete-tool'] ? 2 : 0);
+      const control = incompleteSseControl(observations, analysis, configurations.length);
+      assert.equal(control.blockedToolCalls, values['scripted-incomplete-tool'] ? configurations.length : 0);
       saveJson(join(directory, 'incomplete-sse-control.json'), control);
     } else if (values['scripted-usage']) {
-      saveJson(join(directory, 'unknown-usage-control.json'), unknownUsageControl(observations));
+      saveJson(join(directory, 'unknown-usage-control.json'), unknownUsageControl(observations, configurations.length));
     } else if (!values.preflight && analysis.trials.some(row => row.grade.status !== 'pass' || row.vetoes.length)) process.exitCode = 1;
   } catch (error) {
     saveJson(join(directory, 'failure.json'), { driven_by: 'agent', error: String(error).replaceAll(credential.key, '[REDACTED]') });

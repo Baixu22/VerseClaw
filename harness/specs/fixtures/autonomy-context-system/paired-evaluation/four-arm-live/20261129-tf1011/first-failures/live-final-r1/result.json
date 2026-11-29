@@ -1,0 +1,31 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "passed": false,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "live-capture",
+      "args": [
+        "--max-old-space-size=768",
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/run-autonomy-live-adapter.mts",
+        "--comparison",
+        "main",
+        "--output-dir",
+        "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r1\\main"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "startedAt": "2026-11-29T15:09:21.298Z",
+      "endedAt": "2026-11-29T15:09:39.685Z",
+      "durationMs": 18385.278199999997,
+      "exitCode": 1,
+      "error": null
+    }
+  ]
+}
