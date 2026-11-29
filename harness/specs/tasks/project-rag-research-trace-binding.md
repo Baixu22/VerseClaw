@@ -24,6 +24,8 @@ touchedAreas:
   - shared/i18n/locales/ru/knowledge.json
   - shared/i18n/locales/zh/knowledge.json
   - harness/specs/tasks/project-rag-research-trace-binding.md
+  - openclaw_runtime/scripts/lib/plugin-sdk-entrypoints.json
+  - openclaw_runtime/test/vitest/vitest.shared.config.ts
 requiredProfiles:
   - fast
   - comms

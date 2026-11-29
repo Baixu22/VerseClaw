@@ -417,6 +417,11 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
     await expect(tracePanel).toContainText('supported');
     await expect(tracePanel).toContainText('DCS manifest turns');
     await expect(tracePanel).toContainText('DCS retained sources');
+    const step = supported.steps.find(value => value.query === 'Gateway port')!;
+    expect(step).toBeTruthy();
+    expect(step.trace).toMatchObject({ origin: 'request', newSourceIds: [step.sourceIds.at(-1)] });
+    expect(step.trace?.retrieval).toMatchObject({ route: 'wiki.retrieve', status: 'complete' });
+    expect(step.trace?.dcsRetainedSourceIds).toEqual([step.sourceIds.at(-1)]);
     receipt.supported = supported; steps.independentSemanticCoverage = true;
     steps.researchTraceVisibleInChat = true;
 
