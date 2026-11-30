@@ -2123,6 +2123,7 @@
     "workspaceActions": "ワークスペース操作",
     "workspaceActionFailed": "ワークスペース操作に失敗しました: {{error}}",
     "permissionModeTitle": "権限モード",
+    "permissionModeTriggerLabel": "現在の権限モード：{{mode}}",
     "permissionMenuTitle": "Verse Claw の操作をどのように承認しますか？",
     "permissionLearnMore": "詳細",
     "permissionMode": {

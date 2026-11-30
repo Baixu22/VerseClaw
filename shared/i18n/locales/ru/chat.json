@@ -2123,6 +2123,7 @@
     "workspaceActions": "Действия рабочей области",
     "workspaceActionFailed": "Действие рабочей области не выполнено: {{error}}",
     "permissionModeTitle": "Режим разрешений",
+    "permissionModeTriggerLabel": "Текущий режим разрешений: {{mode}}",
     "permissionMenuTitle": "Как Verse Claw должен подтверждать действия?",
     "permissionLearnMore": "Подробнее",
     "permissionMode": {
