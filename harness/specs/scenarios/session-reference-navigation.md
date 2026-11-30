@@ -11,7 +11,7 @@ requiredProfiles:
   - e2e
 ---
 
-A user pastes an exact conversation key or ID into Chat. Completed messages render a title reference. Opening it restores the target workspace and conversation while preserving a return to the source draft. Archived targets show read-only recent history and an unarchive action; deleted targets show a missing page. Failed reads and unarchive attempts provide retry.
+A user pastes an exact conversation key or ID into Chat, or drags a sidebar conversation into the composer. Completed messages render a truncated `@title` reference that opens the target. Opening it restores the target workspace and conversation while preserving a return to the source draft. Archived targets show read-only recent history and an unarchive action; deleted targets show a missing page. Failed reads and unarchive attempts provide retry.
 
 Sending the reference reads permitted recent messages for the current model. The conversation shows the actual message count and partial-history indicator. Agent-driven Electron acceptance covers light, dark and 375px states, including an unarchive failure followed by successful retry.
 

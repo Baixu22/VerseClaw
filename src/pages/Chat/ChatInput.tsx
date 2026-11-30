@@ -94,6 +94,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { rendererExtensionRegistry } from '@/extensions/registry';
 import { collectDroppedFiles } from '@/lib/collect-dropped-files';
+import { isSessionReferenceId } from '@shared/types/session-reference';
 import { fetchQuickAccessSkills } from '@/lib/quick-access-skills';
 import { ChatModelSettingsCard } from '@/components/chat/ChatModelSettingsCard';
 import { ChatContextPressure } from '@/components/chat/ChatContextPressure';
@@ -1353,13 +1354,13 @@ export function ChatInput({
     setRenderedDraft(null);
   }, [currentSessionKey]);
 
-  const draftSessions = useDraftSessions();
+  const { index: draftSessionIndex, rememberSession } = useDraftSessions();
   const secretRanges = useMemo(() => chatSecretRanges(input), [input]);
   const displayInput = useMemo(() => maskChatSelection(input, secretRanges, 0, input.length, true), [input, secretRanges]);
   const skillTokenRanges = useMemo(() => findSkillTokenRanges(displayInput), [displayInput]);
   const promptSpans = useMemo(
-    () => (input ? segmentPromptSpans(input, draftSessions.index, skillTokenRanges) : []),
-    [input, draftSessions.index, skillTokenRanges],
+    () => (input ? segmentPromptSpans(input, draftSessionIndex, skillTokenRanges) : []),
+    [input, draftSessionIndex, skillTokenRanges],
   );
   const singleReference = promptSpans.find(span => span.kind === 'reference');
   const hasInlineDecorations = useMemo(
@@ -3569,6 +3570,7 @@ export function ChatInput({
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    if (e.dataTransfer.types.includes('application/x-verse-sidebar-session')) e.dataTransfer.dropEffect = 'copy';
     setDragOver(true);
   }, []);
 
@@ -3585,6 +3587,49 @@ export function ChatInput({
       setDragOver(false);
       if (!e.dataTransfer) return;
 
+      const draggedSession = typeof e.dataTransfer.getData === 'function'
+        ? e.dataTransfer.getData('application/x-verse-sidebar-session')
+        : '';
+      if (draggedSession) {
+        try {
+          const payload = JSON.parse(draggedSession) as {
+            workspaceId?: unknown;
+            sessionKey?: unknown;
+            sessionId?: unknown;
+            title?: unknown;
+          };
+          if (typeof payload.workspaceId === 'string' && typeof payload.sessionKey === 'string'
+            && isSessionReferenceId(payload.sessionKey)) {
+            const referenceId = typeof payload.sessionId === 'string' && isSessionReferenceId(payload.sessionId)
+              ? payload.sessionId
+              : payload.sessionKey;
+            const title = typeof payload.title === 'string' && payload.title.trim()
+              ? payload.title.trim()
+              : payload.sessionKey;
+            rememberSession(referenceId, {
+              key: payload.sessionKey,
+              label: maskChatSecrets(title),
+              ...(typeof payload.sessionId === 'string' ? { generation: payload.sessionId } : {}),
+            });
+            const editor = textareaRef.current;
+            const start = editor?.selectionStart ?? input.length;
+            const end = editor?.selectionEnd ?? input.length;
+            const leadingSpace = start > 0 && !/\s/.test(input[start - 1] ?? '') ? ' ' : '';
+            const insertion = `${leadingSpace}${referenceId} `;
+            updateInput(`${input.slice(0, start)}${insertion}${input.slice(end)}`);
+            requestAnimationFrame(() => {
+              textareaRef.current?.focus();
+              const caret = start + insertion.length;
+              textareaRef.current?.setSelectionRange(caret, caret);
+            });
+            return;
+          }
+        } catch {
+          toast.error(t('composer.folderDropUnsupported'));
+          return;
+        }
+      }
+
       const { pathFiles, bufferFiles } = collectDroppedFiles(e.dataTransfer);
       if (pathFiles.length === 0 && bufferFiles.length === 0) {
         toast.error(t('composer.folderDropUnsupported'));
@@ -3593,7 +3638,7 @@ export function ChatInput({
       if (pathFiles.length > 0) void stagePathFiles(pathFiles);
       if (bufferFiles.length > 0) void stageBufferFiles(bufferFiles);
     },
-    [stageBufferFiles, stagePathFiles, t],
+    [input, rememberSession, stageBufferFiles, stagePathFiles, t, updateInput],
   );
 
   return (

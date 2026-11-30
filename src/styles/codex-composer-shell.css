@@ -705,20 +705,21 @@
   display: inline-flex;
   align-items: center;
   vertical-align: top;
-  gap: 1px;
-  max-width: min(100%, 240px);
+  gap: 4px;
+  max-width: min(100%, 300px);
   margin-block-end: 4px;
-  padding: 1px 2px;
-  border: 1px solid var(--color-chat-composer-border);
+  padding: 0;
+  border: 0;
   border-radius: 6px;
-  background: var(--color-chat-menu);
+  background: transparent;
 }
 .composer-session-reference .chat-session-reference {
   max-width: none;
   min-height: 24px;
-  padding: 0 4px;
+  padding: 0 2px;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 24px;
 }
 .draft-reference-list {
   display: grid;

@@ -9,6 +9,7 @@ intent: Resolve exact conversation references through the session owner, open ac
 touchedAreas:
   - src/components/assistant-render/**
   - src/components/chat/**
+  - src/components/layout/SessionFolderTree.tsx
   - src/pages/Chat/**
   - src/lib/**
   - src/stores/chat.ts
@@ -41,6 +42,7 @@ touchedAreas:
   - .gitignore
 expectedUserBehavior:
   - Exact conversation identifiers render the current title and open the target while retaining the source draft.
+  - Dragging a sidebar conversation into the composer inserts its exact generation reference; sent references display a truncated, clickable @title.
   - Archived conversations open a read-only detail page with restore; deleted references open a missing page.
   - Sending a reference supplies permitted bounded history to the current model and reports the actual read result.
 requiredRules:
@@ -68,6 +70,7 @@ requiredTests:
   - pnpm run comms:compare
 acceptance:
   - Exact IDs resolve without fuzzy matches; ambiguous, missing, unavailable and stale states remain distinct.
+  - Sidebar drag-and-drop preserves the dragged conversation generation in the composer and its sent @title opens the same conversation.
   - Restore follows the same logical conversation with generation checks; delete and recreate never reuse a pinned reference.
   - Archived history remains read-only and restoring failure stays on the archive page with retry.
   - Reading uses the runtime session-tool permission path and a bounded transcript, with source identity and actual receipt.
