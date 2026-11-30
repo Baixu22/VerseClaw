@@ -23,6 +23,7 @@ import {
   runObsidianSearch,
 } from "./obsidian.js";
 import { getMemoryWikiPage, searchMemoryWiki, WIKI_SEARCH_MODES } from "./query.js";
+import { createMemoryWikiCatalog } from "./query.js";
 import { syncMemoryWikiImportedSources } from "./source-sync.js";
 import { buildMemoryWikiDoctorReport, resolveMemoryWikiStatus } from "./status.js";
 import { initializeMemoryWikiVault } from "./vault.js";
@@ -734,7 +735,24 @@ export function registerMemoryWikiGatewayMethods(params: {
     );
   }
 
+    const catalog = createMemoryWikiCatalog(config, appConfig);
   api.registerGatewayMethod(
+    "wiki.catalog",
+    async ({ params: requestParams, respond, client }) => {
+      try {
+        const identity = readIdentity(requestParams, client);
+        respond(true, await catalog.list({
+          cursor: readStringParam(requestParams, "cursor"),
+          pageSize: readPositiveIntegerParam(requestParams, "pageSize"),
+          scanBudget: readPositiveIntegerParam(requestParams, "scanBudget"),
+        }, identity));
+      } catch (error) {
+        respondError(respond, error);
+      }
+    },
+    { scope: READ_SCOPE },
+  );
+api.registerGatewayMethod(
     "wiki.get",
     async ({ params: requestParams, respond, client }) => {
       try {

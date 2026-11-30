@@ -14,6 +14,9 @@ import { getActiveMemorySearchManager } from "openclaw/plugin-sdk/memory-host-se
 import {
   readNativeMemorySource,
   boundOwnerReadSnapshot,
+  createSourceCatalogPager,
+  type CatalogCandidate,
+  type KnowledgeCatalogEntry,
 } from "openclaw/plugin-sdk/knowledge-retrieval";
 import {
   extractTranscriptIdentityFromSessionsMemoryHit,
@@ -267,6 +270,19 @@ function mergeWikiSearchCorpusResults(params: {
   return sortWikiSearchResults(selected).slice(0, params.maxResults);
 }
 
+async function* walkWikiPagePaths(rootDir: string, relativeDir: string, step?: () => Promise<void>): AsyncGenerator<string> {
+  const entries = await fs.opendir(path.join(rootDir, relativeDir), { bufferSize: 16 }).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return null;
+    throw error;
+  });
+  if (!entries) return;
+  for await (const entry of entries) {
+    if (step) await step();
+    const subject = relativeDir + "/" + entry.name;
+    if (entry.isDirectory()) yield* walkWikiPagePaths(rootDir, subject, step);
+    else if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "index.md") yield subject;
+  }
+}
 export async function listMemoryWikiPagePaths(rootDir: string): Promise<string[]> {
   const files = (
     await Promise.all(
@@ -327,6 +343,65 @@ async function readQueryableWikiPagesByPaths(
   return pages.flatMap((page) => (page ? [page] : []));
 }
 
+export function createMemoryWikiCatalog(config: ResolvedMemoryWikiConfig, appConfig?: OpenClawConfig) {
+  const deadlines = new WeakMap<KnowledgeCatalogEntry, number>();
+  const version = async (id: string) => {
+    const file = await fs.stat(path.join(config.vault.path, id), { bigint: true }).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === "ENOENT") return null;
+      throw error;
+    });
+    return file ? [file.dev, file.ino, file.size, file.ctimeNs, file.mtimeNs].join(":") : null;
+  };
+  const readEntry = async (id: string, identity: MemoryWikiReadIdentity): Promise<KnowledgeCatalogEntry | null> => {
+    const pages = await readQueryableWikiPagesByPaths(config.vault.path, [id]).catch(() => []);
+    const page = pages[0];
+    if (!page) return null;
+    const context = createMemoryWikiReadContext({ config, appConfig, identity });
+    const read = readMemoryWikiOwnerSnapshot({ page, config, context, lineCount: 1 });
+    if (read.status !== "admitted") return null;
+    const { locator: _locator, ...sourceRef } = read.snapshot.source;
+    const entry: KnowledgeCatalogEntry = {
+      id: page.relativePath,
+      path: page.relativePath,
+      title: page.title,
+      kind: "documents",
+      revision: sourceRef.revision,
+      sourceRef,
+      ...(page.updatedAt ? { updatedAt: page.updatedAt } : {}),
+    };
+    const expiry = read.snapshot.policy.retention.expiresAt;
+    if (expiry) deadlines.set(entry, Date.parse(expiry));
+    return entry;
+  };
+  return createSourceCatalogPager<KnowledgeCatalogEntry, MemoryWikiReadIdentity>({
+    scopeKey: (identity) => {
+      const context = createMemoryWikiReadContext({ config, appConfig, identity });
+      return JSON.stringify([
+        config.vault.path,
+        context.workspaceId,
+        context.workspaceRootDigest,
+        context.agentId,
+        context.sessionKey,
+        context.sessionId,
+        context.policyDigest,
+        context.egressProviderRefs,
+      ]);
+    },
+    enumerate: async (_identity, step) => {
+      const entries: CatalogCandidate[] = [];
+      for (const dir of QUERY_DIRS) {
+        for await (const id of walkWikiPagePaths(config.vault.path, dir, step)) {
+          const revision = await version(id);
+          if (revision !== null) entries.push({ id, revision });
+        }
+      }
+      return entries;
+    },
+    version,
+    validUntil: (entry) => deadlines.get(entry) ?? Infinity,
+    read: (candidate, identity) => readEntry(candidate.id, identity),
+  });
+}
 function parseClaimsDigest(raw: string): QueryDigestClaim[] {
   return raw.split(/\r?\n/).flatMap((line) => {
     const trimmed = line.trim();
