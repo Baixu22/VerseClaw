@@ -1,10 +1,14 @@
 import {
   ArrowUpRight,
+  Blocks,
   BookOpen,
+  Bot,
   Box,
   Braces,
   Check,
   CircleDot,
+  Clock3,
+  Compass,
   Container,
   Copy,
   ExternalLink,
@@ -14,10 +18,13 @@ import {
   Github,
   GitPullRequest,
   Globe,
+  ListTodo,
   Mail,
   MessagesSquare,
   Package,
+  PanelRight,
   PlayCircle,
+  Radio,
   Server,
   ShieldAlert,
   Tag,
@@ -27,8 +34,9 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { formatResidentReferenceLabel } from '@/components/assistant-render/MessageReferences';
 import { useCopyToClipboard } from '@/components/tool-ui/shared/use-copy-to-clipboard';
-import type { DraftReference, DraftReferenceKind } from '@/lib/composer-references';
+import { isResidentReferenceKind, type DraftReference, type DraftReferenceKind } from '@/lib/composer-references';
 import { hostApi } from '@/lib/host-api';
 
 const icons: Record<Exclude<DraftReferenceKind, 'color' | 'size'>, LucideIcon> = {
@@ -41,6 +49,14 @@ const icons: Record<Exclude<DraftReferenceKind, 'color' | 'size'>, LucideIcon> =
   file: FileCode2,
   release: Tag,
   session: MessagesSquare,
+  task: ListTodo,
+  agent: Bot,
+  knowledge: BookOpen,
+  mcp: Blocks,
+  cron: Clock3,
+  channel: Radio,
+  panel: PanelRight,
+  route: Compass,
   path: FileCode2,
   npm: Package,
   pypi: Braces,
@@ -97,30 +113,39 @@ export function DraftReferenceRow({
   reference,
   openSession,
   openFile,
+  openResident,
 }: {
   reference: DraftReference;
   openSession?: (key: string) => void;
   openFile?: (path: string) => void;
+  openResident?: (reference: DraftReference) => void;
 }) {
   const { t } = useTranslation('chat');
   const { copiedId, copy } = useCopyToClipboard();
-  const { kind, target, label, detail, badge, sublabel } = reference;
+  const { kind, target, detail, badge, sublabel, statusTone } = reference;
+  const label = formatResidentReferenceLabel(reference, t);
+  const isResident = isResidentReferenceKind(kind) && kind !== 'session';
   const isUrl = /^https?:\/\//i.test(target);
   const copyable = isCopyableKind(kind) || (kind === 'ip' && !isUrl);
-  const local = kind === 'path' || kind === 'session';
+  const local = kind === 'path' || kind === 'session' || (isResident && Boolean(openResident));
   const kindName = t(draftKindKey(kind));
   const copied = copiedId === target;
 
   const onClick = () => {
     if (kind === 'session') openSession?.(target);
+    else if (isResident && openResident) openResident(reference);
     else if (kind === 'path') openFile?.(target);
     else if (copyable) void copy(label, target);
     else if (isUrl) void hostApi.shell.openExternal(target).catch(() => toast.error(t('resources.media.openFailed')));
     else void copy(label, target);
   };
 
-  const actionable = kind === 'session' ? !!openSession : kind === 'path' ? !!openFile : true;
-  const ActionIcon = copyable
+  const actionable = kind === 'session'
+    ? !!openSession
+    : kind === 'path'
+      ? !!openFile
+      : true;
+  const ActionIcon = (copyable || (isResident && !openResident))
     ? (copied ? Check : Copy)
     : local
       ? ArrowUpRight
@@ -139,7 +164,12 @@ export function DraftReferenceRow({
         <KindMark reference={reference} />
       </span>
       <span className="draft-reference-text">
-        <span className="draft-reference-title">{label}</span>
+        <span className="draft-reference-title-line">
+          <span className="draft-reference-title">{label}</span>
+          {statusTone && (
+            <i className="chat-resident-status-dot" data-tone={statusTone} aria-hidden="true" />
+          )}
+        </span>
         {metaDetail && kind !== 'size' && kind !== 'color' && kind !== 'session' && <span className="draft-reference-detail">{metaDetail}</span>}
       </span>
       {kind !== 'session' && <span className="draft-reference-kind">{typeDetail}</span>}
@@ -153,7 +183,12 @@ export function DraftReferenceRow({
 
   if (!actionable) {
     return (
-      <span className="draft-reference-row" data-kind={kind} title={description}>
+      <span
+        className="draft-reference-row"
+        data-kind={kind}
+        data-resident={reference.resident ? 'true' : undefined}
+        title={description}
+      >
         {contents}
       </span>
     );
@@ -164,10 +199,11 @@ export function DraftReferenceRow({
       type="button"
       className="draft-reference-row"
       data-kind={kind}
+      data-resident={reference.resident ? 'true' : undefined}
       data-copied={copied ? 'true' : undefined}
       onClick={onClick}
       title={description}
-      aria-label={copyable ? t('composer.draftCopyValue', { value: label }) : `${kindName} · ${label}`}
+      aria-label={(copyable || (isResident && !openResident)) ? t('composer.draftCopyValue', { value: label }) : `${kindName} · ${label}`}
     >
       {contents}
     </button>

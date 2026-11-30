@@ -88,6 +88,15 @@ test.describe('Verse Claw assistant reply Markdown styling', () => {
         },
         hostApi: {
           [stableStringify(['media', 'linkPreview', null])]: null,
+          [stableStringify(['sessions', 'resolveReference', null])]: {
+            reference: {
+              reference: LINKED_ID,
+              status: 'active',
+              sessionKey: LINKED_KEY,
+              sessionGeneration: LINKED_ID,
+              title: 'Rendering notes',
+            },
+          },
           [stableStringify(['/api/gateway/status', 'GET'])]: {
             ok: true,
             data: {

@@ -133,13 +133,14 @@ export function TurnSummaryCard({
           : t('turnSummary.workDetails');
   return (
     <section
-      className="group/run-activity min-w-0 border-b border-border/50 pb-2 text-sm text-muted-foreground"
+      className="group/run-activity min-w-0 pb-1 text-sm text-muted-foreground"
       data-testid="chat-turn-summary-card"
       data-status={status}
       data-phase={status === 'running' ? (waitingForInput ? 'waiting' : phase) : undefined}
     >
       <Collapsible
         variant="plain"
+        compactHeader
         open={expanded}
         onOpenChange={onExpandedChange}
         buttonTestId="chat-turn-summary-toggle"
