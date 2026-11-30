@@ -56,6 +56,7 @@ export function PendingRunApprovals({ approvals, onDecision, presentation = 'car
         const state = states[approval.id];
         const externalWrite = isExternalWriteApproval(approval);
         const display = approvalDisplayDetails(approval);
+        const showComposerCommand = presentation === 'composer' && !externalWrite && Boolean(display.command);
         const metadata = externalWrite
           ? [
             { key: t('approvals.sourceLabel'), value: t(`approvals.source.${approval.source}`) },
@@ -69,19 +70,28 @@ export function PendingRunApprovals({ approvals, onDecision, presentation = 'car
             // guards this branch, but a positional guard breaks the moment the
             // branches are reordered. `display` is empty for an external write.
             { key: t(`approvals.source.${approval.source}`), value: display.cwd ?? approval.source },
-            { key: t(`approvals.risk.${approval.risk}`), value: display.command ?? display.paths?.join(', ') ?? '' },
+            { key: t(`approvals.risk.${approval.risk}`), value: showComposerCommand ? (display.paths?.join(', ') ?? '') : (display.command ?? display.paths?.join(', ') ?? '') },
           ].filter((item) => item.value);
 
         return (
           <div key={approval.id} className="space-y-1.5">
             <fieldset disabled={state?.busy || Boolean(state?.choice)} className="min-w-0" aria-busy={state?.busy || undefined}>
+              {showComposerCommand && (
+                <pre
+                  tabIndex={0}
+                  data-testid="host-approval-command"
+                  className="composer-decision-command mb-2"
+                >
+                  {display.command}
+                </pre>
+              )}
               <ApprovalCard
                 presentation={presentation}
                 id={approval.id}
                 title={externalWrite ? t('toolUi.approval.host.externalWriteTitle') : t('toolUi.approval.host.title')}
                 description={externalWrite
                   ? t('toolUi.approval.host.externalWriteWarning')
-                  : display.reason || display.command || display.paramsPreview}
+                  : display.reason || (showComposerCommand ? undefined : display.command) || display.paramsPreview}
                 icon="shield-alert"
                 metadata={metadata}
                 // An external write is the one class with no automatic

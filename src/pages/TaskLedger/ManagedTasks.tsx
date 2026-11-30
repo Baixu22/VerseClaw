@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, useRef } from "react";
 import { CheckCircle2, ChevronRight, Circle, Loader2, PauseCircle, Plus, Search } from 'lucide-react';
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -325,6 +326,8 @@ export function ManagedTasks({
         const stateTone = contract.state === 'doing' ? 'text-blue-700 dark:text-blue-400'
           : contract.state === 'done' ? 'text-green-700 dark:text-green-400'
             : ['paused', 'review', 'cancelling'].includes(contract.state) ? 'text-amber-700 dark:text-amber-400' : 'text-muted-foreground';
+        const stateVariant = contract.state === 'done' ? 'success'
+          : ['paused', 'review', 'cancelling'].includes(contract.state) ? 'warning' : 'outline';
         const StateIcon = contract.state === 'doing' ? Loader2 : contract.state === 'done' ? CheckCircle2
           : contract.state === 'paused' ? PauseCircle : Circle;
         const mine = claim?.sessionKey === sessionKey;
@@ -348,9 +351,9 @@ export function ManagedTasks({
                 <StateIcon className={`mt-0.5 h-4 w-4 shrink-0 ${stateTone}`} aria-hidden="true" />
                 <h3 className="min-w-0 break-words text-sm font-medium text-foreground">{contract.objective}</h3>
               </div>
-              <span className={`shrink-0 text-xs ${stateTone}`}>
+              <Badge variant={stateVariant} className={`shrink-0 ${stateTone}`}>
                 {t(`managed.states.${contract.state}`)}
-              </span>
+              </Badge>
             </div>
             {view.checkpoint?.nextAction && !['done', 'cancelled'].includes(contract.state) && (
               <p className="pl-6 text-meta text-muted-foreground" data-testid="managed-task-next">

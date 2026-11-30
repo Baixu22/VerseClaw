@@ -1322,6 +1322,10 @@ export function ChatInput({
   const workspaceMenuTitle = workspace && onPermissionModeChange
     ? t('composer.permissionModeTitle')
     : t('composer.workspaceActions');
+  const activePermissionModeLabel = t(`composer.permissionMode.${activePermissionMode}`);
+  const permissionModeTriggerLabel = workspace && onPermissionModeChange
+    ? t('composer.permissionModeTriggerLabel', { mode: activePermissionModeLabel })
+    : workspaceMenuTitle;
   const chatComposerStatusComponents = rendererExtensionRegistry.getChatComposerStatusComponents();
   const isGatewayUsable = gatewayStatus.state === 'running' && gatewayStatus.gatewayReady !== false;
   const historyLoading = useChatStore((state) => state.loading);
@@ -4052,7 +4056,7 @@ export function ChatInput({
                           setWorkspaceMenuOpen(!workspaceMenuOpen);
                         }}
                         disabled={inputDisabled || sending}
-                        aria-label={workspaceMenuTitle}
+                        aria-label={permissionModeTriggerLabel}
                         aria-expanded={workspaceMenuOpen}
                       >
                         <span className="codex-permission-trigger__icon">
@@ -4062,7 +4066,7 @@ export function ChatInput({
                           })()}
                         </span>
                         <span className="codex-permission-trigger__label">
-                          {t(`composer.permissionMode.${activePermissionMode}`)}
+                          {activePermissionModeLabel}
                         </span>
                       </button>
                     ) : (
@@ -4087,7 +4091,7 @@ export function ChatInput({
                     )}
                   </TooltipTrigger>
                   <TooltipContent side="top" collisionPadding={8} className="max-w-xs text-xs">
-                    {workspaceMenuTitle}
+                    {permissionModeTriggerLabel}
                   </TooltipContent>
                 </Tooltip>
 

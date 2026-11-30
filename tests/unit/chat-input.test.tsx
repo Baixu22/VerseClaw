@@ -689,6 +689,8 @@ function translate(key: string, vars?: Record<string, unknown>): string {
       return `Workspace action failed: ${String(vars?.error ?? '')}`;
     case 'composer.permissionModeTitle':
       return 'Permission mode';
+    case 'composer.permissionModeTriggerLabel':
+      return `Permission mode: ${String(vars?.mode ?? '')}`;
     case 'composer.permissionMode.readOnly':
       return 'Read only';
     case 'composer.permissionMode.plan':
@@ -2810,7 +2812,7 @@ describe('ChatInput agent targeting', () => {
     });
 
     const trigger = screen.getByTestId('chat-composer-permission-mode');
-    expect(trigger).toHaveAttribute('aria-label', 'Permission mode');
+    expect(trigger).toHaveAttribute('aria-label', 'Permission mode: Full access');
     expect(trigger).toBeEnabled();
 
     fireEvent.click(trigger);

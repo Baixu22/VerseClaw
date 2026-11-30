@@ -2106,6 +2106,7 @@
     "workspaceActions": "工作区操作",
     "workspaceActionFailed": "工作区操作失败：{{error}}",
     "permissionModeTitle": "权限模式",
+    "permissionModeTriggerLabel": "当前权限模式：{{mode}}",
     "permissionMenuTitle": "应如何批准 Verse Claw 操作？",
     "permissionLearnMore": "了解更多",
     "permissionMode": {

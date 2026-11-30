@@ -2120,6 +2120,7 @@
     "workspaceActions": "Workspace actions",
     "workspaceActionFailed": "Workspace action failed: {{error}}",
     "permissionModeTitle": "Permission mode",
+    "permissionModeTriggerLabel": "Permission mode: {{mode}}",
     "permissionMenuTitle": "How should Verse Claw approve actions?",
     "permissionLearnMore": "Learn more",
     "permissionMode": {
