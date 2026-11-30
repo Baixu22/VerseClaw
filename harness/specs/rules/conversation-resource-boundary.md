@@ -9,6 +9,13 @@ pathPatterns:
   - src/pages/Chat/message-render-projection.ts
   - src/components/assistant-render/resources/**
   - src/components/assistant-render/WebsiteLink.tsx
+  - src/components/assistant-render/MessageReferences.tsx
+  - src/components/chat/ComposerDraftPreview.tsx
+  - src/components/chat/DraftReferenceRow.tsx
+  - src/components/chat/ResidentMentionPalette.tsx
+  - src/hooks/use-resident-reference-catalog.ts
+  - src/lib/composer-references.ts
+  - src/pages/Chat/ChatInput.tsx
   - electron/services/link-preview.ts
   - src/components/tool-ui/chart/**
   - src/components/file-preview/MediaPreview.tsx
@@ -29,6 +36,7 @@ requiredTests:
 - Compute a draft selection's mask against the complete draft. Partial selections can start inside a key, beyond its recognizable prefix. Preview rendering must preserve the original editor value, caret and send payload.
 - Draft reference cards derive their labels locally, resolve files relative to the current workspace, leave fenced examples literal and use the external navigation policy for explicit opens.
 - A standalone composer reference takes the place of the visible editor. Return focus to the original draft when editing resumes.
+- Resolve resident references only from the app route allowlist or the current local entity catalog. Render them with the same component in the composer and Markdown messages, and preserve their literal token text in the send payload.
 - Visible website links may request a bounded raster favicon through the typed host API using the site's origin. Thumbnails require 500 ms of hover or keyboard focus and are rendered in a floating preview. Main checks public destinations across redirects and responds with bounded image data. GitHub repository pills derive their icon and owner/repo locally.
 - An artifact does not have to come from the runtime's own tools; a file an external tool wrote during the turn is that turn's output. A path found in tool output counts only if the file exists and was written during the turn, so listing old files shows nothing. Tool-declared media uses the `tool-media` source and reports its own errors instead.
 - Do not invent runtime shapes. A shape with no producer in the repository is labelled a compatibility layer in the task matrix.

@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 
 type CollapsibleProps = {
   variant?: 'card' | 'plain';
+  compactHeader?: boolean;
   title: ReactNode;
   subtitle?: ReactNode;
   leading?: ReactNode;
@@ -23,6 +24,7 @@ type CollapsibleProps = {
 
 export function Collapsible({
   variant = 'card',
+  compactHeader = false,
   title,
   subtitle,
   leading,
@@ -51,10 +53,11 @@ export function Collapsible({
       <button
         type="button"
         className={cn(
-          'flex w-full min-w-0 items-center gap-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+          'flex min-w-0 items-center text-left transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+          compactHeader ? 'w-fit max-w-full gap-1.5' : 'w-full gap-2',
           variant === 'card'
             ? 'px-3 py-2 hover:bg-black/5 dark:hover:bg-white/10'
-            : 'rounded-sm px-1 py-1 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10',
+            : 'rounded-md px-1.5 py-1 hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10',
           headerClassName,
         )}
         aria-expanded={isOpen}
@@ -63,7 +66,7 @@ export function Collapsible({
         data-testid={buttonTestId}
       >
         {leading ? <span className="shrink-0 text-muted-foreground">{leading}</span> : null}
-        <span className="min-w-0 flex-1">
+        <span className={cn('min-w-0', compactHeader ? 'flex-initial' : 'flex-1')}>
           <span className={cn('block truncate font-medium text-foreground', variant === 'card' ? 'text-sm' : 'text-[13px]')}>{title}</span>
           {subtitle ? <span className="block truncate text-xs text-muted-foreground">{subtitle}</span> : null}
         </span>

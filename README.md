@@ -144,6 +144,8 @@ The editor marks recognized references and Markdown syntax as you type. Select P
 
 The References row shows a count and a short summary as you type. Expand it to open a repository, session or workspace file, or to copy a color or dimensions. For example, try `repo:facebook/react`, `src/App.tsx:42`, `npm:zod`, `#0EA5E9` and `1280×720`.
 
+Type `@` to find knowledge source sets, local agents, Task Ledger nodes, MCP servers, scheduled jobs, channels, workspace panels and app pages. Selecting an item inserts a visible prompt token such as `@set:release`, `#TF-0989` or `@route:task-ledger`. Selecting its rendered reference opens the corresponding local surface, and the token remains in the prompt sent to the model.
+
 Paste a repository or URL on its own to show its reference in the composer. Websites display their link text with a site icon. Hover or focus the link for half a second to see its 16:9 preview when available. Select **Edit link** to return to the original text. A typed link offers **Show reference**. References inside a sentence are available from the References list. Pasting a recognized conversation ID or key on its own displays a one-line title that opens the conversation. Use the pencil button to edit the original identifier.
 
 ## Current maturity boundaries

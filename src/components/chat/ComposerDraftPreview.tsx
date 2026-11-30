@@ -3,10 +3,16 @@ import { ChevronDown, Code2, Eye, Link2, Lock, PencilLine } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AssistantMarkdown } from '@/components/assistant-render/AssistantMarkdown';
 import { GitHubCard } from '@/components/assistant-render/GitHubCard';
-import { SessionReference, useDraftSessions } from '@/components/assistant-render/MessageReferences';
+import {
+  formatResidentReferenceLabel,
+  ResidentReferenceChip,
+  SessionReference,
+  useDraftSessions,
+} from '@/components/assistant-render/MessageReferences';
 import { WebsiteLink } from '@/components/assistant-render/WebsiteLink';
-import { collectDraftReferences, type DraftReference } from '@/lib/composer-references';
+import { collectDraftReferences, isResidentReferenceKind, type DraftReference } from '@/lib/composer-references';
 import { maskChatSecrets } from '@/lib/chat-display-text';
+import { knowledgeBotQuestion } from '@/pages/Chat/knowledge-bot-mention';
 import { DraftReferenceRow } from './DraftReferenceRow';
 
 const richBlock =
@@ -52,6 +58,12 @@ function isPreviewLink(reference?: DraftReference): reference is LinkReference {
   return reference?.kind === 'repo' || reference?.kind === 'website' || reference?.kind === 'docs';
 }
 
+function isStandaloneResident(reference: DraftReference | undefined, rawText: string): boolean {
+  if (!reference || !isResidentReferenceKind(reference.kind) || reference.kind === 'session') return false;
+  if (reference.kind === 'agent' && knowledgeBotQuestion(rawText) !== null) return false;
+  return true;
+}
+
 function DraftLink({ reference }: { reference: LinkReference }) {
   return reference.kind === 'repo'
     ? <GitHubCard url={reference.target} />
@@ -68,6 +80,7 @@ export function ComposerDraftPreview({
   onViewModeChange,
   onLinkEnter,
   onOpenFile,
+  onOpenResident,
 }: {
   text: string;
   singleReference?: DraftReference;
@@ -78,11 +91,13 @@ export function ComposerDraftPreview({
   onViewModeChange: (mode: DraftView) => void;
   onLinkEnter: KeyboardEventHandler<HTMLDivElement>;
   onOpenFile?: (path: string) => void;
+  onOpenResident?: (reference: DraftReference) => void;
 }) {
   const { t } = useTranslation('chat');
   const id = useId();
   const draft = useDeferredValue(text);
   const sessions = useDraftSessions();
+  const activeResidentHandler = onOpenResident ?? sessions.openResident;
   const linkViewRef = useRef<HTMLDivElement>(null);
   const hasText = Boolean(text.trim());
   const referenceScope = hasText ? sessionKey : null;
@@ -101,12 +116,16 @@ export function ComposerDraftPreview({
   const { format, source } = useMemo(() => draftContent(text, viewMode === 'rich'), [text, viewMode]);
   const literal = format === 'json' || format === 'diff';
   const standalone = hasText && secretCount === 0
-    && (isPreviewLink(singleReference) || (singleReference?.kind === 'session' && sessions.open))
+    && (
+      isPreviewLink(singleReference)
+      || (singleReference?.kind === 'session' && sessions.open)
+      || isStandaloneResident(singleReference, text)
+    )
     ? singleReference
     : undefined;
   const references = useMemo(
-    () => hasText && !literal && !standalone ? collectDraftReferences(draft, sessions.index) : [],
-    [draft, hasText, literal, standalone, sessions.index],
+    () => hasText && !literal && !standalone ? collectDraftReferences(draft, sessions.index, sessions.catalog) : [],
+    [draft, hasText, literal, standalone, sessions.catalog, sessions.index],
   );
   const canPreview = !standalone && (format !== 'text' || text.length > 2400 || text.split('\n', 25).length === 25);
   const showRich = canPreview && viewMode === 'rich';
@@ -123,7 +142,8 @@ export function ComposerDraftPreview({
     : format === 'text' ? t('composer.previewFullDraft')
       : t('composer.previewFormat', { format: formatNames[format] });
   const ViewIcon = showRich ? Code2 : Eye;
-  const editLabel = t(standalone?.kind === 'session' ? 'composer.editSource' : 'composer.editLink');
+  const standaloneLabel = standalone ? formatResidentReferenceLabel(standalone, t) : '';
+  const editLabel = t(standalone && isResidentReferenceKind(standalone.kind) ? 'composer.editSource' : 'composer.editLink');
   const editAction = (
     <button type="button" className="composer-reference-action" data-testid="composer-edit-link"
       aria-label={editLabel} title={editLabel}
@@ -145,7 +165,7 @@ export function ComposerDraftPreview({
     </div>
     {showLink && (
       <div ref={linkViewRef} className="composer-standalone-link" data-testid="composer-standalone-link"
-        role="group" aria-label={standalone.label} tabIndex={-1}
+        role="group" aria-label={standaloneLabel} tabIndex={-1}
         onKeyDown={event => {
           if (event.key === 'Escape') {
             event.stopPropagation();
@@ -154,10 +174,18 @@ export function ComposerDraftPreview({
             onLinkEnter(event);
           }
         }}>
-        <div className={standalone.kind === 'session' ? 'composer-session-reference' : 'composer-reference-line'}>
+        <div className={
+          standalone.kind === 'session'
+            ? 'composer-session-reference'
+            : isResidentReferenceKind(standalone.kind)
+              ? 'composer-resident-reference'
+              : 'composer-reference-line'
+        }>
           {isPreviewLink(standalone)
             ? <DraftLink reference={standalone} />
-            : <SessionReference id={standalone.detail ?? standalone.target} />}
+            : standalone.kind === 'session'
+              ? <SessionReference id={standalone.detail ?? standalone.target} />
+              : <ResidentReferenceChip reference={standalone} onActivate={activeResidentHandler} />}
           {editAction}
         </div>
       </div>
@@ -203,7 +231,7 @@ export function ComposerDraftPreview({
               <ChevronDown size={13} aria-hidden="true" className="composer-draft-chevron" />
               {!expanded && (
                 <span className="composer-draft-excerpt" aria-hidden="true">
-                  {references.slice(0, 2).map(reference => reference.label).join(' · ')}
+                  {references.slice(0, 2).map(reference => formatResidentReferenceLabel(reference, t)).join(' · ')}
                 </span>
               )}
             </button>
@@ -236,10 +264,26 @@ export function ComposerDraftPreview({
               <div className="composer-draft-references">
                 <ul className="draft-reference-list" aria-label={t('composer.draftReferences')}>
                   {visibleReferences.map(reference => (
-                    <li className="draft-reference-entry" key={reference.kind + ':' + reference.target + ':' + reference.label}>
+                    <li
+                      className="draft-reference-entry"
+                      data-entry-kind={reference.kind}
+                      key={reference.kind + ':' + reference.target + ':' + reference.label}
+                    >
                       {isPreviewLink(reference)
-                        ? <DraftLink reference={reference} />
-                        : <DraftReferenceRow reference={reference} openSession={sessions.open} openFile={onOpenFile} />}
+                        ? <>
+                          <DraftLink reference={reference} />
+                          <span className="draft-reference-kind" aria-hidden="true">
+                            {reference.kind === 'repo'
+                              ? t('githubCard.type.repo')
+                              : t('composer.draftKinds.' + reference.kind)}
+                          </span>
+                        </>
+                        : <DraftReferenceRow
+                          reference={reference}
+                          openSession={sessions.open}
+                          openFile={onOpenFile}
+                          openResident={activeResidentHandler}
+                        />}
                     </li>
                   ))}
                 </ul>

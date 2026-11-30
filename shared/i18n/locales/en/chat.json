@@ -1442,6 +1442,14 @@
     "draftCopyValue": "Copy {{value}}",
     "draftKinds": {
       "session": "Conversation",
+      "task": "Task",
+      "agent": "Agent",
+      "knowledge": "Knowledge",
+      "mcp": "MCP service",
+      "cron": "Scheduled task",
+      "channel": "Channel",
+      "panel": "Workspace panel",
+      "route": "App page",
       "path": "Workspace file",
       "npm": "npm package",
       "pypi": "Python package",
@@ -1459,6 +1467,41 @@
       "website": "Website",
       "color": "Color",
       "size": "Dimensions"
+    },
+    "residentTargets": {
+      "knowledgeBot": "Knowledge assistant"
+    },
+    "residentRoutes": {
+      "settings.general": "General settings",
+      "settings.models": "Models",
+      "settings.capabilities": "Capabilities",
+      "knowledge": "Knowledge",
+      "task-ledger": "Task Ledger",
+      "observability": "Observability",
+      "cron": "Scheduled tasks",
+      "inbox": "Inbox"
+    },
+    "residentPanels": {
+      "review": "Code review",
+      "browser": "Browser",
+      "files": "Files",
+      "terminal": "Terminal",
+      "audit": "Audit",
+      "agents": "Agents",
+      "artifact": "Artifacts"
+    },
+    "residentMentions": {
+      "title": "Project references",
+      "subtitle": "Knowledge sets, agents, tasks, services and app pages",
+      "menuLabel": "Project references",
+      "groups": {
+        "agents": "Agents",
+        "knowledge": "Knowledge",
+        "tasks": "Tasks",
+        "panels": "Panels",
+        "services": "Services",
+        "routes": "Pages"
+      }
     },
     "editSource": "Edit source",
     "showReference": "Show reference",

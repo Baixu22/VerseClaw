@@ -17,7 +17,7 @@ import { GitHubCard } from './GitHubCard';
 import { WebsiteLink } from './WebsiteLink';
 import { ConversationImage } from './resources/ConversationImage';
 import { WebsiteLinkCard } from './resources/ResourceCards';
-import { SessionReference, useMessageReferences } from './MessageReferences';
+import { ResidentReference, SessionReference, useMessageReferences } from './MessageReferences';
 import { maskChatSecrets } from '@/lib/chat-display-text';
 import { sanitizeResourceUrl } from '@/pages/Chat/conversation-resources';
 import { hostApi } from '@/lib/host-api';
@@ -118,7 +118,10 @@ const markdownComponents: MarkdownTextPrimitiveProps['components'] = {
   },
   button({ node, children }) {
     const id = node?.properties.dataSessionRef;
-    return typeof id === 'string' ? <SessionReference id={id} /> : <>{children}</>;
+    if (typeof id === 'string') return <SessionReference id={id} />;
+    const residentToken = node?.properties.dataResidentRef;
+    if (typeof residentToken === 'string') return <ResidentReference token={residentToken} />;
+    return <>{children}</>;
   },
   pre({ children, className, node: _node, ...props }) {
     return <pre {...props} className={cn('markdown-code-body whitespace-pre-wrap break-words', className)}>{children}</pre>;

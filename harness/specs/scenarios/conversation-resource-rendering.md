@@ -35,6 +35,7 @@ pathPatterns:
 12. Type one sentence about a repository, file, package, hex color and canvas size. Expand the References row, open the file and copy the color. Collapse the row and replace the repository in the editor. The summary follows the new repository and the unsent draft retains the original syntax.
 13. Paste a GitHub repository or website by itself. The repository shows a compact GitHub pill and the site shows a text link with its favicon. Verify that icon reads use the origin alone and page preview reads begin after 500 ms of hover or focus. Edit the reference to recover the draft, hover the same link in References, and verify that sending a reference uses the original draft text.
 14. Resize the composer to 375px and hover a site with a portrait cover. The preview stays at 16:9 within the viewport and the editor retains its height. Confirm that the site remains actionable when a preview is unavailable.
+15. Type `@` in the composer, filter to a local app page with the keyboard, and select it. The inserted token remains visible and unchanged in the send payload. Open its reference from the composer and from a message to reach the same in-app route. Repeat with a source set, task node and service reference from the loaded catalog.
 
 Run with agent-driven Electron automation against local fixtures and the real Main
 file boundary. Record light and dark screenshots labelled agent-driven, without

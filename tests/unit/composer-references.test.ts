@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { collectDraftReferences, segmentPromptSpans } from '@/lib/composer-references';
+import {
+  collectDraftReferences,
+  segmentPromptSpans,
+  type ResidentEntityCatalog,
+} from '@/lib/composer-references';
+import { buildResidentMentionItems, parseResidentMentionInput } from '@/components/chat/ResidentMentionPalette';
 
 const sessions = new Map([
   ['session-123', { key: 'agent:main:review', label: 'Review notes' }],
@@ -82,5 +87,56 @@ describe('references in an unsent prompt', () => {
     expect(spans.filter(s => s.kind === 'reference').map(s => s.kind === 'reference' && s.reference.kind)).toEqual(['repo', 'color']);
     const secretSpan = spans.find(s => s.kind === 'secret');
     expect(secretSpan && secretSpan.kind === 'secret' ? secretSpan.masked : '').toBe('•'.repeat('sk-secret1234567890'.length));
+  });
+
+  it('resolves resident app references from the current local catalog', () => {
+    const task = { id: 'TF-123', title: 'Restore search', status: 'doing' };
+    const catalog: ResidentEntityCatalog = {
+      tasks: new Map([['TF-123', task], ['tf-123', task]]),
+      agents: new Map([['analyst', { id: 'analyst', name: 'Research analyst', modelDisplay: 'Reasoning' }]]),
+      mcpServers: new Map([['filesystem', { id: 'filesystem', name: 'Workspace files', runtimeStatus: 'connected' }]]),
+      cronJobs: new Map([['nightly', { id: 'nightly', name: 'Nightly review', scheduleLabel: 'Every day' }]]),
+      channels: new Map([['telegram', { id: 'telegram', name: 'Telegram', type: 'Telegram', status: 'connected' }]]),
+      sourceSets: new Map([['release', { id: 'release', title: 'Release sources', count: 3 }]]),
+    };
+    const refs = collectDraftReferences(
+      '#TF-123 @agent:analyst mcp:filesystem cron:nightly channel:telegram @panel:review @route:task-ledger @set:release',
+      sessions,
+      catalog,
+    );
+
+    expect(refs.map(reference => reference.kind)).toEqual([
+      'task', 'agent', 'mcp', 'cron', 'channel', 'panel', 'route', 'knowledge',
+    ]);
+    expect(refs[0]).toMatchObject({ label: 'TF-123 · Restore search', statusTone: 'active' });
+    expect(refs[1]).toMatchObject({ label: 'Research analyst', statusTone: 'done' });
+    expect(refs[2]).toMatchObject({ label: 'Workspace files', statusTone: 'done' });
+    expect(refs[6]).toMatchObject({ target: '/task-ledger', detail: 'task-ledger' });
+    expect(refs[7]).toMatchObject({ label: 'Release sources', detail: 'Source Set · 3' });
+    expect(buildResidentMentionItems('release', catalog, key => key, false).find(item => item.id === 'knowledge:release'))
+      .toMatchObject({ token: '@set:release', label: 'Release sources' });
+
+    const prompt = '#TF-123 and @agent:analyst';
+    const spans = segmentPromptSpans(prompt, sessions, [], catalog);
+    expect(spans.filter(span => span.kind === 'reference').map(span => span.kind === 'reference' && span.reference.kind))
+      .toEqual(['task', 'agent']);
+    expect(spans.map(span => span.kind === 'skill' ? span.text + span.trailingSpace : span.text).join('')).toBe(prompt);
+  });
+
+  it('offers project references from the @ menu and leaves the knowledge recipient flow intact', () => {
+    const task = { id: 'TF-123', title: 'Restore search', status: 'doing' };
+    const catalog: ResidentEntityCatalog = {
+      tasks: new Map([['TF-123', task], ['tf-123', task]]),
+    };
+    const mention = parseResidentMentionInput('Inspect @task');
+    const items = buildResidentMentionItems(mention.query, catalog, key => key, false);
+
+    expect(mention).toMatchObject({ active: true, query: 'task', replacementStart: 8, replacementEnd: 13 });
+    expect(items.filter(item => item.group === 'tasks')).toHaveLength(1);
+    expect(items.find(item => item.id === 'route:/task-ledger')).toMatchObject({
+      token: '@route:task-ledger',
+      subtitle: '/task-ledger',
+    });
+    expect(parseResidentMentionInput('@knowledge ')).toMatchObject({ active: false });
   });
 });

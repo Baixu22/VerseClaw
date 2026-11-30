@@ -9,6 +9,14 @@ import { isSessionReferenceId } from '@shared/types/session-reference';
 export type DraftReferenceKind =
   | GitHubLink['type']
   | 'session'
+  | 'task'
+  | 'agent'
+  | 'knowledge'
+  | 'mcp'
+  | 'cron'
+  | 'channel'
+  | 'panel'
+  | 'route'
   | 'path'
   | 'npm'
   | 'pypi'
@@ -27,6 +35,8 @@ export type DraftReferenceKind =
   | 'color'
   | 'size';
 
+export type ResidentStatusTone = 'active' | 'done' | 'warn' | 'error' | 'idle';
+
 export type DraftReference = {
   kind: DraftReferenceKind;
   target: string;
@@ -36,6 +46,10 @@ export type DraftReference = {
   badge?: string;
   /** Optional subtitle/path/owner context for rich cards. */
   sublabel?: string;
+  /** Whether this reference points to a resident VerseClaw surface or entity. */
+  resident?: boolean;
+  /** Optional semantic status dot tone derived from live store state. */
+  statusTone?: ResidentStatusTone;
   /** Optional source range in the original prompt when extracted directly from flat text. */
   start?: number;
   end?: number;
@@ -52,10 +66,80 @@ export type PromptSpan =
 
 export type SessionIndex = ReadonlyMap<string, { key: string; label: string } | null>;
 
+export type ResidentTaskEntry = { id: string; title: string; status?: string };
+export type ResidentAgentEntry = { id: string; name: string; modelDisplay?: string; isDefault?: boolean };
+export type ResidentMcpEntry = { id: string; name: string; runtimeStatus?: string; enabled?: boolean; toolCount?: number };
+export type ResidentCronEntry = { id: string; name: string; enabled?: boolean; scheduleLabel?: string; lastOk?: boolean };
+export type ResidentChannelEntry = { id: string; name: string; type?: string; status?: string };
+export type ResidentSourceSetEntry = { id: string; title: string; count?: number };
+
+export type ResidentEntityCatalog = {
+  tasks?: ReadonlyMap<string, ResidentTaskEntry>;
+  agents?: ReadonlyMap<string, ResidentAgentEntry>;
+  mcpServers?: ReadonlyMap<string, ResidentMcpEntry>;
+  cronJobs?: ReadonlyMap<string, ResidentCronEntry>;
+  channels?: ReadonlyMap<string, ResidentChannelEntry>;
+  sourceSets?: ReadonlyMap<string, ResidentSourceSetEntry>;
+};
+
+export const RESIDENT_PANEL_IDS = ['review', 'browser', 'files', 'terminal', 'audit', 'agents', 'artifact'] as const;
+export type ResidentPanelId = (typeof RESIDENT_PANEL_IDS)[number];
+
+export const RESIDENT_SETTINGS_SECTIONS = new Set([
+  'general',
+  'recovery',
+  'archived',
+  'capabilities',
+  'models',
+  'agents',
+  'memory',
+  'skills',
+  'channels',
+  'browser',
+  'image-generation',
+  'execution',
+  'network',
+  'performance',
+  'billing',
+  'storage',
+  'system',
+  'developer',
+]);
+
+export const RESIDENT_APP_ROUTES: ReadonlyMap<string, { path: string; slug: string }> = new Map([
+  ['/settings', { path: '/settings/general', slug: 'settings.general' }],
+  ['/knowledge', { path: '/knowledge', slug: 'knowledge' }],
+  ['/cron', { path: '/cron', slug: 'cron' }],
+  ['/inbox', { path: '/inbox', slug: 'inbox' }],
+  ['/task-ledger', { path: '/task-ledger', slug: 'task-ledger' }],
+  ['/observability', { path: '/observability', slug: 'observability' }],
+  ['/clawgraph', { path: '/clawgraph', slug: 'clawgraph' }],
+  ['/image-generation', { path: '/image-generation', slug: 'image-generation' }],
+  ['/system', { path: '/system', slug: 'system' }],
+  ['/code-review', { path: '/code-review', slug: 'code-review' }],
+  ['/browser', { path: '/browser', slug: 'browser' }],
+]);
+
+const RESIDENT_KINDS = new Set<DraftReferenceKind>([
+  'session',
+  'task',
+  'agent',
+  'knowledge',
+  'mcp',
+  'cron',
+  'channel',
+  'panel',
+  'route',
+]);
+
+export function isResidentReferenceKind(kind: DraftReferenceKind): boolean {
+  return RESIDENT_KINDS.has(kind);
+}
+
 const markdown = unified().use(remarkParse).freeze();
 
 const tokens =
-  /(?:https?:\/\/|(?<![\w./\\@-])www\.|github\.com\/|git@github\.com:)[^\s<>"'`()[\]，。；、！？：）】》]+|(?<![\w./\\-])(?:CVE-\d{4}-\d{4,7}\b|arXiv:\d{4}\.\d{4,5}(?:v\d+)?\b|[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+|\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?|localhost:\d{1,5}(?:\/[^\s<>"'`()[\]，。；、！？：）】》]*)?|\d{2,5}\s*[x×]\s*\d{2,5}(?:\s*px)?(?![\w.])|#[\da-f]{3,8}(?![\w-])|(?:docker|crate|cargo|npm|pypi|github|repo):[^\s<>"'`()[\]，。；、！？：）】》]+|[A-Z]{2,10}-[1-9]\d{0,6}\b|(?:\.\/)?[\w@-]+(?:(?:==|[./\\:@#])[\w@-]+)*)/gi;
+  /(?:https?:\/\/|(?<![\w./\\@-])www\.|github\.com\/|git@github\.com:)[^\s<>"'`()[\]，。；、！？：）】》]+|(?<![\w./:\\@-])\/(?:settings(?:\/[a-z-]+)?|knowledge|cron|inbox|task-ledger|observability|clawgraph|image-generation|system|code-review|browser)(?![\w./\\-])|(?<![\w./\\-])(?:CVE-\d{4}-\d{4,7}\b|arXiv:\d{4}\.\d{4,5}(?:v\d+)?\b|[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+|@(?:知识库(?:助手|机器人|bot)?)(?=$|[\s.,;:!?，。；：！？）】》])|(?:@?(?:task|mcp|cron|channel|source-set)|@(?:agent|wiki|memory|set|panel|route)):[^\s<>"'`()[\]，。；、！？：）】》]+|#TF-\d{2,6}\b|\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?|localhost:\d{1,5}(?:\/[^\s<>"'`()[\]，。；、！？：）】》]*)?|\d{2,5}\s*[x×]\s*\d{2,5}(?:\s*px)?(?![\w.])|#[\da-f]{3,8}(?![\w-])|#[\w-]+|(?:docker|crate|cargo|npm|pypi|github|repo):[^\s<>"'`()[\]，。；、！？：）】》]+|[A-Z]{2,10}-[1-9]\d{0,6}\b|(?:\.\/)?[\w@-]+(?:(?:==|[./\\:@#])[\w@-]+)*)/gi;
 
 const fileName =
   /(?:\.(?:[cm]?[jt]sx?|py|rs|go|java|kt|swift|c|cpp|h|hpp|cs|rb|php|css|scss|less|vue|svelte|astro|json|jsonl|ya?ml|toml|ini|env|md|mdx|txt|html?|xml|sql|graphql|proto|sh|bash|zsh|ps1|bat|svg|png|jpe?g|webp|gif|ico|pdf|csv|xlsx?|docx?|pptx?|wasm|lock)|^(?:Dockerfile|Makefile|LICENSE|README|Procfile|Gemfile|Rakefile|CMakeLists\.txt))$/i;
@@ -277,7 +361,234 @@ function webReference(raw: string, title?: string): DraftReference | undefined {
   });
 }
 
-function tokenReference(token: string, sessions: SessionIndex, prefix: string, standalone: boolean): DraftReference | undefined {
+function taskStatusTone(status?: string): ResidentStatusTone | undefined {
+  if (!status) return undefined;
+  const normalized = status.toLowerCase();
+  if (normalized === 'doing' || normalized === 'in_progress' || normalized === 'running') return 'active';
+  if (normalized === 'done' || normalized === 'completed') return 'done';
+  if (normalized === 'blocked' || normalized === 'failed') return 'error';
+  if (normalized === 'paused' || normalized === 'review') return 'warn';
+  return 'idle';
+}
+
+function mcpStatusTone(entry?: ResidentMcpEntry): ResidentStatusTone | undefined {
+  if (!entry) return undefined;
+  if (entry.enabled === false) return 'idle';
+  if (entry.runtimeStatus === 'connected') return 'done';
+  if (entry.runtimeStatus === 'connecting') return 'active';
+  if (entry.runtimeStatus === 'error') return 'error';
+  return 'idle';
+}
+
+function channelStatusTone(status?: string): ResidentStatusTone | undefined {
+  if (!status) return undefined;
+  if (status === 'connected') return 'done';
+  if (status === 'connecting') return 'active';
+  if (status === 'degraded') return 'warn';
+  if (status === 'error') return 'error';
+  return 'idle';
+}
+
+export function resolveResidentTokenReference(
+  rawToken: string,
+  catalog?: ResidentEntityCatalog,
+): DraftReference | undefined {
+  const token = trimTrailingPunctuation(rawToken);
+  if (!token) return undefined;
+
+  // 1. App & Settings routes (/settings/models, /observability, /task-ledger, @route:...)
+  const explicitRoute = /^@route:\/?([a-z][a-z/-]*)$/i.exec(token);
+  const routeCandidate = explicitRoute ? '/' + explicitRoute[1].toLowerCase() : token.startsWith('/') ? token.toLowerCase() : undefined;
+  if (routeCandidate) {
+    if (routeCandidate.startsWith('/settings/')) {
+      const section = routeCandidate.slice('/settings/'.length);
+      if (RESIDENT_SETTINGS_SECTIONS.has(section)) {
+        return {
+          kind: 'route',
+          target: `/settings/${section}`,
+          label: `/settings/${section}`,
+          detail: `settings.${section}`,
+          sublabel: `/settings/${section}`,
+          badge: 'Settings',
+          resident: true,
+        };
+      }
+    }
+    const appRoute = RESIDENT_APP_ROUTES.get(routeCandidate);
+    if (appRoute) {
+      return {
+        kind: 'route',
+        target: appRoute.path,
+        label: routeCandidate,
+        detail: appRoute.slug,
+        sublabel: appRoute.path,
+        badge: 'Route',
+        resident: true,
+      };
+    }
+  }
+
+  // 2. Workspace side panels (@panel:review, @diff, @review)
+  const panelMatch = /^@panel:([a-z-]+)$/i.exec(token)
+    ?? (/^@(diff|review)$/i.test(token) ? ['', 'review'] : null);
+  if (panelMatch) {
+    const panelId = panelMatch[1].toLowerCase() === 'diff' ? 'review' : panelMatch[1].toLowerCase();
+    if ((RESIDENT_PANEL_IDS as readonly string[]).includes(panelId)) {
+      return {
+        kind: 'panel',
+        target: panelId,
+        label: `@panel:${panelId}`,
+        detail: `panel.${panelId}`,
+        sublabel: token,
+        badge: 'Panel',
+        resident: true,
+      };
+    }
+  }
+
+  // 3. Task Forest / Task Ledger nodes (#TF-0989, TF-0989, task:<id>, #<knownTaskId>)
+  const explicitTask = /^@?task:([\w.-]+)$/i.exec(token);
+  const tfMatch = /^#?(TF-\d{2,6})$/i.exec(token);
+  const hashCandidate = !tfMatch && token.startsWith('#') ? token.slice(1) : undefined;
+  const taskId = explicitTask?.[1] ?? (tfMatch ? tfMatch[1].toUpperCase() : undefined)
+    ?? (hashCandidate && catalog?.tasks?.has(hashCandidate) ? hashCandidate : undefined)
+    ?? (catalog?.tasks?.has(token) ? token : undefined);
+  if (taskId) {
+    const entry = catalog?.tasks?.get(taskId) ?? catalog?.tasks?.get(taskId.toLowerCase());
+    const displayTitle = entry?.title
+      ? (/^TF-\d+/i.test(taskId) && !entry.title.toUpperCase().startsWith(taskId.toUpperCase())
+        ? `${taskId} · ${entry.title}`
+        : entry.title)
+      : taskId;
+    return {
+      kind: 'task',
+      target: taskId,
+      label: maskChatSecrets(displayTitle),
+      detail: entry?.status ? `${taskId} · ${entry.status}` : taskId,
+      sublabel: taskId,
+      badge: entry?.status ? entry.status.toUpperCase() : 'Task',
+      resident: true,
+      statusTone: taskStatusTone(entry?.status),
+    };
+  }
+
+  // 4. Knowledge Bot & Agents (@kb, @knowledge, @知识库, @agent:<id>, @<knownAgent>)
+  if (/^@(?:kb|knowledge(?:-?bot)?|知识库(?:助手|机器人|bot)?)$/i.test(token)) {
+    return {
+      kind: 'agent',
+      target: 'knowledge-bot',
+      label: token,
+      detail: 'knowledge-bot',
+      sublabel: token,
+      badge: 'Knowledge',
+      resident: true,
+      statusTone: 'active',
+    };
+  }
+  const explicitAgent = /^@agent:([\w.-]+)$/i.exec(token);
+  const bareMention = /^@([\w.-]+)$/.exec(token);
+  const agentMention = explicitAgent ?? (
+    bareMention && catalog?.agents?.has(bareMention[1].toLowerCase()) ? bareMention : null
+  );
+  if (agentMention) {
+    const rawId = agentMention[1];
+    const agent = catalog?.agents?.get(rawId) ?? catalog?.agents?.get(rawId.toLowerCase());
+    return {
+      kind: 'agent',
+      target: agent?.id ?? rawId,
+      label: maskChatSecrets(agent?.name ?? `@${rawId}`),
+      detail: agent?.modelDisplay ? maskChatSecrets(agent.modelDisplay) : `@${rawId}`,
+      sublabel: agent?.modelDisplay ? maskChatSecrets(agent.modelDisplay) : `@${rawId}`,
+      badge: agent?.isDefault ? 'Default' : 'Agent',
+      resident: true,
+      statusTone: agent ? 'done' : undefined,
+    };
+  }
+
+  // 5. Knowledge items & Source Sets (@wiki:..., @memory:..., @set:..., source-set:...)
+  const knowledgeMatch = /^(?:@(wiki|memory|set)|@?(source-set)):([^\s]+)$/i.exec(token);
+  if (knowledgeMatch) {
+    const scope = (knowledgeMatch[1] ?? 'set').toLowerCase();
+    const lookup = knowledgeMatch[3];
+    const sourceSet = (scope === 'set' || knowledgeMatch[2])
+      ? (catalog?.sourceSets?.get(lookup) ?? catalog?.sourceSets?.get(lookup.toLowerCase()))
+      : undefined;
+    const badge = scope === 'memory' ? 'Memory' : scope === 'wiki' ? 'Wiki' : 'Source Set';
+    return {
+      kind: 'knowledge',
+      target: `${scope === 'set' ? 'source-set' : scope}:${lookup}`,
+      label: maskChatSecrets(sourceSet?.title ?? lookup),
+      detail: sourceSet?.count != null ? `${badge} · ${sourceSet.count}` : `${badge} · ${lookup}`,
+      sublabel: sourceSet?.count != null ? `${sourceSet.count} sources` : lookup,
+      badge,
+      resident: true,
+      statusTone: sourceSet ? 'done' : undefined,
+    };
+  }
+
+  // 6. MCP servers & tools (mcp:<serverId> or mcp:<serverId>/<toolName>)
+  const mcpMatch = /^@?mcp:([\w.-]+)(?:\/([\w.:-]+))?$/i.exec(token);
+  if (mcpMatch) {
+    const serverId = mcpMatch[1];
+    const toolName = mcpMatch[2];
+    const server = catalog?.mcpServers?.get(serverId) ?? catalog?.mcpServers?.get(serverId.toLowerCase());
+    const baseName = server?.name ?? serverId;
+    return {
+      kind: 'mcp',
+      target: server?.id ?? serverId,
+      label: maskChatSecrets(toolName ? `${baseName} / ${toolName}` : baseName),
+      detail: toolName ? `MCP · ${toolName}` : server?.runtimeStatus ? `MCP · ${server.runtimeStatus}` : `MCP · ${serverId}`,
+      sublabel: toolName ? `${serverId}/${toolName}` : serverId,
+      badge: toolName ? 'MCP Tool' : 'MCP',
+      resident: true,
+      statusTone: mcpStatusTone(server),
+    };
+  }
+
+  // 7. Cron scheduled tasks (cron:<jobId>)
+  const cronMatch = /^@?cron:([\w.-]+)$/i.exec(token);
+  if (cronMatch) {
+    const jobId = cronMatch[1];
+    const job = catalog?.cronJobs?.get(jobId) ?? catalog?.cronJobs?.get(jobId.toLowerCase());
+    return {
+      kind: 'cron',
+      target: job?.id ?? jobId,
+      label: maskChatSecrets(job?.name ?? jobId),
+      detail: job?.scheduleLabel ? maskChatSecrets(job.scheduleLabel) : `Cron · ${jobId}`,
+      sublabel: job?.scheduleLabel ? maskChatSecrets(job.scheduleLabel) : jobId,
+      badge: job ? (job.enabled === false ? 'Paused' : 'Scheduled') : 'Cron',
+      resident: true,
+      statusTone: job ? (job.lastOk === false ? 'error' : job.enabled === false ? 'idle' : 'done') : undefined,
+    };
+  }
+
+  // 8. Messaging channels (channel:<channelId>)
+  const channelMatch = /^@?channel:([\w.-]+)$/i.exec(token);
+  if (channelMatch) {
+    const channelId = channelMatch[1];
+    const channel = catalog?.channels?.get(channelId) ?? catalog?.channels?.get(channelId.toLowerCase());
+    return {
+      kind: 'channel',
+      target: channel?.id ?? channelId,
+      label: maskChatSecrets(channel?.name ?? channelId),
+      detail: channel?.type ? `${channel.type} · ${channel.status ?? ''}`.replace(/ · $/, '') : `Channel · ${channelId}`,
+      sublabel: channel?.type ?? channelId,
+      badge: channel?.type ? channel.type.toUpperCase() : 'Channel',
+      resident: true,
+      statusTone: channelStatusTone(channel?.status),
+    };
+  }
+
+  return undefined;
+}
+
+function tokenReference(
+  token: string,
+  sessions: SessionIndex,
+  prefix: string,
+  standalone: boolean,
+  catalog?: ResidentEntityCatalog,
+): DraftReference | undefined {
   const session = sessions.get(token);
   if (!sessions.has(token) && isSessionReferenceId(token)) return { kind: 'session', target: token, label: token, detail: token };
   if (session) {
@@ -288,8 +599,12 @@ function tokenReference(token: string, sessions: SessionIndex, prefix: string, s
       detail: token,
       badge: 'Session',
       sublabel: token,
+      resident: true,
     };
   }
+
+  const resident = resolveResidentTokenReference(token, catalog);
+  if (resident) return resident;
 
   // Full URLs, www links and GitHub shorthand.
   if (/^(https?:\/\/|www\.|github\.com\/|git@github\.com:)/i.test(token)) {
@@ -458,7 +773,11 @@ function tokenReference(token: string, sessions: SessionIndex, prefix: string, s
 }
 
 /** Extract structured references from Markdown prose, keeping fenced code blocks out of the resource list. */
-export function collectDraftReferences(text: string, sessions: SessionIndex): DraftReference[] {
+export function collectDraftReferences(
+  text: string,
+  sessions: SessionIndex,
+  catalog?: ResidentEntityCatalog,
+): DraftReference[] {
   if (!text.trim()) return [];
   const entries = new Map<string, DraftReference>();
   const definitions = new Map<string, string>();
@@ -488,6 +807,7 @@ export function collectDraftReferences(text: string, sessions: SessionIndex): Dr
           sessions,
           value.slice(Math.max(0, match.index - 32), match.index),
           match[0] === trimmed,
+          catalog,
         ),
       );
     }
@@ -530,6 +850,7 @@ export function segmentPromptSpans(
   text: string,
   sessions: SessionIndex,
   skillRanges: ReadonlyArray<{ start: number; end: number }> = [],
+  catalog?: ResidentEntityCatalog,
 ): PromptSpan[] {
   if (!text) return [];
   const secrets = chatSecretRanges(text);
@@ -586,6 +907,7 @@ export function segmentPromptSpans(
       sessions,
       text.slice(Math.max(0, start - 32), start),
       raw === trimmed,
+      catalog,
     );
     if (!ref) continue;
     candidates.push({

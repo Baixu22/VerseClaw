@@ -21,6 +21,7 @@ import {
   Briefcase,
   Check,
   ChevronDown,
+  ChevronRight,
   CircleSlash,
   Compass,
   Copy,
@@ -62,6 +63,12 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/compone
 import { Textarea } from '@/components/ui/textarea';
 import { chatSecretRanges, maskChatSecrets, maskChatSelection } from '@/lib/chat-display-text';
 import { ComposerDraftPreview } from '@/components/chat/ComposerDraftPreview';
+import {
+  buildResidentMentionItems,
+  parseResidentMentionInput,
+  ResidentMentionPalette,
+  type ResidentMentionItem,
+} from '@/components/chat/ResidentMentionPalette';
 import { useDraftSessions } from '@/components/assistant-render/MessageReferences';
 import { segmentPromptSpans, type PromptSpan } from '@/lib/composer-references';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -616,21 +623,19 @@ function SlashCommandPalette({
       aria-label={t('composer.slashCommands.menuLabel')}
       data-testid="chat-slash-command-menu"
       data-layout="compact-command-list"
-      className="absolute bottom-full -left-px -right-px z-30 mb-2 max-h-[320px] overflow-hidden rounded-xl border border-black/[0.08] bg-surface-modal shadow-lg shadow-black/[0.1] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-150 motion-reduce:animate-none dark:border-white/[0.08] dark:shadow-black/40"
+      className="codex-slash-palette absolute bottom-full left-0 z-30 mb-2 flex w-[min(540px,100%)] max-h-[min(300px,48vh)] flex-col overflow-hidden rounded-2xl border border-[var(--color-chat-tray-border)] bg-[var(--color-chat-menu)] shadow-[var(--shadow-chat-menu)]"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-black/[0.06] px-3 py-2 dark:border-white/[0.06]">
+      <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--color-chat-tray-border)] px-3 py-2">
         <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-black/[0.06] bg-black/[0.03] text-muted-foreground shadow-sm dark:border-white/[0.08] dark:bg-white/[0.06]">
-              <Wrench className="h-3.5 w-3.5" />
-            </span>
+          <div className="flex items-center gap-1.5">
+            <Wrench className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <p className="truncate text-xs font-medium text-foreground">{t('composer.slashCommands.title')}</p>
           </div>
           <p className="mt-0.5 truncate text-2xs leading-4 text-muted-foreground">
             {t('composer.slashCommands.subtitle')}
           </p>
         </div>
-        <code className="shrink-0 rounded-md border border-black/[0.06] bg-black/[0.03] px-1.5 py-1 font-mono text-2xs text-muted-foreground dark:border-white/[0.08] dark:bg-white/[0.06]">
+        <code className="shrink-0 rounded-md bg-[var(--color-chat-tray)] px-1.5 py-0.5 font-mono text-2xs text-muted-foreground">
           /{slashInput.commandText || ''}
         </code>
       </div>
@@ -643,11 +648,11 @@ function SlashCommandPalette({
           </p>
         </div>
       ) : (
-        <div className="max-h-[398px] overflow-y-auto p-1.5 [scrollbar-gutter:stable]">
+        <div className="min-h-0 flex-1 overflow-y-auto p-1.5 [scrollbar-gutter:stable]">
           {showSkillFeedback && (
             <div>
               <div className="px-2 pb-1 pt-2" data-testid="chat-slash-command-group-skills">
-                <div className="text-tiny font-semibold uppercase tracking-wide text-muted-foreground/70">
+                <div className="text-tiny font-medium text-muted-foreground/80">
                   {t('composer.slashCommands.groups.skills')}
                 </div>
                 <div className="mt-0.5 truncate text-2xs leading-4 text-muted-foreground/55">
@@ -657,7 +662,7 @@ function SlashCommandPalette({
               <div
                 className={cn(
                   'mx-1 rounded-md px-2 py-2 text-xs',
-                  skillsError ? 'text-destructive' : 'text-muted-foreground',
+                  skillsError ? 'text-red-700 dark:text-red-400' : 'text-muted-foreground',
                 )}
               >
                 {skillsError || t('composer.skillLoading')}
@@ -673,8 +678,8 @@ function SlashCommandPalette({
             return (
               <div key={item.id}>
                 {showGroup && (
-                  <div className="sticky top-0 z-10 bg-surface-modal/95 px-2 pb-1 pt-2 backdrop-blur-sm" data-testid={`chat-slash-command-group-${item.group}`}>
-                    <div className="text-tiny font-semibold uppercase tracking-wide text-muted-foreground/70">
+                  <div className="sticky top-0 z-10 bg-[var(--color-chat-menu)]/95 px-2 pb-1 pt-2 backdrop-blur-sm" data-testid={`chat-slash-command-group-${item.group}`}>
+                    <div className="text-tiny font-medium text-muted-foreground/80">
                       {t(`composer.slashCommands.groups.${item.group}`)}
                     </div>
                     <div className="sr-only">
@@ -1130,6 +1135,8 @@ export function ChatInput({
   const [skillsError, setSkillsError] = useState<string | null>(null);
   const [slashMenuDismissed, setSlashMenuDismissed] = useState(false);
   const [slashSelectedIndex, setSlashSelectedIndex] = useState(0);
+  const [residentMentionDismissed, setResidentMentionDismissed] = useState(false);
+  const [residentMentionSelectedIndex, setResidentMentionSelectedIndex] = useState(0);
   const [switchingModelRef, setSwitchingModelRef] = useState<string | null>(null);
   const modelSwitchRef = useRef<symbol | null>(null);
   const [compactionDialogOpen, setCompactionDialogOpen] = useState(false);
@@ -1358,13 +1365,19 @@ export function ChatInput({
     setRenderedDraft(null);
   }, [currentSessionKey]);
 
-  const { index: draftSessionIndex, rememberSession } = useDraftSessions();
+  const draftSessions = useDraftSessions();
+  const { rememberSession } = draftSessions;
+  const residentMention = useMemo(() => parseResidentMentionInput(input), [input]);
+  const residentMentionItems = useMemo(
+    () => buildResidentMentionItems(residentMention.query, draftSessions.catalog, t, true),
+    [draftSessions.catalog, residentMention.query, t],
+  );
   const secretRanges = useMemo(() => chatSecretRanges(input), [input]);
   const displayInput = useMemo(() => maskChatSelection(input, secretRanges, 0, input.length, true), [input, secretRanges]);
   const skillTokenRanges = useMemo(() => findSkillTokenRanges(displayInput), [displayInput]);
   const promptSpans = useMemo(
-    () => (input ? segmentPromptSpans(input, draftSessionIndex, skillTokenRanges) : []),
-    [input, draftSessionIndex, skillTokenRanges],
+    () => (input ? segmentPromptSpans(input, draftSessions.index, skillTokenRanges, draftSessions.catalog) : []),
+    [draftSessions.catalog, draftSessions.index, input, skillTokenRanges],
   );
   const singleReference = promptSpans.find(span => span.kind === 'reference');
   const hasInlineDecorations = useMemo(
@@ -1688,6 +1701,19 @@ export function ChatInput({
   }, [dynamicSkillCommands, quickSkills, slashInput.active, slashInput.allowsCommands, slashInput.commandText]);
   const slashMenuOpen = slashInput.active && !slashMenuDismissed;
   const selectedSlashItem = slashItems[Math.min(slashSelectedIndex, Math.max(0, slashItems.length - 1))] ?? null;
+  const residentMentionMenuOpen = residentMention.active
+    && !slashMenuOpen
+    && !residentMentionDismissed
+    && residentMentionItems.length > 0
+    && !inputDisabled
+    && !actionMenuOpen
+    && !workspaceMenuOpen
+    && !modelPickerOpen
+    && !knowledgePickerOpen
+    && !deliveryMenuOpen;
+  const residentMentionActiveItem = residentMentionItems[
+    Math.min(residentMentionSelectedIndex, Math.max(0, residentMentionItems.length - 1))
+  ];
   const taskLoopUpgradeSuggestion = useMemo(
     () => detectTaskLoopUpgradeSuggestion({ text: input, sessionId: currentSessionKey }),
     [currentSessionKey, input],
@@ -2149,6 +2175,8 @@ export function ChatInput({
     updateInput(value);
     if (pasted) setRenderedDraft({ text: value, sessionKey: currentSessionKey, mode: 'link' });
     setSlashMenuDismissed(false);
+    setResidentMentionDismissed(false);
+    setResidentMentionSelectedIndex(0);
     if (parseSlashInput(value).active) {
       setActionMenuOpen(false);
       setModelPickerOpen(false);
@@ -2208,6 +2236,16 @@ export function ChatInput({
       textareaRef.current?.setSelectionRange(position, position);
     });
   }, []);
+
+  const selectResidentMention = useCallback((item: ResidentMentionItem) => {
+    const start = residentMention.replacementStart;
+    const end = residentMention.replacementEnd;
+    const inserted = `${item.token} `;
+    updateInput(`${input.slice(0, start)}${inserted}${input.slice(end)}`);
+    setResidentMentionDismissed(false);
+    setResidentMentionSelectedIndex(0);
+    moveCaretTo(start + inserted.length);
+  }, [input, moveCaretTo, residentMention.replacementEnd, residentMention.replacementStart, updateInput]);
 
   const normalizeSelectionAroundSkill = useCallback(() => {
     if (skillTokenRanges.length === 0) return;
@@ -3421,6 +3459,32 @@ export function ChatInput({
         return;
       }
 
+      if (residentMentionMenuOpen) {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          setResidentMentionSelectedIndex((index) => Math.min(index + 1, residentMentionItems.length - 1));
+          return;
+        }
+        if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          setResidentMentionSelectedIndex((index) => Math.max(index - 1, 0));
+          return;
+        }
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          setResidentMentionDismissed(true);
+          return;
+        }
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const nativeEvent = e.nativeEvent as KeyboardEvent;
+          if (isComposingRef.current || nativeEvent.isComposing || nativeEvent.keyCode === 229) return;
+          e.preventDefault();
+          const item = residentMentionItems[residentMentionSelectedIndex] ?? residentMentionItems[0];
+          if (item) selectResidentMention(item);
+          return;
+        }
+      }
+
       if (slashMenuOpen) {
         if (e.key === 'ArrowDown') {
           e.preventDefault();
@@ -3536,7 +3600,11 @@ export function ChatInput({
       input,
       moveCaretTo,
       pinnedGuide,
+      residentMentionMenuOpen,
+      residentMentionItems,
+      residentMentionSelectedIndex,
       selectSlashItem,
+      selectResidentMention,
       selectedSlashItem,
       hasRunningInput,
       skillTokenRanges,
@@ -3760,6 +3828,15 @@ export function ChatInput({
               t={t}
             />
           )}
+          {residentMentionMenuOpen && (
+            <ResidentMentionPalette
+              items={residentMentionItems}
+              query={residentMention.query}
+              selectedIndex={residentMentionSelectedIndex}
+              onHover={setResidentMentionSelectedIndex}
+              onSelect={selectResidentMention}
+            />
+          )}
 
           {selectedTarget && (
             <div className="flex flex-wrap gap-2 pb-1.5">
@@ -3974,6 +4051,13 @@ export function ChatInput({
             <Textarea
               ref={textareaRef}
               value={input}
+              aria-autocomplete={residentMentionMenuOpen ? 'list' : undefined}
+              aria-haspopup={residentMentionMenuOpen ? 'listbox' : undefined}
+              aria-expanded={residentMentionMenuOpen}
+              aria-controls={residentMentionMenuOpen ? 'chat-resident-mention-menu' : undefined}
+              aria-activedescendant={residentMentionMenuOpen && residentMentionActiveItem
+                ? `chat-resident-mention-option-${residentMentionActiveItem.id}`
+                : undefined}
               onChange={(e) => handleInputChange(e.target.value, (e.nativeEvent as InputEvent).inputType === 'insertFromPaste')}
               onKeyDown={handleKeyDown}
               onSelect={normalizeSelectionAroundSkill}
@@ -4466,10 +4550,11 @@ export function ChatInput({
                     </button>
                     );
                   })}
-                  <details open={!quietKnowledgeOptions} className="border-t border-border" data-testid="chat-knowledge-options">
+                  <details open={!quietKnowledgeOptions} className="group/kadv mt-1 border-t border-[var(--color-chat-tray-border)] pt-1" data-testid="chat-knowledge-options">
                     <summary data-testid="chat-knowledge-options-toggle"
-                      className={cn('cursor-pointer rounded px-2.5 py-2 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring', !quietKnowledgeOptions && 'hidden')}>
-                      {t('composer.knowledgeInteraction.label')} · {t('composer.knowledgeInteraction.off')} · {t('composer.knowledgeProfile.local')}
+                      className={cn('codex-composer-menu__item list-none text-xs text-muted-foreground [&::-webkit-details-marker]:hidden', !quietKnowledgeOptions && 'hidden')}>
+                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/80 transition-transform duration-150 group-open/kadv:rotate-90" aria-hidden="true" />
+                      <span className="min-w-0 flex-1 truncate">{t('composer.knowledgeInteraction.label')} · {t('composer.knowledgeInteraction.off')} · {t('composer.knowledgeProfile.local')}</span>
                     </summary>
                     <div className="grid grid-cols-2 gap-2 px-2.5 py-2.5" data-testid="chat-knowledge-settings">
                     <label className="block text-xs text-muted-foreground">

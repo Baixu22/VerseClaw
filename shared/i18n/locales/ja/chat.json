@@ -1442,6 +1442,14 @@
     "draftCopyValue": "{{value}} をコピー",
     "draftKinds": {
       "session": "会話",
+      "task": "タスク",
+      "agent": "Agent",
+      "knowledge": "ナレッジ",
+      "mcp": "MCP サービス",
+      "cron": "スケジュール済みタスク",
+      "channel": "チャンネル",
+      "panel": "ワークスペースパネル",
+      "route": "アプリページ",
       "path": "ワークスペースのファイル",
       "npm": "npm パッケージ",
       "pypi": "Python パッケージ",
@@ -1459,6 +1467,41 @@
       "website": "ウェブページ",
       "color": "色",
       "size": "サイズ"
+    },
+    "residentTargets": {
+      "knowledgeBot": "ナレッジアシスタント"
+    },
+    "residentRoutes": {
+      "settings.general": "一般設定",
+      "settings.models": "モデル",
+      "settings.capabilities": "機能",
+      "knowledge": "ナレッジ",
+      "task-ledger": "タスク台帳",
+      "observability": "オブザーバビリティ",
+      "cron": "スケジュール済みタスク",
+      "inbox": "受信箱"
+    },
+    "residentPanels": {
+      "review": "コードレビュー",
+      "browser": "ブラウザー",
+      "files": "ファイル",
+      "terminal": "ターミナル",
+      "audit": "監査",
+      "agents": "Agent",
+      "artifact": "成果物"
+    },
+    "residentMentions": {
+      "title": "プロジェクト参照",
+      "subtitle": "ナレッジソース、Agent、タスク、サービス、アプリページ",
+      "menuLabel": "プロジェクト参照",
+      "groups": {
+        "agents": "Agent",
+        "knowledge": "ナレッジ",
+        "tasks": "タスク",
+        "panels": "パネル",
+        "services": "サービス",
+        "routes": "ページ"
+      }
     },
     "editSource": "ソース編集",
     "showReference": "参照を表示",

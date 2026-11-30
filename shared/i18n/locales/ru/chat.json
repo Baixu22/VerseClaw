@@ -1442,6 +1442,14 @@
     "draftCopyValue": "Скопировать {{value}}",
     "draftKinds": {
       "session": "Чат",
+      "task": "Задача",
+      "agent": "Агент",
+      "knowledge": "Знания",
+      "mcp": "Сервис MCP",
+      "cron": "Запланированная задача",
+      "channel": "Канал",
+      "panel": "Панель рабочей области",
+      "route": "Страница приложения",
       "path": "Файл проекта",
       "npm": "Пакет npm",
       "pypi": "Пакет Python",
@@ -1459,6 +1467,41 @@
       "website": "Веб-страница",
       "color": "Цвет",
       "size": "Размеры"
+    },
+    "residentTargets": {
+      "knowledgeBot": "Помощник по знаниям"
+    },
+    "residentRoutes": {
+      "settings.general": "Общие настройки",
+      "settings.models": "Модели",
+      "settings.capabilities": "Возможности",
+      "knowledge": "База знаний",
+      "task-ledger": "Реестр задач",
+      "observability": "Наблюдаемость",
+      "cron": "Запланированные задачи",
+      "inbox": "Входящие"
+    },
+    "residentPanels": {
+      "review": "Проверка кода",
+      "browser": "Браузер",
+      "files": "Файлы",
+      "terminal": "Терминал",
+      "audit": "Аудит",
+      "agents": "Агенты",
+      "artifact": "Артефакты"
+    },
+    "residentMentions": {
+      "title": "Ссылки проекта",
+      "subtitle": "Источники знаний, агенты, задачи, сервисы и страницы приложения",
+      "menuLabel": "Ссылки проекта",
+      "groups": {
+        "agents": "Агенты",
+        "knowledge": "Знания",
+        "tasks": "Задачи",
+        "panels": "Панели",
+        "services": "Сервисы",
+        "routes": "Страницы"
+      }
     },
     "editSource": "Исходник",
     "showReference": "Показать ссылку",

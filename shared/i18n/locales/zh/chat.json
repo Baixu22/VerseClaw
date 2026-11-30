@@ -1442,6 +1442,14 @@
     "draftCopyValue": "复制 {{value}}",
     "draftKinds": {
       "session": "会话",
+      "task": "任务",
+      "agent": "Agent",
+      "knowledge": "知识库",
+      "mcp": "MCP 服务",
+      "cron": "定时任务",
+      "channel": "消息渠道",
+      "panel": "工作区面板",
+      "route": "应用页面",
       "path": "工作区文件",
       "npm": "npm 包",
       "pypi": "Python 包",
@@ -1459,6 +1467,41 @@
       "website": "网页",
       "color": "色值",
       "size": "尺寸"
+    },
+    "residentTargets": {
+      "knowledgeBot": "知识助手"
+    },
+    "residentRoutes": {
+      "settings.general": "常规设置",
+      "settings.models": "模型",
+      "settings.capabilities": "功能",
+      "knowledge": "知识库",
+      "task-ledger": "任务账本",
+      "observability": "可观测性",
+      "cron": "定时任务",
+      "inbox": "收件箱"
+    },
+    "residentPanels": {
+      "review": "代码审查",
+      "browser": "浏览器",
+      "files": "文件",
+      "terminal": "终端",
+      "audit": "审计",
+      "agents": "Agent",
+      "artifact": "产物"
+    },
+    "residentMentions": {
+      "title": "项目引用",
+      "subtitle": "知识来源集、Agent、任务、服务和应用页面",
+      "menuLabel": "项目引用",
+      "groups": {
+        "agents": "Agent",
+        "knowledge": "知识库",
+        "tasks": "任务",
+        "panels": "面板",
+        "services": "服务",
+        "routes": "页面"
+      }
     },
     "editSource": "编辑源码",
     "showReference": "显示引用",
