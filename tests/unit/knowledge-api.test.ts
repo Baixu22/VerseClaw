@@ -1643,29 +1643,15 @@ describe('knowledge host API', () => {
   });
 
   it('aggregates governance quality metrics from audit issues and error-experience counters', async () => {
+    const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+    const workspace = (await getActiveWorkspaceProfile())!;
     const gatewayManager = {
       rpc: vi.fn(async (method: string) => {
         if (method === 'sessions.describe') return { session: { sessionId: '10000000-0000-4000-8000-000000000001' } };
-        if (method === 'wiki.compile') {
-          return {
-            freshnessReports: [
-              { pageId: 'old-1', pagePath: 'old.md', pageTitle: 'Old note', reason: 'Last verified too long ago' },
-            ],
-          };
-        }
-        if (method === 'wiki.lint') {
-          return {
-            provenanceGaps: [
-              { pageId: 'gap-1', pagePath: 'gap.md', pageTitle: 'Gap note', description: 'Missing source refs' },
-            ],
-            danglingPages: [
-              { pageId: 'orphan-1', pagePath: 'orphan.md', pageTitle: 'Orphan note' },
-            ],
-            duplicates: [
-              { topic: 'Duplicate route notes', pageIds: ['dup-a', 'dup-b'] },
-            ],
-          };
-        }
+        if (method === 'wiki.catalog') return { status: 'complete', items: [], coverage: { returned: 0, traversed: 0, total: 0 } };
+        if (method === 'wiki.audit.compile') return { pages: [], contradictionClusters: [], freshnessReports: [] };
+        if (method === 'wiki.audit.lint') return { issues: [], issueCount: 0 };
+        if (method === 'wiki.operations.status') return { status: 'ready', reasons: [], index: { status: 'ready' } };
         throw new Error(`unexpected rpc ${method}`);
       }),
     };
@@ -1677,6 +1663,7 @@ describe('knowledge host API', () => {
       body: 'Route context failures are repeatedly dismissed.',
       kind: 'manual',
       type: 'troubleshooting',
+      workspaceId: workspace.id,
       createdBy: 'user',
       metadata: {
         knowledgeKind: 'error-experience',
@@ -1716,21 +1703,31 @@ describe('knowledge host API', () => {
         },
       },
     });
+    await api.createInboxItem({
+      title: 'Unattributed inbox note',
+      body: 'This retained note has no source link.',
+      kind: 'manual',
+      type: 'source-note',
+      workspaceId: workspace.id,
+      sourceIds: [],
+      sourceRefs: [],
+      createdBy: 'user',
+    });
 
     const result = await api.governanceAudit();
 
     expect(result.success).toBe(true);
     expect(result.summaries).toMatchObject({
-      stale: 1,
-      dangling: 1,
-      duplicates: 1,
+      stale: 0,
+      dangling: 0,
+      duplicates: 0,
       provenanceGaps: 1,
     });
     expect(result.qualityMetrics).toMatchObject({
-      staleCards: 2,
-      duplicateClusters: 1,
+      staleCards: 1,
+      duplicateClusters: 0,
       sourceGaps: 1,
-      unreferencedPages: 1,
+      unreferencedPages: 0,
       lowConfidenceHighHitCards: 1,
       highDismissalCards: 1,
     });
@@ -1739,6 +1736,172 @@ describe('knowledge host API', () => {
       expect.objectContaining({ kind: 'low_confidence_high_hit_cards', count: 1 }),
       expect.objectContaining({ kind: 'high_dismissal_cards', count: 1 }),
     ]));
+    expect(result.checks).toEqual(expect.arrayContaining([
+      expect.objectContaining({ check: 'compile', status: 'completed' }),
+      expect.objectContaining({ check: 'lint', status: 'completed' }),
+    ]));
+    expect(gatewayManager.rpc.mock.calls.map(([method]) => method)).not.toContain('wiki.compile');
+    expect(gatewayManager.rpc.mock.calls.map(([method]) => method)).not.toContain('wiki.lint');
+  });
+
+  it('retains partial reports and reads the latest snapshot without rerunning checks', async () => {
+    const gatewayManager = {
+      rpc: vi.fn(async (method: string) => {
+        if (method === 'sessions.describe') return { session: { sessionId: '10000000-0000-4000-8000-000000000001' } };
+        if (method === 'wiki.catalog') return { status: 'complete', items: [], coverage: { returned: 0, traversed: 0, total: 0 } };
+        if (method === 'wiki.audit.compile') throw new Error('compile preview unavailable');
+        if (method === 'wiki.audit.lint') return { issues: [], issueCount: 0 };
+        if (method === 'wiki.operations.status') return { status: 'degraded', reasons: ['embedding disabled'], index: { status: 'enabled' } };
+        throw new Error(`unexpected rpc ${method}`);
+      }),
+    };
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: gatewayManager as never });
+
+    const fresh = await api.governanceAudit();
+    expect(fresh).toMatchObject({
+      success: true,
+      status: 'partial',
+      sourceMode: 'fresh',
+      reportAvailable: true,
+      checks: expect.arrayContaining([
+        expect.objectContaining({ check: 'compile', status: 'failed', issueCount: null }),
+        expect.objectContaining({ check: 'lint', status: 'completed', issueCount: 0 }),
+      ]),
+      indexHealth: { scope: 'retrieval-only', status: 'degraded' },
+    });
+    const checkCallsBeforeRead = gatewayManager.rpc.mock.calls.filter(([method]) => method === 'wiki.audit.compile' || method === 'wiki.audit.lint').length;
+
+    const latest = await api.getGovernanceAuditReport();
+
+    expect(latest).toMatchObject({ success: true, available: true, report: { sourceMode: 'cached', status: 'partial' } });
+    expect(gatewayManager.rpc.mock.calls.filter(([method]) => method === 'wiki.audit.compile' || method === 'wiki.audit.lint')).toHaveLength(checkCallsBeforeRead);
+  });
+
+  it('binds Source Set reports to the admitted workspace revision', async () => {
+    const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+    const workspaceId = (await getActiveWorkspaceProfile())!.id;
+    const gatewayManager = {
+      rpc: vi.fn(async (method: string) => {
+        if (method === 'sessions.describe') return { session: { sessionId: '10000000-0000-4000-8000-000000000001' } };
+        if (method === 'wiki.catalog') return { status: 'complete', items: [], coverage: { returned: 0, traversed: 0, total: 0 } };
+        if (method === 'wiki.audit.compile') return { pages: [], contradictionClusters: [], freshnessReports: [] };
+        if (method === 'wiki.audit.lint') return { issues: [], issueCount: 0 };
+        if (method === 'wiki.operations.status') return { status: 'ready', reasons: [], index: { status: 'ready' } };
+        throw new Error(`unexpected rpc ${method}`);
+      }),
+    };
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: gatewayManager as never });
+    const sourceSet = await api.saveSourceSet({
+      title: 'Release manuals', sourceRefs: [], metadata: { workspaceId },
+    });
+    const sourceSetId = sourceSet.sourceSet!.id;
+
+    const report = await api.governanceAudit({ scopeKind: 'source-set', sourceSetId, workspaceId });
+    expect(report).toMatchObject({
+      success: true,
+      coverage: { scopeKind: 'source-set', sourceSetId, sourceSetTitle: 'Release manuals', workspaceId },
+    });
+    expect(report.coverage?.sourceSetRevision).toBeTruthy();
+    await expect(api.getGovernanceAuditReport({ scopeKind: 'source-set', sourceSetId, workspaceId }))
+      .resolves.toMatchObject({ success: true, available: true, report: { coverage: { sourceSetId } } });
+
+    await api.saveSourceSet({ id: sourceSetId, title: 'Release manuals v2', sourceRefs: [], metadata: { workspaceId } });
+    await expect(api.getGovernanceAuditReport({ scopeKind: 'source-set', sourceSetId, workspaceId }))
+      .resolves.toMatchObject({ success: true, available: false });
+  });
+
+  it('reads only Source Set members pinned to their admitted Wiki versions', async () => {
+    const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+    const { prepareKnowledgeReadScope } = await import('@electron/services/knowledge-read-scope');
+    const workspaceId = (await getActiveWorkspaceProfile())!.id;
+    const selectedPath = 'entities/selected.md';
+    const unrelatedPath = 'entities/unrelated.md';
+    const contents = new Map([
+      [selectedPath, '---\nid: selected\ntitle: Selected\nupdatedAt: 2020-01-01T00:00:00.000Z\nsourceIds: [manual-1]\n---\n# Selected\n'],
+      [unrelatedPath, '---\nid: unrelated\ntitle: Unrelated\nupdatedAt: 2020-01-01T00:00:00.000Z\nsourceIds: []\n---\n# Unrelated\n'],
+    ]);
+    const rpcCalls: Array<{ method: string; params: Record<string, unknown> }> = [];
+    const gatewayManager = {
+      rpc: vi.fn(async (method: string, params: Record<string, unknown>) => {
+        rpcCalls.push({ method, params });
+        if (method === 'sessions.describe') return { session: { key: params.key, sessionId: 'health-source-set-session' } };
+        if (method === 'wiki.catalog') return {
+          status: 'complete',
+          items: [selectedPath, unrelatedPath].map((id) => ({
+            id, path: id, title: id === selectedPath ? 'Selected' : 'Unrelated', kind: 'documents', revision: 'revision-1',
+            sourceRef: pins.get(id)?.source,
+          })),
+          coverage: { returned: 2, traversed: 2, total: 2 },
+        };
+        if (method === 'wiki.get') {
+          const lookup = params.lookup as string;
+          const identity = params.readIdentity as { workspaceId: string; workspaceDir: string; sessionId: string; agentSessionKey: string };
+          const raw = contents.get(lookup)!;
+          const context = deriveReadAdmissionContext({
+            principalId: 'operator', agentId: 'main', sessionId: identity.sessionId, sessionKey: identity.agentSessionKey,
+            workspaceId: identity.workspaceId, workspaceRootDigest: digestOwnerReadContent(identity.workspaceDir),
+            ownerNamespaces: ['memory-wiki'], policyDigest: digestOwnerReadContent('wiki-policy'),
+            egressProviderRefs: [], expiresAt: new Date(Date.now() + 30_000).toISOString(),
+          });
+          const pin = createOwnerReadSnapshot({
+            raw, startChar: 0, endChar: raw.length, title: lookup === selectedPath ? 'Selected' : 'Unrelated',
+            context, source: { domain: 'wiki', authorityId: 'memory-wiki', namespaceId: 'memory-wiki', subjectId: lookup, revision: 'revision-1' },
+            policy: { status: 'active', trust: 'confirmed', sensitivity: 'workspace', acl: { read: ['operator'] },
+              scope: { workspaceId: context.workspaceId, agentId: 'main' }, retention: { policy: 'source-coupled' }, updatedAt: '2026-11-20T00:00:00Z' },
+          });
+          return { success: true, status: 'active', lookup, title: pin.title, content: pin.content,
+            fromLine: 1, toLine: pin.totalLines, truncated: false, ownerSnapshot: pin, sourceRef: pin.source };
+        }
+        if (method === 'wiki.audit.compile') return {
+          pages: [selectedPath, unrelatedPath].map((relativePath) => ({
+            relativePath, title: relativePath, linkTargets: [], claims: [],
+          })),
+          contradictionClusters: [{ kind: 'claim-id', key: 'shared-claim', label: 'Shared claim',
+            paths: [selectedPath, unrelatedPath] }],
+          freshnessReports: [],
+        };
+        if (method === 'wiki.audit.lint') return { issues: [] };
+        if (method === 'wiki.operations.status') return { status: 'ready', reasons: [], index: { status: 'ready' } };
+        throw new Error(`unexpected RPC ${method}`);
+      }),
+    };
+    const scope = await prepareKnowledgeReadScope(gatewayManager as never, { workspaceId });
+    const pins = new Map<string, ReturnType<typeof createOwnerReadSnapshot>>();
+    for (const relativePath of [selectedPath, unrelatedPath]) {
+      const raw = contents.get(relativePath)!;
+      const context = deriveReadAdmissionContext({
+        principalId: 'operator', agentId: 'main', sessionId: scope.identity.sessionId!, sessionKey: scope.identity.agentSessionKey,
+        workspaceId: scope.identity.workspaceId!, workspaceRootDigest: digestOwnerReadContent(scope.identity.workspaceDir!),
+        ownerNamespaces: ['memory-wiki'], policyDigest: digestOwnerReadContent('wiki-policy'),
+        egressProviderRefs: [], expiresAt: new Date(Date.now() + 30_000).toISOString(),
+      });
+      pins.set(relativePath, createOwnerReadSnapshot({
+        raw, startChar: 0, endChar: raw.length, title: relativePath, context,
+        source: { domain: 'wiki', authorityId: 'memory-wiki', namespaceId: 'memory-wiki', subjectId: relativePath, revision: 'revision-1' },
+        policy: { status: 'active', trust: 'confirmed', sensitivity: 'workspace', acl: { read: ['operator'] },
+          scope: { workspaceId: context.workspaceId, agentId: 'main' }, retention: { policy: 'source-coupled' }, updatedAt: '2026-11-20T00:00:00Z' },
+      }));
+    }
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: gatewayManager as never });
+    const sourceSet = await api.saveSourceSet({
+      title: 'Selected manuals',
+      sourceRefs: [{ id: selectedPath, path: selectedPath, kind: 'wiki', revision: 'revision-1', sourceRef: pins.get(selectedPath)!.source }],
+      metadata: { workspaceId },
+    });
+
+    const report = await api.governanceAudit({ scopeKind: 'source-set', sourceSetId: sourceSet.sourceSet!.id, workspaceId });
+
+    expect(report).toMatchObject({ success: true, coverage: { scopeKind: 'source-set', inspectedDocuments: 1, sourceSetId: sourceSet.sourceSet!.id } });
+    expect(report.issues.every((issue) => !issue.affectedPagePaths.includes(unrelatedPath))).toBe(true);
+    const ownerReads = rpcCalls.filter((call) => call.method === 'wiki.get');
+    expect(ownerReads.length).toBeGreaterThanOrEqual(2);
+    expect(ownerReads.every((call) => call.params.lookup === selectedPath)).toBe(true);
+    for (const call of ownerReads) {
+      expect(call.params.sourceRef).toEqual(pins.get(selectedPath)!.source);
+    }
   });
 
   it('auto-read uses owner admission and rejects raw scores without it', async () => {

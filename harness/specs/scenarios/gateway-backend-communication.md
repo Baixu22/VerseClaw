@@ -136,4 +136,6 @@ Waiting and approval requests raised by this boundary stay fail-closed: an appro
 
 This boundary owns no manual prerequisite: any step that would otherwise need a person is performed by an automated, agent-driven equivalent whose evidence is labelled `driven_by: agent`. A manual verdict is never an acceptance condition for this scenario.
 
+Knowledge Governance health audits travel through typed Host calls. Main captures the workspace and session, pages owner-admitted catalog entries with revision pins, and calls `wiki.audit.compile`, `wiki.audit.lint` and `wiki.operations.status` through the Gateway. Cached report reads perform no checks. Preview compile and lint leave Wiki pages and the existing lint report unchanged, while failed reads and checks remain incomplete coverage.
+
 Executable governance: `node scripts/check-error-governance.mjs` reconciles the surface declared by `harness/specs/rules/error-governance-boundary.md` with `shared/host-api/types.ts`, `electron/main/ipc/host-contract.ts`, `electron/main/ipc/host-invoke.ts`, `src/lib/host-api-client.ts`, `src/lib/error-model.ts` and this scenario. `tests/unit/error-governance-boundary.test.ts` pins the fail-closed waiting decisions and the rejection of each deliberately broken governance axis. The decisions themselves are recorded in `docs/dev/error-governance-decision-record.md`.

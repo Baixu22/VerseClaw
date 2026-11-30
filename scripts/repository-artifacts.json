@@ -2794,7 +2794,8 @@
     "docs/dev/project-rag/INDEX-LIFECYCLE-CONTRACT.md",
     "docs/dev/project-rag/RESEARCH-CONTRACT.md",
     "docs/dev/chat-session-references-design.md",
-    "docs/dev/chat-session-references-acceptance.md"
+    "docs/dev/chat-session-references-acceptance.md",
+    "artifacts/knowledge-bot-health-audit/acceptance-20261130.json"
   ],
   "artifactBatches": {}
 }

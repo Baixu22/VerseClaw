@@ -10,7 +10,7 @@ import {
   buildClaimContradictionClusters,
   collectWikiClaimHealth,
 } from "./claim-health.js";
-import { compileMemoryWikiVault } from "./compile.js";
+import { compileMemoryWikiVault, readPageSummaries } from "./compile.js";
 import type { ResolvedMemoryWikiConfig } from "./config.js";
 import { appendMemoryWikiLog } from "./log.js";
 import { renderWikiMarkdown, type WikiPageSummary } from "./markdown.js";
@@ -373,5 +373,17 @@ export async function lintMemoryWikiVault(
     issues,
     issuesByCategory,
     reportPath,
+  };
+}
+
+export async function previewMemoryWikiLint(config: ResolvedMemoryWikiConfig) {
+  await fs.access(config.vault.path);
+  const pages = await readPageSummaries(config.vault.path);
+  const issues = collectPageIssues(pages);
+  return {
+    vaultRoot: config.vault.path,
+    issueCount: issues.length,
+    issues,
+    issuesByCategory: buildIssuesByCategory(issues),
   };
 }

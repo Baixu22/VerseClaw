@@ -111,6 +111,8 @@ Verse Claw は、組み込み OpenClaw Runtime 上に構築された Electron �
 | Resources / observability | ResourceFabric の操作別レイテンシ基準とメモリ/event-loop 圧力制御、バックグラウンド降載、プロセス追跡、token/cost 上限と回復。Observability ではモデル呼び出し、ツール、エラーを時系列で確認できます。 | [Resources と observability（中国語）](docs/modules/resources-and-observability.md) |
 | Integrations | 15 channel types、Scheduled、Skills/MCP、Inbox、Remote Task、Code Review、VerseConf、media、Billing、Agent Dev | [Integrations（中国語）](docs/modules/integrations-and-surfaces.md) |
 
+ガバナンスの健全性監査では、現在のワークスペースまたはアクセスが許可されたソースセットを選べます。保存済みレポートの読み取りと新しい監査の実行は別操作です。レポートには各チェックの状態、対象範囲、根拠、版、判定基準が表示されます。重複候補、適用条件の違い、古い情報、リンク切れ、出典不足、競合は確認用の結果として表示します。インデックスの状態は検索可用性のみを示します。草稿または提案への受け渡しは、項目ごとの操作を選んだ場合に行います。
+
 詳細 module document は現在 Simplified Chinese で保守されています。source path、API 名、evidence link は言語非依存です。4 つの root README が多言語入口です。
 
 会話本文と入力欄は利用可能な列幅を共有します。進捗説明の後に続くツール操作をグループ化し、初期状態で折りたたみます。折りたたみ時は背景のない操作アイコンと最新の処理を表示し、文字が左から右へ一度現れ、実行中は白い shimmer が続きます。現在実行中の折りたたみ要約だけが Lucide アイコンのアニメーションを再生します。展開時と終了後は静止し、ホバーでは再生しません。動きを減らす設定では文字とアイコンを静止表示します。展開したツールとコマンドは背景、進捗フィル、経過時間と完了マークを備えた呼び出しバーで表示します。アイコンはファイル形式、Git、ブラウザー操作、テスト、ビルド、パッケージ、記憶、データベース、エージェントに対応します。展開すると呼び出し、引数、結果、コマンド出力、ファイル変更を順に確認できます。完了後は静止表示となり、手動の開閉状態を保持します。進捗、最終回答、成果物、応答待ちの要求は引き続き利用できます。長いプレビューは折り返し、コピーには保持された全文を含めます。完了した返信の操作、時刻、トークン使用量も本文に揃えます。

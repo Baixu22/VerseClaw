@@ -1,0 +1,261 @@
+{
+  "schemaVersion": "knowledge-bot-health-audit-evidence/v1",
+  "task": {
+    "id": "TF-0994",
+    "title": "对受托资料做排重、过期和冲突检查"
+  },
+  "candidate": {
+    "baseCommit": "d25ac7fac1c8f7100e392987a005fde702c4b064",
+    "branch": "codex/tf0994-knowledge-health-audit-20261130",
+    "worktree": "D:/ClawX-work/tf0994-knowledge-health-audit-20261130",
+    "sourceManifest": {
+      "algorithm": "sha256",
+      "manifestSha256": "7ff0371fdb60328f7cf9849cc48bc1373964b08f1bb36bd3d50861af8e3d1fdd",
+      "files": [
+        {
+          "path": ".gitignore",
+          "sha256": "d113af2b1d87616daa43c5feba5e53d22b073ff15400d2e49bfebbcdc3b7cfda"
+        },
+        {
+          "path": "docs/modules/knowledge-base.md",
+          "sha256": "8f12c9dd17b0be899bb9fb80f5a931a98c4b67104f9c9fc50a9a770ceabe7b55"
+        },
+        {
+          "path": "electron/services/knowledge-api.ts",
+          "sha256": "5ad1e783186fb379b22635f9ef87f606d423e73bba171db7e5889d1a42ef69be"
+        },
+        {
+          "path": "electron/services/knowledge-catalog.ts",
+          "sha256": "c34369facb465e99ff42b35cb9f626d635f8e6692c4c3360460beefee357726c"
+        },
+        {
+          "path": "electron/services/knowledge-health-audit.ts",
+          "sha256": "cb08c36d62d4d78542b5f4ce29083e7618c84987c038a84ccae965e8d22180bf"
+        },
+        {
+          "path": "harness/specs/tasks/knowledge-bot-health-audit.md",
+          "sha256": "60ed7f16ecc2f97afc8e4045149faf93da2bbb28fe7f05bce8b312cacedeaaf5"
+        },
+        {
+          "path": "openclaw_runtime/extensions/memory-wiki/src/compile.ts",
+          "sha256": "18090030ebdba744e43c118e15629599375f5ceccc558e3c3ff8dd258f0c5ed2"
+        },
+        {
+          "path": "openclaw_runtime/extensions/memory-wiki/src/gateway.ts",
+          "sha256": "a46c7ca60415cc8ebbd69a13e1d1e8695be0e0d761fd32b64ee241fa4fe1a22a"
+        },
+        {
+          "path": "openclaw_runtime/extensions/memory-wiki/src/health-audit-preview.test.ts",
+          "sha256": "19e367c5466134e9199ece4e83f3a5f2c893239b513a24fe96c6009c43504238"
+        },
+        {
+          "path": "openclaw_runtime/extensions/memory-wiki/src/lint.ts",
+          "sha256": "ccd62b41cf6fdc1220c250fe9839271d2c58c19100f0fa92e6df49a3dfcd2306"
+        },
+        {
+          "path": "openclaw_runtime/test/vitest/vitest.extension-active-memory-paths.mjs",
+          "sha256": "397ad7d9ada2975bd282d093342b448cf6b88db067e4868cff5ede055df6c3f9"
+        },
+        {
+          "path": "README.ja-JP.md",
+          "sha256": "ef540ac600901ab5927ea27220cb83b4eb178b3a5630c5d378ea7de58ff2bbec"
+        },
+        {
+          "path": "README.md",
+          "sha256": "68e0ce03c0885388f01a5fa0fbe9890c7f0b1b4be07472d5fb9b9ddb64383c02"
+        },
+        {
+          "path": "README.ru-RU.md",
+          "sha256": "fa6447b969d4df8a7538623a3000e88fb07902ca9fdaed479a4124ca8b982b21"
+        },
+        {
+          "path": "README.zh-CN.md",
+          "sha256": "8fd1a6a23868d0278d2271ba26452098105ab7a159b3b466010706858919e5a8"
+        },
+        {
+          "path": "scripts/repository-artifacts.json",
+          "sha256": "f014be6b3e98876652219a86a2087bb6849a25d5149bb12e540f2495fa1f6103"
+        },
+        {
+          "path": "shared/host-api/contract.ts",
+          "sha256": "bbe27c20b22ed35833f783170c31d042af3e82e208e70064525b576c896a9ca0"
+        },
+        {
+          "path": "shared/i18n/locales/en/knowledge.json",
+          "sha256": "898f53baefb15ba0050352dcea15cb3c43e2d2772bfce3a2a586bd8a96ac4a66"
+        },
+        {
+          "path": "shared/i18n/locales/ja/knowledge.json",
+          "sha256": "ebc46706a166933d12103f975fdfeccf24acca1cba0b950f8498d5924e1168a2"
+        },
+        {
+          "path": "shared/i18n/locales/ru/knowledge.json",
+          "sha256": "e10524a4b02d430a6d30aeccaf4682754a8709c86f63465d20106b373386fa7f"
+        },
+        {
+          "path": "shared/i18n/locales/zh/knowledge.json",
+          "sha256": "e1dc5139bf82ce24a6cc75f4e223fae465257240302205845401a4160353e959"
+        },
+        {
+          "path": "shared/knowledge/catalog.ts",
+          "sha256": "d890fe66664fa15f092a5e5ec98b36140421e4741cb854b8f9f25b7c2b0194c2"
+        },
+        {
+          "path": "src/lib/host-api.ts",
+          "sha256": "c2a7dc4846250e38b4d8d524c02a569532a0fd405fac7de5e812c6069b3a72f1"
+        },
+        {
+          "path": "src/lib/host-api/knowledge/provenance.ts",
+          "sha256": "6ff7941053544f238fddbb55e047713e7f2f70b6da6b6c39f3f2277513d8b68d"
+        },
+        {
+          "path": "src/pages/Knowledge/index.tsx",
+          "sha256": "cf87b99ebdd0c1acb058d70c6d84a1c01b2ba2d94e6f52085c94375603881829"
+        },
+        {
+          "path": "tests/e2e/knowledge-governance-health.spec.ts",
+          "sha256": "dddd222e63629d25f2e93d73599cc9915afb757932783b0c3a87433601690831"
+        },
+        {
+          "path": "tests/unit/knowledge-api.test.ts",
+          "sha256": "a3f0d7857c7eb52f259fa66da7113355b24a956158c21e90843f13258cff67f9"
+        },
+        {
+          "path": "tests/unit/knowledge-health-audit.test.ts",
+          "sha256": "5c4bd51d96cdb261e5520d87e8ae35175e7e9f8410d07fe7f55f9e7c403d32d5"
+        },
+        {
+          "path": "tests/unit/knowledge-page.test.tsx",
+          "sha256": "08e3ffb2bc4d579a35cd6a021ef0629f67ddbff49af01251b007b6a30ad5f6c4"
+        }
+      ],
+      "excludes": [
+        "artifacts/knowledge-bot-health-audit/acceptance-20261130.json"
+      ]
+    },
+    "communicationBaseline": {
+      "commit": "d25ac7fac1c8f7100e392987a005fde702c4b064",
+      "tree": "a1803b262a558f68c0d09943e0da494974057d62",
+      "note": "Comms replay fixtures report the committed baseline candidate. SourceManifest binds the current dirty worktree."
+    }
+  },
+  "provenance": {
+    "driven_by": "agent",
+    "actor": "codex-agent"
+  },
+  "result": "development-verified",
+  "checks": [
+    {
+      "gate": "contract",
+      "command": "node scripts/contract-check.mjs",
+      "result": "passed"
+    },
+    {
+      "gate": "i18n",
+      "command": "node scripts/i18n-lint.mjs",
+      "result": "passed"
+    },
+    {
+      "gate": "typecheck-node",
+      "command": "node_modules/.bin/tsgo --noEmit -p tsconfig.node.json --composite false",
+      "result": "passed"
+    },
+    {
+      "gate": "typecheck-web",
+      "command": "node_modules/.bin/tsgo --noEmit -p tsconfig.web.json --composite false",
+      "result": "passed"
+    },
+    {
+      "gate": "focused-unit-tests",
+      "command": "node_modules/.bin/vitest run tests/unit/knowledge-health-audit.test.ts tests/unit/knowledge-api.test.ts tests/unit/knowledge-page.test.tsx --maxWorkers=2",
+      "result": "passed",
+      "passed": 126,
+      "failed": 0
+    },
+    {
+      "gate": "memory-wiki-preview",
+      "command": "openclaw_runtime/scripts/run-vitest.mjs run --config test/vitest/vitest.extension-active-memory.config.ts extensions/memory-wiki/src/health-audit-preview.test.ts",
+      "result": "passed",
+      "passed": 1,
+      "failed": 0,
+      "assertion": "Compile and lint previews preserve vault files and the existing lint report."
+    },
+    {
+      "gate": "harness-context",
+      "command": "node harness/src/cli.mjs context --spec harness/specs/tasks/knowledge-bot-health-audit.md",
+      "result": "passed"
+    },
+    {
+      "gate": "harness-validate",
+      "command": "node harness/src/cli.mjs validate --spec harness/specs/tasks/knowledge-bot-health-audit.md",
+      "result": "passed"
+    },
+    {
+      "gate": "harness-dry-run",
+      "command": "node harness/src/cli.mjs run --spec harness/specs/tasks/knowledge-bot-health-audit.md --dry-run",
+      "result": "passed",
+      "report": "artifacts/harness/latest.md"
+    },
+    {
+      "gate": "comms-replay",
+      "command": "node scripts/comms/replay.mjs",
+      "result": "passed",
+      "report": "artifacts/comms/current-metrics.json"
+    },
+    {
+      "gate": "comms-compare",
+      "command": "node scripts/comms/compare.mjs",
+      "result": "passed",
+      "report": "artifacts/comms/compare-report.md"
+    },
+    {
+      "gate": "vite-electron-build",
+      "command": "node --max-old-space-size=6144 ./node_modules/vite/bin/vite.js build",
+      "result": "passed"
+    },
+    {
+      "gate": "knowledge-governance-e2e",
+      "command": "node_modules/.bin/playwright test tests/e2e/knowledge-governance-health.spec.ts --workers=1",
+      "result": "passed",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "gate": "diff-check",
+      "command": "git diff --check",
+      "result": "passed"
+    },
+    {
+      "gate": "eslint-changed-source",
+      "command": "node_modules/.bin/eslint <changed-source-and-test-files> --max-warnings 0",
+      "result": "passed",
+      "excludedPage": "src/pages/Knowledge/index.tsx",
+      "excludedPageResult": "two pre-existing React Hook warnings remain",
+      "baselineWarnings": 6,
+      "currentWarnings": 2,
+      "introducedWarnings": 0
+    },
+    {
+      "gate": "typecheck-tests",
+      "command": "node_modules/.bin/tsgo --noEmit -p tsconfig.test.json --composite false",
+      "result": "passed"
+    },
+    {
+      "gate": "typecheck-openclaw-extensions",
+      "command": "node_modules/.bin/tsgo --noEmit -p test/tsconfig/tsconfig.extensions.test.json --composite false",
+      "workingDirectory": "openclaw_runtime",
+      "result": "passed"
+    }
+  ],
+  "testedBehavior": [
+    "Health findings remain previews, and an explicit handoff opens a target-aware proposal flow.",
+    "Loading the latest report performs no new health checks.",
+    "Source Set audit reads only admitted members with their owner version pins and rejects a report after the set revision changes.",
+    "Failed compile or lint checks remain incomplete instead of becoming zero-issue results.",
+    "Memory Wiki preview compile and lint leave vault source files and the existing lint report unchanged."
+  ],
+  "execution": {
+    "installedDependenciesReused": true,
+    "note": "The pnpm wrapper aborted before test startup because its preflight attempted shared node_modules cleanup without a TTY. Validation used the worktree's direct installed CLIs."
+  }
+}

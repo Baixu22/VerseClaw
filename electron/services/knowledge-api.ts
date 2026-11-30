@@ -9,6 +9,8 @@ import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import type { GatewayManager } from '../gateway/manager';
 import { expandPath, getDataDir, getOpenClawConfigDir, getOpenClawRuntimeDir } from '../utils/paths';
 import { isRecord } from './payload-utils';
+import { createKnowledgeCatalog, type CatalogRecord } from './knowledge-catalog';
+import type { CatalogCandidate, CatalogPage, KnowledgeCatalogEntry, KnowledgeCatalogKind, KnowledgeCatalogReadResult } from '../../shared/knowledge/catalog';
 import { logger } from '../utils/logger';
 import { readJsonAtomic, writeJsonAtomic } from '../utils/atomic-write';
 import { rotateLogIfNeeded } from '../utils/log-retention';
@@ -43,7 +45,7 @@ import { isRuntimeLineage } from '../../openclaw_runtime/src/runtime-core/lineag
 import { readBoundedKnowledgePage, retrieveSelectedSourceSetEvidence } from './knowledge-source-set-answer';
 import { excerptFromSelection, unavailableQuestionTarget, validateQuestionTarget } from './knowledge-question-target';
 import type { KnowledgeQuestionTarget } from '../../shared/host-api/contract';
-import { prepareKnowledgeReadScope, assertKnowledgeReadScopeCurrent } from './knowledge-read-scope';
+import { captureKnowledgeReadScope, prepareKnowledgeReadScope, assertKnowledgeReadScopeCurrent } from './knowledge-read-scope';
 import { normalizeSourceRefV2, isOwnerReadSnapshotV1, evaluateOwnerReadSnapshot, matchOwnerReadPin, type SourceRefV2 } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
 import { isMemorySourceRef } from '../../shared/knowledge/memory';
 import { getExplicitKnowledgeOwner, isExperienceSourceRef, type ExperienceRetrieveResult } from '../../shared/knowledge/experience';
@@ -138,14 +140,16 @@ import type {
   KnowledgeRouteCandidateGroup,
   KnowledgeRouteCandidateGroupKey,
   KnowledgeStewardTriage,
-  KnowledgeGovernanceIssue,
   KnowledgeGovernanceResult,
+  KnowledgeGovernanceAuditPayload,
+  KnowledgeGovernanceAuditReportPayload,
+  KnowledgeGovernanceAuditReportResult,
+  KnowledgeHealthCheckStatus,
+  KnowledgeHealthIndexStatus,
   KnowledgeErrorExperienceCard,
   KnowledgeErrorExperienceEffectivenessAction,
   KnowledgeErrorGuardSignal,
   KnowledgeRetrievalDiagnostics,
-  KnowledgeCompileResult,
-  KnowledgeLintResult,
   KnowledgeListWatchedDirectoryEventsPayload,
   KnowledgeWatchedDirectoryConfig,
   KnowledgeWatchedDirectoryEvent,
@@ -156,10 +160,18 @@ import {
   updateErrorExperienceEffectiveness,
 } from '../../shared/knowledge/error-experience';
 import { aggregateKnowledgeQualityMetrics } from '../../shared/knowledge/quality-metrics';
+import {
+  buildKnowledgeHealthAuditDraft,
+  type KnowledgeHealthAuditCheckResult,
+  type KnowledgeHealthAuditItem,
+} from './knowledge-health-audit';
 
 const DEFAULT_MAX_FILES = 80;
 const DEFAULT_MAX_BYTES_PER_FILE = 512 * 1024;
 const MAX_IMPORT_FILES = 250;
+const MAX_HEALTH_AUDIT_ITEMS = 200;
+const HEALTH_AUDIT_PAGE_SIZE = 40;
+const HEALTH_AUDIT_READ_CONCURRENCY = 8;
 const MAX_IMPORT_BYTES_PER_FILE = 2 * 1024 * 1024;
 const MAX_DIRECTORY_DEPTH = 8;
 
@@ -953,6 +965,113 @@ async function fileExistsOrNull(targetPath: string): Promise<boolean> {
 
 function getKnowledgeDir(): string {
   return join(getOpenClawConfigDir(), 'knowledge');
+}
+
+function knowledgeHealthAuditReportPath(workspaceId: string, scopeKey: string): string {
+  const workspaceKey = createHash('sha256').update(workspaceId).digest('hex');
+  const scopeDigest = createHash('sha256').update(scopeKey).digest('hex');
+  return join(getKnowledgeDir(), 'health-audit', `${workspaceKey}.${scopeDigest}.json`);
+}
+
+function knowledgeAuditFrontmatter(content: string): Record<string, unknown> | null {
+  const match = content.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u);
+  if (!match) return {};
+  try {
+    const value = parseYaml(match[1]);
+    return isRecord(value) ? value : {};
+  } catch {
+    return null;
+  }
+}
+
+function knowledgeAuditStrings(value: unknown): string[] {
+  if (typeof value === 'string' && value.trim()) return [value.trim()];
+  if (Array.isArray(value)) return value.flatMap(knowledgeAuditStrings);
+  return [];
+}
+
+function knowledgeAuditItemFromRead(
+  entry: KnowledgeCatalogEntry,
+  read: KnowledgeCatalogReadResult,
+  expectedContentDigest?: string,
+): KnowledgeHealthAuditItem | null {
+  const targetKind = entry.kind === 'documents' ? 'wiki-page'
+    : entry.kind === 'drafts' ? 'draft'
+      : entry.kind === 'inbox' ? 'inbox' : null;
+  if (!targetKind || !read.success || read.status !== 'read' || typeof read.content !== 'string' || read.range?.truncated) return null;
+  if (expectedContentDigest && read.auditMetadata?.contentDigest !== expectedContentDigest) return null;
+  const frontmatter = knowledgeAuditFrontmatter(read.content);
+  if (!frontmatter) return null;
+  const claimConditions = Array.isArray(frontmatter.claims)
+    ? frontmatter.claims.flatMap((claim) => isRecord(claim)
+      ? [...knowledgeAuditStrings(claim.applicability), ...knowledgeAuditStrings(claim.conditions), ...knowledgeAuditStrings(claim.appliesTo)]
+      : [])
+    : [];
+  const applicability = [
+    ...(read.auditMetadata?.applicability ?? []),
+    ...knowledgeAuditStrings(frontmatter.applicability),
+    ...knowledgeAuditStrings(frontmatter.conditions),
+    ...knowledgeAuditStrings(frontmatter.appliesTo),
+    ...claimConditions,
+  ];
+  const sourceRefs = Array.isArray(read.sourceRefs) ? read.sourceRefs : [];
+  const frontmatterSourceRefs = Array.isArray(frontmatter.sourceRefs)
+    ? frontmatter.sourceRefs.flatMap((sourceRef) => isRecord(sourceRef) && typeof sourceRef.id === 'string' ? [sourceRef.id] : [])
+    : [];
+  const sourceIds = [
+    ...(read.auditMetadata?.sourceIds ?? []),
+    ...knowledgeAuditStrings(frontmatter.sourceIds),
+    ...frontmatterSourceRefs,
+    ...sourceRefs.map((sourceRef) => sourceRef.id),
+  ];
+  const expiresAt = read.auditMetadata?.expiresAt
+    ?? [frontmatter.expiresAt, frontmatter.expiresOn, frontmatter.validUntil].flatMap(knowledgeAuditStrings)[0];
+  const updatedAt = entry.updatedAt ?? knowledgeAuditStrings(frontmatter.updatedAt)[0];
+  return {
+    targetKind,
+    targetId: entry.id,
+    title: read.entry?.title ?? entry.title,
+    body: read.content,
+    ...(entry.path || targetKind === 'wiki-page' ? { path: entry.path ?? entry.id } : {}),
+    version: entry.revision,
+    ...(updatedAt ? { updatedAt } : {}),
+    sourceIds: [...new Set(sourceIds)],
+    applicability,
+    ...(expiresAt ? { expiresAt } : {}),
+  };
+}
+
+function knowledgeHealthIndexStatusFromSnapshot(
+  snapshot: Record<string, unknown> | undefined,
+  error?: string,
+): KnowledgeHealthIndexStatus {
+  if (!snapshot) {
+    return {
+      scope: 'retrieval-only',
+      status: 'unavailable',
+      summary: 'Retrieval status unavailable',
+      ...(error ? { detail: error } : {}),
+      note: 'Retrieval availability only. This status does not represent Knowledge governance findings.',
+    };
+  }
+  const index = isRecord(snapshot.index) ? snapshot.index : {};
+  const vector = isRecord(snapshot.vector) ? snapshot.vector : {};
+  const embedding = isRecord(snapshot.embedding) ? snapshot.embedding : {};
+  const rawStatus = typeof snapshot.status === 'string' ? snapshot.status : 'unknown';
+  const status: KnowledgeHealthIndexStatus['status'] = rawStatus === 'ready' ? 'ready'
+    : rawStatus === 'disabled' ? 'unavailable' : 'degraded';
+  const reasons = Array.isArray(snapshot.reasons) ? snapshot.reasons.filter((reason): reason is string => typeof reason === 'string') : [];
+  return {
+    scope: 'retrieval-only',
+    status,
+    ...(typeof index.status === 'string' ? { indexState: index.status } : {}),
+    ...(typeof vector.status === 'string' ? { vectorState: vector.status } : {}),
+    ...(typeof embedding.status === 'string' ? { embeddingState: embedding.status } : {}),
+    ...(typeof index.lastIndexedAt === 'string' ? { lastIndexedAt: index.lastIndexedAt } : {}),
+    summary: `Retrieval ${status}`,
+    ...(reasons.length ? { detail: reasons.join('; ') } : {}),
+    note: 'Retrieval availability only. This status does not represent Knowledge governance findings.',
+  };
 }
 
 function getDraftsDir(): string {
@@ -2146,7 +2265,7 @@ function errorExperienceFromMetadata(metadata: unknown): KnowledgeErrorExperienc
   return normalizeErrorExperienceCard(record.errorExperience);
 }
 
-async function listErrorExperienceTargets(): Promise<Array<{
+async function listErrorExperienceTargets(workspaceId?: string): Promise<Array<{
   targetKind: 'inbox' | 'draft';
   targetId: string;
   sourceRefs: KnowledgeSourceRef[];
@@ -2154,11 +2273,13 @@ async function listErrorExperienceTargets(): Promise<Array<{
 }>> {
   const [inbox, drafts] = await Promise.all([listInboxRecords(), listDraftRecords()]);
   return [
-    ...inbox.flatMap((item) => {
+    ...inbox.filter((item) => workspaceId === undefined || item.workspaceId === workspaceId
+      || item.sourceRefs.some((sourceRef) => isRecord(sourceRef) && sourceRef.workspaceId === workspaceId)).flatMap((item) => {
       const card = errorExperienceFromMetadata(item.metadata);
       return card ? [{ targetKind: 'inbox' as const, targetId: item.id, sourceRefs: item.sourceRefs, card }] : [];
     }),
-    ...drafts.flatMap((draft) => {
+    ...drafts.filter((draft) => workspaceId === undefined || draft.workspaceId === workspaceId
+      || draft.sourceRefs.some((sourceRef) => isRecord(sourceRef) && sourceRef.workspaceId === workspaceId)).flatMap((draft) => {
       const card = errorExperienceFromMetadata(draft.metadata);
       return card ? [{ targetKind: 'draft' as const, targetId: draft.id, sourceRefs: draft.sourceRefs, card }] : [];
     }),
@@ -3435,6 +3556,254 @@ export function createKnowledgeApi({
       await waitForRetrievalOperation(assertKnowledgeReadScopeCurrent(gatewayManager, scope), signal);
       return page;
     } });
+
+  const listCatalogRecords = async (kind: KnowledgeCatalogKind): Promise<CatalogRecord[]> => {
+    if (kind === 'documents') return [];
+    if (kind === 'source-sets') {
+      const directory = getSourceSetsDir();
+      const names = await readdir(directory).catch(() => []);
+      const records = await Promise.all(names
+        .filter((name) => name.endsWith('.json'))
+        .map((name) => readJsonFile(join(directory, name), hasSourceSetShape)));
+      return records
+        .filter((record): record is KnowledgeSourceSet => record !== null)
+        .sort((left, right) => left.id.localeCompare(right.id));
+    }
+
+    const recordKind = kind === 'inbox' ? 'inbox' : 'draft';
+    const canonical: CatalogRecord[] = (getGovernanceStore()?.listCandidates({ recordKind }) ?? [])
+      .map((record) => recordKind === 'inbox' ? inboxFromGovernanceCandidate(record) : draftFromGovernanceCandidate(record));
+    const directory = recordKind === 'inbox' ? getInboxDir() : getDraftsDir();
+    const legacyNames = existsSync(governanceMigrationPath()) ? [] : await readdir(directory).catch(() => []);
+    const legacy = await Promise.all(legacyNames
+      .filter((name) => name.endsWith('.json'))
+      .map((name) => recordKind === 'inbox'
+        ? readJsonFile(join(directory, name), hasInboxShape)
+        : readJsonFile(join(directory, name), hasDraftShape)));
+    const canonicalIds = new Set(canonical.map((record) => record.id));
+    const legacyRecords = legacy.filter(
+      (record): record is KnowledgeInboxItem | KnowledgeDraft =>
+        record !== null && !canonicalIds.has(record.id),
+    );
+    return [...legacyRecords, ...canonical].sort((left, right) => left.id.localeCompare(right.id));
+  };
+
+  const readCatalogRecord = async (kind: KnowledgeCatalogKind, id: string): Promise<CatalogRecord | null> => {
+    if (!id.trim() || kind === 'documents') return null;
+    if (kind === 'source-sets') {
+      const sourceSet = await readSourceSet(id);
+      return sourceSet?.id === id ? sourceSet : null;
+    }
+    if (/[\/\\:]/u.test(id) || id === '.' || id === '..') return null;
+    const recordKind = kind === 'inbox' ? 'inbox' : 'draft';
+    const canonical = getGovernanceStore()?.getCandidate(id);
+    if (canonical?.recordKind === recordKind) {
+      return recordKind === 'inbox' ? inboxFromGovernanceCandidate(canonical) : draftFromGovernanceCandidate(canonical);
+    }
+    if (existsSync(governanceMigrationPath())) return null;
+    return recordKind === 'inbox'
+      ? readJsonFile(getInboxPath(id), hasInboxShape)
+      : readJsonFile(getDraftPath(id), hasDraftShape);
+  };
+
+  const catalogRecordRevision = (record: CatalogRecord) =>
+    createHash('sha256').update(JSON.stringify(record)).digest('hex');
+
+  const catalogKeys = async (kind: KnowledgeCatalogKind, step: () => Promise<void>): Promise<CatalogCandidate[]> => {
+    const candidates: CatalogCandidate[] = [];
+    for (const record of await listCatalogRecords(kind)) {
+      await step();
+      candidates.push({ id: record.id, revision: catalogRecordRevision(record) });
+    }
+    return candidates;
+  };
+
+  const catalogScope = async (payload: { workspaceId?: string }) => {
+    const scope = await captureKnowledgeReadScope(gatewayManager, payload);
+    if (!scope.identity.workspaceId) throw Error('Knowledge workspace unavailable');
+    return scope;
+  };
+  const catalogApi = createKnowledgeCatalog({
+    keys: catalogKeys,
+    version: async (kind, id) => {
+      const record = await readCatalogRecord(kind, id);
+      return record ? catalogRecordRevision(record) : null;
+    },
+    record: readCatalogRecord,
+    assertCurrent: scope => assertKnowledgeReadScopeCurrent(gatewayManager, scope),
+    documents: async (payload, scope) => {
+      const page = await rpc<CatalogPage<KnowledgeCatalogEntry>>('wiki.catalog', {
+        ...(payload.cursor ? { cursor: payload.cursor } : {}), pageSize: payload.pageSize, scanBudget: payload.scanBudget,
+        readIdentity: scope.identity,
+      }, 30_000);
+      await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+      return page;
+    },
+    readRef: async (ref, scope) => {
+      const pin = ref.sourceRef;
+      // Legacy saved digests cover the first 80-line source-set read.
+      const lineCount = ref.contentDigest ? 80 : 1;
+      const result: Record<string, unknown> = isMemorySourceRef(pin) || isExperienceSourceRef(pin) ? await readPinnedOwnerSource(pin, scope)
+        : await rpc<Record<string, unknown>>('wiki.get', { lookup: ref.path || ref.id, corpus: 'wiki', exactPath: true, lineCount,
+          ...(pin ? { sourceRef: pin } : {}), readIdentity: scope.identity }, 30_000);
+      await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+      const snapshot = result.ownerSnapshot;
+      if (result.success === false || result.status === 'denied' || !isOwnerReadSnapshotV1(snapshot)
+          || scope.identity.workspaceId && snapshot.context.workspaceId !== scope.identity.workspaceId
+          || scope.identity.sessionId && snapshot.context.sessionId !== scope.identity.sessionId
+          || scope.identity.agentSessionKey && snapshot.context.sessionKey !== scope.identity.agentSessionKey
+          || evaluateOwnerReadSnapshot(snapshot, snapshot.context) || pin && matchOwnerReadPin(snapshot, pin)
+          || !pin && snapshot.source.subjectId !== (ref.path || ref.id).replaceAll('\\', '/')
+          || ref.revision && ref.revision !== snapshot.source.revision
+          || ref.contentDigest && ref.contentDigest !== snapshot.contentDigest) return null;
+      const { locator: _locator, ...subject } = snapshot.source;
+      const sourceRef = pin?.locator || ref.contentDigest ? snapshot.source : subject;
+      return { ...ref, path: snapshot.source.subjectId, revision: snapshot.source.revision, sourceRef };
+    },
+    readDocument: async (entry, scope) => {
+      const pin = normalizeSourceRefV2(entry.sourceRef);
+      if (!pin || pin.domain !== 'wiki' || pin.subjectId !== entry.id || pin.revision !== entry.revision)
+        return { success: false, status: 'skipped' };
+      const result = await rpc<Record<string, unknown>>('wiki.get', {
+        lookup: entry.id, sourceRef: pin, corpus: 'wiki', lineCount: 200, readIdentity: scope.identity,
+      }, 30_000);
+      await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+      const snapshot = result.ownerSnapshot;
+      if (result.success === false || result.status === 'denied' || !isOwnerReadSnapshotV1(snapshot)
+          || scope.identity.workspaceId && snapshot.context.workspaceId !== scope.identity.workspaceId
+          || scope.identity.sessionId && snapshot.context.sessionId !== scope.identity.sessionId
+          || scope.identity.agentSessionKey && snapshot.context.sessionKey !== scope.identity.agentSessionKey
+          || evaluateOwnerReadSnapshot(snapshot, snapshot.context) || matchOwnerReadPin(snapshot, pin))
+        return { success: false, status: 'skipped' };
+      return { success: true, status: 'read',
+        entry: { id: entry.id, kind: 'documents', title: snapshot.title, path: entry.id, revision: pin.revision, sourceRef: snapshot.source },
+        content: snapshot.content, range: { fromLine: snapshot.source.locator!.startLine, toLine: snapshot.source.locator!.endLine,
+          truncated: snapshot.truncated }, auditMetadata: { contentDigest: snapshot.contentDigest } };
+    },
+  });
+
+  const collectHealthAuditItems = async (
+    scope: Awaited<ReturnType<typeof catalogScope>>,
+    sourceSetMembers?: ReadonlyMap<string, KnowledgeSourceRef>,
+    initialSkippedItems = 0,
+  ) => {
+    const items: KnowledgeHealthAuditItem[] = [];
+    let skippedItems = initialSkippedItems;
+    let scannedEntries = 0;
+    let limited = false;
+    let status: KnowledgeHealthCheckStatus = 'completed';
+    let error: string | undefined;
+
+    const kinds = sourceSetMembers ? ['documents'] as const : ['documents', 'drafts', 'inbox'] as const;
+    for (const kind of kinds) {
+      let cursor: string | undefined;
+      const seenCursors = new Set<string>();
+      while (true) {
+        const remaining = MAX_HEALTH_AUDIT_ITEMS - scannedEntries;
+        if (remaining <= 0) {
+          limited = true;
+          break;
+        }
+
+        let page: Awaited<ReturnType<typeof catalogApi.list>>;
+        try {
+          page = await catalogApi.list({
+            kind,
+            ...(cursor ? { cursor } : {}),
+            pageSize: Math.min(HEALTH_AUDIT_PAGE_SIZE, remaining),
+            scanBudget: Math.min(MAX_HEALTH_AUDIT_ITEMS, remaining),
+            workspaceId: scope.identity.workspaceId,
+          }, scope);
+        } catch (readError) {
+          status = 'failed';
+          error = sanitizeUiErrorText(readError);
+          limited = true;
+          break;
+        }
+
+        const entries = page.items.slice(0, remaining);
+        scannedEntries += entries.length;
+        const admittedEntries: Array<{ entry: KnowledgeCatalogEntry; memberRef?: KnowledgeSourceRef }> = entries.flatMap((entry) => {
+          if (!sourceSetMembers) return [{ entry }];
+          const aliases = [entry.id, entry.path, entry.sourceRef?.subjectId]
+            .flatMap((value) => typeof value === 'string' ? [value.replaceAll('\\', '/')] : []);
+          const memberRef = aliases.map((alias) => sourceSetMembers.get(alias)).find(Boolean);
+          return memberRef ? [{ entry, memberRef }] : [];
+        });
+        for (let offset = 0; offset < admittedEntries.length; offset += HEALTH_AUDIT_READ_CONCURRENCY) {
+          const batch = admittedEntries.slice(offset, offset + HEALTH_AUDIT_READ_CONCURRENCY);
+          const reads = await Promise.all(batch.map(async ({ entry, memberRef }) => {
+            if (memberRef && ((memberRef.revision && memberRef.revision !== entry.sourceRef?.revision)
+              || (memberRef.contentDigest && !memberRef.sourceRef))) return null;
+            try {
+              return await catalogApi.read({
+                entry: {
+                  id: entry.id,
+                  kind: entry.kind,
+                  revision: entry.revision,
+                  ...((memberRef?.sourceRef ?? entry.sourceRef) ? { sourceRef: memberRef?.sourceRef ?? entry.sourceRef } : {}),
+                },
+                workspaceId: scope.identity.workspaceId,
+              }, scope);
+            } catch {
+              return null;
+            }
+          }));
+          for (let index = 0; index < batch.length; index++) {
+            const { entry, memberRef } = batch[index];
+            const item = reads[index]
+              ? knowledgeAuditItemFromRead(entry, reads[index]!, memberRef?.contentDigest)
+              : null;
+            if (!item) {
+              skippedItems++;
+              limited = true;
+              status = 'failed';
+              error ??= memberRef?.contentDigest && !memberRef.sourceRef
+                ? 'A Source Set content digest could not be verified with an owner revision pin.'
+                : 'One or more admitted catalog entries could not be read at the selected revision.';
+            } else {
+              items.push(item);
+            }
+          }
+        }
+
+        if (page.status === 'preparing' || page.status === 'restart-required') {
+          status = 'failed';
+          error = page.reason ?? `Knowledge catalog is ${page.status}.`;
+          limited = true;
+          break;
+        }
+        if (page.cursor) {
+          if (scannedEntries >= MAX_HEALTH_AUDIT_ITEMS) {
+            limited = true;
+            break;
+          }
+          if (seenCursors.has(page.cursor)) {
+            status = 'failed';
+            error = 'Knowledge catalog repeated a pagination cursor.';
+            limited = true;
+            break;
+          }
+          seenCursors.add(page.cursor);
+          cursor = page.cursor;
+          continue;
+        }
+        if (page.status !== 'complete') {
+          status = 'failed';
+          error = page.reason ?? 'Knowledge catalog returned incomplete coverage.';
+          limited = true;
+        }
+        break;
+      }
+      if (status === 'failed' && error) break;
+      if (scannedEntries >= MAX_HEALTH_AUDIT_ITEMS) {
+        limited = true;
+        break;
+      }
+    }
+
+    return { items, skippedItems, limited, status, error };
+  };
 
   async function buildAnswerFromSourceSet(input: {
     target?: KnowledgeQuestionTarget;
@@ -6184,125 +6553,277 @@ export function createKnowledgeApi({
       return { success: true, receipts: await listOperationReceipts() };
     },
 
-    governanceAudit: async (): Promise<KnowledgeGovernanceResult> => {
-      let compileResult: KnowledgeCompileResult | null = null;
-      let lintResult: KnowledgeLintResult | null = null;
+    governanceAudit: async (payload?: KnowledgeGovernanceAuditPayload): Promise<KnowledgeGovernanceResult> => {
+      const checkedAt = nowIso();
+      let scope: Awaited<ReturnType<typeof catalogScope>>;
       try {
-        compileResult = await rpc<KnowledgeCompileResult>('wiki.compile', {}, 120_000);
-      } catch { /* ignore */ }
+        scope = await catalogScope({
+          ...(typeof payload?.workspaceId === 'string' ? { workspaceId: payload.workspaceId } : {}),
+        });
+      } catch (error) {
+        const detail = sanitizeUiErrorText(error);
+        const indexHealth = knowledgeHealthIndexStatusFromSnapshot(undefined, detail);
+        const audit = buildKnowledgeHealthAuditDraft({
+          workspaceId: null,
+          checkedAt,
+          catalogStatus: 'unavailable',
+          catalogError: detail,
+          compile: { status: 'unavailable', error: detail },
+          lint: { status: 'unavailable', error: detail },
+          indexHealth,
+          items: [],
+          skippedItems: 0,
+          limited: false,
+        });
+        return { success: true, ...audit, sourceMode: 'fresh', reportAvailable: false, reportPersisted: false };
+      }
+      const workspaceId = scope.identity.workspaceId;
+      if (!workspaceId) {
+        const detail = 'Knowledge workspace unavailable';
+        const audit = buildKnowledgeHealthAuditDraft({
+          workspaceId: null,
+          checkedAt,
+          catalogStatus: 'unavailable',
+          catalogError: detail,
+          compile: { status: 'unavailable', error: detail },
+          lint: { status: 'unavailable', error: detail },
+          indexHealth: knowledgeHealthIndexStatusFromSnapshot(undefined, detail),
+          items: [],
+          skippedItems: 0,
+          limited: false,
+        });
+        return { success: true, ...audit, sourceMode: 'fresh', reportAvailable: false, reportPersisted: false };
+      }
+
+      const scopeKind = payload?.scopeKind === 'source-set' ? 'source-set' : 'project';
+      const sourceSetId = scopeKind === 'source-set' ? getString(payload?.sourceSetId) : undefined;
+      if (scopeKind === 'source-set' && !sourceSetId) {
+        const detail = 'sourceSetId is required for a source-set audit';
+        const audit = buildKnowledgeHealthAuditDraft({
+          scopeKind,
+          workspaceId,
+          checkedAt,
+          catalogStatus: 'unavailable',
+          catalogError: detail,
+          compile: { status: 'skipped' },
+          lint: { status: 'skipped' },
+          indexHealth: knowledgeHealthIndexStatusFromSnapshot(undefined, detail),
+          items: [],
+          skippedItems: 0,
+          limited: false,
+        });
+        return { success: true, ...audit, sourceMode: 'fresh', reportAvailable: false, reportPersisted: false };
+      }
+      let sourceSetTitle: string | undefined;
+      let sourceSetRevision: string | undefined;
+      let sourceSetMembers: Map<string, KnowledgeSourceRef> | undefined;
+      let skippedSourceSetMembers = 0;
+      if (sourceSetId) {
+        try {
+          let cursor: string | undefined;
+          let sourceSetEntry: KnowledgeCatalogEntry | undefined;
+          const seenCursors = new Set<string>();
+          while (!sourceSetEntry) {
+            const page = await catalogApi.list({ kind: 'source-sets', ...(cursor ? { cursor } : {}),
+              pageSize: HEALTH_AUDIT_PAGE_SIZE, scanBudget: MAX_HEALTH_AUDIT_ITEMS, workspaceId }, scope);
+            sourceSetEntry = page.items.find((entry) => entry.id === sourceSetId);
+            if (sourceSetEntry || !page.cursor || seenCursors.has(page.cursor)) break;
+            seenCursors.add(page.cursor);
+            cursor = page.cursor;
+          }
+          if (!sourceSetEntry) throw new Error('The selected source set is unavailable in this workspace.');
+          const sourceSetRead = await catalogApi.read({
+            entry: { id: sourceSetEntry.id, kind: 'source-sets', revision: sourceSetEntry.revision }, workspaceId,
+          }, scope);
+          if (!sourceSetRead.success || sourceSetRead.status !== 'read') {
+            throw new Error('The selected source set could not be admitted for this workspace.');
+          }
+          sourceSetTitle = sourceSetEntry.title;
+          sourceSetRevision = sourceSetEntry.revision;
+          sourceSetMembers = new Map();
+          for (const memberRef of sourceSetRead.memberRefs ?? []) {
+            if (memberRef.kind && memberRef.kind !== 'wiki'
+              || memberRef.sourceRef && memberRef.sourceRef.domain !== 'wiki') {
+              skippedSourceSetMembers++;
+              continue;
+            }
+            const aliases = [memberRef.id, memberRef.path, memberRef.sourceRef?.subjectId]
+              .flatMap((value) => typeof value === 'string' && value.trim() ? [value.replaceAll('\\', '/')] : []);
+            if (!aliases.length) {
+              skippedSourceSetMembers++;
+              continue;
+            }
+            for (const alias of aliases) sourceSetMembers.set(alias, memberRef);
+          }
+        } catch (error) {
+          const detail = sanitizeUiErrorText(error);
+          const audit = buildKnowledgeHealthAuditDraft({
+            scopeKind,
+            workspaceId,
+            sourceSetId,
+            sourceSetTitle,
+            sourceSetRevision,
+            checkedAt,
+            catalogStatus: 'unavailable',
+            catalogError: detail,
+            compile: { status: 'skipped' },
+            lint: { status: 'skipped' },
+            indexHealth: knowledgeHealthIndexStatusFromSnapshot(undefined, detail),
+            items: [],
+            skippedItems: 0,
+            limited: false,
+          });
+          return { success: true, ...audit, sourceMode: 'fresh', reportAvailable: false, reportPersisted: false };
+        }
+      }
+
+      const catalog = await collectHealthAuditItems(scope, sourceSetMembers, skippedSourceSetMembers);
+      const readCheck = async (method: 'wiki.audit.compile' | 'wiki.audit.lint', timeoutMs: number): Promise<KnowledgeHealthAuditCheckResult> => {
+        try {
+          const result = await rpc<Record<string, unknown>>(method, { readIdentity: scope.identity }, timeoutMs);
+          await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+          if (result.success === false) {
+            return { status: 'failed', error: sanitizeUiErrorText(result.error ?? `${method} failed`) };
+          }
+          return { status: 'completed', result };
+        } catch (error) {
+          return { status: 'failed', error: sanitizeUiErrorText(error) };
+        }
+      };
+      const [compile, lint, indexResult] = await Promise.all([
+        readCheck('wiki.audit.compile', 120_000),
+        readCheck('wiki.audit.lint', 60_000),
+        rpc<RetrievalCapabilitySnapshotV1>('wiki.operations.status', { readIdentity: scope.identity }, 12_000)
+          .then(async (snapshot) => {
+            await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+            return knowledgeHealthIndexStatusFromSnapshot(snapshot as unknown as Record<string, unknown>);
+          })
+          .catch((error) => knowledgeHealthIndexStatusFromSnapshot(undefined, sanitizeUiErrorText(error))),
+      ]);
+
       try {
-        lintResult = await rpc<KnowledgeLintResult>('wiki.lint', {}, 60_000);
-      } catch { /* ignore */ }
-
-      const issues: KnowledgeGovernanceIssue[] = [];
-      const summaries = { contradictions: 0, stale: 0, dangling: 0, duplicates: 0, provenanceGaps: 0 };
-      const now = nowIso();
-
-      // Extract contradictions from compile result
-      if (compileResult?.contradictionClusters) {
-        const clusters = Array.isArray(compileResult.contradictionClusters) ? compileResult.contradictionClusters as unknown[] : [];
-        for (const cluster of clusters) {
-          const details = cluster as Record<string, unknown>;
-          const ids = (Array.isArray(details.claimIds) ? details.claimIds : []).filter(Boolean);
-          summaries.contradictions++;
-          issues.push({
-            id: `gov_contradiction_${summaries.contradictions}`,
-            category: 'contradiction',
-            severity: 'error',
-            title: typeof details.topic === 'string' ? details.topic : 'Contradictory claims',
-            description: typeof details.description === 'string' ? details.description : `${ids.length} contradictory claim(s) detected`,
-            affectedPageIds: ids as string[],
-            affectedPagePaths: ids as string[],
-            detectedAt: now,
-          });
-        }
+        await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+      } catch (error) {
+        const detail = sanitizeUiErrorText(error);
+        const unavailableIndex = knowledgeHealthIndexStatusFromSnapshot(undefined, detail);
+        const audit = buildKnowledgeHealthAuditDraft({
+          workspaceId: scope.identity.workspaceId ?? null,
+          checkedAt,
+          catalogStatus: 'unavailable',
+          catalogError: detail,
+          compile: { status: 'unavailable', error: detail },
+          lint: { status: 'unavailable', error: detail },
+          indexHealth: unavailableIndex,
+          items: [],
+          skippedItems: 0,
+          limited: false,
+        });
+        return { success: true, ...audit, sourceMode: 'fresh', reportAvailable: false, reportPersisted: false };
       }
 
-      // Extract stale/outdated signals from compile result
-      if (compileResult?.freshnessReports) {
-        const freshReports = Array.isArray(compileResult.freshnessReports) ? compileResult.freshnessReports as unknown[] : [];
-        for (const report of freshReports) {
-          summaries.stale++;
-          issues.push({
-            id: `gov_stale_${summaries.stale}`,
-            category: 'stale',
-            severity: 'warning',
-            title: getString((report as any).pageTitle) ?? 'Stale knowledge',
-            description: getString((report as any).reason) ?? `Last updated ${getString((report as any).lastUpdated) ?? 'unknown'}`,
-            affectedPageIds: [getString((report as any).pageId) ?? ''].filter(Boolean),
-            affectedPagePaths: [getString((report as any).pagePath) ?? ''].filter(Boolean),
-            detectedAt: now,
-          });
-        }
-      }
-
-      // Extract provenance gaps from lint result
-      if (lintResult?.provenanceGaps) {
-        const gaps = Array.isArray(lintResult.provenanceGaps) ? lintResult.provenanceGaps as unknown[] : [];
-        for (const gap of gaps) {
-          summaries.provenanceGaps++;
-          issues.push({
-            id: `gov_provenance_${summaries.provenanceGaps}`,
-            category: 'provenance_gap',
-            severity: 'warning',
-            title: getString((gap as any).pageTitle) ?? 'Missing provenance',
-            description: getString((gap as any).description) ?? 'No evidence chain found',
-            affectedPageIds: [getString((gap as any).pageId) ?? ''].filter(Boolean),
-            affectedPagePaths: [getString((gap as any).pagePath) ?? ''].filter(Boolean),
-            detectedAt: now,
-          });
-        }
-      }
-
-      // Extract dangling/duplicate from lint result
-      if (lintResult?.danglingPages) {
-        const dangling = Array.isArray(lintResult.danglingPages) ? lintResult.danglingPages as unknown[] : [];
-        for (const d of dangling) {
-          summaries.dangling++;
-          issues.push({
-            id: `gov_dangling_${summaries.dangling}`,
-            category: 'dangling',
-            severity: 'info',
-            title: getString((d as any).pageTitle) ?? 'Isolated page',
-            description: getString((d as any).description) ?? 'No incoming or outgoing links',
-            affectedPageIds: [getString((d as any).pageId) ?? ''].filter(Boolean),
-            affectedPagePaths: [getString((d as any).pagePath) ?? ''].filter(Boolean),
-            detectedAt: now,
-          });
-        }
-      }
-
-      if (lintResult?.duplicates) {
-        const dups = Array.isArray(lintResult.duplicates) ? lintResult.duplicates as unknown[] : [];
-        for (const dup of dups) {
-          summaries.duplicates++;
-          issues.push({
-            id: `gov_duplicate_${summaries.duplicates}`,
-            category: 'duplicate',
-            severity: 'warning',
-            title: getString((dup as any).topic) ?? 'Duplicate content',
-            description: getString((dup as any).description) ?? `${(Array.isArray((dup as any).pageIds) ? (dup as any).pageIds : []).length} pages with overlapping content`,
-            affectedPageIds: (Array.isArray((dup as any).pageIds) ? (dup as any).pageIds : []) as string[],
-            affectedPagePaths: (Array.isArray((dup as any).pageIds) ? (dup as any).pageIds : []) as string[],
-            detectedAt: now,
-          });
-        }
-      }
-
-      // Sort: errors first, then warnings, then info
-      const severityOrder: Record<string, number> = { error: 0, warning: 1, info: 2 };
-      issues.sort((a, b) => (severityOrder[a.severity] ?? 9) - (severityOrder[b.severity] ?? 9));
+      const audit = buildKnowledgeHealthAuditDraft({
+        scopeKind,
+        workspaceId: scope.identity.workspaceId ?? null,
+        sourceSetId,
+        sourceSetTitle,
+        sourceSetRevision,
+        checkedAt,
+        catalogStatus: catalog.status,
+        catalogError: catalog.error,
+        compile,
+        lint,
+        indexHealth: indexResult,
+        items: catalog.items,
+        skippedItems: catalog.skippedItems,
+        limited: catalog.limited,
+      });
       const qualityMetrics = aggregateKnowledgeQualityMetrics({
-        summaries,
-        issues,
-        errorExperienceCards: (await listErrorExperienceTargets()).map((target) => ({
+        summaries: audit.summaries,
+        issues: audit.issues,
+        errorExperienceCards: (await listErrorExperienceTargets(scope.identity.workspaceId)).map((target) => ({
           id: `${target.targetKind}:${target.targetId}`,
           card: target.card,
         })),
       });
+      const reportId = randomUUID();
+      const report: KnowledgeGovernanceResult = {
+        success: true,
+        reportId,
+        sourceMode: 'fresh',
+        reportAvailable: true,
+        reportPersisted: true,
+        ...audit,
+        qualityMetrics,
+      };
+      const reportScopeKey = sourceSetId ? `source-set:${sourceSetId}` : 'project';
+      const reportPath = knowledgeHealthAuditReportPath(workspaceId, reportScopeKey);
+      try {
+        await mkdir(dirname(reportPath), { recursive: true });
+        await writeJsonAtomic(reportPath, report);
+      } catch {
+        report.reportPersisted = false;
+        report.status = report.status === 'completed' ? 'partial' : report.status;
+      }
+      await appendAudit({
+        type: 'governance_audit',
+        reportId,
+        status: report.status,
+        issueCount: report.issues.length,
+        workspaceId,
+        persisted: report.reportPersisted,
+      }).catch(() => undefined);
+      return report;
+    },
 
-      await appendAudit({ type: 'governance_audit', issues: issues.length, contradictions: summaries.contradictions, stale: summaries.stale, dangling: summaries.dangling, duplicates: summaries.duplicates, provenanceGaps: summaries.provenanceGaps, qualityMetrics: qualityMetrics.metrics.length });
-      return { success: true, runAt: now, issues, summaries, qualityMetrics };
+    getGovernanceAuditReport: async (payload?: KnowledgeGovernanceAuditReportPayload): Promise<KnowledgeGovernanceAuditReportResult> => {
+      try {
+        const scopeKind = payload?.scopeKind === 'source-set' ? 'source-set' : 'project';
+        const sourceSetId = scopeKind === 'source-set' ? getString(payload?.sourceSetId) : undefined;
+        if (scopeKind === 'source-set' && !sourceSetId) {
+          return { success: false, available: false, error: 'sourceSetId is required for a source-set report' };
+        }
+        const scope = await catalogScope({
+          ...(typeof payload?.workspaceId === 'string' ? { workspaceId: payload.workspaceId } : {}),
+        });
+        const workspaceId = scope.identity.workspaceId;
+        if (!workspaceId) return { success: true, available: false };
+        let currentSourceSetRevision: string | undefined;
+        if (sourceSetId) {
+          let cursor: string | undefined;
+          let entry: KnowledgeCatalogEntry | undefined;
+          const seenCursors = new Set<string>();
+          while (!entry) {
+            const page = await catalogApi.list({ kind: 'source-sets', ...(cursor ? { cursor } : {}),
+              pageSize: HEALTH_AUDIT_PAGE_SIZE, scanBudget: MAX_HEALTH_AUDIT_ITEMS, workspaceId }, scope);
+            entry = page.items.find((candidate) => candidate.id === sourceSetId);
+            if (entry || !page.cursor || seenCursors.has(page.cursor)) break;
+            seenCursors.add(page.cursor);
+            cursor = page.cursor;
+          }
+          if (!entry) return { success: true, available: false };
+          const read = await catalogApi.read({
+            entry: { id: entry.id, kind: 'source-sets', revision: entry.revision }, workspaceId,
+          }, scope);
+          if (!read.success || read.status !== 'read') return { success: true, available: false };
+          currentSourceSetRevision = entry.revision;
+        }
+        const reportScopeKey = sourceSetId ? `source-set:${sourceSetId}` : 'project';
+        const reportPath = knowledgeHealthAuditReportPath(workspaceId, reportScopeKey);
+        const report = (await readJsonAtomic<KnowledgeGovernanceResult | null>(reportPath, { fallback: null })).data;
+        await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+        if (!report || report.coverage?.workspaceId !== workspaceId
+          || report.coverage.scopeKind !== scopeKind || report.coverage.sourceSetId !== sourceSetId
+          || report.coverage.sourceSetRevision !== currentSourceSetRevision) {
+          return { success: true, available: false };
+        }
+        return {
+          success: true,
+          available: true,
+          report: { ...report, sourceMode: 'cached', reportAvailable: true, reportPersisted: true },
+        };
+      } catch (error) {
+        return { success: true, available: false, error: sanitizeUiErrorText(error) };
+      }
     },
 
     listSourceConnectors: async () => {

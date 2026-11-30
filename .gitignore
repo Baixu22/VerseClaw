@@ -2826,6 +2826,7 @@ openclaw_runtime/_tmp_*
 !/docs/dev/project-rag/RESEARCH-CONTRACT.md
 !/docs/dev/chat-session-references-design.md
 !/docs/dev/chat-session-references-acceptance.md
+!/artifacts/knowledge-bot-health-audit/acceptance-20261130.json
 # END reviewed repository inputs
 
 # Ephemeral command and acceptance runs remain local unless curated elsewhere.

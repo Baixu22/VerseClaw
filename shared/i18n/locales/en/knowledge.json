@@ -746,7 +746,95 @@
     "allClear": "All Clear",
     "allClearHint": "No governance issues detected. Run a health check to verify.",
     "lintComplete": "Lint complete",
-    "compileComplete": "Compile complete"
+    "compileComplete": "Compile complete",
+    "healthAudit": {
+      "scopeLabel": "Scope",
+      "projectScope": "Current workspace",
+      "loadLatest": "Read latest report",
+      "noPreviousReport": "No saved health report exists for this workspace.",
+      "title": "Knowledge health audit",
+      "runAt": "Checked {{time}}",
+      "status": {
+        "completed": "Complete",
+        "partial": "Partial",
+        "unavailable": "Unavailable"
+      },
+      "sourceMode": {
+        "fresh": "New run",
+        "cached": "Saved report"
+      },
+      "reportNotSaved": "The report is available for this session but could not be saved for later reading.",
+      "coverage": "Checked {{documents}} pages, {{drafts}} drafts, and {{inbox}} inbox items. Skipped {{skipped}}.",
+      "limited": "Coverage is limited.",
+      "criteriaTitle": "Audit criteria",
+      "criteria": {
+        "exactDuplicateDigest": "Exact duplicates use a normalized content SHA-256 digest.",
+        "conditionAwareNoAutoMerge": "Different applicability conditions stay separate and are never merged automatically.",
+        "nearDuplicateMethod": "Near-duplicate candidates use normalized token, CJK bigram, and trigram Jaccard similarity.",
+        "nearDuplicateThreshold": "Similarity threshold {{threshold}}.",
+        "staleDays": "Stale after {{days}} days.",
+        "indexHealthRetrievalOnly": "Index health describes retrieval availability only.",
+        "sha256-normalized-content": "Normalized content SHA-256 digest.",
+        "same-body-applicability-differs": "Same content digest with different applicability conditions.",
+        "lexical-similarity-candidate": "Lexical similarity candidate for manual verification.",
+        "no-source-identifiers": "No source IDs are recorded.",
+        "stale-days": "Last update is older than {{days}} days.",
+        "expiry-timestamp": "Expiry timestamp has passed.",
+        "isolated-admitted-links": "No incoming or outgoing links among admitted pages.",
+        "wiki-compiler-claim-conflict": "Wiki compiler found conflicting claim values.",
+        "wiki-compiler-freshness": "Wiki compiler freshness check.",
+        "wiki-lint-broken-link": "Wiki lint found a broken link.",
+        "wiki-lint-missing-evidence": "Wiki lint found missing evidence or provenance.",
+        "wiki-lint-claim-conflict": "Wiki lint found a claim conflict."
+      },
+      "checkStatus": {
+        "completed": "Complete",
+        "failed": "Failed",
+        "unavailable": "Unavailable",
+        "skipped": "Skipped"
+      },
+      "checks": {
+        "duplicates": "Duplicates",
+        "stale": "Stale items",
+        "broken_references": "Broken references",
+        "missing_sources": "Missing sources",
+        "conflicts": "Conflicts",
+        "compile": "Compile preview",
+        "lint": "Lint preview",
+        "index_health": "Retrieval index"
+      },
+      "indexHealth": "Retrieval index status",
+      "indexStatus": {
+        "ready": "Ready",
+        "degraded": "Degraded",
+        "unavailable": "Unavailable"
+      },
+      "indexNote": "This reports retrieval availability, not Knowledge governance health.",
+      "issueKinds": {
+        "exact_duplicate": "Exact duplicate",
+        "same_body_different_conditions": "Same content, different conditions",
+        "near_duplicate": "Near-duplicate candidate",
+        "broken_reference": "Broken reference",
+        "isolated_page": "Isolated page",
+        "missing_source": "Missing source",
+        "expired": "Expired item",
+        "stale": "Stale item",
+        "real_conflict": "Conflicting claims"
+      },
+      "similarityScore": "Similarity {{score}}",
+      "reviewRequired": "Review required",
+      "affectedItems": "affected item(s)",
+      "evidence": "Evidence",
+      "version": "Version",
+      "applicability": "Applies to",
+      "moreEvidence": "{{count}} more item(s)",
+      "handoff": {
+        "proposal": "Prepare proposal",
+        "draft": "Prepare draft",
+        "review_only": "Open review"
+      },
+      "handoffReason": "Review requested for {{kind}}."
+    }
   },
   "dialogs": {
     "pickFiles": "Import knowledge files",

@@ -555,6 +555,8 @@ export type {
   KnowledgeApplyReviewedChangeResult,
   KnowledgeChangeOperation,
   KnowledgeGovernanceReceipt,
+  KnowledgeGovernanceIssue,
+  KnowledgeGovernanceResult,
   KnowledgeAnswerFromSourceSetResult,
   KnowledgeCompileResult,
   KnowledgeArtifactType,

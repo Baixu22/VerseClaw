@@ -33,6 +33,8 @@ import {
   type KnowledgeGovernanceReceipt,
   type KnowledgeReviewBundle,
   type KnowledgeDraftType,
+  type KnowledgeGovernanceIssue,
+  type KnowledgeGovernanceResult,
   type KnowledgeInboxItem,
   type KnowledgeOkfConcept,
   type KnowledgeOkfValidationResult,
@@ -438,7 +440,10 @@ export function Knowledge() {
   const [okfValidation, setOkfValidation] = useState<KnowledgeOkfValidationResult | null>(null);
   const [selectedOkfConceptIds, setSelectedOkfConceptIds] = useState<Set<string>>(() => new Set());
   const [governanceRunning, setGovernanceRunning] = useState(false);
-  const [governanceIssues, setGovernanceIssues] = useState<any[]>([]);
+  const [governanceIssues, setGovernanceIssues] = useState<KnowledgeGovernanceIssue[]>([]);
+  const [governanceAuditReport, setGovernanceAuditReport] = useState<KnowledgeGovernanceResult | null>(null);
+  const [governanceReportUnavailable, setGovernanceReportUnavailable] = useState(false);
+  const [governanceAuditScope, setGovernanceAuditScope] = useState('project');
   const [governanceContradictions, setGovernanceContradictions] = useState(0);
   const [governanceStale, setGovernanceStale] = useState(0);
   const [governanceDangling, setGovernanceDangling] = useState(0);
@@ -813,26 +818,93 @@ export function Knowledge() {
     }
   }, [runtimeShadowKey, t]);
 
+  const applyGovernanceAuditReport = useCallback((report: KnowledgeGovernanceResult) => {
+    setGovernanceAuditReport(report);
+    setGovernanceReportUnavailable(false);
+    setGovernanceIssues(report.issues ?? []);
+    setGovernanceContradictions(report.summaries.contradictions ?? 0);
+    setGovernanceStale(report.summaries.stale ?? 0);
+    setGovernanceDangling(report.summaries.dangling ?? 0);
+    setGovernanceQualityMetrics(report.qualityMetrics ?? null);
+    setGovernanceLastChecked(report.runAt ?? null);
+  }, []);
+
   const runGovernanceChecks = useCallback(async () => {
     setGovernanceRunning(true);
     try {
-      const result = await hostApi.knowledge.governanceAudit();
-      if (result.success && 'issues' in result) {
-        const issues = (result as any).issues ?? [];
-        const summaries = (result as any).summaries ?? { contradictions: 0, stale: 0, dangling: 0, duplicates: 0, provenanceGaps: 0 };
-        setGovernanceIssues(issues);
-        setGovernanceContradictions(summaries.contradictions ?? 0);
-        setGovernanceStale(summaries.stale ?? 0);
-        setGovernanceDangling(summaries.dangling ?? 0);
-        setGovernanceQualityMetrics((result as { qualityMetrics?: KnowledgeQualityMetrics }).qualityMetrics ?? null);
-        setGovernanceLastChecked((result as any).runAt ?? null);
+      const selectedSourceSet = sourceSets.find((sourceSet) => sourceSet.id === governanceAuditScope);
+      const result = await hostApi.knowledge.governanceAudit({
+        scopeKind: selectedSourceSet ? 'source-set' : 'project',
+        workspaceId: sourceWorkspace?.id ?? null,
+        ...(selectedSourceSet ? { sourceSetId: selectedSourceSet.id } : {}),
+      });
+      if (!result.success) throw new Error(result.error || t('errors.action'));
+      applyGovernanceAuditReport(result);
+    } catch {
+      toast.error(t('errors.action'));
+    } finally {
+      setGovernanceRunning(false);
+    }
+  }, [applyGovernanceAuditReport, governanceAuditScope, sourceSets, sourceWorkspace?.id, t]);
+
+  const loadLatestGovernanceReport = useCallback(async () => {
+    setGovernanceRunning(true);
+    try {
+      const selectedSourceSet = sourceSets.find((sourceSet) => sourceSet.id === governanceAuditScope);
+      const result = await hostApi.knowledge.getGovernanceAuditReport({
+        scopeKind: selectedSourceSet ? 'source-set' : 'project',
+        workspaceId: sourceWorkspace?.id ?? null,
+        ...(selectedSourceSet ? { sourceSetId: selectedSourceSet.id } : {}),
+      });
+      if (!result.success) throw new Error(result.error || t('errors.action'));
+      if (result.available && result.report) {
+        applyGovernanceAuditReport(result.report);
+      } else {
+        setGovernanceAuditReport(null);
+        setGovernanceIssues([]);
+        setGovernanceQualityMetrics(null);
+        setGovernanceLastChecked(null);
+        setGovernanceReportUnavailable(true);
       }
     } catch {
       toast.error(t('errors.action'));
     } finally {
       setGovernanceRunning(false);
     }
-  }, [t]);
+  }, [applyGovernanceAuditReport, governanceAuditScope, sourceSets, sourceWorkspace?.id, t]);
+
+  const handoffGovernanceIssue = useCallback((issue: KnowledgeGovernanceIssue) => {
+    const handoff = issue.handoff;
+    if (!handoff) return;
+    if (handoff.recommendedFlow === 'proposal' && handoff.targetKind === 'wiki-page') {
+      const pageIds = (issue.evidence ?? [])
+        .filter((entry) => entry.targetKind === 'wiki-page')
+        .map((entry) => entry.targetId);
+      setLifecycleOperation(handoff.operation === 'merge' ? 'merge' : 'update');
+      setLifecycleTarget(handoff.targetId);
+      setLifecycleMergeSource(pageIds.find((id) => id !== handoff.targetId) ?? '');
+      setLifecycleTitle(handoff.targetTitle);
+      setLifecycleBody('');
+      setLifecycleReason(t('governance.healthAudit.handoffReason', {
+        kind: t(`governance.healthAudit.issueKinds.${issue.kind ?? 'stale'}`),
+      }));
+      setWorkbenchTab('review');
+      return;
+    }
+    if (handoff.targetKind === 'inbox') {
+      setSelectedInboxId(handoff.targetId);
+      setWorkbenchTab('inbox');
+      return;
+    }
+    if (handoff.targetKind === 'draft' && drafts.some((draft) => draft.id === handoff.targetId)) {
+      openReviewItem({ kind: 'draft', id: handoff.targetId });
+      return;
+    }
+    setDraftTitle(handoff.targetTitle);
+    setDraftBody('');
+    setDraftSources(handoff.targetId);
+    setWorkbenchTab('drafts');
+  }, [drafts, openReviewItem, t]);
 
   const runLint = useCallback(async () => {
     setGovernanceRunning(true);
@@ -2793,6 +2865,23 @@ export function Knowledge() {
               <KnowledgeGovernance>
                 {/* Run buttons */}
                 <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="knowledge-health-audit-scope" className="text-xs text-muted-foreground">
+                      {t('governance.healthAudit.scopeLabel')}
+                    </Label>
+                    <select
+                      id="knowledge-health-audit-scope"
+                      value={governanceAuditScope}
+                      onChange={(event) => setGovernanceAuditScope(event.target.value)}
+                      className="h-8 max-w-64 rounded-lg border border-border/60 bg-surface-input px-2 text-xs"
+                      data-testid="knowledge-health-audit-scope"
+                    >
+                      <option value="project">{t('governance.healthAudit.projectScope')}</option>
+                      {sourceSets.map((sourceSet) => (
+                        <option key={sourceSet.id} value={sourceSet.id}>{sourceSet.title}</option>
+                      ))}
+                    </select>
+                  </div>
                   <Button
                     onClick={() => void runGovernanceChecks()}
                     disabled={governanceRunning}
@@ -2803,6 +2892,17 @@ export function Knowledge() {
                   >
                     {governanceRunning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
                     {t('governance.runHealthCheck')}
+                  </Button>
+                  <Button
+                    onClick={() => void loadLatestGovernanceReport()}
+                    disabled={governanceRunning}
+                    variant="outline"
+                    size="sm"
+                    className="h-8 gap-1.5 rounded-lg border-border/60 px-3 text-xs font-medium text-foreground/80 shadow-none hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5"
+                    data-testid="knowledge-governance-load-latest"
+                  >
+                    <History className="h-3.5 w-3.5" />
+                    {t('governance.healthAudit.loadLatest')}
                   </Button>
                   <Button
                     onClick={() => void runLint()}
@@ -2828,6 +2928,90 @@ export function Knowledge() {
                     <span className="text-xs text-muted-foreground">{t('governance.checking')}</span>
                   )}
                 </div>
+
+                {governanceReportUnavailable && !governanceAuditReport && (
+                  <div className="rounded-lg border border-border/60 bg-surface-input px-3 py-2 text-xs text-muted-foreground" role="status" data-testid="knowledge-health-audit-no-report">
+                    {t('governance.healthAudit.noPreviousReport')}
+                  </div>
+                )}
+
+                {governanceAuditReport && (
+                  <section className="space-y-3 rounded-xl border border-border/60 bg-surface-input p-4" data-testid="knowledge-health-audit-report">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h4 className="text-sm font-semibold">{t('governance.healthAudit.title')}</h4>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {t('governance.healthAudit.runAt', { time: new Date(governanceAuditReport.runAt).toLocaleString() })}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge variant="outline" data-testid="knowledge-health-audit-status">
+                          {t(`governance.healthAudit.status.${governanceAuditReport.status ?? 'unavailable'}`)}
+                        </Badge>
+                        {governanceAuditReport.sourceMode ? (
+                          <Badge variant="outline">{t(`governance.healthAudit.sourceMode.${governanceAuditReport.sourceMode}`)}</Badge>
+                        ) : null}
+                      </div>
+                    </div>
+                    {governanceAuditReport.reportPersisted === false && (
+                      <p className="text-xs text-amber-700 dark:text-amber-400">{t('governance.healthAudit.reportNotSaved')}</p>
+                    )}
+                    {governanceAuditReport.coverage && (
+                      <div className="text-xs text-muted-foreground" data-testid="knowledge-health-audit-coverage">
+                        {t('governance.healthAudit.coverage', {
+                          documents: governanceAuditReport.coverage.inspectedDocuments,
+                          drafts: governanceAuditReport.coverage.inspectedDrafts,
+                          inbox: governanceAuditReport.coverage.inspectedInboxItems,
+                          skipped: governanceAuditReport.coverage.skippedItems,
+                        })}
+                        {governanceAuditReport.coverage.limited ? (
+                          <span className="ml-2 text-amber-700 dark:text-amber-400">{t('governance.healthAudit.limited')}</span>
+                        ) : null}
+                      </div>
+                    )}
+                    {governanceAuditReport.coverage?.criteria && (
+                      <details className="text-xs text-muted-foreground" data-testid="knowledge-health-audit-criteria">
+                        <summary className="cursor-pointer font-medium">{t('governance.healthAudit.criteriaTitle')}</summary>
+                        <ul className="mt-2 list-inside list-disc space-y-1">
+                          <li>{t('governance.healthAudit.criteria.exactDuplicateDigest')}</li>
+                          {governanceAuditReport.coverage.criteria.conditionAwareNoAutoMerge ? (
+                            <li>{t('governance.healthAudit.criteria.conditionAwareNoAutoMerge')}</li>
+                          ) : null}
+                          <li>{t('governance.healthAudit.criteria.nearDuplicateMethod')}</li>
+                          <li>{t('governance.healthAudit.criteria.nearDuplicateThreshold', { threshold: governanceAuditReport.coverage.criteria.nearDuplicateThreshold })}</li>
+                          <li>{t('governance.healthAudit.criteria.staleDays', { days: governanceAuditReport.coverage.criteria.staleDaysThreshold })}</li>
+                          <li>{t('governance.healthAudit.criteria.indexHealthRetrievalOnly')}</li>
+                        </ul>
+                      </details>
+                    )}
+                    <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+                      {(governanceAuditReport.checks ?? []).map((check) => (
+                        <div key={check.check} className="rounded-lg border border-border/50 bg-background p-3" data-testid={`knowledge-health-check-${check.check}`}>
+                          <div className="flex items-start justify-between gap-2">
+                            <span className="text-xs font-semibold">{t(`governance.healthAudit.checks.${check.check}`)}</span>
+                            <span className="text-2xs text-muted-foreground">{t(`governance.healthAudit.checkStatus.${check.status}`)}</span>
+                          </div>
+                          <div className="mt-2 text-xl font-semibold tabular-nums">
+                            {check.issueCount === null ? '—' : check.issueCount}
+                          </div>
+                          {check.error ? <p className="mt-1 text-2xs text-muted-foreground">{check.error}</p> : null}
+                        </div>
+                      ))}
+                    </div>
+                    {governanceAuditReport.indexHealth && (
+                      <div className="rounded-lg border border-border/50 bg-background px-3 py-2" data-testid="knowledge-health-audit-index-status">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs font-semibold">{t('governance.healthAudit.indexHealth')}</span>
+                          <span className="text-2xs text-muted-foreground">
+                            {t(`governance.healthAudit.indexStatus.${governanceAuditReport.indexHealth.status}`)}
+                          </span>
+                        </div>
+                        <p className="mt-1 text-xs text-muted-foreground">{governanceAuditReport.indexHealth.summary}</p>
+                        <p className="mt-1 text-2xs text-muted-foreground">{t('governance.healthAudit.indexNote')}</p>
+                      </div>
+                    )}
+                  </section>
+                )}
 
                 {/* Health summary cards */}
                 <div className="grid gap-3 sm:grid-cols-3">
@@ -3048,15 +3232,58 @@ export function Knowledge() {
                             </span>
                             <div className="min-w-0">
                               <div className="truncate text-xs font-semibold text-foreground">{issue.title}</div>
-                              <div className="truncate text-tiny text-muted-foreground">{issue.description}</div>
+                              {issue.kind ? (
+                                <div className="text-tiny text-muted-foreground">
+                                  {t(`governance.healthAudit.issueKinds.${issue.kind}`)}
+                                  {issue.similarityScore !== undefined ? ` · ${t('governance.healthAudit.similarityScore', { score: issue.similarityScore.toFixed(2) })}` : null}
+                                  {issue.requiresVerification ? ` · ${t('governance.healthAudit.reviewRequired')}` : null}
+                                </div>
+                              ) : (
+                                <div className="truncate text-tiny text-muted-foreground">{issue.description}</div>
+                              )}
+                              {issue.kind && issue.criterion ? (
+                                <div className="mt-1 text-2xs text-muted-foreground">
+                                  {t(`governance.healthAudit.criteria.${issue.criterion}`, {
+                                    threshold: governanceAuditReport?.coverage?.criteria.nearDuplicateThreshold ?? 0.45,
+                                    days: governanceAuditReport?.coverage?.criteria.staleDaysThreshold ?? 30,
+                                  })}
+                                </div>
+                              ) : null}
                               {issue.affectedPageIds.length > 0 && (
                                 <div className="mt-1 text-2xs text-muted-foreground/60">
-                                  {issue.category} — {issue.affectedPageIds.length} page(s)
+                                  {issue.affectedPageIds.length} · {t('governance.healthAudit.affectedItems')}
                                 </div>
                               )}
+                              {issue.evidence?.length ? (
+                                <details className="mt-1 text-2xs text-muted-foreground">
+                                  <summary className="cursor-pointer">{t('governance.healthAudit.evidence')}</summary>
+                                  <div className="mt-1 space-y-1">
+                                    {issue.evidence.slice(0, 4).map((evidence) => (
+                                      <div key={`${evidence.targetKind}:${evidence.targetId}`} className="rounded bg-background/70 px-2 py-1">
+                                        <span className="font-medium">{evidence.title}</span>
+                                        {evidence.version ? <span> · {t('governance.healthAudit.version')}: {evidence.version}</span> : null}
+                                        {evidence.applicability?.length ? <div>{t('governance.healthAudit.applicability')}: {evidence.applicability.join(' · ')}</div> : null}
+                                        {evidence.excerpt ? <div className="mt-1 line-clamp-2">{evidence.excerpt}</div> : null}
+                                      </div>
+                                    ))}
+                                    {issue.evidence.length > 4 ? <div>{t('governance.healthAudit.moreEvidence', { count: issue.evidence.length - 4 })}</div> : null}
+                                  </div>
+                                </details>
+                              ) : null}
                             </div>
                           </div>
                           <div className="flex shrink-0 gap-1">
+                            {issue.handoff ? (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 rounded-md px-2 text-2xs font-medium"
+                                onClick={() => handoffGovernanceIssue(issue)}
+                                data-testid={`governance-handoff-${issue.id}`}
+                              >
+                                {t(`governance.healthAudit.handoff.${issue.handoff.recommendedFlow}`)}
+                              </Button>
+                            ) : null}
                             <Button
                               variant="ghost"
                               size="sm"
@@ -3087,7 +3314,8 @@ export function Knowledge() {
                 )}
 
                 {/* Empty state */}
-                {governanceIssues.length === 0 && !governanceRunning && (
+                {governanceIssues.length === 0 && !governanceRunning
+                  && governanceAuditReport?.status === 'completed' && (
                   <div className="flex flex-col items-center gap-3 rounded-xl bg-surface-input p-8">
                     <ShieldCheck className="h-10 w-10 text-muted-foreground/40" />
                     <div className="text-center">

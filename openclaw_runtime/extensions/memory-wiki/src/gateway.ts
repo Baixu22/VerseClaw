@@ -4,7 +4,7 @@ import { normalizeSourceRefV2, resolveDefaultAgentId } from "openclaw/plugin-sdk
 import { readPositiveIntegerParam } from "openclaw/plugin-sdk/param-readers";
 import type { OpenClawConfig, OpenClawPluginApi } from "../api.js";
 import { applyMemoryWikiMutation, normalizeMemoryWikiMutationInput, readMemoryWikiLifecycleMetadata } from "./apply.js";
-import { compileMemoryWikiVault } from "./compile.js";
+import { compileMemoryWikiVault, previewMemoryWikiCompile } from "./compile.js";
 import {
   WIKI_SEARCH_BACKENDS,
   WIKI_SEARCH_CORPORA,
@@ -13,7 +13,7 @@ import {
 import { listMemoryWikiImportInsights } from "./import-insights.js";
 import { listMemoryWikiImportRuns } from "./import-runs.js";
 import { ingestMemoryWikiSource } from "./ingest.js";
-import { lintMemoryWikiVault } from "./lint.js";
+import { lintMemoryWikiVault, previewMemoryWikiLint } from "./lint.js";
 import { listMemoryWikiPalace } from "./memory-palace.js";
 import {
   probeObsidianCli,
@@ -551,6 +551,36 @@ export function registerMemoryWikiGatewayMethods(params: {
           appConfig,
         });
         respond(true, buildMemoryWikiDoctorReport(status));
+      } catch (error) {
+        respondError(respond, error);
+      }
+    },
+    { scope: READ_SCOPE },
+  );
+
+  api.registerGatewayMethod(
+    "wiki.audit.compile",
+    async ({ params: request, respond, client }) => {
+      try {
+        const identity = readIdentity(request, client);
+        if (!identity?.workspaceId || !identity.sessionId)
+          throw new Error("Knowledge audit requires an active backend-owned workspace/session");
+        respond(true, await previewMemoryWikiCompile(config));
+      } catch (error) {
+        respondError(respond, error);
+      }
+    },
+    { scope: READ_SCOPE },
+  );
+
+  api.registerGatewayMethod(
+    "wiki.audit.lint",
+    async ({ params: request, respond, client }) => {
+      try {
+        const identity = readIdentity(request, client);
+        if (!identity?.workspaceId || !identity.sessionId)
+          throw new Error("Knowledge audit requires an active backend-owned workspace/session");
+        respond(true, await previewMemoryWikiLint(config));
       } catch (error) {
         respondError(respond, error);
       }
