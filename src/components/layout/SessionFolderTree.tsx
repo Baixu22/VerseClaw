@@ -456,10 +456,15 @@ function SessionFolderTreeInner({
         onDragStart={(event) => {
           draggedSessionKeyRef.current = sessionKey;
           setDraggedSessionKey(sessionKey);
-          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.effectAllowed = 'copyMove';
           event.dataTransfer.setData(
             'application/x-verse-sidebar-session',
-            JSON.stringify({ workspaceId: workspace.id, sessionKey }),
+            JSON.stringify({
+              workspaceId: workspace.id,
+              sessionKey,
+              sessionId: entry.session.sessionId,
+              title: entry.session.label || entry.session.derivedTitle || entry.session.displayName || sessionKey,
+            }),
           );
           event.dataTransfer.setData('text/plain', sessionKey);
         }}

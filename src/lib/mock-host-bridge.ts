@@ -1007,6 +1007,16 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
 
   'sessions.list': () => ({ ok: true, sessions: listedSessions() }),
   'sessions.summaries': () => [],
+  'sessions.resolveReference': (req) => {
+    const payload = (req.payload ?? {}) as { reference?: string };
+    const session = listedSessions().find((entry) => entry.key === payload.reference);
+    return {
+      success: true,
+      reference: session
+        ? { reference: payload.reference, status: 'active', sessionKey: session.key, title: session.displayName }
+        : { reference: payload.reference, status: 'missing' },
+    };
+  },
   /* Rename and archive really mutate, for the same reason folders do: the
    * sidebar's ⋯ menu cannot be exercised against answers that never land. */
   'sessions.rename': (req) => {

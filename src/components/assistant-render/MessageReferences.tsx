@@ -1,5 +1,5 @@
-import { createContext, useContext, useMemo, type ReactNode } from 'react';
-import { Archive, BookOpen, CircleSlash, MessagesSquare } from 'lucide-react';
+import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import { Archive, BookOpen, CircleSlash, MessageCircleMore } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Element, Root, Text } from 'hast';
 import type { ChatSession } from '@shared/chat/types';
@@ -11,7 +11,12 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 
 type Reference = { key: string; label: string; generation?: string };
 const emptyIndex = new Map<string, Reference | null>();
-const ReferenceContext = createContext<{ index: typeof emptyIndex; revision: string; open?: (key: string, reference?: SessionReferenceInput) => void }>({ index: emptyIndex, revision: '' });
+const ReferenceContext = createContext<{
+  index: typeof emptyIndex;
+  revision: string;
+  open?: (key: string, reference?: SessionReferenceInput) => void;
+  rememberSession: (id: string, reference: Reference) => void;
+}>({ index: emptyIndex, revision: '', rememberSession: () => undefined });
 const PinnedReferences = createContext<SessionReferenceReceipt[]>([]);
 
 export function MessageReferenceScope({ references = [], children }: { references?: SessionReferenceReceipt[]; children: ReactNode }) {
@@ -21,7 +26,8 @@ export function MessageReferenceScope({ references = [], children }: { reference
 export function MessageReferenceProvider({ sessions, labels, open, children }: {
   sessions: ChatSession[]; labels: Record<string, string>; open: (key: string, reference?: SessionReferenceInput) => void; children: ReactNode;
 }) {
-  const index = useMemo(() => {
+  const [droppedReferences, setDroppedReferences] = useState<Map<string, Reference>>(() => new Map());
+  const sessionIndex = useMemo(() => {
     const entries = new Map<string, Reference | null>();
     for (const session of sessions) {
       const ref = { key: session.key, generation: session.sessionId, label: maskChatSecrets(labels[session.key] || session.label || session.derivedTitle || session.displayName || session.key) };
@@ -31,8 +37,27 @@ export function MessageReferenceProvider({ sessions, labels, open, children }: {
     }
     return entries;
   }, [sessions, labels]);
-  const revision = JSON.stringify(sessions.map(session => [session.key, session.sessionId, labels[session.key] || session.label]));
-  const value = useMemo(() => ({ index, open, revision }), [index, open, revision]);
+  const rememberSession = useCallback((id: string, reference: Reference) => {
+    setDroppedReferences(current => {
+      const next = new Map(current);
+      next.delete(id);
+      next.set(id, reference);
+      while (next.size > 32) next.delete(next.keys().next().value!);
+      return next;
+    });
+  }, []);
+  const index = useMemo(() => {
+    const entries = new Map(sessionIndex);
+    for (const [id, reference] of droppedReferences) {
+      entries.set(id, reference);
+    }
+    return entries;
+  }, [droppedReferences, sessionIndex]);
+  const revision = JSON.stringify([
+    sessions.map(session => [session.key, session.sessionId, labels[session.key] || session.label]),
+    [...droppedReferences.keys()],
+  ]);
+  const value = useMemo(() => ({ index, open, revision, rememberSession }), [index, open, rememberSession, revision]);
   return <ReferenceContext.Provider value={value}>{children}</ReferenceContext.Provider>;
 }
 
@@ -50,13 +75,15 @@ export function SessionReference({ id }: { id: string }) {
   const status = resolved?.status;
   const name = maskChatSecrets(status === 'active' || status === 'archived' || (status === 'unavailable' && local) ? resolved?.title || local?.label || t('sessionReference.untitled')
     : status ? t(`sessionReference.${status}`) : id);
-  const Icon = status === 'archived' ? Archive : status === 'missing' ? CircleSlash : MessagesSquare;
+  const Icon = status === 'archived' ? Archive : status === 'missing' ? CircleSlash : MessageCircleMore;
   const target = resolved?.sessionKey ?? input.reference;
   return <Tooltip><TooltipTrigger asChild><button type="button" className="chat-session-reference" data-state={status ?? 'loading'}
     aria-label={t('markdown.openSession', { name })} onClick={() => open(target, {
       reference: target, expectedSessionGeneration: input.expectedSessionGeneration ?? resolved?.sessionGeneration,
     })}>
-    <Icon aria-hidden="true" size={14} /><span>{name}</span>
+    <b className="chat-session-reference__at" aria-hidden="true">@</b>
+    <Icon className="chat-session-reference__icon" aria-hidden="true" size={14} strokeWidth={1.9} />
+    <span className="chat-session-reference__label">{name}</span>
     {status === 'archived' && <small>{t('sessionReference.archived')}</small>}
   </button></TooltipTrigger><TooltipContent className="max-w-xs break-all"><p>{name}</p><p className="font-mono text-xs">{maskChatSecrets(id)}</p></TooltipContent></Tooltip>;
 }

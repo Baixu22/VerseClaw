@@ -79,18 +79,65 @@ test('agent-driven conversation references: navigate, retain draft, archive rest
     }, { SOURCE, TARGET, ARCHIVE, MISSING, SOURCE_ID, TARGET_ID, ARCHIVE_ID, rows });
     const page = await getStableWindow(app);
     await page.reload();
-    await expect(page.getByRole('button', { name: /Open.*Login and permission boundaries/i })).toBeVisible({ timeout: 30_000 });
+    const targetReference = page.getByRole('button', { name: /Open.*Login and permission boundaries/i });
+    await expect(targetReference).toBeVisible({ timeout: 30_000 });
+    await expect(targetReference).toContainText('@Login and permission boundaries');
+    await expect(targetReference.locator('span')).toHaveCSS('text-overflow', 'ellipsis');
+    expect(await targetReference.evaluate(el => {
+      const children = Array.from(el.children);
+      return children[0]?.classList.contains('chat-session-reference__at')
+        && children[1]?.classList.contains('chat-session-reference__icon')
+        && children[2]?.classList.contains('chat-session-reference__label');
+    })).toBe(true);
+    await expect(targetReference.locator('svg.chat-session-reference__icon')).toHaveClass(/lucide-message-circle-more/);
+    const referenceLabel = targetReference.locator('.chat-session-reference__label');
+    await expect(referenceLabel).toHaveCSS('background-size', '0% 1.25px');
+    await targetReference.hover();
+    await expect(referenceLabel).toHaveCSS('background-size', '100% 1.25px');
+    const lightReferenceColor = await targetReference.evaluate(el => getComputedStyle(el).color);
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-custom-accent', '');
+      document.documentElement.style.setProperty('--appearance-source', '#18b98b');
+    });
+    await expect.poll(() => targetReference.evaluate(el => getComputedStyle(el).color)).not.toBe(lightReferenceColor);
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-custom-accent');
+      document.documentElement.style.removeProperty('--appearance-source');
+    });
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    const darkReferenceColor = await targetReference.evaluate(el => getComputedStyle(el).color);
+    expect(darkReferenceColor).not.toBe(lightReferenceColor);
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
     await expect(page.getByTestId('session-reference-reads')).toContainText('20 messages');
     const editor = page.getByTestId('chat-composer-input');
+    await page.getByTestId(`sidebar-session-drag-${TARGET}`).dragTo(page.getByTestId('chat-composer-shell'));
+    await expect(editor).toHaveValue(`${TARGET_ID} `);
     await editor.fill(TARGET_ID);
     await page.getByTestId('composer-show-link-card').click();
     const draftReference = page.getByTestId('composer-standalone-link');
     await expect(draftReference).toBeFocused();
     await expect(draftReference).toContainText('Login and permission boundaries');
     await expect(draftReference.locator('.composer-session-reference')).toHaveCSS('outline-style', 'none');
+    await expect(draftReference.locator('.composer-session-reference')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    const draftLink = draftReference.getByRole('button', { name: /Open.*Login and permission boundaries/i });
+    const lightDraftColor = await draftLink.evaluate(el => getComputedStyle(el).color);
+    await page.evaluate(() => {
+      document.documentElement.setAttribute('data-custom-accent', '');
+      document.documentElement.style.setProperty('--appearance-source', '#18b98b');
+    });
+    await expect.poll(() => draftLink.evaluate(el => getComputedStyle(el).color)).not.toBe(lightDraftColor);
+    await page.evaluate(() => {
+      document.documentElement.removeAttribute('data-custom-accent');
+      document.documentElement.style.removeProperty('--appearance-source');
+    });
+    await page.evaluate(() => document.documentElement.classList.add('dark'));
+    const darkDraftColor = await draftLink.evaluate(el => getComputedStyle(el).color);
+    expect(darkDraftColor).not.toBe(lightDraftColor);
+    await page.evaluate(() => document.documentElement.classList.remove('dark'));
     await page.keyboard.press('Tab');
-    await expect(draftReference.getByRole('button', { name: /Open.*Login and permission boundaries/i })).toBeFocused();
-    await expect(draftReference.getByRole('button', { name: /Open.*Login and permission boundaries/i })).toHaveCSS('outline-style', 'solid');
+    await expect(draftLink).toBeFocused();
+    await expect(draftLink).toHaveCSS('outline-style', 'solid');
+    await expect(draftLink.locator('.chat-session-reference__label')).toHaveCSS('background-size', '100% 1.25px');
     await page.getByTestId('composer-edit-link').click();
     await expect(editor).toHaveValue(TARGET_ID);
     await editor.fill('Keep this unsent draft');
