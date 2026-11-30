@@ -1,0 +1,127 @@
+{
+  "driven_by": "agent",
+  "actor": "codex/tf0950-integration-01a22854",
+  "candidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "receipts": [
+    {
+      "name": "runtime-build",
+      "exitCode": 0,
+      "seconds": 30.749,
+      "started": "2026-11-29T18:52:11.699458+00:00",
+      "ended": "2026-11-29T18:52:42.414095+00:00",
+      "stdoutSha256": "d264dde3d92818499d76207bab0e1c9b5ce64cc2143203c9fb9d2394d0f75264",
+      "stderrSha256": "925abe7af6b3f7335a8f859a1ea92c5d4ee44ee07cf46437d56344f2957f35f2"
+    },
+    {
+      "name": "llm-core-dts",
+      "exitCode": 0,
+      "seconds": 1.97,
+      "started": "2026-11-29T18:52:42.450946+00:00",
+      "ended": "2026-11-29T18:52:44.388021+00:00",
+      "stdoutSha256": "86e26891754ef40be2c0bfec592de9e2cb5109a54b96bcf68ff1535d9674d28c",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "versebrowser-build",
+      "exitCode": 0,
+      "seconds": 5.245,
+      "started": "2026-11-29T18:52:53.494988+00:00",
+      "ended": "2026-11-29T18:52:58.706736+00:00",
+      "stdoutSha256": "30a2b45f17467afd7819594d0b7f550aaac92e1ea3e6f0bd2d883b1d8068ec21",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "ext-bridge",
+      "exitCode": 0,
+      "seconds": 0.097,
+      "started": "2026-11-29T18:52:58.741444+00:00",
+      "ended": "2026-11-29T18:52:58.807597+00:00",
+      "stdoutSha256": "da57202f9a8cd6ece51b8fc02f165f5825369e65b1ab4dac616835af15a8c506",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "type-node",
+      "exitCode": 0,
+      "seconds": 7.931,
+      "started": "2026-11-29T18:52:58.839345+00:00",
+      "ended": "2026-11-29T18:53:06.719307+00:00",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "type-web",
+      "exitCode": 0,
+      "seconds": 4.607,
+      "started": "2026-11-29T18:53:06.772071+00:00",
+      "ended": "2026-11-29T18:53:11.335019+00:00",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "type-test",
+      "exitCode": 2,
+      "seconds": 16.407,
+      "started": "2026-11-29T18:53:11.379929+00:00",
+      "ended": "2026-11-29T18:53:27.698056+00:00",
+      "stdoutSha256": "6ccc075e0eb9fe18d848dcc4d555d4b86461257506efd695d7d87de63f2b98f9",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "prebuild-vb-capture",
+      "exitCode": 0,
+      "seconds": 0.293,
+      "started": "2026-11-29T18:53:38.571384+00:00",
+      "ended": "2026-11-29T18:53:38.820873+00:00",
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "prebuild-ext-bridge",
+      "exitCode": 0,
+      "seconds": 0.097,
+      "started": "2026-11-29T18:53:38.865569+00:00",
+      "ended": "2026-11-29T18:53:38.918382+00:00",
+      "stdoutSha256": "da57202f9a8cd6ece51b8fc02f165f5825369e65b1ab4dac616835af15a8c506",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "prebuild-sync-icons",
+      "exitCode": 0,
+      "seconds": 2.65,
+      "started": "2026-11-29T18:53:38.964277+00:00",
+      "ended": "2026-11-29T18:53:41.580803+00:00",
+      "stdoutSha256": "419a5916b21161174f9f8ce17e52861a5d0fe1d011e95f98bd283d57b6b0dadb",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "desktop-vite-build",
+      "exitCode": 0,
+      "seconds": 66.721,
+      "started": "2026-11-29T18:53:41.615652+00:00",
+      "ended": "2026-11-29T18:54:48.297558+00:00",
+      "stdoutSha256": "43d595a13b73dcf47fcb98ca033483be0da4fdcf267ae18696869785e5fef1fd",
+      "stderrSha256": "7fe08cc8c4a8c16f7d4d6fe7a934eb646631622a218e2a3c901f5ecc9d0b0480"
+    },
+    {
+      "name": "postbuild-vb-provenance",
+      "exitCode": 0,
+      "seconds": 0.457,
+      "started": "2026-11-29T18:54:48.337980+00:00",
+      "ended": "2026-11-29T18:54:48.752713+00:00",
+      "stdoutSha256": "a866ee5412a9e3dd039968b81ae27044795706ae79beb49dc0b8b7ed3636aa7b",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "e2e-session-task-review-fixes",
+      "exitCode": 0,
+      "seconds": 166.355,
+      "started": "2026-11-29T18:56:30.159077+00:00",
+      "ended": "2026-11-29T18:59:16.464081+00:00",
+      "stdoutSha256": "aad491c51069c3a6858f4a5aad90d7bb25960154d9a658cd07007d5c34b4a9fd",
+      "stderrSha256": "f9cf437874b70275a23070e767e1da6902974c3ee93002c74f13792e0a2da3c2"
+    }
+  ]
+}

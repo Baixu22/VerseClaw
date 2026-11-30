@@ -80,6 +80,10 @@ describe("git command read-only classification", () => {
     // mutating, so a read-only command was needlessly gated.
     expect(isReadOnlyExec("git --no-optional-locks diff --no-textconv --no-ext-diff")).toBe(true);
     expect(isReadOnlyExec("git --no-pager log --no-textconv --no-ext-diff --oneline")).toBe(true);
+    expect(isReadOnlyExec("git grep -efoo -- shared/task-system/tool-policy.ts")).toBe(true);
+    expect(isReadOnlyExec("git grep -nefoo -- shared/task-system/tool-policy.ts")).toBe(true);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff -- -notes.txt")).toBe(true);
+    expect(isReadOnlyExec("git grep --text const -- shared/task-system/tool-policy.ts")).toBe(true);
   });
 
   it("rejects config-injection global flags whatever the subcommand", () => {
@@ -88,6 +92,18 @@ describe("git command read-only classification", () => {
     expect(isReadOnlyExec("git -c core.pager=x status")).toBe(false);
     expect(isReadOnlyExec("git -c core.pager=/tmp/evil diff")).toBe(false);
     expect(isReadOnlyExec("git -c alias.st=!sh st")).toBe(false);
+    expect(isReadOnlyExec("git -pc diff --no-textconv --no-ext-diff")).toBe(false);
+    expect(isReadOnlyExec("git grep -nOecho const -- shared/task-system/tool-policy.ts")).toBe(false);
+    expect(isReadOnlyExec("git grep -lOecho const")).toBe(false);
+    expect(isReadOnlyExec("git grep --open=echo const -- shared/task-system/tool-policy.ts")).toBe(false);
+    expect(isReadOnlyExec("git grep --open-files-in-page=echo const -- shared/task-system/tool-policy.ts")).toBe(false);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff --out=/tmp/out")).toBe(false);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff --textc")).toBe(false);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff --ext-d")).toBe(false);
+    expect(isReadOnlyExec("git --pag diff --no-textconv --no-ext-diff")).toBe(false);
+    expect(isReadOnlyExec("git --git-d=/tmp rev-parse HEAD")).toBe(false);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff -U --output=/tmp/out")).toBe(false);
+    expect(isReadOnlyExec("git diff --no-textconv --no-ext-diff -no/tmp/out")).toBe(false);
     expect(isReadOnlyExec("git --config-env=core.pager=EVIL status")).toBe(false);
   });
 

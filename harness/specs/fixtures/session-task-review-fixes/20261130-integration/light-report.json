@@ -1,0 +1,81 @@
+{
+  "driven_by": "agent",
+  "actor": "codex/tf0950-integration-01a22854",
+  "candidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "status": "passed",
+  "checks": [
+    {
+      "name": "validator-tests",
+      "exitCode": 0,
+      "seconds": 2.059,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b429b8eeaeed79f585546b6605775cef5371a1f006972de1588a565c9b09a2"
+    },
+    {
+      "name": "validator-tests-no-site",
+      "exitCode": 0,
+      "seconds": 0.257,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "0075300485da1b92245527031644b6d8a918015d909dc329d34a22a462b4aac8"
+    },
+    {
+      "name": "check-no-bom",
+      "exitCode": 0,
+      "seconds": 13.429,
+      "stdoutSha256": "7641f15381270f4c540b94cf46ca4a478bd91ef5cdd287b2650e5d7ab4a0dcf4",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "contract-check",
+      "exitCode": 0,
+      "seconds": 3.21,
+      "stdoutSha256": "934212edaaa4da875edce79057ad1a402c935b6da181e5e400ad9e96e0cabf10",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "comms-replay",
+      "exitCode": 0,
+      "seconds": 0.207,
+      "stdoutSha256": "8b2de9b0c2ea1d327830572338aa3f276a6782da05e17f830ea78896624ce5e1",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "comms-compare",
+      "exitCode": 0,
+      "seconds": 0.135,
+      "stdoutSha256": "645409fb027fbf367ca4352ec043ccc15eb4424fd0514bfc6a1ef5f5befd17dc",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "harness-validate",
+      "exitCode": 0,
+      "seconds": 0.959,
+      "stdoutSha256": "ca02ff956b1b1f90fd5b7014192e2be895f4b044331d7d60d8a1d8dca4cff66f",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "harness-dry-run",
+      "exitCode": 0,
+      "seconds": 0.756,
+      "stdoutSha256": "d0802476377d4274ed36461f75a37df736fdb659d0258f66f7b47cbbd5d1af32",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint-touched",
+      "exitCode": 0,
+      "seconds": 8.404,
+      "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "lint-artifact-completion-class",
+      "exitCode": 0,
+      "seconds": 0.498,
+      "stdoutSha256": "ec5a94b65a1341072d3250d770ef38a72e65297400d97d0d7f3bfd3c64146102",
+      "stderrSha256": "e6e067ad8f2e17e46c94b1d1a0e8a00173ad36057454f2f848dafb9cba620a85"
+    }
+  ]
+}

@@ -133,7 +133,7 @@ describe('C02 semantic state through compression, Main RPC and recovery', () => 
       });
       const archive = createContextArchiveHandleForPayloadSync({ sessionId: SESSION,
         itemId: createContextItemId('c02', kind, String(cycle)), payload: artifact, archiveRoot: join(OUTPUT, 'archives') });
-      expect((await verifyContextArchiveHandle(archive)).ok).toBe(true);
+      expect((await verifyContextArchiveHandle(archive, join(OUTPUT, 'archives'))).ok).toBe(true);
       artifact = bindCompactionDetailsArchiveEvidence({ details: { artifact }, archiveHandle: archive })!.artifact as CompressionArtifact;
       const path = join(OUTPUT, `${kind}-${cycle}.json`);
       writeFileSync(path, JSON.stringify(artifact));
@@ -252,7 +252,7 @@ describe('C02 semantic state through compression, Main RPC and recovery', () => 
     const artifact = build([atom({ type, scope: 'turn:1', text: `Archived ${type}.` })]);
     const handle = createContextArchiveHandleForPayloadSync({ sessionId: SESSION, itemId: createContextItemId('archive-origin', type),
       payload: artifact, archiveRoot: join(OUTPUT, 'archives') });
-    expect((await verifyContextArchiveHandle(handle)).ok).toBe(true);
+    expect((await verifyContextArchiveHandle(handle, join(OUTPUT, 'archives'))).ok).toBe(true);
     for (const legacyFormat of [false, true]) {
       const source = JSON.parse(JSON.stringify(artifact)) as CompressionArtifact;
       if (legacyFormat) {

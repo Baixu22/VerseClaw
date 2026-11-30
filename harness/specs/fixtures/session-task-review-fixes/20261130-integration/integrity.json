@@ -1,0 +1,57 @@
+{
+  "driven_by": "agent",
+  "codeCandidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "files": {
+    ".gitattributes": {
+      "bytes": 9,
+      "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
+    },
+    "electron-summary.json": {
+      "bytes": 1489,
+      "sha256": "7de7e9fb4d8db27b6462f5d9c7c1fd8347bc6909367a277c3c9d4076cd033647"
+    },
+    "heavy-receipts.json": {
+      "bytes": 5233,
+      "sha256": "d4ad178c54d2d2459636895ba240bb2c28f7326b45c1534b609495e3587a2857"
+    },
+    "light-report.json": {
+      "bytes": 3043,
+      "sha256": "422349b788da8bdf948f9b310268a5405177275a38bba40bc7cbc4725bab11a0"
+    },
+    "report.json": {
+      "bytes": 1789,
+      "sha256": "aec12bdc638546b4b3dbeafcb63721112b7f4de097a095bdd63c2d59cfc06251"
+    },
+    "REPORT.md": {
+      "bytes": 3459,
+      "sha256": "e140c3ac667df1e4510752c71ee28ba4e21632445363dd50a88253e7d339eb27"
+    },
+    "reviews.json": {
+      "bytes": 2175,
+      "sha256": "c14658530aab267f4daa232d8e6894b8ccd7df158ce9e049fc54fa8349e93ba9"
+    },
+    "scale-1000.json": {
+      "bytes": 368,
+      "sha256": "c69dd59fcf1752e44126b988bc4d0cc7b41012093350fd1484da20ab7431f5c0"
+    },
+    "scale-10000.json": {
+      "bytes": 363,
+      "sha256": "142b3e2632ec4017406d9121aa47cead555010825e7b8e1f052b0b7a71d147f7"
+    },
+    "serial-verification.json": {
+      "bytes": 691,
+      "sha256": "24259381f6faca3cc237eb9313e60b796572d9c12af258b918711b89a2513b52"
+    },
+    "sources.json": {
+      "bytes": 4358,
+      "sha256": "1f6b007d9bde3314a9c802d7e1dedc9c08e1f4c8966e31693967ebd35e5aa70e"
+    },
+    "types-summary.json": {
+      "bytes": 3845,
+      "sha256": "d534f2a24739fdd8d1aad9d272e7902fe65cb59cc9c4b629fd8bad01c31a5740"
+    }
+  }
+}
