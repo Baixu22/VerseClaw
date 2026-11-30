@@ -11,6 +11,7 @@ import { readTaskLedgerProcessIncarnation } from "../../../../shared/task-ledger
 
 const SCOPE = "verseshell-process-capacity/v1";
 const PRESSURE_SCOPE = "verseshell-host-pressure/v1";
+const BACKGROUND_DEFER_SCOPE = "background-work-defer/v1";
 type CapacityDatabase = Pick<DB, "state_leases">;
 type HostPressure = {
   ownerPid: number;
@@ -158,6 +159,146 @@ function hostPressureRecords() {
 
 export function managedProcessHostPressureLimit(): number | undefined {
   return hostPressureRecords().length ? 1 : undefined;
+}
+
+function backgroundDeferRecords() {
+  const { db } = openOpenClawStateDatabase();
+  const query = getNodeSqliteKysely<CapacityDatabase>(db);
+  const rows = executeSqliteQuerySync(
+    db,
+    query
+      .selectFrom("state_leases")
+      .select(["lease_key", "payload_json"])
+      .where("scope", "=", BACKGROUND_DEFER_SCOPE),
+  ).rows;
+  const valid: Array<{ row: { lease_key: string; payload_json: string | null }; pressure: HostPressure }> = [];
+  for (const row of rows) {
+    try {
+      const pressure = JSON.parse(row.payload_json ?? "null") as HostPressure | null;
+      if (
+        pressure &&
+        Number.isSafeInteger(pressure.ownerPid) &&
+        pressure.ownerPid >= 1 &&
+        typeof pressure.ownerEpoch === "string" &&
+        pressure.ownerEpoch.length > 0 &&
+        (pressure.ownerIncarnation === null ||
+          (typeof pressure.ownerIncarnation === "string" &&
+            pressure.ownerIncarnation.length > 0 &&
+            pressure.ownerIncarnation.length <= 128))
+      ) {
+        valid.push({ row, pressure });
+      }
+    } catch {
+      // Ignore malformed cross-process defer rows rather than breaking background reads.
+    }
+  }
+  return valid;
+}
+
+/** Publish Main's background-work defer state into the shared SQLite lease store. */
+export function setSharedBackgroundWorkDefer(
+  active: boolean,
+  ownerIncarnation: string | null = null,
+): void {
+  runOpenClawStateWriteTransaction(({ db }) => {
+    const query = getNodeSqliteKysely<CapacityDatabase>(db);
+    const leaseKey = String(process.pid);
+    if (!active) {
+      executeSqliteQuerySync(
+        db,
+        query
+          .deleteFrom("state_leases")
+          .where("scope", "=", BACKGROUND_DEFER_SCOPE)
+          .where("lease_key", "=", leaseKey),
+      );
+      return;
+    }
+    const now = Date.now();
+    const payload = JSON.stringify({
+      ownerPid: process.pid,
+      ownerEpoch: pressureObserver.epoch,
+      ownerIncarnation,
+      limit: 1,
+    } satisfies HostPressure);
+    executeSqliteQuerySync(
+      db,
+      query
+        .insertInto("state_leases")
+        .values({
+          scope: BACKGROUND_DEFER_SCOPE,
+          lease_key: leaseKey,
+          owner: `main:${process.pid}`,
+          expires_at: null,
+          heartbeat_at: null,
+          payload_json: payload,
+          created_at: now,
+          updated_at: now,
+        })
+        .onConflict((conflict) =>
+          conflict.columns(["scope", "lease_key"]).doUpdateSet({
+            payload_json: payload,
+            updated_at: now,
+          }),
+        ),
+    );
+  });
+}
+
+/** Cross-process check used by Gateway background workers to honor Main pressure/shedding. */
+export function hasSharedBackgroundWorkDefer(): boolean {
+  return managedProcessHostPressureLimit() !== undefined || backgroundDeferRecords().length > 0;
+}
+
+/** Prune stale background-defer entries left behind by dead observer processes. */
+export function pruneSharedBackgroundWorkDefer(): number {
+  const removable = backgroundDeferRecords().filter(({ pressure }) => {
+    if (pressure.ownerPid === process.pid) return false;
+    try {
+      process.kill(pressure.ownerPid, 0);
+    } catch (error) {
+      return (error as NodeJS.ErrnoException).code === "ESRCH";
+    }
+    if (pressure.ownerIncarnation === null) return false;
+    const key = `${pressure.ownerPid}:${pressure.ownerEpoch}`;
+    let observed = pressureObserver.checks.get(key);
+    if (!observed || Date.now() - observed.at >= 30_000) {
+      observed = {
+        at: Date.now(),
+        incarnation: readTaskLedgerProcessIncarnation(pressure.ownerPid),
+      };
+      pressureObserver.checks.set(key, observed);
+      if (pressureObserver.checks.size > 256)
+        pressureObserver.checks.delete(pressureObserver.checks.keys().next().value!);
+    }
+    if (observed.incarnation === null) return false;
+    if (
+      process.platform === "win32" &&
+      /^\d+$/u.test(observed.incarnation) &&
+      /^\d+$/u.test(pressure.ownerIncarnation)
+    ) {
+      const difference = BigInt(observed.incarnation) - BigInt(pressure.ownerIncarnation);
+      return difference >= 10n || difference <= -10n;
+    }
+    return observed.incarnation !== pressure.ownerIncarnation;
+  });
+  if (!removable.length) return 0;
+  return runOpenClawStateWriteTransaction(({ db }) => {
+    const query = getNodeSqliteKysely<CapacityDatabase>(db);
+    let removed = 0;
+    for (const { row } of removable) {
+      removed += Number(
+        executeSqliteQuerySync(
+          db,
+          query
+            .deleteFrom("state_leases")
+            .where("scope", "=", BACKGROUND_DEFER_SCOPE)
+            .where("lease_key", "=", row.lease_key)
+            .where("payload_json", "=", row.payload_json),
+        ).numAffectedRows,
+      );
+    }
+    return removed;
+  });
 }
 
 /** Observer maintenance verifies identity outside the native admission transaction. */

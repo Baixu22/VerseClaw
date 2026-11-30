@@ -258,6 +258,10 @@ export function startManagedChildProcess<T extends ChildProcess>(start: () => T,
 }
 
 /** Known no-start and native-close receipts share the same terminal settlement. */
+export function settleManagedProcessLease(lease: ManagedProcessLease): void {
+  settleTerminalManagedProcess(lease);
+}
+
 function settleTerminalManagedProcess(lease: ManagedProcessLease): void {
   try {
     lease.markTerminal();

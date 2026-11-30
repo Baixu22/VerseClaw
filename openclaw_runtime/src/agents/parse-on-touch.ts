@@ -41,6 +41,35 @@ function extractPathFromArgs(args: unknown, pathKeys: string[]): string | undefi
   return undefined;
 }
 
+function extractReadResultHash(result: unknown): string | undefined {
+  if (!result || typeof result !== "object" || !("details" in result)) {
+    return undefined;
+  }
+  const details = (result as { details?: unknown }).details;
+  if (!details || typeof details !== "object" || Array.isArray(details)) {
+    return undefined;
+  }
+  const record = details as Record<string, unknown>;
+  const basis = record.versegit_basis;
+  if (basis && typeof basis === "object" && !Array.isArray(basis)) {
+    const fileSha256 = (basis as Record<string, unknown>).fileSha256;
+    if (typeof fileSha256 === "string" && fileSha256.length > 0) {
+      return fileSha256;
+    }
+  }
+  const reviewReads = record.reviewReads;
+  if (Array.isArray(reviewReads) && reviewReads.length > 0) {
+    const first = reviewReads[0];
+    if (first && typeof first === "object" && !Array.isArray(first)) {
+      const sha256 = (first as Record<string, unknown>).sha256;
+      if (typeof sha256 === "string" && sha256.length > 0) {
+        return sha256;
+      }
+    }
+  }
+  return undefined;
+}
+
 /**
  * Wrap a tool so a successful execute enqueues onFileTouched for the path param.
  * Failures (thrown) never touch. Touch is enqueue-only (<5ms budget).
@@ -81,8 +110,9 @@ export function wrapToolWithParseOnTouch(
         codingObservability.recordTouchLatency(performance.now() - started);
       }
       if (trackHashes && options.sessionId) {
-        const abs = resolveWorkspaceFile(workspaceRoot, filePath);
-        const hash = hashFileOnDisk(abs);
+        const hash =
+          extractReadResultHash(result) ??
+          hashFileOnDisk(resolveWorkspaceFile(workspaceRoot, filePath));
         if (hash) {
           recordSessionReadHash(options.sessionId, rel, hash);
         }

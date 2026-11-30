@@ -888,6 +888,7 @@ export function createOpenClawCodingTools(options?: {
     // C2-1 parse-on-write + C2-9 syntax check + C2-5 diag + C2-3 verify after success
     next = wrapToolWithWriteSideEffects(next, {
       workspaceRoot: codingRoot,
+      sessionId: codingSessionId,
       materializer: options?.factService?.materializer,
       factStore: options?.factService?.store,
       parseOnWriteEnabled: parseOnTouchEnabled,

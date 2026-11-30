@@ -2115,6 +2115,7 @@ export function createExecTool(
           notifyDeliveryContext,
           timeoutSec: effectiveTimeout,
           onUpdate,
+          signal,
           ...(goalWaitArm?.ok && durableRunMeta
             ? {
                 durableHelper: {

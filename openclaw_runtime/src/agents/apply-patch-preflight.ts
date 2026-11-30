@@ -288,7 +288,10 @@ export async function preflightPatch(
 ): Promise<PreparedPatchBatch> {
   const resolved = await resolveHunks(hunks, options, pathOps);
   const targets = collectTargets(resolved);
-  const release = await acquirePatchBatchLocks(targets.map((target) => target.resolvedPath));
+  const release = await acquirePatchBatchLocks(
+    targets.map((target) => target.resolvedPath),
+    { signal: options.signal },
+  );
   try {
     const originals = await readOriginals(targets, fileOps);
     const prepared = await precomputeHunks(resolved, originals, options);

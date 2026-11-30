@@ -1,13 +1,27 @@
 // Agent Core module implements kill tree behavior.
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
 
+const execFileAsync = promisify(execFile);
 const DEFAULT_GRACE_MS = 3000;
 const MAX_GRACE_MS = 60_000;
+const WINDOWS_PROBE_TIMEOUT_MS = 3_000;
+const WINDOWS_MAX_TREE_NODES = 512;
+
+export type WindowsProcessEntry = {
+  pid: number;
+  parentPid: number;
+  creationToken: string;
+};
 
 export type KillProcessTreeOptions = {
   graceMs?: number;
   detached?: boolean;
   force?: boolean;
+  /** Test-only override for Windows process table snapshots. */
+  probeWindowsProcesses?: () => Promise<Map<number, WindowsProcessEntry> | null>;
+  /** Test-only override for dispatching Windows taskkill invocations. */
+  runTaskkillImpl?: (args: string[]) => void;
 };
 
 /**
@@ -27,11 +41,11 @@ export function killProcessTree(pid: number, opts?: KillProcessTreeOptions): voi
 
   if (process.platform === "win32") {
     if (opts?.force === true) {
-      signalProcessTreeWindows(pid, "SIGKILL");
+      signalProcessTreeWindows(pid, "SIGKILL", opts?.runTaskkillImpl);
       return;
     }
     const graceMs = normalizeGraceMs(opts?.graceMs);
-    killProcessTreeWindows(pid, graceMs);
+    killProcessTreeWindows(pid, graceMs, opts);
     return;
   }
 
@@ -108,7 +122,11 @@ function signalProcessTreeUnix(
   }
 }
 
-function runTaskkill(args: string[]): void {
+function runTaskkill(args: string[], runTaskkillImpl?: (args: string[]) => void): void {
+  if (runTaskkillImpl) {
+    runTaskkillImpl(args);
+    return;
+  }
   try {
     spawn("taskkill", args, {
       stdio: "ignore",
@@ -120,19 +138,132 @@ function runTaskkill(args: string[]): void {
   }
 }
 
-function killProcessTreeWindows(pid: number, graceMs: number): void {
-  signalProcessTreeWindows(pid, "SIGTERM");
+export function collectWindowsSubtree(
+  rootPid: number,
+  processes: ReadonlyMap<number, WindowsProcessEntry>,
+): Map<number, string> {
+  const captured = new Map<number, string>();
+  const root = processes.get(rootPid);
+  if (!root) {
+    return captured;
+  }
+  const childrenByParent = new Map<number, WindowsProcessEntry[]>();
+  for (const entry of processes.values()) {
+    const list = childrenByParent.get(entry.parentPid);
+    if (list) {
+      list.push(entry);
+    } else {
+      childrenByParent.set(entry.parentPid, [entry]);
+    }
+  }
+  const queue: WindowsProcessEntry[] = [root];
+  while (queue.length > 0 && captured.size < WINDOWS_MAX_TREE_NODES) {
+    const current = queue.shift()!;
+    if (captured.has(current.pid)) {
+      continue;
+    }
+    captured.set(current.pid, current.creationToken);
+    const children = childrenByParent.get(current.pid);
+    if (children) {
+      for (const child of children) {
+        if (!captured.has(child.pid)) {
+          queue.push(child);
+        }
+      }
+    }
+  }
+  return captured;
+}
+
+export function selectMatchingWindowsSurvivors(
+  capturedTree: ReadonlyMap<number, string>,
+  currentProcesses: ReadonlyMap<number, WindowsProcessEntry>,
+): number[] {
+  const survivors: number[] = [];
+  for (const [pid, expectedToken] of capturedTree.entries()) {
+    const current = currentProcesses.get(pid);
+    if (current && current.creationToken === expectedToken) {
+      survivors.push(pid);
+    }
+  }
+  return survivors;
+}
+
+async function probeWindowsProcessTable(): Promise<Map<number, WindowsProcessEntry> | null> {
+  try {
+    const { stdout } = await execFileAsync(
+      "powershell",
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        "$ErrorActionPreference = 'Stop'; Get-CimInstance -ClassName Win32_Process -Property ProcessId,ParentProcessId,CreationDate | ForEach-Object { \"{0}`t{1}`t{2}\" -f $_.ProcessId, $_.ParentProcessId, $_.CreationDate.ToFileTimeUtc() }",
+      ],
+      { windowsHide: true, timeout: WINDOWS_PROBE_TIMEOUT_MS, maxBuffer: 8 * 1024 * 1024 },
+    );
+    const processes = new Map<number, WindowsProcessEntry>();
+    for (const rawLine of stdout.split(/\r?\n/)) {
+      const line = rawLine.trim();
+      if (!line) continue;
+      const [pidText, parentText, tokenText] = line.split("\t");
+      const pid = Number.parseInt(pidText ?? "", 10);
+      const parentPid = Number.parseInt(parentText ?? "", 10);
+      const creationToken = (tokenText ?? "").trim();
+      if (!Number.isInteger(pid) || pid <= 0 || !/^\d+$/u.test(creationToken)) continue;
+      processes.set(pid, {
+        pid,
+        parentPid: Number.isInteger(parentPid) ? parentPid : -1,
+        creationToken,
+      });
+    }
+    return processes.size > 0 ? processes : null;
+  } catch {
+    return null;
+  }
+}
+
+function killProcessTreeWindows(
+  pid: number,
+  graceMs: number,
+  opts?: KillProcessTreeOptions,
+): void {
+  const probe = opts?.probeWindowsProcesses ?? probeWindowsProcessTable;
+  const runKill = opts?.runTaskkillImpl;
+  // Capture root + descendants with creation tokens before/alongside graceful stop
+  // so we can force-kill orphaned descendants without killing a reused PID.
+  const initialSnapshotPromise = probe()
+    .then((table) => (table ? collectWindowsSubtree(pid, table) : null))
+    .catch(() => null);
+
+  signalProcessTreeWindows(pid, "SIGTERM", runKill);
 
   setTimeout(() => {
-    if (!isProcessAlive(pid)) {
-      return;
-    }
-    signalProcessTreeWindows(pid, "SIGKILL");
+    void (async () => {
+      const capturedTree = await initialSnapshotPromise;
+      if (capturedTree && capturedTree.size > 0) {
+        const currentTable = await probe().catch(() => null);
+        if (currentTable) {
+          const survivors = selectMatchingWindowsSurvivors(capturedTree, currentTable);
+          for (const survivorPid of survivors) {
+            signalProcessTreeWindows(survivorPid, "SIGKILL", runKill);
+          }
+          return;
+        }
+      }
+      if (!isProcessAlive(pid)) {
+        return;
+      }
+      signalProcessTreeWindows(pid, "SIGKILL", runKill);
+    })();
   }, graceMs).unref();
 }
 
-function signalProcessTreeWindows(pid: number, signal: "SIGTERM" | "SIGKILL"): void {
+function signalProcessTreeWindows(
+  pid: number,
+  signal: "SIGTERM" | "SIGKILL",
+  runTaskkillImpl?: (args: string[]) => void,
+): void {
   const args =
     signal === "SIGKILL" ? ["/F", "/T", "/PID", String(pid)] : ["/T", "/PID", String(pid)];
-  runTaskkill(args);
+  runTaskkill(args, runTaskkillImpl);
 }

@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { Type } from "typebox";
 import { getToolParamsRecord } from "../agent-tools.params.js";
-import { acquirePatchBatchLocks } from "../apply-patch-batch-lock.js";
+import { acquirePatchBatchLocks, withPatchBatchLocks } from "../apply-patch-batch-lock.js";
 import type { AnyAgentTool } from "../agent-tools.types.js";
 import { resolvePathFromInput, toRelativeWorkspacePathFromResolved } from "../path-policy.js";
 import { resolveWorkspaceFile } from "../session-read-hashes.js";
@@ -178,6 +178,22 @@ function projectFullFileWrite(params: {
   }
 }
 
+function isSnapshotTargetUnchanged(entry: WriteJournalEntry): boolean {
+  try {
+    if (!entry.hadPrior) {
+      return !existsSync(entry.absPath);
+    }
+    if (!existsSync(entry.absPath) || !statSync(entry.absPath).isFile()) {
+      return false;
+    }
+    const priorBytes = readFileSync(entry.snapshotPath);
+    const currentBytes = readFileSync(entry.absPath);
+    return currentBytes.equals(priorBytes);
+  } catch {
+    return false;
+  }
+}
+
 /** Best-effort path list from apply_patch input (for pre-write snapshots). */
 export function extractPatchTargetPaths(input: string): string[] {
   const paths: string[] = [];
@@ -230,9 +246,9 @@ export function wrapToolWithWriteJournal(
         paths.push(resolveWorkspaceFile(options.workspaceRoot, record.path));
       }
       const lockTargets = tool.name === "apply_patch" ? [] : paths;
-      const release = await acquirePatchBatchLocks(lockTargets);
       const snapshots: WriteJournalEntry[] = [];
-      try {
+      return await withPatchBatchLocks(lockTargets, async () => {
+        try {
         const confinedRoot =
           options.workspaceOnly && paths.length > 0
             ? await fsRoot(options.workspaceRoot)
@@ -317,13 +333,18 @@ export function wrapToolWithWriteJournal(
           },
         };
       } catch (error) {
-        // Native admission rejected before mkdir/write; retaining these
-        // snapshots would add an undo step for an effect that never happened.
-        if (isWriteAdmissionRejection(error)) discardWriteJournalEntries(snapshots);
+        // Discard snapshots when admission rejected or when the failed write/edit
+        // left every target byte-for-byte identical to its preimage; preserve
+        // snapshots whenever disk state actually changed.
+        if (
+          snapshots.length > 0 &&
+          (isWriteAdmissionRejection(error) || snapshots.every(isSnapshotTargetUnchanged))
+        ) {
+          discardWriteJournalEntries(snapshots);
+        }
         throw error;
-      } finally {
-        release();
       }
+      }, { signal });
     },
   };
 }
@@ -349,7 +370,7 @@ export function createUndoWriteTool(options: {
         Type.Number({ description: "Number of journal steps to undo (default 1)." }),
       ),
     }),
-    execute: async (_id, args) => {
+    execute: async (_id, args, signal) => {
       const record = getToolParamsRecord(args) ?? {};
       if (
         record.steps !== undefined &&
@@ -363,7 +384,7 @@ export function createUndoWriteTool(options: {
         options.sessionId?.trim() || "default",
       );
       const selected = journal.entries.slice(-steps).toReversed();
-      const release = await acquirePatchBatchLocks(selected.map((entry) => entry.absPath));
+      const release = await acquirePatchBatchLocks(selected.map((entry) => entry.absPath), { signal });
       let outcome: Awaited<ReturnType<typeof undoLastWrites>>;
       try {
         // Empty selection is a no-op, not permission to undo a later new write.

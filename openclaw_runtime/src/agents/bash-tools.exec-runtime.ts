@@ -32,6 +32,17 @@ import { acquireSessionAdmissionPermit } from "../sessions/session-admission-reg
 import type { ArchiveHandle } from "../../../shared/types/context-item.js";
 import type { ProcessSession } from "./bash-process-registry.js";
 import { createBashRawOutputCapture } from "./bash-raw-output-capture.js";
+import {
+  acquireWorkspaceResourceLease,
+  normalizeWorkspaceLeaseKey,
+  type ResourceLease,
+} from "./resource-leases.js";
+import {
+  admitManagedProcess,
+  ManagedProcessCapacityError,
+  settleManagedProcessLease,
+  type ManagedProcessLease,
+} from "./verseshell/managed-process-capacity.js";
 import { isExecApprovalFollowupSessionRebound } from "./bash-tools.exec-approval-followup-state.js";
 import type { ExecToolDetails } from "./bash-tools.exec-types.js";
 import type { BashSandboxConfig } from "./bash-tools.shared.js";
@@ -806,6 +817,7 @@ export async function runExecProcess(opts: {
   notifyDeliveryContext?: DeliveryContext;
   timeoutSec: number | null;
   onUpdate?: (partialResult: AgentToolResult<ExecToolDetails>) => void;
+  signal?: AbortSignal;
   /** Phase 4 durable-helper gate. Only `wait="goal"` callers pass this. */
   durableHelper?: {
     runId: string;
@@ -1517,14 +1529,88 @@ export async function runExecProcess(opts: {
     };
   }
 
-  const releaseNativeSpawnPermit = acquireSessionAdmissionPermit(
-    {
-      agentId: opts.agentId,
-      canonicalSessionKey: lifecycleCanonicalSessionKey,
-      expectedSessionId: lifecycleExpectedSessionId,
-    },
-    "exec-spawn",
-  );
+  let workspaceExecLease: ResourceLease | undefined;
+  let capacityLease: ManagedProcessLease | undefined;
+  let releaseNativeSpawnPermit: (() => void) | undefined;
+  let processTreeTermination: RunExit["termination"] | undefined;
+  const releaseNativeResources = () => {
+    const cap = capacityLease;
+    capacityLease = undefined;
+    if (cap) {
+      if (!processTreeTermination || processTreeTermination === "verified") {
+        settleManagedProcessLease(cap);
+      } else {
+        try {
+          cap.markUnknown(`process-tree-${processTreeTermination}`);
+        } catch (error) {
+          logWarn(`exec: unable to mark managed process reservation unknown (${String(error)})`);
+        }
+      }
+    }
+    const wsLease = workspaceExecLease;
+    workspaceExecLease = undefined;
+    wsLease?.release();
+  };
+  try {
+    workspaceExecLease = await acquireWorkspaceResourceLease(
+      "workspaceExec",
+      normalizeWorkspaceLeaseKey(opts.workdir),
+      {
+        signal: opts.signal,
+        ...(timeoutMs !== undefined ? { timeoutMs: Math.min(30_000, timeoutMs) } : {}),
+      },
+    );
+    const capacityIdentity =
+      opts.sessionKey?.trim() && opts.runId?.trim() && lifecycleExpectedSessionId.trim()
+        ? {
+            sessionKey: opts.sessionKey.trim(),
+            sessionGeneration: lifecycleExpectedSessionId.trim(),
+            runId: opts.runId.trim(),
+          }
+        : undefined;
+    const admission = admitManagedProcess({
+      owner: opts.sandbox ? "exec-sandbox" : "exec-host",
+      ...(capacityIdentity ? { identity: capacityIdentity } : {}),
+    });
+    if (!admission.ok) {
+      throw new ManagedProcessCapacityError(admission.live, admission.limit);
+    }
+    capacityLease = admission.lease;
+    capacityLease.markDispatched();
+    releaseNativeSpawnPermit = acquireSessionAdmissionPermit(
+      {
+        agentId: opts.agentId,
+        canonicalSessionKey: lifecycleCanonicalSessionKey,
+        expectedSessionId: lifecycleExpectedSessionId,
+      },
+      "exec-spawn",
+    );
+  } catch (admissionErr) {
+    releaseNativeSpawnPermit?.();
+    releaseNativeSpawnPermit = undefined;
+    releaseNativeResources();
+    rawOutput.dispose();
+    markExited(session, null, null, "failed");
+    maybeNotifyOnExit(session, "failed");
+    emitExecProcessCompleted({
+      command: opts.command,
+      mode: spawnSpec.mode,
+      outcome: buildExecRuntimeErrorOutcome({
+        error: admissionErr,
+        aggregated: session.aggregated.trim(),
+        durationMs: Date.now() - startedAt,
+      }),
+      sessionKey: opts.sessionKey,
+      target: diagnosticTarget,
+      selectedHost,
+      executionHost: opts.sandbox ? "sandbox" : "gateway",
+      lifecycleOwner: opts.sandbox ? "sandbox" : "native",
+      nativeFallback: compatibilityNativeFallbackUsed,
+      recoveryState: "runtime-error",
+    });
+    throw admissionErr;
+  }
+
   try {
     const spawnBase = {
       runId: sessionId,
@@ -1541,58 +1627,80 @@ export async function runExecProcess(opts: {
       onStdout: onSupervisorStdout,
       onStderr: handleStderr,
     };
-    managedRun =
-      spawnSpec.mode === "pty"
-        ? await supervisor.spawn({
-            ...spawnBase,
-            mode: "pty",
-            ptyCommand: spawnSpec.ptyCommand,
-          })
-        : await supervisor.spawn({
-            ...spawnBase,
+    try {
+      managedRun =
+        spawnSpec.mode === "pty"
+          ? await supervisor.spawn({
+              ...spawnBase,
+              mode: "pty",
+              ptyCommand: spawnSpec.ptyCommand,
+            })
+          : await supervisor.spawn({
+              ...spawnBase,
+              mode: "child",
+              argv: spawnSpec.argv,
+              stdinMode: spawnSpec.stdinMode,
+            });
+    } catch (err) {
+      if (spawnSpec.mode === "pty") {
+        const warning = `Warning: PTY spawn failed (${String(err)}); retrying without PTY for \`${opts.command}\`.`;
+        logWarn(
+          `exec: PTY spawn failed (${String(err)}); retrying without PTY for "${opts.command}".`,
+        );
+        opts.warnings.push(warning);
+        usingPty = false;
+        try {
+          managedRun = await supervisor.spawn({
+            runId: sessionId,
+            sessionId: opts.sessionKey?.trim() || sessionId,
+            backendId: "exec-host",
+            scopeKey: opts.scopeKey,
+            lifecycleAgentId: opts.agentId,
+            lifecycleCanonicalSessionKey: lifecycleCanonicalSessionKey,
+            lifecycleExpectedSessionId: lifecycleExpectedSessionId,
             mode: "child",
-            argv: spawnSpec.argv,
-            stdinMode: spawnSpec.stdinMode,
+            argv: spawnSpec.childFallbackArgv,
+            cwd: opts.workdir,
+            env: spawnSpec.env,
+            stdinMode: "pipe-open",
+            timeoutMs,
+            captureOutput: false,
+            onStdout: handleStdout,
+            onStderr: handleStderr,
           });
-    releaseNativeSpawnPermit();
-  } catch (err) {
-    releaseNativeSpawnPermit();
-    if (spawnSpec.mode === "pty") {
-      const warning = `Warning: PTY spawn failed (${String(err)}); retrying without PTY for \`${opts.command}\`.`;
-      logWarn(
-        `exec: PTY spawn failed (${String(err)}); retrying without PTY for "${opts.command}".`,
-      );
-      opts.warnings.push(warning);
-      usingPty = false;
-      try {
-        managedRun = await supervisor.spawn({
-          runId: sessionId,
-          sessionId: opts.sessionKey?.trim() || sessionId,
-          backendId: "exec-host",
-          scopeKey: opts.scopeKey,
-          lifecycleAgentId: opts.agentId,
-          lifecycleCanonicalSessionKey: lifecycleCanonicalSessionKey,
-          lifecycleExpectedSessionId: lifecycleExpectedSessionId,
-          mode: "child",
-          argv: spawnSpec.childFallbackArgv,
-          cwd: opts.workdir,
-          env: spawnSpec.env,
-          stdinMode: "pipe-open",
-          timeoutMs,
-          captureOutput: false,
-          onStdout: handleStdout,
-          onStderr: handleStderr,
-        });
-        releaseNativeSpawnPermit();
-      } catch (retryErr) {
-        releaseNativeSpawnPermit();
+        } catch (retryErr) {
+          releaseNativeResources();
+          rawOutput.dispose();
+          markExited(session, null, null, "failed");
+          maybeNotifyOnExit(session, "failed");
+          emitExecProcessCompleted({
+            command: opts.command,
+            mode: "child",
+            outcome: buildExecRuntimeErrorOutcome({
+              error: retryErr,
+              aggregated: session.aggregated.trim(),
+              durationMs: Date.now() - startedAt,
+            }),
+            sessionKey: opts.sessionKey,
+            target: diagnosticTarget,
+            selectedHost,
+            executionHost: opts.sandbox ? "sandbox" : "gateway",
+            lifecycleOwner: opts.sandbox ? "sandbox" : "native",
+            nativeFallback: compatibilityNativeFallbackUsed,
+            recoveryState: "runtime-error",
+          });
+          throw retryErr;
+        }
+      } else {
+        releaseNativeResources();
+        rawOutput.dispose();
         markExited(session, null, null, "failed");
         maybeNotifyOnExit(session, "failed");
         emitExecProcessCompleted({
           command: opts.command,
-          mode: "child",
+          mode: spawnSpec.mode,
           outcome: buildExecRuntimeErrorOutcome({
-            error: retryErr,
+            error: err,
             aggregated: session.aggregated.trim(),
             durationMs: Date.now() - startedAt,
           }),
@@ -1604,29 +1712,15 @@ export async function runExecProcess(opts: {
           nativeFallback: compatibilityNativeFallbackUsed,
           recoveryState: "runtime-error",
         });
-        throw retryErr;
+        throw err;
       }
-    } else {
-      markExited(session, null, null, "failed");
-      maybeNotifyOnExit(session, "failed");
-      emitExecProcessCompleted({
-        command: opts.command,
-        mode: spawnSpec.mode,
-        outcome: buildExecRuntimeErrorOutcome({
-          error: err,
-          aggregated: session.aggregated.trim(),
-          durationMs: Date.now() - startedAt,
-        }),
-        sessionKey: opts.sessionKey,
-        target: diagnosticTarget,
-        selectedHost,
-        executionHost: opts.sandbox ? "sandbox" : "gateway",
-        lifecycleOwner: opts.sandbox ? "sandbox" : "native",
-        nativeFallback: compatibilityNativeFallbackUsed,
-        recoveryState: "runtime-error",
-      });
-      throw err;
     }
+  } finally {
+    releaseNativeSpawnPermit?.();
+    releaseNativeSpawnPermit = undefined;
+  }
+  if (typeof managedRun.pid === "number" && managedRun.pid > 0) {
+    void capacityLease?.observeProcess(managedRun.pid).catch(() => {});
   }
   session.stdin = managedRun.stdin;
   session.pid = managedRun.pid;
@@ -1641,6 +1735,7 @@ export async function runExecProcess(opts: {
   const promise = managedRun
     .wait()
     .then(async (exit): Promise<ExecProcessOutcome> => {
+      processTreeTermination = exit.termination;
       // Disable updates *before* markExited so that any late stdout/stderr
       // data events queued in the same event-loop tick cannot sneak through
       // the `session.exited` guard before it flips to true.
@@ -1683,6 +1778,7 @@ export async function runExecProcess(opts: {
     })
     .catch((err: unknown): ExecProcessOutcome => {
       updatesDisabled = true;
+      processTreeTermination ??= "unknown";
       markExited(session, null, null, "failed");
       maybeNotifyOnExit(session, "failed");
       const outcome = buildExecRuntimeErrorOutcome({
@@ -1703,6 +1799,9 @@ export async function runExecProcess(opts: {
         recoveryState: "runtime-error",
       });
       return outcome;
+    })
+    .finally(() => {
+      releaseNativeResources();
     });
 
   return {

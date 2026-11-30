@@ -16,6 +16,7 @@
  * The manager is ephemeral: it coordinates concurrent work inside a single
  * runtime process and does not persist queue state.
  */
+import { AsyncLocalStorage } from "node:async_hooks";
 import { realpathSync } from "node:fs";
 import path from "node:path";
 import { checkResourceWait, watchResourceWait, resourceQueueFullError, type ResourceWaitOptions } from "../../../shared/resources/wait.js";
@@ -139,7 +140,25 @@ export function normalizeWorkspaceLeaseKey(target: string): string {
   try {
     resolved = realpathSync.native(resolved);
   } catch {
-    // Target may not exist yet; the resolved path is still a stable key.
+    // Target may not exist yet; resolve the nearest existing ancestor so
+    // symlink/junction parents map to the same canonical key as real paths.
+    const trailing: string[] = [];
+    let current = resolved;
+    for (;;) {
+      const parent = path.dirname(current);
+      if (parent === current) {
+        break;
+      }
+      trailing.push(path.basename(current));
+      current = parent;
+      try {
+        const realParent = realpathSync.native(current);
+        resolved = path.join(realParent, ...trailing.toReversed());
+        break;
+      } catch {
+        // Continue walking upward until an existing ancestor resolves.
+      }
+    }
   }
   return process.platform === "win32" ? resolved.replace(/\\/g, "/").toLowerCase() : resolved;
 }
@@ -150,6 +169,21 @@ function isSameOrDescendantPath(candidate: string, ancestor: string): boolean {
   }
   const base = ancestor.endsWith("/") ? ancestor : `${ancestor}/`;
   return candidate.startsWith(base);
+}
+
+export function isLeasePathCovered(candidate: string, ancestor: string): boolean {
+  return isSameOrDescendantPath(candidate, ancestor);
+}
+
+const heldFileMutationKeys = new AsyncLocalStorage<ReadonlySet<string>>();
+
+export function runWithHeldFileMutationKeys<T>(keys: readonly string[], fn: () => Promise<T>): Promise<T> {
+  const existing = heldFileMutationKeys.getStore();
+  const merged = new Set<string>(existing ?? []);
+  for (const key of keys) {
+    merged.add(key);
+  }
+  return heldFileMutationKeys.run(merged, fn);
 }
 
 function pathKeysConflict(a: string, b: string): boolean {
@@ -219,10 +253,13 @@ export class ResourceLeaseManager {
   private readonly pending: PendingRequest[] = [];
   private readonly log = createSubsystemLogger("agents/resource-leases");
   private readonly queueLength: number;
+  private readonly pressurePollMs: number;
+  private pressureWakeTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(options: { queueLength?: number } = {}) {
+  constructor(options: { queueLength?: number; pressurePollMs?: number } = {}) {
     this.queueLength = options.queueLength ?? 64;
     if (!Number.isInteger(this.queueLength) || this.queueLength < 0) throw new RangeError("Invalid queueLength");
+    this.pressurePollMs = Math.max(10, Math.floor(options.pressurePollMs ?? 250));
   }
 
   acquire(
@@ -254,7 +291,8 @@ export class ResourceLeaseManager {
         this.grant(request);
         return;
       }
-      if (this.pending.length >= this.queueLength) {
+      const pendingForKind = this.pending.reduce((count, entry) => count + (entry.kind === kind ? 1 : 0), 0);
+      if (pendingForKind >= this.queueLength) {
         reject(resourceQueueFullError());
         return;
       }
@@ -267,6 +305,7 @@ export class ResourceLeaseManager {
   }
 
   private drain(): void {
+    let pressureBlocked = false;
     for (const request of this.pending.slice()) {
       if (!this.pending.includes(request)) {
         continue;
@@ -277,10 +316,54 @@ export class ResourceLeaseManager {
         continue;
       }
       if (!this.canGrant(request)) {
+        if (this.isBlockedByHostPressure(request)) {
+          pressureBlocked = true;
+        }
         continue;
       }
       this.grant(request);
     }
+    this.syncPressureWakeTimer(pressureBlocked);
+  }
+
+  private isBlockedByHostPressure(request: PendingRequest): boolean {
+    if (request.kind !== "workspaceExec") {
+      return false;
+    }
+    let activeForKey = 0;
+    let activeExecTotal = 0;
+    for (const lease of this.active.values()) {
+      if (lease.kind !== "workspaceExec") continue;
+      activeExecTotal += 1;
+      if (lease.key === request.key) activeForKey += 1;
+    }
+    if (activeForKey >= RESOURCE_LEASE_CAPACITY.workspaceExec) {
+      return false;
+    }
+    try {
+      const hostLimit = managedProcessCapacityLimit();
+      return hostLimit !== undefined && activeExecTotal >= hostLimit;
+    } catch {
+      return false;
+    }
+  }
+
+  private syncPressureWakeTimer(needed: boolean): void {
+    if (!needed) {
+      if (this.pressureWakeTimer) {
+        clearTimeout(this.pressureWakeTimer);
+        this.pressureWakeTimer = null;
+      }
+      return;
+    }
+    if (this.pressureWakeTimer) {
+      return;
+    }
+    this.pressureWakeTimer = setTimeout(() => {
+      this.pressureWakeTimer = null;
+      this.drain();
+    }, this.pressurePollMs);
+    this.pressureWakeTimer.unref?.();
   }
 
   private hasBlockingEarlierRequest(request: PendingRequest): boolean {
@@ -437,6 +520,7 @@ export class ResourceLeaseManager {
 
   /** Test-only: drop all active and pending leases. */
   resetForTest(): void {
+    this.syncPressureWakeTimer(false);
     for (const request of this.pending.slice()) {
       this.reject(request, new DOMException("Resource owner reset", "AbortError"), false);
     }
@@ -465,6 +549,18 @@ export function resetResourceLeasesForTest(): void {
 }
 
 /**
+ * Acquire a workspace resource lease directly for callers that manage explicit
+ * multi-key or long-lived release lifecycles.
+ */
+export function acquireWorkspaceResourceLease(
+  kind: ResourceLeaseKind,
+  key: string,
+  options?: number | ResourceLeaseOptions,
+): Promise<ResourceLease> {
+  return resourceLeases.acquire(kind, key, options);
+}
+
+/**
  * Acquire a workspace resource lease, run `fn`, then release it.
  *
  * `key` must already be normalized with `normalizeWorkspaceLeaseKey` so all
@@ -476,12 +572,30 @@ export async function withWorkspaceResourceLease<T>(
   fn: (lease: ResourceLease) => Promise<T>,
   options?: ResourceLeaseOptions,
 ): Promise<T> {
+  if (kind === "fileMutation") {
+    const held = heldFileMutationKeys.getStore();
+    if (held && [...held].some((ancestor) => isSameOrDescendantPath(key, ancestor))) {
+      const expired = () => new ResourceLeaseTimeoutError({ leaseKind: kind, leaseKey: key,
+        queuedMs: 0, timeoutMs: options?.timeoutMs ?? DEFAULT_ACQUIRE_TIMEOUT_MS });
+      checkResourceWait({ signal: options?.signal, deadline: options?.deadline }, expired);
+      return fn({
+        leaseKind: kind,
+        leaseKey: key,
+        queuedMs: 0,
+        deadline: options?.deadline,
+        release: () => {},
+      });
+    }
+  }
   const lease = await resourceLeases.acquire(kind, key, options);
   const expired = () => new ResourceLeaseTimeoutError({ leaseKind: kind, leaseKey: key,
     queuedMs: lease.queuedMs, timeoutMs: options?.timeoutMs ?? DEFAULT_ACQUIRE_TIMEOUT_MS });
   try {
     checkResourceWait({ signal: options?.signal, deadline: lease.deadline }, expired);
     // Preserve owner-confirmed effects (including successful write readback).
+    if (kind === "fileMutation") {
+      return await runWithHeldFileMutationKeys([key], () => fn(lease));
+    }
     return await fn(lease);
   } finally {
     lease.release();

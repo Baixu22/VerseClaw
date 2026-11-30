@@ -4,6 +4,7 @@ import {
   type BackgroundWorkGateState,
   type BackgroundWorkPriority,
 } from "../../../shared/types/resources.js";
+import { hasSharedBackgroundWorkDefer } from "../agents/verseshell/managed-process-reservation.js";
 
 export type {
   BackgroundWorkDeferReason,
@@ -17,14 +18,77 @@ function finite(value: number | undefined): number | undefined { return typeof v
 export class BackgroundWorkGate {
   private readonly watermarks = { ...DEFAULT_BACKGROUND_WORK_WATERMARKS };
   private readonly now: () => number;
+  private readonly externalDeferCheck?: () => boolean;
+  private readonly externalPollMs: number;
+  private externalPollTimer: ReturnType<typeof setTimeout> | null = null;
   private state: BackgroundWorkGateState = { deferring: false, reason: null, activeReasons: [], deferredCount: 0, resumeCount: 0, lastDeferReason: null, lastTransitionAt: null, transitionCount: 0, pendingCount: 0, foregroundChecks: 0, foregroundDeferredCount: 0 };
   private readonly pending: Pending[] = [];
-  constructor(options?: { watermarks?: Partial<typeof DEFAULT_BACKGROUND_WORK_WATERMARKS>; now?: () => number }) { Object.assign(this.watermarks, options?.watermarks); this.now = options?.now ?? (() => Date.now()); }
-  getState(): BackgroundWorkGateState { return { ...this.state, activeReasons: [...this.state.activeReasons], pendingCount: this.pending.length }; }
-  shouldDefer(priority: BackgroundWorkPriority): boolean { if (priority === "foreground") { this.state = { ...this.state, foregroundChecks: this.state.foregroundChecks + 1 }; return false; } return this.state.deferring; }
-  shouldResume(priority: BackgroundWorkPriority = "background"): boolean { return priority === "background" && !this.state.deferring; }
+  constructor(options?: { watermarks?: Partial<typeof DEFAULT_BACKGROUND_WORK_WATERMARKS>; now?: () => number; externalDeferCheck?: () => boolean; externalPollMs?: number }) {
+    Object.assign(this.watermarks, options?.watermarks);
+    this.now = options?.now ?? (() => Date.now());
+    this.externalDeferCheck = options?.externalDeferCheck;
+    this.externalPollMs = Math.max(10, Math.floor(options?.externalPollMs ?? 250));
+  }
+  private checkExternalDefer(): boolean {
+    if (!this.externalDeferCheck) return false;
+    try {
+      return this.externalDeferCheck() === true;
+    } catch {
+      return false;
+    }
+  }
+  private isDeferred(): boolean {
+    return this.state.deferring || this.checkExternalDefer();
+  }
+  private clearExternalPollTimer(): void {
+    if (this.externalPollTimer) {
+      clearTimeout(this.externalPollTimer);
+      this.externalPollTimer = null;
+    }
+  }
+  private scheduleExternalResumePoll(): void {
+    if (!this.externalDeferCheck || this.externalPollTimer || this.pending.length === 0) return;
+    this.externalPollTimer = setTimeout(() => {
+      this.externalPollTimer = null;
+      if (!this.isDeferred()) {
+        void this.drain();
+        return;
+      }
+      this.scheduleExternalResumePoll();
+    }, this.externalPollMs);
+    this.externalPollTimer.unref?.();
+  }
+  getLocalState(): BackgroundWorkGateState {
+    return {
+      ...this.state,
+      activeReasons: [...this.state.activeReasons],
+      pendingCount: this.pending.length,
+    };
+  }
+  getState(): BackgroundWorkGateState {
+    const externalDeferring = !this.state.deferring && this.checkExternalDefer();
+    const activeReasons: BackgroundWorkDeferReason[] = externalDeferring
+      ? ["shed-signal"]
+      : [...this.state.activeReasons];
+    return {
+      ...this.state,
+      deferring: this.state.deferring || externalDeferring,
+      reason: this.state.deferring ? this.state.reason : externalDeferring ? "shed-signal" : null,
+      activeReasons,
+      pendingCount: this.pending.length,
+    };
+  }
+  shouldDefer(priority: BackgroundWorkPriority): boolean {
+    if (priority === "foreground") {
+      this.state = { ...this.state, foregroundChecks: this.state.foregroundChecks + 1 };
+      return false;
+    }
+    return this.isDeferred();
+  }
+  shouldResume(priority: BackgroundWorkPriority = "background"): boolean { return priority === "background" && !this.isDeferred(); }
   /** Disabling observation releases queued work without cancelling its execution owner. */
   clearObservationPressure(): void {
+    this.clearExternalPollTimer();
     if (!this.state.deferring) return;
     this.state = { ...this.state, deferring: false, reason: null, activeReasons: [], resumeCount: this.state.resumeCount + 1, lastTransitionAt: this.now(), transitionCount: this.state.transitionCount + 1 };
     void this.drain();
@@ -36,7 +100,7 @@ export class BackgroundWorkGate {
         const activeReasons: BackgroundWorkDeferReason[] = input.shedSignal === true ? ["shed-signal", ...reasons] : reasons;
         this.state = { ...this.state, deferring: true, reason: activeReasons[0] ?? "shed-signal", activeReasons, lastDeferReason: activeReasons[0] ?? "shed-signal", lastTransitionAt: this.now(), transitionCount: this.state.transitionCount + 1 };
       }
-      return this.getState();
+      return this.getLocalState();
     }
     if (this.canResume(input)) {
       this.state = { ...this.state, deferring: false, reason: null, activeReasons: [], resumeCount: this.state.resumeCount + 1, lastTransitionAt: this.now(), transitionCount: this.state.transitionCount + 1 };
@@ -46,12 +110,17 @@ export class BackgroundWorkGate {
       const activeReasons = [...new Set([...this.state.activeReasons, ...reasons])].filter(reason => !this.belowLow(reason, input));
       this.state = { ...this.state, activeReasons };
     }
-    return this.getState();
+    return this.getLocalState();
   }
   async runBackground<T>(_key: string, task: () => Promise<T> | T): Promise<T> {
-    if (!this.state.deferring) return await task();
-    this.state = { ...this.state, deferredCount: this.state.deferredCount + 1, lastDeferReason: this.state.reason ?? this.state.lastDeferReason };
-    return await new Promise<T>((resolve, reject) => { this.pending.push({ task, resolve: resolve as (value: unknown) => void, reject }); });
+    const localDeferring = this.state.deferring;
+    const externalDeferring = !localDeferring && this.checkExternalDefer();
+    if (!localDeferring && !externalDeferring) return await task();
+    this.state = { ...this.state, deferredCount: this.state.deferredCount + 1, lastDeferReason: (localDeferring ? this.state.reason : "shed-signal") ?? this.state.lastDeferReason };
+    return await new Promise<T>((resolve, reject) => {
+      this.pending.push({ task, resolve: resolve as (value: unknown) => void, reject });
+      if (externalDeferring) this.scheduleExternalResumePoll();
+    });
   }
   private highReasons(input: BackgroundWorkGateInput): BackgroundWorkDeferReason[] {
     const reasons: BackgroundWorkDeferReason[] = [];
@@ -78,9 +147,16 @@ export class BackgroundWorkGate {
     const limit = reason === "tree-cpu" ? this.watermarks.lowCpuPercent : reason === "tree-rss" ? this.watermarks.lowTreeRssBytes : this.watermarks.lowQueueDepth;
     return value !== undefined && value <= limit;
   }
-  private async drain(): Promise<void> { for (const entry of this.pending.splice(0)) { try { entry.resolve(await entry.task()); } catch (error) { entry.reject(error); } } }
-  reset(): void { this.pending.length = 0; this.state = { deferring: false, reason: null, activeReasons: [], deferredCount: 0, resumeCount: 0, lastDeferReason: null, lastTransitionAt: null, transitionCount: 0, pendingCount: 0, foregroundChecks: 0, foregroundDeferredCount: 0 }; }
+  private async drain(): Promise<void> { this.clearExternalPollTimer(); for (const entry of this.pending.splice(0)) { try { entry.resolve(await entry.task()); } catch (error) { entry.reject(error); } } }
+  reset(): void { this.clearExternalPollTimer(); this.pending.length = 0; this.state = { deferring: false, reason: null, activeReasons: [], deferredCount: 0, resumeCount: 0, lastDeferReason: null, lastTransitionAt: null, transitionCount: 0, pendingCount: 0, foregroundChecks: 0, foregroundDeferredCount: 0 }; }
 }
 const KEY = Symbol.for("openclaw.backgroundWorkGate");
-export function getBackgroundWorkGate(): BackgroundWorkGate { const store = globalThis as Record<PropertyKey, unknown>; if (!Object.hasOwn(store, KEY)) store[KEY] = new BackgroundWorkGate(); return store[KEY] as BackgroundWorkGate; }
-export function resetBackgroundWorkGateForTest(): void { (globalThis as Record<PropertyKey, unknown>)[KEY] = new BackgroundWorkGate(); }
+function createSharedBackgroundWorkGate(): BackgroundWorkGate {
+  return new BackgroundWorkGate({ externalDeferCheck: hasSharedBackgroundWorkDefer });
+}
+export function getBackgroundWorkGate(): BackgroundWorkGate { const store = globalThis as Record<PropertyKey, unknown>; if (!Object.hasOwn(store, KEY)) store[KEY] = createSharedBackgroundWorkGate(); return store[KEY] as BackgroundWorkGate; }
+export function resetBackgroundWorkGateForTest(): void {
+  const store = globalThis as Record<PropertyKey, unknown>;
+  if (store[KEY] instanceof BackgroundWorkGate) store[KEY].reset();
+  store[KEY] = createSharedBackgroundWorkGate();
+}

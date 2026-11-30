@@ -19,13 +19,21 @@ import {
   diagnoseFileWithTimeout,
 } from "./post-write-diag.js";
 import { extractPatchTargetPaths } from "./tools/write-journal.js";
-import { toFactRelPath } from "./fact-rel-path.js";
+import { toFactRelPath, toResolvedFactRelPath } from "./fact-rel-path.js";
+import {
+  deleteSessionReadHash,
+  hashFileOnDisk,
+  recordSessionReadHash,
+  resolveWorkspaceFile,
+} from "./session-read-hashes.js";
 import { detectTestRunner, formatTestRunnerDetection } from "./test-runner-detect.js";
 import { reviewDiff } from "../context-engine/views/verify/review-diff-view.js";
 import type { FactStore } from "../context-engine/factstore/store.js";
 
 export type WriteSideEffectsOptions = {
   workspaceRoot: string;
+  /** Session id used to refresh session-read-hashes after own writes (#303). */
+  sessionId?: string;
   materializer?: Pick<Materializer, "onFileTouched">;
   factStore?: FactStore;
   /** C2-1 parse-on-write (default true when materializer present). */
@@ -284,6 +292,43 @@ function touchPaths(
   }
 }
 
+function extractWriteAfterHash(result: unknown): string | undefined {
+  const details = asRecord(asRecord(result)?.details);
+  const basis = asRecord(details?.versegit_basis);
+  const afterSha256 = basis?.afterSha256;
+  return typeof afterSha256 === "string" && afterSha256.length > 0 ? afterSha256 : undefined;
+}
+
+function refreshSessionReadHashesAfterWrite(params: {
+  sessionId: string | undefined;
+  workspaceRoot: string;
+  paths: readonly string[];
+  result: unknown;
+}): void {
+  const sid = params.sessionId?.trim();
+  if (!sid) {
+    return;
+  }
+  const singleAfterHash = params.paths.length === 1 ? extractWriteAfterHash(params.result) : undefined;
+  for (const filePath of params.paths) {
+    const abs = path.isAbsolute(filePath)
+      ? path.resolve(filePath)
+      : resolveWorkspaceFile(params.workspaceRoot, filePath);
+    const rel =
+      toResolvedFactRelPath(abs, params.workspaceRoot) ??
+      toFactRelPath(filePath, params.workspaceRoot);
+    if (!rel) {
+      continue;
+    }
+    const hash = singleAfterHash ?? hashFileOnDisk(abs);
+    if (hash) {
+      recordSessionReadHash(sid, rel, hash);
+    } else {
+      deleteSessionReadHash(sid, rel);
+    }
+  }
+}
+
 export function wrapToolWithWriteSideEffects(
   tool: AnyAgentTool,
   options: WriteSideEffectsOptions,
@@ -295,7 +340,15 @@ export function wrapToolWithWriteSideEffects(
   const verifyConsume =
     options.verifyConsumeEnabled !== false && Boolean(options.factStore);
   const testRunnerDetect = options.testRunnerDetectEnabled !== false;
-  if (!parseOnWrite && !syntaxCheck && !diagEnabled && !verifyConsume && !testRunnerDetect) {
+  const refreshReadHashes = Boolean(options.sessionId?.trim());
+  if (
+    !parseOnWrite &&
+    !syntaxCheck &&
+    !diagEnabled &&
+    !verifyConsume &&
+    !testRunnerDetect &&
+    !refreshReadHashes
+  ) {
     return tool;
   }
 
@@ -306,6 +359,15 @@ export function wrapToolWithWriteSideEffects(
       const paths = collectTargetPaths(tool.name, args, result);
       if (paths.length === 0) {
         return result;
+      }
+
+      if (refreshReadHashes) {
+        refreshSessionReadHashesAfterWrite({
+          sessionId: options.sessionId,
+          workspaceRoot: options.workspaceRoot,
+          paths,
+          result,
+        });
       }
 
       if (parseOnWrite && options.materializer) {

@@ -331,7 +331,8 @@ write/edit 的 journal、文件锁和 stale 读取摘要使用写入工具的路
 
 开启 stale-write guard 时，普通 write 在实际文件 mutation lease 内重核本会话的
 读取摘要，队列等待期间的新内容不会被旧读覆盖。journal 关闭时仍执行该检查；
-被拒绝的写入不增加未应用的 undo 步骤。显式 override 和未读文件保持既有行为。
+被拒绝的写入不增加未应用的 undo 步骤。显式 override `force: true` 或
+`allowStaleWrite: true` 会记录 allowance；未读文件保持既有行为。
 sandbox 读取失败仅在既有 stat 明确确认文件缺失后按创建处理；未知 probe 输出和
 其他读取错误继续上报，准入拒绝不会增加未应用的 undo 步骤。
 

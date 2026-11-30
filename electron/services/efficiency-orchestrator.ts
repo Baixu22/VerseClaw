@@ -18,7 +18,12 @@ import { getBackgroundWorkGate, resetBackgroundWorkGateForTest, type BackgroundW
 import { getAggregatedResourceEnvelopeSnapshot } from './resource-envelope';
 import { getResourceFabric } from './resource-fabric';
 import { getTimerAligner } from '../../shared/resources';
-import { setManagedProcessHostPressure, pruneManagedProcessHostPressure } from '../../openclaw_runtime/src/agents/verseshell/managed-process-reservation';
+import {
+  setManagedProcessHostPressure,
+  pruneManagedProcessHostPressure,
+  setSharedBackgroundWorkDefer,
+  pruneSharedBackgroundWorkDefer,
+} from '../../openclaw_runtime/src/agents/verseshell/managed-process-reservation';
 import { taskLedgerOwnIncarnation } from '../../shared/task-ledger-process';
 import { getResourceEnvelopeLedger } from '../../openclaw_runtime/src/resources/resource-envelope';
 
@@ -31,7 +36,9 @@ let unsubscribePowerEvents: (() => void) | null = null;
 let backgroundGateUnregister: (() => void) | null = null;
 let efficiencyGeneration = 0;
 let publishedHostPressure: boolean | null = null;
+let publishedBackgroundDefer: boolean | null = null;
 let publishedIncarnation: string | null = null;
+let publishedBackgroundIncarnation: string | null = null;
 
 function getOrCreate(): { sampler: EfficiencySampler; policy: EfficiencyPowerPolicy } {
   if (!sampler) {
@@ -85,14 +92,27 @@ function startBackgroundWorkGate(
         publishedIncarnation = incarnation;
       }
       pruneManagedProcessHostPressure();
+      pruneSharedBackgroundWorkDefer();
       const physical = snapshot.processTotals;
-      getBackgroundWorkGate().update({
+      const gateState = getBackgroundWorkGate().update({
         shedSignal: activePolicy.shedding || pressured,
         queueDepth: snapshot.totals.queuedCount,
         ...(physical?.rssBytes != null ? { treeRssBytes: physical.rssBytes } : {}),
         ...(physical?.cpuPercent != null ? { treeCpuPercent: physical.cpuPercent } : {}),
         ...(snapshot.eventLoopPressure ? { eventLoopDegraded: snapshot.eventLoopPressure.degraded } : {}),
       });
+      let deferIncarnation = incarnation ?? publishedBackgroundIncarnation;
+      if (gateState.deferring && deferIncarnation === null && process.platform !== 'win32') {
+        try { deferIncarnation = taskLedgerOwnIncarnation(); } catch { /* Keep conservative defer owner. */ }
+      }
+      if (
+        gateState.deferring !== publishedBackgroundDefer ||
+        (gateState.deferring && deferIncarnation !== publishedBackgroundIncarnation)
+      ) {
+        setSharedBackgroundWorkDefer(gateState.deferring, deferIncarnation);
+        publishedBackgroundDefer = gateState.deferring;
+        publishedBackgroundIncarnation = deferIncarnation;
+      }
     } catch (error) {
       if (protectionStarted && generation === efficiencyGeneration) getResourceFabric().observePressure({});
       logger.warn('[efficiency] background work gate update failed', error);
@@ -229,8 +249,12 @@ export function stopRuntimeResourceProtection(): void {
   getResourceFabric().clearObservationPressure();
   try { setManagedProcessHostPressure(false); }
   catch (error) { logger.warn('[efficiency] pressure owner shutdown failed', error); }
+  try { setSharedBackgroundWorkDefer(false); }
+  catch (error) { logger.warn('[efficiency] background defer shutdown failed', error); }
   publishedHostPressure = null;
+  publishedBackgroundDefer = null;
   publishedIncarnation = null;
+  publishedBackgroundIncarnation = null;
 }
 
 export function getEfficiencySummary(): EfficiencySummary | null {

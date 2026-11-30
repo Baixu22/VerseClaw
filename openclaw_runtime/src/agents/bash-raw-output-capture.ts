@@ -3,7 +3,7 @@
  * head/tail cap. The captured text is bounded and handed to the existing
  * Context Family archive owner on process exit.
  */
-import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { closeSync, mkdtempSync, openSync, readFileSync, rmSync, writeSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -14,6 +14,32 @@ import {
 } from "../context-engine/registry/context-item-registry.js";
 
 const DEFAULT_MAX_RAW_OUTPUT_BYTES = 8 * 1024 * 1024;
+const SPILL_FLUSH_THRESHOLD_BYTES = 32 * 1024;
+
+/** Slice a UTF-8 buffer to at most `maxBytes` without splitting a multi-byte code point. */
+export function sliceUtf8BufferSafe(bytes: Buffer, maxBytes: number): Buffer {
+  if (maxBytes <= 0) {
+    return Buffer.alloc(0);
+  }
+  if (bytes.length <= maxBytes) {
+    return bytes;
+  }
+  let end = maxBytes;
+  while (end > 0 && (bytes[end] & 0xc0) === 0x80) {
+    end -= 1;
+  }
+  if (end < maxBytes) {
+    const lead = bytes[end];
+    let seqLen = 1;
+    if ((lead & 0xe0) === 0xc0) seqLen = 2;
+    else if ((lead & 0xf0) === 0xe0) seqLen = 3;
+    else if ((lead & 0xf8) === 0xf0) seqLen = 4;
+    if (end + seqLen <= maxBytes) {
+      end += seqLen;
+    }
+  }
+  return bytes.subarray(0, end);
+}
 
 function maxRawOutputBytes(): number {
   const parsed = Number(process.env.OPENCLAW_BASH_RAW_OUTPUT_MAX_BYTES);
@@ -69,8 +95,45 @@ export function createBashRawOutputCapture(params: {
   let finalized = false;
   let failed = false;
   const diagnostics: string[] = [];
+  const pendingChunks: Buffer[] = [];
+  let pendingBytes = 0;
+  let fd: number | null = null;
+  let spilledToDisk = false;
+
+  const closeFd = () => {
+    if (fd !== null) {
+      try {
+        closeSync(fd);
+      } catch {
+        // Best-effort descriptor close.
+      }
+      fd = null;
+    }
+  };
+
+  const flushPendingToDisk = () => {
+    if (pendingBytes === 0) return;
+    if (fd === null) {
+      fd = openSync(filePath, "wx+", 0o600);
+      spilledToDisk = true;
+    }
+    const merged = pendingChunks.length === 1 ? pendingChunks[0]! : Buffer.concat(pendingChunks, pendingBytes);
+    let offset = 0;
+    while (offset < merged.length) {
+      const written = writeSync(fd, merged, offset, merged.length - offset);
+      if (written <= 0) {
+        throw new Error("Short write while spilling raw command output");
+      }
+      offset += written;
+    }
+    pendingChunks.length = 0;
+    pendingBytes = 0;
+  };
 
   const cleanup = () => {
+    closeFd();
+    pendingChunks.length = 0;
+    pendingBytes = 0;
     try {
       rmSync(root, { recursive: true, force: true });
     } catch {
@@ -85,19 +148,27 @@ export function createBashRawOutputCapture(params: {
         const bytes = Buffer.from(chunk, "utf8");
         const remaining = limit - byteCount;
         if (bytes.length > remaining) {
-          const retained = bytes.subarray(0, Math.max(0, remaining));
+          const retained = sliceUtf8BufferSafe(bytes, Math.max(0, remaining));
           if (retained.length > 0) {
-            appendFileSync(filePath, retained);
+            pendingChunks.push(retained);
+            pendingBytes += retained.length;
             byteCount += retained.length;
             charCount += retained.toString("utf8").length;
+            if (spilledToDisk || pendingBytes >= SPILL_FLUSH_THRESHOLD_BYTES) {
+              flushPendingToDisk();
+            }
           }
           truncated = true;
           diagnostics.push(`output_truncated_at_${limit}_bytes_after_${stream}`);
           return;
         }
-        appendFileSync(filePath, bytes);
+        pendingChunks.push(bytes);
+        pendingBytes += bytes.length;
         byteCount += bytes.length;
         charCount += chunk.length;
+        if (pendingBytes >= SPILL_FLUSH_THRESHOLD_BYTES) {
+          flushPendingToDisk();
+        }
       } catch (error) {
         failed = true;
         diagnostics.push(error instanceof Error ? error.message : String(error));
@@ -111,7 +182,18 @@ export function createBashRawOutputCapture(params: {
         return { charCount, byteCount, truncated, diagnostics };
       }
       try {
-        const payload = readFileSync(filePath, "utf8");
+        let payload: string;
+        if (!spilledToDisk) {
+          payload = (
+            pendingChunks.length === 1
+              ? pendingChunks[0]!
+              : Buffer.concat(pendingChunks, pendingBytes)
+          ).toString("utf8");
+        } else {
+          flushPendingToDisk();
+          closeFd();
+          payload = readFileSync(filePath, "utf8");
+        }
         const handle = createContextArchiveHandleForPayloadSync({
           sessionId,
           itemId: createContextItemId(sessionId, "observation", params.itemKey),
