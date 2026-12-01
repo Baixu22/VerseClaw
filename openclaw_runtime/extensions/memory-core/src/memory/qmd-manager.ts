@@ -1288,7 +1288,7 @@ export class QmdMemoryManager implements MemorySearchManager {
       parsed = await runSearchAttempt(true);
     } catch (err) {
       signal?.throwIfAborted();
-      if (!(await wait(this.tryRepairMissingCollectionSearch(err)))) {
+      if (opts?.keywordOnly || !(await wait(this.tryRepairMissingCollectionSearch(err)))) {
         throw err instanceof Error ? err : new Error(String(err));
       }
       parsed = await runSearchAttempt(false);

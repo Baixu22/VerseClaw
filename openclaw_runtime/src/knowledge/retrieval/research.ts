@@ -35,6 +35,14 @@ const digest = (value: string) =>
   "sha256:" + createHash("sha256").update(value, "utf8").digest("hex");
 const parent = (source: ResearchEvidence) =>
   JSON.stringify([
+    source.sourceRef.schema,
+    source.sourceRef.domain,
+    source.sourceRef.authorityId,
+    source.sourceRef.namespaceId,
+    source.sourceRef.subjectId,
+  ]);
+const broadParent = (source: ResearchEvidence) =>
+  JSON.stringify([
     source.sourceRef.domain,
     source.sourceRef.namespaceId,
     source.sourceRef.subjectId,
@@ -332,7 +340,12 @@ export async function runResearchPlan(options: {
     remoteSpend?: RetrievalSpendUsage;
     gaps?: string[];
     conflicts?: ResearchReview["conflicts"];
-    denied?: Array<{ domain: string; namespaceId: string; subjectId: string }>;
+    denied?: Array<{
+      domain: string;
+      namespaceId: string;
+      subjectId: string;
+      sourceIdentity?: { schema: string; domain: string; authorityId: string };
+    }>;
     trace?: ResearchRetrievalTraceV1;
   }>;
   verify: (source: ResearchEvidence, signal: AbortSignal) => Promise<boolean>;
@@ -655,17 +668,27 @@ export async function runResearchPlan(options: {
         partial ||= response.partial;
         for (const reason of response.gaps ?? []) notes.add(reason);
         for (const ref of response.denied ?? []) {
-          blocked.add(JSON.stringify([ref.domain, ref.namespaceId, ref.subjectId]));
-          const previous = result.evidence.find(
-            (source) =>
-              parent(source) === JSON.stringify([ref.domain, ref.namespaceId, ref.subjectId]),
+          const deniedKey = ref.sourceIdentity
+            ? JSON.stringify([
+                ref.sourceIdentity.schema,
+                ref.sourceIdentity.domain,
+                ref.sourceIdentity.authorityId,
+                ref.namespaceId,
+                ref.subjectId,
+              ])
+            : JSON.stringify([ref.domain, ref.namespaceId, ref.subjectId]);
+          blocked.add(deniedKey);
+          const previous = result.evidence.find((source) =>
+            ref.sourceIdentity
+              ? parent(source) === deniedKey
+              : broadParent(source) === deniedKey,
           );
           if (previous) invalidate(previous);
         }
         const fresh: ResearchEvidence[] = [];
         const freshForStep: ResearchEvidence[] = [];
         for (const source of response.evidence) {
-          if (blocked.has(parent(source))) continue;
+          if (blocked.has(parent(source)) || blocked.has(broadParent(source))) continue;
           if (
             !source.id ||
             !source.sourceRef.locator ||

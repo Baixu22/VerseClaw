@@ -337,6 +337,25 @@ describe('bounded Project RAG Research controller', () => {
     } });
     expect(result.evidence).toEqual([]); expect(result.usage.planningModelCalls).toBe(0);
   });
+  it('keeps a matching subject from another authority independent of an owner denial', async () => {
+    const denied = evidence('port');
+    const otherAuthority = {
+      ...denied,
+      id: 'other-authority-port',
+      sourceRef: { ...denied.sourceRef, authorityId: 'another-wiki-owner' },
+    };
+    const result = await run({ retrieve: async () => ({
+      evidence: [denied, otherAuthority],
+      partial: false,
+      denied: [{
+        domain: 'wiki',
+        namespaceId: denied.sourceRef.namespaceId,
+        subjectId: denied.sourceRef.subjectId,
+        sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: denied.sourceRef.authorityId },
+      }],
+    }) });
+    expect(result.evidence.map(source => source.id)).toEqual(['other-authority-port']);
+  });
   it('clears source-derived output after an owner scope change', async () => {
     let reads = 0;
     const result = await run({ assertScope: async () => { if (++reads > 3) throw new Error('Workspace changed'); },
@@ -539,6 +558,14 @@ describe('Research Main owner and Host contract', () => {
     expect(result).toMatchObject({ status: 'complete', stopReason: 'covered',
       usage: { rounds: 1, queries: 1, planningModelCalls: 2 }, gaps: [] });
     expect(result.steps[0].trace?.retrieval).toMatchObject({ status: 'partial', effectiveProfile: 'lexical', fallbackReasons });
+  });
+  it('preserves authority-scoped retrieval filters through the Main Research adapter', async () => {
+    const fixture = setup({ retrieval: { filters: [{ namespaceId: 'wiki-owner', subjectId: 'port.md', reason: 'owner-scope-mismatch',
+      sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'another-wiki-owner' } }] } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result.evidence.map(source => source.sourceRef.authorityId)).toEqual(['memory-wiki']);
+    expect(result.status).toBe('complete');
   });
   it.each(['memory', 'all'] as const)('keeps $corpus Research inside the shared remote retrieval budget', async corpus => {
     const fixture = setup();

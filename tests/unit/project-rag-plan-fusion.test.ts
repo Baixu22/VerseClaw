@@ -104,6 +104,36 @@ describe('Project RAG rank fusion', () => {
     expect(fused.hits.map(row => row.id)).toEqual(['allowed']);
   });
 
+  it('preserves another authority through an identified lane denial', async () => {
+    const denied = hit('denied', 'shared.md'), allowed = hit('allowed', 'shared.md');
+    denied.sourceRef = { ...denied.sourceRef, authorityId: 'authority-denied' };
+    allowed.sourceRef = { ...allowed.sourceRef, authorityId: 'authority-allowed' };
+    const result = await runRetrievalPlan({
+      plan: plan(),
+      retrieve: async ({ lane }) => lane === 'lexical'
+        ? {
+            status: 'available',
+            hits: [denied, allowed],
+            denied: [{
+              namespaceId: 'wiki-fixture',
+              subjectId: 'shared.md',
+              sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'authority-denied' },
+              reason: 'acl_denied',
+            }],
+          }
+        : available([]),
+      verify: async () => undefined,
+    });
+
+    expect(result.results.map(row => row.id)).toEqual(['allowed']);
+    expect(result.filters).toContainEqual(expect.objectContaining({
+      namespaceId: 'wiki-fixture',
+      subjectId: 'shared.md',
+      sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'authority-denied' },
+      reason: 'acl_denied',
+    }));
+  });
+
   it('keeps owner denial and rerank revalidation scoped when identities reuse a namespace and subject', async () => {
     const denied = hit('denied', 'shared.md'), allowed = hit('allowed', 'shared.md');
     denied.sourceRef = { ...denied.sourceRef, authorityId: 'authority-denied' };

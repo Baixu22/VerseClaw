@@ -171,9 +171,21 @@ export function createKnowledgeResearchApi(options: {
               return citations.length >= 2 ? [{ description: conflict.description, citations }] : [];
             });
             const denied = Array.isArray(response.filters) ? response.filters.flatMap(value => {
-              const ref = value as { namespaceId?: unknown; subjectId?: unknown };
+              const ref = value as {
+                namespaceId?: unknown;
+                subjectId?: unknown;
+                sourceIdentity?: { schema?: unknown; domain?: unknown; authorityId?: unknown };
+              };
+              const identity = ref.sourceIdentity;
+              const sourceIdentity = identity?.schema === 'SourceRef/v2'
+                && typeof identity.domain === 'string'
+                && typeof identity.authorityId === 'string'
+                ? { schema: 'SourceRef/v2', domain: identity.domain, authorityId: identity.authorityId }
+                : undefined;
               return typeof ref.namespaceId === 'string' && typeof ref.subjectId === 'string'
-                ? [{ domain: 'wiki', namespaceId: ref.namespaceId, subjectId: ref.subjectId }] : [];
+                ? [{ domain: sourceIdentity?.domain ?? 'wiki', namespaceId: ref.namespaceId, subjectId: ref.subjectId,
+                  ...(sourceIdentity ? { sourceIdentity } : {}) }]
+                : [];
             }) : [];
             return { evidence: sources, partial: gaps.length > 0, gaps, conflicts, denied,
               remoteSpend: response.remoteSpend as RetrievalSpendUsage | undefined, trace };
