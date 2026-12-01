@@ -14,6 +14,14 @@ import { lexicalProjectionProfileDigest } from "./index-profile.js";
 import { runProjectionWorker } from "./index-worker.js";
 import { ProjectionStore } from "./projection-store.js";
 
+const sourceParentKey = (source: SourceRefV2) =>
+  JSON.stringify([source.schema, source.domain, source.authorityId, source.namespaceId, source.subjectId]);
+const sourceIdentity = (source: SourceRefV2) => ({
+  schema: source.schema,
+  domain: source.domain,
+  authorityId: source.authorityId,
+});
+
 export type ProjectionOwnerAdapter = {
   namespaceId: string;
   list: () => Promise<string[]>;
@@ -411,9 +419,14 @@ export class KnowledgeProjectionController {
     if (result.status === "unavailable") return { ...result, candidates: [] };
     const candidates = [];
     const deniedParents = new Set<string>();
-    const denied: Array<{ namespaceId: string; subjectId: string; reason: string }> = [];
+    const denied: Array<{
+      namespaceId: string;
+      subjectId: string;
+      sourceIdentity?: ReturnType<typeof sourceIdentity>;
+      reason: string;
+    }> = [];
     for (const hit of result.candidates) {
-      const parentKey = JSON.stringify([hit.chunk.source.namespaceId, hit.chunk.source.subjectId]);
+      const parentKey = sourceParentKey(hit.chunk.source);
       if (deniedParents.has(parentKey)) continue;
       const current = await this.#owner.read(hit.chunk.source);
       if (current.status !== "admitted") {
@@ -422,6 +435,7 @@ export class KnowledgeProjectionController {
         denied.push({
           namespaceId: hit.chunk.source.namespaceId,
           subjectId: hit.chunk.source.subjectId,
+          sourceIdentity: sourceIdentity(hit.chunk.source),
           reason: current.reason,
         });
         continue;
@@ -437,6 +451,7 @@ export class KnowledgeProjectionController {
         denied.push({
           namespaceId: hit.chunk.source.namespaceId,
           subjectId: hit.chunk.source.subjectId,
+          sourceIdentity: sourceIdentity(hit.chunk.source),
           reason: verified.reason,
         });
         continue;

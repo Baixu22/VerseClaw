@@ -21,7 +21,7 @@ it("cancels the QMD child for the allowed session", async () => {
     memory: {
       backend: "qmd",
       qmd: {
-        command: process.execPath,
+        command: `"${process.execPath}"`,
         searchMode: "search",
         includeDefaultMemory: false,
         paths: [{ path: workspace, name: "fixture", pattern: "*.md" }],

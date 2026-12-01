@@ -87,7 +87,6 @@ export async function runManagerTurn(params: {
           text: input.text,
         })
       : null;
-  let recovery: ManagerTurnRecovery | undefined;
   let taskProgressSummary = "";
   const initialResolution = params.resolveSession({
     cfg: input.cfg,
@@ -112,7 +111,7 @@ export async function runManagerTurn(params: {
     deps: params.deps,
     writeSessionMeta: params.writeSessionMeta,
   });
-  recovery = started.context;
+  const recovery: ManagerTurnRecovery | undefined = started.context;
   if (started.settled) {
     try {
       await input.onEvent?.({ type: "done", stopReason: "already-completed" });

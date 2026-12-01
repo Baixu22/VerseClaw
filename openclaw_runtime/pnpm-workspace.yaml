@@ -17,6 +17,7 @@ allowBuilds:
   '@tloncorp/tlon-skill': false
   baileys: false
   esbuild: false
+  node-llama-cpp: true
   openclaw: false
   protobufjs: false
   sharp: false

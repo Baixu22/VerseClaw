@@ -104,6 +104,52 @@ it.each(["openai", "local"] as const)(
   },
 );
 
+it("uses the current FTS index for keyword-only Research without provider calls or sync", async () => {
+  const workspace = await mkdtemp(join(tmpdir(), "memory-search-keyword-only-"));
+  let manager: MemoryIndexManager | null = null;
+  const embedQuery = vi.fn<EmbeddingProvider["embedQuery"]>().mockResolvedValue([1, 0]);
+  try {
+    await writeFile(join(workspace, "MEMORY.md"), "The gateway configuration uses port 18789.");
+    createEmbeddingProvider.mockResolvedValue({
+      provider: {
+        id: "openai",
+        model: "keyword-only-fixture",
+        embedQuery,
+        embedBatch: async (texts: string[]) => texts.map(() => [1, 0]),
+      },
+      requestedProvider: "openai",
+    });
+    manager = await MemoryIndexManager.get({
+      cfg: {
+        agents: {
+          defaults: {
+            workspace,
+            memorySearch: {
+              provider: "openai",
+              store: { path: join(workspace, "memory.sqlite"), vector: { enabled: false } },
+              sync: { watch: false, onSearch: false, onSessionStart: false },
+            },
+          },
+        },
+      },
+      agentId: "main",
+      purpose: "cli",
+    });
+    if (!manager) throw new Error("Fixture memory manager unavailable");
+    await manager.sync({ reason: "fixture", force: true });
+    const sync = vi.spyOn(manager, "sync");
+
+    const results = await manager.search("gateway port", { keywordOnly: true });
+
+    expect(results).toEqual(expect.arrayContaining([expect.objectContaining({ path: "MEMORY.md" })]));
+    expect(embedQuery).not.toHaveBeenCalled();
+    expect(sync).not.toHaveBeenCalled();
+  } finally {
+    await manager?.close();
+    await rm(workspace, { recursive: true, force: true });
+  }
+});
+
 it.each(["deadline", "caller"] as const)(
   "passes %s cancellation from memory_search to the manager and skips late recovery",
   async (cancelledBy) => {

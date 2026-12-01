@@ -13,6 +13,7 @@ import { closeTrackedSqliteHandlesUnder } from '../../openclaw_runtime/src/infra
 import memoryWikiPlugin from '../../openclaw_runtime/extensions/memory-wiki';
 import type { OpenClawPluginApi } from '../../openclaw_runtime/extensions/memory-wiki/api';
 import * as sourceSync from '../../openclaw_runtime/extensions/memory-wiki/src/source-sync';
+import { createMemoryWikiVectorService } from '../../openclaw_runtime/extensions/memory-wiki/src/retrieval/vector-service';
 
 let root: string | undefined;
 let projection: ReturnType<typeof createMemoryWikiProjectionService> | undefined;
@@ -54,6 +55,21 @@ async function fixture() {
 }
 
 describe('Project RAG owner-side plan', () => {
+  it('keeps a disabled dense lane optional without requiring an embedding provider', async () => {
+    const f = await fixture(), embeddingStatus = vi.fn(() => ({ mode: 'disabled', status: 'disabled', credentialEpoch: 0 }));
+    const vector = createMemoryWikiVectorService({ config: f.config,
+      embedding: { status: embeddingStatus } as never, projection: { enable: vi.fn(), idle: vi.fn() } as never,
+      openKeyedStore: <T>(options: Parameters<typeof createPluginStateKeyedStoreForTests<T>>[1]) =>
+        createPluginStateKeyedStoreForTests<T>('memory-wiki', options) });
+    try {
+      await vector.start();
+      expect(await vector.search(f.identity, 'gateway configuration')).toMatchObject({
+        status: 'unavailable', reason: 'vector_index_disabled', candidates: [],
+      });
+      expect(embeddingStatus).not.toHaveBeenCalled();
+    } finally { await vector.stop(); }
+  });
+
   it('keeps indexed owner bytes unchanged during gateway retrieval and pinned inspection', async () => {
     const f = await fixture();
     type Handler = Parameters<OpenClawPluginApi['registerGatewayMethod']>[1];
@@ -119,19 +135,26 @@ describe('Project RAG owner-side plan', () => {
       ...scopedSearch, requestId: 'expired-search-fixture', deadlineAtMs: Date.now() - 1,
     });
     expect(expiredSearch).toBe(false); expect(JSON.stringify(expiredError)).toContain('deadline exceeded');
+    const [unbudgetedSearch, , unbudgetedError] = await invoke('wiki.search', {
+      ...scopedSearch, requestId: 'unbudgeted-search-fixture',
+    });
+    expect(unbudgetedSearch).toBe(false); expect(JSON.stringify(unbudgetedError)).toContain('requires a spend budget');
     expect(sync).not.toHaveBeenCalled();
 
     const requestId = 'active-search-fixture';
+    const budgetedSearch = { ...scopedSearch, requestId, researchBudget: { requestId, maxTokens: 4000, maxCostUsd: 0.0125 } };
     let markStarted!: () => void;
     const started = new Promise<void>(resolve => { markStarted = resolve; });
     sync.mockImplementationOnce(() => {
       markStarted();
       return new Promise<never>(() => {});
     });
-    const activeSearch = invoke('wiki.search', { ...scopedSearch, requestId });
-    await started;
+    const activeSearch = invoke('wiki.search', budgetedSearch);
+    await Promise.race([started, activeSearch.then(([, , error]) => {
+      throw new Error(`Search finished before source sync: ${JSON.stringify(error)}`);
+    })]);
     await invoke('wiki.retrieval.cancel', { requestId }, { ...f.identity, sessionId: 'different-session' });
-    const [duplicateSearch, , duplicateError] = await invoke('wiki.search', { ...scopedSearch, requestId });
+    const [duplicateSearch, , duplicateError] = await invoke('wiki.search', budgetedSearch);
     expect(duplicateSearch).toBe(false); expect(JSON.stringify(duplicateError)).toContain('already active');
     await invoke('wiki.retrieval.cancel', { requestId });
     const [activeSuccess, , activeError] = await activeSearch;
@@ -233,6 +256,11 @@ describe('Project RAG owner-side plan', () => {
     await writeFile(f.file, f.raw('The gateway configuration uses port 18789.', true));
     const result = await retrieveMemoryWiki({ ...f, query: 'gateway', vector: { search: async () => ({ status: 'available', candidates: rows.map(row => ({ ...row, id: row.chunkId, distance: 0.01 })) }) } as never });
     expect(result.results).toEqual([]);
+    expect(result.filters).toContainEqual(expect.objectContaining({
+      namespaceId: f.sourceRef.namespaceId, subjectId: f.sourceRef.subjectId,
+      sourceIdentity: { schema: f.sourceRef.schema, domain: f.sourceRef.domain, authorityId: f.sourceRef.authorityId },
+      reason: 'acl_denied',
+    }));
     expect(result.filters.some(filter => filter.reason === 'acl_denied')).toBe(true);
   });
 
@@ -248,7 +276,10 @@ describe('Project RAG owner-side plan', () => {
       const result = await f.projection.search(...args);
       completeLexical();
       if (result.status !== 'available') throw new Error('Fixture FTS unavailable before denial capture');
-      return { ...result, status: 'available', denied: [{ namespaceId: f.sourceRef.namespaceId, subjectId: f.sourceRef.subjectId, reason: denied!.reason! }] };
+      return { ...result, status: 'available', denied: [{ namespaceId: f.sourceRef.namespaceId,
+        subjectId: f.sourceRef.subjectId,
+        sourceIdentity: { schema: f.sourceRef.schema, domain: f.sourceRef.domain, authorityId: f.sourceRef.authorityId },
+        reason: denied!.reason! }] };
     } };
     const result = await retrieveMemoryWiki({ ...f, projection: guarded, query: 'gateway', vector: { search: async () => {
       await lexicalDone;
@@ -257,6 +288,11 @@ describe('Project RAG owner-side plan', () => {
     } } as never });
     expect((await getMemoryWikiPage({ config: f.config, lookup: f.sourceRef.subjectId, sourceRef: f.sourceRef, readIdentity: f.identity }))?.ownerSnapshot).toBeDefined();
     expect(result.results).toEqual([]);
+    expect(result.filters).toContainEqual(expect.objectContaining({
+      namespaceId: f.sourceRef.namespaceId, subjectId: f.sourceRef.subjectId,
+      sourceIdentity: { schema: f.sourceRef.schema, domain: f.sourceRef.domain, authorityId: f.sourceRef.authorityId },
+      reason: 'acl_denied',
+    }));
     expect(result.filters.some(filter => filter.reason === 'acl_denied')).toBe(true);
   });
 

@@ -16,11 +16,11 @@ Chat Preflight 通过 `knowledge.retrieve` / `wiki.retrieve` 使用统一检索�
 
 期限从 Main 开始本轮读取时计算，运行时接受同一个绝对 deadline。Lane 最多使用剩余时间的 70%，余下时间用于 owner 复读；provider 失败和 page fallback 都继续使用原期限。local 不调用远端 embedding。证据装配的 token / char 上限交由 DCS 执行。
 
-普通候选使用 `sum(1 / (60 + rank))` 融合。相同 owner、lane、query family 对同一候选最多贡献一次，重复行先去重；每个 parent 最多保留两个候选。SourceRef 的 authority、namespace、版本、digest、policy epoch 和 raw range 不一致时，该 parent 退出本轮候选。FTS query 继续通过已有参数化、逐 token 引号转义入口执行。
+普通候选使用 `sum(1 / (60 + rank))` 融合。相同 owner、lane、query family 对同一候选最多贡献一次，重复行先去重；每个 parent 最多保留两个候选。parent identity 为 SourceRef 的 schema、domain、authority、namespace 和 subject；同一 identity 的版本、digest、policy epoch 或 raw range 冲突时，该 parent 退出本轮候选。带 source identity 的拒绝只影响对应 owner；兼容旧契约的 identity-less filter 仍按 namespace/subject 广泛拒绝。FTS query 继续通过已有参数化、逐 token 引号转义入口执行。
 
 `RankSignals/v2` 返回各 lane 的名次、原始分数、`scoreKind` 和贡献。BM25、cosine distance、RRF 分数分别保留其含义。Preflight 显示候选与来源，排序分数不再换算成百分比 confidence。
 
-Source owner 在返回 quote 前复验当前 pin、权限、workspace 和物理会话。任一 lane 或最后复读拒绝的 parent 在本轮保持拒绝，其他 lane 或 fallback 不能恢复它。SourceSet 继续执行准入与冲突检查，并保留可信 producer 提供的顺序。
+Source owner 在返回 quote 前复验当前 pin、权限、workspace 和物理会话。任一 lane 或最后复读拒绝的 parent 在本轮保持拒绝，其他 lane 或 fallback 不能恢复它；候选生成的拒绝收据保留 schema/domain/authority，避免同 namespace 和 subject 的其他 owner 被误屏蔽。SourceSet 继续执行准入与冲突检查，并保留可信 producer 提供的顺序。
 
 `RetrievalResult/v2` 包含计划、有效路径、lane 收据、过滤与退化原因。未启用索引时，已有 owner page reader 提供有界兼容召回并记录 `page-lexical-fallback`。现有原生 memory 搜索保留 owner 的只读入口；独立的多来源 planner adapter 按 RAG-13 接入。
 

@@ -585,6 +585,16 @@ export async function runResearchPlan(options: {
       result.usage.rounds = round;
       let additions = 0;
       for (const query of queries) {
+        if (
+          options.retrievalBudget &&
+          remoteUsage.calls > 0 &&
+          (remoteUsage.actualTokens === null || remoteUsage.actualCostUsd === null)
+        ) {
+          notes.add("retrieval-usage-unknown");
+          partial = true;
+          stop = "unavailable";
+          break;
+        }
         await reverify();
         signal.throwIfAborted();
         const key = queryKey(query.text);

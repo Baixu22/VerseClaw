@@ -15,7 +15,7 @@ export async function readKnowledgeResearch(input: Omit<KnowledgeResearchPayload
   const finishPartial = async (reason: 'cancelled' | 'timeout' | 'error') => {
     cancel();
     // Observe the owner stop without extending any retrieval or model budget.
-    const response = await boundedKnowledgeRead(hostApi.knowledge.researchStatus(selected), new AbortController().signal, 1500);
+    const response = await boundedKnowledgeRead(hostApi.knowledge.researchStatus(selected), new AbortController().signal, 5000);
     if (!response.result?.success) throw new Error(response.result?.error || failureMessage);
     if (signal.aborted) reason = 'cancelled';
     if (!response.result.research) return { reason };

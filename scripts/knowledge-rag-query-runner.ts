@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { runRagCommand } from './lib/project-rag-process.mjs';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { isAbsolute, join, resolve } from 'node:path';
-import { loadFrozenRagCorpus, jsonBytes, sha256 } from './lib/project-rag-corpus.mjs';
+import { loadFrozenRagCorpus, jsonBytes, sha256, verifyHeldOutRelease } from './lib/project-rag-corpus.mjs';
 import { gradeRagQuery, RAG_QUERY_EVALUATOR_VERSION } from './lib/project-rag-query-grade.mjs';
 import { normalizeRetrievalPolicy, retrievalPolicyDigest } from '../openclaw_runtime/src/knowledge/retrieval/policy';
 
@@ -22,9 +22,8 @@ const bundle = loadFrozenRagCorpus(resolve(plan.corpusRoot), plan.corpusDigest);
 assert(['local', 'quality', 'research'].includes(plan.profile), 'Invalid frozen query profile');
 const candidatePolicy = normalizeRetrievalPolicy(plan.candidatePolicy);
 assert.equal(candidatePolicy.profile, plan.profile, 'Evaluation policy profile drift');
-assert(plan.heldOutRelease?.corpusDigest === bundle.freezeDigest, 'Held-out corpus binding mismatch');
-if (bundle.queries.some(query => query.split === 'held-out')) assert(plan.heldOutRelease?.cleanCandidate === plan.candidate
-  && plan.heldOutRelease.calibrationFrozen === true && /^sha256:[a-f0-9]{64}$/.test(plan.heldOutRelease.calibrationReceiptDigest), 'Held-out release required');
+if (bundle.queries.some(query => query.split === 'held-out'))
+  verifyHeldOutRelease(bundle, plan.candidate, plan.heldOutRelease, [root, output]);
 mkdirSync(output, { recursive: false });
 writeFileSync(join(output, 'plan.json'), jsonBytes(plan), { flag: 'wx' });
 const rows: Array<Record<string, unknown>> = [];

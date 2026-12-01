@@ -172,3 +172,35 @@ it("ends the search wait and skips owner reads when a memory provider returns af
   await new Promise<void>((resolve) => setImmediate(resolve));
   expect(ownerRead).not.toHaveBeenCalled();
 });
+
+it("uses keyword-only memory search for Research when remote usage cannot be charged", async () => {
+  search.mockResolvedValue([]);
+  await searchMemoryWiki({
+    config: resolveMemoryWikiConfig({
+      vaultMode: "isolated",
+      vault: { path: "D:/tmp" },
+      search: { backend: "shared", corpus: "memory" },
+    }),
+    appConfig: {
+      agents: { list: [{ id: "main" }] },
+      session: { store: "D:/tmp/project-rag-keyword-only-session.json" },
+    },
+    readIdentity: {
+      sessionId: "research-generation",
+      agentSessionKey: "agent:main:research",
+      workspaceId: "research-workspace",
+    },
+    query: "bounded Research query",
+    searchBackend: "shared",
+    searchCorpus: "memory",
+    researchBudget: { requestId: "research-keyword-only", maxTokens: 4000, maxCostUsd: 0.0125 },
+  });
+
+  expect(search).toHaveBeenCalledWith("bounded Research query", {
+    maxResults: 10,
+    signal: undefined,
+    keywordOnly: true,
+    qmdSearchModeOverride: "search",
+    sessionKey: "agent:main:research",
+  });
+});

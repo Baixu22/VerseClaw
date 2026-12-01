@@ -26,7 +26,7 @@ materializer 只写入一个任务请求、同 split 的来源文件和该任务
 
 文件白名单读回校验模型 pack 内容。collector 只能向 provider 提交该包，并限制模型工具的工作区；materializer 不授予模型访问 evaluator 文件系统的工具。候选代码在独立受限探针进程运行；其文件、网络、进程、环境和动态代码权限由执行边界及负例测试验证。
 
-held-out materialization 需要绑定 corpus digest、clean candidate 和 calibration receipt 的释放记录。记录中的 actor 为 agent；释放不修改已封存的 gold。
+held-out materialization 的执行计划只保存 evaluator 外部 release JSON 的绝对路径和 SHA-256。`ProjectRagHeldOutRelease/v1` 原件必须标记 `driven_by: agent`，并绑定 `corpusDigest`、`cleanCandidate`、`calibrationFrozen: true` 以及 calibration receipt 的路径和 SHA-256。Calibration 原件必须符合 `ProjectRagCalibrationReceipt/v1`，标记 agent 驱动，绑定同一 candidate/corpus，状态为 `complete`，并引用 `ProjectRagCalibrationEvidence/v1` 的绝对路径和 SHA-256。证据原件必须也绑定相同 candidate/corpus 且标记 `complete`。Query 与 task runner、materializer 都读回三份原始文件并复验摘要、schema、候选和 corpus；任何原件缺失、哈希漂移或身份不一致都会在生成模型输入前拒绝。Release、calibration 和 calibration evidence 保持在冻结语料与参与者工作区之外，绝不进入模型包。释放不修改已封存的 gold。
 
 ## 共享基线与预算
 

@@ -1177,8 +1177,14 @@ export class QmdMemoryManager implements MemorySearchManager {
     if (!trimmed) {
       return [];
     }
-    await wait(this.maybeWarmSession(opts?.sessionKey));
-    await wait(this.maybeSyncDirtySearchState());
+    // MCPorter cannot report or reserve provider usage for a bounded Research query.
+    if (opts?.keywordOnly && this.qmd.mcporter.enabled) {
+      throw new Error("Research keyword-only search is unavailable for MCPorter-backed QMD");
+    }
+    if (!opts?.keywordOnly) {
+      await wait(this.maybeWarmSession(opts?.sessionKey));
+      await wait(this.maybeSyncDirtySearchState());
+    }
     await wait(this.waitForPendingUpdateBeforeSearch());
     const resultLimit = Math.min(
       this.qmd.limits.maxResults,
@@ -1191,7 +1197,7 @@ export class QmdMemoryManager implements MemorySearchManager {
       log.warn("qmd query skipped: no managed collections configured");
       return [];
     }
-    const qmdSearchCommand = opts?.qmdSearchModeOverride ?? this.qmd.searchMode;
+    const qmdSearchCommand = opts?.keywordOnly ? "search" : opts?.qmdSearchModeOverride ?? this.qmd.searchMode;
     let effectiveSearchMode: "query" | "search" | "vsearch" = qmdSearchCommand;
     let searchFallbackReason: string | undefined;
     const explicitSearchTool = this.qmd.searchTool;
@@ -1239,6 +1245,7 @@ export class QmdMemoryManager implements MemorySearchManager {
           throw err;
         }
         if (
+          !opts?.keywordOnly &&
           !mcporterEnabled &&
           qmdSearchCommand !== "query" &&
           this.isUnsupportedQmdOptionError(err)

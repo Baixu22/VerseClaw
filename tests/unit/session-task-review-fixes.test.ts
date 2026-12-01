@@ -239,6 +239,7 @@ describe('all tool boundaries use the same read-only policy', () => {
     ['exec', { command: 'git diff --no-textconv --no-ext-diff -C' }],
     ['exec', { command: 'git show --no-textconv --no-ext-diff -c' }],
     ['subagents', { action: 'info' }],
+    ['context_understand', { query: 'src/entry.ts', intent: 'relationship', includeTaskHint: false }],
   ])('permits %s for an observer without claiming execution', async (toolName, params) => {
     const task = start();
     store.inheritReference(sessionKey, generation, 'agent:main:reader', 'reader-generation');

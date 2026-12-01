@@ -66,12 +66,14 @@ expectedUserBehavior:
   - 取消原生记忆读取时及时释放本地等待，迟到正文不会进入结果。
   - Research 取消或到达期限时，Gateway 停止等待记忆与全部来源搜索，迟到候选不会触发新的 owner 复读。
   - Research 取消及 `memory_search` 取消或到达工具期限时，支持取消的远端 query embedding 客户端请求结束。
+  - Research 的 memory/all 搜索使用带预算的检索入口；共享 Memory Manager 只用当前 FTS/QMD lexical 索引，不启动远端 embedding 或后台重建。
   - QMD 使用当前会话键检查查询范围。取消结束本次 QMD 或 MCPorter 查询进程。
   - 经验候选的标题、条件、操作、版本与最终读取的当前原文一致；撤回或停用后候选退出。
 acceptance:
   - 复用现有MemorySearchManager、owner snapshot、SEKB store及DCS路径，不新增长期存储或默认开关。
   - slot/runtime替换、取消、来源更新/删除和会话变化保持拒绝与撤回；旧hybrid/pre-reply旁路保持退休。
   - Research 词法搜索沿用同一 owner 取消入口。取消标记拒绝同一请求的迟到搜索，Wiki 页读取与逐条原生记忆复读接收当前信号。
+  - memory/all Research 请求绑定单次 4,000 token / USD 0.0125 检索预算，并回传 Provider Spend 收据；共享记忆结果明确标记 keyword-only 降级，绝不触发无收据的远端 embedding。
   - 取消的 Memory Core 搜索停止重试、恢复和结果交付。内置共享本地 embedding worker 继续处理已开始的工作，其他请求可继续使用该 worker。
   - 已取消的 QMD 查询跳过命令重试和集合修复。共享索引维护和 MCPorter daemon 独立管理其生命周期。
   - 已确认经验按任务类型、显式条件标签和正文筛选。候选检索只读原则及计数，UI 展示、DCS 保留与采用归因分别记录。

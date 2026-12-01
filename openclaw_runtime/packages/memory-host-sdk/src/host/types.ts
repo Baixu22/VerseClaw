@@ -99,6 +99,8 @@ export interface MemorySearchManager {
       minScore?: number;
       sessionKey?: string;
       qmdSearchModeOverride?: "query" | "search" | "vsearch";
+      /** Use the current index without background updates or vector embeddings. */
+      keywordOnly?: boolean;
       onDebug?: (debug: MemorySearchRuntimeDebug) => void;
       /** Cancellation for this search request. */
       signal?: AbortSignal;

@@ -18,8 +18,9 @@ export function jsonBytes(value: unknown): Buffer;
 export function safeCorpusFile(root: string, name: string): string;
 export function spanText(raw: Uint8Array, locator: NonNullable<SourceRefV2['locator']>): string;
 export function loadFrozenRagCorpus(root: string, expectedFreezeDigest: string): FrozenRagBundle;
+export function verifyHeldOutRelease(bundle: FrozenRagBundle, candidate: string, releasePin: { path: string; digest: string }, forbiddenRoots?: string[]): Record<string, any>;
 export function materializeRagTask(bundle: FrozenRagBundle, taskId: string, workspace: string, receiptDirectory: string,
-  namespaceForVault: (vault: string) => string, options?: { anonymizationSeed?: string; heldOutRelease?: { corpusDigest: string; cleanCandidate: string; calibrationFrozen: boolean; calibrationReceiptDigest: string } }): { workspace: string; receiptPath: string; receipt: Record<string, any> };
+  namespaceForVault: (vault: string) => string, options?: { anonymizationSeed?: string; candidate?: string; heldOutRelease?: { path: string; digest: string } }): { workspace: string; receiptPath: string; receipt: Record<string, any> };
 export function gradeRagTaskArtifact(bundle: FrozenRagBundle, taskId: string, workspace: string, materializationReceipt: string): {
   schema: string; actor: string; driven_by: string; taskId: string; corpusDigest: string; query_result_match: boolean | null; behavior_match?: boolean; passed: boolean; artifactDigest: string | null;
   issues: Array<{ kind: string; reason: string; field?: string }>; gradingMode: string };

@@ -40,6 +40,11 @@ type WikiCandidate = {
   metadata?: Record<string, unknown>;
   ownerConfirmed?: boolean;
 };
+const sourceIdentity = (source: SourceRefV2) => ({
+  schema: source.schema,
+  domain: source.domain,
+  authorityId: source.authorityId,
+});
 
 /** The plugin supplies source bytes; the shared planner owns bounded rank fusion. */
 export async function retrieveMemoryWiki(input: {
@@ -211,9 +216,11 @@ export async function retrieveMemoryWiki(input: {
         for (const [index, lookup] of lookups.entries()) {
           const page = await read(lookup, signal, refs[index]);
           if (!page?.ownerSnapshot || page.status === "denied" || page.path !== lookup) {
+            const deniedSource = refs[index] ?? page?.ownerSnapshot?.source;
             denied.push({
               namespaceId: plan.namespaceIds[0],
               subjectId: lookup,
+              ...(deniedSource ? { sourceIdentity: sourceIdentity(deniedSource) } : {}),
               reason: page?.reason ?? "exact-ref-unavailable",
             });
             continue;
@@ -256,6 +263,7 @@ export async function retrieveMemoryWiki(input: {
               denied.push({
                 namespaceId: row.sourceRef.namespaceId,
                 subjectId: row.sourceRef.subjectId,
+                sourceIdentity: sourceIdentity(row.sourceRef),
                 reason: page?.reason ?? "page-read-unavailable",
               });
               continue;

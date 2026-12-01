@@ -49,6 +49,12 @@ async function expand() {
 it('separates saved choices, configured reranking and the actual retrieval path', async () => {
   api.operationsStatus.mockResolvedValue({ success: true, operations: snapshot() });
   const row = receipt('current-request');
+  row.sources = [
+    { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'memory-wiki', namespaceId: 'wiki:test', subjectId: 'guide.md',
+      revision: '1', sourceDigest: 'sha256:source-a', policyEpoch: 'policy-a' },
+    { schema: 'SourceRef/v2', domain: 'native-memory', authorityId: 'memory-core', namespaceId: 'memory:test', subjectId: 'note.md',
+      revision: '1', sourceDigest: 'sha256:source-b', policyEpoch: 'policy-b' },
+  ];
   api.observabilityStatus.mockResolvedValue({ success: true, observability: { workspaceId: 'project-a', namespaceId: 'wiki:test', receipts: [row, receipt('other-session', 'old-generation', 2000)] } });
   await act(async () => { render(<MemoryRouter><KnowledgeOperationsSettings /></MemoryRouter>); });
   fireEvent.change(screen.getByTestId('operations-profile'), { target: { value: 'quality' } });
@@ -61,6 +67,7 @@ it('separates saved choices, configured reranking and the actual retrieval path'
   expect(screen.getByTestId('operations-field-backendEffective')).toHaveTextContent('sqlite-flat');
   expect(screen.getByTestId('operations-effective-profile')).toHaveTextContent('operations.paths.lexical');
   expect(screen.getByTestId('operations-last-retrieval')).toHaveTextContent('current-request');
+  expect(screen.getByTestId('operations-last-retrieval')).toHaveTextContent('wiki, native-memory');
   expect(screen.getByTestId('operations-last-retrieval')).not.toHaveTextContent('other-session');
   expect(screen.getByTestId('operations-retained-sources')).toHaveTextContent('operations.notObserved');
   row.dcs = { runId: 'run', receiptDigest: 'digest', retainedSourceDigests: [] };

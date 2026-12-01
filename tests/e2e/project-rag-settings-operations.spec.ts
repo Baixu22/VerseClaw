@@ -3,8 +3,10 @@ import { join } from "node:path";
 import { execFileSync } from "node:child_process";
 import type { Page } from "@playwright/test";
 import { closeElectronApp, expect, getStableWindow, test } from "./fixtures/electron";
-import { allocatePort, buildMockProviderConfig } from "./fixtures/fp-p1-harness";
+import { allocatePort, buildMockProviderConfig, MOCK_MODEL_ID, startScriptedLlm } from "./fixtures/fp-p1-harness";
 import type { KnowledgeOperationsResult } from "../../shared/knowledge/operations";
+import type { KnowledgeAnswerFromSourceSetResult } from "../../shared/host-api/contract";
+import type { KnowledgeObservabilityResult } from "../../shared/knowledge/observability";
 
 type Json = Record<string, unknown>;
 async function host<T = Json>(
@@ -38,6 +40,16 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
     vault = join(homeDir, "rag12-vault");
   await mkdir(workspace, { recursive: true });
   await mkdir(join(vault, "concepts"), { recursive: true });
+  let scriptedProviderRequestCount = 0;
+  let scriptedLibrarianPromptObserved = false;
+  const llm = await startScriptedLlm(async text => {
+    scriptedProviderRequestCount += 1;
+    const isLibrarianPrompt = text.includes("You are the read-only Knowledge Librarian.");
+    scriptedLibrarianPromptObserved ||= isLibrarianPrompt;
+    return isLibrarianPrompt
+      ? { text: JSON.stringify({ claims: [], unknowns: ["The scripted source does not grade answer correctness."] }) }
+      : { text: "RAG12 scripted completion" };
+  });
   const app = await launchElectronApp({
     skipSetup: true,
     env: { VERSE_CLAW_OPENCLAW_RUNTIME: "source" },
@@ -64,7 +76,7 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
       permissionMode: "fullAccess",
     });
     const owner = created.activeWorkspace as { id: string; activeSessionKey: string };
-    const config = buildMockProviderConfig(9, workspace);
+    const config = buildMockProviderConfig(llm.port, workspace);
     config.channels = {};
     config.update = { checkOnStart: false };
     config.plugins = {
@@ -80,6 +92,15 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
         },
       },
     };
+    const account = { id: "rag12-provider", vendorId: "openai", label: "RAG12 scripted provider", authMode: "api_key",
+      baseUrl: `http://127.0.0.1:${llm.port}/v1`, model: MOCK_MODEL_ID, enabled: true, isDefault: true,
+      createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+    expect((await host(page, "providers", "createAccount", { account, apiKey: "test-key-ok" })).success).toBe(true);
+    await host(page, "providers", "setDefaultAccount", { accountId: account.id });
+    await host(page, "gateway", "stop").catch(error => {
+      if (!String(error).includes("Owned Gateway process did not exit")) throw error;
+    });
+    await expect.poll(async () => (await host(page, "gateway", "status")).state, { timeout: 30000 }).toBe("stopped");
     const state = join(userDataDir, "openclaw-source-state");
     for (const dir of [join(homeDir, ".openclaw"), state]) {
       await mkdir(dir, { recursive: true });
@@ -174,6 +195,35 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
     steps.ownerBoundRetrievalVisible = true;
     await panel.screenshot({ path: testInfo.outputPath('rag12-runtime-details.png') });
     steps.resumeUpdatedOwnerBytes = true;
+
+    const dcsAnswer = await host<KnowledgeAnswerFromSourceSetResult>(page, 'knowledge', 'answerFromSourceSet', {
+      question: 'Read the current operations marker from the owner source.', sourceRefs: [], synthesis: true, workspaceId: owner.id,
+    });
+    expect(dcsAnswer.model).toMatchObject({ status: 'completed' });
+    expect(dcsAnswer.retainedEvidence?.units.length ?? 0).toBeGreaterThan(0);
+    const dcsRequestId = dcsAnswer.retrieval?.plan.requestId;
+    expect(dcsRequestId).toBeTruthy();
+    const readDcsReceipt = async () => {
+      const result = await host<KnowledgeObservabilityResult>(page, 'knowledge', 'observabilityStatus');
+      return result.observability?.receipts.find(row => row.requestId === dcsRequestId) ?? null;
+    };
+    await expect.poll(async () => (await readDcsReceipt())?.dcs?.retainedSourceDigests.length ?? null, { timeout: 30000 }).toBeGreaterThan(0);
+    const finalDcsReceipt = await readDcsReceipt();
+    const retainedCount = finalDcsReceipt?.dcs?.retainedSourceDigests.length ?? 0;
+    expect(scriptedProviderRequestCount).toBeGreaterThan(0);
+    expect(scriptedLibrarianPromptObserved).toBe(true);
+    expect(llm.anomalies).toHaveLength(0);
+    await expect(page.getByTestId('operations-last-retrieval')).toContainText(dcsRequestId!);
+    await expect(page.getByTestId('operations-retained-sources')).toHaveText(String(retainedCount));
+    receipt.dcsAnswer = dcsAnswer;
+    receipt.finalDcsReceipt = finalDcsReceipt;
+    receipt.dcsRetainedSourceCount = retainedCount;
+    receipt.scriptedProviderRequestCount = scriptedProviderRequestCount;
+    receipt.scriptedLibrarianPromptObserved = scriptedLibrarianPromptObserved;
+    receipt.scriptedProviderEndpoint = account.baseUrl;
+    receipt.scriptedProviderAnomalies = llm.anomalies;
+    steps.finalDcsRetentionObserved = true;
+    await panel.screenshot({ path: testInfo.outputPath('rag12-dcs-retained.png') });
 
     await writeFile(file, raw(4, "RAG12_UI_UPDATED_WHILE_STOPPED", "acl:\n  read: [someone-else]\n"));
     const revoked = await host(page, "knowledge", "retrieve", {
@@ -301,5 +351,6 @@ test("Project RAG operations manage canonical config, pause, recovery, revocatio
       /* This app owns only its fixture Gateway. */
     }
     await closeElectronApp(app);
+    await llm.close();
   }
 });

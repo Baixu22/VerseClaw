@@ -100,8 +100,7 @@ export function createKnowledgeResearchApi(options: {
             sessionKey: scope.identity.agentSessionKey, sessionId: scope.identity.sessionId } });
         run.result = emptyResearchResult(plan);
         const current = run;
-        const retrievalBudget = plan.scope.corpus === 'wiki'
-          ? { maxTokens: plan.budget.maxPlanningTokens / 4, maxCostUsd: plan.budget.maxCostUsd / 4 } : undefined;
+        const retrievalBudget = { maxTokens: plan.budget.maxPlanningTokens / 4, maxCostUsd: plan.budget.maxCostUsd / 4 };
         void runResearchPlan({
           plan, signal: run.controller.signal, retrievalBudget,
           assertScope: async signal => { await waitForRetrievalOperation(assertKnowledgeReadScopeCurrent(gatewayManager, scope), signal); },
@@ -115,6 +114,7 @@ export function createKnowledgeResearchApi(options: {
                 researchBudget: { requestId: plan.requestId, ...retrievalBudget },
                 deadlineAtMs, readIdentity: scope.identity, requestId: plan.requestId }, signal, deadlineAtMs)
               : await rpc<Record<string, unknown>>('wiki.search', { query, corpus: plan.scope.corpus, maxResults: 120,
+                researchBudget: { requestId: plan.requestId, ...retrievalBudget },
                 deadlineAtMs, readIdentity: scope.identity, requestId: plan.requestId }, signal, deadlineAtMs);
             signal.throwIfAborted();
             signal.addEventListener('abort', cancelRetrieval, { once: true });

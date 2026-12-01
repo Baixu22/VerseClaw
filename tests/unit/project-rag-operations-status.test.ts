@@ -6,7 +6,7 @@ import type { RetrievalCapabilitySnapshotV1 } from '@shared/knowledge/operations
 
 type Api = Parameters<typeof registerMemoryWikiGatewayMethods>[0]['api'];
 type Handler = Parameters<Api['registerGatewayMethod']>[1];
-function fixture(profile: 'local' | 'quality' = 'quality') {
+function fixture(profile: 'local' | 'quality' = 'quality', readableSource = true) {
   const handlers = new Map<string, Handler>();
   const embedding = { status: vi.fn(() => ({ mode: 'remote', status: 'ready', spaceId: 'current-space', dimensions: 4096, credentialEpoch: 1 })) };
   const vector = { status: vi.fn(() => ({ status: 'ready', generation: { spaceId: 'current-space', generationId: 'current-generation', rowCount: 2 },
@@ -15,7 +15,7 @@ function fixture(profile: 'local' | 'quality' = 'quality') {
   registerMemoryWikiGatewayMethods({
     api: { registerGatewayMethod: (name: string, handler: Handler) => { handlers.set(name, handler); } } as unknown as Api,
     config: resolveMemoryWikiConfig({ vault: { path: 'D:/agent-built-operations-vault' }, retrieval: { profile } }),
-    projection: { status: () => ({ schema: 'IndexStatus/v1', status: 'running', sources: [{ eligible: true, activeGeneration: 'source-generation' }],
+    projection: { status: () => ({ schema: 'IndexStatus/v1', status: 'running', sources: readableSource ? [{ eligible: true, activeGeneration: 'source-generation' }] : [],
       jobs: [], lagCount: 0, storage: { bytes: 100, budgetExceeded: false } }) } as never,
     embedding: embedding as never, vector: vector as never, rerank: rerank as never,
   });
@@ -59,7 +59,20 @@ describe('operations capability readback', () => {
 
   it('keeps local retrieval ready while optional component status reads fail', async () => {
     const f = fixture('local');
+    f.embedding.status.mockImplementation(() => { throw Error('embedding provider secret'); });
+    f.vector.status.mockImplementation(() => { throw Error('vector backend secret'); });
     f.rerank.status.mockImplementation(() => { throw Error('optional provider unavailable'); });
-    expect(await f.read()).toMatchObject({ status: 'ready', reasons: [], componentReadFailures: ['rerank'] });
+    const snapshot = await f.read();
+    expect(snapshot).toMatchObject({ status: 'ready', reasons: [], componentReadFailures: ['embedding', 'vector', 'rerank'] });
+    expect(JSON.stringify(snapshot)).not.toContain('secret');
+  });
+
+  it('reports an empty owner library as enabled without inventing an active capability', async () => {
+    const snapshot = await fixture('quality', false).read();
+    expect(snapshot).toMatchObject({
+      status: 'enabled',
+      reasons: [],
+      index: { status: 'running', sources: [], lagCount: 0 },
+    });
   });
 });

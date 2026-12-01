@@ -96,7 +96,7 @@ export function createProjectConfigurationOperator(gateway?: Pick<GatewayManager
         await gateway!.restart();
         const configured = projectConfigurationValues(await readOpenClawConfig() as ProjectConfigDocument, operation.result.agentId);
         const live = await effective(operation.result.agentId);
-        if (!equal(configured, live.value)) throw new Error('CONFIG_ROLLBACK_READBACK_MISMATCH');
+        if (!equal(configured, live.value)) throw new Error('CONFIG_ROLLBACK_READBACK_MISMATCH', { cause: error });
         operation.result = { ...operation.result, phase: 'rolled-back', configured, effective: live.value,
           runtimeGeneration: live.generation, error: 'CONFIG_APPLY_RELOADED_ROLLBACK' };
       } catch {

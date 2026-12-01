@@ -40,9 +40,6 @@ requiredRules:
   - docs-sync
 requiredTests:
   - tests/unit/project-rag-research-controller.test.ts
-plannedTests:
-  - tests/unit/project-rag-research-controller.test.ts
-plannedE2E:
   - tests/e2e/project-rag-research.spec.ts
 expectedUserBehavior:
   - Research 结果可将每条查询与新发现的来源、检索回执、支持判断和最终保留状态关联起来。

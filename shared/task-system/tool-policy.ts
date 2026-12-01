@@ -278,7 +278,7 @@ const READ_ONLY_TASK_TOOLS = new Set([
   "read", "grep", "glob", "find", "ls", "web_search", "web_fetch", "memory_search", "memory_get",
   "sessions_list", "sessions_watch", "sessions_history", "sessions_yield", "get_goal", "task_control",
   "read_file", "read_files", "search_content", "result_query", "list_directory",
-  "context_read", "context_search", "memory_query", "memory_recall",
+  "context_read", "context_search", "context_understand", "memory_query", "memory_recall",
 ]);
 
 export function isReadOnlyTaskTool(toolName: string, args?: unknown): boolean {

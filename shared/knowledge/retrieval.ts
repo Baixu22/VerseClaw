@@ -63,7 +63,12 @@ export type RetrievalHit<T> = {
   scoreKind: string;
   data: T;
 };
-export type RetrievalFilter = { namespaceId: string; subjectId: string; reason: string };
+export type RetrievalFilter = {
+  namespaceId: string;
+  subjectId: string;
+  reason: string;
+  sourceIdentity?: Pick<SourceRefV2, 'schema' | 'domain' | 'authorityId'>;
+};
 export type RetrievalSpendUsage = { calls: number; reservedTokens: number; reservedCostUsd: number | null;
   actualTokens: number | null; actualCostUsd: number | null; inFlight?: boolean };
 export type RetrievalStage = { stage: 'fusion' | 'owner-verification' | 'rerank' | 'selection';

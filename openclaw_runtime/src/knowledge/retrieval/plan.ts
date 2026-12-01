@@ -158,10 +158,29 @@ export function createRetrievalPlan(input: {
   });
 }
 
-const parentKey = (ref: Pick<SourceRefV2, "namespaceId" | "subjectId">) =>
+const parentKey = (
+  ref: Pick<SourceRefV2, "schema" | "domain" | "authorityId" | "namespaceId" | "subjectId">,
+) =>
+  JSON.stringify([ref.schema, ref.domain, ref.authorityId, ref.namespaceId, ref.subjectId]);
+const broadParentKey = (ref: Pick<SourceRefV2, "namespaceId" | "subjectId">) =>
   JSON.stringify([ref.namespaceId, ref.subjectId]);
+const filterKey = (filter: RetrievalFilter) =>
+  filter.sourceIdentity
+    ? parentKey({ ...filter.sourceIdentity, namespaceId: filter.namespaceId, subjectId: filter.subjectId })
+    : broadParentKey(filter);
+const isBlocked = (
+  ref: SourceRefV2,
+  blocked: ReadonlySet<string>,
+) => blocked.has(parentKey(ref)) || blocked.has(broadParentKey(ref));
+const sourceFilter = (ref: SourceRefV2, reason: string): RetrievalFilter => ({
+  namespaceId: ref.namespaceId,
+  subjectId: ref.subjectId,
+  sourceIdentity: { schema: ref.schema, domain: ref.domain, authorityId: ref.authorityId },
+  reason,
+});
 const pinKey = (ref: SourceRefV2) =>
   JSON.stringify([
+    ref.schema,
     ref.domain,
     ref.authorityId,
     ref.namespaceId,
@@ -193,7 +212,7 @@ export function fuseRetrievalLanes<T>(
 ) {
   if (!Number.isSafeInteger(rrfK) || rrfK < 1 || rrfK > 1000)
     throw new Error("Invalid rank fusion constant");
-  const blocked = new Set(denied.map(parentKey));
+  const blocked = new Set(denied.map(filterKey));
   const filters = [...denied];
   const fused = new Map<string, RetrievalHit<T> & { rankSignals: RankSignalsV2 }>();
   const sourceVersions = new Map<string, string>();
@@ -205,13 +224,19 @@ export function fuseRetrievalLanes<T>(
     for (const hit of batch.hits) {
       if (
         hit.sourceRef.namespaceId !== batch.namespaceId ||
-        blocked.has(parentKey(hit.sourceRef)) ||
+        isBlocked(hit.sourceRef, blocked) ||
         !Number.isFinite(hit.rawScore)
       )
         continue;
       const parent = parentKey(hit.sourceRef);
       const version = pinKey({ ...hit.sourceRef, locator: undefined });
-      const identityKey = JSON.stringify([batch.namespaceId, hit.id]);
+      const identityKey = JSON.stringify([
+        hit.sourceRef.schema,
+        hit.sourceRef.domain,
+        hit.sourceRef.authorityId,
+        batch.namespaceId,
+        hit.id,
+      ]);
       const previousIdentity = identities.get(identityKey);
       if (
         (sourceVersions.has(parent) && sourceVersions.get(parent) !== version) ||
@@ -219,11 +244,7 @@ export function fuseRetrievalLanes<T>(
       ) {
         if (previousIdentity) blocked.add(parentKey(previousIdentity));
         blocked.add(parentKey(hit.sourceRef));
-        filters.push({
-          namespaceId: hit.sourceRef.namespaceId,
-          subjectId: hit.sourceRef.subjectId,
-          reason: "inconsistent-source-pin",
-        });
+        filters.push(sourceFilter(hit.sourceRef, "inconsistent-source-pin"));
         continue;
       }
       sourceVersions.set(parent, version);
@@ -262,7 +283,7 @@ export function fuseRetrievalLanes<T>(
   return {
     filters,
     hits: [...fused.values()]
-      .filter((hit) => !blocked.has(parentKey(hit.sourceRef)))
+      .filter((hit) => !isBlocked(hit.sourceRef, blocked))
       .sort(
         (a, b) =>
           b.rankSignals.fusionScore - a.rankSignals.fusionScore ||
@@ -371,11 +392,7 @@ export async function runRetrievalPlan<T>(options: {
             const hits = response.hits
               .filter((hit) => {
                 if (hit.sourceRef.namespaceId === namespaceId) return true;
-                result.filters.push({
-                  namespaceId: hit.sourceRef.namespaceId,
-                  subjectId: hit.sourceRef.subjectId,
-                  reason: "owner-scope-mismatch",
-                });
+                result.filters.push(sourceFilter(hit.sourceRef, "owner-scope-mismatch"));
                 return false;
               })
               .slice(0, plan.budget.candidateK);
@@ -414,18 +431,12 @@ export async function runRetrievalPlan<T>(options: {
       try {
         const reason = await bounded(() => options.verify(hit, signal));
         if (reason)
-          result.filters.push({
-            namespaceId: hit.sourceRef.namespaceId,
-            subjectId: hit.sourceRef.subjectId,
-            reason,
-          });
+          result.filters.push(sourceFilter(hit.sourceRef, reason));
         else verified.push(hit);
       } catch (error) {
-        result.filters.push({
-          namespaceId: hit.sourceRef.namespaceId,
-          subjectId: hit.sourceRef.subjectId,
-          reason: error instanceof Error ? error.message : String(error),
-        });
+        result.filters.push(
+          sourceFilter(hit.sourceRef, error instanceof Error ? error.message : String(error)),
+        );
       }
     }
     result.stages!.push({ stage: "owner-verification", elapsedMs: performance.now() - ownerStart,
@@ -478,7 +489,7 @@ export async function runRetrievalPlan<T>(options: {
         catch (error) { reason = error instanceof Error ? error.message : String(error); }
         if (reason) {
           changed = true;
-          result.filters.push({ namespaceId: hit.sourceRef.namespaceId, subjectId: hit.sourceRef.subjectId, reason });
+          result.filters.push(sourceFilter(hit.sourceRef, reason));
         }
       }
       if (changed) {
@@ -489,18 +500,14 @@ export async function runRetrievalPlan<T>(options: {
     result.stages!.push({ stage: "rerank", elapsedMs: performance.now() - rerankStart,
       status: !needsRerank ? "skipped" : ranked ? "complete" : "unavailable", candidateCount: ranked?.length ?? verified.length });
     const selectionStart = performance.now();
-    const denied = new Set(result.filters.map(parentKey)),
+    const denied = new Set(result.filters.map(filterKey)),
       counts = new Map<string, number>();
     for (const hit of ranked ?? verified) {
       const parent = parentKey(hit.sourceRef),
         count = counts.get(parent) ?? 0;
-      if (denied.has(parent)) continue;
+      if (isBlocked(hit.sourceRef, denied)) continue;
       if (count >= plan.budget.maxPerParent) {
-        result.filters.push({
-          namespaceId: hit.sourceRef.namespaceId,
-          subjectId: hit.sourceRef.subjectId,
-          reason: "parent-quota",
-        });
+        result.filters.push(sourceFilter(hit.sourceRef, "parent-quota"));
         continue;
       }
       result.results.push({ ...hit, rank: result.results.length + 1 });
@@ -511,6 +518,8 @@ export async function runRetrievalPlan<T>(options: {
       (a, b) =>
         a.namespaceId.localeCompare(b.namespaceId) ||
         a.subjectId.localeCompare(b.subjectId) ||
+        (a.sourceIdentity?.domain ?? "").localeCompare(b.sourceIdentity?.domain ?? "") ||
+        (a.sourceIdentity?.authorityId ?? "").localeCompare(b.sourceIdentity?.authorityId ?? "") ||
         a.reason.localeCompare(b.reason),
     );
     result.stages!.push({ stage: "selection", elapsedMs: performance.now() - selectionStart,

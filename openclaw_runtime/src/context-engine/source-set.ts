@@ -923,28 +923,69 @@ export async function retrieveSourceSet(
       rejections.push(evaluation.rejection);
     }
   }
+  // Keep owner denial sticky across every span of the same SourceRef parent.
+  const deniedByParent = new Map<string, OwnerReadRejectionCode>();
+  const parentKey = (candidate: SourceSetCandidate) => {
+    const source = candidate.ref.sourceRef;
+    return source
+      ? JSON.stringify([
+          source.schema,
+          source.domain,
+          source.authorityId,
+          source.namespaceId,
+          source.subjectId,
+        ])
+      : JSON.stringify([
+          candidate.ref.owner,
+          candidate.ref.scope?.workspaceId ?? null,
+          candidate.ref.scope?.agentId ?? null,
+          candidate.ref.scope?.sessionKey ?? null,
+          candidate.ref.scope?.taskId ?? null,
+          candidate.ref.subjectId,
+        ]);
+  };
+  const recordRejection = (
+    candidate: SourceSetCandidate,
+    stage: OwnerReadStage,
+    reason: OwnerReadRejectionCode,
+  ) => {
+    mismatchBlockedRefIds.add(candidate.ref.refId);
+    const rejection: SourceSetRejection = {
+      refId: candidate.ref.refId,
+      owner: candidate.ref.owner,
+      subjectId: candidate.ref.subjectId,
+      reason,
+      visibleReason: `Source is unavailable at ${stage} (${reason}).`,
+    };
+    rejections.push(rejection);
+    if (exactByRefId.has(candidate.ref.refId)) unresolvedPinnedRefs.push(rejection);
+  };
   const verify = async (stage: OwnerReadStage, providerRef?: string) => {
     if (!options.verifyOwnerRead) return;
-    for (let index = accepted.length - 1; index >= 0; index -= 1) {
-      const candidate = accepted[index]!;
-      let reason: OwnerReadRejectionCode | undefined;
-      try {
-        reason = await options.verifyOwnerRead(candidate, stage, providerRef);
-      } catch {
-        reason = "denied";
+    for (const candidate of [...accepted].reverse()) {
+      if (!accepted.includes(candidate)) continue;
+      const key = parentKey(candidate);
+      let reason = deniedByParent.get(key);
+      if (!reason) {
+        try {
+          reason = await options.verifyOwnerRead(candidate, stage, providerRef);
+        } catch {
+          reason = "denied";
+        }
       }
       if (!reason) continue;
-      accepted.splice(index, 1);
-      mismatchBlockedRefIds.add(candidate.ref.refId);
-      const rejection: SourceSetRejection = {
-        refId: candidate.ref.refId,
-        owner: candidate.ref.owner,
-        subjectId: candidate.ref.subjectId,
-        reason,
-        visibleReason: `Source is unavailable at ${stage} (${reason}).`,
-      };
-      rejections.push(rejection);
-      if (exactByRefId.has(candidate.ref.refId)) unresolvedPinnedRefs.push(rejection);
+      if (reason === "invalid_range") {
+        accepted.splice(accepted.indexOf(candidate), 1);
+        recordRejection(candidate, stage, reason);
+        continue;
+      }
+      deniedByParent.set(key, reason);
+      for (let index = accepted.length - 1; index >= 0; index -= 1) {
+        const sibling = accepted[index]!;
+        if (parentKey(sibling) !== key) continue;
+        accepted.splice(index, 1);
+        recordRejection(sibling, stage, reason);
+      }
     }
   };
   await verify("snippet");

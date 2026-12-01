@@ -81,13 +81,87 @@ describe('Project RAG rank fusion', () => {
     const batch = { lane: 'lexical' as const, namespaceId: 'wiki-fixture', queryFamily: 'root', hits: [a] };
     const fused = fuseRetrievalLanes(sameLane ? [{ ...batch, hits: [a, changed] }] : [batch, { ...batch, lane: 'dense', hits: [changed] }]);
     expect(fused.hits).toEqual([]);
-    expect(fused.filters).toContainEqual({ namespaceId: 'wiki-fixture', subjectId: 'page.md', reason: 'inconsistent-source-pin' });
+    expect(fused.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'page.md', reason: 'inconsistent-source-pin' }));
   });
 
   it('does not revive a denied parent through another lane or version', () => {
     const fused = fuseRetrievalLanes([{ lane: 'dense', namespaceId: 'wiki-fixture', queryFamily: 'root', hits: [hit('new-version', 'denied.md', 1000), hit('allowed')] }],
       [{ namespaceId: 'wiki-fixture', subjectId: 'denied.md', reason: 'acl_denied' }]);
     expect(fused.hits.map(row => row.id)).toEqual(['allowed']);
+  });
+
+  it('scopes an identified lane denial to its source owner', () => {
+    const denied = hit('denied', 'shared.md'), allowed = hit('allowed', 'shared.md');
+    denied.sourceRef = { ...denied.sourceRef, authorityId: 'authority-denied' };
+    allowed.sourceRef = { ...allowed.sourceRef, authorityId: 'authority-allowed' };
+    const fused = fuseRetrievalLanes([
+      { lane: 'lexical', namespaceId: 'wiki-fixture', queryFamily: 'root', hits: [denied, allowed] },
+    ], [{
+      namespaceId: 'wiki-fixture', subjectId: 'shared.md',
+      sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'authority-denied' },
+      reason: 'acl_denied',
+    }]);
+    expect(fused.hits.map(row => row.id)).toEqual(['allowed']);
+  });
+
+  it('keeps owner denial and rerank revalidation scoped when identities reuse a namespace and subject', async () => {
+    const denied = hit('denied', 'shared.md'), allowed = hit('allowed', 'shared.md');
+    denied.sourceRef = { ...denied.sourceRef, authorityId: 'authority-denied' };
+    allowed.sourceRef = { ...allowed.sourceRef, authorityId: 'authority-allowed' };
+    const rerank = vi.fn(async (_query: string, candidates: readonly { id: string }[]) => ({
+      schema: 'RerankResult/v1' as const, status: 'complete' as const, providerRef: 'fixture',
+      model: 'fixture-reranker', scoreKind: 'raw-relevance' as const, calibrated: false as const,
+      candidateCount: candidates.length, batchCount: 1, elapsedMs: 1,
+      results: candidates.map((candidate, index) => ({ id: candidate.id, score: candidates.length - index })),
+    }));
+    const verify = vi.fn(async (row: RetrievalHit<string>) => row.id === 'denied' ? 'acl_denied' : undefined);
+    const result = await runRetrievalPlan({
+      plan: plan({ profile: 'quality' }),
+      retrieve: async ({ lane }) => available(lane === 'lexical' ? [denied, allowed] : []),
+      verify,
+      rerank: {
+        provider: { schema: 'RerankProvider/v1', providerRef: 'fixture', model: 'fixture-reranker', rerank },
+        candidates: row => ({ id: row.id, text: row.data }),
+      },
+    });
+    expect(rerank).toHaveBeenCalledOnce();
+    expect(rerank.mock.calls[0][1].map(candidate => candidate.id)).toEqual(['allowed']);
+    expect(verify.mock.calls.filter(([row]) => row.id === 'allowed')).toHaveLength(2);
+    expect(result.results.map(row => row.id)).toEqual(['allowed']);
+    expect(result.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'shared.md', reason: 'acl_denied' }));
+  });
+
+  it('keeps a post-rerank denial scoped to its owner identity through final selection', async () => {
+    const denied = hit('denied', 'shared.md'), allowed = hit('allowed', 'shared.md');
+    denied.sourceRef = { ...denied.sourceRef, authorityId: 'authority-denied' };
+    allowed.sourceRef = { ...allowed.sourceRef, authorityId: 'authority-allowed' };
+    const calls = new Map<string, number>();
+    const verify = vi.fn(async (row: RetrievalHit<string>) => {
+      const count = (calls.get(row.id) ?? 0) + 1;
+      calls.set(row.id, count);
+      return row.id === 'denied' && count === 2 ? 'acl_denied' : undefined;
+    });
+    const rerank = vi.fn(async (_query: string, candidates: readonly { id: string }[]) => ({
+      schema: 'RerankResult/v1' as const, status: 'complete' as const, providerRef: 'fixture',
+      model: 'fixture-reranker', scoreKind: 'raw-relevance' as const, calibrated: false as const,
+      candidateCount: candidates.length, batchCount: 1, elapsedMs: 1,
+      results: candidates.map((candidate, index) => ({ id: candidate.id, score: candidates.length - index })),
+    }));
+    const result = await runRetrievalPlan({
+      plan: plan({ profile: 'quality' }),
+      retrieve: async ({ lane }) => available(lane === 'lexical' ? [denied, allowed] : []),
+      verify,
+      rerank: {
+        provider: { schema: 'RerankProvider/v1', providerRef: 'fixture', model: 'fixture-reranker', rerank },
+        candidates: row => ({ id: row.id, text: row.data }),
+      },
+    });
+    expect(rerank.mock.calls[0][1].map(candidate => candidate.id)).toEqual(['denied', 'allowed']);
+    expect(result.results.map(row => row.id)).toEqual(['allowed']);
+    expect(result.filters).toContainEqual(expect.objectContaining({
+      namespaceId: 'wiki-fixture', subjectId: 'shared.md', reason: 'acl_denied',
+      sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'authority-denied' },
+    }));
   });
 });
 
@@ -139,7 +213,7 @@ describe('Project RAG plans and bounded execution', () => {
     const result = await runRetrievalPlan({ plan: plan(), retrieve: async ({ lane }) => lane === 'lexical'
       ? available([chunk('a1', 'a.md', 0), chunk('a2', 'a.md', 1), chunk('a3', 'a.md', 2), hit('b1', 'b.md'), hit('c1', 'c.md')]) : available([]), verify: async () => undefined });
     expect(result.results.map(row => row.id)).toEqual(['a1', 'a2', 'b1', 'c1']);
-    expect(result.filters).toContainEqual({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'parent-quota' });
+    expect(result.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'parent-quota' }));
   });
 
   it('removes previously verified siblings if a later read denies their parent', async () => {
@@ -148,7 +222,7 @@ describe('Project RAG plans and bounded execution', () => {
     const result = await runRetrievalPlan({ plan: plan(), retrieve: async ({ lane }) => lane === 'lexical'
       ? available([hit('a1', 'a.md'), second, hit('b', 'b.md')]) : available([]), verify: async row => row.id === 'a2' ? 'policy_changed' : undefined });
     expect(result.results.map(row => row.id)).toEqual(['b']);
-    expect(result.filters).toContainEqual({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'policy_changed' });
+    expect(result.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'policy_changed' }));
   });
 
   it('keeps lexical fallback within the original deadline when a provider ignores cancellation', async () => {

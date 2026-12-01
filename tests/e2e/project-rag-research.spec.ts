@@ -535,7 +535,7 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
         && entry.payload.requestId === recoveryStart.payload.requestId && entry.response.data?.success === true), { timeout: 10000 }).toBe(true);
       const beforeRecoveryCancel = (await entries()).filter(entry => entry.action === 'researchCancel'
         && entry.payload.requestId === recoveryStart.payload.requestId).length;
-      await page.getByTestId('chat-knowledge-cancel').click();
+      await page.getByTestId('chat-research-cancel').click();
       await expect.poll(async () => (await entries()).filter(entry => entry.action === 'researchCancel'
         && entry.payload.requestId === recoveryStart.payload.requestId).length, { timeout: 10000 }).toBeGreaterThan(beforeRecoveryCancel);
       const ownerReadback = await app.evaluate(() => (globalThis as unknown as { rag16StatusFault: StatusFault }).rag16StatusFault.readback);
@@ -592,7 +592,7 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
       queuedStart = await app.evaluate(() => (globalThis as unknown as { rag16StartFault: StartFault }).rag16StartFault.queued ?? {});
       return queuedStart.requestId;
     }, { timeout: 10000 }).toBeTruthy();
-    await page.getByTestId('chat-knowledge-cancel').click();
+    await page.getByTestId('chat-knowledge-menu-cancel').click();
     const delayedSelection = { requestId: String(queuedStart.requestId), sessionKey: owner.activeSessionKey, workspaceId: owner.id };
     await expect.poll(async () => (await entries()).some(entry => entry.action === 'researchCancel'
       && entry.payload.requestId === delayedSelection.requestId && entry.response.data?.success === false), { timeout: 10000 }).toBe(true);

@@ -40,6 +40,7 @@ function ref(input: {
   status?: SourceSetCandidate["status"];
   claims?: SourceSetCandidate["claims"];
   conflictKeys?: string[];
+  sourceRef?: SourceSetCandidate["ref"]["sourceRef"];
 }): SourceSetCandidate {
   return {
     ref: {
@@ -49,6 +50,7 @@ function ref(input: {
       subjectId: input.subjectId,
       revision: input.revision ?? "rev-1",
       contentDigest: `sha256:${sha256(input.content)}`,
+      ...(input.sourceRef ? { sourceRef: input.sourceRef } : {}),
       ...(input.workspaceId || input.roleTags
         ? {
             scope: {
@@ -450,6 +452,222 @@ describe("retrieveSourceSet lanes", () => {
     });
     expect(result.semanticLane.status).toBe("error");
     expect(result.retrieved.length).toBeGreaterThan(0);
+  });
+
+  it("keeps an owner denial sticky across sibling spans of the same source", async () => {
+    const parent = {
+      schema: "SourceRef/v2" as const,
+      domain: "wiki" as const,
+      authorityId: "workspace-owner",
+      namespaceId: "memory-wiki:gateway",
+      subjectId: "gateway.md",
+      revision: "rev-1",
+      sourceDigest: `sha256:${sha256("gateway alpha\ngateway beta\n")}`,
+      policyEpoch: "policy-1",
+    };
+    const range0 = ref({
+      refId: "wiki:gateway:range-0",
+      subjectId: parent.subjectId,
+      sourceRef: {
+        ...parent,
+        locator: {
+          coordinateSpace: "raw-source-utf8-v1",
+          startByte: 0,
+          endByteExclusive: 13,
+          startLine: 1,
+          endLine: 1,
+        },
+      },
+      content: "gateway alpha",
+    });
+    const range1 = ref({
+      refId: "wiki:gateway:range-1",
+      subjectId: parent.subjectId,
+      sourceRef: {
+        ...parent,
+        locator: {
+          coordinateSpace: "raw-source-utf8-v1",
+          startByte: 14,
+          endByteExclusive: 26,
+          startLine: 2,
+          endLine: 2,
+        },
+      },
+      content: "gateway beta",
+    });
+    const otherSource = ref({
+      refId: "wiki:other:range-0",
+      subjectId: "other.md",
+      content: "gateway other",
+    });
+    const verified: string[] = [];
+    const result = await retrieveSourceSet({
+      query: { text: "gateway" },
+      sources: [range0, range1, otherSource],
+      verifyOwnerRead: async (candidate) => {
+        verified.push(candidate.ref.refId);
+        return candidate.ref.refId === range1.ref.refId ? "acl_denied" : undefined;
+      },
+      now: () => FIXED_NOW,
+    });
+
+    expect(verified).toContain(range1.ref.refId);
+    expect(verified).not.toContain(range0.ref.refId);
+    expect(result.retrieved.map((entry) => entry.ref.refId)).toEqual([otherSource.ref.refId]);
+    expect(result.rejections).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ subjectId: parent.subjectId, reason: "acl_denied" }),
+      ]),
+    );
+  });
+
+  it("does not spread an owner denial to another authority with a colliding namespace", async () => {
+    const wikiContent = "Wiki-owned shared policy";
+    const otherWikiContent = "Other Wiki authority policy";
+    const memoryContent = "Memory-owned shared policy";
+    const sourceIdentity = {
+      schema: "SourceRef/v2" as const,
+      namespaceId: "shared",
+      subjectId: "same.md",
+      revision: "1",
+    };
+    const result = await retrieveSourceSet({
+      query: { text: "shared policy" },
+      sources: [
+        ref({
+          refId: "wiki:shared",
+          owner: "memory-wiki",
+          subjectId: "same.md",
+          content: wikiContent,
+          sourceRef: {
+            ...sourceIdentity,
+            domain: "wiki",
+            authorityId: "shared-authority",
+            sourceDigest: `sha256:${sha256(wikiContent)}`,
+            policyEpoch: "wiki-policy",
+          },
+        }),
+        ref({
+          refId: "wiki:other-authority",
+          owner: "memory-wiki",
+          subjectId: "same.md",
+          content: otherWikiContent,
+          sourceRef: {
+            ...sourceIdentity,
+            domain: "wiki",
+            authorityId: "denied-authority",
+            sourceDigest: `sha256:${sha256(otherWikiContent)}`,
+            policyEpoch: "other-wiki-policy",
+          },
+        }),
+        ref({
+          refId: "memory:shared",
+          owner: "native-memory",
+          subjectKind: "memory-file",
+          subjectId: "same.md",
+          content: memoryContent,
+          sourceRef: {
+            ...sourceIdentity,
+            domain: "native-memory",
+            authorityId: "shared-authority",
+            sourceDigest: `sha256:${sha256(memoryContent)}`,
+            policyEpoch: "memory-policy",
+          },
+        }),
+      ],
+      preserveOrder: true,
+      verifyOwnerRead: async (candidate) =>
+        candidate.ref.sourceRef?.authorityId === "denied-authority" ? "acl_denied" : undefined,
+      now: () => FIXED_NOW,
+    });
+
+    expect(result.retrieved.map((entry) => entry.ref.refId)).toEqual(["wiki:shared", "memory:shared"]);
+    expect(result.rejections).toEqual(expect.arrayContaining([
+      expect.objectContaining({ refId: "wiki:other-authority", owner: "memory-wiki", reason: "acl_denied" }),
+    ]));
+  });
+
+  it("removes already-read siblings when a later span reports an owner denial", async () => {
+    const parent = {
+      schema: "SourceRef/v2" as const,
+      domain: "wiki" as const,
+      authorityId: "workspace-owner",
+      namespaceId: "memory-wiki:gateway",
+      subjectId: "gateway.md",
+      revision: "rev-1",
+      sourceDigest: `sha256:${sha256("gateway alpha\\ngateway beta\\n")}`,
+      policyEpoch: "policy-1",
+    };
+    const range0 = ref({ refId: "wiki:gateway:range-0", subjectId: parent.subjectId,
+      sourceRef: { ...parent, locator: { coordinateSpace: "raw-source-utf8-v1", startByte: 0,
+        endByteExclusive: 13, startLine: 1, endLine: 1 } }, content: "gateway alpha" });
+    const range1 = ref({ refId: "wiki:gateway:range-1", subjectId: parent.subjectId,
+      sourceRef: { ...parent, locator: { coordinateSpace: "raw-source-utf8-v1", startByte: 14,
+        endByteExclusive: 26, startLine: 2, endLine: 2 } }, content: "gateway beta" });
+    const verifyCalls: Array<{ refId: string; stage: string }> = [];
+    const embeddedBodies: string[] = [];
+    let range1EmbeddingChecks = 0;
+    const result = await retrieveSourceSet({
+      query: { text: "gateway" }, sources: [range1, range0], preserveOrder: true,
+      embeddingProvider: {
+        id: "revocation-test-provider", dimension: 1,
+        embedQuery: async () => [1],
+        embedBatch: async texts => { embeddedBodies.push(...texts); return texts.map(() => [1]); },
+      },
+      verifyOwnerRead: async (candidate, stage) => {
+        verifyCalls.push({ refId: candidate.ref.refId, stage });
+        if (candidate.ref.refId === range1.ref.refId && stage === "embedding" && ++range1EmbeddingChecks === 2)
+          return "acl_denied";
+        return undefined;
+      },
+      now: () => FIXED_NOW,
+    });
+
+    expect(verifyCalls).toContainEqual({ refId: range0.ref.refId, stage: "snippet" });
+    expect(verifyCalls).toContainEqual({ refId: range0.ref.refId, stage: "embedding" });
+    expect(verifyCalls).toContainEqual({ refId: range1.ref.refId, stage: "embedding" });
+    expect(embeddedBodies).toEqual([]);
+    expect(result.retrieved).toEqual([]);
+    expect(result.rejections).toEqual(expect.arrayContaining([
+      expect.objectContaining({ subjectId: parent.subjectId, reason: "acl_denied" }),
+    ]));
+  });
+
+  it("keeps an invalid range rejection local to that span", async () => {
+    const parent = {
+      schema: "SourceRef/v2" as const,
+      domain: "wiki" as const,
+      authorityId: "workspace-owner",
+      namespaceId: "memory-wiki:gateway",
+      subjectId: "gateway.md",
+      revision: "rev-1",
+      sourceDigest: `sha256:${sha256("gateway alpha\ngateway beta\n")}`,
+      policyEpoch: "policy-1",
+    };
+    const range0 = ref({
+      refId: "wiki:gateway:range-0",
+      subjectId: parent.subjectId,
+      sourceRef: parent,
+      content: "gateway alpha",
+    });
+    const range1 = ref({
+      refId: "wiki:gateway:range-1",
+      subjectId: parent.subjectId,
+      sourceRef: parent,
+      content: "gateway beta",
+    });
+    const result = await retrieveSourceSet({
+      query: { text: "gateway" },
+      sources: [range0, range1],
+      verifyOwnerRead: async (candidate) =>
+        candidate.ref.refId === range1.ref.refId ? "invalid_range" : undefined,
+      now: () => FIXED_NOW,
+    });
+
+    expect(result.retrieved.map((entry) => entry.ref.refId)).toEqual([range0.ref.refId]);
+    expect(result.rejections).toEqual(expect.arrayContaining([
+      expect.objectContaining({ refId: range1.ref.refId, reason: "invalid_range" }),
+    ]));
   });
 
   it.each([0, 3])("rejects %i vectors for two admitted documents before scoring", async (count) => {

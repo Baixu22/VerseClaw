@@ -56,6 +56,7 @@ const review = (overrides: Partial<ResearchReview> = {}): ResearchReview => ({ q
 function run(input: {
   query?: string; budget?: Partial<ResearchBudget>; signal?: AbortSignal;
   retrieve?: Parameters<typeof runResearchPlan>[0]['retrieve'];
+  retrievalBudget?: Parameters<typeof runResearchPlan>[0]['retrievalBudget'];
   verify?: Parameters<typeof runResearchPlan>[0]['verify'];
   planNext?: Parameters<typeof runResearchPlan>[0]['planNext'];
   reviewSupport?: Parameters<typeof runResearchPlan>[0]['reviewSupport'];
@@ -63,13 +64,37 @@ function run(input: {
   onUpdate?: Parameters<typeof runResearchPlan>[0]['onUpdate'];
 } = {}) {
   const plan = createResearchPlan({ requestId: 'research-fixture', query: input.query ?? 'Gateway port', scope, budget: input.budget });
-  return runResearchPlan({ plan, signal: input.signal, assertScope: input.assertScope ?? (async () => {}), verify: input.verify ?? (async () => true),
+  return runResearchPlan({ plan, signal: input.signal, retrievalBudget: input.retrievalBudget,
+    assertScope: input.assertScope ?? (async () => {}), verify: input.verify ?? (async () => true),
     retrieve: input.retrieve ?? (async () => ({ evidence: [evidence('port')], partial: false })),
     planNext: input.planNext ?? (async ({ evidence: sources }) => ({ review: review(), retainedEvidence: manifest(sources), actualTokens: 100, actualCostUsd: 0.0001 })),
     onUpdate: input.onUpdate, reviewSupport: input.reviewSupport });
 }
 
 describe('bounded Project RAG Research controller', () => {
+  it('stops retrieval after a remote usage receipt leaves provider spend unknown', async () => {
+    const retrieve = vi.fn(async (query: string) => ({
+      evidence: [evidence('port', `Gateway evidence for ${query}.`)],
+      partial: false,
+      remoteSpend: { calls: 1, reservedTokens: 600, reservedCostUsd: 0.0075, actualTokens: null, actualCostUsd: null },
+    }));
+    const result = await run({
+      retrievalBudget: { maxTokens: 4000, maxCostUsd: 0.0125 },
+      retrieve,
+      planNext: async ({ evidence: sources }) => ({
+        review: review({ queries: ['follow-up'] }),
+        retainedEvidence: manifest(sources),
+        actualTokens: 100,
+        actualCostUsd: 0.0001,
+      }),
+    });
+
+    expect(retrieve).toHaveBeenCalledTimes(1);
+    expect(result).toMatchObject({ status: 'partial', stopReason: 'unavailable' });
+    expect(result.usage.remoteRetrieval).toMatchObject({ calls: 1, actualTokens: null, actualCostUsd: null });
+    expect(result.gaps).toEqual(expect.arrayContaining([expect.objectContaining({ reason: 'retrieval-usage-unknown' })]));
+  });
+
   it('keeps uncited evidence available to the support reviewer and drops a revoked snapshot', async () => {
     const sources = [evidence('port'), evidence('notes', 'Release notes for this workspace.')];
     for (const revokeDuringReview of [false, true]) {
@@ -439,6 +464,11 @@ describe('Research Main owner and Host contract', () => {
       return { success: true, corpus: 'wiki', title: source.title, path: source.lookup, content: source.content, ownerSnapshot: snapshot };
     });
     const rpc = vi.fn(async (method: string, payload: Record<string, unknown>) => {
+      if (method === 'wiki.search') {
+        expect(payload).toMatchObject({ researchBudget: { requestId: 'main-research-fixture', maxTokens: 4000, maxCostUsd: 0.0125 } });
+        return { status: 'complete', results: [], fallbackReasons: ['shared-memory-keyword-only'],
+          remoteSpend: { calls: 0, reservedTokens: 0, reservedCostUsd: 0, actualTokens: 0, actualCostUsd: 0 } };
+      }
       if (method !== 'wiki.retrieve') throw new Error('Unexpected Research RPC ' + method);
       expect(payload).toMatchObject({ profile: 'research', mode: 'suggest', allowRemote: true,
         researchBudget: { requestId: 'main-research-fixture', maxTokens: 4000, maxCostUsd: 0.0125 },
@@ -510,6 +540,22 @@ describe('Research Main owner and Host contract', () => {
       usage: { rounds: 1, queries: 1, planningModelCalls: 2 }, gaps: [] });
     expect(result.steps[0].trace?.retrieval).toMatchObject({ status: 'partial', effectiveProfile: 'lexical', fallbackReasons });
   });
+  it.each(['memory', 'all'] as const)('keeps $corpus Research inside the shared remote retrieval budget', async corpus => {
+    const fixture = setup();
+    await fixture.api.researchStart({ ...fixture.request, corpus });
+    const result = (await fixture.terminal()).research!;
+
+    expect(fixture.rpc).toHaveBeenCalledWith('wiki.search', expect.objectContaining({
+      corpus,
+      researchBudget: { requestId: fixture.request.requestId, maxTokens: 4000, maxCostUsd: 0.0125 },
+    }), expect.any(Number));
+    expect(result.steps[0].trace?.retrieval).toMatchObject({
+      route: 'wiki.search',
+      fallbackReasons: ['shared-memory-keyword-only'],
+    });
+    expect(result.usage.remoteRetrieval).toMatchObject({ calls: 0, reservedCostUsd: 0, actualCostUsd: 0 });
+    expect(result.gaps).toEqual(expect.arrayContaining([expect.objectContaining({ reason: 'multi-owner-lexical-retrieval' })]));
+  });
   it.each([
     { name: 'missing diagnostics', retrieval: { fallbackReasons: [] } },
     { name: 'unavailable configured generation', retrieval: { fallbackReasons: ['rerank-unavailable', 'dense:vector_generation_unavailable'] } },
@@ -539,6 +585,7 @@ describe('Research Main owner and Host contract', () => {
     const readIdentity = { workspaceId: scope.workspaceId, agentSessionKey: scope.sessionKey, sessionId: scope.sessionId };
     expect(fixture.rpc).toHaveBeenCalledWith('wiki.search', expect.objectContaining({
       corpus, requestId: fixture.request.requestId, readIdentity: expect.objectContaining(readIdentity),
+      researchBudget: { requestId: fixture.request.requestId, maxTokens: 4000, maxCostUsd: 0.0125 },
       deadlineAtMs: start.research?.plan.budget.deadlineAtMs,
     }), expect.any(Number));
     expect((await fixture.api.researchCancel(fixture.selected)).success).toBe(true);
@@ -935,4 +982,30 @@ it.each([
     for (const [selected] of cancel.mock.calls) expect(selected).toEqual({ requestId: request.requestId,
       workspaceId: scope.workspaceId, sessionKey: scope.sessionKey });
   } finally { release({ success: true }); vi.useRealTimers(); }
+});
+
+it('keeps partial owner evidence when transport recovery readback takes longer than a normal poll', async () => {
+  vi.useFakeTimers();
+  const plan = createResearchPlan({ requestId: 'slow-status-recovery', query: 'Gateway port', scope });
+  type StatusReply = Awaited<ReturnType<typeof hostApi.knowledge.researchStatus>>;
+  let release!: (response: StatusReply) => void;
+  const waiting = new Promise<StatusReply>(resolve => { release = resolve; });
+  const current: ResearchResultV1 = { ...emptyResearchResult(plan), status: 'running', phase: 'planning', evidence: [evidence('current')] };
+  vi.mocked(hostApi.knowledge.researchStart).mockReset().mockResolvedValue({ success: true, research: current });
+  const status = vi.mocked(hostApi.knowledge.researchStatus).mockReset()
+    .mockRejectedValueOnce(new Error('Transport failed')).mockReturnValueOnce(waiting);
+  const cancel = vi.mocked(hostApi.knowledge.researchCancel).mockReset().mockResolvedValue({ success: true });
+  const updates = vi.fn();
+  try {
+    const pending = readKnowledgeResearch({ query: plan.query }, new AbortController().signal, updates, 'Research failed');
+    await vi.waitFor(() => expect(status).toHaveBeenCalledTimes(2), { interval: 1 });
+    await vi.advanceTimersByTimeAsync(2000);
+    release({ success: true, research: current });
+
+    expect(await pending).toMatchObject({ reason: 'error', result: {
+      status: 'partial', phase: 'finished', stopReason: 'unavailable', evidence: current.evidence,
+    } });
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(updates.mock.calls.at(-1)?.[0]).toMatchObject({ status: 'partial', phase: 'finished', stopReason: 'unavailable' });
+  } finally { release({ success: true, research: current }); vi.useRealTimers(); }
 });

@@ -90,60 +90,6 @@ function loadFactIds(dbPath: string): Set<string> {
   return new Set(facts.map((f) => f.factId));
 }
 
-function loadStats(dbPath: string): {
-  facts: number;
-  episodes: number;
-  invalidations: number;
-  factIds: Set<string>;
-} {
-  const persistence = createRuntimeMemoryPersistenceStore({
-    config: RUNTIME_MEMORY_EVAL_CONFIG,
-    database: { path: dbPath },
-    evictionPolicy: "fifo",
-  });
-  const loaded = persistence.loadStore();
-  if (loaded.status !== "loaded") throw new Error("loadStats: load failed");
-  const stats = loaded.store.stats();
-  const facts = loaded.store.queryFacts({ includeInvalidated: true });
-  return {
-    facts: stats.facts,
-    episodes: stats.episodes,
-    invalidations: stats.invalidations,
-    factIds: new Set(facts.map((f) => f.factId)),
-  };
-}
-
-function measureRetentionAt(
-  dbPath: string,
-  factIds: readonly string[],
-): { retained: string[]; lost: string[]; retentionRate: number } {
-  const present = loadFactIds(dbPath);
-  const retained: string[] = [];
-  const lost: string[] = [];
-  for (const factId of factIds) {
-    if (present.has(factId)) retained.push(factId);
-    else lost.push(factId);
-  }
-  const retentionRate = factIds.length > 0 ? retained.length / factIds.length : 0;
-  return { retained, lost, retentionRate };
-}
-
-function measureNoiseRateAt(
-  dbPath: string,
-  labels: Map<string, "useful" | "noise">,
-): { noiseRate: number; noiseCount: number; totalCount: number } {
-  const stats = loadStats(dbPath);
-  let noiseCount = 0;
-  for (const factId of stats.factIds) {
-    if (labels.get(factId) === "noise") noiseCount += 1;
-  }
-  return {
-    noiseRate: stats.factIds.size > 0 ? noiseCount / stats.factIds.size : 0,
-    noiseCount,
-    totalCount: stats.factIds.size,
-  };
-}
-
 // === LLM sampling helpers ===
 
 async function getMemoryContextForProbe(

@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { runRagCommand } from './lib/project-rag-process.mjs';
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, sep } from 'node:path';
-import { bindRagExperiment, gradeRagTaskArtifact, jsonBytes, loadFrozenRagCorpus, materializeRagTask, sha256 } from './lib/project-rag-corpus.mjs';
+import { bindRagExperiment, gradeRagTaskArtifact, jsonBytes, loadFrozenRagCorpus, materializeRagTask, sha256, verifyHeldOutRelease } from './lib/project-rag-corpus.mjs';
 import { normalizeRetrievalPolicy, retrievalPolicyDigest } from '../openclaw_runtime/src/knowledge/retrieval/policy';
 
 type AdapterResult = {
@@ -46,6 +46,7 @@ async function main() {
   const experiment = bindRagExperiment(bundle, plan.experiment);
   const output = resolve(outputDirectory); assert(!existsSync(output), 'Never overwrite an execution attempt');
   const participants = resolve(plan.participantRoot);
+  verifyHeldOutRelease(bundle, plan.experiment.cleanCandidate, plan.heldOutRelease, [source, output, participants]);
   const contains = (parent: string, child: string) => { const path = relative(parent, child); return path === '' || (!isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep)); };
   assert(!contains(output, participants) && !contains(participants, output)
     && !contains(source, participants) && !contains(participants, source)
@@ -61,12 +62,16 @@ async function main() {
     await writeFile(join(output, 'safety.json'), safety, { flag: 'wx' });
   }
   const sessions = new Set<string>(), attempts = [], attemptDigests: Record<string, string> = {};
+  const anonymizationSeeds = new Map<string, string>();
   for (const slot of bundle.plan.slots) {
     await verifyAdapter();
     const id = sha256(slot.id).slice(7), workspace = join(participants, id);
+    const seedKey = JSON.stringify([slot.taskId, slot.repeat]);
+    const anonymizationSeed = anonymizationSeeds.get(seedKey) ?? randomBytes(32).toString('hex');
+    anonymizationSeeds.set(seedKey, anonymizationSeed);
     const materialized = materializeRagTask(bundle, slot.taskId, workspace, join(output, 'materialization', id),
       vault => `memory-wiki:${sha256((process.platform === 'win32' ? resolve(vault).toLowerCase() : resolve(vault)).replaceAll('\\', '/')).slice(7)}`,
-      { heldOutRelease: plan.heldOutRelease });
+      { candidate: plan.experiment.cleanCandidate, heldOutRelease: plan.heldOutRelease, anonymizationSeed });
     const envelope = bundle.policy.profiles[slot.profile].taskEnvelope;
     assert.equal(slot.envelopeDigest, sha256(jsonBytes(envelope)), 'Frozen per-slot budget drift');
     const adapterFile = join(output, 'attempts', `${id}.adapter.json`), startedAt = new Date().toISOString();

@@ -34,6 +34,25 @@ function sourceFixture(root: string) {
   return { source, candidate: git('rev-parse', 'HEAD') };
 }
 
+function heldOutReleaseFixture(root: string, candidate: string, corpusDigest: string) {
+  const directory = join(root, 'held-out-release'); mkdirSync(directory);
+  const evidencePath = join(directory, 'calibration-evidence.json');
+  const evidence = jsonBytes({ schema: 'ProjectRagCalibrationEvidence/v1', actor: 'acceptance-readback-test',
+    driven_by: 'agent', cleanCandidate: candidate, corpusDigest, status: 'complete' });
+  writeFileSync(evidencePath, evidence);
+  const calibrationPath = join(directory, 'calibration-receipt.json');
+  const calibration = jsonBytes({ schema: 'ProjectRagCalibrationReceipt/v1', actor: 'acceptance-readback-test',
+    driven_by: 'agent', cleanCandidate: candidate, corpusDigest, calibrationFrozen: true, status: 'complete',
+    evidence: { path: evidencePath, digest: sha256(evidence) } });
+  writeFileSync(calibrationPath, calibration);
+  const releasePath = join(directory, 'release.json');
+  const releaseBytes = jsonBytes({ schema: 'ProjectRagHeldOutRelease/v1', actor: 'acceptance-readback-test',
+    driven_by: 'agent', cleanCandidate: candidate, corpusDigest, calibrationFrozen: true,
+    calibrationReceipt: { path: calibrationPath, digest: sha256(calibration) } });
+  writeFileSync(releasePath, releaseBytes);
+  return { path: releasePath, digest: sha256(releaseBytes) };
+}
+
 describe('RAG acceptance preserves actual duration and failed evidence', () => {
   it.each([768, 4096] as const)('requires the actual %i-dimensional model rather than synthetic capacity', dimensions => {
     const space = createEmbeddingSpace({ providerRef: dimensions === 768 ? 'local' : 'siliconflow', model: RAG_CAPACITY_MODELS[dimensions],
@@ -166,14 +185,15 @@ else {
           corpusDigest: bundle.freezeDigest, profile: 'local', candidatePolicy: policy,
           argv: mode === 'start' ? [join(root, 'absent.exe')] : [process.execPath, adapter],
           adapterInputs: [{ path: adapter, digest: sha256(readFileSync(adapter)) }],
-          heldOutRelease: { corpusDigest: bundle.freezeDigest, cleanCandidate: candidate,
-            calibrationFrozen: true, calibrationReceiptDigest: 'sha256:' + 'a'.repeat(64) } };
+          heldOutRelease: heldOutReleaseFixture(root, candidate, bundle.freezeDigest) };
         const planFile = join(root, 'plan.json'); writeFileSync(planFile, jsonBytes(plan));
         const result = spawnSync(process.execPath, [resolve('openclaw_runtime/node_modules/tsx/dist/cli.mjs'),
           resolve('scripts/knowledge-rag-query-runner.ts'), planFile, output], { cwd: resolve('.'), encoding: 'utf8',
           windowsHide: true, timeout: 20000, env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=384' } });
         expect(result.status, result.stderr).toBe(1);
-        const receipt = JSON.parse(readFileSync(join(output, 'queries.json'), 'utf8'));
+        const receiptPath = join(output, 'queries.json');
+        expect(existsSync(receiptPath), result.stderr).toBe(true);
+        const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
         expect(receipt).toMatchObject({ candidate, corpusDigest: bundle.freezeDigest, complete: false,
           expectedQueries: 240, completedQueries: mode === 'start' ? 0 : 1,
           partialQuery: { queryId: failedQuery }, failure: { queryId: failedQuery, arm: failedArm } });
@@ -203,6 +223,7 @@ else {
       const adapter = join(root, 'empty-adapter.mjs'); writeFileSync(adapter, '// Agent-driven missing-result fixture; no model requests.\n');
       const plan = { schema: 'ProjectRagTaskExecutionPlan/v1', sourceRoot: source, corpusRoot, participantRoot: join(root, 'participants'),
         adapterArgv: [process.execPath, adapter], adapterInputs: [{ path: adapter, digest: sha256(readFileSync(adapter)) }], candidatePolicies,
+        heldOutRelease: heldOutReleaseFixture(root, candidate, bundle.freezeDigest),
         experiment: { corpusDigest: bundle.freezeDigest, cleanCandidate: candidate, ownerSafetyDigest: pin, provider, generationSettings,
           arms: ['off', 'page', 'full'].map(arm => ({ arm, providerDigest: sha256(jsonBytes(provider)), ownerSafetyDigest: pin,
             generationSettingsDigest: sha256(jsonBytes(generationSettings)), semanticEnabled: true, backgroundRetrieval: false,
@@ -214,7 +235,9 @@ else {
         { cwd: resolve('.'), encoding: 'utf8', windowsHide: true, timeout: 30000,
           env: { ...process.env, NODE_OPTIONS: '--max-old-space-size=512' } });
       expect(result.status, result.stderr).toBe(1);
-      const receipt = JSON.parse(readFileSync(join(root, 'attempts/task-executions.json'), 'utf8'));
+      const receiptPath = join(root, 'attempts/task-executions.json');
+      expect(existsSync(receiptPath), result.stderr).toBe(true);
+      const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
       expect(receipt.complete).toBe(false); expect(receipt.runs).toHaveLength(1);
       expect(receipt.runs[0].failureClass).toBeTruthy();
     } finally { rmSync(root, { recursive: true, force: true }); }

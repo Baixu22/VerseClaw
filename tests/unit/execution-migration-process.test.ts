@@ -18,6 +18,7 @@ import type { ExecutionMigrationOperation, SessionExecutionMigrationReceipt } fr
 import type { TaskContractInput, TaskView } from '../../shared/task-system/types';
 import type { WorkspaceCoordinatorBinding, WorkspaceProfile } from '../../shared/types/workspace';
 import { normalizeRunScope } from '../../shared/types/identity-scope';
+import { canonicalPath } from '../../shared/task-system/identity';
 import { createExecutionTaskAccess, openExecutionTaskStore } from '../../openclaw_runtime/src/agents/execution-task-authority';
 import { registerExecutionDomain } from '../../openclaw_runtime/src/agents/execution-domain';
 import { resolveExecutionCheckout } from '../../openclaw_runtime/src/agents/worktree-service';
@@ -215,18 +216,19 @@ function writeEvidence(fixture: Fixture, caseInfo: { case: string; breakPoint?: 
     journal = { state: `unreadable:${error instanceof Error ? error.message : String(error)}`, requestDigest: '', manifestDigest: '' };
   }
 
-  let session: CaseEvidence['session'] = null;
-  try {
-    clearSessionStoreCacheForTest();
-    const entry = getSessionEntry({ storePath: fixture.sessionStorePath, sessionKey: fixture.sessionKey });
-    session = entry ? {
-      sessionId: entry.sessionId,
-      workspaceDir: entry.workspaceDir ?? null,
-      migrationState: entry.executionMigration?.state ?? null,
-    } : null;
-  } catch {
-    session = null;
-  }
+  const session: CaseEvidence['session'] = (() => {
+    try {
+      clearSessionStoreCacheForTest();
+      const entry = getSessionEntry({ storePath: fixture.sessionStorePath, sessionKey: fixture.sessionKey });
+      return entry ? {
+        sessionId: entry.sessionId,
+        workspaceDir: entry.workspaceDir ?? null,
+        migrationState: entry.executionMigration?.state ?? null,
+      } : null;
+    } catch {
+      return null;
+    }
+  })();
 
   const artifactHashes = new Map<string, string>();
   for (const artifact of savedOperation?.task.checkpoint?.artifacts ?? []) {
@@ -692,8 +694,8 @@ function assertNoConcurrentWriters(fixture: Fixture): void {
 
 function assertIntentArtifactPath(fixture: Fixture, saved: ExecutionMigrationOperation): void {
   expect(saved.phase).toBe('intent');
-  expect(saved.task.checkpoint?.artifacts).toEqual([
-    { path: path.resolve(fixture.sourceRoot, 'result.txt'), sha256: sha256('retained checkpoint artifact\n') },
+  expect(saved.task.checkpoint?.artifacts?.map(artifact => ({ ...artifact, path: canonicalPath(artifact.path) }))).toEqual([
+    { path: canonicalPath(path.resolve(fixture.sourceRoot, 'result.txt')), sha256: sha256('retained checkpoint artifact\n') },
   ]);
   expect(path.isAbsolute(saved.task.checkpoint!.artifacts[0]!.path)).toBe(true);
 }
@@ -751,9 +753,10 @@ function assertMainFinal(fixture: Fixture, expectedTargetGeneration: string, exp
     });
     expect(task.checkpoint?.nextAction).toBe('resume the same task in the target checkout');
     expect(task.checkpoint?.completed).toEqual(['source work completed']);
-    expect(task.checkpoint?.artifacts).toEqual(saved.task.checkpoint?.artifacts);
+    expect(task.checkpoint?.artifacts?.map(artifact => ({ ...artifact, path: canonicalPath(artifact.path) })))
+      .toEqual(saved.task.checkpoint?.artifacts?.map(artifact => ({ ...artifact, path: canonicalPath(artifact.path) })));
     expect(task.checkpoint?.artifacts).toHaveLength(1);
-    expect(task.checkpoint!.artifacts[0]!.path).toBe(fixture.artifactPath);
+    expect(canonicalPath(task.checkpoint!.artifacts[0]!.path)).toBe(canonicalPath(fixture.artifactPath));
     expect(path.isAbsolute(task.checkpoint!.artifacts[0]!.path)).toBe(true);
     expect(task.pendingOperations).toBe(0);
   } finally {

@@ -30,14 +30,14 @@ import { getMemoryWikiPage, searchMemoryWiki, WIKI_SEARCH_MODES } from "./query.
 import { syncMemoryWikiImportedSources } from "./source-sync.js";
 import { buildMemoryWikiDoctorReport, resolveMemoryWikiStatus } from "./status.js";
 import { initializeMemoryWikiVault } from "./vault.js";
-import type { MemoryWikiReadIdentity } from "./owner-read.js";
+import { createMemoryWikiReadContext, memoryWikiNamespaceId, type MemoryWikiReadIdentity } from "./owner-read.js";
 import type { MemoryWikiProjectionService } from "./retrieval-index.js";
 import type { MemoryWikiEmbeddingService } from "./retrieval-embeddings.js";
 import type { MemoryWikiVectorService } from "./retrieval/vector-service.js";
 import type { MemoryWikiRerankService } from "./retrieval-rerank.js";
 import { retrieveMemoryWiki } from "./retrieval/plan-service.js";
-import { memoryWikiNamespaceId } from "./owner-read.js";
 import {
+  createRetrievalSpend,
   RETRIEVAL_PROFILES,
   normalizeRetrievalPolicy,
   waitForRetrievalOperation,
@@ -826,6 +826,7 @@ export function registerMemoryWikiGatewayMethods(params: {
         const mode = readEnumParam(requestParams, "mode", WIKI_SEARCH_MODES);
         const agentId = resolveGatewayAgentId(requestParams, appConfig, identity);
         const requestId = readStringParam(requestParams, "requestId");
+        const researchBudgetValue = requestParams.researchBudget;
         const deadline = requestParams.deadlineAtMs;
         let timeout: AbortSignal | undefined;
         if (requestParams.requestId !== undefined || deadline !== undefined) {
@@ -840,6 +841,39 @@ export function registerMemoryWikiGatewayMethods(params: {
           await withResearchRetrieval(identity, requestId, async (cancel) => {
             const signal = cancel && timeout ? AbortSignal.any([cancel, timeout]) : undefined;
             signal?.throwIfAborted();
+            if (requestId && !researchBudgetValue)
+              throw new Error("Research search requires a spend budget");
+            if (researchBudgetValue !== undefined && (!researchBudgetValue || typeof researchBudgetValue !== "object"
+              || Array.isArray(researchBudgetValue)
+              || Object.keys(researchBudgetValue).some(key => !["requestId", "maxTokens", "maxCostUsd"].includes(key))))
+              throw new Error("Invalid Research retrieval budget");
+            const researchBudget = researchBudgetValue as RetrievalSpendBudget | undefined;
+            if (researchBudget && (researchBudget.requestId !== requestId
+              || (searchCorpus !== "memory" && searchCorpus !== "all")
+              || !identity.workspaceId || !identity.agentSessionKey || !identity.sessionId
+              || !Number.isSafeInteger(researchBudget.maxTokens) || researchBudget.maxTokens < 1 || researchBudget.maxTokens > 4000
+              || !Number.isFinite(researchBudget.maxCostUsd) || researchBudget.maxCostUsd <= 0 || researchBudget.maxCostUsd > 0.0125))
+              throw new Error("Research retrieval budget must match a memory search");
+            const initialContext = researchBudget
+              ? createMemoryWikiReadContext({ config, appConfig, identity })
+              : undefined;
+            const contextKey = (value: NonNullable<typeof initialContext>) => JSON.stringify([
+              value.principalId, value.sessionId, value.sessionKey, value.workspaceId,
+              value.workspaceRootDigest, value.policyDigest,
+            ]);
+            const spend = researchBudget
+              ? createRetrievalSpend({
+                  budget: researchBudget,
+                  config: appConfig ?? {},
+                  workspaceId: identity.workspaceId ?? "",
+                  sessionKey: identity.agentSessionKey ?? "",
+                  sessionGeneration: identity.sessionId ?? "",
+                  assertScope: () => {
+                    if (contextKey(createMemoryWikiReadContext({ config, appConfig, identity })) !== contextKey(initialContext!))
+                      throw new Error("Research search owner changed");
+                  },
+                })
+              : undefined;
             const synced = syncImportedSourcesIfNeeded(config, appConfig);
             await (signal ? waitForRetrievalOperation(synced, signal) : synced);
             const results = searchMemoryWiki({
@@ -853,9 +887,18 @@ export function registerMemoryWikiGatewayMethods(params: {
               searchCorpus,
               mode,
               readIdentity: identity,
+              researchBudget,
               signal,
             });
-            return signal ? waitForRetrievalOperation(results, signal) : results;
+            const rows = signal ? await waitForRetrievalOperation(results, signal) : await results;
+            return spend
+              ? {
+                  status: "complete",
+                  results: rows,
+                  fallbackReasons: ["shared-memory-keyword-only"],
+                  remoteSpend: await spend.snapshot(),
+                }
+              : rows;
           }),
         );
       } catch (error) {

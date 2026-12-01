@@ -80,7 +80,9 @@ test('Project RAG reads native and role memory independently and fences changed 
       const sent = await host<ChatSendWithMediaResult>(page, 'chat', 'sendWithMedia', { sessionKey: owner.activeSessionKey,
         workspaceId: owner.id, message: 'RAG13 bounded memory use', idempotencyKey: `rag13-${suffix}`,
         knowledgeScope: 'memory', knowledgeMode: 'manual', knowledgeReferences: references });
-      expect(sent.success).toBe(true); expect(sent.result?.runId).toBeTruthy();
+      ((receipt.sendAttempts ??= []) as unknown[]).push({ suffix, sent });
+      expect(sent.success, JSON.stringify({ suffix, sent })).toBe(true);
+      expect(sent.result?.runId, JSON.stringify({ suffix, sent })).toBeTruthy();
       const done = await host(page, 'gateway', 'rpc', { method: 'agent.wait', params: { runId: sent.result!.runId, timeoutMs: 60000 }, timeoutMs: 65000 });
       expect(['completed', 'ok']).toContain(done.status);
       return done;
@@ -246,15 +248,31 @@ test('Project RAG binds confirmed experience to DCS and observed adoption', asyn
     await host(page, 'gateway', 'rpc', { method: 'sessions.create', params: { key: owner.activeSessionKey, agentId: 'main' } });
     const session = await host(page, 'gateway', 'rpc', { method: 'sessions.describe', params: { key: owner.activeSessionKey } });
     const sessionId = (session.session as { sessionId: string }).sessionId;
+    const generationSamples: Json[] = [{ stage: 'initial', sessionId }];
+    const sampleGeneration = async (stage: string) => {
+      const described = await host(page, 'gateway', 'rpc', { method: 'sessions.describe', params: { key: owner.activeSessionKey } });
+      const currentSessionId = (described.session as { sessionId?: string } | undefined)?.sessionId ?? null;
+      generationSamples.push({ stage, sessionId: currentSessionId });
+      return currentSessionId;
+    };
     const task = await host<{ success: boolean; result: { task: TaskView } }>(page, 'taskLedger', 'command', { workspaceId: owner.id,
       command: { action: 'create', requestId: 'rag14-task', contract: { objective: 'Apply confirmed nebula experience', target: 'adopted.txt',
         constraints: [], acceptance: [{ id: 'file', description: 'Observed output', verification: { kind: 'file-sha256', path: 'adopted.txt',
           sha256: createHash('sha256').update('RAG14_OBSERVED_OPERATION').digest('hex') } }] } } });
     expect(task.success).toBe(true);
     const taskId = task.result.task.contract.taskNodeId;
+    await sampleGeneration('after-task-create');
     await host(page, 'taskLedger', 'linkSession', { workspaceId: owner.id, sessionKey: owner.activeSessionKey, sessionGeneration: sessionId, nodeId: taskId });
-    await host(page, 'workspaces', 'bindCoordinator', { workspaceId: owner.id, sessionKey: owner.activeSessionKey, agentId: 'main', expectedRevision: 0,
-      taskLedgerNodeIds: [taskId], environment: { kind: 'local', rootPath: workspace }, archiveRestorePolicy: 'restore' });
+    await sampleGeneration('after-task-link');
+    try {
+      receipt.coordinatorBinding = await host(page, 'workspaces', 'bindCoordinator', { workspaceId: owner.id, sessionKey: owner.activeSessionKey, agentId: 'main', expectedRevision: 0,
+        taskLedgerNodeIds: [taskId], environment: { kind: 'local', rootPath: workspace }, archiveRestorePolicy: 'restore' });
+    } catch (error) {
+      receipt.generationSamples = generationSamples;
+      receipt.bindCoordinatorFailure = { linkedSessionId: sessionId, currentSessionId: await sampleGeneration('bind-failed'), error: String(error) };
+      throw error;
+    }
+    receipt.generationSamples = generationSamples;
     expect((await host(page, 'taskLedger', 'command', { workspaceId: owner.id,
       command: { action: 'claim', taskNodeId: taskId, sessionKey: owner.activeSessionKey, requestId: 'rag14-claim' } })).success).toBe(true);
     const suggestion = { cluster_summary: 'RAG14 confirmed fixture', source_trajectory_ids: [], confidence: 1,

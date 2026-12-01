@@ -44,7 +44,9 @@ it('retains exact material evidence after source checkout cleanup and refuses wr
     writeFileSync(join(repository, 'artifact.txt'), 'Unrelated current checkout bytes');
     expect(reader.readRetainedArtifact(claim.taskNodeId, retainedId).toString()).toBe(bytes);
     expect(reader.readHistoricalSharedMaterial({ ...viewer, sessionGeneration: 'reset' }, source, ref)).toBeNull();
-    expect(reader.readHistoricalSharedMaterial({ ...viewer, workspaceId: 'other', projectId: 'other' }, source, ref)).toBeNull();
+    const otherScope = parseSessionCollaborationQuery({ requester: { workspaceId: 'other', projectId: 'other',
+      sessionKey: viewer.sessionKey, sessionGeneration: viewer.sessionGeneration } }).requester;
+    expect(reader.readHistoricalSharedMaterial(otherScope, source, ref)).toBeNull();
     expect(reader.readHistoricalSharedMaterial(viewer, source, { ...ref, contentDigest: '0'.repeat(64) })).toBeNull();
     const receipt = reader.retentionReceipts(claim.taskNodeId).find(item => item.receiptId === retainedId)!;
     expect(() => reader.readRetainedArtifact('other-task', retainedId)).toThrow('TASK_RETENTION_RECEIPT_NOT_FOUND');

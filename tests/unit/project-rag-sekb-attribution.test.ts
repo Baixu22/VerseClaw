@@ -57,6 +57,19 @@ const evidence = (patch: Partial<SekbAdoptionEvidence> = {}): SekbAdoptionEviden
 });
 
 describe('Project RAG confirmed experience lane', () => {
+  it('matches task intent against the confirmed condition and rejects a tag-only negative control', () => {
+    store.update_principle(principle.principle_id, { condition: 'Before migrating quasar workspace IDs' });
+    const engine = new RetrievalEngine({ store, confirmedOnly: true });
+
+    const matched = engine.retrieve_for_task('migrating quasar workspace IDs', 'chat', ['nebula']);
+    expect(matched.map(row => row.principle_id)).toEqual([principle.principle_id]);
+    expect(engine.format_for_injection(matched)).toContain('Condition: Before migrating quasar workspace IDs');
+
+    expect(engine.retrieve_for_task('rotate quartz ledger', 'chat', ['nebula'])).toEqual([]);
+    expect(store.get_principle(principle.principle_id).retrieval_count).toBe(principle.retrieval_count);
+    expect(store.list_adoption_events()).toEqual([]);
+  });
+
   it('retrieves confirmed relevant content without promoting title, tags or ranking metadata', () => {
     const engine = new RetrievalEngine({ store, confirmedOnly: true });
     expect(engine.retrieve_for_task('nebula', 'chat', []).map(p => p.principle_id)).toEqual([principle.principle_id]);

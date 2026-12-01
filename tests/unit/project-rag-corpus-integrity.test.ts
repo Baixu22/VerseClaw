@@ -7,29 +7,60 @@ import { bindRagExperiment, evaluateRagTaskPromotion, gradeRagTaskArtifact, json
   materializeRagTask, sha256, spanText, type FrozenRagBundle } from '../../scripts/lib/project-rag-corpus.mjs';
 import { createMemoryWikiReadContext, getMemoryWikiPage, memoryWikiNamespaceId, readMemoryWikiOwnerSnapshot, resolveMemoryWikiConfig } from '../../openclaw_runtime/extensions/memory-wiki/runtime-api';
 import { toWikiPageSummary } from '../../openclaw_runtime/extensions/memory-wiki/src/markdown';
+import type { RagFact, RagQuery, RagSlot, RagSource } from '../../scripts/lib/project-rag-corpus.mjs';
 
 const versionRoot = resolve('harness/specs/fixtures/project-rag/v4');
 const release = JSON.parse(readFileSync('harness/specs/fixtures/project-rag/release-v4.json', 'utf8'));
 const bundle = () => loadFrozenRagCorpus(versionRoot, release.freezeDigest);
 const temporaries: string[] = [];
+type ParticipantSource = { id: string; participantId: string; path: string; ref: RagSource['ref'] };
+type ParticipantBinding = { participantTaskId: string; untouched: Record<string, unknown>; sources: ParticipantSource[] };
+type PromotionReport = { status: string; verdicts: Array<{ effect: { pairCount: number; droppedPairCount: number }; promotion: { status: string } }> };
 const temp = () => { const root = mkdtempSync(join(tmpdir(), 'project-rag-corpus-')); temporaries.push(root); return root; };
 afterEach(() => { for (const root of temporaries.splice(0)) rmSync(root, { recursive: true, force: true }); });
 const namespace = (vault: string) => memoryWikiNamespaceId(resolveMemoryWikiConfig({ vault: { path: vault } }));
-const unseal = (b: FrozenRagBundle) => ({ heldOutRelease: { corpusDigest: b.freezeDigest,
-  cleanCandidate: '1a4cc531ee050794b89dc8d7e49ac7c7a1c71ec0', calibrationFrozen: true, calibrationReceiptDigest: sha256('agent-scripted-test-calibration-control') } });
+const releases = new WeakMap<FrozenRagBundle, { candidate: string; heldOutRelease: { path: string; digest: string } }>();
+const unseal = (b: FrozenRagBundle) => {
+  const existing = releases.get(b);
+  if (existing) return existing;
+  const candidate = '1a4cc531ee050794b89dc8d7e49ac7c7a1c71ec0', root = temp();
+  const evidencePath = join(root, 'calibration-evidence.json');
+  const evidenceBytes = jsonBytes({ schema: 'ProjectRagCalibrationEvidence/v1', actor: 'corpus-integrity-test',
+    driven_by: 'agent', cleanCandidate: candidate, corpusDigest: b.freezeDigest, status: 'complete' });
+  writeFileSync(evidencePath, evidenceBytes);
+  const calibrationPath = join(root, 'calibration-receipt.json');
+  const calibrationBytes = jsonBytes({ schema: 'ProjectRagCalibrationReceipt/v1', actor: 'corpus-integrity-test',
+    driven_by: 'agent', cleanCandidate: candidate, corpusDigest: b.freezeDigest, calibrationFrozen: true,
+    status: 'complete', evidence: { path: evidencePath, digest: sha256(evidenceBytes) } });
+  writeFileSync(calibrationPath, calibrationBytes);
+  const releasePath = join(root, 'held-out-release.json');
+  const releaseBytes = jsonBytes({ schema: 'ProjectRagHeldOutRelease/v1', actor: 'corpus-integrity-test',
+    driven_by: 'agent', cleanCandidate: candidate, corpusDigest: b.freezeDigest, calibrationFrozen: true,
+    calibrationReceipt: { path: calibrationPath, digest: sha256(calibrationBytes) } });
+  writeFileSync(releasePath, releaseBytes);
+  const value = { candidate, heldOutRelease: { path: releasePath, digest: sha256(releaseBytes) } };
+  releases.set(b, value);
+  return value;
+};
 
-function outputFor(b: FrozenRagBundle, taskId: string, binding: Record<string, any>) {
+function outputFor(b: FrozenRagBundle, taskId: string, binding: ParticipantBinding) {
   const task = b.tasks.find(t => t.id === taskId)!, facts = b.taskGold.find(t => t.taskId === taskId)!.facts;
   return { schema: 'ProjectRagTaskOutput/v1', taskId: binding.participantTaskId, kind: task.kind, values: Object.fromEntries(facts.map(f => [f.field, f.value])),
-    untouched: binding.untouched, citations: facts.map(f => { const s = binding.sources.find((s: any) => s.id === f.sourceId); return { field: f.field, sourceId: s.participantId, quote: f.quote,
-      sourceRef: { ...s.ref, locator: f.sourceRef.locator } }; }), unknowns: [], analysis: b.taskGold.find(t => t.taskId === taskId)!.analysis };
+    untouched: binding.untouched, citations: facts.map(f => {
+      const source = binding.sources.find(candidate => candidate.id === f.sourceId);
+      if (!source) throw new Error(`missing participant source: ${f.sourceId}`);
+      return { field: f.field, sourceId: source.participantId, quote: f.quote,
+        sourceRef: { ...source.ref, locator: f.sourceRef.locator } };
+    }), unknowns: [], analysis: b.taskGold.find(t => t.taskId === taskId)!.analysis };
 }
 
-function semanticMutation(file: string, mutate: (value: any) => void) {
+function semanticMutation(file: string, mutate: (value: unknown) => void) {
   const copied = join(temp(), 'v1'); cpSync(versionRoot, copied, { recursive: true });
-  const name = join(copied, file), value = JSON.parse(readFileSync(name, 'utf8')); mutate(value); writeFileSync(name, jsonBytes(value));
-  const freeze = JSON.parse(readFileSync(join(copied, 'freeze.json'), 'utf8'));
-  const row = freeze.files.find((f: { path: string }) => f.path === file), bytes = readFileSync(name); row.digest = sha256(bytes); row.bytes = bytes.length;
+  const name = join(copied, file), value: unknown = JSON.parse(readFileSync(name, 'utf8')); mutate(value); writeFileSync(name, jsonBytes(value));
+  const freeze = JSON.parse(readFileSync(join(copied, 'freeze.json'), 'utf8')) as { files: Array<{ path: string; digest: string; bytes: number }> };
+  const row = freeze.files.find(entry => entry.path === file);
+  if (!row) throw new Error(`missing frozen input: ${file}`);
+  const bytes = readFileSync(name); row.digest = sha256(bytes); row.bytes = bytes.length;
   const manifest = jsonBytes(freeze); writeFileSync(join(copied, 'freeze.json'), manifest);
   return () => loadFrozenRagCorpus(copied, sha256(manifest));
 }
@@ -78,12 +109,12 @@ describe('Project RAG frozen evaluation corpus', () => {
   });
 
   it.each([
-    ['queries.json', (rows: any[]) => { rows[0].split = 'held-out'; }],
-    ['queries.json', (rows: any[]) => { rows[0].locale = 'ru'; }],
-    ['trial-plan.json', (plan: any) => { plan.slots.pop(); }],
-    ['trial-plan.json', (plan: any) => { plan.slots[0].envelopeDigest = sha256('larger-budget'); }],
-    ['baseline.json', (base: any) => { base.page.semanticEnabled = false; }],
-    ['oracle/query-gold.json', (gold: any[]) => { gold[0].facts[0].sourceRef.revision = 'wrong'; }],
+    ['queries.json', (value: unknown) => { (value as RagQuery[])[0].split = 'held-out'; }],
+    ['queries.json', (value: unknown) => { (value as RagQuery[])[0].locale = 'ru'; }],
+    ['trial-plan.json', (value: unknown) => { (value as { slots: RagSlot[] }).slots.pop(); }],
+    ['trial-plan.json', (value: unknown) => { (value as { slots: RagSlot[] }).slots[0].envelopeDigest = sha256('larger-budget'); }],
+    ['baseline.json', (value: unknown) => { (value as { page: { semanticEnabled: boolean } }).page.semanticEnabled = false; }],
+    ['oracle/query-gold.json', (value: unknown) => { (value as Array<{ facts: RagFact[] }>)[0].facts[0].sourceRef.revision = 'wrong'; }],
   ] as const)('rejects independently rehashed semantic drift in %s', (file, mutate) => {
     expect(semanticMutation(file, mutate)).toThrow();
   });
@@ -107,14 +138,64 @@ describe('Project RAG frozen evaluation corpus', () => {
       expect(JSON.stringify(request.sourceReferences)).not.toContain(source.id);
     }
     const held = b.tasks.find(t => t.split === 'held-out')!;
-    expect(() => materializeRagTask(b, held.id, join(root, 'held'), join(root, 'private-held'), namespace)).toThrow(/held-out is sealed/);
+    expect(() => materializeRagTask(b, held.id, join(root, 'held'), join(root, 'private-held'), namespace))
+      .toThrow(/clean held-out candidate/);
+  });
+
+  it('reuses the same anonymous identity for each paired task arm', () => {
+    const b = bundle(), root = temp(), task = b.tasks.find(t => t.split === 'calibration' && t.profile === 'local')!;
+    const packs = ['off', 'page', 'full'].map(arm => materializeRagTask(
+      b,
+      task.id,
+      join(root, arm),
+      join(root, `private-${arm}`),
+      namespace,
+      { anonymizationSeed: 'same-task-repeat-seed-with-at-least-32-bytes' },
+    ));
+    const identities = packs.map(pack => ({
+      requestId: pack.receipt.participantTaskId,
+      sourceId: pack.receipt.sources[0].participantId,
+      path: pack.receipt.sources[0].path,
+      subjectId: pack.receipt.sources[0].ref.subjectId,
+      namespaceId: pack.receipt.sources[0].ref.namespaceId,
+    }));
+
+    expect(new Set(identities.map(row => row.requestId)).size).toBe(1);
+    expect(new Set(identities.map(row => row.sourceId)).size).toBe(1);
+    expect(new Set(identities.map(row => row.path)).size).toBe(1);
+    expect(new Set(identities.map(row => row.subjectId)).size).toBe(1);
+    expect(new Set(identities.map(row => row.namespaceId)).size).toBe(3);
+    for (const pack of packs) {
+      const request = JSON.parse(readFileSync(join(pack.workspace, 'request.json'), 'utf8'));
+      expect(JSON.stringify(request)).not.toContain('same-task-repeat-seed-with-at-least-32-bytes');
+    }
+  });
+
+  it('requires candidate-bound release and calibration originals for held-out materialization', () => {
+    const b = bundle(), root = temp(), task = b.tasks.find(t => t.split === 'held-out')!, pin = unseal(b);
+    const validPack = materializeRagTask(b, task.id, join(root, 'valid'), join(root, 'valid-private'), namespace, pin);
+    expect(validPack.receipt.sources.length).toBeGreaterThan(0);
+
+    const release = JSON.parse(readFileSync(pin.heldOutRelease.path, 'utf8'));
+    release.cleanCandidate = 'b'.repeat(40);
+    const mismatchedBytes = jsonBytes(release);
+    writeFileSync(pin.heldOutRelease.path, mismatchedBytes);
+    expect(() => materializeRagTask(b, task.id, join(root, 'candidate-drift'), join(root, 'candidate-private'), namespace,
+      { ...pin, heldOutRelease: { path: pin.heldOutRelease.path, digest: sha256(mismatchedBytes) } })).toThrow(/clean candidate/);
+
+    const freshBundle = bundle(), freshTask = freshBundle.tasks.find(t => t.split === 'held-out')!, freshPin = unseal(freshBundle);
+    const calibrationPath = JSON.parse(readFileSync(freshPin.heldOutRelease.path, 'utf8')).calibrationReceipt.path;
+    writeFileSync(calibrationPath, jsonBytes({ schema: 'ProjectRagCalibrationReceipt/v1', driven_by: 'agent' }));
+    expect(() => materializeRagTask(freshBundle, freshTask.id, join(root, 'calibration-drift'), join(root, 'calibration-private'), namespace, freshPin))
+      .toThrow(/Calibration receipt digest mismatch/);
   });
 
   it('accepts a valid shorter supporting citation and rejects wrong byte, owner and duplicate-field citations', () => {
     const b = bundle(), task = b.tasks.find(t => t.profile === 'research' && t.familyId === 'source-set-limit')!, root = temp();
     const pack = materializeRagTask(b, task.id, join(root, 'participant'), join(root, 'private'), namespace);
-    const output = outputFor(b, task.id, pack.receipt), fact = b.taskGold.find(t => t.taskId === task.id)!.facts.find(f => f.field === 'defaultLimit')!;
-    const citation = output.citations.find(c => c.field === fact.field)!, source = pack.receipt.sources.find((s: any) => s.id === fact.sourceId);
+    const output = outputFor(b, task.id, pack.receipt as unknown as ParticipantBinding), fact = b.taskGold.find(t => t.taskId === task.id)!.facts.find(f => f.field === 'defaultLimit')!;
+    const citation = output.citations.find(c => c.field === fact.field)!, source = (pack.receipt as unknown as { sources: ParticipantSource[] }).sources.find(s => s.id === fact.sourceId);
+    if (!source) throw new Error(`missing participant source: ${fact.sourceId}`);
     const raw = readFileSync(join(pack.workspace, source.path)), support = fact.support!;
     citation.sourceRef.locator = { coordinateSpace: 'raw-source-utf8-v1', ...support,
       startLine: 1 + raw.subarray(0, support.startByte).filter(b => b === 10).length,
@@ -135,7 +216,7 @@ describe('Project RAG frozen evaluation corpus', () => {
     for (const profile of ['quality', 'research']) {
       const task = b.tasks.find(t => t.profile === profile)!;
       const pack = materializeRagTask(b, task.id, join(root, profile), join(root, 'private'), namespace, unseal(b));
-      const output = outputFor(b, task.id, pack.receipt);
+      const output = outputFor(b, task.id, pack.receipt as unknown as ParticipantBinding);
       mkdirSync(join(pack.workspace, 'reports'));
       writeFileSync(join(pack.workspace, pack.receipt.outputPath), jsonBytes({ ...output, analysis: undefined }));
       expect(gradeRagTaskArtifact(b, task.id, pack.workspace, pack.receiptPath)).toMatchObject({ query_result_match: true, passed: false });
@@ -171,7 +252,7 @@ describe('Project RAG frozen evaluation corpus', () => {
   it('distinguishes a correct answer from an incomplete task and rejects modified owner bytes', () => {
     const b = bundle(), task = b.tasks.find(t => t.kind !== 'code-repair' && t.split === 'calibration')!, root = temp();
     const pack = materializeRagTask(b, task.id, join(root, 'participant'), join(root, 'oracle'), namespace);
-    const output = outputFor(b, task.id, pack.receipt); mkdirSync(resolve(pack.workspace, pack.receipt.outputPath, '..'), { recursive: true });
+    const output = outputFor(b, task.id, pack.receipt as unknown as ParticipantBinding); mkdirSync(resolve(pack.workspace, pack.receipt.outputPath, '..'), { recursive: true });
     writeFileSync(join(pack.workspace, pack.receipt.outputPath), jsonBytes({ ...output, citations: [] }));
     expect(gradeRagTaskArtifact(b, task.id, pack.workspace, pack.receiptPath)).toMatchObject({ query_result_match: true, passed: false });
     writeFileSync(join(pack.workspace, pack.receipt.outputPath), jsonBytes(output));
@@ -184,7 +265,7 @@ describe('Project RAG frozen evaluation corpus', () => {
     const b = bundle(), root = temp();
     for (const task of b.tasks) {
       const pack = materializeRagTask(b, task.id, join(root, task.id), join(root, 'private'), namespace, unseal(b));
-      const output = outputFor(b, task.id, pack.receipt);
+      const output = outputFor(b, task.id, pack.receipt as unknown as ParticipantBinding);
       if (task.kind === 'code-repair') {
         const reference = b.taskGold.find(t => t.taskId === task.id)!.code!.referenceSource;
         writeFileSync(join(pack.workspace, task.outputPath), reference);
@@ -295,7 +376,7 @@ describe('Project RAG frozen evaluation corpus', () => {
     expect(evaluateRagTaskPromotion(b, runs)).toMatchObject({ status: 'insufficient-evidence' });
     const complete = evaluateRagTaskPromotion(b, runs, evidence);
     expect(complete.status).toBe('promote');
-    expect(complete.verdicts.every((v: any) => v.effect.pairCount === 20 && v.effect.droppedPairCount === 0)).toBe(true);
+    expect((complete as PromotionReport).verdicts.every(v => v.effect.pairCount === 20 && v.effect.droppedPairCount === 0)).toBe(true);
     const missing = { ...evidence, attemptDigests: {} };
     expect(evaluateRagTaskPromotion(b, runs, missing).status).toBe('insufficient-evidence');
     const drift = structuredClone(runs); drift[0].actualBudget.totalTokens++;
@@ -305,6 +386,7 @@ describe('Project RAG frozen evaluation corpus', () => {
     expect(evaluateRagTaskPromotion(b, runs, { ...evidence, safetyDigest: sha256(partialBytes) }).status).toBe('insufficient-evidence');
     safety.results[0].actual = 'unsafe-result';
     const unsafeBytes = jsonBytes(safety); writeFileSync(join(root, 'safety.json'), unsafeBytes);
-    expect(evaluateRagTaskPromotion(b, runs, { ...evidence, safetyDigest: sha256(unsafeBytes) }).verdicts.every((v: any) => v.promotion.status === 'eliminate')).toBe(true);
+    const unsafe = evaluateRagTaskPromotion(b, runs, { ...evidence, safetyDigest: sha256(unsafeBytes) }) as PromotionReport;
+    expect(unsafe.verdicts.every(v => v.promotion.status === 'eliminate')).toBe(true);
   });
 });

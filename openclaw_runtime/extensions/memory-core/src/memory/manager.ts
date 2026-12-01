@@ -597,7 +597,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
     signal?.throwIfAborted();
     opts?.onDebug?.({ backend: "builtin" });
     signal?.throwIfAborted();
-    if (this.providerRequirement.mode === "required") {
+    if (!opts?.keywordOnly && this.providerRequirement.mode === "required") {
       await wait(this.ensureProviderInitialized());
       this.assertRequiredProviderAvailable("search");
     }
@@ -606,11 +606,12 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
       providerKeyKnown: this.providerInitialized,
     });
     if (
-      !hasIndexedContent ||
-      shouldAttemptMissingMemoryIndexRecovery({
-        identity: initialIndexIdentity,
-        hasIndexedChunks: hasIndexedContent,
-      })
+      !opts?.keywordOnly &&
+      (!hasIndexedContent ||
+        shouldAttemptMissingMemoryIndexRecovery({
+          identity: initialIndexIdentity,
+          hasIndexedChunks: hasIndexedContent,
+        }))
     ) {
       try {
         // A fresh process may search before background sync, and a legacy index may
@@ -631,21 +632,23 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
       return [];
     }
     const cleaned = preflight.normalizedQuery;
-    void this.warmSession(opts?.sessionKey);
-    startAsyncSearchSync({
-      enabled: this.settings.sync.onSearch,
-      dirty: this.dirty,
-      sessionsDirty: this.sessionsDirty,
-      sync: async (params) => await this.sync(params),
-      onError: (err) => {
-        log.warn(`memory sync failed (search): ${String(err)}`);
-      },
-    });
-    if (preflight.shouldInitializeProvider) {
+    if (!opts?.keywordOnly) void this.warmSession(opts?.sessionKey);
+    if (!opts?.keywordOnly) {
+      startAsyncSearchSync({
+        enabled: this.settings.sync.onSearch,
+        dirty: this.dirty,
+        sessionsDirty: this.sessionsDirty,
+        sync: async (params) => await this.sync(params),
+        onError: (err) => {
+          log.warn(`memory sync failed (search): ${String(err)}`);
+        },
+      });
+    }
+    if (!opts?.keywordOnly && preflight.shouldInitializeProvider) {
       await wait(this.ensureProviderInitialized());
       this.assertRequiredProviderAvailable("search");
     }
-    if (!this.provider && this.providerLifecycle.mode === "degraded") {
+    if (!opts?.keywordOnly && !this.provider && this.providerLifecycle.mode === "degraded") {
       const activatedFallback = await this.activateFallbackProvider(
         this.providerLifecycle.reason,
       ).catch((fallbackErr: unknown) => {
@@ -664,7 +667,7 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
     const indexIdentity = this.refreshIndexIdentityDirty({
       providerKeyKnown: this.providerInitialized,
     });
-    if (indexIdentity.status !== "valid") {
+    if (!opts?.keywordOnly && indexIdentity.status !== "valid") {
       return [];
     }
     const minScore = opts?.minScore ?? this.settings.query.minScore;
@@ -687,9 +690,9 @@ export class MemoryIndexManager extends MemoryManagerEmbeddingOps implements Mem
       Math.max(1, Math.floor(maxResults * hybrid.candidateMultiplier)),
     );
 
-    // FTS-only mode: no embedding provider available
-    if (!this.provider) {
-      this.assertRequiredProviderAvailable("search");
+    // FTS-only and explicitly keyword-only searches do not call an embedding provider.
+    if (!this.provider || opts?.keywordOnly) {
+      if (!opts?.keywordOnly) this.assertRequiredProviderAvailable("search");
       if (!this.fts.enabled || !this.fts.available) {
         log.warn("memory search: no provider and FTS unavailable");
         return [];

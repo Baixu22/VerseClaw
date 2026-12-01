@@ -41,10 +41,11 @@ describe('selected Source Set owner admission', () => {
           sourceRef: snapshot.source, ownerSnapshot: snapshot };
       },
     });
-    expect(reads.every(count => count >= 2)).toBe(true);
-    expect(result.sources).toHaveLength(denyLater ? 1 : 2);
-    expect(new Set(result.sources.map(source => source.citation!.refId)).size).toBe(denyLater ? 1 : 2);
-    expect(result.modelSources.map(source => source.content)).toEqual(denyLater ? [snapshots[0].content] : snapshots.map(snapshot => snapshot.content));
+    if (denyLater) expect(reads).toEqual([1, 2]);
+    else expect(reads.every(count => count >= 2)).toBe(true);
+    expect(result.sources).toHaveLength(denyLater ? 0 : 2);
+    expect(new Set(result.sources.map(source => source.citation!.refId)).size).toBe(denyLater ? 0 : 2);
+    expect(result.modelSources.map(source => source.content)).toEqual(denyLater ? [] : snapshots.map(snapshot => snapshot.content));
     if (denyLater) expect(result.sourceSet.rejections).toEqual(expect.arrayContaining([expect.objectContaining({ owner: 'native-memory', reason: 'deleted' })]));
     else expect(result.sourceSet.rejections).toEqual([]);
   });

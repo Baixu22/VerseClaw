@@ -10,12 +10,7 @@ import { rmSync } from "node:fs";
 import { afterAll, describe, expect, it } from "vitest";
 import { closeOpenClawStateDatabaseForTest } from "../../openclaw_runtime/src/state/openclaw-state-db";
 import { closeRuntimeMemoryHydrationShadowDatabasesForTest } from "../../openclaw_runtime/src/runtime-core/memory-read-hydration-shadow";
-import {
-  buildRuntimeMemoryEpisodeFixture,
-  buildRuntimeMemoryInvalidationProposalFixture,
-  buildRuntimeMemoryTemporalFactFixture,
-  type RuntimeMemoryTemporalFact,
-} from "../../openclaw_runtime/src/runtime-core";
+import { buildRuntimeMemoryTemporalFactFixture } from "../../openclaw_runtime/src/runtime-core";
 import { createRuntimeMemoryPersistenceStore } from "../../openclaw_runtime/src/runtime-core/memory-persistence";
 import { RUNTIME_MEMORY_EVAL_CONFIG } from "./helpers/runtime-memory-eval-helpers";
 
@@ -44,29 +39,6 @@ function makePersistence(dbPath: string, maxFacts?: number) {
     throw new Error(`migration failed: ${JSON.stringify(migration)}`);
   }
   return persistence;
-}
-
-// Build a fact with raw content in objectSummary, bypassing fixture sanitize.
-// The persistence layer's sanitizeFactForPersistence will catch this.
-function makeRawContentFact(params: {
-  factId: string;
-  objectSummary: string;
-  taskId?: string;
-  subject?: string;
-  predicate?: string;
-}): RuntimeMemoryTemporalFact {
-  const valid = buildRuntimeMemoryTemporalFactFixture({
-    factId: params.factId,
-    taskId: params.taskId ?? "task_raw",
-    subject: params.subject ?? "RawTest",
-    predicate: params.predicate ?? "raw_content",
-    objectSummary: "safe placeholder",
-    valid_at: 100,
-    reference_time: 100,
-  });
-  // Override objectSummary with raw content AFTER sanitize, bypassing fixture guard.
-  // Persistence layer will re-sanitize and reject.
-  return { ...valid, objectSummary: params.objectSummary } as RuntimeMemoryTemporalFact;
 }
 
 afterAll(() => {

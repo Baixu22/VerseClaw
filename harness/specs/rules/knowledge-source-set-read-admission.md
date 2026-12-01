@@ -7,6 +7,8 @@ appliesTo:
 pathPatterns:
   - electron/services/knowledge-source-set-answer.ts
   - electron/services/knowledge-api.ts
+  - openclaw_runtime/src/context-engine/source-set.ts
+  - openclaw_runtime/src/context-engine/source-set.test.ts
 requiredTests:
   - tests/unit/knowledge-source-set-answer.test.ts
   - tests/unit/knowledge-api.test.ts
@@ -21,6 +23,10 @@ Preserve supplied version pins, return owner-bound read-range citations, and
 disclose rejections, known conflicts, truncation, and unknown freshness. An empty
 admitted set remains empty after every fallback. Source excerpts alone are a
 partial response and must not acquire a numeric answer-confidence score.
+
+Propagate a same-query owner denial across spans of that source using its full
+SourceRef identity: schema, domain, authority, namespace, and subject. A matching
+namespace and subject from another authority remains an independent source.
 
 Source reads and artifact generation do not confer apply authority. Keep the
 existing review and apply boundary and label verification as agent-driven.

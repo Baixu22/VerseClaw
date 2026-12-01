@@ -148,12 +148,42 @@ export function loadFrozenRagCorpus(root, expectedFreezeDigest) {
   return { root, freezeDigest: expectedFreezeDigest, corpus, queries, tasks, plan, gold, taskGold, negatives, policy, baseline };
 }
 
+function readPinnedReceipt(pin, label, forbiddenRoots) {
+  assert(pin && isAbsolute(pin.path) && /^sha256:[a-f0-9]{64}$/.test(pin.digest), `${label} pin is required`);
+  const path = resolve(pin.path), file = lstatSync(path);
+  assert(file.isFile() && !file.isSymbolicLink(), `${label} must be a regular file`);
+  for (const root of forbiddenRoots) assert(!inside(path, resolve(root)), `${label} must remain outside participant and source roots`);
+  const bytes = readFileSync(path);
+  assert.equal(sha256(bytes), pin.digest, `${label} digest mismatch`);
+  return { path, value: JSON.parse(bytes.toString('utf8')) };
+}
+
+export function verifyHeldOutRelease(bundle, candidate, releasePin, forbiddenRoots = []) {
+  assert(/^[a-f0-9]{40}$/.test(candidate), 'A clean held-out candidate is required');
+  const roots = [bundle.root, ...forbiddenRoots];
+  const release = readPinnedReceipt(releasePin, 'Held-out release receipt', roots).value;
+  assert(release.schema === 'ProjectRagHeldOutRelease/v1' && typeof release.actor === 'string'
+    && release.driven_by === 'agent' && release.corpusDigest === bundle.freezeDigest
+    && release.cleanCandidate === candidate && release.calibrationFrozen === true,
+  'Held-out release does not match the clean candidate and frozen corpus');
+  const calibrationReceipt = readPinnedReceipt(release.calibrationReceipt, 'Calibration receipt', roots).value;
+  assert(calibrationReceipt.schema === 'ProjectRagCalibrationReceipt/v1'
+    && typeof calibrationReceipt.actor === 'string' && calibrationReceipt.driven_by === 'agent'
+    && calibrationReceipt.cleanCandidate === candidate && calibrationReceipt.corpusDigest === bundle.freezeDigest
+    && calibrationReceipt.calibrationFrozen === true && calibrationReceipt.status === 'complete',
+  'Calibration receipt is incomplete or belongs to another candidate');
+  const calibrationEvidence = readPinnedReceipt(calibrationReceipt.evidence, 'Calibration evidence', roots).value;
+  assert(calibrationEvidence.schema === 'ProjectRagCalibrationEvidence/v1'
+    && calibrationEvidence.driven_by === 'agent' && calibrationEvidence.cleanCandidate === candidate
+    && calibrationEvidence.corpusDigest === bundle.freezeDigest && calibrationEvidence.status === 'complete',
+  'Calibration evidence is incomplete or belongs to another candidate');
+  return release;
+}
+
 /** Only one request and same-split source material enter an inference workspace. */
 export function materializeRagTask(bundle, taskId, workspace, receiptDirectory, namespaceForVault, options = {}) {
   const task = bundle.tasks.find(t => t.id === taskId); assert(task, 'unknown task');
-  if (task.split === 'held-out') assert(options.heldOutRelease?.corpusDigest === bundle.freezeDigest
-    && /^[a-f0-9]{40}$/.test(options.heldOutRelease.cleanCandidate) && options.heldOutRelease.calibrationFrozen === true
-    && /^sha256:[a-f0-9]{64}$/.test(options.heldOutRelease.calibrationReceiptDigest), 'held-out is sealed');
+  if (task.split === 'held-out') verifyHeldOutRelease(bundle, options.candidate, options.heldOutRelease, [workspace]);
   workspace = resolve(workspace); receiptDirectory = resolve(receiptDirectory);
   assert(!existsSync(workspace) && !inside(workspace, bundle.root) && !inside(receiptDirectory, workspace)
     && !inside(workspace, receiptDirectory), 'participant and oracle roots must be separate');

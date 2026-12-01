@@ -100,22 +100,6 @@ function loadFactIds(dbPath: string): Set<string> {
   return new Set(facts.map((f) => f.factId));
 }
 
-function loadStats(dbPath: string): { facts: number; invalidations: number; factIds: Set<string> } {
-  const persistence = createRuntimeMemoryPersistenceStore({
-    config: RUNTIME_MEMORY_EVAL_CONFIG,
-    database: { path: dbPath },
-  });
-  const loaded = persistence.loadStore();
-  if (loaded.status !== "loaded") throw new Error("loadStats: load failed");
-  const stats = loaded.store.stats();
-  const facts = loaded.store.queryFacts({ includeInvalidated: true });
-  return {
-    facts: stats.facts,
-    invalidations: stats.invalidations,
-    factIds: new Set(facts.map((f) => f.factId)),
-  };
-}
-
 // Convert a RuntimeMemoryTemporalFact to a consumer projection.
 function toProjection(fact: RuntimeMemoryTemporalFact) {
   return {

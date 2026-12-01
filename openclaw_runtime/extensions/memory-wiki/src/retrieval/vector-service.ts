@@ -33,6 +33,8 @@ import { createLanceVectorBackend, createPortableVectorBackend } from "./vector-
 
 type Selection = { enabled: boolean; backend: VectorBackendId; identity: MemoryWikiReadIdentity };
 type VectorState = "disabled" | "building" | "ready" | "unavailable" | "cancelled";
+const sourceParentKey = (source: VectorProjectionV1["source"]) =>
+  JSON.stringify([source.schema, source.domain, source.authorityId, source.namespaceId, source.subjectId]);
 
 /** Wiki owns source events and raw reads; SQLite owns the one active backend pointer. */
 export function createMemoryWikiVectorService(options: {
@@ -487,10 +489,10 @@ export function createMemoryWikiVectorService(options: {
       limit = 10,
       request?: { signal?: AbortSignal; deadlineAt?: number; remoteSpend?: RetrievalSpendCall },
     ) {
-      const context = assertScope(identity),
-        space = currentSpace(identity);
+      const context = assertScope(identity);
       if (!selected?.enabled)
         return { status: "unavailable", reason: "vector_index_disabled", candidates: [] };
+      const space = currentSpace(identity);
       // Keep this query attached to its original activation through every await.
       // A later enable must not replace the signal of a disabled query.
       const signal = request?.signal
@@ -530,7 +532,12 @@ export function createMemoryWikiVectorService(options: {
           .map((row) => [row.id, row]),
       );
       const denied = new Set<string>();
-      const deniedReasons: Array<{ namespaceId: string; subjectId: string; reason: string }> = [];
+      const deniedReasons: Array<{
+        namespaceId: string;
+        subjectId: string;
+        sourceIdentity: Pick<VectorProjectionV1["source"], "schema" | "domain" | "authorityId">;
+        reason: string;
+      }> = [];
       const candidates: Array<{
         id: string;
         chunkId: string;
@@ -540,7 +547,7 @@ export function createMemoryWikiVectorService(options: {
       }> = [];
       for (const hit of hits) {
         const row = rows.get(hit.id);
-        if (!row || denied.has(row.source.subjectId)) continue;
+        if (!row || denied.has(sourceParentKey(row.source))) continue;
         const page = await getMemoryWikiPage({
           config: options.config,
           appConfig: options.appConfig,
@@ -558,10 +565,15 @@ export function createMemoryWikiVectorService(options: {
           matchOwnerReadPin(page.ownerSnapshot, row.source) ||
           evaluateOwnerReadSnapshot(page.ownerSnapshot, freshContext)
         ) {
-          denied.add(row.source.subjectId);
+          denied.add(sourceParentKey(row.source));
           deniedReasons.push({
             namespaceId,
             subjectId: row.source.subjectId,
+            sourceIdentity: {
+              schema: row.source.schema,
+              domain: row.source.domain,
+              authorityId: row.source.authorityId,
+            },
             reason: page?.reason ?? "owner-read-rejected",
           });
           continue;
@@ -589,7 +601,7 @@ export function createMemoryWikiVectorService(options: {
         generationId: active.generationId,
         contextId: context.contextId,
         candidates: candidates.filter(
-          (row) => stillEligible.has(row.id) && !denied.has(row.sourceRef.subjectId),
+          (row) => stillEligible.has(row.id) && !denied.has(sourceParentKey(row.sourceRef)),
         ),
       };
     },

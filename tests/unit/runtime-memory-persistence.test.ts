@@ -1,21 +1,16 @@
 import { existsSync, mkdtempSync, rmSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { DatabaseSync } from "node:sqlite";
 import { afterEach, describe, expect, it } from "vitest";
 import {
-  RUNTIME_MEMORY_PERSISTENCE_OWNER,
-  RUNTIME_MEMORY_PERSISTENCE_SCHEMA_VERSION,
   createRuntimeMemoryPersistenceStore,
   inspectRuntimeMemorySanitizedEpisodes,
 } from "../../openclaw_runtime/src/runtime-core/memory-persistence";
 import {
   buildRuntimeMemoryEpisodeFixture,
   buildRuntimeMemoryInvalidationProposalFixture,
-  buildRuntimeMemoryTemporalFactCandidateFixture,
   buildRuntimeMemoryTemporalFactFixture,
   type RuntimeMemoryEpisodeRecord,
-  type RuntimeMemorySourceEpisodeRef,
 } from "../../openclaw_runtime/src/runtime-core";
 import { closeOpenClawStateDatabaseForTest } from "../../openclaw_runtime/src/state/openclaw-state-db";
 
@@ -200,18 +195,6 @@ function buildEpisode(
   });
 }
 
-function sourceEpisodeRef(
-  episode: RuntimeMemoryEpisodeRecord,
-): RuntimeMemorySourceEpisodeRef {
-  return {
-    episodeId: episode.episodeId,
-    taskId: episode.taskId,
-    kind: episode.kind,
-    idempotencyKey: episode.idempotencyKey,
-    reference_time: episode.reference_time,
-  };
-}
-
 function createTempDbPath(): string {
   const dir = createTempDir();
   return path.join(dir, "openclaw.sqlite");
@@ -221,39 +204,4 @@ function createTempDir(): string {
   const dir = mkdtempSync(path.join(os.tmpdir(), "runtime-memory-persistence-"));
   tempDirs.push(dir);
   return dir;
-}
-
-function factIds(facts: readonly { readonly factId: string }[]): string[] {
-  return facts.map((fact) => fact.factId);
-}
-
-function sqlCount(db: DatabaseSync, tableName: string, where?: string): number {
-  const query = `SELECT COUNT(*) AS count FROM ${tableName}${where ? ` WHERE ${where}` : ""}`;
-  const row = db.prepare(query).get() as { count?: number | bigint } | undefined;
-  return Number(row?.count ?? 0);
-}
-
-function tableExists(db: DatabaseSync, tableName: string): boolean {
-  const row = db
-    .prepare("SELECT 1 AS ok FROM sqlite_master WHERE type = 'table' AND name = ?")
-    .get(tableName) as { ok?: unknown } | undefined;
-  return row?.ok === 1;
-}
-
-function inspectPersistenceTables(dbPath: string): Record<string, unknown> {
-  const db = new DatabaseSync(dbPath, { readOnly: true });
-  try {
-    const meta = db.prepare(
-      "SELECT created_at, updated_at FROM runtime_memory_meta WHERE meta_key = ?",
-    ).get("runtime-memory");
-    return {
-      meta,
-      episodes: sqlCount(db, "runtime_memory_episodes"),
-      idempotency: sqlCount(db, "runtime_memory_episode_idempotency_keys"),
-      facts: sqlCount(db, "runtime_memory_facts"),
-      invalidations: sqlCount(db, "runtime_memory_invalidations"),
-    };
-  } finally {
-    db.close();
-  }
 }

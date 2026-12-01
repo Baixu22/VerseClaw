@@ -15,6 +15,7 @@ import { getActiveMemorySearchManager } from "openclaw/plugin-sdk/memory-host-se
 import { normalizePluginsConfig } from "openclaw/plugin-sdk/plugin-config-runtime";
 import {
   boundOwnerReadSnapshot,
+  type RetrievalSpendBudget,
   readNativeMemorySource,
   waitForRetrievalOperation,
 } from "openclaw/plugin-sdk/knowledge-retrieval";
@@ -1560,6 +1561,7 @@ export async function searchMemoryWiki(params: {
   searchCorpus?: WikiSearchCorpus;
   mode?: WikiSearchMode;
   readIdentity?: MemoryWikiReadIdentity;
+  researchBudget?: RetrievalSpendBudget;
   signal?: AbortSignal;
 }): Promise<WikiSearchResult[]> {
   const { signal } = params;
@@ -1624,6 +1626,8 @@ export async function searchMemoryWiki(params: {
         sharedMemoryManager.manager.search(params.query, {
           maxResults,
           signal,
+          ...(params.researchBudget ? { keywordOnly: true } : {}),
+          ...(params.researchBudget ? { qmdSearchModeOverride: "search" as const } : {}),
           ...(sessionKey ? { sessionKey } : {}),
         }),
       )
