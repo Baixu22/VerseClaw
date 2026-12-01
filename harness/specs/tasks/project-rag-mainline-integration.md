@@ -42,6 +42,7 @@ touchedAreas:
   - openclaw_runtime/scripts/lib/plugin-sdk-entrypoints.json
   - openclaw_runtime/test/vitest/vitest.shared.config.ts
   - openclaw_runtime/tsconfig.json
+  - tsconfig.test.json
   - openclaw_runtime/pnpm-workspace.yaml
   - electron/services/knowledge*.ts
   - electron/services/project-configuration-operator.ts

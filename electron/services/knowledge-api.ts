@@ -2266,6 +2266,13 @@ function errorExperienceFromMetadata(metadata: unknown): KnowledgeErrorExperienc
   return normalizeErrorExperienceCard(record.errorExperience);
 }
 
+function legacySourceRefWorkspaceId(sourceRef: KnowledgeSourceRef): string | undefined {
+  const sourceRefRecord: unknown = sourceRef;
+  return isRecord(sourceRefRecord) && typeof sourceRefRecord.workspaceId === 'string'
+    ? sourceRefRecord.workspaceId
+    : undefined;
+}
+
 async function listErrorExperienceTargets(workspaceId?: string): Promise<Array<{
   targetKind: 'inbox' | 'draft';
   targetId: string;
@@ -2275,12 +2282,12 @@ async function listErrorExperienceTargets(workspaceId?: string): Promise<Array<{
   const [inbox, drafts] = await Promise.all([listInboxRecords(), listDraftRecords()]);
   return [
     ...inbox.filter((item) => workspaceId === undefined || item.workspaceId === workspaceId
-      || item.sourceRefs.some((sourceRef) => isRecord(sourceRef) && sourceRef.workspaceId === workspaceId)).flatMap((item) => {
+      || item.sourceRefs.some((sourceRef) => legacySourceRefWorkspaceId(sourceRef) === workspaceId)).flatMap((item) => {
       const card = errorExperienceFromMetadata(item.metadata);
       return card ? [{ targetKind: 'inbox' as const, targetId: item.id, sourceRefs: item.sourceRefs, card }] : [];
     }),
     ...drafts.filter((draft) => workspaceId === undefined || draft.workspaceId === workspaceId
-      || draft.sourceRefs.some((sourceRef) => isRecord(sourceRef) && sourceRef.workspaceId === workspaceId)).flatMap((draft) => {
+      || draft.sourceRefs.some((sourceRef) => legacySourceRefWorkspaceId(sourceRef) === workspaceId)).flatMap((draft) => {
       const card = errorExperienceFromMetadata(draft.metadata);
       return card ? [{ targetKind: 'draft' as const, targetId: draft.id, sourceRefs: draft.sourceRefs, card }] : [];
     }),
