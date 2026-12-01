@@ -40,6 +40,16 @@ for (const theme of ['light', 'dark'] as const) {
       await page.reload({ waitUntil: 'domcontentloaded' });
       await expect(page.getByTestId('chat-composer-input')).toBeEnabled();
       await page.emulateMedia({ reducedMotion: 'no-preference' });
+      const permissionTrigger = page.getByTestId('chat-composer-permission-mode');
+      await expect(permissionTrigger).toHaveCSS('height', '28px');
+      await expect(permissionTrigger).toHaveCSS('border-radius', '9px');
+      await expect(permissionTrigger).toHaveCSS('font-weight', '400');
+      await expect(permissionTrigger).toHaveCSS('box-shadow', 'none');
+      const permissionColors = await permissionTrigger.evaluate((element) => ({
+        icon: getComputedStyle(element.querySelector('.codex-permission-trigger__icon')!).color,
+        label: getComputedStyle(element.querySelector('.codex-permission-trigger__label')!).color,
+      }));
+      expect(permissionColors.icon).not.toBe(permissionColors.label);
       const menus = [
         ['chat-composer-permission-mode', 'chat-composer-permission-menu'],
         ['chat-knowledge-scope-button', 'chat-knowledge-scope-menu'],
@@ -79,8 +89,15 @@ for (const theme of ['light', 'dark'] as const) {
           expect(rect!.y).toBeGreaterThanOrEqual(toolbar!.y + toolbar!.height + 7);
           expect(rect!.x + rect!.width).toBeLessThanOrEqual(size.width - 7);
           expect(rect!.y + rect!.height).toBeLessThanOrEqual(size.height - 7);
-          await expect(menu).toHaveCSS('border-radius', '20px');
+          await expect(menu).toHaveCSS('border-radius', '14px');
           await expect(menu).toHaveCSS('backdrop-filter', 'none');
+          const surface = await menu.evaluate((element) => {
+            const css = getComputedStyle(element);
+            return { border: css.borderTopWidth, backgroundImage: css.backgroundImage, boxShadow: css.boxShadow };
+          });
+          expect(surface).toMatchObject({ border: '1px', backgroundImage: 'none' });
+          expect(surface.boxShadow).not.toContain('inset');
+          expect(surface.boxShadow.split(/,(?![^()]*\))/)).toHaveLength(2);
           await page.screenshot({ path: testInfo.outputPath(`${theme}-${size.width}-${menuId}.png`) });
           // Pixel evidence: changing a saturated layer beneath the card must
           // not change any interior pixels, including on software rendering.
@@ -113,6 +130,11 @@ for (const theme of ['light', 'dark'] as const) {
             await expect(page.getByTestId('chat-model-options').getByRole('button').first()).toBeVisible();
             await expect(page.getByTestId('chat-model-options')).toHaveCSS('filter', 'none');
             await expect(page.getByTestId('chat-model-options')).toHaveCSS('opacity', '1');
+            const providerMarkFilters = await menu.locator('.codex-model-brand').evaluateAll((marks) =>
+              marks.map((mark) => getComputedStyle(mark).filter),
+            );
+            expect(providerMarkFilters.length).toBeGreaterThan(0);
+            expect(providerMarkFilters.every((filter) => filter.includes('grayscale(1)'))).toBe(true);
             await expect(menu.locator('[data-brand="deepseek"]')).toBeVisible();
             await expect(menu.locator('[data-brand="grok"]')).toBeVisible();
             const longName = menu.locator('.codex-model-option__name').filter({ hasText: 'qwen3-coder' });

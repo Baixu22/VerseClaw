@@ -77,20 +77,20 @@
 
 .codex-composer-control {
   display: inline-flex;
-  height: 32px;
+  height: 28px;
   min-width: 0;
   align-items: center;
   gap: 6px;
   padding: 0 8px;
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: 9px;
   background: transparent;
   color: var(--color-text-foreground-secondary);
-  font-size: 12px;
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 400;
   line-height: 20px;
   letter-spacing: 0;
-  transition: background-color 100ms ease, color 100ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .codex-composer-control:hover:not(:disabled),
@@ -109,6 +109,12 @@
   opacity: 0.5;
 }
 
+.codex-composer-control.w-8 {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+}
+
 .codex-model-picker-trigger {
   max-width: min(160px, 24vw);
 }
@@ -123,8 +129,8 @@
 }
 
 .codex-execution-settings__effort-shortcut.is-max {
-  color: var(--color-icon-warning);
-  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--color-icon-warning) 45%, transparent));
+  color: var(--color-text-foreground-secondary);
+  filter: none;
 }
 
 /* The composer is intentionally capped to keep the empty state calm. In the
@@ -510,24 +516,20 @@
 .codex-composer-menu__option-text b {
   color: var(--ccm-text-strong);
   font-size: 13px;
-  font-weight: 445;
+  font-weight: 400;
   line-height: 1.3;
 }
 
 .codex-composer-menu__option-text small {
   color: var(--ccm-text-tertiary);
   font-size: 13px;
-  font-weight: 445;
+  font-weight: 400;
   line-height: 1.3;
   white-space: normal;
 }
 
-/* Full access is the one row that carries colour: icon, both text lines and the
- * check all go orange, and the hover wash is tinted to match. */
-.codex-composer-menu__option--warning .codex-composer-menu__icon,
-.codex-composer-menu__option--warning .codex-composer-menu__check,
-.codex-composer-menu__option--warning .codex-composer-menu__option-text b,
-.codex-composer-menu__option--warning .codex-composer-menu__option-text small {
+/* Full access uses warning colour only on the permission icon. */
+.codex-composer-menu__option--warning .codex-composer-menu__icon {
   color: var(--ccm-warning);
   opacity: 1;
 }
@@ -656,21 +658,9 @@
   white-space: nowrap;
 }
 
-/* Full-access warning: orange icon + label, warmer orange on hover. */
-.codex-permission-trigger--warning,
+/* Full-access warning colour is reserved for the permission icon. */
 .codex-permission-trigger--warning .codex-permission-trigger__icon {
   color: var(--color-icon-warning);
-}
-
-.codex-permission-trigger--warning:hover,
-.codex-permission-trigger--warning.is-active {
-  color: rgb(255, 160, 110);
-  background: var(--color-background-row-hover);
-}
-
-.codex-permission-trigger--warning:hover .codex-permission-trigger__icon,
-.codex-permission-trigger--warning.is-active .codex-permission-trigger__icon {
-  color: rgb(255, 160, 110);
 }
 
 @media (max-width: 639px) {

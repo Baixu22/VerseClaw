@@ -6,7 +6,7 @@ scenario: gateway-backend-communication
 scenarios:
   - windows-ui-v2
 taskType: runtime-bridge
-diffBase: 1f87f31d5d7064e97b53eed03d1f12862ff43fc3
+diffBase: cf2963e7494ff0fb87f63c54dd36f34a19982124
 intent: 紧凑排列模型与强度滑块，移除搜索内框，用纯线条呈现上下文用量和真实来源；Codex完成数据和初版后由Carbon直接优化视觉代码。
 requiredRules:
   - backend-communication-boundary
@@ -24,6 +24,8 @@ touchedAreas:
   - src/components/chat/ChatModelSettingsCard.tsx
   - src/components/chat/ChatModelPicker.tsx
   - src/styles/chat-model-settings.css
+  - src/styles/codex-composer-material.css
+  - src/styles/codex-composer-menu.css
   - src/styles/codex-composer-shell.css
   - scripts/repository-artifacts.json
   - scripts/duplicate-assets-allowlist.json
@@ -35,6 +37,7 @@ touchedAreas:
   - tests/unit/session-context.test.ts
   - tests/unit/chat-context-indicator.test.tsx
   - tests/e2e/chat-context-display.spec.ts
+  - tests/e2e/chat-composer-popovers.spec.ts
   - tests/e2e/chat-model-settings-card.spec.ts
   - tests/e2e/chat-composer-model-context.spec.ts
   - tests/e2e/fixtures/composer-context-report.ts
@@ -48,6 +51,9 @@ touchedAreas:
   - docs/modules/context-and-memory.md
   - README*.md
 expectedUserBehavior:
+  - Composer toolbar controls have transparent resting surfaces, 28px height, 9px corners, and regular-weight labels; hover/open uses a subtle neutral wash without borders or shadows, while keyboard focus remains visible.
+  - Permission, knowledge, model, and context popovers share an opaque neutral surface with a thin edge and soft outer elevation; nested inset borders and decorative gradients are absent.
+  - Provider marks and context source composition use neutral grays; semantic color remains on risk and context threshold states.
   - 强度Tooltip显示在模型行上层；模型和滑块间距不超过16px，覆盖处模型仍可点击。
   - 模型列表覆盖强度卡片时滑块和Tooltip隐藏且不可交互，搜索输入在聚焦时没有内框。
   - 上下文入口仅有纯线条圆环，详情组成进度为2px细线，标题、用量和关闭入口固定。
@@ -56,6 +62,7 @@ expectedUserBehavior:
   - 模型卡片宽度最多304px、圆角18px，模型按钮最小高度28px且与滑块相距约10px；上下文详情使用384px宽度、16px圆角与右对齐数值。
   - 模型列表较长时底部保持在模型卡片边界内，上下文入口始终可直接点击。
 acceptance:
+  - Light/dark composer E2E verifies the 28px/9px ghost controls, shared opaque popover material, neutral typography, and visible focus behavior without changing test ids or interaction flow.
   - 真实文件经运行时报告生成器、生产SQLite写入器、Main只读接口和Renderer显示；文件修改后计量变化有来源哈希与截图。
   - 当前SQLite元数据优先于陈旧JSON；数据库中缺少的会话不会由旧JSON复活，读取保持数据库字节不变。
   - 实际运行时中观测到的历史快照用于只读验收；计量与原生成日期保持一致，历史读数不改写成新运行。
@@ -65,6 +72,7 @@ acceptance:
   - Carbon看图后直接修改CSS或JSX，保存真实修改、守卫记录和usage；Codex复核diff并重新截图验收。
   - 定向单测、完整类型、四语、contract、comms、构建及所选Harness通过；后续仅前端变更可复用同源Main构建，重新验证Web与Test类型并构建Renderer。
 requiredTests:
+  - pnpm exec playwright test tests/e2e/chat-composer-popovers.spec.ts --workers=1 --retries=0
   - pnpm exec vitest run tests/unit/session-context.test.ts tests/unit/usage-live-scope.test.ts tests/unit/chat-context-indicator.test.tsx tests/unit/chat-model-settings-card.test.tsx tests/unit/chat-agent-effort-popover.test.tsx tests/unit/chat-input.test.tsx tests/unit/chat-model-selection.test.ts --maxWorkers=1
   - pnpm run typecheck
   - pnpm run typecheck:test

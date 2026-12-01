@@ -860,26 +860,24 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
 /* Context uses Lobe TokenTag's ring inside a native, labelled composer button. */
 .chat-context-token-tag {
   display: inline-flex;
-  height: 30px;
-  width: 30px;
-  min-width: 30px;
+  height: 28px;
+  width: 28px;
+  min-width: 28px;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: 9px;
   background: transparent;
   box-shadow: none;
   color: var(--color-chat-secondary);
-  transition: color 120ms ease, opacity 120ms ease;
+  transition: background-color 140ms ease, color 140ms ease;
 }
 
 .chat-context-token-tag:is([data-status='normal'], [data-status='unknown']):hover:not(:disabled),
 .chat-context-token-tag:is([data-status='normal'], [data-status='unknown'])[aria-expanded='true'],
 .chat-context-token-tag:is([data-status='normal'], [data-status='unknown'])[data-state='open'] {
-  background: transparent;
-  box-shadow: none;
   color: var(--color-chat-foreground);
 }
 
@@ -899,10 +897,6 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
   @apply text-red-700 dark:text-red-400;
 }
 
-.chat-context-token-tag:is([data-status='low'], [data-status='overload']):hover:not(:disabled) {
-  opacity: 0.88;
-}
-
 .chat-context-token-tag .ant-progress,
 .chat-context-token-tag .ant-progress-inner {
   display: inline-flex;
@@ -918,16 +912,6 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
   width: 16px;
   height: 16px;
   display: block;
-}
-
-.chat-context-token-tag.codex-composer-control,
-.chat-context-token-tag.codex-composer-control:hover,
-.chat-context-token-tag.codex-composer-control:active,
-.chat-context-token-tag.codex-composer-control.is-active,
-.chat-context-token-tag.codex-composer-control[aria-expanded='true'],
-.chat-context-token-tag.codex-composer-control[data-state='open'] {
-  background: transparent !important;
-  box-shadow: none !important;
 }
 
 .chat-context-token-tag:focus-visible {
@@ -962,11 +946,11 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
   max-height: min(560px, calc(100vh - 32px));
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--color-chat-tray-border);
-  border-radius: 16px;
-  background: hsl(var(--surface-modal));
+  border: 1px solid var(--codex-composer-popover-edge);
+  border-radius: 14px;
+  background: var(--codex-composer-popover-surface);
   color: var(--color-chat-foreground);
-  box-shadow: var(--shadow-chat-menu);
+  box-shadow: var(--codex-composer-popover-shadow);
   font-size: 13px;
   line-height: 18px;
   font-variant-numeric: tabular-nums;
@@ -986,21 +970,21 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
 
 .chat-context-details h2 {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 18px;
   color: var(--color-chat-foreground);
 }
 
 .chat-context-details h3 {
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 16px;
   color: var(--color-chat-foreground);
 }
 
 .chat-context-details h4 {
   font-size: 12px;
-  font-weight: 500;
+  font-weight: 400;
   line-height: 16px;
   color: var(--color-chat-secondary);
 }
@@ -1042,7 +1026,7 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
 
 .chat-context-usage-summary > :first-child {
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 18px;
   color: var(--color-chat-foreground);
 }
@@ -1142,7 +1126,7 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
   white-space: nowrap;
   font-size: 12px;
   line-height: 16px;
-  font-weight: 600;
+  font-weight: 400;
   color: var(--color-chat-foreground);
 }
 

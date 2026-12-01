@@ -3,10 +3,10 @@
   min-width: 0;
   padding: 0;
   overflow: visible;
-  border: 1px solid var(--color-chat-tray-border);
-  border-radius: 18px;
-  background: hsl(var(--surface-input));
-  box-shadow: var(--shadow-chat-menu);
+  border: 1px solid var(--codex-composer-popover-edge);
+  border-radius: 14px;
+  background: var(--codex-composer-popover-surface);
+  box-shadow: var(--codex-composer-popover-shadow);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   color: var(--color-chat-foreground);
@@ -28,14 +28,10 @@
 
 .chat-model-settings-effort {
   font-size: 15px;
-  font-weight: 600;
+  font-weight: 400;
   line-height: 20px;
   letter-spacing: -0.015em;
-  color: var(--color-chat-foreground);
-}
-
-.chat-model-settings-effort[data-max='true'] {
-  color: var(--color-chat-accent, var(--orange-500));
+  color: var(--color-chat-secondary);
 }
 
 .chat-model-settings-reset {

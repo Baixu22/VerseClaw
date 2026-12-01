@@ -82,12 +82,12 @@ export function ChatContextIndicator({ sessionKey, sessionId, contextRange, comp
   const percent = utilisation == null ? null : Math.round(utilisation * 100);
   const status = utilisation == null ? 'unknown' : utilisation >= 0.9 ? 'overload' : utilisation >= 0.7 ? 'low' : 'normal';
   const sourceParts = composition ? [
-    { id: 'currentTurn', chars: composition.currentTurnChars, color: 'bg-blue-500' },
-    { id: 'tools', chars: composition.tools.chars, color: 'bg-orange-500' },
-    { id: 'runtimeContext', chars: composition.runtimeContextChars, color: 'bg-teal-500' },
-    { id: 'instructions', chars: composition.instructionsChars, color: 'bg-amber-500' },
-    { id: 'skills', chars: composition.skills.chars, color: 'bg-zinc-400' },
-    { id: 'workspaceFiles', chars: composition.workspaceFiles.chars, color: 'bg-zinc-500' },
+    { id: 'currentTurn', chars: composition.currentTurnChars, color: 'bg-foreground/90' },
+    { id: 'tools', chars: composition.tools.chars, color: 'bg-foreground/75' },
+    { id: 'runtimeContext', chars: composition.runtimeContextChars, color: 'bg-foreground/60' },
+    { id: 'instructions', chars: composition.instructionsChars, color: 'bg-foreground/45' },
+    { id: 'skills', chars: composition.skills.chars, color: 'bg-foreground/30' },
+    { id: 'workspaceFiles', chars: composition.workspaceFiles.chars, color: 'bg-foreground/15' },
   ] : [];
   const hasSourceMeasurement = sourceParts.some(part => part.chars != null);
   const sourceTotalChars = sourceParts.reduce((total, part) => total + (part.chars ?? 0), 0);
@@ -153,7 +153,7 @@ export function ChatContextIndicator({ sessionKey, sessionId, contextRange, comp
       role="dialog"
       aria-label={t('contextDisplay.title')}
       style={style}
-      className="chat-context-details flex flex-col overflow-hidden rounded-2xl border border-border bg-surface-modal text-xs text-foreground shadow-xl motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
+      className="chat-context-details flex flex-col overflow-hidden text-xs text-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150"
       data-testid="chat-context-details"
       data-side={placement}
       onMouseEnter={clearTimer}

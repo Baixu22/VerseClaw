@@ -56,7 +56,9 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(tag).toHaveAttribute('aria-label', 'Context: 40,000 of 128,000 tokens');
       await expect(tag).toHaveText('');
       await expect(tag).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      await expect(tag).toHaveCSS('width', '30px');
+      await expect(tag).toHaveCSS('width', '28px');
+      await expect(tag).toHaveCSS('height', '28px');
+      await expect(tag).toHaveCSS('border-radius', '9px');
       await expect(tag.locator('svg')).toHaveCount(1);
       await expect(tag.locator('.ant-progress-circle-path').first()).toHaveCSS('stroke', await tag.evaluate(element => getComputedStyle(element).color));
       await expect(tag).toHaveAttribute('data-status', 'normal');
@@ -64,6 +66,13 @@ for (const theme of ['light', 'dark'] as const) {
       await tag.hover();
       const details = page.getByTestId('chat-context-details');
       await expect(details).toBeVisible();
+      await expect(details).toHaveCSS('border-radius', '14px');
+      await expect(details).toHaveCSS('border-top-width', '1px');
+      await expect(details).toHaveCSS('background-image', 'none');
+      const shadow = await details.evaluate((element) => getComputedStyle(element).boxShadow);
+      expect(shadow).not.toContain('inset');
+      expect(shadow.split(/,(?![^()]*\))/)).toHaveLength(2);
+      await expect(details.locator('h3').first()).toHaveCSS('font-weight', '400');
       await expect(details.getByTestId('chat-context-usage')).toHaveText('40,000 / 128,000 tokens');
       await expect(details.getByTestId('chat-context-composition-bar').locator('span')).toHaveCount(6);
       await expect(details.getByTestId('chat-context-composition-bar')).toHaveCSS('height', '2px');
