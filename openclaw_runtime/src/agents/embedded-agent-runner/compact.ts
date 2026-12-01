@@ -907,6 +907,7 @@ async function compactEmbeddedAgentSessionDirectOnce(
     // DCS Stage 5 / W2: resolve BlockStore + sink once for context_* tools and extension factories.
     // TASK-P0-04: degradationNotice available when storage fails (logged; compact has no prompt inject).
     const dcsDepsResolution = resolveEmbeddedDcsExtensionDeps({
+      sessionKey: params.sessionKey,
       spawnedBy: params.spawnedBy,
       cfg: params.config,
       workspaceRoot: effectiveWorkspace,
@@ -1622,11 +1623,12 @@ async function compactEmbeddedAgentSessionDirectOnce(
               ? (compactionDetails as { budgetShadow?: unknown }).budgetShadow
               : undefined,
           );
-          compactionDetails = bindCompactionDetailsArchiveEvidence({
-            details: compactionDetails,
-            archiveHandle: checkpointSnapshot?.archiveHandle,
-            archiveLabel: "pre-compaction checkpoint",
-          }) ?? compactionDetails;
+          compactionDetails =
+            bindCompactionDetailsArchiveEvidence({
+              details: compactionDetails,
+              archiveHandle: checkpointSnapshot?.archiveHandle,
+              archiveLabel: "pre-compaction checkpoint",
+            }) ?? compactionDetails;
           const messageCountAfter = session.messages.length;
           const compactedCount = Math.max(0, messageCountCompactionInput - messageCountAfter);
           let transcriptRotation: CompactionTranscriptRotation = { rotated: false };

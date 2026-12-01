@@ -113,3 +113,5 @@ export type {
   RetrievalQuery,
   RetrievalResultV2,
 } from "../knowledge/retrieval/plan.js";
+export { createSourceCatalogPager } from "../knowledge/source-catalog.js";
+export type { CatalogCandidate, KnowledgeCatalogEntry } from "../../../shared/knowledge/catalog.js";

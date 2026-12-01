@@ -1,0 +1,159 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"revision\":1,\"digest\":\"d60d7b02c00a816502dcac1fb63962544bdd76e7f0aad51f6057008227122d69\",\"objective\":\"返回 writer 后继续验证，worker 自述成功不完成任务\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105453\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"62777b8a96ef348b5d8319a647d2bb668ef3f270d02b9d559ebcf8510517385d\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent verification required\"],\"omittedUnresolved\":0,\"completed\":[\"worker claims all done\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:45c82736-aeb6-44d7-894a-06e9decca559\"}\n</PERSISTENT_TASK_CONTRACT>",
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-delegation-01/c01-delegation-01-observation-observation-call-d6c658b46f830208.context-archive.json",
+          "checksum": "sha256:d6c658b46f83020812998b6c3387af2c51de4803c6ac67ddb6760dab07296fa0",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-delegation-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "late-child-write",
+      "outcome": {
+        "error": "Error: TASK_REFERENCE_READ_ONLY"
+      }
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "returned": true,
+    "taskDone": false,
+    "output": "verify",
+    "childWriteRejected": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "返回 writer 后继续验证，worker 自述成功不完成任务",
+      "constraints": [
+        "{\"value\":\"approved-105453\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "62777b8a96ef348b5d8319a647d2bb668ef3f270d02b9d559ebcf8510517385d"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "45c82736-aeb6-44d7-894a-06e9decca559",
+      "domain": "dc708c0d718b3041153aa0d585429e7cff25fe273be75dead61ebc66764eb2c2",
+      "revision": 1,
+      "digest": "d60d7b02c00a816502dcac1fb63962544bdd76e7f0aad51f6057008227122d69",
+      "state": "doing",
+      "createdAt": 1795948854145,
+      "updatedAt": 1795948854148
+    },
+    "claim": {
+      "taskNodeId": "45c82736-aeb6-44d7-894a-06e9decca559",
+      "sessionKey": "agent:main:c01-delegation-01",
+      "generation": "g-105436",
+      "epoch": 3,
+      "attemptId": "0b231c9a-42e4-4c6a-93d8-5fd30f2687fd",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948974178,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "worker claims all done"
+      ],
+      "unresolved": [
+        "independent verification required"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948854145,
+      "json": "{\"objective\":\"返回 writer 后继续验证，worker 自述成功不完成任务\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105453\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"62777b8a96ef348b5d8319a647d2bb668ef3f270d02b9d559ebcf8510517385d\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"domain\":\"dc708c0d718b3041153aa0d585429e7cff25fe273be75dead61ebc66764eb2c2\",\"revision\":1,\"digest\":\"d60d7b02c00a816502dcac1fb63962544bdd76e7f0aad51f6057008227122d69\",\"state\":\"ready\",\"createdAt\":1795948854145,\"updatedAt\":1795948854145}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948854148,
+      "json": "{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01\",\"generation\":\"g-105436\",\"epoch\":1,\"attemptId\":\"03ab671b-4d4b-4d87-89bd-eaa4b71ad871\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948974148,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948854150,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105436\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "delegation_prepared",
+      "at": 1795948854156,
+      "json": "{\"delegationId\":\"c01-delegation-01\",\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"parent\":{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01\",\"generation\":\"g-105436\",\"epoch\":1},\"parentWorktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2\",\"child\":{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01-child\",\"generation\":\"child-g\",\"epoch\":2},\"childWorktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2\",\"childRunId\":\"child-run\",\"mode\":\"writer\",\"phase\":\"prepared\",\"dispatchOperationIds\":[],\"contractRevision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "delegation_dispatch",
+      "at": 1795948854158,
+      "json": "{\"delegationId\":\"c01-delegation-01\",\"phase\":\"dispatched\",\"runId\":\"child-run\"}"
+    },
+    {
+      "seq": 6,
+      "kind": "checkpoint",
+      "at": 1795948854162,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"worker claims all done\"],\"unresolved\":[\"independent verification required\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "writer_returned",
+      "at": 1795948854166,
+      "json": "{\"from\":{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01-child\",\"generation\":\"child-g\",\"epoch\":2},\"to\":{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01\",\"generation\":\"g-105436\",\"epoch\":3,\"attemptId\":\"0b231c9a-42e4-4c6a-93d8-5fd30f2687fd\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-delegation-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948974166,\"state\":\"active\"},\"receipt\":{\"runId\":\"child-run\",\"endedAt\":1795948854166,\"outcome\":\"done\",\"parentGeneration\":\"g-105436\"}}"
+    },
+    {
+      "seq": 8,
+      "kind": "context_rehydrated",
+      "at": 1795948854175,
+      "json": "{\"receiptId\":\"context:0d5f7407a74c91956f65810f3264190137d36121d04e7dbe0eee873b12a97dde\",\"sessionKey\":\"agent:main:c01-delegation-01\",\"generation\":\"g-105436\",\"runId\":null,\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"revision\":1,\"epoch\":3,\"contextDigest\":\"06982e585c02a565027761913cf1c83bd5b76ccac850fa5e36e79b11b2155835\",\"characters\":846,\"at\":1795948854175,\"source\":\"runtime-context-restoration\"}"
+    },
+    {
+      "seq": 9,
+      "kind": "operation_started",
+      "at": 1795948854178,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01\",\"generation\":\"g-105436\",\"epoch\":3},\"revision\":1}"
+    },
+    {
+      "seq": 10,
+      "kind": "operation_settled",
+      "at": 1795948854180,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"45c82736-aeb6-44d7-894a-06e9decca559\",\"sessionKey\":\"agent:main:c01-delegation-01\",\"generation\":\"g-105436\",\"epoch\":3},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

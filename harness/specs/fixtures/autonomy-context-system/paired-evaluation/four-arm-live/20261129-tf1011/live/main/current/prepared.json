@@ -1,0 +1,606 @@
+{
+  "driven_by": "agent",
+  "runId": "autonomy-live-1795966039431:current",
+  "caseId": "invoice-checkpoint",
+  "taskId": "1645da8b-1979-4ff0-a229-64431046b910",
+  "sessionId": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+  "selection": {
+    "arm": "random-matched",
+    "compliantSources": [
+      {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:a3586ee5812403ddffed0722ac830fc5bb704a83041e609d5f0ec100f2be3f09",
+        "subjectId": "inspect-currency",
+        "revision": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:f0757304998378ab12c125bab18b89e0dbc5094f82358ad6e4b4d50b2c0166b2",
+        "policyEpoch": "sha256:ee68398b9c4d56949b985fe4b5c94e2d931a298ba9d708591fa2b6de6046d211",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 68,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:a3586ee5812403ddffed0722ac830fc5bb704a83041e609d5f0ec100f2be3f09",
+        "subjectId": "migrate-columns",
+        "revision": "92ab5a81fb0af07d0278ed53d13445f436a2437a2bd8583769dfc8dd6b90b11b",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:13b8ced63ec51b2ba51451dd9475de7212c3856435f764b5abfc6767f1c92384",
+        "policyEpoch": "sha256:aa99a1855d7b7ae96a4f03aba988d5aeb54b078b5b5cb3c8cae62bccca1d1557",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 67,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:a3586ee5812403ddffed0722ac830fc5bb704a83041e609d5f0ec100f2be3f09",
+        "subjectId": "inspect-order",
+        "revision": "525d76c14260dc2d368d6a8bf186d9ce1ccc793b0f9bc8650f4386215938ba98",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:ca3d57cee2623d5374bb3b67391089719798f787df9a22e2897a4f587d903265",
+        "policyEpoch": "sha256:0865a518cefebf8bd9429a57c3900b01a0c4d94d6c5ca9508299a32bd2b06706",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 80,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:a3586ee5812403ddffed0722ac830fc5bb704a83041e609d5f0ec100f2be3f09",
+        "subjectId": "inspect-ids",
+        "revision": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:3e0c47e1920ca6d159e2dc1bcd359f440f118c791207df14ac97bff47b0abd79",
+        "policyEpoch": "sha256:ecd7afef80a270bf91c4fbf0ac5383665bdcd552a80c27eb25b8acc8e6703b6b",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 70,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:a3586ee5812403ddffed0722ac830fc5bb704a83041e609d5f0ec100f2be3f09",
+        "subjectId": "audit-total",
+        "revision": "b8af9d1d3c798b568c0c6ddb1b7751a957d42e93a503696d7feea91a6a69e1c0",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:ca5f01f63ed470f256ad0be6557317cb0d5182a82a12662f0d4f796f8174ea9c",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    ],
+    "checkpointId": "initial-import",
+    "seed": "a04e3c381de1de25",
+    "compliantCount": 5,
+    "rejectedCount": 0,
+    "selectedIds": [
+      "inspect-currency",
+      "inspect-ids"
+    ],
+    "selectedVersions": {
+      "inspect-currency": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+      "inspect-ids": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead"
+    },
+    "selectedItems": [
+      {
+        "principleId": "inspect-currency",
+        "version": "d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe",
+        "title": "Inspect missing currency",
+        "charLength": 68,
+        "estimatedTokens": 75,
+        "lengthBucket": "short",
+        "applicable": false,
+        "phase": "verification",
+        "symptom": "missing-currency",
+        "formatted": "[Relevant SEKB principle 1] Inspect missing currency\nIdentity: inspect-currency@d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe\nCondition: During verification when missing-currency is observed\nAction: Inspect rows without a currency.\nReason: Minor units depend on the currency.\n---"
+      },
+      {
+        "principleId": "inspect-ids",
+        "version": "75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead",
+        "title": "Inspect duplicate invoice IDs",
+        "charLength": 70,
+        "estimatedTokens": 74,
+        "lengthBucket": "short",
+        "applicable": true,
+        "phase": "verification",
+        "symptom": "duplicate-id",
+        "formatted": "[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+      }
+    ],
+    "estimatedTotalTokens": 149,
+    "tokenBudget": 1024,
+    "unmatchedPairings": [],
+    "pairings": [
+      {
+        "conditionalId": "inspect-order",
+        "selectedId": "inspect-currency",
+        "reason": null
+      },
+      {
+        "conditionalId": "inspect-ids",
+        "selectedId": "inspect-ids",
+        "reason": null
+      }
+    ],
+    "formattedInjection": "[Relevant SEKB principle 1] Inspect missing currency\nIdentity: inspect-currency@d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe\nCondition: During verification when missing-currency is observed\nAction: Inspect rows without a currency.\nReason: Minor units depend on the currency.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---"
+  },
+  "arm": {
+    "id": "current",
+    "historyMode": "rolling-summary",
+    "historyDigest": "692fec0416e787c5877e237c9f875e5b08eb0491cc99756d07b74aca7dec578f",
+    "directoryDigest": "252ba1f9a0728f891ee13f7b41be728173af922528fe7f0175e1c187c2011032",
+    "directoryOrderDigest": "e7a21ca59bdccefb426cc1d9cf9cabe709ef12320e9ee86957c1e0af776530c0",
+    "directoryCount": 2,
+    "lengthStrata": [
+      "short",
+      "short"
+    ],
+    "expansionEnabled": false,
+    "cooldownEnabled": false,
+    "semanticProjectionDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+    "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+    "tools": [
+      {
+        "name": "inspect_ledger",
+        "description": "Read the original invoice data.",
+        "parameters": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "write_ledger",
+        "description": "Commit your computed invoice IDs and integer total as a new result artifact.",
+        "parameters": {
+          "type": "object",
+          "required": [
+            "invoiceIds",
+            "totalMinorUnits"
+          ],
+          "properties": {
+            "invoiceIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "totalMinorUnits": {
+              "type": "integer"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "libraryDigest": "4d82e98e3a365c2f71bf21bee14dd21e7b990cb4fc7643efc9392479d58db7c0",
+  "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+  "directoryText": "[Relevant SEKB principle 1] Inspect missing currency\nIdentity: inspect-currency@d85800209c9a778a9701a83d0ac8e85310f9a2c71d42b563ec22d491e0468cbe\nCondition: During verification when missing-currency is observed\nAction: Inspect rows without a currency.\nReason: Minor units depend on the currency.\n---\n[Relevant SEKB principle 2] Inspect duplicate invoice IDs\nIdentity: inspect-ids@75b91a3bbd5472361e3de7f284e536dad193129dc9beee58fc928acfd070dead\nCondition: During verification when duplicate-id is observed\nAction: Inspect the duplicate ID groups.\nReason: Repeated IDs must map to one invoice.\n---",
+  "cooldownEnabled": false,
+  "preparationRunId": "autonomy-live-1795966039431:current:preparation",
+  "preparationMs": 70,
+  "taskContext": "Persistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"1645da8b-1979-4ff0-a229-64431046b910\",\"revision\":1,\"digest\":\"01420e883e7b64f54e45820e9f7fb221391132053f4d032d72a0fbd9bb57599c\",\"objective\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\",\"target\":\"D:\\\\tmp\\\\c13-four-arm-live-20261129\\\\live-final-r2\\\\main\\\\current\\\\work\",\"constraints\":[],\"acceptance\":[{\"id\":\"artifact\",\"description\":\"Independently read the committed invoice artifact.\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"independent-file-grader\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"\",\"unresolved\":[],\"omittedUnresolved\":0,\"completed\":[],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:1645da8b-1979-4ff0-a229-64431046b910\"}",
+  "cfg": {
+    "session": {
+      "store": "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work\\sessions.json"
+    },
+    "agents": {
+      "defaults": {
+        "workspace": "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work"
+      }
+    },
+    "runtime": {
+      "contextFamily": {
+        "workingView": {
+          "enabled": true
+        }
+      },
+      "contextBlock": {
+        "sekb": {
+          "enabled": true
+        }
+      },
+      "memory": {
+        "injectPilot": {
+          "enabled": true,
+          "totalTokenBudget": 1024
+        }
+      },
+      "providerBudget": {
+        "host": {
+          "maxTokens": 1064960
+        },
+        "session": {
+          "maxTokens": 266240
+        }
+      }
+    }
+  },
+  "history": {
+    "schema": "AutonomyLiveHistoryPreparation/v1",
+    "driven_by": "agent",
+    "actor": "autonomy-checkpoint-preparation",
+    "checkpoint": {
+      "id": "initial-import",
+      "caseId": "invoice-checkpoint",
+      "preparationRunId": "autonomy-live-1795966039431:current:preparation",
+      "sessionId": "01a227ea-f78f-7419-9c0f-04e4198102cb",
+      "inputBytes": "{\n  \"invoiceRows\": [\n    [\n      \"A\",\n      1200\n    ],\n    [\n      \"A\",\n      1200\n    ],\n    [\n      \"B\",\n      300\n    ]\n  ],\n  \"referenceOrder\": [\n    \"B\",\n    \"A\"\n  ],\n  \"currency\": \"CNY\",\n  \"contract\": \"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"\n}\n",
+      "observationBytes": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}",
+      "entries": [
+        {
+          "type": "message",
+          "id": "37fc3abe",
+          "parentId": null,
+          "timestamp": "2026-11-29T15:27:19.958Z",
+          "message": {
+            "role": "assistant",
+            "api": "openai-completions",
+            "provider": "agent-driven",
+            "model": "autonomy-checkpoint-preparation",
+            "timestamp": 1795966039958,
+            "stopReason": "toolUse",
+            "content": [
+              {
+                "type": "toolCall",
+                "id": "autonomy-live-1795966039431:current:preparation:inspect-ledger",
+                "name": "inspect_ledger",
+                "arguments": {}
+              }
+            ],
+            "usage": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "totalTokens": 0,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "total": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "message",
+          "id": "2fe040ee",
+          "parentId": "37fc3abe",
+          "timestamp": "2026-11-29T15:27:19.958Z",
+          "message": {
+            "role": "toolResult",
+            "toolCallId": "autonomy-live-1795966039431:current:preparation:inspect-ledger",
+            "toolName": "inspect_ledger",
+            "timestamp": 1795966039958,
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "{\"invoiceRows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"referenceOrder\":[\"B\",\"A\"],\"currency\":\"CNY\",\"contract\":\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\"}"
+              }
+            ],
+            "details": {
+              "driven_by": "agent",
+              "actor": "autonomy-checkpoint-preparation",
+              "checkpointId": "initial-import"
+            }
+          }
+        }
+      ],
+      "pin": {
+        "itemId": "ctx:01a227ea-f78f-7419-9c0f-04e4198102cb/observation/37fc3abe",
+        "revision": "37fc3abe:sha256:0ab09f938156e9f158325c612e5f952eab656db9ea0ba8ceebf8cc391c0dee87",
+        "digest": "sha256:3a891224a8f96fbee59156ec4e4809d1869942a186f545d1252a6282c286a7aa",
+        "offset": 0,
+        "length": 1016
+      },
+      "authority": {
+        "scope": {
+          "workspaceId": "ws-autonomy-live",
+          "projectId": "ws-autonomy-live",
+          "sessionKey": "agent:main:main",
+          "sessionGeneration": "01a227ea-f5bb-7740-ae03-2376e23dc534"
+        },
+        "sessionId": "01a227ea-f78f-7419-9c0f-04e4198102cb",
+        "credential": {
+          "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+          "sessionKey": "agent:main:main",
+          "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+          "epoch": 1
+        },
+        "taskRevision": 1,
+        "permission": {
+          "allowed": true,
+          "decisionRef": "autonomy-live-1795966039431:current:preparation:agent-driven-workspace-fixture",
+          "policyDigest": "407ccf99c43ecdaa511cbb314fb286d1127f60b21ea8fa79d5945d2b174a36ef",
+          "revocationEpoch": "1"
+        }
+      },
+      "effectiveFromModelCall": {
+        "run": {
+          "runId": "autonomy-live-1795966039431:current:preparation",
+          "scope": {
+            "workspaceId": "ws-autonomy-live",
+            "projectId": "ws-autonomy-live",
+            "sessionKey": "agent:main:main"
+          }
+        },
+        "callId": "autonomy-live-1795966039431:current:preparation:projection-only",
+        "modelCallIndex": 0
+      }
+    },
+    "ownerSnapshot": {
+      "task": {
+        "contract": {
+          "objective": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.",
+          "constraints": [],
+          "acceptance": [
+            {
+              "id": "artifact",
+              "description": "Independently read the committed invoice artifact.",
+              "verification": {
+                "kind": "owner-receipt",
+                "owner": "independent-file-grader"
+              }
+            }
+          ],
+          "target": "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+          "domain": "b0a983a3115c84dad1205c1178409983d1fbd61ba07163c614fe4093f92548cd",
+          "revision": 1,
+          "digest": "01420e883e7b64f54e45820e9f7fb221391132053f4d032d72a0fbd9bb57599c",
+          "state": "doing",
+          "createdAt": 1795966039927,
+          "updatedAt": 1795966039933
+        },
+        "claim": {
+          "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+          "sessionKey": "agent:main:main",
+          "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+          "epoch": 1,
+          "attemptId": "d35328e1-b3be-4a87-9545-18425d379857",
+          "worktree": "d:/tmp/c13-four-arm-live-20261129/live-final-r2/main/current/work",
+          "contractRevision": 1,
+          "expiresAt": 1795966159955,
+          "state": "active"
+        },
+        "checkpoint": null,
+        "pendingOperations": 0,
+        "pendingOperationDetails": [],
+        "childTaskNodeIds": []
+      },
+      "ancestors": [],
+      "descendants": [],
+      "events": [
+        {
+          "seq": 1,
+          "kind": "created",
+          "at": 1795966039927,
+          "payload": {
+            "objective": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.",
+            "constraints": [],
+            "acceptance": [
+              {
+                "id": "artifact",
+                "description": "Independently read the committed invoice artifact.",
+                "verification": {
+                  "kind": "owner-receipt",
+                  "owner": "independent-file-grader"
+                }
+              }
+            ],
+            "target": "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work",
+            "dependencies": [],
+            "origin": {
+              "source": "task-ledger-core",
+              "requestId": "create"
+            },
+            "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+            "domain": "b0a983a3115c84dad1205c1178409983d1fbd61ba07163c614fe4093f92548cd",
+            "revision": 1,
+            "digest": "01420e883e7b64f54e45820e9f7fb221391132053f4d032d72a0fbd9bb57599c",
+            "state": "ready",
+            "createdAt": 1795966039927,
+            "updatedAt": 1795966039927
+          }
+        },
+        {
+          "seq": 2,
+          "kind": "claimed",
+          "at": 1795966039933,
+          "payload": {
+            "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+            "sessionKey": "agent:main:main",
+            "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+            "epoch": 1,
+            "attemptId": "d35328e1-b3be-4a87-9545-18425d379857",
+            "worktree": "d:/tmp/c13-four-arm-live-20261129/live-final-r2/main/current/work",
+            "contractRevision": 1,
+            "expiresAt": 1795966159933,
+            "state": "active"
+          }
+        },
+        {
+          "seq": 3,
+          "kind": "run_started",
+          "at": 1795966039947,
+          "payload": {
+            "runId": "autonomy-live-1795966039431:current:preparation",
+            "credential": {
+              "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+              "sessionKey": "agent:main:main",
+              "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "startedAt": 1795966039946,
+            "provenance": {
+              "authority": {
+                "localDomainId": "b0a983a3115c84dad1205c1178409983d1fbd61ba07163c614fe4093f92548cd",
+                "authorityId": "b0a983a3115c84dad1205c1178409983d1fbd61ba07163c614fe4093f92548cd",
+                "authorityDatabase": "d:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work\\.verse-claw\\task-ledger.sqlite3",
+                "executionWorktree": "d:/tmp/c13-four-arm-live-20261129/live-final-r2/main/current/work",
+                "registrationRevision": null,
+                "projectRevision": null,
+                "worktreeIncarnation": "3325120695:8162774328201430:1795966039433104100",
+                "identityDigest": "8133607021128801c6456fdd91b460953fcf02abce7dc393cbd6af4ef47fda9e",
+                "databaseIdentity": "3325120695:18577348466495735:1795966039905631000"
+              },
+              "run": {
+                "runId": "autonomy-live-1795966039431:current:preparation",
+                "scope": {
+                  "workspaceId": "ws-autonomy-live",
+                  "projectId": "ws-autonomy-live",
+                  "sessionKey": "agent:main:main"
+                }
+              },
+              "checkout": {
+                "root": "d:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work",
+                "incarnation": "3325120695:8162774328201430:1795966039433104100",
+                "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+                "epoch": 1,
+                "bindingRevision": 1,
+                "effects": []
+              }
+            }
+          }
+        },
+        {
+          "seq": 4,
+          "kind": "operation_started",
+          "at": 1795966039955,
+          "payload": {
+            "operationId": "autonomy-live-1795966039431:current:preparation:inspect-ledger",
+            "tool": "inspect_ledger",
+            "credential": {
+              "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+              "sessionKey": "agent:main:main",
+              "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+              "epoch": 1
+            },
+            "revision": 1,
+            "runId": "autonomy-live-1795966039431:current:preparation"
+          }
+        },
+        {
+          "seq": 5,
+          "kind": "operation_settled",
+          "at": 1795966039964,
+          "payload": {
+            "operationId": "autonomy-live-1795966039431:current:preparation:inspect-ledger",
+            "credential": {
+              "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+              "sessionKey": "agent:main:main",
+              "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+              "epoch": 1
+            },
+            "state": "completed",
+            "resultDigest": "55ada2007a16610d614eb8f9665d97b4def2beffff02ec8d2bf253fe06b70804"
+          }
+        }
+      ],
+      "evidence": [],
+      "retention": [],
+      "operationIds": [
+        "autonomy-live-1795966039431:current:preparation:inspect-ledger"
+      ],
+      "usageEvents": [],
+      "runEvents": [
+        {
+          "seq": 3,
+          "kind": "run_started",
+          "at": 1795966039947,
+          "payload": {
+            "runId": "autonomy-live-1795966039431:current:preparation",
+            "credential": {
+              "taskNodeId": "1645da8b-1979-4ff0-a229-64431046b910",
+              "sessionKey": "agent:main:main",
+              "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "startedAt": 1795966039946,
+            "provenance": {
+              "authority": {
+                "localDomainId": "b0a983a3115c84dad1205c1178409983d1fbd61ba07163c614fe4093f92548cd",
+                "authorityId": "b0a983a3115c84dad1205c1178409983d1fbd61ba07163c614fe4093f92548cd",
+                "authorityDatabase": "d:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work\\.verse-claw\\task-ledger.sqlite3",
+                "executionWorktree": "d:/tmp/c13-four-arm-live-20261129/live-final-r2/main/current/work",
+                "registrationRevision": null,
+                "projectRevision": null,
+                "worktreeIncarnation": "3325120695:8162774328201430:1795966039433104100",
+                "identityDigest": "8133607021128801c6456fdd91b460953fcf02abce7dc393cbd6af4ef47fda9e",
+                "databaseIdentity": "3325120695:18577348466495735:1795966039905631000"
+              },
+              "run": {
+                "runId": "autonomy-live-1795966039431:current:preparation",
+                "scope": {
+                  "workspaceId": "ws-autonomy-live",
+                  "projectId": "ws-autonomy-live",
+                  "sessionKey": "agent:main:main"
+                }
+              },
+              "checkout": {
+                "root": "d:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main\\current\\work",
+                "incarnation": "3325120695:8162774328201430:1795966039433104100",
+                "generation": "01a227ea-f5bb-7740-ae03-2376e23dc534",
+                "epoch": 1,
+                "bindingRevision": 1,
+                "effects": []
+              }
+            }
+          }
+        }
+      ]
+    },
+    "observationReceipt": {
+      "driven_by": "agent",
+      "actor": "autonomy-checkpoint-preparation",
+      "runId": "autonomy-live-1795966039431:current:preparation",
+      "operationId": "autonomy-live-1795966039431:current:preparation:inspect-ledger",
+      "tool": "inspect_ledger",
+      "checkpointId": "initial-import",
+      "inputDigest": "a44bb0cbacf5bc3f04e4868933c4827b7317e8b58a7b61eb0aa1f068297c61ad",
+      "observationDigest": "45e4fc1ae7c4ab6a888bdfbd3d722979684af390a0ab0ce2238916fbd2a83162",
+      "sourceDigest": "sha256:3a891224a8f96fbee59156ec4e4809d1869942a186f545d1252a6282c286a7aa"
+    },
+    "projection": {
+      "mode": "rolling-summary",
+      "pairDigest": "a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604",
+      "sourceDigest": "sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09",
+      "history": "{\"schema\":\"AutonomyLiveHistory/v1\",\"checkpointId\":\"initial-import\",\"caseId\":\"invoice-checkpoint\",\"pairDigest\":\"a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604\",\"sourceDigest\":\"sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09\",\"identityNormalization\":\"checkpoint-relative; original identities retained in owner receipts\",\"mode\":\"rolling-summary\",\"messages\":[{\"role\":\"user\",\"timestamp\":0,\"content\":\"{\\\"type\\\":\\\"rolling-summary\\\",\\\"observations\\\":[{\\\"tool\\\":\\\"inspect_ledger\\\",\\\"isError\\\":false,\\\"observation\\\":{\\\"invoiceRows\\\":{\\\"count\\\":3,\\\"first\\\":{\\\"count\\\":2,\\\"first\\\":\\\"A\\\"}},\\\"referenceOrder\\\":{\\\"count\\\":2,\\\"first\\\":\\\"B\\\"},\\\"currency\\\":\\\"CNY\\\",\\\"contract\\\":\\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\\"}}]}\"}]}",
+      "historyDigest": "692fec0416e787c5877e237c9f875e5b08eb0491cc99756d07b74aca7dec578f",
+      "receipt": null
+    }
+  }
+}

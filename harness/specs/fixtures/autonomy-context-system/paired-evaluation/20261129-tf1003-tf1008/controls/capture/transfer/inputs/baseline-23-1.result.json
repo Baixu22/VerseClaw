@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "taskId": "validation-23",
+    "originalTaskId": "validation-original-23",
+    "familyId": "validation-family-23",
+    "sourceGroups": [
+      "validation-source-23"
+    ],
+    "runId": "policy-validation",
+    "attemptId": "baseline-23-1",
+    "checkpointId": "5bbdbd5aeb95b564bb0264148921d87038050d18ec35a2bf99e0e085783f1229",
+    "inputDigest": "e908a68fa91df86d6683c0ea38169e9b08abddbe677bcd85d981c889da6ede5c",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+    "split": "development",
+    "ordinal": 1
+  },
+  "toolCallId": "baseline-23-1",
+  "source": "independent-owner",
+  "status": "success",
+  "evidence": {
+    "operation": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_39a79494b4a445b2fb572a89dc3d1499",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "operations/baseline-23-1.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:ef7b14eedd290e191c646d0ce944a74ff18bdafef8f54cd90d137006f94b90eb",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.739Z",
+        "revision": "mtime:1795948868738;size:5185"
+      },
+      "estimatedChars": 5185,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868738;size:5185"
+    },
+    "expectation": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_b47b2c72359af634bc6d88971ba3c459",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "inputs/baseline-23-1.expectation.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:aae655de79cbee9e994b56b1fc0039748ce4ddbcff455402b37cdc02a0f16d6d",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.738Z",
+        "revision": "mtime:1795948868738;size:621"
+      },
+      "estimatedChars": 621,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868738;size:621"
+    }
+  }
+}

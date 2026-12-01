@@ -8,6 +8,10 @@ Provider spend limits can be enabled explicitly with `runtime.providerBudget` fo
 
 # Verse Claw
 
+Chat renders exact conversation IDs as title references. Open a reference to visit its conversation and return to the source draft. Drag a sidebar conversation into the composer to reference it. Sent references show a truncated, clickable @title. Archived conversations show read-only history and an unarchive action; deleted references show “Conversation not found”. Sending a reference supplies permitted recent messages to the current model and displays the actual read count and truncation state.
+
+Runtime integrations can plan context maintenance against the task owner's action, time and cost budgets, with the full model window counted separately from managed character injection. Cache hit rates require input, cache-read and cache-write usage. Current-view recovery checks declared source pins and view revisions; completed reads remain charged when content is refused after revocation. Evidence readback uses the original Task receipts to reserve bytes, retain unfinished reads and deduplicate requests. See [Context and memory](docs/modules/context-and-memory.md) for these interfaces.
+
 In **Settings → General**, choose a light, dark, or system theme, pick a preset or custom accent, and adjust conversation text from 12 to 22 px in a system, serif, or monospace typeface. The reading preview updates as you edit. Choices are saved on this device. Settings text size adjusts navigation, labels, and controls independently of conversation text. The accent also tints Settings pages, menus, and dialogs.
 
 Activating a project keeps its directory and permission policy aligned with the runtime while preserving the selected model.
@@ -108,6 +112,8 @@ Session reads recheck access before returning results and discard collected deta
 | Resources and observability | ResourceFabric with bounded per-operation latency feedback and memory/event-loop pressure control, background shedding, process tracking, token/cost limits and recovery. The Observability page lists model calls, tools and errors in time order. | [Resources and observability](docs/modules/resources-and-observability.md) |
 | Integrations and other surfaces | 15 channel types, schedules, Skills/MCP, Inbox, remote tasks, Code Review, VerseConf documents, media, Billing and Agent Dev | [Integrations and surfaces](docs/modules/integrations-and-surfaces.md) |
 
+The Governance health audit can inspect the current workspace or an admitted Source Set. Read the saved report separately from starting a new check. Reports show per-check completion, coverage, evidence, versions and criteria. Duplicate candidates, condition variants, stale items, broken links, missing sources and conflicts remain review findings. Index health describes retrieval availability only. A finding opens a draft or proposal workflow only after you choose its handoff action.
+
 The detailed module documentation is currently maintained in Simplified Chinese; code paths, API names and linked evidence are language-neutral. The root READMEs remain the multilingual entry points.
 
 Chat text and the input share the available conversation width. Adjacent tool operations form a folded group after each progress explanation. Folded summaries show an unboxed semantic icon and the latest operation text, entering left to right once with a continuous white running shimmer. Only the current running folded summary animates its Lucide icon; expanded rows and settled operations keep static icons, including on hover. Reduced motion keeps icons and text static. Expanded tool and command rows keep their progress strips, background, timer and completion check. Icons reflect file types, Git, browser actions, tests, builds, packages, memory, databases and agents. Expanding a group shows its calls, arguments, results, command output and file changes in order. Completed groups stay static and retain manual disclosure state. Final replies, delivered resources and pending requests remain accessible. Long previews keep wrapping and copy the complete retained content. Completed replies keep response-aligned actions and usage information.
@@ -118,7 +124,7 @@ While a reply is in progress, the turn summary distinguishes thinking, processin
 
 Session status uses a single surface, with completed processes folded into history. Opening a process uses the same terminal view as the conversation, including output copying and scrolling that respects earlier lines being read. Matched tool calls and results share one disclosure; diagnostics stay at the end.
 
-The session environment appears after actual changes or activity. It groups changes, observed MCP/skill usage and workers into short previews with details on demand. Automatic expansion sits beside the conversation; manual opening uses a compact overlay. Closing the workspace preserves its tabs and selected content.
+The session environment appears after actual changes or activity. It groups changes, observed MCP/skill usage and workers into short previews with details on demand. Automatic expansion sits beside the conversation; manual opening uses a compact overlay. Closing the workspace preserves its tabs and selected content. When the current worktree branch has an open pull request, the session view shows its title and draft/open state with a direct open action.
 
 Empty Chat shows a project picker below the composer; its menu includes local checkout and linked-worktree controls. Loaded empty chats retain these local controls when the Gateway disconnects. Starter actions open through Quick start. When files change, a compact review bar above the composer shows the branch and unique changed-file count; Review changes opens the review panel, while branch search, checkout, and worktree actions stay in its menu. The composer controls and review bar adapt to the conversation column, while live command output stays in event order and wraps within that column.
 
@@ -140,6 +146,8 @@ The editor marks recognized references and Markdown syntax as you type. Select P
 
 The References row shows a count and a short summary as you type. Expand it to open a repository, session or workspace file, or to copy a color or dimensions. For example, try `repo:facebook/react`, `src/App.tsx:42`, `npm:zod`, `#0EA5E9` and `1280×720`.
 
+Type `@` to find knowledge source sets, local agents, Task Ledger nodes, MCP servers, scheduled jobs, channels, workspace panels and app pages. Selecting an item inserts a visible prompt token such as `@set:release`, `#TF-0989` or `@route:task-ledger`. Selecting its rendered reference opens the corresponding local surface, and the token remains in the prompt sent to the model.
+
 Paste a repository or URL on its own to show its reference in the composer. Websites display their link text with a site icon. Hover or focus the link for half a second to see its 16:9 preview when available. Select **Edit link** to return to the original text. A typed link offers **Show reference**. References inside a sentence are available from the References list. Pasting a recognized conversation ID or key on its own displays a one-line title that opens the conversation. Use the pencil button to edit the original identifier.
 
 ## Current maturity boundaries
@@ -158,8 +166,12 @@ Important current defaults:
 
 - Workspace Context and read-only DCS context tools are on under their declared health and permission gates.
 - Runtime Memory injection, SEKB automatic writeback and browser private-network access are not default-on.
-- SEKB records explicit use of a principle by its version and run, with operational and independently graded outcomes kept separate. Memory feedback remains diagnostic and does not affect retrieval ranking or retention. See [RSI evidence and boundaries](docs/dev/rsi-capability-and-boundaries.md).
+- SEKB records explicit use of a principle by its version and run, with operational and independently graded outcomes kept separate. The explicit working-view pilot also binds resolved experience references to observed HTTP requests and their originating tool actions by checkpoint and attempt. Memory feedback remains diagnostic and does not affect retrieval ranking or retention. See [RSI evidence and boundaries](docs/dev/rsi-capability-and-boundaries.md).
 - Controlled RSI prompt research records parent versions, training attribution and frozen validation decisions. Staged candidates bind to a separately sealed evaluation plan.
+- Explicit experience-catalog experiments compare no experience, a full compliant catalog, a conditional catalog and a size-matched random catalog. Request reports distinguish offered entries, final retained entries and observed delivery; see the [request capture contract](harness/specs/tasks/autonomy-context-c09.md).
+- Optional procedural experiences can leave the active catalog after verified selection opportunities and return when their conditions reappear. Cooldown preserves source records, bypasses pinned and critical entries, and records recovery actions and read costs through the existing owners.
+- [Experience learning](harness/specs/tasks/autonomy-context-c10.md) preserves source attempts, counterexamples, version lineage and isolated transfer libraries. [Paired experiments](harness/specs/tasks/autonomy-context-c13.md) freeze interventions and recompute outcomes, complete call costs and run duration from owner records.
+- The live experiment runner accepts `--comparison main` for four arms at the same checkpoint, with up to four requests per arm. Its default `relevance` comparison keeps the two catalog arms; retained requests and artifacts support offline replay.
 - VToken is retired; its old environment/config names cannot re-enable production assembly or the sidecar.
 - VerseGit and VerseShell remain default-off; their host integrations retain the boundaries described below.
 - Dreams is retired. Image Generation is developer/test-gated rather than normal product navigation.
@@ -451,6 +463,8 @@ A process holds one turn claim through identity cleanup. If SQLite cannot clear 
 Committed ensure/status identity writes are confirmed from the same ACP row and current Session generation when an acknowledgement is lost. Goal-wake uses the same authority to reconcile the original durable helper and task. It checks the helper nonce and Session epoch, persists terminal task truth before cleanup, and resumes pending waits after restart through the existing Mission CAS without starting another helper.
 
 Manual compression becomes available after the current session's runs and lifecycle operations have finished.
+
+The opt-in `runtime.contextFamily.workingView.enabled` pilot exposes versioned `context_update` operations. Read `context_read` for the current revision and source pins, then edit notes or tool observations for the next model call. The runtime checks the original task and permission owners before dispatch and records projection and wire observations separately. See the [context module](docs/modules/context-and-memory.md) for setup and limits.
 
 Global-session forks and command hooks use the selected agent, or the configured default agent when none is selected.
 

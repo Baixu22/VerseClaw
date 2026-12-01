@@ -1,0 +1,97 @@
+[canvas] build: node scripts/bundle-a2ui.mjs
+A2UI bundle up to date; skipping.
+[diffs] build: node ../../scripts/build-diffs-viewer-runtime.mjs curated
+[diffs-language-pack] build: node ../../scripts/build-diffs-viewer-runtime.mjs full
+CLI bootstrap import guard passed.
+[cli-startup-metadata] skipped: CLI startup sources are unavailable in this pruned runtime.
+[cli-compat] skipped: legacy daemon CLI sources are unavailable in this pruned runtime.
+Building openclaw_runtime with esbuild...
+  Source: C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\openclaw_runtime\src
+  Output: C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\openclaw_runtime\dist
+  Found 1209 npm packages (will keep external)
+  Done in 0.1s
+[canvas] copy: node scripts/copy-a2ui.mjs
+[runtime-build-smoke] gateway ready on port 59394
+▲ [WARNING] Duplicate key "./plugin-sdk/knowledge-retrieval" in object literal [duplicate-object-key]
+
+    ../../package.json:1156:4:
+      1156 │     "./plugin-sdk/knowledge-retrieval": {
+           ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  The original key "./plugin-sdk/knowledge-retrieval" is here:
+
+    ../../package.json:1080:4:
+      1080 │     "./plugin-sdk/knowledge-retrieval": {
+           ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+▲ [WARNING] Duplicate key "./plugin-sdk/knowledge-retrieval" in object literal [duplicate-object-key]
+
+    ../../package.json:1156:4:
+      1156 │     "./plugin-sdk/knowledge-retrieval": {
+           ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  The original key "./plugin-sdk/knowledge-retrieval" is here:
+
+    ../../package.json:1080:4:
+      1080 │     "./plugin-sdk/knowledge-retrieval": {
+           ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+[build-all] tsdown
+[tsdown-build] serial configuration 1/17
+[tsdown-build] serial configuration 2/17
+[tsdown-build] serial configuration 3/17
+[tsdown-build] serial configuration 4/17
+[tsdown-build] serial configuration 5/17
+[tsdown-build] serial configuration 6/17
+[tsdown-build] serial configuration 7/17
+[tsdown-build] serial configuration 8/17
+[tsdown-build] serial configuration 9/17
+[tsdown-build] serial configuration 10/17
+[tsdown-build] serial configuration 11/17
+[tsdown-build] serial configuration 12/17
+[tsdown-build] serial configuration 13/17
+[tsdown-build] serial configuration 14/17
+[tsdown-build] serial configuration 15/17
+[tsdown-build] serial configuration 16/17
+[tsdown-build] serial configuration 17/17
+[build-all] tsdown done in 16.9s
+[build-all] check-cli-bootstrap-imports
+[build-all] check-cli-bootstrap-imports done in 331ms
+[build-all] runtime-postbuild
+runtime-postbuild: plugin SDK root alias completed in 1ms
+[bundled-plugin-metadata] skipping missing skill path C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\openclaw_runtime\extensions\acpx\skills (plugin acpx)
+runtime-postbuild: bundled plugin metadata completed in 485ms
+runtime-postbuild: official channel catalog completed in 12ms
+runtime-postbuild: bundled plugin runtime overlay completed in 1099ms
+runtime-postbuild: static extension assets completed in 0ms
+runtime-postbuild: stable root runtime imports completed in 261ms
+runtime-postbuild: stable root runtime aliases completed in 84ms
+runtime-postbuild: legacy root runtime compat aliases completed in 126ms
+runtime-postbuild: legacy CLI exit compat chunks completed in 1ms
+[build-all] runtime-postbuild done in 2.27s
+[build-all] build-stamp
+[build-all] build-stamp done in 83ms
+[build-all] runtime-postbuild-stamp
+[build-all] runtime-postbuild-stamp done in 71ms
+[build-all] write-cli-startup-metadata
+[build-all] write-cli-startup-metadata done in 89ms
+[build-all] write-cli-compat
+[build-all] write-cli-compat done in 80ms
+[build-all] phase timings: total 19.8s; slowest tsdown 16.9s; runtime-postbuild 2.27s; check-cli-bootstrap-imports 331ms; write-cli-startup-metadata 89ms; build-stamp 83ms; write-cli-compat 80ms; runtime-postbuild-stamp 71ms
+▲ [WARNING] Duplicate key "./plugin-sdk/knowledge-retrieval" in object literal [duplicate-object-key]
+
+    openclaw_runtime/package.json:1156:4:
+      1156 │     "./plugin-sdk/knowledge-retrieval": {
+           ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+  The original key "./plugin-sdk/knowledge-retrieval" is here:
+
+    openclaw_runtime/package.json:1080:4:
+      1080 │     "./plugin-sdk/knowledge-retrieval": {
+           ╵     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+1 warning
+
+  openclaw_runtime\dist\knowledge\sekb\index.js  415.9kb
+
+Done in 112ms

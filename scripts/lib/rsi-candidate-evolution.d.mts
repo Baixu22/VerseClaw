@@ -2,9 +2,17 @@ import type { KnowledgeStore } from '../../openclaw_runtime/src/knowledge/sekb/k
 import type { Trajectory, SekbAttributionReceipt } from '../../openclaw_runtime/src/knowledge/sekb/types.js';
 import type { BenefitCandidate, BenefitTask } from './rsi-benefit-eval.mjs';
 import type { evaluateAblation, PromotionVerdict } from './paired-ablation.mjs';
+export { generateConditionalExperience, compareConditionalExperiences, freezeExperienceTransfer,
+  withFrozenExperienceTransfer, createTaskLocalExperienceLibrary, confirmConditionalExperience,
+  readConditionalExperienceCandidate, registerConditionalExperienceCohort } from './rsi-candidate-evolution-policy.mjs';
+export function screenConditionalExperience(store: KnowledgeStore, input: { runId: string;
+  candidate: import('./rsi-candidate-evolution-policy.mjs').ConditionalExperienceCandidate;
+  validation: import('./rsi-candidate-evolution-policy.mjs').ConditionalEvolutionValidation },
+  deps: import('../../openclaw_runtime/src/context-engine/context-folding/expand.js').ContextExpandDeps): Promise<import('./rsi-candidate-evolution-policy.mjs').ConditionalExperienceValidation>;
 
 type Store = Pick<KnowledgeStore, 'create_trajectory' | 'find_trajectory' | 'get_trajectory' | 'query_trajectories' | 'list_adoption_events'>;
-export type EvolutionCase = { caseId: string; inputDigest: string; graderDigest: string; safetyRequired?: boolean;
+export type EvolutionCase = { caseId: string; input?: unknown; inputDigest: string; graderDigest: string; safetyRequired?: boolean;
+  originalTaskId?: string; familyId?: string; sourceGroups?: string[];
   anchor?: 'positive' | 'negative' | null; negativeExpectedOutcome?: 'pass' | 'fail' };
 type Envelope = { providerCalls: number; tokens: number; costUsd: number; wallClockMs: number };
 export type EvolutionRunInput = { runId: string; actor: string; baseline: BenefitCandidate;

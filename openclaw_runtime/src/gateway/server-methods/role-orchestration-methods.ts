@@ -1,7 +1,7 @@
 import { KnowledgeStore } from "../../knowledge/sekb/knowledge-store.js";
 import { RetrievalEngine } from "../../knowledge/sekb/retrieval-engine.js";
-import { isSekbEnabled } from "../../knowledge/sekb/feature-flags.js";
 import { getPrincipleVersion } from "../../knowledge/sekb/types.js";
+import { isSekbEnabled } from "../../knowledge/sekb/feature-flags.js";
 // Role-first orchestration gateway methods.
 //
 // Exposes the role registry, team templates, and orchestrator planning/execution

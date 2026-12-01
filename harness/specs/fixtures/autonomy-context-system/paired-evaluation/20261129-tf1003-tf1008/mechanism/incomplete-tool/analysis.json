@@ -1,0 +1,201 @@
+{
+  "schema": "AutonomyExperimentAnalysis/v1",
+  "planDigest": "0408b4a91568b27ebe1e0eaa0aa2446d60d0bc7156bd6d4af2df9dc2547c184d",
+  "driven_by": "agent",
+  "comparisons": [
+    {
+      "pressure": "duplicate-and-order",
+      "baseline": "random-matched",
+      "treatment": "conditional",
+      "effect": {
+        "metric": "quality",
+        "pairCount": 0,
+        "repeatPairCount": 0,
+        "pairUnit": "caseId/repeat",
+        "inferenceUnit": "caseId",
+        "aggregation": "case-mean",
+        "caseIds": [],
+        "excludedPartialPairs": [],
+        "droppedPairCount": 1,
+        "droppedPairs": [
+          {
+            "key": "verify-invoice-import::1",
+            "reason": "non-numeric-metric"
+          }
+        ],
+        "meanDiff": null,
+        "sd": null,
+        "standardError": null,
+        "ci95": null,
+        "cohensDz": null,
+        "varianceStatus": "not-estimable",
+        "power": {
+          "status": "insufficient-evidence",
+          "method": "normal-approximation paired quality over complete case clusters; planning only",
+          "inferenceUnit": "caseId",
+          "reason": "paired-case-floor-not-met",
+          "confidenceLevel": 0.95,
+          "targetPower": 0.8,
+          "minimumDetectableEffect": 0.1,
+          "observedDetectableEffect": null,
+          "requiredCasesApprox": null,
+          "requiredPairsApprox": null,
+          "passKPower": "insufficient-evidence"
+        }
+      },
+      "costRatio": null,
+      "wallRatio": null,
+      "bootstrap": null,
+      "adjustedQualityLower": null,
+      "power": {
+        "requiredPairs": null,
+        "target": 0.8,
+        "sufficient": false
+      },
+      "missingSlots": [],
+      "knownCosts": false,
+      "vetoes": [
+        "live-execution-failed",
+        "live-execution-failed"
+      ],
+      "decision": "NO_GO"
+    }
+  ],
+  "missingSlots": [],
+  "trials": [
+    {
+      "caseId": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "arm": "conditional",
+      "repeat": 1,
+      "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+      "grade": {
+        "status": "unknown",
+        "matched": [],
+        "failed": [],
+        "unknown": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ]
+      },
+      "missing": [
+        "missing-wire:ctx-final-8346e369e85241fe0234",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": [
+        "live-execution-failed"
+      ],
+      "costs": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "unknownCells": {
+          "inputTokens": 1,
+          "outputTokens": 1,
+          "cacheReadTokens": 1,
+          "cacheWriteTokens": 1,
+          "costUsd": 1,
+          "wallMs": 1
+        },
+        "providerMeasured": false
+      },
+      "wallMs": 681,
+      "evidenceKind": "agent-scripted-control",
+      "secondHalf": {
+        "opportunities": 0,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 0
+      }
+    },
+    {
+      "caseId": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "arm": "random-matched",
+      "repeat": 1,
+      "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+      "grade": {
+        "status": "unknown",
+        "matched": [],
+        "failed": [],
+        "unknown": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ]
+      },
+      "missing": [
+        "missing-wire:ctx-final-164ad536e941e5524e87",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": [
+        "live-execution-failed"
+      ],
+      "costs": {
+        "total": {
+          "inputTokens": null,
+          "outputTokens": null,
+          "cacheReadTokens": null,
+          "cacheWriteTokens": null,
+          "costUsd": null,
+          "wallMs": null
+        },
+        "knownSubtotal": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 0
+        },
+        "unknownCells": {
+          "inputTokens": 1,
+          "outputTokens": 1,
+          "cacheReadTokens": 1,
+          "cacheWriteTokens": 1,
+          "costUsd": 1,
+          "wallMs": 1
+        },
+        "providerMeasured": false
+      },
+      "wallMs": 97,
+      "evidenceKind": "agent-scripted-control",
+      "secondHalf": {
+        "opportunities": 0,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 0
+      }
+    }
+  ],
+  "evidenceKinds": [
+    "agent-scripted-control"
+  ],
+  "status": "NO_GO"
+}

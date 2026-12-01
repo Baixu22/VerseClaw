@@ -1,0 +1,96 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "passed": true,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "lint",
+      "args": [
+        "--max-old-space-size=512",
+        "node_modules/eslint/bin/eslint.js",
+        "openclaw_runtime/src/agents/embedded-agent-runner/run/preemptive-compaction.ts",
+        "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+        "scripts/lib/autonomy-live-adapter.mts",
+        "scripts/lib/autonomy-live-history.mts",
+        "scripts/run-autonomy-live-adapter.mts",
+        "shared/autonomy-context-experiment.ts",
+        "tests/unit/autonomy-context-paired-behavior.test.ts",
+        "tests/unit/autonomy-live-history.test.ts",
+        "--config",
+        "D:/tmp/tf1003-tf1008-20261129/eslint.config.mjs",
+        "--format=json",
+        "--output-file=D:\\tmp\\c13-four-arm-live-20261129\\checks-final-r1\\lint.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T15:08:00.220Z",
+      "endedAt": "2026-11-29T15:08:02.893Z",
+      "durationMs": 2671.0679,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness",
+      "args": [
+        "harness/src/cli.mjs",
+        "validate",
+        "--spec",
+        "harness/specs/tasks/autonomy-context-c13-main-live.md",
+        "--since",
+        "ac6c90257e61c52ce8a02ee482b9b514571d6ddc"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T15:08:02.894Z",
+      "endedAt": "2026-11-29T15:08:03.552Z",
+      "durationMs": 658.6579999999999,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness-plan",
+      "args": [
+        "harness/src/cli.mjs",
+        "run",
+        "--dry-run",
+        "--spec",
+        "harness/specs/tasks/autonomy-context-c13-main-live.md",
+        "--since",
+        "ac6c90257e61c52ce8a02ee482b9b514571d6ddc"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T15:08:03.552Z",
+      "endedAt": "2026-11-29T15:08:04.194Z",
+      "durationMs": 641.6449999999995,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-replay",
+      "args": [
+        "scripts/comms/replay.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T15:08:04.194Z",
+      "endedAt": "2026-11-29T15:08:04.375Z",
+      "durationMs": 180.8804999999993,
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-compare",
+      "args": [
+        "scripts/comms/compare.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T15:08:04.375Z",
+      "endedAt": "2026-11-29T15:08:04.505Z",
+      "durationMs": 130.35280000000057,
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

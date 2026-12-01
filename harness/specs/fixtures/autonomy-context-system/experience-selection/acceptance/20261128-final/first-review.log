@@ -1,0 +1,55 @@
+autoreview target: branch
+branch: codex/tf1000-tf1001-main-20261128
+engine: codex
+model: ccs-ai/gpt-6.1-sol
+thinking: high
+tools: on
+web_search: off
+ref: 1e7b62998
+bundle: 166332 chars
+codex thread: 01a22245-64b6-7233-a9bb-65f8264c985b
+codex turn started
+codex activity: 2 hidden tool/status events
+I’ll inspect the changed code and its callers for concrete correctness and boundary regressions.
+codex activity: 6 hidden tool/status events
+I’m using the Ponytail review guidance to trace the changed paths through their existing owners and callers.
+codex activity: 14 hidden tool/status events
+codex activity: 10 hidden tool/status events
+codex activity: 4 hidden tool/status events
+The new catalog path validates retained source pins during projection and again at dispatch. I’m checking the remaining configuration and transport boundaries, and whether the live evidence reader preserves failed and incomplete usage states.
+codex activity: 5 hidden tool/status events
+codex activity: 4 hidden tool/status events
+codex activity: 4 hidden tool/status events
+codex activity: 7 hidden tool/status events
+I found two dispatch issues: the synchronous check omits the SEKB master flag, and it keeps using the original 30-second admission snapshot after a fresh read succeeds. I’m checking the exact locations and the conditions that trigger each failure.
+codex activity: 5 hidden tool/status events
+{
+  "findings": [
+    {
+      "title": "[P2] Recheck the SEKB master flag at physical dispatch",
+      "body": "The shared enabled predicate checks the captured runtime object but never calls isSekbEnabled with the current configuration. If SEKB is disabled after validate() succeeds while the request waits for outbound admission or DNS resolution, assertCurrent() still passes and the catalog contents are sent. SekbChatKnowledgeSourceAdapter.resolve() enforces this master flag, but the new synchronous dispatch check bypasses it. Include the current SEKB master gate in this predicate so disabling SEKB also stops queued catalog requests.",
+      "priority": "P2",
+      "confidence": 0.98,
+      "category": "regression",
+      "code_location": {
+        "file_path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 53
+      }
+    },
+    {
+      "title": "[P2] Retain the refreshed admission context for dispatch validation",
+      "body": "assertCurrent() always evaluates the snapshot captured during initial catalog preparation. Its admission context expires after 30 seconds, as defined by createMemoryWikiReadContext(). Although validate() performs a fresh owner read, it discards the returned snapshot and context. Consequently, preparation or outbound waiting that crosses the original expiry causes an unchanged, readable source to fail with EXPERIENCE_CATALOG_SOURCE_CHANGED, even when a subsequent validate() has just succeeded. Retain the freshly validated admission snapshot, preserving the frozen source pin, and use that context for the synchronous dispatch check.",
+      "priority": "P2",
+      "confidence": 0.96,
+      "category": "bug",
+      "code_location": {
+        "file_path": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 161
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The catalog dispatch path can send experience contents after the SEKB master flag is disabled. It also continues using an expired initial admission context after a fresh owner read succeeds, causing valid delayed requests to be rejected. These defects affect the newly added production catalog path.",
+  "overall_confidence": 0.97
+}
+codex usage: input_tokens=1945855 cached_input_tokens=1757795 output_tokens=10500 reasoning_output_tokens=6132

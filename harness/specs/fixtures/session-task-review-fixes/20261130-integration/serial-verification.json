@@ -1,0 +1,21 @@
+{
+  "driven_by": "agent",
+  "actor": "session-task-serial-validator",
+  "status": "passed",
+  "testCandidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "counts": {
+    "numTotalTests": 517,
+    "numPassedTests": 517,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0
+  },
+  "files": 22,
+  "reportSha256": "03b47767973775afb6ed18c0764999708a4261311dc611abf68c2245dd23b5be",
+  "planSha256": "0431537456af98cea553e8b626339583f413773d25cd62e21b02bfbcaca2a028",
+  "validatorSha256": "b12ab7656c54dd1968d8b329692070094893602b3b85a6cbba8b5eb9ed5588df",
+  "testsRerun": 0
+}

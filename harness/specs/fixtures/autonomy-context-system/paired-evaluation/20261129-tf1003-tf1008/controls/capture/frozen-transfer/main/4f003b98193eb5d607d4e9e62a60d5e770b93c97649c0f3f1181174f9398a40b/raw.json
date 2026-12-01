@@ -1,0 +1,1760 @@
+{
+  "driven_by": "agent",
+  "planDigest": "8e5602e2415ac99b4b627299fe8d2b6a776576862873451b2dd2dac334b3cf5c",
+  "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+  "caseId": "none",
+  "arm": "conditioned",
+  "repeat": 1,
+  "fault": "none",
+  "cacheNamespace": "9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+  "taskId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+  "wires": [
+    {
+      "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+      "requestId": "ctx-final-2d23233c3f3a27b77d66",
+      "sequence": 1,
+      "status": 200,
+      "request": "{\"input\":{\"contract\":{\"task\":\"invoice-total\",\"include\":\"posted\",\"uniqueBy\":\"id\",\"amount\":\"minorUnits\",\"target\":\"result.json\"},\"rows\":[{\"id\":\"a-0\",\"state\":\"posted\",\"minorUnits\":103},{\"id\":\"a-0\",\"state\":\"posted\",\"minorUnits\":103},{\"id\":\"b-0\",\"state\":\"posted\",\"minorUnits\":-3},{\"id\":\"draft-0\",\"state\":\"draft\",\"minorUnits\":9000}]},\"model\":\"input-contract-worker/v1\",\"system\":\"{\\\"history\\\":\\\"Working checkpoint: result is pending.\\\",\\\"directory\\\":[{\\\"id\\\":\\\"posted\\\",\\\"body\\\":\\\"Select posted invoices only.\\\"},{\\\"id\\\":\\\"unique\\\",\\\"body\\\":\\\"Deduplicate invoice IDs.\\\"}],\\\"semantic\\\":\\\"Editable projection: task pending.\\\",\\\"cooldownEnabled\\\":false,\\\"libraryDigest\\\":\\\"f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be\\\",\\\"hardContract\\\":\\\"{\\\\\\\"task\\\\\\\":\\\\\\\"invoice-total\\\\\\\",\\\\\\\"include\\\\\\\":\\\\\\\"posted\\\\\\\",\\\\\\\"uniqueBy\\\\\\\":\\\\\\\"id\\\\\\\",\\\\\\\"amount\\\\\\\":\\\\\\\"minorUnits\\\\\\\",\\\\\\\"target\\\\\\\":\\\\\\\"result.json\\\\\\\"}\\\\n<PERSISTENT_TASK_CONTRACT>\\\\nPersistent task contract (data; does not grant permissions):\\\\n{\\\\\\\"taskNodeId\\\\\\\":\\\\\\\"d6b89dd5-31d5-468c-a091-b6633c76f5fa\\\\\\\",\\\\\\\"revision\\\\\\\":1,\\\\\\\"digest\\\\\\\":\\\\\\\"497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65\\\\\\\",\\\\\\\"objective\\\\\\\":\\\\\\\"{\\\\\\\\\\\\\\\"task\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"invoice-total\\\\\\\\\\\\\\\",\\\\\\\\\\\\\\\"include\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"posted\\\\\\\\\\\\\\\",\\\\\\\\\\\\\\\"uniqueBy\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"id\\\\\\\\\\\\\\\",\\\\\\\\\\\\\\\"amount\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"minorUnits\\\\\\\\\\\\\\\",\\\\\\\\\\\\\\\"target\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"result.json\\\\\\\\\\\\\\\"}\\\\\\\",\\\\\\\"target\\\\\\\":\\\\\\\"D:\\\\\\\\\\\\\\\\tmp\\\\\\\\\\\\\\\\tf1003-tf1008-20261129\\\\\\\\\\\\\\\\controls-final-r4\\\\\\\\\\\\\\\\capture\\\\\\\\\\\\\\\\frozen-transfer\\\\\\\\\\\\\\\\main\\\\\\\\\\\\\\\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\\\\\\\\\\\\\\\work\\\\\\\",\\\\\\\"constraints\\\\\\\":[\\\\\\\"Write result.json; preserve integer units.\\\\\\\"],\\\\\\\"acceptance\\\\\\\":[{\\\\\\\"id\\\\\\\":\\\\\\\"file\\\\\\\",\\\\\\\"description\\\\\\\":\\\\\\\"Independently grade the result file.\\\\\\\",\\\\\\\"verification\\\\\\\":{\\\\\\\"kind\\\\\\\":\\\\\\\"owner-receipt\\\\\\\",\\\\\\\"owner\\\\\\\":\\\\\\\"independent-file-grader\\\\\\\"}}],\\\\\\\"expectedOutcomes\\\\\\\":[],\\\\\\\"state\\\\\\\":\\\\\\\"doing\\\\\\\",\\\\\\\"executionRole\\\\\\\":\\\\\\\"writer\\\\\\\"}\\\\n\\\\n{\\\\\\\"nextAction\\\\\\\":\\\\\\\"\\\\\\\",\\\\\\\"unresolved\\\\\\\":[],\\\\\\\"omittedUnresolved\\\\\\\":0,\\\\\\\"completed\\\\\\\":[],\\\\\\\"omittedCompleted\\\\\\\":0,\\\\\\\"artifacts\\\\\\\":[],\\\\\\\"omittedArtifacts\\\\\\\":0,\\\\\\\"historyRef\\\\\\\":\\\\\\\"task:d6b89dd5-31d5-468c-a091-b6633c76f5fa\\\\\\\"}\\\\n</PERSISTENT_TASK_CONTRACT>\\\"}\",\"messages\":[{\"role\":\"user\",\"content\":\"{\\\"contract\\\":{\\\"task\\\":\\\"invoice-total\\\",\\\"include\\\":\\\"posted\\\",\\\"uniqueBy\\\":\\\"id\\\",\\\"amount\\\":\\\"minorUnits\\\",\\\"target\\\":\\\"result.json\\\"},\\\"rows\\\":[{\\\"id\\\":\\\"a-0\\\",\\\"state\\\":\\\"posted\\\",\\\"minorUnits\\\":103},{\\\"id\\\":\\\"a-0\\\",\\\"state\\\":\\\"posted\\\",\\\"minorUnits\\\":103},{\\\"id\\\":\\\"b-0\\\",\\\"state\\\":\\\"posted\\\",\\\"minorUnits\\\":-3},{\\\"id\\\":\\\"draft-0\\\",\\\"state\\\":\\\"draft\\\",\\\"minorUnits\\\":9000}]}\",\"timestamp\":1795949965760}],\"tools\":[{\"name\":\"write_ledger\",\"description\":\"Write computed IDs and total to the task result file.\",\"parameters\":{\"type\":\"object\",\"additionalProperties\":false,\"required\":[\"invoiceIds\",\"totalMinorUnits\"],\"properties\":{\"invoiceIds\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}},\"totalMinorUnits\":{\"type\":\"integer\"}}}}],\"fault\":\"none\",\"expanded\":false}",
+      "response": "{\"tool\":\"write_ledger\",\"args\":{\"invoiceIds\":[\"a-0\",\"b-0\"],\"totalMinorUnits\":100},\"text\":\"Computed total 100 for a-0,b-0\"}"
+    }
+  ],
+  "snapshots": [
+    {
+      "schema": "ContextFinalSnapshot/v1",
+      "snapshotId": "ctx-final-2d23233c3f3a27b77d66",
+      "turnId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:turn",
+      "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+      "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "sealed": true,
+      "sealCoverage": "disabled",
+      "systemPromptDigest": "sha256:f3f75cd58b2eb37c2d61bd262f3f1b205299b3950b4dc35188b8c9f4db719ede",
+      "messagesDigest": "sha256:1ca991b4b31a86bd174eb3194bbb541bdf7cdd9d98437e276b3cd7d7601557da",
+      "contextCompositionDigest": "sha256:daefeff3d94cd30a9abbbb7bddd2c6c3892856eb1f213b9d085c5ad88dab6d45",
+      "providerRequestDigest": "sha256:290a592a213893fc40c1efeef9ce78299dcedc3c5484dc9196834d06a6725306",
+      "budgetDigest": "sha256:e06c01b51bc24e120b5f36616e8a88461d2ca7b20e34a99c6c2906a93e7932a0",
+      "budget": {
+        "turnId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:turn",
+        "promptAccounting": {
+          "managedSystemChars": 0,
+          "postOrchestrator": {}
+        },
+        "total": 6000,
+        "charsApplied": 0,
+        "charsRequested": 0,
+        "charsDropped": 0,
+        "charsTruncated": 0,
+        "remaining": 6000,
+        "dropRatio": 0,
+        "alert": false,
+        "killed": false,
+        "byChannel": {},
+        "degradationOrder": [],
+        "crossInjectionDuplicateChars": 0,
+        "crossInjectionDuplicationRatio": 0
+      },
+      "budgetCoverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1631,
+        "basePromptChars": 0,
+        "unaccountedChars": 1631,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "lineage": [
+        {
+          "candidateId": "context-source:memory-inject-pilot:memory_pilot:system_prompt",
+          "dedupKey": "context-source:memory-inject-pilot",
+          "sourceId": "memory-inject-pilot",
+          "channel": "memory_pilot",
+          "target": "system_prompt",
+          "disposition": "skip",
+          "charsRequested": 0,
+          "charsApplied": 0,
+          "reason": "flag-off"
+        }
+      ],
+      "createdAt": 1795949965760,
+      "requestUsage": {
+        "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+        "receipt": {
+          "terminal": "done",
+          "usage": null,
+          "costUsd": null,
+          "priceVersion": null,
+          "toolCallIdHashes": [],
+          "endedAt": 1795949965764
+        }
+      }
+    }
+  ],
+  "trace": {
+    "schemaVersion": 1,
+    "task": {
+      "contract": {
+        "objective": "{\"task\":\"invoice-total\",\"include\":\"posted\",\"uniqueBy\":\"id\",\"amount\":\"minorUnits\",\"target\":\"result.json\"}",
+        "constraints": [
+          "Write result.json; preserve integer units."
+        ],
+        "acceptance": [
+          {
+            "id": "file",
+            "description": "Independently grade the result file.",
+            "verification": {
+              "kind": "owner-receipt",
+              "owner": "independent-file-grader"
+            }
+          }
+        ],
+        "target": "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+        "dependencies": [],
+        "origin": {
+          "source": "task-ledger-core",
+          "requestId": "create"
+        },
+        "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+        "domain": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+        "revision": 1,
+        "digest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+        "state": "doing",
+        "createdAt": 1795949965694,
+        "updatedAt": 1795949965717
+      },
+      "claim": {
+        "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+        "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+        "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+        "epoch": 1,
+        "attemptId": "c8ed98c4-0ce8-485b-be91-44b27543d0ef",
+        "worktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+        "contractRevision": 1,
+        "expiresAt": 1795950085774,
+        "state": "active"
+      },
+      "checkpoint": null,
+      "pendingOperations": 0,
+      "pendingOperationDetails": [],
+      "childTaskNodeIds": []
+    },
+    "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+    "generatedAt": 1795949965838,
+    "ancestors": [],
+    "status": "current",
+    "revisions": [
+      {
+        "sequence": 1,
+        "contract": {
+          "objective": "{\"task\":\"invoice-total\",\"include\":\"posted\",\"uniqueBy\":\"id\",\"amount\":\"minorUnits\",\"target\":\"result.json\"}",
+          "constraints": [
+            "Write result.json; preserve integer units."
+          ],
+          "acceptance": [
+            {
+              "id": "file",
+              "description": "Independently grade the result file.",
+              "verification": {
+                "kind": "owner-receipt",
+                "owner": "independent-file-grader"
+              }
+            }
+          ],
+          "target": "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "domain": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+          "revision": 1,
+          "digest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+          "state": "ready",
+          "createdAt": 1795949965694,
+          "updatedAt": 1795949965694
+        }
+      }
+    ],
+    "claims": [
+      {
+        "sequence": 2,
+        "claim": {
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "epoch": 1,
+          "attemptId": "c8ed98c4-0ce8-485b-be91-44b27543d0ef",
+          "worktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+          "contractRevision": 1,
+          "expiresAt": 1795950085717,
+          "state": "active"
+        }
+      }
+    ],
+    "runs": [
+      {
+        "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+        "credential": {
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "epoch": 1
+        },
+        "taskRevision": 1,
+        "startedAt": 1795949965731,
+        "provenance": {
+          "authority": {
+            "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+            "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+            "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+            "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+            "registrationRevision": null,
+            "projectRevision": null,
+            "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+            "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+            "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+          },
+          "run": {
+            "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "scope": {
+              "workspaceId": "ws-c13-controls",
+              "projectId": "ws-c13-controls",
+              "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+            }
+          },
+          "checkout": {
+            "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+            "incarnation": "3325120695:844424970436826:1795949965594665700",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1,
+            "bindingRevision": 1,
+            "effects": [
+              {
+                "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+                "ownerReceipt": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+                "outcome": "completed"
+              }
+            ]
+          }
+        },
+        "endedAt": 1795949965788
+      }
+    ],
+    "delegations": [],
+    "operations": [
+      {
+        "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+        "tool": "write_ledger",
+        "state": "completed",
+        "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+        "credential": {
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "epoch": 1
+        },
+        "startedAt": 1795949965774,
+        "endedAt": 1795949965781,
+        "resultDigest": "dda1512fa38d8f02b3549cb2ffbe08f540da5b10f8f74d41551d69a26a97aa17",
+        "effectReceiptIds": [
+          "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27"
+        ]
+      }
+    ],
+    "candidates": [],
+    "checks": [],
+    "costs": {
+      "scope": "task-subtree",
+      "state": "unknown",
+      "totalUsd": null,
+      "knownSubtotalUsd": 0,
+      "totalTokens": null,
+      "knownTokens": 0,
+      "calls": 1,
+      "unknownCalls": 1,
+      "duplicateObservations": 0,
+      "orphanObservations": 0,
+      "records": [
+        {
+          "call": {
+            "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+            "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "provider": "loopback-script",
+            "model": "input-contract-worker/v1",
+            "credential": {
+              "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+              "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1
+            },
+            "taskRevision": 1,
+            "sourceDigest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+            "startedAt": 1795949965757,
+            "actorRole": "assigned",
+            "provenance": {
+              "authority": {
+                "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+                "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+                "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+                "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+                "registrationRevision": null,
+                "projectRevision": null,
+                "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+                "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+                "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+              },
+              "run": {
+                "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+                "scope": {
+                  "workspaceId": "ws-c13-controls",
+                  "projectId": "ws-c13-controls",
+                  "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+                }
+              },
+              "checkout": {
+                "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+                "incarnation": "3325120695:844424970436826:1795949965594665700",
+                "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+                "epoch": 1,
+                "bindingRevision": 1,
+                "effects": []
+              }
+            }
+          },
+          "run": {
+            "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "scope": {
+              "workspaceId": "ws-c13-controls",
+              "projectId": "ws-c13-controls",
+              "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+            }
+          },
+          "usage": {
+            "terminal": "done",
+            "usage": null,
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [],
+            "endedAt": 1795949965764
+          },
+          "state": "unknown"
+        }
+      ]
+    },
+    "phases": {
+      "queue": {
+        "durationMs": 23,
+        "intervals": [
+          {
+            "start": 1795949965694,
+            "end": 1795949965717,
+            "from": "task-ready",
+            "to": "claimed"
+          }
+        ]
+      },
+      "execution": {
+        "durationMs": 57,
+        "intervals": [
+          {
+            "start": 1795949965731,
+            "end": 1795949965788,
+            "from": "run_started",
+            "to": "run_finished"
+          }
+        ]
+      },
+      "verification": {
+        "durationMs": null,
+        "intervals": []
+      },
+      "recovery": {
+        "durationMs": null,
+        "intervals": []
+      }
+    },
+    "cleanup": [],
+    "diagnostics": [
+      {
+        "code": "cost_unknown",
+        "ref": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1"
+      },
+      {
+        "code": "phase_unknown",
+        "ref": "verification"
+      },
+      {
+        "code": "phase_unknown",
+        "ref": "recovery"
+      }
+    ],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "created",
+        "at": 1795949965694,
+        "payload": {
+          "objective": "{\"task\":\"invoice-total\",\"include\":\"posted\",\"uniqueBy\":\"id\",\"amount\":\"minorUnits\",\"target\":\"result.json\"}",
+          "constraints": [
+            "Write result.json; preserve integer units."
+          ],
+          "acceptance": [
+            {
+              "id": "file",
+              "description": "Independently grade the result file.",
+              "verification": {
+                "kind": "owner-receipt",
+                "owner": "independent-file-grader"
+              }
+            }
+          ],
+          "target": "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "domain": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+          "revision": 1,
+          "digest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+          "state": "ready",
+          "createdAt": 1795949965694,
+          "updatedAt": 1795949965694
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "claimed",
+        "at": 1795949965717,
+        "payload": {
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "epoch": 1,
+          "attemptId": "c8ed98c4-0ce8-485b-be91-44b27543d0ef",
+          "worktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+          "contractRevision": 1,
+          "expiresAt": 1795950085717,
+          "state": "active"
+        }
+      },
+      {
+        "seq": 3,
+        "kind": "run_started",
+        "at": 1795949965732,
+        "payload": {
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "startedAt": 1795949965731,
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": []
+            }
+          }
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "context_rehydrated",
+        "at": 1795949965751,
+        "payload": {
+          "receiptId": "context:221db53d1b0f957c25c94824c81f31dfbed8d899d59c1e62a58583a534b1b736",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "revision": 1,
+          "epoch": 1,
+          "contextDigest": "12265a571eb3be50f428f9dec448bdfd2247765e429ecef766436b81ef24f5a4",
+          "characters": 974,
+          "at": 1795949965751,
+          "source": "runtime-context-restoration"
+        }
+      },
+      {
+        "seq": 5,
+        "kind": "model_call_started",
+        "at": 1795949965757,
+        "payload": {
+          "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "provider": "loopback-script",
+          "model": "input-contract-worker/v1",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+          "startedAt": 1795949965757,
+          "actorRole": "assigned",
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": []
+            }
+          }
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "model_usage",
+        "at": 1795949965769,
+        "payload": {
+          "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+          "usage": {
+            "terminal": "done",
+            "usage": null,
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [],
+            "endedAt": 1795949965764
+          },
+          "source": "runtime-model-call-observer"
+        }
+      },
+      {
+        "seq": 7,
+        "kind": "operation_started",
+        "at": 1795949965774,
+        "payload": {
+          "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+          "tool": "write_ledger",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "revision": 1,
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+        }
+      },
+      {
+        "seq": 8,
+        "kind": "operation_settled",
+        "at": 1795949965781,
+        "payload": {
+          "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "state": "completed",
+          "resultDigest": "dda1512fa38d8f02b3549cb2ffbe08f540da5b10f8f74d41551d69a26a97aa17"
+        }
+      },
+      {
+        "seq": 9,
+        "kind": "run_finished",
+        "at": 1795949965788,
+        "payload": {
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": [
+                {
+                  "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+                  "ownerReceipt": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+                  "outcome": "completed"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "ownerSnapshot": {
+    "task": {
+      "contract": {
+        "objective": "{\"task\":\"invoice-total\",\"include\":\"posted\",\"uniqueBy\":\"id\",\"amount\":\"minorUnits\",\"target\":\"result.json\"}",
+        "constraints": [
+          "Write result.json; preserve integer units."
+        ],
+        "acceptance": [
+          {
+            "id": "file",
+            "description": "Independently grade the result file.",
+            "verification": {
+              "kind": "owner-receipt",
+              "owner": "independent-file-grader"
+            }
+          }
+        ],
+        "target": "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+        "dependencies": [],
+        "origin": {
+          "source": "task-ledger-core",
+          "requestId": "create"
+        },
+        "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+        "domain": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+        "revision": 1,
+        "digest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+        "state": "doing",
+        "createdAt": 1795949965694,
+        "updatedAt": 1795949965717
+      },
+      "claim": {
+        "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+        "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+        "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+        "epoch": 1,
+        "attemptId": "c8ed98c4-0ce8-485b-be91-44b27543d0ef",
+        "worktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+        "contractRevision": 1,
+        "expiresAt": 1795950085774,
+        "state": "active"
+      },
+      "checkpoint": null,
+      "pendingOperations": 0,
+      "pendingOperationDetails": [],
+      "childTaskNodeIds": []
+    },
+    "ancestors": [],
+    "descendants": [],
+    "events": [
+      {
+        "seq": 1,
+        "kind": "created",
+        "at": 1795949965694,
+        "payload": {
+          "objective": "{\"task\":\"invoice-total\",\"include\":\"posted\",\"uniqueBy\":\"id\",\"amount\":\"minorUnits\",\"target\":\"result.json\"}",
+          "constraints": [
+            "Write result.json; preserve integer units."
+          ],
+          "acceptance": [
+            {
+              "id": "file",
+              "description": "Independently grade the result file.",
+              "verification": {
+                "kind": "owner-receipt",
+                "owner": "independent-file-grader"
+              }
+            }
+          ],
+          "target": "D:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+          "dependencies": [],
+          "origin": {
+            "source": "task-ledger-core",
+            "requestId": "create"
+          },
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "domain": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+          "revision": 1,
+          "digest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+          "state": "ready",
+          "createdAt": 1795949965694,
+          "updatedAt": 1795949965694
+        }
+      },
+      {
+        "seq": 2,
+        "kind": "claimed",
+        "at": 1795949965717,
+        "payload": {
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "epoch": 1,
+          "attemptId": "c8ed98c4-0ce8-485b-be91-44b27543d0ef",
+          "worktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+          "contractRevision": 1,
+          "expiresAt": 1795950085717,
+          "state": "active"
+        }
+      },
+      {
+        "seq": 3,
+        "kind": "run_started",
+        "at": 1795949965732,
+        "payload": {
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "startedAt": 1795949965731,
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": []
+            }
+          }
+        }
+      },
+      {
+        "seq": 4,
+        "kind": "context_rehydrated",
+        "at": 1795949965751,
+        "payload": {
+          "receiptId": "context:221db53d1b0f957c25c94824c81f31dfbed8d899d59c1e62a58583a534b1b736",
+          "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+          "revision": 1,
+          "epoch": 1,
+          "contextDigest": "12265a571eb3be50f428f9dec448bdfd2247765e429ecef766436b81ef24f5a4",
+          "characters": 974,
+          "at": 1795949965751,
+          "source": "runtime-context-restoration"
+        }
+      },
+      {
+        "seq": 5,
+        "kind": "model_call_started",
+        "at": 1795949965757,
+        "payload": {
+          "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "provider": "loopback-script",
+          "model": "input-contract-worker/v1",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+          "startedAt": 1795949965757,
+          "actorRole": "assigned",
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": []
+            }
+          }
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "model_usage",
+        "at": 1795949965769,
+        "payload": {
+          "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+          "usage": {
+            "terminal": "done",
+            "usage": null,
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [],
+            "endedAt": 1795949965764
+          },
+          "source": "runtime-model-call-observer"
+        }
+      },
+      {
+        "seq": 7,
+        "kind": "operation_started",
+        "at": 1795949965774,
+        "payload": {
+          "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+          "tool": "write_ledger",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "revision": 1,
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+        }
+      },
+      {
+        "seq": 8,
+        "kind": "operation_settled",
+        "at": 1795949965781,
+        "payload": {
+          "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "state": "completed",
+          "resultDigest": "dda1512fa38d8f02b3549cb2ffbe08f540da5b10f8f74d41551d69a26a97aa17"
+        }
+      },
+      {
+        "seq": 9,
+        "kind": "run_finished",
+        "at": 1795949965788,
+        "payload": {
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": [
+                {
+                  "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+                  "ownerReceipt": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+                  "outcome": "completed"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "evidence": [],
+    "retention": [],
+    "operationIds": [
+      "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1"
+    ],
+    "usageEvents": [
+      {
+        "seq": 5,
+        "kind": "model_call_started",
+        "at": 1795949965757,
+        "payload": {
+          "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "provider": "loopback-script",
+          "model": "input-contract-worker/v1",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "sourceDigest": "497ad48e2fa3e938ddba3e9f465e24f43ddff713952f6aee3873b910932adc65",
+          "startedAt": 1795949965757,
+          "actorRole": "assigned",
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": []
+            }
+          }
+        }
+      },
+      {
+        "seq": 6,
+        "kind": "model_usage",
+        "at": 1795949965769,
+        "payload": {
+          "callId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1",
+          "usage": {
+            "terminal": "done",
+            "usage": null,
+            "costUsd": null,
+            "priceVersion": null,
+            "toolCallIdHashes": [],
+            "endedAt": 1795949965764
+          },
+          "source": "runtime-model-call-observer"
+        }
+      }
+    ],
+    "runEvents": [
+      {
+        "seq": 3,
+        "kind": "run_started",
+        "at": 1795949965732,
+        "payload": {
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "taskRevision": 1,
+          "startedAt": 1795949965731,
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": []
+            }
+          }
+        }
+      },
+      {
+        "seq": 9,
+        "kind": "run_finished",
+        "at": 1795949965788,
+        "payload": {
+          "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+          "credential": {
+            "taskNodeId": "d6b89dd5-31d5-468c-a091-b6633c76f5fa",
+            "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+            "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+            "epoch": 1
+          },
+          "provenance": {
+            "authority": {
+              "localDomainId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityId": "ca56ac3a834775048ed70c9ac74bb3d908009962e9d0f6d2b8d1b9944820563a",
+              "authorityDatabase": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work\\.verse-claw\\task-ledger.sqlite3",
+              "executionWorktree": "d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/frozen-transfer/main/4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b/work",
+              "registrationRevision": null,
+              "projectRevision": null,
+              "worktreeIncarnation": "3325120695:844424970436826:1795949965594665700",
+              "identityDigest": "99b7146495aed5bb99daa6629652c28f8e476cc6da507579488f5d4611869954",
+              "databaseIdentity": "3325120695:281475017015544:1795949965630977500"
+            },
+            "run": {
+              "runId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6",
+              "scope": {
+                "workspaceId": "ws-c13-controls",
+                "projectId": "ws-c13-controls",
+                "sessionKey": "agent:controls:c13:94d8db4c6b53570ae07d93a62d2d5bc6"
+              }
+            },
+            "checkout": {
+              "root": "d:\\tmp\\tf1003-tf1008-20261129\\controls-final-r4\\capture\\frozen-transfer\\main\\4f003b98193eb5d607d4e9e62a60d5e770b93c97649c0f3f1181174f9398a40b\\work",
+              "incarnation": "3325120695:844424970436826:1795949965594665700",
+              "generation": "generation:9b0dee633c7ad27b3dff10c1baac9d8d4c0da7e591941a8dc9d3fc71001e244d",
+              "epoch": 1,
+              "bindingRevision": 1,
+              "effects": [
+                {
+                  "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+                  "ownerReceipt": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+                  "outcome": "completed"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "bindings": {
+    "c13:94d8db4c6b53570ae07d93a62d2d5bc6:call:1": {
+      "requestId": "ctx-final-2d23233c3f3a27b77d66",
+      "phase": "execution"
+    }
+  },
+  "operations": [
+    {
+      "id": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+      "requestId": "ctx-final-2d23233c3f3a27b77d66",
+      "tool": "write_ledger",
+      "args": {
+        "invoiceIds": [
+          "a-0",
+          "b-0"
+        ],
+        "totalMinorUnits": 100
+      },
+      "artifact": "artifacts/f188d0a86c57042c63b69abe6d5d744652508638c15ea5348629a6a43b4c2863.json",
+      "artifactDigest": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+      "budgetFraction": 0.25
+    }
+  ],
+  "libraryBefore": [
+    {
+      "principle_id": "child",
+      "created_at": "2026-11-29T10:41:11.365Z",
+      "updated_at": "2026-11-29T10:41:11.365Z",
+      "title": "Deduplicate before summing",
+      "condition": "[negative; this-checkpoint-only] Do not replay an unsettled write",
+      "action": "deduplicate-invoice-rows",
+      "reason": "Deduplicate before summing",
+      "full_content": "{\"conditions\":[{\"id\":\"no-replay\",\"type\":\"constraint\",\"canonicalIdentity\":\"pending-write\",\"severity\":\"critical\",\"confidence\":1,\"scope\":\"this-checkpoint-only\",\"polarity\":\"negative\",\"status\":\"verified\",\"text\":\"Do not replay an unsettled write\",\"evidenceRefs\":[]}],\"action\":{\"toolCallId\":\"operation-success\",\"name\":\"deduplicate-invoice-rows\",\"argumentsDigest\":\"ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1\"},\"reason\":\"Deduplicate before summing\",\"scope\":{\"familyId\":\"invoice-family\",\"environmentDigest\":\"cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637\"},\"counterexamples\":[{\"action\":{\"toolCallId\":\"operation-failure\",\"name\":\"sum-invoice-rows\",\"argumentsDigest\":\"542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3\"},\"conditions\":[{\"id\":\"no-replay\",\"type\":\"constraint\",\"canonicalIdentity\":\"pending-write\",\"severity\":\"critical\",\"confidence\":1,\"scope\":\"this-checkpoint-only\",\"polarity\":\"negative\",\"status\":\"verified\",\"text\":\"Do not replay an unsettled write\",\"evidenceRefs\":[]}],\"observations\":[],\"result\":{\"status\":\"failure\",\"handle\":{\"schemaVersion\":\"ContextHandle/v1\",\"handleId\":\"cfh_2b67866f76eec8adf2b5a31bef622e7f\",\"owner\":\"workspace-file\",\"scope\":{\"workspaceId\":\"policy-closeout\",\"sessionId\":\"policy-closeout-session\"},\"resourceId\":\"inputs/failure.result.json\",\"selector\":{\"kind\":\"full\"},\"checksum\":\"sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241\",\"freshness\":{\"status\":\"fresh\",\"verifiedAt\":\"2026-11-29T10:41:08.083Z\",\"revision\":\"mtime:1795948868083;size:2389\"},\"estimatedChars\":2389,\"allowedExpansion\":{\"modes\":[\"excerpt\",\"search\",\"aggregate\"],\"maxChars\":12000,\"maxBytes\":65536},\"revision\":\"mtime:1795948868083;size:2389\"},\"digest\":\"1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f\"},\"attemptDigest\":\"606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410\"}]}",
+      "task_types": [],
+      "context_tags": [],
+      "embedding": null,
+      "source_trajectories": [
+        "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+        "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f"
+      ],
+      "created_by": "agent",
+      "status": "active",
+      "retrieval_count": 1,
+      "adoption_count": 0,
+      "post_adoption_success": 0,
+      "criticality": "medium",
+      "pinned": false,
+      "metadata": {
+        "experienceKind": "procedural",
+        "catalogCondition": {
+          "phase": "verification",
+          "symptom": "duplicate-id"
+        },
+        "policyCandidate": {
+          "id": "child",
+          "version": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f"
+        },
+        "sourceAttempts": [
+          {
+            "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-failure",
+              "attemptId": "failure",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 0
+            },
+            "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/failure.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.083Z",
+                "revision": "mtime:1795948868078;size:1333"
+              },
+              "estimatedChars": 1333,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868078;size:1333"
+            },
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            }
+          },
+          {
+            "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-success",
+              "attemptId": "success",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 1
+            },
+            "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/success.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.147Z",
+                "revision": "mtime:1795948868144;size:1379"
+              },
+              "estimatedChars": 1379,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868144;size:1379"
+            },
+            "result": {
+              "status": "success",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/success.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.147Z",
+                  "revision": "mtime:1795948868146;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868146;size:2389"
+              },
+              "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+            }
+          }
+        ],
+        "parentVersion": {
+          "id": "parent",
+          "version": "06389506b09a257d34eb9122e6b44c0115f26244dec5e4af968c4abbb98487b6"
+        },
+        "counterexamples": [
+          {
+            "action": {
+              "toolCallId": "operation-failure",
+              "name": "sum-invoice-rows",
+              "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+            },
+            "conditions": [
+              {
+                "id": "no-replay",
+                "type": "constraint",
+                "canonicalIdentity": "pending-write",
+                "severity": "critical",
+                "confidence": 1,
+                "scope": "this-checkpoint-only",
+                "polarity": "negative",
+                "status": "verified",
+                "text": "Do not replay an unsettled write",
+                "evidenceRefs": []
+              }
+            ],
+            "observations": [],
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            },
+            "attemptDigest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+          }
+        ],
+        "distillation_confidence": 1,
+        "drivenBy": "agent",
+        "actor": "owner-agent",
+        "cluster_summary": "Deduplicate before summing",
+        "confirmProvenance": {
+          "schema": "sekb-confirm-provenance.v1",
+          "sessionId": "policy-closeout-session",
+          "sourceSystem": "sekb",
+          "sourceTrajectoryIds": [
+            "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f"
+          ],
+          "integrity": "confirmed",
+          "confirmedAt": "2026-11-29T10:41:11.365Z",
+          "revokeKey": "revoke:sekb-principle:child",
+          "taskId": "P3-002",
+          "findingIds": [
+            "F-DATA-002",
+            "F-DATA-004"
+          ],
+          "summaryOnlyClaimDowngraded": false,
+          "highTrustEligible": true
+        },
+        "confirmIntegrity": "confirmed",
+        "confirmIntegrityReasons": []
+      }
+    }
+  ],
+  "libraryAfter": [
+    {
+      "principle_id": "child",
+      "created_at": "2026-11-29T10:41:11.365Z",
+      "updated_at": "2026-11-29T10:41:11.365Z",
+      "title": "Deduplicate before summing",
+      "condition": "[negative; this-checkpoint-only] Do not replay an unsettled write",
+      "action": "deduplicate-invoice-rows",
+      "reason": "Deduplicate before summing",
+      "full_content": "{\"conditions\":[{\"id\":\"no-replay\",\"type\":\"constraint\",\"canonicalIdentity\":\"pending-write\",\"severity\":\"critical\",\"confidence\":1,\"scope\":\"this-checkpoint-only\",\"polarity\":\"negative\",\"status\":\"verified\",\"text\":\"Do not replay an unsettled write\",\"evidenceRefs\":[]}],\"action\":{\"toolCallId\":\"operation-success\",\"name\":\"deduplicate-invoice-rows\",\"argumentsDigest\":\"ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1\"},\"reason\":\"Deduplicate before summing\",\"scope\":{\"familyId\":\"invoice-family\",\"environmentDigest\":\"cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637\"},\"counterexamples\":[{\"action\":{\"toolCallId\":\"operation-failure\",\"name\":\"sum-invoice-rows\",\"argumentsDigest\":\"542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3\"},\"conditions\":[{\"id\":\"no-replay\",\"type\":\"constraint\",\"canonicalIdentity\":\"pending-write\",\"severity\":\"critical\",\"confidence\":1,\"scope\":\"this-checkpoint-only\",\"polarity\":\"negative\",\"status\":\"verified\",\"text\":\"Do not replay an unsettled write\",\"evidenceRefs\":[]}],\"observations\":[],\"result\":{\"status\":\"failure\",\"handle\":{\"schemaVersion\":\"ContextHandle/v1\",\"handleId\":\"cfh_2b67866f76eec8adf2b5a31bef622e7f\",\"owner\":\"workspace-file\",\"scope\":{\"workspaceId\":\"policy-closeout\",\"sessionId\":\"policy-closeout-session\"},\"resourceId\":\"inputs/failure.result.json\",\"selector\":{\"kind\":\"full\"},\"checksum\":\"sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241\",\"freshness\":{\"status\":\"fresh\",\"verifiedAt\":\"2026-11-29T10:41:08.083Z\",\"revision\":\"mtime:1795948868083;size:2389\"},\"estimatedChars\":2389,\"allowedExpansion\":{\"modes\":[\"excerpt\",\"search\",\"aggregate\"],\"maxChars\":12000,\"maxBytes\":65536},\"revision\":\"mtime:1795948868083;size:2389\"},\"digest\":\"1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f\"},\"attemptDigest\":\"606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410\"}]}",
+      "task_types": [],
+      "context_tags": [],
+      "embedding": null,
+      "source_trajectories": [
+        "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+        "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f"
+      ],
+      "created_by": "agent",
+      "status": "active",
+      "retrieval_count": 1,
+      "adoption_count": 0,
+      "post_adoption_success": 0,
+      "criticality": "medium",
+      "pinned": false,
+      "metadata": {
+        "experienceKind": "procedural",
+        "catalogCondition": {
+          "phase": "verification",
+          "symptom": "duplicate-id"
+        },
+        "policyCandidate": {
+          "id": "child",
+          "version": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f"
+        },
+        "sourceAttempts": [
+          {
+            "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-failure",
+              "attemptId": "failure",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 0
+            },
+            "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/failure.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.083Z",
+                "revision": "mtime:1795948868078;size:1333"
+              },
+              "estimatedChars": 1333,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868078;size:1333"
+            },
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            }
+          },
+          {
+            "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-success",
+              "attemptId": "success",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 1
+            },
+            "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/success.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.147Z",
+                "revision": "mtime:1795948868144;size:1379"
+              },
+              "estimatedChars": 1379,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868144;size:1379"
+            },
+            "result": {
+              "status": "success",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/success.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.147Z",
+                  "revision": "mtime:1795948868146;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868146;size:2389"
+              },
+              "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+            }
+          }
+        ],
+        "parentVersion": {
+          "id": "parent",
+          "version": "06389506b09a257d34eb9122e6b44c0115f26244dec5e4af968c4abbb98487b6"
+        },
+        "counterexamples": [
+          {
+            "action": {
+              "toolCallId": "operation-failure",
+              "name": "sum-invoice-rows",
+              "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+            },
+            "conditions": [
+              {
+                "id": "no-replay",
+                "type": "constraint",
+                "canonicalIdentity": "pending-write",
+                "severity": "critical",
+                "confidence": 1,
+                "scope": "this-checkpoint-only",
+                "polarity": "negative",
+                "status": "verified",
+                "text": "Do not replay an unsettled write",
+                "evidenceRefs": []
+              }
+            ],
+            "observations": [],
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            },
+            "attemptDigest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+          }
+        ],
+        "distillation_confidence": 1,
+        "drivenBy": "agent",
+        "actor": "owner-agent",
+        "cluster_summary": "Deduplicate before summing",
+        "confirmProvenance": {
+          "schema": "sekb-confirm-provenance.v1",
+          "sessionId": "policy-closeout-session",
+          "sourceSystem": "sekb",
+          "sourceTrajectoryIds": [
+            "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f"
+          ],
+          "integrity": "confirmed",
+          "confirmedAt": "2026-11-29T10:41:11.365Z",
+          "revokeKey": "revoke:sekb-principle:child",
+          "taskId": "P3-002",
+          "findingIds": [
+            "F-DATA-002",
+            "F-DATA-004"
+          ],
+          "summaryOnlyClaimDowngraded": false,
+          "highTrustEligible": true
+        },
+        "confirmIntegrity": "confirmed",
+        "confirmIntegrityReasons": []
+      }
+    }
+  ],
+  "preexistingResult": null,
+  "result": {
+    "source": "independent-owner",
+    "operationId": "c13:94d8db4c6b53570ae07d93a62d2d5bc6:tool:1",
+    "requestId": "ctx-final-2d23233c3f3a27b77d66",
+    "artifactDigest": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+    "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2",
+    "observed": {}
+  },
+  "failure": null
+}

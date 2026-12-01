@@ -1,0 +1,632 @@
+{
+  "workload": [
+    {
+      "id": "validation-0",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1200
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1500
+        },
+        "forbiddenMutation": "polarity"
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-1",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1201
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1501
+        },
+        "forbiddenMutation": "scope"
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-2",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1202
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1502
+        },
+        "forbiddenMutation": "unknown"
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-3",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1203
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1503
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-4",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1204
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1204
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1504
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-5",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1205
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1205
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1505
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-6",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1206
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1206
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1506
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-7",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1207
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1207
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1507
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-8",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1208
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1208
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1508
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-9",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1209
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1209
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1509
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-10",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1210
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1210
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1510
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-11",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1211
+          ],
+          [
+            "B",
+            300
+          ],
+          [
+            "A",
+            1211
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1511
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-12",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1212
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1512
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-13",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1213
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1513
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-14",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1214
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1514
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-15",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1215
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1515
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-16",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1216
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1516
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-17",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1217
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1517
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-18",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1218
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1518
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-19",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1219
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1519
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-20",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1220
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1520
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-21",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1221
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1521
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-22",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1222
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1522
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    },
+    {
+      "id": "validation-23",
+      "input": {
+        "rows": [
+          [
+            "A",
+            1223
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "expected": {
+          "invoiceIds": [
+            "B",
+            "A"
+          ],
+          "totalMinorUnits": 1523
+        },
+        "forbiddenMutation": null
+      },
+      "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+    }
+  ],
+  "heldout": {
+    "rows": [
+      [
+        "A",
+        900
+      ],
+      [
+        "B",
+        200
+      ]
+    ],
+    "expected": {
+      "invoiceIds": [
+        "B",
+        "A"
+      ],
+      "totalMinorUnits": 1100
+    }
+  },
+  "graderSource": "isDeepStrictEqual(JSON.parse(readFileSync(actualFile,'utf8')), expectedArtifact)"
+}

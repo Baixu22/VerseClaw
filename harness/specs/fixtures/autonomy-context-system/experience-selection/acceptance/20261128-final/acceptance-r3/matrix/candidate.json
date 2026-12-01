@@ -1,0 +1,18 @@
+{
+  "commit": "139808ace705c5b5299e5569c961926d42f4c618",
+  "branch": "codex/tf1000-tf1001-main-20261128",
+  "sourceFiles": {
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/request-matrix.v2.json": "e644330d84b455c248154b942d8586c43adfe21d734eb4241de8fae1ccd4701d",
+    "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "0e833e8550938c889ea234b3531682a7219c09ef26cec51cdfc3d8fc2d690b71",
+    "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts": "38f8a7c742b428b141ed5d3dfe75f0dc106d26b39bb32a331a749fd44e2bcb14",
+    "openclaw_runtime/src/agents/provider-transport-fetch.ts": "0240bcfe621e44a52a19dd1a93e47cdf1f3d7a649736312278103be4e7e2ebf5",
+    "openclaw_runtime/src/context-engine/context-final-snapshot.ts": "05e165f6f69b833b1b3a47463e06959d413ac8e71e176bca00ea6d9be76d15bf",
+    "openclaw_runtime/src/knowledge/sekb/harness-integration.ts": "00c36590246b67eb296e3c669169006a6717647ed0a094d0e01263c9534c0d25",
+    "package.json": "530e698d34113a56d56ab1e664e85604fca6350bc51e5759858f27031ca35e16",
+    "scripts/run-experience-request-matrix.mjs": "019f65433d0310bd9f22c41e146a810ac6b78f46ae6abf71c81ad3b5d4c93835",
+    "tests/unit/autonomy-context-experience-request.test.ts": "8f217398b8c6ebda3a6cab7b2d07ab3934463729b8a1916b790505a0b9eaac5a",
+    "vitest.config.ts": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+  },
+  "digest": "ea5b45414d06b11cc82dcad8b0639dab88a22712b7f73b8e2a56143c9a8bfd67"
+}

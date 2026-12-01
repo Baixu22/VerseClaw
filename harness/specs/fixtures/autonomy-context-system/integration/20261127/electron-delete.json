@@ -1,0 +1,105 @@
+{
+  "driven_by": "agent",
+  "actor": "playwright-c03",
+  "transport": "built Electron host:invoke -> actual Gateway runtime",
+  "fixture": "seeded context rows and archive files",
+  "seeded": {
+    "legacyIndexAbsent": true,
+    "heads": 1,
+    "revisions": 1,
+    "ownershipRows": 1,
+    "archiveFiles": 2
+  },
+  "deleted": {
+    "success": true,
+    "operationId": "ff4fcd6b-af56-4966-abdc-7b879573cad5",
+    "sessionId": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+    "expectedSessionId": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+    "resourceReclamation": {
+      "schema": "LongSessionResourceReclamation/v1",
+      "action": "session-delete",
+      "scope": {
+        "workspaceId": "",
+        "sessionKey": "agent:main:dashboard:e140a94d-21e7-4ff0-9541-1df030b25fbe",
+        "expectedSessionId": "009a9798-a422-4cfa-9747-7e7c9eb82a9c"
+      },
+      "generatedAt": "2026-11-27T09:28:42.309Z",
+      "owners": [
+        {
+          "kind": "terminal",
+          "owner": "TerminalSessionManager",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0
+        },
+        {
+          "kind": "browser",
+          "owner": "HostAgentBrowserService",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0
+        },
+        {
+          "kind": "background-port",
+          "owner": "ResourceTracker",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0
+        },
+        {
+          "kind": "worktree",
+          "owner": "WorktreeService",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "runtime lifecycle owner reports worktree cleanup; Main never scans or deletes a worktree directory"
+        },
+        {
+          "kind": "admission-permit",
+          "owner": "SessionAdmissionRegistry",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "009a9798-a422-4cfa-9747-7e7c9eb82a9c",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "runtime canonical finalizer completed the admission fence/drain for this generation"
+        }
+      ],
+      "activeResidue": 0,
+      "keptOnLeave": 0,
+      "recoveryRequired": false,
+      "recoveryId": null,
+      "retryable": false
+    }
+  },
+  "after": {
+    "rows": [
+      {
+        "table": "context_projection_heads",
+        "count": 0
+      },
+      {
+        "table": "context_projection_revisions",
+        "count": 0
+      },
+      {
+        "table": "context_projection_cleanup",
+        "count": 0
+      }
+    ],
+    "archiveDirectoryExists": false
+  }
+}

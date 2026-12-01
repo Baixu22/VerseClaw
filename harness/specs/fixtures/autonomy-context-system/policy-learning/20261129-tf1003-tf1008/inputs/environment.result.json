@@ -1,0 +1,82 @@
+{
+  "identity": {
+    "taskId": "invoice-task",
+    "originalTaskId": "invoice-original",
+    "familyId": "invoice-family",
+    "sourceGroups": [
+      "training-source"
+    ],
+    "runId": "run-environment",
+    "attemptId": "environment",
+    "checkpointId": "verify",
+    "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+    "environmentDigest": "e0c0be28a36aaf0993fd8420a66433b3dfd1e6dd00b295b17fbba7aa02e5dccd",
+    "split": "training",
+    "ordinal": 3
+  },
+  "toolCallId": "operation-environment",
+  "source": "independent-owner",
+  "status": "failure",
+  "evidence": {
+    "operation": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_01796804164faf34dfc512ce00f4a918",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "operations/environment.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:cebfadabd8c609b65682d55c97886e7a686d2db7a099f8c11cc26b1aeb09aee8",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.155Z",
+        "revision": "mtime:1795948868155;size:3546"
+      },
+      "estimatedChars": 3546,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868155;size:3546"
+    },
+    "expectation": {
+      "schemaVersion": "ContextHandle/v1",
+      "handleId": "cfh_d38546d56f4b9881dbaddf6c72c7578b",
+      "owner": "workspace-file",
+      "scope": {
+        "workspaceId": "policy-closeout",
+        "sessionId": "policy-closeout-session"
+      },
+      "resourceId": "inputs/environment.expectation.json",
+      "selector": {
+        "kind": "full"
+      },
+      "checksum": "sha256:caaa988a15aa3eda76a3789e4255e7debeeba5cc17e756c75e971576f14594ee",
+      "freshness": {
+        "status": "fresh",
+        "verifiedAt": "2026-11-29T10:41:08.154Z",
+        "revision": "mtime:1795948868153;size:546"
+      },
+      "estimatedChars": 546,
+      "allowedExpansion": {
+        "modes": [
+          "excerpt",
+          "search",
+          "aggregate"
+        ],
+        "maxChars": 12000,
+        "maxBytes": 65536
+      },
+      "revision": "mtime:1795948868153;size:546"
+    }
+  }
+}

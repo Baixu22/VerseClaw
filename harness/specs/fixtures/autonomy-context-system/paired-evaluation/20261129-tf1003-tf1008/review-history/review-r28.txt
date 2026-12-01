@@ -1,0 +1,7 @@
+autoreview findings: 1
+[P1] [P1] Recheck all candidate sources during replay
+scripts/capture-autonomy-experiment-controls.mts:623
+`candidate.files` records every changed source path, but replay only rehashes `REQUIRED_SOURCES`. Changes after capture to omitted files such as `scripts/run-autonomy-live-adapter.mts` therefore go undetected, and the verifier can report stale evidence as verified for the candidate. The C10 `verifyCapture` and live-adapter `--verify` paths have the same subset-only check. Revalidate the full captured candidate during each replay, for example through `assertLiveCandidate`.
+
+overall: patch is incorrect (0.96)
+Replay verification does not bind evidence to all source files recorded in the candidate, allowing stale evidence to pass after omitted source files change.

@@ -63,6 +63,8 @@ vi.mock('@electron/utils/paths', async (importOriginal) => {
     ...actual,
     getOpenClawConfigDir: () => state.configDir as string,
     getDataDir: () => state.configDir as string,
+    // This source test exercises C03 cleanup; built SEKB owns a separate DB cache.
+    getOpenClawRuntimeDir: () => join(state.configDir as string, 'missing-openclaw-runtime'),
   };
 });
 
@@ -177,6 +179,115 @@ describe('R0-2 sessions.delete partial failures', () => {
     expect(result.success, JSON.stringify(result)).toBe(true);
     expect(gatewayManager.rpc).toHaveBeenCalledWith('sessions.delete', expect.objectContaining({ key: 'agent:main:abc123', deleteTranscript: true }));
     await expect(access(join(sessionsDir, 'sessions.json'))).rejects.toMatchObject({ code: 'ENOENT' });
+  });
+
+  it('retries the real context cascade from a committed Runtime receipt without a legacy index', async () => {
+    await makeConfigDir();
+    const { openOpenClawStateDatabase, closeOpenClawStateDatabase } = await import('../../openclaw_runtime/src/state/openclaw-state-db');
+    const { BlockStore } = await import('../../openclaw_runtime/src/context-engine/block-store');
+    const { runHostSessionDerivativeCascade } = await import('@electron/services/session-cascade-delete');
+    const actualCascade = await vi.importActual<typeof import('@electron/services/session-cascade-delete')>('@electron/services/session-cascade-delete');
+    const { findSessionDeleteGateBySession } = await import('@electron/services/session-delete-gate');
+    const { createSessionsApi } = await import('@electron/services/sessions-api');
+    const { db } = openOpenClawStateDatabase({ env: { ...process.env, OPENCLAW_STATE_DIR: state.configDir! } });
+    const store = new BlockStore(db);
+    const key = 'agent:main:abc123';
+    const scope = { workspaceId: 'workspace-a', projectId: 'workspace-a', sessionKey: key, sessionGeneration: 'abc123' } as import('../../shared/types/identity-scope').AutonomySessionScope;
+    const identity = { scope, sessionId: 'abc123', credential: { taskNodeId: 'task-a' as import('../../shared/types/identity-scope').TaskId, sessionKey: scope.sessionKey, generation: 'abc123', epoch: 1 }, taskRevision: 1 };
+    const execution: import('../../openclaw_runtime/src/context-engine/context-update').ContextUpdateExecution = {
+      ...identity, sessionId: 'abc123', role: 'implementer',
+      effectiveFromModelCall: { run: { runId: 'run-a' as import('../../shared/types/identity-scope').ScopedRunId['runId'], scope }, callId: 'next', modelCallIndex: 1 },
+      readAuthority: () => ({ ...identity, sessionId: 'abc123', sources: [], permission: { allowed: true, decisionRef: 'd', policyDigest: 'p', revocationEpoch: 'r' } }),
+    };
+    const view = store.readContextUpdateView(identity);
+    expect(await store.applyContextUpdate({ operationId: 'note-a', baseRevision: view.revision, baseDigest: view.digest, operation: 'note_replace', content: 'private note to delete' }, execution)).toMatchObject({ accepted: true });
+    const archiveDir = join(process.env.OPENCLAW_CONTEXT_ARCHIVE_DIR!, 'abc123');
+    await mkdir(archiveDir, { recursive: true });
+    await writeFile(join(archiveDir, 'final.context-archive.json'), 'private archived payload');
+    await writeFile(join(archiveDir, 'first.context-archive.json.pending'), 'private pending payload');
+    vi.mocked(runHostSessionDerivativeCascade).mockImplementation(actualCascade.runHostSessionDerivativeCascade);
+    const gateway = { rpc: vi.fn(async (_method: string, params: { operationId: string }) => ({ ok: true, key, deleted: true, sessionId: 'abc123', operationId: params.operationId, journalState: 'runtime_committed' })) };
+    const terminalManager = { listAll: () => [], countForSession: () => 0, reclaimForSession: async () => ({ attempted: 0, reclaimed: 0, kept: 0 }) };
+    const api = createSessionsApi({ gatewayManager: gateway as never, terminalManager: terminalManager as never });
+    try {
+      db.exec("CREATE TRIGGER refuse_context_delete BEFORE DELETE ON context_projection_heads BEGIN SELECT RAISE(ABORT, 'injected_context_delete_failure'); END");
+      const first = await api.delete({ id: key });
+      expect(first).toMatchObject({ success: false, retryable: true, recoveryRequired: true });
+      const gate = await findSessionDeleteGateBySession(key);
+      expect(gate?.runtimeReceipt?.sessionId).toBe('abc123');
+      expect(gate?.localSweepCommitted).not.toBe(true);
+      expect(store.readContextUpdateView(identity).revision).toBe(1);
+      db.exec('DROP TRIGGER refuse_context_delete');
+      const retried = await api.delete({ id: key, resumeOperationId: gate!.operationId });
+      expect(retried).toMatchObject({ success: true, operationId: gate!.operationId });
+      for (const table of ['context_projection_heads', 'context_projection_revisions', 'context_projection_cleanup', 'context_blocks']) {
+        expect(db.prepare(`SELECT count(*) AS count FROM ${table}`).get()).toMatchObject({ count: 0 });
+      }
+      await expect(access(archiveDir)).rejects.toMatchObject({ code: 'ENOENT' });
+      expect(await findSessionDeleteGateBySession(key)).toBeUndefined();
+      expect(gateway.rpc.mock.calls.map(([, payload]) => payload.operationId)).toEqual([gate!.operationId, gate!.operationId]);
+      const generationViews = [];
+      for (const generation of ['old-generation', 'fresh-generation']) {
+        const nextIdentity = { ...identity, sessionId: generation, scope: { ...scope, sessionGeneration: generation }, credential: { ...identity.credential, generation } };
+        const nextExecution = { ...execution, ...nextIdentity, effectiveFromModelCall: { ...execution.effectiveFromModelCall, run: { ...execution.effectiveFromModelCall.run, scope: nextIdentity.scope } },
+          readAuthority: () => ({ ...nextIdentity, sessionId: generation, sources: [], permission: execution.readAuthority([]).permission }) };
+        const base = store.readContextUpdateView(nextIdentity);
+        expect(await store.applyContextUpdate({ operationId: generation, baseRevision: base.revision, baseDigest: base.digest, operation: 'note_replace', content: `retain ${generation}` }, nextExecution)).toMatchObject({ accepted: true });
+        const directory = join(process.env.OPENCLAW_CONTEXT_ARCHIVE_DIR!, generation);
+        await mkdir(directory, { recursive: true });
+        await writeFile(join(directory, 'snapshot.context-archive.json'), generation);
+        generationViews.push({ identity: nextIdentity, view: store.readContextUpdateView(nextIdentity), directory });
+      }
+      const sessionsDir = join(state.configDir!, 'agents', 'main', 'sessions');
+      const { replaceSqliteSessionStore, closeSqliteSessionStoreDatabase } = await import('../../openclaw_runtime/src/config/sessions/store-sqlite');
+      const sessionStorePath = join(sessionsDir, 'sessions.json');
+      replaceSqliteSessionStore(sessionStorePath, { [key]: { sessionId: 'fresh-generation', updatedAt: 1 } });
+      const legacyBlock = { block_id: 'legacy-key-note', session_id: key, block_type: 'notes' as const, source_system: 'agent-notes' as const,
+        mutability: 'agent_writable' as const, summary: 'legacy', full_content: 'fresh legacy owner', entities: [], valid_at: new Date(),
+        compression_depth: 0 as const, entity_extraction_status: 'empty' as const, presence: { always_on: false } };
+      expect(await store.upsert(legacyBlock, { write_origin: 'context_write' })).toMatchObject({ accepted: true });
+      const journalDir = join(state.configDir!, 'dcs-experience-journal');
+      await mkdir(journalDir, { recursive: true });
+      const journal = join(journalDir, 'legacy-owner.json');
+      await writeFile(journal, JSON.stringify({ sessionId: key, note: 'fresh legacy owner' }));
+      const transcriptDirectory = join(sessionsDir, 'topics');
+      await mkdir(transcriptDirectory, { recursive: true });
+      const transcriptPath = join(transcriptDirectory, 'old-generation-topic-42.archived.jsonl');
+      await writeFile(transcriptPath, '{}');
+      await writeFile(join(sessionsDir, 'sessions.archives.json'), JSON.stringify({ version: 1, entries: [{ sessionKey: key, agentId: 'main', transcriptPath, sessionsJsonSnapshot: { sessionId: 'old-generation' } }] }));
+      db.exec("CREATE TRIGGER refuse_archive_projection BEFORE DELETE ON context_projection_heads WHEN OLD.session_id='old-generation' BEGIN SELECT RAISE(ABORT, 'injected_archive_projection_failure'); END");
+      const archiveFailure = await api.permanentDelete({ id: key });
+      expect(archiveFailure).toMatchObject({ success: false });
+      expect(store.readContextUpdateView(generationViews[0].identity)).toEqual(generationViews[0].view);
+      expect(await store.query({ requester_session_id: 'old-generation', session_id: 'old-generation', block_types: ['notes'] })).toHaveLength(1);
+      expect(await store.enumerateBySession(key)).toHaveLength(1);
+      db.exec('DROP TRIGGER refuse_archive_projection');
+      const removedArchive = await api.permanentDelete({ id: key });
+      expect(removedArchive).toMatchObject({ success: true });
+      expect(store.readContextUpdateView(generationViews[0].identity).revision).toBe(0);
+      expect(store.readContextUpdateView(generationViews[1].identity)).toEqual(generationViews[1].view);
+      await expect(access(generationViews[0].directory)).rejects.toMatchObject({ code: 'ENOENT' });
+      expect(await readFile(join(generationViews[1].directory, 'snapshot.context-archive.json'), 'utf8')).toBe('fresh-generation');
+      const remainingGenerations = db.prepare('SELECT DISTINCT session_id FROM context_projection_cleanup').all();
+      expect(remainingGenerations).toEqual([{ session_id: 'fresh-generation' }]);
+      expect(await store.enumerateBySession(key)).toHaveLength(1);
+      expect(await readFile(journal, 'utf8')).toContain('fresh legacy owner');
+      replaceSqliteSessionStore(sessionStorePath, {});
+      await writeFile(transcriptPath, '{}');
+      await writeFile(join(sessionsDir, 'sessions.archives.json'), JSON.stringify({ version: 1, entries: [{ sessionKey: key, agentId: 'main', transcriptPath, sessionsJsonSnapshot: { sessionId: 'old-generation' } }] }));
+      const legacyDeleted = await api.permanentDelete({ id: key });
+      expect(legacyDeleted).toMatchObject({ success: true });
+      expect(await store.enumerateBySession(key)).toHaveLength(0);
+      await expect(access(journal)).rejects.toMatchObject({ code: 'ENOENT' });
+      closeSqliteSessionStoreDatabase(sessionStorePath);
+      if (process.env.CLAWX_C03_OUTPUT) {
+        await mkdir(process.env.CLAWX_C03_OUTPUT, { recursive: true });
+        await writeFile(join(process.env.CLAWX_C03_OUTPUT, 'runtime-delete-cascade.json'), JSON.stringify({ driven_by: 'agent', runtimeReceipt: 'fixture', observations: [{ first, retried, residualRows: 0, archiveDirectoryAbsent: true }, { removedArchive, remainingGenerations, freshGenerationPreserved: true, legacyLiveOwnerPreserved: true, legacyDeleted }] }, null, 2));
+      }
+    } finally {
+      vi.mocked(runHostSessionDerivativeCascade).mockResolvedValue({ success: true, removed: [], errors: [], retryable: false });
+      closeOpenClawStateDatabase();
+    }
   });
 
   it('keeps an unverified missing local store as a failure', async () => {

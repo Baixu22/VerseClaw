@@ -1,0 +1,49 @@
+{
+  "schema": "ContextC03C05IndependentAcceptance/v1",
+  "actor": "codex/context-relay-01a21bcc",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "candidateSourceCommit": "819ac7cddb898e0a0d1e2d801c6d2332bcdc14be",
+  "decision": "accepted",
+  "nodes": [
+    "TF-0958",
+    "TF-1010",
+    "TF-0960"
+  ],
+  "basis": {
+    "c03": "Independent reader verified 17 artifacts, 61 sources, original/current reviews and actual Electron deletion receipts on the integrated candidate",
+    "c05": "Independent verifier checked frozen C05 source/artifact hashes, individual tests, review and gap/cost observations; 21 C05 vectors passed again within the integrated 187-test run",
+    "c05Implementation": "Independent reader completed recovery/expand owner code review and accepted actual byte accounting, revocation recheck, idempotency, timeout reservations and source pin binding"
+  },
+  "productScope": "Versioned context editing and bounded readback through existing owners; model request assembly remains C06",
+  "checks": {
+    "rootPassed": 187,
+    "runtimePassed": 53,
+    "electronPassed": 1,
+    "platformSkipped": 1
+  },
+  "notProductDefects": [
+    {
+      "path": "D:\\tmp\\autonomy-context-c05-acceptance-20261127-01a21bcc\\independent-c05.txt",
+      "reason": "Reader lost evidence context after SSE timeouts; did not identify a product defect"
+    },
+    {
+      "path": "D:\\tmp\\autonomy-context-c05-acceptance-20261127-01a21bcc\\independent-c05-final.txt",
+      "reason": "Partial read could not form complete verdict; missing proof is covered by independent receipt verifier and current integration evidence"
+    }
+  ],
+  "reports": [
+    {
+      "path": "independent-c03.txt",
+      "sha256": "138d8d6513c0c1ebfb2d7b11bb0e1589ee44538e19cc41b52cf41d9e8bddd72e"
+    },
+    {
+      "path": "independent-c05-receipts.txt",
+      "sha256": "c81c999afb805ff6629a08bcb324a434b7c840321bf1ea64275f4f00cfc7037f"
+    },
+    {
+      "path": "independent-c05-implementation.txt",
+      "sha256": "12f20ceb1f10b3518f4c1c230511b6ae4dea7de367a2144c3d973c4493ae33cf"
+    }
+  ]
+}

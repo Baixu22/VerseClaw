@@ -1,0 +1,23 @@
+autoreview findings: 5
+[P1] Bind replay scoring to the retained sample and grader
+scripts/run-autonomy-live-adapter.mts:70
+The verification branch never reads the retained sample.json or checks the grader digest against candidate.files. Changing plan.cases[0].oracle to match an incorrect artifact, recomputing the plan digest and its duplicated metadata references, and regenerating analysis/report/integrity can therefore make --verify accept a passing grade while leaving the original sample, wire, Task records and result artifact unchanged. Reconstruct the case oracle, checkpoint and grader binding from those original artifacts before analyzing or exporting.
+
+[P1] Cluster repeated source checkpoints before counting independent pairs
+shared/autonomy-context-experiment.ts:90
+Case admission checks uniqueness only for caller-supplied case and original-task labels. Identical inputDigest/checkpointDigest pairs can be registered repeatedly under different labels; analyzeAutonomyExperiment then counts and bootstraps them as independent tasks. Separate run/request/call identities do not make these repeated tasks independent, so duplicated workloads can satisfy the 26,173-pair floor and artificially narrow the intervals. Reject duplicate source checkpoints or retain their original cluster identity throughout analysis.
+
+[P1] Verify replayed library content against its learned candidate
+scripts/capture-autonomy-policy-acceptance.mts:172
+Replay checks the selected principle's status and candidate-version metadata, but never checks its condition/action/full_content against the source-derived candidate. The temporary owner replay merely saves and reads the supplied principles. Consequently, rewritten library content with matching regenerated manifest/owner digests can retain the original candidate version and pass verification. C13 readTransfer has the same gap and imports that library. Reuse the accepted-principle semantic validation during replay and handoff so altered advice is rejected against the original candidate.
+
+[P2] Honor principle revocation in task-local library reads
+scripts/lib/rsi-candidate-evolution-policy.mjs:340
+After adding and confirming a candidate, archiving its principle does not remove it from this library: read() and add() call readConditionalExperienceCandidate, which validates candidate/source records but never consults the principle lifecycle. Subsequent task-local attempts therefore still receive the revoked advice, although confirmation replay correctly rejects it. Check the existing principle's lifecycle when admitting or reading task-local entries while preserving support for candidates that have never been confirmed.
+
+[P2] Count independently failed actions in repeated-failure diagnostics
+shared/autonomy-context-experiment.ts:315
+Known failures are recorded only when operation.outcome is failure. Both adapters derive that field from whether the tool completed, so successfully writing an incorrect invoice artifact produces outcome=success even when its independent grade fails. Repeating that same incorrect write in the second half consequently reports zero repeated known failures and clears any existing failure signature. Incorporate the independently observed action grade when updating failure history, keeping incomplete grades unknown.
+
+overall: patch is incorrect (0.97)
+The patch retains replay paths that can accept rewritten scoring or library semantics, permits duplicate checkpoints to inflate independent sample counts, and misses revocation and independently graded failures in sibling paths. Findings are based on read-only inspection of the current diff and relevant owners/callers; no tests were run.

@@ -1,0 +1,21 @@
+{
+  "driven_by": "agent",
+  "outputPath": "artifacts/transfer-library.json",
+  "outputDigest": "87cf2a27da53856572caac66db585fd6d9d6423f8d09ea11247a35591f52f405",
+  "expected": {
+    "invoiceIds": [
+      "B",
+      "A"
+    ],
+    "totalMinorUnits": 1100
+  },
+  "rawResult": {
+    "command": "agent-scripted-ledger-operation",
+    "source": "{\"rows\":[[\"A\",900],[\"B\",200]],\"deduplicate\":true,\"implementation\":\"8354bec506edafe67578eea637558b4579918c5709a10b704f02e971517b0feb\"}",
+    "sourceDigest": "951f42838916479d3d914dd9bf16f7df668e1a8703fb339290b61008dc10ce89",
+    "exitCode": 0,
+    "stdout": "{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1100}",
+    "stderr": "",
+    "elapsedMs": 1
+  }
+}

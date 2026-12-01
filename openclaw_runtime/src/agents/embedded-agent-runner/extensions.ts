@@ -2,6 +2,9 @@
  * Builds extension factories available to embedded-agent runtime sessions.
  */
 import { randomUUID } from "node:crypto";
+import type { SourceRefV2 } from "../../runtime-core/knowledge-owner-read.js";
+import type { ContextWorkingViewRuntime } from "./context-working-view-runtime.js";
+import { ContextWorkingViewRejectedError } from "../../context-engine/context-working-view-request.js";
 import { log } from "./logger.js";
 import { normalizeOptionalLowercaseString } from "@openclaw/normalization-core/string-coerce";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
@@ -31,6 +34,11 @@ import { nextRc03ModelCallIndex } from "../../context-engine/rc03-seal-hook.js";
 import { isWorkingMemoryRegatherEnabled } from "../../context-engine/working-memory-regather.js";
 import { resolveInternalContextLadderPolicy } from "../../context-engine/context-ladder.js";
 import type { TurnInjectionChannel } from "../../context-engine/turn-injection-budget.js";
+import {
+  beginTurnInjectionBudget,
+  observeTurnSystemPromptBase,
+  recordPostOrchestratorContribution,
+} from "../../context-engine/turn-injection-budget.js";
 import { dcsObservability } from "../../context-engine/dcs-observability.js";
 import type { BlockStoreApi, ContextBlock, ContextBlockSink } from "../../context-engine/block.js";
 import { BlockStore } from "../../context-engine/block-store.js";
@@ -53,6 +61,7 @@ import { createRuntimeMemoryRuntimeIntegration } from "../../runtime-core/memory
 import type { TrajectoryCapture } from "../../knowledge/sekb/trajectory-capture.js";
 import type { SekbRunIdentity } from "../../knowledge/sekb/types.js";
 import type { EmbeddedSekbRuntime, SekbInstallableAgent } from "./sekb-runtime.js";
+import type { ExperienceRequestExposure } from "../../context-engine/experience-request.js";
 import { installEmbeddedSekbHarnessHooks } from "./sekb-runtime.js";
 import { isSubagentSessionKey } from "../../sessions/session-key-utils.js";
 import { openOpenClawStateDatabase } from "../../state/openclaw-state-db.js";
@@ -247,6 +256,10 @@ export type PrepareEmbeddedContext = (
 ) => Promise<ContextCandidateProjection | undefined>;
 
 function buildContextBlockFactory(params: {
+  validateExperienceCatalog?: (sources: readonly SourceRefV2[]) => Promise<void>;
+  workingView?: Pick<ContextWorkingViewRuntime, "prepare" | "observeProjection">;
+  /** Host Task hydration immediately before the actual model-call seal. */
+  prepareSystemPrompt?: (basePrompt: string) => string;
   sessionId?: string;
   sessionKey?: string;
   workspaceId?: string;
@@ -276,7 +289,9 @@ function buildContextBlockFactory(params: {
     if (currentBlockStore) {
       return currentBlockStore;
     }
-    currentBlockStore = new BlockStore(openOpenClawStateDatabase().db);
+    currentBlockStore = new BlockStore(openOpenClawStateDatabase().db, {
+      sessionKey: params.sessionKey,
+    });
     return currentBlockStore;
   }
   // S1-B: same-attempt tool_result callbacks are serialized in callback-entry
@@ -411,7 +426,7 @@ function buildContextBlockFactory(params: {
   // RC-03: the provider-bound system prompt as it leaves before_agent_start;
   // every sealed model call binds its digest.
   let sealedSystemPrompt: string | undefined;
-  async function finalizeCandidates(
+  async function finalizeCandidatesImpl(
     messages: AgentMessage[],
     options: {
       skipChannels?: TurnInjectionChannel[];
@@ -433,15 +448,22 @@ function buildContextBlockFactory(params: {
       reopenContextCandidateCollection(turnId);
       existingCollection = undefined;
     }
+    if (options.advanceModelCall === true && params.workingView) modelCallIndex += 1;
     if (options.advanceModelCall === true && existingCollection?.diagnostics.finalized) {
       // F-01: this is the next model call of the same attempt. The previous
       // model call's bundle stays frozen; open a fresh collection so Blocks
       // produced by tool results since the last call (working_memory) can
       // enter this call's projection.
       reopenContextCandidateCollection(turnId);
-      modelCallIndex += 1;
+      if (!params.workingView) modelCallIndex += 1;
       existingCollection = undefined;
     }
+    if (params.workingView && options.seal !== false)
+      modelCallIndex = nextRc03ModelCallIndex(
+        params.runId,
+        params.attemptIndex ?? 0,
+        modelCallIndex,
+      );
     if (!existingCollection?.diagnostics.finalized) {
       try {
         await params.prepareToolRegistry?.();
@@ -488,6 +510,10 @@ function buildContextBlockFactory(params: {
         log.warn(`context source preparation failed: ${String(error)}`);
         for (const ref of params.chatKnowledgeRefs ?? []) deniedKnowledgeRefs.add(ref.refId);
       }
+      if (messages.length && params.workingView) {
+        const candidate = await params.workingView.prepare(messages, modelCallIndex);
+        if (candidate) collectContextCandidate(turnId, candidate, { mode: "enforce" });
+      }
     }
     if (options.seal !== false) {
       modelCallIndex = nextRc03ModelCallIndex(
@@ -497,6 +523,17 @@ function buildContextBlockFactory(params: {
       );
     }
     messages = stripDeniedKnowledgeMessages(messages);
+    if (options.seal !== false && params.prepareSystemPrompt) {
+      sealedSystemPrompt = params.prepareSystemPrompt(sealedSystemPrompt ?? "");
+      const ledger = beginTurnInjectionBudget({ turnId });
+      const marker = sealedSystemPrompt.lastIndexOf("\n<PERSISTENT_TASK_CONTRACT>\n");
+      recordPostOrchestratorContribution(
+        ledger,
+        "persistent-task-contract",
+        marker < 0 ? 0 : sealedSystemPrompt.length - marker,
+      );
+      observeTurnSystemPromptBase(ledger, sealedSystemPrompt);
+    }
     const finalized = finalizeContextOrchestratorTurn({
       turnId,
       messages,
@@ -512,6 +549,12 @@ function buildContextBlockFactory(params: {
       // ledger before the projection charges the lower-precedence CVK addition.
       dcsProjectionEnabled: hasContextBlockProjection(params.projectionFlags),
     });
+    await params.validateExperienceCatalog?.(
+      (finalized.projection.retainedEvidence?.units ?? []).flatMap(unit =>
+        unit.citations.map(citation => citation.sourceRef)
+          .filter(source => source.domain === "experience" && source.authorityId === "sekb")),
+    );
+    params.workingView?.observeProjection(finalized.projection.messageReplacement?.workingView);
     for (const ref of currentKnowledgeRefs) {
       const prefix = `[Knowledge reference: ${ref.title} (${ref.lookup})]`;
       const projected = finalized.projection.messages.flatMap((message) =>
@@ -549,6 +592,14 @@ function buildContextBlockFactory(params: {
       dcsObservability.recordCvkSystemPromptAddition(cvkChars);
     }
     return finalized;
+  }
+  async function finalizeCandidates(...args: Parameters<typeof finalizeCandidatesImpl>) {
+    try {
+      return await finalizeCandidatesImpl(...args);
+    } catch (error) {
+      if (!params.workingView || error instanceof ContextWorkingViewRejectedError) throw error;
+      throw new ContextWorkingViewRejectedError(error);
+    }
   }
   // The runner needs the same admitted projection for its overflow precheck,
   // after orphan repair but before prompt submission. Later events reuse it.
@@ -624,8 +675,13 @@ function buildContextBlockFactory(params: {
         if (!sessionId) return undefined;
         // F-01: this pass only derives the system-prompt addition. Its empty
         // message list is never sent, so no ContextBundle is sealed for it.
-        const finalized = await finalizeCandidates([], { seal: false });
-        const addition = finalized?.projection.systemPromptAddition;
+        const prepared =
+          params.workingView &&
+          getContextOrchestratorCollection(params.injectionTurnId!)?.projection;
+        // Eager history preparation may already have cached a replacement. This
+        // system-only phase must not consume that history against an empty array.
+        const projection = prepared || (await finalizeCandidates([], { seal: false }))?.projection;
+        const addition = projection?.systemPromptAddition;
         const base = recordFromUnknown(event).systemPrompt;
         if (!addition) {
           sealedSystemPrompt = typeof base === "string" ? base : undefined;
@@ -673,7 +729,7 @@ function buildContextBlockFactory(params: {
         const finalized = await finalizeCandidates(messages as AgentMessage[], {
           advanceModelCall: !isFirstContextCall,
           ...(!isFirstContextCall ? { skipChannels: nextSkipChannels } : {}),
-          priorDedupKeys: regatherEnabled ? injectedDedupKeys : undefined,
+          priorDedupKeys: regatherEnabled || params.workingView ? injectedDedupKeys : undefined,
         });
         return { messages: finalized?.messages ?? messages };
       }
@@ -958,6 +1014,7 @@ function buildTaskStateFactory(params: {
  * agent_end) that other DCS factories use. Disabled by default.
  */
 function buildSekbFactory(params: {
+  experienceRequestExposure?: () => readonly ExperienceRequestExposure[];
   chatKnowledgeRefs?: ResolvedChatKnowledgeRef[];
   injectionTurnId?: string;
   attemptIndex?: number;
@@ -1012,11 +1069,17 @@ function buildSekbFactory(params: {
                   ) ?? [],
               )
         : undefined,
+      params.experienceRequestExposure,
     );
   };
 }
 
 export function buildEmbeddedExtensionFactories(params: {
+  validateExperienceCatalog?: (sources: readonly SourceRefV2[]) => Promise<void>;
+  experienceRequestExposure?: () => readonly ExperienceRequestExposure[];
+  workingView?: Pick<ContextWorkingViewRuntime, "prepare" | "observeProjection">;
+  /** Host Task hydration immediately before the actual model-call seal. */
+  prepareSystemPrompt?: (basePrompt: string) => string;
   cfg: OpenClawConfig | undefined;
   sessionManager: SessionManager;
   workspaceDir?: string;

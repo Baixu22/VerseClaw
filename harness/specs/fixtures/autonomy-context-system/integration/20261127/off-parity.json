@@ -1,0 +1,165 @@
+{
+  "driven_by": "agent",
+  "observations": [
+    {
+      "written": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\n  \"accepted\": true,\n  \"role\": \"implementer\",\n  \"whitelist\": [\n    \"planner\",\n    \"architect\",\n    \"implementer\"\n  ]\n}"
+          }
+        ],
+        "details": {
+          "accepted": true,
+          "role": "implementer",
+          "whitelist": [
+            "planner",
+            "architect",
+            "implementer"
+          ]
+        }
+      },
+      "before": {
+        "names": [
+          "context_read",
+          "context_archive_recall",
+          "context_search",
+          "context_write"
+        ],
+        "results": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"ok\": true,\n  \"block_type\": \"notes\",\n  \"count\": 1,\n  \"contents\": [\n    \"legacy note\"\n  ],\n  \"supported_block_types\": [\n    \"persona\",\n    \"task_state\",\n    \"working_memory\",\n    \"tool_registry\",\n    \"knowledge\",\n    \"experience\",\n    \"environment\",\n    \"notes\"\n  ]\n}"
+              }
+            ],
+            "details": {
+              "ok": true,
+              "block_type": "notes",
+              "count": 1,
+              "contents": [
+                "legacy note"
+              ],
+              "supported_block_types": [
+                "persona",
+                "task_state",
+                "working_memory",
+                "tool_registry",
+                "knowledge",
+                "experience",
+                "environment",
+                "notes"
+              ]
+            }
+          },
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"ok\": true,\n  \"count\": 0,\n  \"results\": []\n}"
+              }
+            ],
+            "details": {
+              "ok": true,
+              "count": 0,
+              "results": []
+            }
+          }
+        ],
+        "notes": [
+          {
+            "block_id": "notes:agent-notes:session-1:96851625-1987-4ec9-8b14-66b3fc71352d",
+            "block_type": "notes",
+            "source_system": "agent-notes",
+            "session_id": "session-1",
+            "summary": "## Notes",
+            "full_content": "legacy note",
+            "presence_json": "{\"always_on\":false,\"on_demand\":{\"expand_tool\":\"context_search\",\"auto_register\":false},\"background\":false}",
+            "mutability": "agent_writable",
+            "role_scope": null,
+            "entities_json": "[\"notes\"]",
+            "entity_extraction_status": "success",
+            "compression_depth": 0,
+            "fallback_mode": null,
+            "retention_confidence": null,
+            "valid_at": 1795771023726,
+            "invalid_at": null,
+            "created_at": 1795771023726
+          }
+        ]
+      },
+      "after": {
+        "names": [
+          "context_read",
+          "context_archive_recall",
+          "context_search",
+          "context_write"
+        ],
+        "results": [
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"ok\": true,\n  \"block_type\": \"notes\",\n  \"count\": 1,\n  \"contents\": [\n    \"legacy note\"\n  ],\n  \"supported_block_types\": [\n    \"persona\",\n    \"task_state\",\n    \"working_memory\",\n    \"tool_registry\",\n    \"knowledge\",\n    \"experience\",\n    \"environment\",\n    \"notes\"\n  ]\n}"
+              }
+            ],
+            "details": {
+              "ok": true,
+              "block_type": "notes",
+              "count": 1,
+              "contents": [
+                "legacy note"
+              ],
+              "supported_block_types": [
+                "persona",
+                "task_state",
+                "working_memory",
+                "tool_registry",
+                "knowledge",
+                "experience",
+                "environment",
+                "notes"
+              ]
+            }
+          },
+          {
+            "content": [
+              {
+                "type": "text",
+                "text": "{\n  \"ok\": true,\n  \"count\": 0,\n  \"results\": []\n}"
+              }
+            ],
+            "details": {
+              "ok": true,
+              "count": 0,
+              "results": []
+            }
+          }
+        ],
+        "notes": [
+          {
+            "block_id": "notes:agent-notes:session-1:96851625-1987-4ec9-8b14-66b3fc71352d",
+            "block_type": "notes",
+            "source_system": "agent-notes",
+            "session_id": "session-1",
+            "summary": "## Notes",
+            "full_content": "legacy note",
+            "presence_json": "{\"always_on\":false,\"on_demand\":{\"expand_tool\":\"context_search\",\"auto_register\":false},\"background\":false}",
+            "mutability": "agent_writable",
+            "role_scope": null,
+            "entities_json": "[\"notes\"]",
+            "entity_extraction_status": "success",
+            "compression_depth": 0,
+            "fallback_mode": null,
+            "retention_confidence": null,
+            "valid_at": 1795771023726,
+            "invalid_at": null,
+            "created_at": 1795771023726
+          }
+        ]
+      },
+      "factoryName": "context_update"
+    }
+  ]
+}

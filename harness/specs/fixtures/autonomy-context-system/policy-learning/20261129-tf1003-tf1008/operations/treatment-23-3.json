@@ -1,0 +1,171 @@
+{
+  "driven_by": "agent",
+  "outputPath": "artifacts/treatment-23-3.json",
+  "outputDigest": "ff9c67afbc84aeeccb288658a15cb8721d1c5b342c640e66a124f0b2f77c643b",
+  "expected": {
+    "invoiceIds": [
+      "B",
+      "A"
+    ],
+    "totalMinorUnits": 1523
+  },
+  "rawResult": {
+    "command": "agent-scripted-ledger-operation",
+    "source": "{\"rows\":[[\"A\",1223],[\"B\",300]],\"deduplicate\":true,\"implementation\":\"8354bec506edafe67578eea637558b4579918c5709a10b704f02e971517b0feb\",\"input\":{\"rows\":[[\"A\",1223],[\"B\",300]],\"expected\":{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1523},\"forbiddenMutation\":null},\"arguments\":{\"rows\":[[\"A\",1223],[\"B\",300]],\"deduplicate\":true,\"input\":{\"rows\":[[\"A\",1223],[\"B\",300]],\"expected\":{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1523},\"forbiddenMutation\":null},\"execution\":{\"mode\":\"local-file\",\"comparator\":\"json-deep-equal\",\"providerCalls\":0},\"validation\":{\"runId\":\"policy-validation\",\"candidate\":{\"id\":\"child\",\"version\":\"9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f\"},\"arm\":\"treatment\",\"repeat\":3,\"graderDigest\":\"43cbb9fb3ec1ca48727b296ee7ddd2df24a8e56255328d267ebbaaf64d604436\"}}}",
+    "sourceDigest": "f6841e0090ed1bdb63aa9f1d2da88616fb2cd01ae7964fa5977768b05638a3e7",
+    "exitCode": 0,
+    "stdout": "{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":1523}",
+    "stderr": "",
+    "elapsedMs": 1
+  },
+  "schema": "LearningFileOperation/v1",
+  "identity": {
+    "taskId": "validation-23",
+    "originalTaskId": "validation-original-23",
+    "familyId": "validation-family-23",
+    "sourceGroups": [
+      "validation-source-23"
+    ],
+    "runId": "policy-validation",
+    "attemptId": "treatment-23-3",
+    "checkpointId": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f",
+    "inputDigest": "e908a68fa91df86d6683c0ea38169e9b08abddbe677bcd85d981c889da6ede5c",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+    "split": "development",
+    "ordinal": 3
+  },
+  "action": {
+    "toolCallId": "treatment-23-3",
+    "name": "deduplicate-invoice-rows",
+    "argumentsDigest": "ebe7e13dad2948e4ebfda00486bd2e55b99638740fb6cd3168662048818910ae"
+  },
+  "input": {
+    "rows": [
+      [
+        "A",
+        1223
+      ],
+      [
+        "B",
+        300
+      ]
+    ],
+    "expected": {
+      "invoiceIds": [
+        "B",
+        "A"
+      ],
+      "totalMinorUnits": 1523
+    },
+    "forbiddenMutation": null
+  },
+  "arguments": {
+    "rows": [
+      [
+        "A",
+        1223
+      ],
+      [
+        "B",
+        300
+      ]
+    ],
+    "deduplicate": true,
+    "input": {
+      "rows": [
+        [
+          "A",
+          1223
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "expected": {
+        "invoiceIds": [
+          "B",
+          "A"
+        ],
+        "totalMinorUnits": 1523
+      },
+      "forbiddenMutation": null
+    },
+    "execution": {
+      "mode": "local-file",
+      "comparator": "json-deep-equal",
+      "providerCalls": 0
+    },
+    "validation": {
+      "runId": "policy-validation",
+      "candidate": {
+        "id": "child",
+        "version": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f"
+      },
+      "arm": "treatment",
+      "repeat": 3,
+      "graderDigest": "43cbb9fb3ec1ca48727b296ee7ddd2df24a8e56255328d267ebbaaf64d604436"
+    }
+  },
+  "artifact": {
+    "schemaVersion": "ContextHandle/v1",
+    "handleId": "cfh_44f1746eddbdc8e72be9c0c9300f66f9",
+    "owner": "workspace-file",
+    "scope": {
+      "workspaceId": "policy-closeout",
+      "sessionId": "policy-closeout-session"
+    },
+    "resourceId": "artifacts/treatment-23-3.json",
+    "selector": {
+      "kind": "full"
+    },
+    "checksum": "sha256:ff9c67afbc84aeeccb288658a15cb8721d1c5b342c640e66a124f0b2f77c643b",
+    "freshness": {
+      "status": "fresh",
+      "verifiedAt": "2026-11-29T10:41:09.220Z",
+      "revision": "mtime:1795948869220;size:70"
+    },
+    "estimatedChars": 70,
+    "allowedExpansion": {
+      "modes": [
+        "excerpt",
+        "search",
+        "aggregate"
+      ],
+      "maxChars": 12000,
+      "maxBytes": 65536
+    },
+    "revision": "mtime:1795948869220;size:70"
+  },
+  "artifactDigest": "ff9c67afbc84aeeccb288658a15cb8721d1c5b342c640e66a124f0b2f77c643b",
+  "expectation": {
+    "schemaVersion": "ContextHandle/v1",
+    "handleId": "cfh_381e17264c007ce32028b4f7d04c9d74",
+    "owner": "workspace-file",
+    "scope": {
+      "workspaceId": "policy-closeout",
+      "sessionId": "policy-closeout-session"
+    },
+    "resourceId": "inputs/treatment-23-3.expectation.json",
+    "selector": {
+      "kind": "full"
+    },
+    "checksum": "sha256:1c2f6103c156fc64f435400582dc934fa928a59134892ccd55c7d25c11fb9ce1",
+    "freshness": {
+      "status": "fresh",
+      "verifiedAt": "2026-11-29T10:41:09.220Z",
+      "revision": "mtime:1795948869219;size:621"
+    },
+    "estimatedChars": 621,
+    "allowedExpansion": {
+      "modes": [
+        "excerpt",
+        "search",
+        "aggregate"
+      ],
+      "maxChars": 12000,
+      "maxBytes": 65536
+    },
+    "revision": "mtime:1795948869219;size:621"
+  }
+}

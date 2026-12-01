@@ -30,6 +30,15 @@ import { taskSimilarity } from "./recognition.js";
 import { nextReadyPlanChild, TASK_DELEGATION_DISPATCH_TOOLS } from './types.js';
 import { retainTaskArtifact, readRetainedTaskArtifact, type TaskArtifactReference, type TaskArtifactRetentionReceipt } from './artifact-retention.js';
 import type { TaskMaterialObservation, TaskModelCall, TaskModelUsage, TaskTraceEvent, TaskTraceSnapshot } from './trace.js';
+import {
+  CONTEXT_MAINTENANCE_LIMITS,
+  type TaskContextReadbackAccounting,
+  type TaskContextReadbackAdmitter,
+  type TaskContextReadbackOutcome,
+  type TaskContextReadbackReceipt,
+  type TaskContextReadbackRequest,
+  type TaskContextReadbackResult,
+} from './context-readback.js';
 import { MATERIAL_SCAN_LIMIT, materialReference, materialSource, parseSessionCollaborationMaterial,
   canReadMaterial, equalMaterialRef, parseMaterialReference, type SessionCollaborationMaterial,
   type SessionCollaborationMaterialRef, type SessionCollaborationMaterialStatus } from '../types/session-collaboration-material.js';
@@ -2099,6 +2108,125 @@ export class TaskSystemStore {
       return receipt;
     }));
   }
+  private contextReadbackReceipts(taskNodeId: TaskId): TaskContextReadbackReceipt[] {
+    this.assertReadCurrent();
+    const rows = this.db.prepare(
+      "SELECT kind,json FROM task_events WHERE task_id=? AND kind IN ('context_readback_admitted','context_readback_settled') ORDER BY seq",
+    ).all(taskNodeId) as Array<{ kind: string; json: string }>;
+    const receipts = new Map<string, TaskContextReadbackReceipt>();
+    for (const row of rows) {
+      const value = JSON.parse(row.json) as TaskContextReadbackReceipt;
+      if (value.schema !== "TaskContextReadbackReceipt/v1" || value.credential?.taskNodeId !== taskNodeId ||
+          !Number.isSafeInteger(value.requestedBytes) || value.requestedBytes < 1 ||
+          value.requestedBytes > CONTEXT_MAINTENANCE_LIMITS.readbackBytesMax ||
+          !/^gap_[a-f0-9]{64}$/.test(value.gapId) || typeof value.requestId !== "string" || !value.requestId ||
+          (value.outcome && (!Number.isSafeInteger(value.outcome.byteCount) || value.outcome.byteCount < 0 ||
+            value.outcome.byteCount > value.requestedBytes))) throw new Error("TASK_CONTEXT_READBACK_HISTORY_INVALID");
+      if (row.kind === "context_readback_admitted") {
+        if (receipts.has(value.requestId) || value.outcome) throw new Error("TASK_CONTEXT_READBACK_HISTORY_INVALID");
+        receipts.set(value.requestId, value);
+      } else {
+        const previous = receipts.get(value.requestId);
+        const { outcome: _outcome, settledAt: _settledAt, ...admission } = value;
+        if (!previous || previous.outcome || !value.outcome || JSON.stringify(admission) !== JSON.stringify(previous))
+          throw new Error("TASK_CONTEXT_READBACK_HISTORY_INVALID");
+        receipts.set(value.requestId, value);
+      }
+    }
+    return [...receipts.values()];
+  }
+
+  /** Readback metadata consumes budget without declaring a tool's effects complete. */
+  reserveContextReadback(
+    credential: TaskCredential,
+    request: TaskContextReadbackRequest,
+    admit: TaskContextReadbackAdmitter,
+  ): TaskContextReadbackResult {
+    text(request.requestId, "CONTEXT_READBACK_ID", 200);
+    if (Object.keys(request).some(key => !["requestId", "gapId", "taskRevision", "maxBytes"].includes(key)))
+      throw new Error("TASK_CONTEXT_READBACK_REQUEST_INVALID");
+    if (!/^gap_[a-f0-9]{64}$/.test(request.gapId)) throw new Error("TASK_CONTEXT_GAP_ID_INVALID");
+    if (!Number.isSafeInteger(request.taskRevision) || request.taskRevision < 1 ||
+        !Number.isSafeInteger(request.maxBytes) || request.maxBytes < 1 ||
+        request.maxBytes > CONTEXT_MAINTENANCE_LIMITS.readbackBytesMax) throw new Error("TASK_CONTEXT_READBACK_LIMIT_INVALID");
+    return this.transaction((): TaskContextReadbackResult => {
+      const view = this.assertOwner(credential);
+      if (view.contract.revision !== request.taskRevision) return { accepted: false, reason: "task_revision_changed" };
+      if (view.contract.state !== "doing") return { accepted: false, reason: "task_not_running" };
+      if (view.pendingOperations) return { accepted: false, reason: "task_effects_pending" };
+      const key = `context-readback:${credential.taskNodeId}:${request.requestId}`;
+      const payload = { ...request, credential: credentialIdentity(credential), taskDigest: view.contract.digest };
+      const prior = this.read<TaskContextReadbackReceipt>("SELECT result AS json FROM task_requests WHERE id=?", key);
+      if (prior) {
+        const recorded = this.request(key, payload, () => prior);
+        const settled = this.read<TaskContextReadbackReceipt>("SELECT result AS json FROM task_requests WHERE id=?", `${key}:settled`);
+        return { accepted: true, duplicate: true, receipt: structuredClone(settled ?? recorded) };
+      }
+      const receipts = this.contextReadbackReceipts(credential.taskNodeId);
+      // An interrupted read retains its reserved bytes; restart never makes it free.
+      const accounting: TaskContextReadbackAccounting = {
+        calls: receipts.length,
+        sameGapCalls: receipts.filter(receipt => receipt.gapId === request.gapId).length,
+        bytesUsedOrReserved: receipts.reduce((total, receipt) => total + (receipt.outcome?.byteCount ?? receipt.requestedBytes), 0),
+        pendingCalls: receipts.filter(receipt => !receipt.outcome).length,
+      };
+      if (accounting.sameGapCalls >= CONTEXT_MAINTENANCE_LIMITS.sameGapReadbacksMax ||
+          accounting.bytesUsedOrReserved + request.maxBytes > CONTEXT_MAINTENANCE_LIMITS.readbackBytesMax)
+        return { accepted: false, reason: "readback_budget_exceeded" };
+      // Count peer admissions and reread the resource/permission owner in one transaction.
+      const admission = admit(Object.freeze(accounting));
+      if (admission.allowed !== true) return { accepted: false, reason: admission.reason ?? "owner_admission_refused" };
+      text(admission.ownerRef, "CONTEXT_READBACK_BUDGET_OWNER", 512);
+      const current = this.assertOwner(credential);
+      if (current.contract.revision !== request.taskRevision || current.contract.digest !== view.contract.digest)
+        return { accepted: false, reason: "task_revision_changed" };
+      const receipt: TaskContextReadbackReceipt = {
+        schema: "TaskContextReadbackReceipt/v1",
+        requestId: request.requestId,
+        gapId: request.gapId,
+        credential: credentialIdentity(credential),
+        taskRevision: view.contract.revision,
+        taskDigest: view.contract.digest,
+        requestedBytes: request.maxBytes,
+        admittedAt: this.now(),
+        budgetOwnerRef: admission.ownerRef,
+      };
+      const recorded = this.request(key, payload, () => {
+        this.event(credential.taskNodeId, "context_readback_admitted", receipt);
+        return receipt;
+      });
+      return { accepted: true, duplicate: false, receipt: structuredClone(recorded) };
+    });
+  }
+
+  settleContextReadback(
+    credential: TaskCredential,
+    requestId: string,
+    outcome: TaskContextReadbackOutcome,
+  ): TaskContextReadbackReceipt {
+    text(requestId, "CONTEXT_READBACK_ID", 200);
+    if (!["read", "partial", "failed"].includes(outcome.status) ||
+        !Number.isSafeInteger(outcome.byteCount) || outcome.byteCount < 0 ||
+        !Number.isFinite(outcome.elapsedMs) || outcome.elapsedMs < 0 ||
+        (outcome.contentDigest !== null && !/^sha256:[a-f0-9]{64}$/.test(outcome.contentDigest)) ||
+        !Array.isArray(outcome.diagnosticCodes) || outcome.diagnosticCodes.length > 16 ||
+        outcome.diagnosticCodes.some(code => typeof code !== "string" || !/^[a-z0-9_-]{1,64}$/.test(code)))
+      throw new Error("TASK_CONTEXT_READBACK_OUTCOME_INVALID");
+    return this.transaction(() => {
+      this.assertOwner(credential, true);
+      const key = `context-readback:${credential.taskNodeId}:${requestId}`;
+      const receipt = this.read<TaskContextReadbackReceipt>("SELECT result AS json FROM task_requests WHERE id=?", key);
+      if (!receipt || JSON.stringify(receipt.credential) !== JSON.stringify(credentialIdentity(credential)))
+        throw new Error("TASK_CONTEXT_READBACK_REQUIRED");
+      if (outcome.byteCount > receipt.requestedBytes) throw new Error("TASK_CONTEXT_READBACK_RESULT_TOO_LARGE");
+      const settled = { ...receipt, outcome: structuredClone(outcome), settledAt: this.now() };
+      return this.request(`${key}:settled`, { credential: credentialIdentity(credential), requestId, outcome }, () => {
+        this.event(credential.taskNodeId, "context_readback_settled", settled);
+        return settled;
+      });
+    });
+  }
+
   beginOperation(credential: TaskCredential, operationId: string, kind: string): void {
     this.transaction(() => {
       const view = this.assertOwner(credential);

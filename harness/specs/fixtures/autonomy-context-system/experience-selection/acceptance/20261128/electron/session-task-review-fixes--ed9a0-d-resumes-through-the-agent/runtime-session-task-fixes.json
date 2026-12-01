@@ -1,0 +1,601 @@
+{
+  "driven_by": "agent",
+  "actor": "session-task-fixes-electron",
+  "provider": "local-scripted",
+  "status": "passed",
+  "activeBeforeCancel": {
+    "success": true,
+    "tasks": [
+      {
+        "contract": {
+          "objective": "Review model cancellation",
+          "constraints": [],
+          "acceptance": [
+            {
+              "id": "file",
+              "description": "Expected file",
+              "verification": {
+                "kind": "file-sha256",
+                "path": "cancel.txt",
+                "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+              }
+            }
+          ],
+          "target": "cancel.txt",
+          "dependencies": [],
+          "origin": {
+            "source": "host-task-api",
+            "requestId": "cancel-contract"
+          },
+          "taskNodeId": "2ebe3ccf-353b-45ff-8135-5123ea2b6c6c",
+          "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+          "revision": 1,
+          "digest": "aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754",
+          "state": "doing",
+          "createdAt": 1795870941572,
+          "updatedAt": 1795870947593
+        },
+        "claim": {
+          "taskNodeId": "2ebe3ccf-353b-45ff-8135-5123ea2b6c6c",
+          "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+          "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+          "epoch": 1,
+          "attemptId": "b5e74f2a-16ec-4b2d-823c-88b5819bfd22",
+          "worktree": "d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace",
+          "contractRevision": 1,
+          "expiresAt": 1795871067593,
+          "state": "active"
+        },
+        "checkpoint": null,
+        "pendingOperations": 0,
+        "pendingOperationDetails": [],
+        "childTaskNodeIds": []
+      }
+    ]
+  },
+  "gitAfterBootstrap": {
+    "success": true,
+    "status": {
+      "isRepository": false,
+      "workspaceRoot": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r2\\test-results\\session-task-review-fixes--ed9a0-d-resumes-through-the-agent\\sdk-workspace",
+      "ahead": 0,
+      "behind": 0,
+      "clean": true,
+      "hasConflicts": false,
+      "changes": [],
+      "stagedCount": 0,
+      "unstagedCount": 0,
+      "untrackedCount": 0,
+      "conflictedCount": 0,
+      "error": "Active workspace is not a Git repository"
+    }
+  },
+  "cancel": {
+    "session": {
+      "key": "agent:main:session-1795870928643-reviewruntime",
+      "kind": "direct",
+      "label": "Review runtime coordinator",
+      "displayName": "Review runtime coordinator",
+      "chatType": "direct",
+      "origin": {
+        "label": "Verse Claw",
+        "provider": "webchat",
+        "surface": "webchat",
+        "chatType": "direct"
+      },
+      "updatedAt": 1795870949107,
+      "sessionId": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+      "systemSent": true,
+      "abortedLastRun": true,
+      "thinkingLevels": [
+        {
+          "id": "off",
+          "label": "off"
+        },
+        {
+          "id": "minimal",
+          "label": "minimal"
+        },
+        {
+          "id": "low",
+          "label": "low"
+        },
+        {
+          "id": "medium",
+          "label": "medium"
+        },
+        {
+          "id": "high",
+          "label": "high"
+        }
+      ],
+      "thinkingOptions": [
+        "off",
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "thinkingDefault": "medium",
+      "inputTokens": 120,
+      "outputTokens": 30,
+      "totalTokens": 120,
+      "totalTokensFresh": true,
+      "estimatedCostUsd": 0,
+      "status": "killed",
+      "startedAt": 1795870947339,
+      "endedAt": 1795870948950,
+      "runtimeMs": 1611,
+      "modelProvider": "custom-sessionc",
+      "model": "mock-coder",
+      "agentRuntime": {
+        "id": "auto",
+        "source": "implicit"
+      },
+      "contextTokens": 128000,
+      "deliveryContext": {
+        "channel": "webchat"
+      },
+      "lastChannel": "webchat",
+      "hasActiveRun": false
+    }
+  },
+  "archiveReceipt": {
+    "success": true,
+    "operationId": "a7858715-1190-40d9-8d23-a886905e59c6",
+    "sessionId": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+    "expectedSessionId": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+    "resourceReclamation": {
+      "schema": "LongSessionResourceReclamation/v1",
+      "action": "session-archive",
+      "scope": {
+        "workspaceId": "review-runtime",
+        "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+        "expectedSessionId": "3c23d5d0-a1da-49f4-a1ef-c72effc26452"
+      },
+      "generatedAt": "2026-11-28T13:02:29.396Z",
+      "owners": [
+        {
+          "kind": "terminal",
+          "owner": "TerminalSessionManager",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "action does not close terminals; keep_on_leave preserved"
+        },
+        {
+          "kind": "browser",
+          "owner": "HostAgentBrowserService",
+          "outcome": "not-owned",
+          "authority": "observed",
+          "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "action does not close browser sessions"
+        },
+        {
+          "kind": "background-port",
+          "owner": "ResourceTracker",
+          "outcome": "not-owned",
+          "authority": "observed",
+          "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "action does not stop managed ports"
+        },
+        {
+          "kind": "worktree",
+          "owner": "WorktreeService",
+          "outcome": "not-owned",
+          "authority": "observed",
+          "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "action preserves worktrees"
+        },
+        {
+          "kind": "admission-permit",
+          "owner": "SessionAdmissionRegistry",
+          "outcome": "not-owned",
+          "authority": "managed",
+          "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+          "attempted": 0,
+          "reclaimed": 0,
+          "kept": 0,
+          "detail": "runtime canonical finalizer completed the admission fence/drain for this generation"
+        }
+      ],
+      "activeResidue": 0,
+      "keptOnLeave": 0,
+      "recoveryRequired": false,
+      "recoveryId": null,
+      "retryable": false
+    }
+  },
+  "restoreReceipt": {
+    "success": true,
+    "operationId": "9af7d9f9-2afb-47ef-af00-78dc65cda420",
+    "sessionId": "5a514892-148b-470c-8e77-73c5438c8865",
+    "expectedSessionId": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+    "previousSessionId": "3c23d5d0-a1da-49f4-a1ef-c72effc26452"
+  },
+  "historyResult": "{\n  \"sessionKey\": \"agent:main:dashboard:60119189-e7a0-4210-9998-93980035ff9f\",\n  \"messages\": [\n    {\n      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"toolCall\",\n          \"id\": \"start-cancel\",\n          \"name\": \"task_control\",\n          \"arguments\": {\n            \"action\": \"start\",\n            \"requestId\": \"review-cancel\",\n            \"taskNodeId\": \"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\"\n          }\n        }\n      ],\n      \"api\": \"openai-completions\",\n      \"provider\": \"custom-sessionc\",\n      \"model\": \"mock-coder\",\n      \"stopReason\": \"toolUse\",\n      \"timestamp\": 1795870947450,\n      \"__openclaw\": {\n        \"id\": \"96b8d940\",\n        \"recordTimestampMs\": 1795870947533,\n        \"seq\": 2\n      }\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": [],\n      \"api\": \"openai-completions\",\n      \"provider\": \"custom-sessionc\",\n      \"model\": \"mock-coder\",\n      \"stopReason\": \"aborted\",\n      \"timestamp\": 1795870947906,\n      \"errorMessage\": \"Request was aborted.\",\n      \"__openclaw\": {\n        \"id\": \"7968ce8f\",\n        \"recordTimestampMs\": 1795870948930,\n        \"seq\": 4\n      }\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"REVIEW-READ-HISTORY\",\n      \"timestamp\": 1795870949960,\n      \"idempotencyKey\": \"review-reader-turn:user\",\n      \"__openclaw\": {\n        \"id\": \"02469983\",\n        \"recordTimestampMs\": 1795870950383,\n        \"seq\": 5\n      }\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"toolCall\",\n          \"id\": \"historyquery\",\n          \"name\": \"sessions_history\",\n          \"arguments\": {\n            \"sessionKey\": \"agent:main:dashboard:60119189-e7a0-4210-9998-93980035ff9f\",\n            \"limit\": 5\n          }\n        }\n      ],\n      \"api\": \"openai-completions\",\n      \"provider\": \"custom-sessionc\",\n      \"model\": \"mock-coder\",\n      \"stopReason\": \"toolUse\",\n      \"timestamp\": 1795870950479,\n      \"__openclaw\": {\n        \"id\": \"25dc9889\",\n        \"recordTimestampMs\": 1795870950522,\n        \"seq\": 6\n      }\n    }\n  ],\n  \"truncated\": true,\n  \"droppedMessages\": false,\n  \"contentTruncated\": true,\n  \"contentRedacted\": false,\n  \"bytes\": 1262\n}",
+  "restore": {
+    "success": true,
+    "task": {
+      "contract": {
+        "objective": "Review restored agent execution",
+        "constraints": [],
+        "acceptance": [
+          {
+            "id": "file",
+            "description": "Resumed artifact",
+            "verification": {
+              "kind": "file-sha256",
+              "path": "resumed.txt",
+              "sha256": "a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773"
+            }
+          }
+        ],
+        "target": "resumed.txt",
+        "dependencies": [],
+        "origin": {
+          "source": "host-task-api",
+          "requestId": "restore-goal"
+        },
+        "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+        "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+        "revision": 1,
+        "digest": "ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec",
+        "state": "doing",
+        "createdAt": 1795870949213,
+        "updatedAt": 1795870949570
+      },
+      "claim": {
+        "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+        "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+        "generation": "5a514892-148b-470c-8e77-73c5438c8865",
+        "epoch": 2,
+        "attemptId": "853063bf-f96c-4ae3-b03e-f261e72be16b",
+        "worktree": "d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace",
+        "contractRevision": 1,
+        "expiresAt": 1795871069569,
+        "state": "active"
+      },
+      "checkpoint": null,
+      "pendingOperations": 0,
+      "pendingOperationDetails": [],
+      "childTaskNodeIds": []
+    },
+    "children": [],
+    "verificationReceipts": []
+  },
+  "reader": {
+    "success": true,
+    "task": {
+      "contract": {
+        "objective": "Review restored agent execution",
+        "constraints": [],
+        "acceptance": [
+          {
+            "id": "file",
+            "description": "Resumed artifact",
+            "verification": {
+              "kind": "file-sha256",
+              "path": "resumed.txt",
+              "sha256": "a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773"
+            }
+          }
+        ],
+        "target": "resumed.txt",
+        "dependencies": [],
+        "origin": {
+          "source": "host-task-api",
+          "requestId": "restore-goal"
+        },
+        "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+        "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+        "revision": 1,
+        "digest": "ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec",
+        "state": "paused",
+        "createdAt": 1795870949213,
+        "updatedAt": 1795870949705
+      },
+      "claim": {
+        "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+        "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+        "generation": "5a514892-148b-470c-8e77-73c5438c8865",
+        "epoch": 3,
+        "attemptId": "853063bf-f96c-4ae3-b03e-f261e72be16b",
+        "worktree": "d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace",
+        "contractRevision": 1,
+        "expiresAt": 1795871069569,
+        "state": "paused"
+      },
+      "checkpoint": null,
+      "pendingOperations": 0,
+      "pendingOperationDetails": [],
+      "childTaskNodeIds": [],
+      "referenceOnly": true
+    },
+    "children": [],
+    "verificationReceipts": []
+  },
+  "providerLog": [
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Sender (untrusted metadata):\n``",
+      "toolResults": {},
+      "issued": "start-cancel"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Sender (untrusted metadata):\n``",
+      "toolResults": {
+        "startcancel": "{\"contract\":{\"objective\":\"Review model cancellation\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Expected file\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"cancel.txt\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"target\":\"cancel.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"cancel-contract\"},\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754\",\"state\":\"doing\",\"createdAt\":1795870941572,\"updatedAt\":1795870947593},\"claim\":{\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"3c23d5d0-a1da-49f4-a1ef-c72effc26452\",\"epoch\":1,\"attemptId\":\"b5e74f2a-16ec-4b2d-823c-88b5819bfd22\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871067593,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}"
+      },
+      "issued": "text:Cancelled model released by fixture"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Continuity context (owner-deriv",
+      "toolResults": {
+        "startcancel": "{\"contract\":{\"objective\":\"Review model cancellation\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Expected file\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"cancel.txt\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"target\":\"cancel.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"cancel-contract\"},\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754\",\"state\":\"doing\",\"createdAt\":1795870941572,\"updatedAt\":1795870947593},\"claim\":{\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"3c23d5d0-a1da-49f4-a1ef-c72effc26452\",\"epoch\":1,\"attemptId\":\"b5e74f2a-16ec-4b2d-823c-88b5819bfd22\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871067593,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}"
+      },
+      "issued": "historyquery"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Continuity context (owner-deriv",
+      "toolResults": {
+        "startcancel": "{\"contract\":{\"objective\":\"Review model cancellation\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Expected file\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"cancel.txt\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"target\":\"cancel.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"cancel-contract\"},\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754\",\"state\":\"doing\",\"createdAt\":1795870941572,\"updatedAt\":1795870947593},\"claim\":{\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"3c23d5d0-a1da-49f4-a1ef-c72effc26452\",\"epoch\":1,\"attemptId\":\"b5e74f2a-16ec-4b2d-823c-88b5819bfd22\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871067593,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}",
+        "historyquery": "{\n  \"sessionKey\": \"agent:main:dashboard:60119189-e7a0-4210-9998-93980035ff9f\",\n  \"messages\": [\n    {\n      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"toolCall\",\n          \"id\": \"start-cancel\",\n          \"name\": \"task_control\",\n          \"arguments\": {\n            \"action\": \"start\",\n            \"requestId\": \"review-cancel\",\n            \"taskNodeId\": \"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\"\n          }\n        }\n      ],\n      \"api\": \"openai-completions\",\n      \"provider\": \"custom-sessionc\",\n      \"model\": \"mock-coder\",\n      \"stopReason\": \"toolUse\",\n      \"timestamp\": 1795870947450,\n      \"__openclaw\": {\n        \"id\": \"96b8d940\",\n        \"recordTimestampMs\": 1795870947533,\n        \"seq\": 2\n      }\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": [],\n      \"api\": \"openai-completions\",\n      \"provider\": \"custom-sessionc\",\n      \"model\": \"mock-coder\",\n      \"stopReason\": \"aborted\",\n      \"timestamp\": 1795870947906,\n      \"errorMessage\": \"Request was aborted.\",\n      \"__openclaw\": {\n        \"id\": \"7968ce8f\",\n        \"recordTimestampMs\": 1795870948930,\n        \"seq\": 4\n      }\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"REVIEW-READ-HISTORY\",\n      \"timestamp\": 1795870949960,\n      \"idempotencyKey\": \"review-reader-turn:user\",\n      \"__openclaw\": {\n        \"id\": \"02469983\",\n        \"recordTimestampMs\": 1795870950383,\n        \"seq\": 5\n      }\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": [\n        {\n          \"type\": \"toolCall\",\n          \"id\": \"historyquery\",\n          \"name\": \"sessions_history\",\n          \"arguments\": {\n            \"sessionKey\": \"agent:main:dashboard:60119189-e7a0-4210-9998-93980035ff9f\",\n            \"limit\": 5\n          }\n        }\n      ],\n      \"api\": \"openai-completions\",\n      \"provider\": \"custom-sessionc\",\n      \"model\": \"mock-coder\",\n      \"stopReason\": \"toolUse\",\n      \"timestamp\": 1795870950479,\n      \"__openclaw\": {\n        \"id\": \"25dc9889\",\n        \"recordTimestampMs\": 1795870950522,\n        \"seq\": 6\n      }\n    }\n  ],\n  \"truncated\": true,\n  \"droppedMessages\": false,\n  \"contentTruncated\": true,\n  \"contentRedacted\": false,\n  \"bytes\": 1262\n}"
+      },
+      "issued": "text:HISTORY-READ-FINISHED"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Continuity context (owner-deriv",
+      "toolResults": {
+        "startcancel": "{\"contract\":{\"objective\":\"Review model cancellation\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Expected file\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"cancel.txt\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"target\":\"cancel.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"cancel-contract\"},\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754\",\"state\":\"doing\",\"createdAt\":1795870941572,\"updatedAt\":1795870947593},\"claim\":{\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"3c23d5d0-a1da-49f4-a1ef-c72effc26452\",\"epoch\":1,\"attemptId\":\"b5e74f2a-16ec-4b2d-823c-88b5819bfd22\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871067593,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}"
+      },
+      "issued": "resumetask"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Continuity context (owner-deriv",
+      "toolResults": {
+        "startcancel": "{\"contract\":{\"objective\":\"Review model cancellation\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Expected file\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"cancel.txt\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"target\":\"cancel.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"cancel-contract\"},\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754\",\"state\":\"doing\",\"createdAt\":1795870941572,\"updatedAt\":1795870947593},\"claim\":{\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"3c23d5d0-a1da-49f4-a1ef-c72effc26452\",\"epoch\":1,\"attemptId\":\"b5e74f2a-16ec-4b2d-823c-88b5819bfd22\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871067593,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}",
+        "resumetask": "{\"contract\":{\"objective\":\"Review restored agent execution\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Resumed artifact\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"resumed.txt\",\"sha256\":\"a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773\"}}],\"target\":\"resumed.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"restore-goal\"},\"taskNodeId\":\"8ca99dee-adb1-4fc9-82a4-7d4bc740a15f\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec\",\"state\":\"doing\",\"createdAt\":1795870949213,\"updatedAt\":1795870951563},\"claim\":{\"taskNodeId\":\"8ca99dee-adb1-4fc9-82a4-7d4bc740a15f\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"5a514892-148b-470c-8e77-73c5438c8865\",\"epoch\":3,\"attemptId\":\"853063bf-f96c-4ae3-b03e-f261e72be16b\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871071563,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}"
+      },
+      "issued": "resumewrite"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:02 GMT+8] Continuity context (owner-deriv",
+      "toolResults": {
+        "startcancel": "{\"contract\":{\"objective\":\"Review model cancellation\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Expected file\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"cancel.txt\",\"sha256\":\"0000000000000000000000000000000000000000000000000000000000000000\"}}],\"target\":\"cancel.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"cancel-contract\"},\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754\",\"state\":\"doing\",\"createdAt\":1795870941572,\"updatedAt\":1795870947593},\"claim\":{\"taskNodeId\":\"2ebe3ccf-353b-45ff-8135-5123ea2b6c6c\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"3c23d5d0-a1da-49f4-a1ef-c72effc26452\",\"epoch\":1,\"attemptId\":\"b5e74f2a-16ec-4b2d-823c-88b5819bfd22\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871067593,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}",
+        "resumetask": "{\"contract\":{\"objective\":\"Review restored agent execution\",\"constraints\":[],\"acceptance\":[{\"id\":\"file\",\"description\":\"Resumed artifact\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"resumed.txt\",\"sha256\":\"a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773\"}}],\"target\":\"resumed.txt\",\"dependencies\":[],\"origin\":{\"source\":\"host-task-api\",\"requestId\":\"restore-goal\"},\"taskNodeId\":\"8ca99dee-adb1-4fc9-82a4-7d4bc740a15f\",\"domain\":\"abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51\",\"revision\":1,\"digest\":\"ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec\",\"state\":\"doing\",\"createdAt\":1795870949213,\"updatedAt\":1795870951563},\"claim\":{\"taskNodeId\":\"8ca99dee-adb1-4fc9-82a4-7d4bc740a15f\",\"sessionKey\":\"agent:main:session-1795870928643-reviewruntime\",\"generation\":\"5a514892-148b-470c-8e77-73c5438c8865\",\"epoch\":3,\"attemptId\":\"853063bf-f96c-4ae3-b03e-f261e72be16b\",\"worktree\":\"d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace\",\"contractRevision\":1,\"expiresAt\":1795871071563,\"state\":\"active\"},\"checkpoint\":null,\"pendingOperations\":0,\"pendingOperationDetails\":[],\"childTaskNodeIds\":[]}",
+        "resumewrite": "Successfully wrote 22 bytes to D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\integration-r2\\test-results\\session-task-review-fixes--ed9a0-d-resumes-through-the-agent\\sdk-workspace\\resumed.txt\nverify_tests: skipped(no-manifest): No project manifest (package.json / pyproject.toml / Cargo.toml / go.mod) was found; no test suite was run."
+      },
+      "issued": "text:RESUME-WRITE-FINISHED"
+    }
+  ],
+  "responses": [
+    {
+      "id": "c3f4ac8b-30ef-45ae-a58c-1bfb6181bacd",
+      "ok": true,
+      "data": {
+        "success": true,
+        "result": {
+          "contract": {
+            "objective": "Review model cancellation",
+            "constraints": [],
+            "acceptance": [
+              {
+                "id": "file",
+                "description": "Expected file",
+                "verification": {
+                  "kind": "file-sha256",
+                  "path": "cancel.txt",
+                  "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+                }
+              }
+            ],
+            "target": "cancel.txt",
+            "dependencies": [],
+            "origin": {
+              "source": "host-task-api",
+              "requestId": "cancel-contract"
+            },
+            "taskNodeId": "2ebe3ccf-353b-45ff-8135-5123ea2b6c6c",
+            "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+            "revision": 1,
+            "digest": "aa76869b517546236e33fd3c2df7cb60915104949e97fe9fc45eff205ed76754",
+            "state": "cancelled",
+            "createdAt": 1795870941572,
+            "updatedAt": 1795870948987
+          },
+          "claim": {
+            "taskNodeId": "2ebe3ccf-353b-45ff-8135-5123ea2b6c6c",
+            "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+            "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+            "epoch": 2,
+            "attemptId": "b5e74f2a-16ec-4b2d-823c-88b5819bfd22",
+            "worktree": "d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace",
+            "contractRevision": 1,
+            "expiresAt": 1795871067593,
+            "state": "released"
+          },
+          "checkpoint": null,
+          "pendingOperations": 0,
+          "pendingOperationDetails": [],
+          "childTaskNodeIds": []
+        }
+      }
+    },
+    {
+      "id": "fp-p1-1795870949196-0.612261868307341",
+      "ok": true,
+      "data": {
+        "success": true,
+        "result": {
+          "kind": "created",
+          "task": {
+            "contract": {
+              "objective": "Review restored agent execution",
+              "constraints": [],
+              "acceptance": [
+                {
+                  "id": "file",
+                  "description": "Resumed artifact",
+                  "verification": {
+                    "kind": "file-sha256",
+                    "path": "resumed.txt",
+                    "sha256": "a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773"
+                  }
+                }
+              ],
+              "target": "resumed.txt",
+              "dependencies": [],
+              "origin": {
+                "source": "host-task-api",
+                "requestId": "restore-goal"
+              },
+              "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+              "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+              "revision": 1,
+              "digest": "ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec",
+              "state": "ready",
+              "createdAt": 1795870949213,
+              "updatedAt": 1795870949213
+            },
+            "claim": null,
+            "checkpoint": null,
+            "pendingOperations": 0,
+            "pendingOperationDetails": [],
+            "childTaskNodeIds": []
+          }
+        }
+      }
+    },
+    {
+      "id": "fp-p1-1795870949228-0.11670670973038022",
+      "ok": true,
+      "data": {
+        "success": true,
+        "result": {
+          "contract": {
+            "objective": "Review restored agent execution",
+            "constraints": [],
+            "acceptance": [
+              {
+                "id": "file",
+                "description": "Resumed artifact",
+                "verification": {
+                  "kind": "file-sha256",
+                  "path": "resumed.txt",
+                  "sha256": "a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773"
+                }
+              }
+            ],
+            "target": "resumed.txt",
+            "dependencies": [],
+            "origin": {
+              "source": "host-task-api",
+              "requestId": "restore-goal"
+            },
+            "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+            "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+            "revision": 1,
+            "digest": "ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec",
+            "state": "doing",
+            "createdAt": 1795870949213,
+            "updatedAt": 1795870949255
+          },
+          "claim": {
+            "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+            "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+            "generation": "3c23d5d0-a1da-49f4-a1ef-c72effc26452",
+            "epoch": 1,
+            "attemptId": "304ff848-8602-4a82-930d-430b83303dca",
+            "worktree": "d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace",
+            "contractRevision": 1,
+            "expiresAt": 1795871069255,
+            "state": "active"
+          },
+          "checkpoint": null,
+          "pendingOperations": 0,
+          "pendingOperationDetails": [],
+          "childTaskNodeIds": []
+        }
+      }
+    },
+    {
+      "id": "fp-p1-1795870949658-0.03456436559587295",
+      "ok": true,
+      "data": {
+        "success": false,
+        "error": "TASK_GENERATION_STALE"
+      }
+    },
+    {
+      "id": "fp-p1-1795870949677-0.7449787560532238",
+      "ok": true,
+      "data": {
+        "success": true,
+        "result": {
+          "contract": {
+            "objective": "Review restored agent execution",
+            "constraints": [],
+            "acceptance": [
+              {
+                "id": "file",
+                "description": "Resumed artifact",
+                "verification": {
+                  "kind": "file-sha256",
+                  "path": "resumed.txt",
+                  "sha256": "a24bff5142b505f6f6ba8d2b94ec068e00268a8e92c0aea281ae74edfaa4d773"
+                }
+              }
+            ],
+            "target": "resumed.txt",
+            "dependencies": [],
+            "origin": {
+              "source": "host-task-api",
+              "requestId": "restore-goal"
+            },
+            "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+            "domain": "abb760a0d2e1a45ee1ddf939b419bc49da1a0e2dceaad9501fb29b315c96be51",
+            "revision": 1,
+            "digest": "ff909833f428e3e9eccea468827b84a79b2787b98fe6339ea030afb6f4b7fcec",
+            "state": "paused",
+            "createdAt": 1795870949213,
+            "updatedAt": 1795870949705
+          },
+          "claim": {
+            "taskNodeId": "8ca99dee-adb1-4fc9-82a4-7d4bc740a15f",
+            "sessionKey": "agent:main:session-1795870928643-reviewruntime",
+            "generation": "5a514892-148b-470c-8e77-73c5438c8865",
+            "epoch": 3,
+            "attemptId": "853063bf-f96c-4ae3-b03e-f261e72be16b",
+            "worktree": "d:/tmp/tf1000-tf1001-main-20261128-01a21c8d/integration-r2/test-results/session-task-review-fixes--ed9a0-d-resumes-through-the-agent/sdk-workspace",
+            "contractRevision": 1,
+            "expiresAt": 1795871069569,
+            "state": "paused"
+          },
+          "checkpoint": null,
+          "pendingOperations": 0,
+          "pendingOperationDetails": [],
+          "childTaskNodeIds": []
+        }
+      }
+    }
+  ]
+}

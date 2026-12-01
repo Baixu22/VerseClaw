@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import { randomUUID } from "node:crypto";
 import type { Insertable, Selectable } from "kysely";
 import {
   executeSqliteQuerySync,
@@ -6,6 +7,14 @@ import {
   getNodeSqliteKysely,
 } from "../infra/kysely-sync.js";
 import { runSqliteImmediateTransactionSync } from "../infra/sqlite-transaction.js";
+import { applyContextUpdateInStore, readContextUpdateView } from "./context-update-store.js";
+import { cleanupContextArchiveArtifactsSync } from "./registry/context-item-registry.js";
+import type {
+  ContextUpdateExecution,
+  ContextUpdateIdentity,
+  ContextUpdateResult,
+  ContextUpdateView,
+} from "./context-update.js";
 import { extractEntities as extractRuntimeEntities } from "../runtime-core/memory-hybrid-retrieval.js";
 import { isRuntimeLineage } from "../runtime-core/lineage.js";
 import { isRuntimeTaskStatus } from "../runtime-core/types.js";
@@ -25,16 +34,16 @@ import type {
   HandoffPack,
   SourceSystem,
 } from "./block.js";
-import {
-  hydrateLifecycleBlock,
-  isArchived,
-  unarchiveBlock,
-} from "./block-lifecycle.js";
+import { hydrateLifecycleBlock, isArchived, unarchiveBlock } from "./block-lifecycle.js";
 
 type ContextBlockTable = OpenClawStateKyselyDatabase["context_blocks"];
 type ContextBlockDatabase = Pick<
   OpenClawStateKyselyDatabase,
-  "block_entity_map" | "context_blocks"
+  | "block_entity_map"
+  | "context_blocks"
+  | "context_projection_heads"
+  | "context_projection_revisions"
+  | "context_projection_cleanup"
 >;
 type ContextBlockRow = Selectable<ContextBlockTable>;
 type ContextBlockInsert = Insertable<ContextBlockTable>;
@@ -43,6 +52,8 @@ type CountRow = { count: number };
 type StatusCountRow = { entity_extraction_status: string | null; count: number };
 
 export type BlockStoreOptions = {
+  /** Logical owner injected by the runtime, including before a fresh UUID has stored any rows. */
+  sessionKey?: string;
   now?: () => Date;
   extractEntities?: (text: string) => Iterable<string>;
 };
@@ -53,6 +64,7 @@ type AdmissionDecision =
 
 export class BlockStore implements BlockStoreApi {
   readonly #db: DatabaseSync;
+  readonly #sessionKey: string | undefined;
   readonly #kysely: ReturnType<typeof getNodeSqliteKysely<ContextBlockDatabase>>;
   readonly #now: () => Date;
   readonly #extractEntities: (text: string) => Iterable<string>;
@@ -62,12 +74,81 @@ export class BlockStore implements BlockStoreApi {
 
   constructor(db: DatabaseSync, options: BlockStoreOptions = {}) {
     this.#db = db;
+    this.#sessionKey = options.sessionKey;
     this.#kysely = getNodeSqliteKysely<ContextBlockDatabase>(db);
     this.#now = options.now ?? (() => new Date());
     this.#extractEntities = options.extractEntities ?? extractRuntimeEntities;
   }
 
   async upsert(block: ContextBlock, admission?: BlockAdmissionContext): Promise<BlockWriteResult> {
+    return this.#upsert(block, admission);
+  }
+
+  readContextUpdateView(identity: ContextUpdateIdentity, revision?: number): ContextUpdateView {
+    return readContextUpdateView(
+      this.#db,
+      identity,
+      { read: (sessionId) => this.#contextUpdateNotes(sessionId) },
+      revision,
+    );
+  }
+
+  #contextUpdateNotes(sessionId: string): ContextBlock[] {
+    return this.#query({
+      requester_session_id: sessionId,
+      session_id: sessionId,
+      block_types: ["notes"],
+    });
+  }
+
+  async applyContextUpdate(
+    request: unknown,
+    execution: ContextUpdateExecution,
+  ): Promise<ContextUpdateResult> {
+    return applyContextUpdateInStore(
+      this.#db,
+      {
+        read: (sessionId) => this.#contextUpdateNotes(sessionId),
+        idAvailable: (blockId, sessionId) => {
+          const row = executeSqliteQueryTakeFirstSync(
+            this.#db,
+            this.#kysely
+              .selectFrom("context_blocks")
+              .select(["session_id", "block_type", "source_system", "mutability"])
+              .where("block_id", "=", blockId),
+          );
+          return (
+            !row ||
+            (row.session_id === sessionId &&
+              row.block_type === "notes" &&
+              row.source_system === "agent-notes" &&
+              row.mutability === "agent_writable")
+          );
+        },
+        write: (block) => this.#upsert(block, { write_origin: "context_write" }),
+        remove: (blockId, sessionId) => {
+          executeSqliteQuerySync(
+            this.#db,
+            this.#kysely.deleteFrom("block_entity_map").where("block_id", "=", blockId),
+          );
+          executeSqliteQuerySync(
+            this.#db,
+            this.#kysely
+              .deleteFrom("context_blocks")
+              .where("block_id", "=", blockId)
+              .where("session_id", "=", sessionId)
+              .where("block_type", "=", "notes")
+              .where("source_system", "=", "agent-notes")
+              .where("mutability", "=", "agent_writable"),
+          );
+        },
+      },
+      request,
+      execution,
+    );
+  }
+
+  #upsert(block: ContextBlock, admission?: BlockAdmissionContext): BlockWriteResult {
     const decision = evaluateAdmission(block, admission);
     if (!decision.accepted) {
       this.#recordAdmissionRejection(block.source_system);
@@ -99,7 +180,27 @@ export class BlockStore implements BlockStoreApi {
       created_at: createdAt,
     };
 
-    runSqliteImmediateTransactionSync(this.#db, () => {
+    return runSqliteImmediateTransactionSync(this.#db, (): BlockWriteResult => {
+      if (
+        block.session_id &&
+        executeSqliteQueryTakeFirstSync(
+          this.#db,
+          this.#kysely
+            .selectFrom("context_projection_cleanup")
+            .select("session_id")
+            .where("state", "=", "pending")
+            .where((eb) =>
+              eb.or([
+                eb.and([
+                  eb("session_key", "=", this.#sessionKey ?? block.session_id!),
+                  eb("delete_scope", "=", "session"),
+                ]),
+                eb("session_id", "=", block.session_id!),
+              ]),
+            ),
+        )
+      )
+        return { accepted: false, reason: "session_cleanup_pending" };
       executeSqliteQuerySync(
         this.#db,
         this.#kysely
@@ -146,9 +247,8 @@ export class BlockStore implements BlockStoreApi {
       if ((invalidAt === null || invalidAt > now) && block.block_type === "environment") {
         this.#enforceCapacity(block.session_id, "environment", 2, now);
       }
+      return { accepted: true };
     });
-
-    return { accepted: true };
   }
 
   async query(params: BlockQuery): Promise<ContextBlock[]> {
@@ -164,9 +264,7 @@ export class BlockStore implements BlockStoreApi {
   }
 
   async recallArchivedBlocks(params: ArchivedBlockRecallQuery): Promise<ContextBlock[]> {
-    const requestedIds = new Set(
-      params.block_ids.map((blockId) => blockId.trim()).filter(Boolean),
-    );
+    const requestedIds = new Set(params.block_ids.map((blockId) => blockId.trim()).filter(Boolean));
     if (requestedIds.size === 0) {
       return [];
     }
@@ -289,10 +387,93 @@ export class BlockStore implements BlockStoreApi {
     return deleted;
   }
 
-  async deleteBySession(sessionId: string): Promise<BlockDeleteResult> {
-    const blockIds = (await this.enumerateBySession(sessionId)).map((block) => block.block_id);
+  async deleteBySession(
+    sessionId: string,
+    options?: { generationOnly?: boolean; legacySessionKey?: string },
+  ): Promise<BlockDeleteResult> {
     let deleted = 0;
+    let remaining = 0;
+    let archiveSessionIds: string[] = [];
+    let ownerKeys: string[] = [];
     runSqliteImmediateTransactionSync(this.#db, () => {
+      const tables = [
+        "context_projection_heads",
+        "context_projection_revisions",
+        "context_projection_cleanup",
+      ] as const;
+      const links = tables.flatMap(
+        (table) =>
+          executeSqliteQuerySync(
+            this.#db,
+            this.#kysely
+              .selectFrom(table)
+              .select(["session_key", "session_id"])
+              .where((eb) =>
+                options?.generationOnly
+                  ? eb("session_id", "=", sessionId)
+                  : eb.or([eb("session_key", "=", sessionId), eb("session_id", "=", sessionId)]),
+              ),
+          ).rows,
+      );
+      ownerKeys = [...new Set(links.map((link) => link.session_key))];
+      const generations = options?.generationOnly
+        ? links
+        : ownerKeys.length
+          ? tables.flatMap(
+              (table) =>
+                executeSqliteQuerySync(
+                  this.#db,
+                  this.#kysely
+                    .selectFrom(table)
+                    .select(["session_key", "session_id"])
+                    .where("session_key", "in", ownerKeys),
+                ).rows,
+            )
+          : [];
+      const ownerIds = [
+        ...new Set([
+          sessionId,
+          ...(options?.legacySessionKey ? [options.legacySessionKey] : []),
+          ...(options?.generationOnly ? [] : ownerKeys),
+          ...generations.map((link) => link.session_id),
+        ]),
+      ];
+      // Commit the payload deletion and its retry locators together. Files are
+      // unlinked only after this transaction succeeds, so rollback keeps them readable.
+      for (const link of generations)
+        executeSqliteQuerySync(
+          this.#db,
+          this.#kysely
+            .insertInto("context_projection_cleanup")
+            .values({ ...link, state: "pending", ownership_token: randomUUID() })
+            .onConflict((conflict) => conflict.columns(["session_key", "session_id"]).doNothing()),
+        );
+      executeSqliteQuerySync(
+        this.#db,
+        this.#kysely
+          .updateTable("context_projection_cleanup")
+          .set({
+            state: "pending",
+            delete_scope: options?.generationOnly ? "generation" : "session",
+          })
+          .where("session_id", "in", ownerIds),
+      );
+      if (generations.length) archiveSessionIds = ownerIds;
+      const blockIds = executeSqliteQuerySync(
+        this.#db,
+        this.#kysely
+          .selectFrom("context_blocks")
+          .select("block_id")
+          .where("session_id", "in", ownerIds),
+      ).rows.map((row) => row.block_id);
+      executeSqliteQuerySync(
+        this.#db,
+        this.#kysely.deleteFrom("context_projection_revisions").where("session_id", "in", ownerIds),
+      );
+      executeSqliteQuerySync(
+        this.#db,
+        this.#kysely.deleteFrom("context_projection_heads").where("session_id", "in", ownerIds),
+      );
       for (const blockId of blockIds) {
         executeSqliteQuerySync(
           this.#db,
@@ -304,8 +485,46 @@ export class BlockStore implements BlockStoreApi {
         );
         deleted += Number(result.numAffectedRows);
       }
+      const blocksLeft = executeSqliteQueryTakeFirstSync(
+        this.#db,
+        this.#kysely
+          .selectFrom("context_blocks")
+          .select(({ fn }) => fn.countAll<number>().as("count"))
+          .where("session_id", "in", ownerIds),
+      )!;
+      const revisionsLeft = executeSqliteQueryTakeFirstSync(
+        this.#db,
+        this.#kysely
+          .selectFrom("context_projection_revisions")
+          .select(({ fn }) => fn.countAll<number>().as("count"))
+          .where("session_id", "in", ownerIds),
+      )!;
+      const headsLeft = executeSqliteQueryTakeFirstSync(
+        this.#db,
+        this.#kysely
+          .selectFrom("context_projection_heads")
+          .select(({ fn }) => fn.countAll<number>().as("count"))
+          .where("session_id", "in", ownerIds),
+      )!;
+      remaining = Number(blocksLeft.count) + Number(revisionsLeft.count) + Number(headsLeft.count);
     });
-    const remaining = (await this.enumerateBySession(sessionId)).length;
+    if (archiveSessionIds.length) {
+      const cleanup = cleanupContextArchiveArtifactsSync({ sessionIds: archiveSessionIds });
+      if (cleanup.errors.length)
+        throw new Error(
+          `context_archive_cleanup_failed: ${cleanup.errors.map((error) => `${error.path}: ${error.error}`).join("; ")}`,
+        );
+      runSqliteImmediateTransactionSync(this.#db, () => {
+        executeSqliteQuerySync(
+          this.#db,
+          this.#kysely
+            .deleteFrom("context_projection_cleanup")
+            .where("session_key", "in", ownerKeys)
+            .where("session_id", "in", archiveSessionIds)
+            .where("state", "=", "pending"),
+        );
+      });
+    }
     return { deleted, remaining };
   }
 

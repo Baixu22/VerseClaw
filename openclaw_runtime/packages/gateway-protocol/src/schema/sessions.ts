@@ -270,6 +270,9 @@ export const SessionsDescribeParamsSchema = Type.Object(
   {
     key: NonEmptyString,
     identityOnly: Type.Optional(Type.Boolean()),
+    includeArchived: Type.Optional(Type.Boolean()),
+    referenceHistory: Type.Optional(Type.Boolean()),
+    expectedSessionGeneration: Type.Optional(NonEmptyString),
     includeDerivedTitles: Type.Optional(Type.Boolean()),
     includeLastMessage: Type.Optional(Type.Boolean()),
   },
@@ -509,6 +512,7 @@ export const SessionsArchiveParamsSchema = Type.Object(
 export const SessionsRestoreParamsSchema = Type.Object(
   {
     key: NonEmptyString,
+    expectedSessionGeneration: Type.Optional(NonEmptyString),
     agentId: Type.Optional(NonEmptyString),
     operationId: NonEmptyString,
   },

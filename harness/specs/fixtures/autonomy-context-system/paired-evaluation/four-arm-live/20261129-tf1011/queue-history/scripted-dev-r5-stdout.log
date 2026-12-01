@@ -1,0 +1,6 @@
+{"name":"main-capture","exitCode":0}
+{"name":"main-verify","exitCode":0}
+{"name":"main-tamper","exitCode":0}
+{"name":"relevance-capture","exitCode":0}
+{"name":"relevance-verify","exitCode":0}
+{"phase":"scripted","passed":true}

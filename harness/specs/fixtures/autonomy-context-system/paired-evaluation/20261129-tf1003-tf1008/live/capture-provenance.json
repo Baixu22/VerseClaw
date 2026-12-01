@@ -1,0 +1,108 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+    "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021",
+    "dirty": false
+  },
+  "originalDirectory": "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r5",
+  "originalResult": {
+    "schema": "TF1003To1008Verification/v1",
+    "driven_by": "agent",
+    "candidate": {
+      "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+      "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021",
+      "dirty": false
+    },
+    "passed": false,
+    "sourceUnchanged": true,
+    "steps": [
+      {
+        "name": "live-capture",
+        "args": [
+          "--max-old-space-size=768",
+          "--import",
+          "./node_modules/tsx/dist/loader.mjs",
+          "../scripts/run-autonomy-live-adapter.mts",
+          "--output-dir",
+          "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r5\\capture"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+        "startedAt": "2026-11-29T11:16:54.438Z",
+        "endedAt": "2026-11-29T11:17:27.448Z",
+        "durationMs": 33008.0864,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "live-verify",
+        "args": [
+          "--max-old-space-size=768",
+          "--import",
+          "./node_modules/tsx/dist/loader.mjs",
+          "../scripts/run-autonomy-live-adapter.mts",
+          "--verify",
+          "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r5\\capture",
+          "--export-dir",
+          "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r5\\export"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+        "startedAt": "2026-11-29T11:17:27.448Z",
+        "endedAt": "2026-11-29T11:17:33.206Z",
+        "durationMs": 5757.6535,
+        "exitCode": 0,
+        "error": null
+      },
+      {
+        "name": "live-tamper-controls",
+        "args": [
+          "--max-old-space-size=768",
+          "--import",
+          "./node_modules/tsx/dist/loader.mjs",
+          "D:\\tmp\\tf1003-tf1008-20261129\\verify-live-controls.mts",
+          "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r5\\capture",
+          "D:\\tmp\\tf1003-tf1008-20261129\\live-final-r5\\tamper-copies"
+        ],
+        "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+        "startedAt": "2026-11-29T11:17:33.206Z",
+        "endedAt": "2026-11-29T11:19:06.018Z",
+        "durationMs": 92814.5048,
+        "exitCode": 1,
+        "error": null
+      }
+    ]
+  },
+  "originalReceipt": {
+    "schemaVersion": 1,
+    "jobId": "tf1003-1008-20261129-live-final-r5",
+    "commandDigest": "2f1cdaf32c20380869bf13b869e40b670e401ce9fd7272423536439c22727ef8",
+    "leaseToken": "829f54045a0b46eaa1f4c4a911a8d68d",
+    "actor": "codex/autoresearch-01a21c8d",
+    "driven_by": "agent",
+    "status": "failed",
+    "commandStarted": true,
+    "exitCode": null,
+    "exitCodeObserved": false,
+    "treeExited": true,
+    "root": {
+      "pid": 3272,
+      "createdAt": 1795951013.6000748
+    },
+    "sourceUnchanged": true,
+    "bindingErrors": [],
+    "error": "supervisor_exited_without_receipt; native exit code unavailable; reconciled after all descendants exited",
+    "logs": {
+      "stdout.log": {
+        "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-live-final-r5\\stdout.log",
+        "sha256": "fe52abbb280b398996fedd744a6c6edc828e8642648f456b415a46197254a784"
+      },
+      "stderr.log": {
+        "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-live-final-r5\\stderr.log",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  },
+  "originalIntegritySha256": "b5c19b54c9b44dd4d60d48ba60a0d8dd3c9bd929ffbcad0661f27411713b616f",
+  "providerRequestsInThisJob": 0,
+  "reason": "Replay retained successful provider capture after dependency-read failure in a tamper subprocess and missing supervisor receipt."
+}

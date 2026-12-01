@@ -1,0 +1,15 @@
+autoreview findings: 3
+[P2] 迁移封存前应重新打开训练来源及其独立结果
+scripts/lib/rsi-candidate-evolution-policy.mjs:534
+候选确认后，如果训练来源文件或独立操作产物被替换、删除，freezeExperienceTransfer 仍可成功封存。这里的 readConditionalExperienceLineageSources 只核对 SQLite 中的候选和 LearningAttempt 摘要；后续异步回读及 ownerChecks 仅覆盖开发验证证据，没有重新展开训练来源的 ContextHandle。因此，已无法复算训练成败对的候选仍能进入新的冻结迁移库。应在封存时重新打开完整训练谱系的来源和结果，并在写事务提交前核对这些文件仍与回读时一致。
+
+[P2] 开发验证配对应核对两臂的环境版本
+openclaw_runtime/src/knowledge/sekb/policy-learning.ts:300
+开发评分核对了任务、输入、分区和重复身份，却没有绑定 environmentDigest，也没有在 baseline/treatment 之间比较该字段。两份原始操作可以分别在旧环境和已修复环境执行，只要各自的 expectation 与来源记录内部一致，就能作为同一 caseId/repeat 的配对进入 validationDecision，并产生 measurementEligible。这会把环境变化带来的改善归因给条件经验。应在计划中冻结每个验证样本的环境摘要，或至少要求同一配对两臂的原始 environmentDigest 一致。
+
+[P2] 将未完整结束的 SSE 保留为缺测，而非中断整个采集
+scripts/lib/autonomy-live-adapter.mts:141
+提供方可能返回 HTTP 200 和部分有效 SSE 帧，随后正常关闭连接但没有发送 [DONE]。这时 relay 可以保存 status=200、error=null 的原始 wire，而 readLiveUsage 返回 complete=false。此处断言会通过 readRequestReceipt 抛出，使 runAutonomyExperimentTrial 和顶层采集退出，observations.json、analysis.json 和 report.json 无法生成，保存的目录也无法通过现有 --verify 入口复算。应保留该调用及 wire，将不完整请求投影为缺测回执，使费用和未结算状态继续进入报告。
+
+overall: patch is incorrect (0.96)
+只读检查了相对指定基线的当前差异、新增文件及相关 owner/caller。发现三项可操作缺陷：迁移封存可接受已失效的训练来源，开发配对允许混用环境版本，不完整 SSE 会中断采集而无法生成缺测报告。审查未运行测试、调用提供方或修改文件。

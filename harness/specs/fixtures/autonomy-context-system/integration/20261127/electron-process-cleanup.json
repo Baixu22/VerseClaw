@@ -1,0 +1,58 @@
+{
+  "driven_by": "agent",
+  "actor": "playwright-runner",
+  "runRoot": "D:\\ClawX-work\\autonomy-context-c04-20261126\\.tmp\\electron-r3-runs\\verse-claw-e2e-run-GeTpgo",
+  "ledgerEntries": 6,
+  "checks": [
+    {
+      "pid": 15392,
+      "creationTime": 1795771706109,
+      "status": "exited"
+    },
+    {
+      "pid": 38288,
+      "creationTime": 1795771711258,
+      "status": "exited"
+    },
+    {
+      "pid": 35632,
+      "creationTime": 1795771711512,
+      "status": "exited"
+    },
+    {
+      "pid": 35936,
+      "creationTime": 1795771712262,
+      "status": "exited"
+    }
+  ],
+  "processObservations": [
+    [
+      {
+        "pid": 15392,
+        "creationTime": 1795771706109,
+        "status": "exited"
+      },
+      {
+        "pid": 38288,
+        "creationTime": 1795771711258,
+        "status": "exited"
+      },
+      {
+        "pid": 35632,
+        "creationTime": 1795771711512,
+        "status": "exited"
+      },
+      {
+        "pid": 35936,
+        "creationTime": 1795771712262,
+        "status": "exited"
+      }
+    ]
+  ],
+  "owned": [],
+  "remaining": [],
+  "survivors": [],
+  "detectedPendingLaunches": 0,
+  "pendingLaunches": 0,
+  "status": "passed"
+}

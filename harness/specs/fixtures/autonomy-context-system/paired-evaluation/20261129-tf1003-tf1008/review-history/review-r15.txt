@@ -1,0 +1,15 @@
+autoreview findings: 3
+[P1] [P1] Bind conditional validation rows to the frozen inputs and grader
+scripts/lib/rsi-candidate-evolution-policy.mjs:81
+Conditional screening checks that each row names a registered case and that its supplied raw result is internally consistent, but never binds that result to the case's inputDigest or graderDigest or reopens its output artifact. A caller of the new screen CLI can reuse results from training or another workload, relabel caseId/repeat, and obtain measurementEligible=true; confirmation and transfer freezing then accept that decision. The artifact checks in capture-autonomy-policy-acceptance.mts do not protect this entry point. Require owner-backed validation evidence tied to the frozen input, grader, candidate and repeat, and derive outcomes and costs from that evidence before recording eligibility.
+
+[P2] [P2] Validate tool-operation intervals before accepting the run clock
+shared/autonomy-context-experiment.ts:216
+intervalsMatch checks model-call timestamps but ignores trace.operations. TaskSystemStore.endRun permits closing a run with an outstanding operation, and finishOperation can settle that operation afterward. Such an original owner trace can therefore have a completed tool operation ending after ownerRun.endedAt while this reader still reports a complete cost trace and the shorter wall clock. Both operation readers also consider an ended run sufficient for completeness. This undercounts tool time in the budget and p95 calculations. Validate the original operation intervals against the run interval and keep timing evidence incomplete when an operation is unsettled or falls outside it.
+
+[P2] [P2] Derive the first qualified candidate from a preregistered order
+scripts/lib/rsi-candidate-evolution-policy.mjs:470
+The selected candidate is the first eligible member of the caller-supplied array, which is supplied after validation decisions already exist. Neither that array's membership/order nor selectorDigest is checked against an earlier owner registration. With two qualified candidates, the caller can reverse their order or omit the earlier candidate and freeze the preferred library while the manifest still records first-qualified-development-candidate. Persist the candidate sequence and selection contract before screening, then derive the selected candidate from that immutable registration and reject reordered or incomplete submissions.
+
+overall: patch is incorrect (0.96)
+The patch strengthens candidate-owner comparisons, revoked-confirmation handling, source separation and capture reconstruction. Actionable gaps remain in development-result provenance, first-qualified candidate selection and validation that recorded wall clocks cover tool execution. These can admit an unsupported selected library or undercount execution time. Review used read-only inspection of the current tracked and untracked changes and relevant owner/caller implementations; no tests or provider calls were run.

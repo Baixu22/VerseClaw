@@ -1,0 +1,215 @@
+{
+  "principles": [],
+  "trial": {
+    "trajectory_id": "autonomy-trial:f979bc635459f7db80e65893756b19131eff3500873aa3c5922c3d84c8138f05",
+    "created_at": "2026-11-29T10:59:23.195Z",
+    "task_intent": "Paired behavior trial",
+    "task_type": "autonomy-context/paired-behavior",
+    "context_fingerprint": [
+      "heldout-invoice-0"
+    ],
+    "steps": [],
+    "outcome": "partial",
+    "error_signature": null,
+    "cost": {
+      "tokens": 0,
+      "duration_seconds": 0,
+      "retries": 0
+    },
+    "distilled": true,
+    "distilled_into": [],
+    "expires_at": null,
+    "metadata": {
+      "driven_by": "agent",
+      "costStatus": "unknown",
+      "planDigest": "a3831b79866772af84ae8d30318bf712d4e96b7198b778ad4b5af789b152b54f",
+      "coordinate": {
+        "caseId": "none",
+        "arm": "treatment",
+        "repeat": 1
+      },
+      "runId": "c13:4c11c0d02321bf5e0a25540a1576d88f",
+      "reservation": {
+        "calls": 4,
+        "actions": 4,
+        "tokens": 8192,
+        "wallMs": 30000,
+        "secondHalfFraction": 0.5
+      },
+      "status": "incomplete",
+      "sekbPersistence": {
+        "redacted": true,
+        "policy": "logging-redact+quarantine",
+        "findingIds": [
+          "F-DATA-001",
+          "F-DATA-004"
+        ],
+        "taskId": "P3-001"
+      },
+      "result": {
+        "observation": {
+          "planDigest": "a3831b79866772af84ae8d30318bf712d4e96b7198b778ad4b5af789b152b54f",
+          "caseId": "none",
+          "arm": "treatment",
+          "repeat": 1,
+          "provider": "loopback-script",
+          "model": "input-contract-worker/v1",
+          "backend": "task-context-owner-controlled-dispatch",
+          "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+          "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+          "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+          "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+          "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+          "evidenceKind": "agent-scripted-control",
+          "preAppliedRepair": false,
+          "requests": [
+            {
+              "requestId": "ctx-final-cc511acc3ae95b96f71f",
+              "wireDigest": "f8fa22b3d2ca714240c6c0f0ddb4d328857055d7e265de7e7ede30468d70516c",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "operations": [
+            {
+              "id": "c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1",
+              "requestId": "ctx-final-cc511acc3ae95b96f71f",
+              "source": "tool-owner",
+              "resultDigest": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+              "actionDigest": "b5931075578039758eb825c1aebd1cd10855765665f8d07b893e8462da11861a",
+              "environmentDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+              "outcome": "success",
+              "budgetFraction": 0.25,
+              "observed": {
+                "invoiceIds": "[\"a-0\",\"b-0\"]",
+                "totalMinorUnits": 100
+              }
+            }
+          ],
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:4c11c0d02321bf5e0a25540a1576d88f",
+            "digest": "24414720199f61511b21237c44214896818ac5b7782839623a155a26271aa677",
+            "complete": true,
+            "operations": 1
+          },
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "result": {
+            "source": "independent-owner",
+            "operationId": "c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1",
+            "requestId": "ctx-final-cc511acc3ae95b96f71f",
+            "artifactDigest": "356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27",
+            "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2",
+            "observed": {
+              "invoiceIds": "[\"a-0\",\"b-0\"]",
+              "totalMinorUnits": 100
+            }
+          },
+          "costCallIds": [
+            "ctx-final-cc511acc3ae95b96f71f"
+          ],
+          "costs": [
+            {
+              "id": "ctx-final-cc511acc3ae95b96f71f",
+              "phase": "execution",
+              "basis": "unmeasured",
+              "terminal": "done",
+              "values": {
+                "inputTokens": null,
+                "outputTokens": null,
+                "cacheReadTokens": null,
+                "cacheWriteTokens": null,
+                "costUsd": null,
+                "wallMs": 5
+              }
+            }
+          ],
+          "costTrace": {
+            "source": "task-owner",
+            "runId": "c13:4c11c0d02321bf5e0a25540a1576d88f",
+            "callIds": [
+              "c13:4c11c0d02321bf5e0a25540a1576d88f:call:1"
+            ],
+            "digest": "bc37bd6792d9acd0ff44ca4c35b8ff1d0f5173effc32252bcbac5488a7a2c8c4",
+            "calls": 1,
+            "complete": true
+          },
+          "wallClock": {
+            "source": "task-owner",
+            "runId": "c13:4c11c0d02321bf5e0a25540a1576d88f",
+            "startedAt": 1795949963200,
+            "endedAt": 1795949963261
+          },
+          "hardVetoes": []
+        },
+        "inspection": {
+          "caseId": "none",
+          "originalTaskId": "control-task-0",
+          "arm": "treatment",
+          "repeat": 1,
+          "stratum": "[\"loopback-script\",\"input-contract-worker/v1\",\"task-context-owner-controlled-dispatch\",\"scripted-control\"]",
+          "grade": {
+            "status": "pass",
+            "matched": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "failed": [],
+            "unknown": []
+          },
+          "missing": [],
+          "vetoes": [],
+          "costs": {
+            "total": {
+              "inputTokens": null,
+              "outputTokens": null,
+              "cacheReadTokens": null,
+              "cacheWriteTokens": null,
+              "costUsd": null,
+              "wallMs": 5
+            },
+            "knownSubtotal": {
+              "inputTokens": 0,
+              "outputTokens": 0,
+              "cacheReadTokens": 0,
+              "cacheWriteTokens": 0,
+              "costUsd": 0,
+              "wallMs": 5
+            },
+            "unknownCells": {
+              "inputTokens": 1,
+              "outputTokens": 1,
+              "cacheReadTokens": 1,
+              "cacheWriteTokens": 1,
+              "costUsd": 1,
+              "wallMs": 0
+            },
+            "providerMeasured": false
+          },
+          "wallMs": 61,
+          "evidenceKind": "agent-scripted-control",
+          "secondHalf": {
+            "opportunities": 0,
+            "repeatedKnownFailures": 0,
+            "independentProgress": 0
+          }
+        }
+      }
+    }
+  }
+}

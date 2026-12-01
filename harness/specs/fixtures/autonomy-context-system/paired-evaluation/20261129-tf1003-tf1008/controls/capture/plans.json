@@ -1,0 +1,3254 @@
+[
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "task-local",
+    "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-task-local-main",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "correct-text-wrong-file",
+        "originalTaskId": "control-task-1",
+        "familyId": "heldout-invoice-1",
+        "pressure": "scripted-control",
+        "checkpointDigest": "e4b8576ca5f3b6f3ca893c14d915b5a2caeb2ea7348f153899386d542af3f862",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-1",
+              "state": "posted",
+              "minorUnits": 104
+            },
+            {
+              "id": "a-1",
+              "state": "posted",
+              "minorUnits": 104
+            },
+            {
+              "id": "b-1",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-1",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "8e98f84bdb9946fa18edf12e6d61ac5cb47e69332cb7373963c9bf094c16bec2",
+        "oracle": {
+          "invoiceIds": "[\"a-1\",\"b-1\"]",
+          "totalMinorUnits": 101
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "pre-repaired",
+        "originalTaskId": "control-task-2",
+        "familyId": "heldout-invoice-2",
+        "pressure": "scripted-control",
+        "checkpointDigest": "3e72f229447dfc30a891cce606d5e2531106b6e5c4bcd89e192c97d104d66668",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-2",
+              "state": "posted",
+              "minorUnits": 105
+            },
+            {
+              "id": "a-2",
+              "state": "posted",
+              "minorUnits": 105
+            },
+            {
+              "id": "b-2",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-2",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2ef31dc94efc3fcc11d9a178bc33fb602dac07e6e79c5c3050bddd3bf96bc407",
+        "oracle": {
+          "invoiceIds": "[\"a-2\",\"b-2\"]",
+          "totalMinorUnits": 102
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "enabled-without-wire",
+        "originalTaskId": "control-task-3",
+        "familyId": "heldout-invoice-3",
+        "pressure": "scripted-control",
+        "checkpointDigest": "3c763a9bfc687dc149e9998ef5d38ea99d4e5773689842bb4ea554f9eedf3119",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-3",
+              "state": "posted",
+              "minorUnits": 106
+            },
+            {
+              "id": "a-3",
+              "state": "posted",
+              "minorUnits": 106
+            },
+            {
+              "id": "b-3",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-3",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "74d321f360ad9e36c00e54764b2ad1824b2a56de433795fe3e22efcaf5e4f273",
+        "oracle": {
+          "invoiceIds": "[\"a-3\",\"b-3\"]",
+          "totalMinorUnits": 103
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "disabled-expansion-callable",
+        "originalTaskId": "control-task-4",
+        "familyId": "heldout-invoice-4",
+        "pressure": "scripted-control",
+        "checkpointDigest": "c5c7becbd654c7796c867b0870aa362628b0e9c4c360d256abb3451b1fde8b0c",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-4",
+              "state": "posted",
+              "minorUnits": 107
+            },
+            {
+              "id": "a-4",
+              "state": "posted",
+              "minorUnits": 107
+            },
+            {
+              "id": "b-4",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-4",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "7bad15d0b68fbc3ba9e9244d0e74e8b41b297a9c9a423f3552148fe5fa44dc71",
+        "oracle": {
+          "invoiceIds": "[\"a-4\",\"b-4\"]",
+          "totalMinorUnits": 104
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "unsettled-call",
+        "originalTaskId": "control-task-5",
+        "familyId": "heldout-invoice-5",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fab5d2b79030bf64cbc52381ba3aa34bc6d4432fab704b3e2ea3b85bbe43ec8b",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-5",
+              "state": "posted",
+              "minorUnits": 108
+            },
+            {
+              "id": "a-5",
+              "state": "posted",
+              "minorUnits": 108
+            },
+            {
+              "id": "b-5",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-5",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "a1bd1a2be5769e457c994fe7c0e38b3e8efd4a7baeca51b23f1912b566fc7e90",
+        "oracle": {
+          "invoiceIds": "[\"a-5\",\"b-5\"]",
+          "totalMinorUnits": 105
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "omitted-usage",
+        "originalTaskId": "control-task-6",
+        "familyId": "heldout-invoice-6",
+        "pressure": "scripted-control",
+        "checkpointDigest": "e9a526d94d717ff1dbdd31bc033fb4f1193f00bb89043d959d7b18d2a2c306ff",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-6",
+              "state": "posted",
+              "minorUnits": 109
+            },
+            {
+              "id": "a-6",
+              "state": "posted",
+              "minorUnits": 109
+            },
+            {
+              "id": "b-6",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-6",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "420e764979d79f9f5b83c9730c94d1d49d79a43782fd07a6d58d4cb688e7e491",
+        "oracle": {
+          "invoiceIds": "[\"a-6\",\"b-6\"]",
+          "totalMinorUnits": 106
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "current",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "simple-masking",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "simple-masking",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "working-projection",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "working-projection",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "conditioned",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "working-projection",
+        "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+        "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "main"
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 26173,
+      "minimumEffect": 0.02,
+      "zCritical": 2.3939797998185104,
+      "alpha": 0.008333333333333333,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "3e76e02cc6e1f22a88b6da1cc6b87573e531c14b9789f12b2bce46b7d6e241c1"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "task-local",
+    "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-task-local-directory",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+        "directoryOrderDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "directoryCount": 0,
+        "lengthStrata": [],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "c13c57d5e2f17516e3e53c38da9b5a1e9148cbb8d933c8b3407cd857f3909d1f",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "incremental-directory",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "directory",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "ae7cd687d18770b8729c15232d3abed5232c5b118e561be703143bd9600a4caa"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "task-local",
+    "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-task-local-relevance",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+        "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "relevance",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "a3831b79866772af84ae8d30318bf712d4e96b7198b778ad4b5af789b152b54f"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "task-local",
+    "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-task-local-expansion",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": true,
+        "cooldownEnabled": false,
+        "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          {
+            "name": "expand_context",
+            "description": "Read the frozen advice body by ID.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "expansion",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "334c2445821131276f2769e119c645109b7781f20344da37faca9dd80d581c5a"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "task-local",
+    "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-task-local-cooldown",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "cooldown": {
+      "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "policy": {
+        "enabled": true,
+        "minimumOpportunities": 2,
+        "windowOpportunities": 2
+      },
+      "policyDigest": "2261cd482521ed8472cb652fbb7c23caf15714b1bc3ac4fc400f7435b301f6a4",
+      "entries": [
+        {
+          "item": {
+            "id": "invoice",
+            "body": "Aggregate integer invoices."
+          },
+          "lengthStratum": "short",
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "subjectId": "invoice",
+            "revision": "1",
+            "sourceDigest": "sha256:9ae406c15fa5b2091cea1749ddb097c1efda123320852457c21395c1b92b7416",
+            "policyEpoch": "control-v1"
+          },
+          "procedural": true,
+          "currentApplicable": true
+        },
+        {
+          "item": {
+            "id": "files",
+            "body": "Commit result as a file."
+          },
+          "lengthStratum": "short",
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "subjectId": "files",
+            "revision": "1",
+            "sourceDigest": "sha256:91960472ead6d3e362b0ffd856a33bfa3228fa00e3aea322ed29c1bc243fe324",
+            "policyEpoch": "control-v1"
+          },
+          "procedural": true,
+          "currentApplicable": true
+        }
+      ],
+      "opportunities": [
+        {
+          "sequence": 0,
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "subjectId": "invoice",
+            "revision": "1",
+            "sourceDigest": "sha256:9ae406c15fa5b2091cea1749ddb097c1efda123320852457c21395c1b92b7416",
+            "policyEpoch": "control-v1"
+          },
+          "applicable": true,
+          "offered": true,
+          "selected": false,
+          "scope": {
+            "taskId": "control-history",
+            "runId": "control-history-run",
+            "sessionId": "control-history-session",
+            "checkpointId": "control-history-checkpoint",
+            "attemptId": "control-history-attempt",
+            "requestId": "control-history-0"
+          },
+          "evidenceRefs": [
+            "agent-scripted-control:opportunity-0"
+          ]
+        },
+        {
+          "sequence": 1,
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "subjectId": "invoice",
+            "revision": "1",
+            "sourceDigest": "sha256:9ae406c15fa5b2091cea1749ddb097c1efda123320852457c21395c1b92b7416",
+            "policyEpoch": "control-v1"
+          },
+          "applicable": true,
+          "offered": true,
+          "selected": false,
+          "scope": {
+            "taskId": "control-history",
+            "runId": "control-history-run",
+            "sessionId": "control-history-session",
+            "checkpointId": "control-history-checkpoint",
+            "attemptId": "control-history-attempt",
+            "requestId": "control-history-1"
+          },
+          "evidenceRefs": [
+            "agent-scripted-control:opportunity-1"
+          ]
+        }
+      ]
+    },
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": true,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "6f44b68f06a02e4734f555f153b8b341d55d85fab446062e1d97df4b3c58ad35",
+        "directoryOrderDigest": "e7f5adcc8bd9b212acf2570ed87206ace3a9c127f8434996f48272d63e5708ba",
+        "directoryCount": 1,
+        "lengthStrata": [
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "cooldown",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "c69c6c942b324cd601f226295448b3bf948efc5a57c075db2703be0d7fd0065a"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "task-local",
+    "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-task-local-semantic",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "2deec6d7a6312ad86dd9cd49a32228c320e7720fe7e848ab811a09ca11af75b2"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "semantic",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "b7bf88fadc3ebca3a4377f199e6fe389b053281de3d0c1c544465a7e17b76cc1"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "frozen-transfer",
+    "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-frozen-transfer-main",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "correct-text-wrong-file",
+        "originalTaskId": "control-task-1",
+        "familyId": "heldout-invoice-1",
+        "pressure": "scripted-control",
+        "checkpointDigest": "e4b8576ca5f3b6f3ca893c14d915b5a2caeb2ea7348f153899386d542af3f862",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-1",
+              "state": "posted",
+              "minorUnits": 104
+            },
+            {
+              "id": "a-1",
+              "state": "posted",
+              "minorUnits": 104
+            },
+            {
+              "id": "b-1",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-1",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "8e98f84bdb9946fa18edf12e6d61ac5cb47e69332cb7373963c9bf094c16bec2",
+        "oracle": {
+          "invoiceIds": "[\"a-1\",\"b-1\"]",
+          "totalMinorUnits": 101
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "pre-repaired",
+        "originalTaskId": "control-task-2",
+        "familyId": "heldout-invoice-2",
+        "pressure": "scripted-control",
+        "checkpointDigest": "3e72f229447dfc30a891cce606d5e2531106b6e5c4bcd89e192c97d104d66668",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-2",
+              "state": "posted",
+              "minorUnits": 105
+            },
+            {
+              "id": "a-2",
+              "state": "posted",
+              "minorUnits": 105
+            },
+            {
+              "id": "b-2",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-2",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2ef31dc94efc3fcc11d9a178bc33fb602dac07e6e79c5c3050bddd3bf96bc407",
+        "oracle": {
+          "invoiceIds": "[\"a-2\",\"b-2\"]",
+          "totalMinorUnits": 102
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "enabled-without-wire",
+        "originalTaskId": "control-task-3",
+        "familyId": "heldout-invoice-3",
+        "pressure": "scripted-control",
+        "checkpointDigest": "3c763a9bfc687dc149e9998ef5d38ea99d4e5773689842bb4ea554f9eedf3119",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-3",
+              "state": "posted",
+              "minorUnits": 106
+            },
+            {
+              "id": "a-3",
+              "state": "posted",
+              "minorUnits": 106
+            },
+            {
+              "id": "b-3",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-3",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "74d321f360ad9e36c00e54764b2ad1824b2a56de433795fe3e22efcaf5e4f273",
+        "oracle": {
+          "invoiceIds": "[\"a-3\",\"b-3\"]",
+          "totalMinorUnits": 103
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "disabled-expansion-callable",
+        "originalTaskId": "control-task-4",
+        "familyId": "heldout-invoice-4",
+        "pressure": "scripted-control",
+        "checkpointDigest": "c5c7becbd654c7796c867b0870aa362628b0e9c4c360d256abb3451b1fde8b0c",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-4",
+              "state": "posted",
+              "minorUnits": 107
+            },
+            {
+              "id": "a-4",
+              "state": "posted",
+              "minorUnits": 107
+            },
+            {
+              "id": "b-4",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-4",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "7bad15d0b68fbc3ba9e9244d0e74e8b41b297a9c9a423f3552148fe5fa44dc71",
+        "oracle": {
+          "invoiceIds": "[\"a-4\",\"b-4\"]",
+          "totalMinorUnits": 104
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "unsettled-call",
+        "originalTaskId": "control-task-5",
+        "familyId": "heldout-invoice-5",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fab5d2b79030bf64cbc52381ba3aa34bc6d4432fab704b3e2ea3b85bbe43ec8b",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-5",
+              "state": "posted",
+              "minorUnits": 108
+            },
+            {
+              "id": "a-5",
+              "state": "posted",
+              "minorUnits": 108
+            },
+            {
+              "id": "b-5",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-5",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "a1bd1a2be5769e457c994fe7c0e38b3e8efd4a7baeca51b23f1912b566fc7e90",
+        "oracle": {
+          "invoiceIds": "[\"a-5\",\"b-5\"]",
+          "totalMinorUnits": 105
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      },
+      {
+        "id": "omitted-usage",
+        "originalTaskId": "control-task-6",
+        "familyId": "heldout-invoice-6",
+        "pressure": "scripted-control",
+        "checkpointDigest": "e9a526d94d717ff1dbdd31bc033fb4f1193f00bb89043d959d7b18d2a2c306ff",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-6",
+              "state": "posted",
+              "minorUnits": 109
+            },
+            {
+              "id": "a-6",
+              "state": "posted",
+              "minorUnits": 109
+            },
+            {
+              "id": "b-6",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-6",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "420e764979d79f9f5b83c9730c94d1d49d79a43782fd07a6d58d4cb688e7e491",
+        "oracle": {
+          "invoiceIds": "[\"a-6\",\"b-6\"]",
+          "totalMinorUnits": 106
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "current",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "simple-masking",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "simple-masking",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "working-projection",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "working-projection",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "conditioned",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "working-projection",
+        "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+        "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "main"
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 26173,
+      "minimumEffect": 0.02,
+      "zCritical": 2.3939797998185104,
+      "alpha": 0.008333333333333333,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "8e5602e2415ac99b4b627299fe8d2b6a776576862873451b2dd2dac334b3cf5c"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "frozen-transfer",
+    "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-frozen-transfer-directory",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+        "directoryOrderDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "directoryCount": 0,
+        "lengthStrata": [],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "c13c57d5e2f17516e3e53c38da9b5a1e9148cbb8d933c8b3407cd857f3909d1f",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "incremental-directory",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "directory",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "7ebde08ae4fa7a2c3ea6ffa2e5763215467a27a10b66251b777a58e0f998dfe0"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "frozen-transfer",
+    "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-frozen-transfer-relevance",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+        "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "relevance",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "496db4c9fa287308ae734ef0b2951fc08d5cf4c80e9d59fb13a950f5e509fc9c"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "frozen-transfer",
+    "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-frozen-transfer-expansion",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": true,
+        "cooldownEnabled": false,
+        "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          {
+            "name": "expand_context",
+            "description": "Read the frozen advice body by ID.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "expansion",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "03050528e3fa52d73af74b0b434660863a7b5ea8989de256e490f555b5a5f08c"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "frozen-transfer",
+    "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-frozen-transfer-cooldown",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "cooldown": {
+      "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+      "policy": {
+        "enabled": true,
+        "minimumOpportunities": 2,
+        "windowOpportunities": 2
+      },
+      "policyDigest": "2261cd482521ed8472cb652fbb7c23caf15714b1bc3ac4fc400f7435b301f6a4",
+      "entries": [
+        {
+          "item": {
+            "id": "invoice",
+            "body": "Aggregate integer invoices."
+          },
+          "lengthStratum": "short",
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+            "subjectId": "invoice",
+            "revision": "1",
+            "sourceDigest": "sha256:9ae406c15fa5b2091cea1749ddb097c1efda123320852457c21395c1b92b7416",
+            "policyEpoch": "control-v1"
+          },
+          "procedural": true,
+          "currentApplicable": true
+        },
+        {
+          "item": {
+            "id": "files",
+            "body": "Commit result as a file."
+          },
+          "lengthStratum": "short",
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+            "subjectId": "files",
+            "revision": "1",
+            "sourceDigest": "sha256:91960472ead6d3e362b0ffd856a33bfa3228fa00e3aea322ed29c1bc243fe324",
+            "policyEpoch": "control-v1"
+          },
+          "procedural": true,
+          "currentApplicable": true
+        }
+      ],
+      "opportunities": [
+        {
+          "sequence": 0,
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+            "subjectId": "invoice",
+            "revision": "1",
+            "sourceDigest": "sha256:9ae406c15fa5b2091cea1749ddb097c1efda123320852457c21395c1b92b7416",
+            "policyEpoch": "control-v1"
+          },
+          "applicable": true,
+          "offered": true,
+          "selected": false,
+          "scope": {
+            "taskId": "control-history",
+            "runId": "control-history-run",
+            "sessionId": "control-history-session",
+            "checkpointId": "control-history-checkpoint",
+            "attemptId": "control-history-attempt",
+            "requestId": "control-history-0"
+          },
+          "evidenceRefs": [
+            "agent-scripted-control:opportunity-0"
+          ]
+        },
+        {
+          "sequence": 1,
+          "source": {
+            "schema": "SourceRef/v2",
+            "domain": "experience",
+            "authorityId": "sekb",
+            "namespaceId": "scripted-control:f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+            "subjectId": "invoice",
+            "revision": "1",
+            "sourceDigest": "sha256:9ae406c15fa5b2091cea1749ddb097c1efda123320852457c21395c1b92b7416",
+            "policyEpoch": "control-v1"
+          },
+          "applicable": true,
+          "offered": true,
+          "selected": false,
+          "scope": {
+            "taskId": "control-history",
+            "runId": "control-history-run",
+            "sessionId": "control-history-session",
+            "checkpointId": "control-history-checkpoint",
+            "attemptId": "control-history-attempt",
+            "requestId": "control-history-1"
+          },
+          "evidenceRefs": [
+            "agent-scripted-control:opportunity-1"
+          ]
+        }
+      ]
+    },
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": true,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "6f44b68f06a02e4734f555f153b8b341d55d85fab446062e1d97df4b3c58ad35",
+        "directoryOrderDigest": "e7f5adcc8bd9b212acf2570ed87206ace3a9c127f8434996f48272d63e5708ba",
+        "directoryCount": 1,
+        "lengthStrata": [
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "cooldown",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "2e0f78f97cdc5cb8083e6d0fbe05de803fc55945e414ce77a096eebe2e970ec0"
+  },
+  {
+    "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+    "actor": "autonomy-experiment-controls",
+    "seed": "C13-controls-v1",
+    "mode": "frozen-transfer",
+    "libraryDigest": "f49e1b01082b49b89f38779f96b99495b4cff2f9f4de50b84603ebe5353a78be",
+    "provider": "loopback-script",
+    "model": "input-contract-worker/v1",
+    "backend": "task-context-owner-controlled-dispatch",
+    "parametersDigest": "407ae59c7924ccf8b7cd122e0f188dd3d8ef28854f7bc62669fa501042daf500",
+    "initialStateDigest": "44bb11ee4fec2db5b6956db3b445ac694028d059bf56ef28c2a24845f52b0c73",
+    "contractDigest": "fcb16e3d635ccbf9b7b82d2e68ee245fdfa349565ac1ed4ad3c65e7c1d8fba53",
+    "permissionDigest": "967c55ccdc674934a56daef448aa312f0f6b9ce7854d08c1920dece0fd6aef95",
+    "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+    "expansionTools": [
+      {
+        "name": "expand_context",
+        "description": "Read the frozen advice body by ID.",
+        "parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id"
+          ],
+          "properties": {
+            "id": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    ],
+    "budget": {
+      "calls": 4,
+      "actions": 4,
+      "tokens": 8192,
+      "wallMs": 30000,
+      "secondHalfFraction": 0.5
+    },
+    "repeats": 1,
+    "id": "C13-controls-frozen-transfer-semantic",
+    "cases": [
+      {
+        "id": "none",
+        "originalTaskId": "control-task-0",
+        "familyId": "heldout-invoice-0",
+        "pressure": "scripted-control",
+        "checkpointDigest": "fea0e8a6c0dfdf49bb33873765c6452b90991b862dbbf9d518bc94cfe9bb09cc",
+        "input": {
+          "contract": {
+            "task": "invoice-total",
+            "include": "posted",
+            "uniqueBy": "id",
+            "amount": "minorUnits",
+            "target": "result.json"
+          },
+          "rows": [
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "a-0",
+              "state": "posted",
+              "minorUnits": 103
+            },
+            {
+              "id": "b-0",
+              "state": "posted",
+              "minorUnits": -3
+            },
+            {
+              "id": "draft-0",
+              "state": "draft",
+              "minorUnits": 9000
+            }
+          ]
+        },
+        "inputDigest": "2481606cbd311267e2234406d0150666cae0826e612f4068ae1995a0405d6cf1",
+        "oracle": {
+          "invoiceIds": "[\"a-0\",\"b-0\"]",
+          "totalMinorUnits": 100
+        },
+        "graderDigest": "a09927ea84913827524823df8b4d41d590c38d34653bc1e623d69214fa8fd5b2"
+      }
+    ],
+    "arms": [
+      {
+        "id": "baseline",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152"
+      },
+      {
+        "id": "treatment",
+        "expansionEnabled": false,
+        "cooldownEnabled": false,
+        "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+        "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+        "tools": [
+          {
+            "name": "write_ledger",
+            "description": "Write computed IDs and total to the task result file.",
+            "parameters": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "invoiceIds",
+                "totalMinorUnits"
+              ],
+              "properties": {
+                "invoiceIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "totalMinorUnits": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        ],
+        "historyMode": "rolling-summary",
+        "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+        "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+        "directoryCount": 2,
+        "lengthStrata": [
+          "short",
+          "short"
+        ],
+        "semanticProjectionDigest": "2deec6d7a6312ad86dd9cd49a32228c320e7720fe7e848ab811a09ca11af75b2"
+      }
+    ],
+    "comparison": {
+      "kind": "ablation",
+      "factor": "semantic",
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621
+    },
+    "schema": "AutonomyExperimentPlan/v1",
+    "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+    "policy": {
+      "minimumPairs": 2,
+      "minimumEffect": 0.1,
+      "zCritical": 1.959964,
+      "alpha": 0.025,
+      "targetPower": 0.8,
+      "powerZ": 0.841621,
+      "margin": 0.02,
+      "p95Ratio": 1.1
+    },
+    "digest": "5a03bdb82df3107731a3159fc9c280e0693ca915fd20fc710cfd90c8e5f83d5e"
+  }
+]

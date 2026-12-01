@@ -70,7 +70,7 @@
 - latest | The Kanban Guide | Kanban Guides — https://kanbanguides.org/the-kanban-guide/
 - Shift handover - HSE — https://www.hse.gov.uk/humanfactors/topics/shift-handover.htm
 
-**只读命令。** 无领取的会话可查询文件、记忆与会话历史。Git 差异和历史命令在子命令后先传入 `--no-textconv --no-ext-diff`，例如 `git diff --no-textconv --no-ext-diff -- src/`，以关闭仓库配置中的外部转换程序。请求外部分页、搜索预处理或 hostname helper 的命令需要有效任务领取。
+**只读命令。** 无领取的会话可查询文件、记忆与会话历史。只读解析器拒绝会改变命令参数的 shell 展开和通配符。单引号中的搜索表达式按字面内容解析，双引号中的变量插值也需要任务领取。sed 免领取仅允许 `-n` 与单一简单打印表达式。Git status 需要有效任务领取，因为仓库可能配置会运行外部程序的 `core.fsmonitor`。Git 差异和历史命令在子命令后先传入 `--no-textconv --no-ext-diff`，例如 `git diff --no-textconv --no-ext-diff -- src/`，以关闭仓库配置中的外部转换程序。请求外部分页、搜索预处理或 hostname helper 的命令需要有效任务领取。
 
 **会话优先交互。** 普通聊天由 agent 通过 `task_control.start` 定位目标并领取任务，讨论可以没有任务。`sessionTask` 按工作区、会话与 generation 读取绑定和子任务；任务与窗口事件合并刷新，旧作用域响应丢弃。读取失败保留陈旧状态并提供刷新。
 

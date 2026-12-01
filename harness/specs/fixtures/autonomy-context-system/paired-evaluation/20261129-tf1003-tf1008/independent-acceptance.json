@@ -1,0 +1,196 @@
+{
+  "schema": "TF1003To1008IndependentAcceptance/v1",
+  "verdict": "PASS",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "driven_by": "agent",
+  "actor": "independent-acceptance-01a22720",
+  "reviewedAt": "2026-11-29T19:58:48+08:00",
+  "reviewer": {
+    "threadId": "01a22720-efac-7431-901f-520593eed707",
+    "modelEvidence": "C:/Users/27933/.codex/sessions/2026/11/29/rollout-2026-11-29T19-46-39-01a22720-efac-7431-901f-520593eed707.jsonl: turn_context.model",
+    "method": "独立读取冻结 Git blob、磁盘原件、封存清单和中央队列回执，重新计算文件哈希、操作评分、费用与时钟；重新检查已接受修复及其执行记录。",
+    "testOrBuildExecutions": 0,
+    "providerCalls": 0
+  },
+  "candidate": {
+    "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+    "tree": "adf7fc2be97c63ef884b67ca4bb7bb42654bf021"
+  },
+  "baseline": {
+    "ref": "main",
+    "commit": "406b62a406fec4b5785a252479253ba817e48dff",
+    "isAncestorOfCandidate": true
+  },
+  "decisionScope": "TF-1003 至 TF-1008 开发节点验收及本地 main 整合就绪",
+  "integrationReadiness": "PASS",
+  "mergePerformed": false,
+  "evidenceRoots": {
+    "paired": "harness/specs/fixtures/autonomy-context-system/paired-evaluation/20261129-tf1003-tf1008",
+    "policy": "harness/specs/fixtures/autonomy-context-system/policy-learning/20261129-tf1003-tf1008"
+  },
+  "manifestHashes": {
+    "verification-manifest.json": "763f666401065e9e1d09dfe57e094ee19db4fa3ef6fefe81a81959c2c1703ae1",
+    "verification.json": "f7ff3c55a8294a599b7cfa3f4568102842191d230ebcff5d6e96bc2a582f68cc",
+    "source-bindings.json": "c0ace1f1ba65554045942d050a3449a2e193d2188ede890dc9656718d8812d00",
+    "resource-jobs.json": "ac6fba6d50daaa9bb68067827c58b41422dbd18635356dd9b8884586a86fc51e",
+    "resource-receipts.json": "6b58e79d4acafe14c949124d82c10d82408022bcb586e625e069dd9dfc0ecb20",
+    "policy/integrity.json": "8c24bc033c51becaadf705cf5eb3c60f8e921cbb1390eab89eb09fdd5eaba274",
+    "controls/capture/integrity.json": "2c497307bec69441392d3b99c12555b7808c77ffe14ffbbef7d3f619c3f3fa24",
+    "live/capture/integrity.json": "b5c19b54c9b44dd4d60d48ba60a0d8dd3c9bd929ffbcad0661f27411713b616f"
+  },
+  "integrityVerification": {
+    "manifestEntriesReadAndRehashed": 3227,
+    "manifestMismatches": [],
+    "changedSourceFilesComparedWithGitBlobs": 29,
+    "sourceMismatches": [],
+    "captureSourceBindingsComparedWithGitBlobs": { "policy": 7, "scripted": 23, "controls": 24, "live": 23 },
+    "captureSourceMismatches": [],
+    "sourceWorkingTree": "源码与冻结提交一致；验收时仅两个新增证据目录未跟踪。",
+    "manifestConvention": "封存 manifest 不列出其自身；本次新写的独立验收文件在封存完成后生成，绑定上述 manifest SHA-256。"
+  },
+  "stages": [
+    { "id": "mechanism", "version": "mechanism-final-r2", "verdict": "PASS", "steps": 25, "unit": { "passed": 187, "failed": 0, "pending": 0, "files": 6 }, "liveAdapterTamperControlsRejected": 22, "policyCandidateTamperControlsRejected": 3 },
+    { "id": "delayed", "version": "delayed-final-r2", "verdict": "PASS", "steps": 2, "trialGradesPassed": 2 },
+    { "id": "types", "version": "types-final-r3", "verdict": "PASS", "steps": 1, "configuration": "D:/tmp/tf1003-tf1008-20261129/tsconfig.json；指定入口及其依赖的 noEmit 类型检查" },
+    { "id": "build", "version": "build-final-r4", "verdict": "PASS", "steps": 1, "command": "node scripts/build-openclaw-runtime.mjs" },
+    { "id": "checks", "version": "checks-final-r4", "verdict": "PASS", "steps": 5, "lint": { "files": 20, "errors": 0, "warnings": 0 }, "checks": ["lint", "Harness validate", "Harness run --dry-run", "comms replay", "comms compare"] },
+    { "id": "controls", "version": "controls-final-r4", "verdict": "PASS", "steps": 3, "plans": 12, "scriptedTrials": 76 },
+    { "id": "live", "version": "live-final-r6", "verdict": "PASS", "steps": 2, "tamperControlsRejected": 22, "providerCallsInThisReplay": 0 }
+  ],
+  "resourceVerification": {
+    "stages": 7,
+    "steps": 39,
+    "allResultsMatchCandidate": true,
+    "allReceiptContentsMatchOriginalDisk": true,
+    "allJobCommandDigestsMatchReceipts": true,
+    "allReceiptHashesMatchJobs": true,
+    "allJobBindingsUnchanged": true,
+    "allCompletedExitZero": true,
+    "allCommandStarted": true,
+    "allSourceUnchanged": true,
+    "allTreeExited": true,
+    "remainingProcesses": 0
+  },
+  "reviewReconciliation": {
+    "r31": "保留 findings 与 explanation 矛盾的原件；确认对象与生成输入快照竞态按接受项核实修复，不采用其原 CLEAN 标记。",
+    "r32": "接受完整 owner 事件与 usage/run 投影分离的 P1；已核实投影必须等于完整 events 的过滤结果，物理 wire 文件必须全部入索引。",
+    "r33": "接受开发验证 family/common-source 去重 P2；原任务、规范输入、任务族及重叠 sourceGroups 四类身份在推断与 cohort 接纳前拒绝复用。",
+    "r34": {
+      "verdict": "CLEAN",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "sourceFilesCovered": 29,
+      "unchangedFilesInFinalCandidate": 28,
+      "jsonSha256": "ac5dbc946375522ad4adfddab77ec86ca4e15604e6c6799848b0dd11a5b377e3"
+    },
+    "r35": {
+      "verdict": "CLEAN",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "currentSourceBindingsMatch": 29,
+      "remainingChange": "tests/unit/autonomy-context-policy-learning.test.ts:541 的 parent 从 null 改为 undefined，并将类型收窄为可选 parent 输入；生成后仍断言 parent 为 null。",
+      "testFileFinalSha256": "5400e40c0357a5acfe1e7002db222e4446693062964cd6116fc1131e51f248cd",
+      "testFileReverseCorrectionSha256": "ea1b3aea9e66e304d062aeb12483b419c234a2e789e3083f76382ed574b1db57",
+      "reverseCorrectionExactlyMatchesR34Binding": true,
+      "jsonSha256": "95754b1e4c8d4ed3d6186831132e6d21c37ebf250fc0f1b08f9e410b55f23ed4"
+    },
+    "regressions": "确认 candidate/actor 变异、生成 input 变异，以及 original/input/family/source 四项接纳回归均在 187 项最终单测原件中 passed。",
+    "omittedOwnerCallControl": {
+      "originalEventsUnchanged": true,
+      "snapshotsUnchanged": true,
+      "physicalWireFilesUnchanged": true,
+      "indexedCallsBefore": 3,
+      "indexedCallsAfter": 2,
+      "rejection": "LIVE_OWNER_USAGE_EVENTS_DRIFT"
+    },
+    "receipts": "r34/r35 均 completed、exitCode 0、treeExited、sourceUnchanged；作业明确指定所需模型，commandDigest 与原回执一致。"
+  },
+  "nodes": [
+    {
+      "id": "TF-1003",
+      "verdict": "PASS",
+      "reason": "六次尝试的原始来源、恢复摘要和独立操作结果逐项一致。独立复算保留首次失败、未知、否定及临时范围；环境换版单列；重复与 remint 导入保持六条。",
+      "evidence": ["policy:paired-failure-analysis.json", "policy:inputs/", "policy:operations/", "policy:artifacts/", "policy:report.json", "paired:mechanism/unit.json"],
+      "source": ["openclaw_runtime/src/knowledge/sekb/policy-learning.ts:79-154", "openclaw_runtime/src/knowledge/sekb/policy-learning.ts:158-291", "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs"],
+      "verifiedFacts": { "attempts": 6, "repeatedImportCount": 6, "reopenedAfterDatabaseClose": true, "environmentGroups": 3, "originalFileExecutions": 151 }
+    },
+    {
+      "id": "TF-1004",
+      "verdict": "PASS",
+      "reason": "父子版本、反例、行动、条件与 owner 记录一致，互斥条件保留分支。独立支持数为 1，确认没有扩大支持数。正常 owner 保留 active child，污染 owner 独立保留 archived child；撤销重放和来源变更控制通过。",
+      "evidence": ["policy:strategy-candidate-lineage.json", "policy:policy-owner-records.json", "policy:negative-owner-records.json", "policy:transfer-controls.json", "paired:mechanism/unit.json", "paired:review-history/review-r31-disposition.md"],
+      "source": ["scripts/lib/rsi-candidate-evolution-policy.mjs:251-315", "scripts/lib/rsi-candidate-evolution-policy.mjs:319-420", "scripts/lib/rsi-candidate-evolution-policy.mjs:459-503", "scripts/lib/rsi-candidate-evolution-policy.mjs:724-746", "tests/unit/autonomy-context-policy-learning.test.ts:511-552"],
+      "verifiedFacts": { "independentSupport": 1, "normalOwnerTrajectories": 162, "negativeOwnerTrajectories": 166, "normalStatus": "active", "negativeStatus": "archived" }
+    },
+    {
+      "id": "TF-1005",
+      "verdict": "PASS",
+      "reason": "训练、24 个独立开发 case 与新族留出按任务、输入、族及共同来源隔离。144 份开发执行原件及完整选择记录可回读；固定 first-qualified 选择 child。任务内库起点与换题重置均为空，只接纳较早同任务来源；迁移库前后摘要一致，污染单独隔离，C13 保留完整 C10 交接。",
+      "evidence": ["policy:validation-decision.json", "policy:frozen-transfer-manifest.json", "policy:transfer-controls.json", "policy:policy-owner-records.json", "policy:negative-owner-records.json", "paired:controls/capture/transfer/", "paired:controls/capture/task-local-accumulation.json", "paired:mechanism/unit.json"],
+      "source": ["scripts/lib/rsi-candidate-evolution-policy.mjs:505-548", "scripts/lib/rsi-candidate-evolution-policy.mjs:550-720", "scripts/lib/rsi-candidate-evolution-policy.mjs:724-746", "scripts/capture-autonomy-experiment-controls.mts:210-255"],
+      "verifiedFacts": { "trainingCases": 1, "developmentCases": 24, "heldOutCases": 1, "baselineDevelopmentRuns": 72, "treatmentDevelopmentRuns": 72, "normalTransferArms": ["empty", "library"], "normalTransferLibraryUnchanged": true, "contaminationQuarantined": true }
+    },
+    {
+      "id": "TF-1006",
+      "verdict": "PASS",
+      "reason": "两种模式各含 current/simple-masking/working-projection/conditioned 主计划及 directory/relevance/expansion/cooldown/semantic 五项独立对照。逐对核对实际差异字段，均符合各自干预合同；原主实验 26,173 门槛、统计额度及样本身份去重保持。",
+      "evidence": ["paired:controls/capture/plans.json", "paired:controls/capture/preregistered-comparisons.json", "paired:controls/capture/intervention-readback.json", "paired:mechanism/unit.json", "harness/specs/fixtures/autonomy-context-system/baseline/v1/frozen-evaluation-policy.json"],
+      "source": ["shared/autonomy-context-experiment.ts:109-222", "shared/autonomy-context-experiment.ts:55-83"],
+      "verifiedFacts": { "plans": 12, "mainPlans": 2, "independentContrasts": 10, "minimumMainPairsPerStratum": 26173, "allowedInterventionDifferencesVerified": 10 }
+    },
+    {
+      "id": "TF-1007",
+      "verdict": "PASS",
+      "reason": "76 次预定义诊断 trial 的原 HTTP 字节、Context snapshots、708 条 Task 事件、86 个操作及文件原件逐项对应。四类必需故障被正确区分；独立解析 live SSE，确认 space-bunny 两臂均自主 inspect_ledger 后 write_ledger，文件评分通过。原始连接失败和 r5 验证准备失败保留。",
+      "evidence": ["paired:controls/capture/paired-task-results.json", "paired:controls/capture/intervention-readback.json", "paired:controls/capture/task-local/", "paired:controls/capture/frozen-transfer/", "paired:live/capture/authorization.json", "paired:live/capture/observations.json", "paired:live/capture/random-matched/", "paired:live/capture/conditional/", "paired:live/capture-provenance.json", "paired:first-failures/live-final-r4/", "paired:first-failures/live-final-r5/"],
+      "source": ["scripts/capture-autonomy-experiment-controls.mts:267-307", "scripts/capture-autonomy-experiment-controls.mts:538-552", "scripts/lib/autonomy-live-adapter.mts:120-166", "scripts/lib/autonomy-live-adapter.mts:314-355", "scripts/run-autonomy-live-adapter.mts:175-314"],
+      "verifiedFacts": { "scriptedTrials": 76, "scriptedWirePairs": 86, "scriptedOperations": 86, "scriptedSnapshots": 86, "scriptedOwnerEvents": 708, "scriptedProviderModelCalls": 0, "liveTrials": 2, "liveProviderCalls": 6, "liveProviderTokens": 7714, "liveToolOperations": 4, "liveArtifactGrades": ["pass", "pass"] }
+    },
+    {
+      "id": "TF-1008",
+      "verdict": "PASS",
+      "reason": "从完整 Task calls、usage、operations 与 run events 独立复算全部诊断调用和 live 调用，13 份账本及 65 项阶段汇总一致。费用缺测、未结算、原时钟和已知小计保留；重复 owner 调用、改写成本或 observation 后重签均被拒绝。诊断硬否决为 NO_GO，live 样本与价格不足为 EVIDENCE_INSUFFICIENT，并保留现有策略。",
+      "evidence": ["paired:controls/capture/full-cost-ledger.json", "paired:controls/capture/ablation-report.json", "paired:controls/capture/adoption-verdict.json", "paired:controls/tamper-results.json", "paired:live/export/full-cost-ledger.json", "paired:live/export/ablation-report.json", "paired:live/export/adoption-verdict.json", "paired:live/tamper-results.json", "paired:mechanism/tamper-results.json", "paired:mechanism/missing-wire/", "paired:mechanism/incomplete-sse/", "paired:mechanism/incomplete-tool/", "paired:mechanism/usage-missing/", "paired:mechanism/usage-conflicting/", "paired:review-history/review-r32-disposition.md"],
+      "source": ["shared/autonomy-context-experiment.ts:25-44", "shared/autonomy-context-experiment.ts:260-308", "shared/autonomy-context-experiment.ts:548-682", "shared/task-system/trace.ts:271-309", "shared/long-session-paired-evaluation.ts:49-86", "scripts/run-autonomy-live-adapter.mts:188-242"],
+      "verifiedFacts": { "ledgerPlansRecomputed": 13, "phaseAggregatesRecomputed": 65, "scriptedCostCalls": 86, "liveCostCalls": 6, "liveExecutionWallMs": 18769, "livePreparationWallMs": 45, "liveTotalRunWallMs": 18814, "liveCallWallMs": 17689, "liveCostUsd": null, "unknownUsdCells": 6, "liveAdoptionVerdict": "EVIDENCE_INSUFFICIENT", "nextAction": "retain-current-policy" }
+    }
+  ],
+  "liveProvenance": {
+    "providerCaptureVersion": "live-final-r5",
+    "offlineReplayVersion": "live-final-r6",
+    "captureFilesCompared": 38,
+    "captureBytesUnchanged": true,
+    "originalProviderCalls": 6,
+    "originalProviderTokens": 7714,
+    "providerCallsInReplay": 0,
+    "r4": { "status": "failed", "exitCode": 1, "reason": "连接失败；首次原件保留" },
+    "r5": { "captureExitCode": 0, "verifyExitCode": 0, "tamperStepExitCode": 1, "status": "failed", "exitCode": null, "exitCodeObserved": false, "treeExited": true, "sourceUnchanged": true, "reason": "preparation 负控子进程读取 zod package 报 ERR_INVALID_PACKAGE_CONFIG；supervisor 退出未留下可观测原生退出码，恢复回执保留 null。" },
+    "r6": { "status": "completed", "exitCode": 0, "treeExited": true, "sourceUnchanged": true, "offlineStepsPassed": 2, "tamperControlsRejected": 22 }
+  },
+  "parents": [
+    {
+      "id": "TF-0966",
+      "verdict": "PASS",
+      "observedTaskForestStatus": "proposed",
+      "reason": "按只读 Task Forest show 的七项完整条件核查：C10 成败对、条件反例、原 owner 确认及撤销、来源恢复、训练/开发筛选、最终留出和污染隔离均有同候选原件。请求 exposure/citation/adoption/grade 的原 owner 与导出验证继续分离，自证、重签、来源复用和未结算均不能自动晋升；原 RSI hold/NO_GO 与产品默认保持。",
+      "evidence": ["policy:paired-failure-analysis.json", "policy:strategy-candidate-lineage.json", "policy:validation-decision.json", "policy:frozen-transfer-manifest.json", "policy:transfer-controls.json", "paired:mechanism/unit.json", "scripts/rsi-adoption-export.mjs:60-105"],
+      "criteriaSource": "python -X utf8 -B C:/Users/27933/.codex/skills/task-forest/scripts/task_forest.py show TF-0966 --workspace D:/ClawX --json"
+    },
+    {
+      "id": "TF-0970",
+      "verdict": "EVIDENCE_INSUFFICIENT",
+      "observedTaskForestStatus": "proposed",
+      "reason": "完整父合同要求真实四臂同检查点配对及分层统计与全成本。当前四臂为 76 次预定义诊断控制；真实提供方仅 random-matched/conditional 两臂、一个独立任务、6 次调用。尚无完整真实四臂样本，未达到主实验每层 26,173 独立配对；live relevance 消融自身最低 2 对也未满足，6 次调用均缺可核实价格。父节点完成条件尚不满足。",
+      "evidence": ["paired:controls/capture/paired-task-results.json", "paired:controls/capture/plans.json", "paired:live/capture/report.json", "paired:live/export/full-cost-ledger.json", "paired:live/export/adoption-verdict.json"],
+      "criteriaSource": "python -X utf8 -B C:/Users/27933/.codex/skills/task-forest/scripts/task_forest.py show TF-0970 --workspace D:/ClawX --json"
+    }
+  ],
+  "developmentAcceptanceGaps": [],
+  "statisticalAdoption": {
+    "verdict": "EVIDENCE_INSUFFICIENT",
+    "minimumMainPairsPerStratum": 26173,
+    "liveIndependentTasksObserved": 1,
+    "liveAblationMinimumPairs": 2,
+    "fullRealFourArmEvaluationComplete": false,
+    "actualCostUsd": null,
+    "nextAction": "retain-current-policy"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "driven_by": "agent",
+  "runId": "c13:f375729fff8603c69312aaebf5beded7",
+  "planDigest": "8e5602e2415ac99b4b627299fe8d2b6a776576862873451b2dd2dac334b3cf5c",
+  "slot": {
+    "caseId": "pre-repaired",
+    "arm": "simple-masking",
+    "repeat": 1,
+    "cacheNamespace": "66c49e12f4dc5bb77ce171b61ab12c671d6a9ee69ee91ae88f1895c45c780fa3"
+  },
+  "fault": "pre-repaired"
+}

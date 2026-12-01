@@ -11,7 +11,7 @@ const ordered = (value) => Array.isArray(value) ? value.map(ordered) : value && 
 const digest = (value) => createHash('sha256').update(JSON.stringify(ordered(value))).digest('hex');
 const evidenceKeys = ['schemaVersion', 'principleVersion', 'taskId', 'runId', 'sessionId', 'sessionKey',
   'experimentId', 'arm', 'repeat', 'trajectoryId', 'trigger', 'source', 'outcome', 'outcomeKind',
-  'observationId', 'operation', 'actor', 'driven_by'];
+  'observationId', 'operation', 'actor', 'driven_by', 'request', 'sourceDigest', 'wireDigest'];
 
 function diagnostics(records) {
   return {
@@ -70,7 +70,14 @@ export function validateAdoptionExport(report) {
     const e = row.evidence;
     if (!e || e.schemaVersion !== 'RsiExperienceAttribution/v1' || e.driven_by !== 'agent' ||
       Object.keys(e).some((key) => !evidenceKeys.includes(key))) { fail('evidence-schema', row.eventId); continue; }
-    const runKey = digest([e.taskId, e.runId, e.sessionId, e.sessionKey, e.experimentId, e.arm, e.repeat, e.runId ? null : e.trajectoryId]);
+    if (e.request !== undefined && (!e.request || Object.keys(e.request).length !== 3 ||
+      ![e.taskId, e.runId, e.sessionId, e.request.checkpointId, e.request.attemptId, e.request.requestId]
+        .every(value => typeof value === 'string' && value.trim()) || !/^sha256:[a-f0-9]{64}$/.test(e.sourceDigest ?? '')))
+      fail('request-identity', row.eventId);
+    if (e.trigger === 'request-exposure' && (!e.request || !/^sha256:[a-f0-9]{64}$/.test(e.wireDigest ?? '')))
+      fail('wire-receipt', row.eventId);
+    const runKey = digest([e.taskId, e.runId, e.sessionId, e.sessionKey, e.experimentId, e.arm, e.repeat, e.runId ? null : e.trajectoryId,
+      ...(e.request ? [e.request, e.sourceDigest] : [])]);
     const eventId = digest([runKey, row.principleId, e.principleVersion, e.trigger, e.source,
       e.operation?.toolCallId ?? null, e.outcomeKind, e.observationId]);
     if (row.runKey !== runKey || row.eventId !== eventId) fail('event-identity', row.eventId);
@@ -78,7 +85,7 @@ export function validateAdoptionExport(report) {
     if (![row.duplicateCount, row.conflictCount, row.rejectionCount].every((value) => Number.isSafeInteger(value) && value >= 0)) fail('diagnostic-count', row.eventId);
     if (row.rejectionCount > 0 && !row.firstRejection) fail('rejection-history', row.eventId);
     if (row.status === 'accepted' && (!e.runId || (!e.sessionId && !e.sessionKey))) fail('accepted-identity-missing', row.eventId);
-    if (!['accepted', 'rejected'].includes(row.status) || !['retrieved', 'operation', 'cited', 'adopted', 'outcome'].includes(e.trigger) ||
+    if (!['accepted', 'rejected'].includes(row.status) || !['ui-exposure', 'context-exposure', 'request-exposure', 'retrieved', 'operation', 'cited', 'adopted', 'outcome'].includes(e.trigger) ||
       !['unknown', 'success', 'failure'].includes(e.outcome)) fail('receipt-state', row.eventId);
     if (row.status === 'accepted') {
       const expectedSource = ['cited', 'adopted'].includes(e.trigger) ? 'agent' : e.outcomeKind === 'task' ? 'grader' : 'runtime';
@@ -88,7 +95,9 @@ export function validateAdoptionExport(report) {
       if (!report.source.truncated) {
         const related = report.records.filter((candidate) => candidate.status === 'accepted' && candidate.runKey === row.runKey &&
           candidate.principleId === row.principleId && candidate.evidence.principleVersion === e.principleVersion);
-        if (e.trigger !== 'retrieved' && !related.some((candidate) => candidate.evidence.trigger === 'retrieved')) fail('provenance-unexposed', row.eventId);
+        const exposureTriggers = e.request ? ['request-exposure'] : ['retrieved', 'context-exposure'];
+        if (!['ui-exposure', 'context-exposure', 'request-exposure', 'retrieved'].includes(e.trigger) &&
+          !related.some(candidate => exposureTriggers.includes(candidate.evidence.trigger))) fail('provenance-unexposed', row.eventId);
         if (e.trigger === 'adopted' && (!e.operation?.observed || e.operation.succeeded !== true || !related.some((candidate) =>
           candidate.evidence.trigger === 'operation' && candidate.evidence.operation?.toolCallId === e.operation.toolCallId &&
           candidate.evidence.operation?.toolName === e.operation.toolName && candidate.evidence.operation?.observed &&

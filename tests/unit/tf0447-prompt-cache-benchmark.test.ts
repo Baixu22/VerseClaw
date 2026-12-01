@@ -16,7 +16,7 @@ import {
  * The task set lives in
  *   harness/specs/fixtures/tf0447-prompt-cache-benchmark/tasks.json
  * and this run writes
- *   harness/specs/fixtures/tf0447-prompt-cache-benchmark/result.json
+ *   CLAWX_C04_CACHE_OUTPUT (or a separate result-v2.json)
  *
  * Reproduce with:
  *   vitest run tests/unit/tf0447-prompt-cache-benchmark.test.ts
@@ -33,12 +33,13 @@ type FixtureTask = {
   streamStrategy: string;
   systemPrompt: string;
   toolNames: string[];
-  usage: { input?: number; cacheRead?: number };
+  usage: { input?: number; cacheRead?: number; cacheWrite?: number };
 };
 
 const fixtureDir = resolve(__dirname, '../../harness/specs/fixtures/tf0447-prompt-cache-benchmark');
 const tasksFile = resolve(fixtureDir, 'tasks.json');
-const resultFile = resolve(fixtureDir, 'result.json');
+const resultFile = process.env.CLAWX_C04_CACHE_OUTPUT
+  ? resolve(process.env.CLAWX_C04_CACHE_OUTPUT) : resolve(fixtureDir, 'result-v2.json');
 
 function loadTasks(): FixtureTask[] {
   const parsed = JSON.parse(readFileSync(tasksFile, 'utf8')) as { tasks: FixtureTask[] };
@@ -75,8 +76,8 @@ describe('TF-0447 prompt-cache benchmark on a fixed repo task set', () => {
       });
       perTask.push({
         id: task.id,
-        cacheReadTokens: window?.cacheReadTokens ?? 0,
-        totalPromptTokens: window?.totalPromptTokens ?? 0,
+        cacheReadTokens: window?.cacheReadTokens ?? null,
+        totalPromptTokens: window?.totalPromptTokens ?? null,
         hitRate: window?.hitRate ?? null,
         breaks: window?.breaks ?? 0,
         breakChanges: broke?.changes?.map((change) => change.code) ?? null,
@@ -85,13 +86,14 @@ describe('TF-0447 prompt-cache benchmark on a fixed repo task set', () => {
 
     const aggregate = readAggregatedPromptCacheHitRate();
     const artifact = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       taskId: 'TF-0447',
       driven_by: 'agent',
       generatedBy: 'tests/unit/tf0447-prompt-cache-benchmark.test.ts',
       command: 'vitest run tests/unit/tf0447-prompt-cache-benchmark.test.ts',
       taskSet: 'harness/specs/fixtures/tf0447-prompt-cache-benchmark/tasks.json',
       taskCount: tasks.length,
+      unknownInputReason: 'Historical usage records omit cacheWrite; their denominator remains unknown.',
       boundary:
         'Replays a recorded usage shape; no model is called and no provider bill is verified. '
         + 'The number proves the accounting and attribution path, not production cost.',
@@ -105,15 +107,16 @@ describe('TF-0447 prompt-cache benchmark on a fixed repo task set', () => {
     // Assertions make a silent regression fail the gate rather than quietly
     // rewriting the artifact with worse numbers.
     expect(tasks.length).toBeGreaterThanOrEqual(7);
-    expect(aggregate.observations).toBe(tasks.length);
-    expect(aggregate.totalPromptTokens).toBeGreaterThan(0);
-    expect(aggregate.hitRate).not.toBeNull();
-    expect(aggregate.breaks).toBeGreaterThanOrEqual(1);
+    expect(aggregate.observations).toBe(0);
+    expect(aggregate.totalPromptTokens).toBe(0);
+    expect(aggregate.hitRate).toBeNull();
+    expect(perTask.filter(entry => entry.breakChanges).length).toBeGreaterThanOrEqual(1);
 
     const warmTasks = perTask.filter((entry) => String(entry.id).startsWith('code-warm'));
     expect(warmTasks.length).toBe(3);
     for (const entry of warmTasks) {
-      expect(Number(entry.hitRate)).toBeGreaterThan(0.9);
+      expect(entry.hitRate).toBeNull();
+      expect(entry.totalPromptTokens).toBeNull();
     }
 
     const breakTask = perTask.find((entry) => entry.id === 'code-break-system');

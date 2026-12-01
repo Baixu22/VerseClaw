@@ -7,6 +7,156 @@
  * (`--ease-spring`, matching MOTION_SPRING in src/components/ui/motion.ts).
  */
 
+.knowledge-reading-pane {
+  padding: 44px clamp(16px, 4%, 48px) 104px;
+  scrollbar-gutter: stable;
+}
+
+.knowledge-reading-pane-split {
+  padding-inline: 8px;
+}
+
+.knowledge-governance,
+.knowledge-review-detail,
+.knowledge-review-detail-back {
+  width: min(100%, 72rem);
+  margin-inline: auto;
+}
+
+.knowledge-review-detail-back {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.knowledge-reading-pane::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+.knowledge-reading-pane::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.knowledge-reading-pane::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: var(--radius-full);
+  background: color-mix(in oklab, var(--color-text-foreground) 16%, transparent);
+  background-clip: padding-box;
+}
+
+.knowledge-prose {
+  color: color-mix(in oklab, var(--color-text-foreground) 88%, transparent);
+  font-size: 15px;
+  line-height: 1.72;
+  letter-spacing: 0;
+}
+
+.knowledge-prose h1 {
+  margin: 0 0 16px;
+  color: var(--color-text-foreground);
+  font-size: 26px;
+  line-height: 1.28;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.knowledge-prose h2,
+.knowledge-prose h3 {
+  margin: 20px 0 8px;
+  color: var(--color-text-foreground);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.knowledge-prose h2 {
+  font-size: 17.5px;
+  line-height: 1.38;
+}
+
+.knowledge-prose h3 {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.knowledge-prose p {
+  margin: 0 0 14px;
+}
+
+.knowledge-prose ul,
+.knowledge-prose ol {
+  margin: 0 0 16px;
+  padding-inline-start: 1.35rem;
+}
+
+.knowledge-prose ul { list-style: disc; }
+.knowledge-prose ol { list-style: decimal; }
+
+.knowledge-prose li {
+  margin: 5px 0;
+}
+
+.knowledge-prose li::marker {
+  color: var(--color-text-foreground-tertiary);
+}
+
+.knowledge-prose a {
+  color: var(--color-text-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.knowledge-prose :not(pre) > code {
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+  background: var(--color-background-button-secondary);
+  color: var(--color-text-foreground);
+  font-size: 0.86em;
+}
+
+.knowledge-prose pre {
+  margin: 16px 0 20px;
+  overflow: auto;
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  background: var(--color-background-surface-under);
+  box-shadow: var(--shadow-hairline);
+  color: var(--color-text-foreground);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+
+.knowledge-prose blockquote {
+  margin: 16px 0;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid var(--color-border-heavy);
+  color: var(--color-text-foreground-secondary);
+}
+
+.knowledge-prose hr {
+  margin: 28px 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.knowledge-prose table {
+  width: 100%;
+  margin: 16px 0;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.knowledge-prose th,
+.knowledge-prose td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.knowledge-prose th {
+  color: var(--color-text-foreground-secondary);
+  font-weight: 500;
+}
+
 .knowledge-enter {
   animation: knowledge-enter 320ms var(--ease-spring) both;
 }

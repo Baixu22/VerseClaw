@@ -68,6 +68,8 @@
     "repositoryPlaceholder": "hello-world",
     "number": "Номер PR",
     "numberPlaceholder": "42",
+    "numberDecrease": "Уменьшить номер PR",
+    "numberIncrease": "Увеличить номер PR",
     "read": "Прочитать Pull Request",
     "loading": "Читаем удалённые данные...",
     "empty": "Укажите GitHub-репозиторий и номер Pull Request, чтобы проверить ограниченные данные в режиме чтения.",

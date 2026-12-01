@@ -1,0 +1,7 @@
+{
+  "error": {
+    "name": "source-replaced",
+    "error": "AssertionError [ERR_ASSERTION]: LEARNING_SOURCE_UNREADABLE"
+  },
+  "replacement": {}
+}

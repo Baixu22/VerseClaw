@@ -17,6 +17,10 @@ import { closeOpenClawStateDatabaseForTest } from '../../openclaw_runtime/src/st
 import { upsertSessionEntry } from '../../openclaw_runtime/src/config/sessions/store';
 import { closeSqliteSessionStoreDatabase } from '../../openclaw_runtime/src/config/sessions/store-sqlite';
 import type { SourceRefV2 } from '../../shared/knowledge/owner-read-contract';
+import type { ExperienceRetrieveResult } from '../../shared/knowledge/experience';
+import type { ExperienceRequestExposure } from '../../openclaw_runtime/src/context-engine/experience-request';
+import { digestOwnerReadContent } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
+import frozen from '../../harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json';
 import { roleOrchestrationHandlers } from '../../openclaw_runtime/src/gateway/server-methods/role-orchestration-methods';
 
 let root: string, store: KnowledgeStore, principle: Principle;
@@ -49,6 +53,12 @@ afterEach(() => {
 });
 const adapter = () => new SekbChatKnowledgeSourceAdapter(store, { cfg: cfg(), identity: identity() });
 const ref = () => ({ id: 'selected', title: principle.title, lookup: `sekb:${principle.principle_id}`, corpus: 'all' as const });
+async function retrieve(scopes: string[], query = 'nebula', taskType = 'chat', contextTags: string[] = []) {
+  const respond = vi.fn();
+  await roleOrchestrationHandlers['sekb.retrieve']({ params: { query, taskType, contextTags, readIdentity: identity() }, respond,
+    context: { getRuntimeConfig: cfg }, client: { connect: { client: { mode: 'backend' }, scopes } } } as never);
+  return respond.mock.calls[0] as [boolean, ExperienceRetrieveResult];
+}
 const evidence = (patch: Partial<SekbAdoptionEvidence> = {}): SekbAdoptionEvidence => ({
   schemaVersion: 'RsiExperienceAttribution/v1', principleVersion: getPrincipleVersion(principle), taskId: 'task14', runId: 'run14',
   sessionId: identity().sessionId, sessionKey, experimentId: null, arm: null, repeat: null, trajectoryId: null,
@@ -70,6 +80,45 @@ describe('Project RAG confirmed experience lane', () => {
     expect(store.list_adoption_events()).toEqual([]);
   });
 
+  it('attributes a delayed action to its original observed request and preserves missing wire evidence', async () => {
+    const read = await adapter().resolve(ref());
+    if (read.status !== 'resolved') throw Error('Fixture did not resolve');
+    const pin = read.resolved.ownerSnapshot!.source;
+    const handlers = new Map<string, (event: unknown) => unknown>();
+    let tool: Parameters<NonNullable<SekbHarnessHookTarget['registerTool']>>[0] | undefined;
+    const target: SekbHarnessHookTarget = { on: (name, fn) => { handlers.set(name, fn); return () => {}; }, registerTool: definition => { tool = definition; } };
+    let current: ExperienceRequestExposure[] = [];
+    const errors: unknown[] = [];
+    const cleanup = installSekbHarnessHooks(target, {
+      enabled: true, capture: new TrajectoryCapture({ store }),
+      injector: new RetrievalEngine({ store }).create_context_injector(), store,
+      identity: evidence(), retainedExperience: () => [pin], requestExposure: () => current,
+      onError: error => errors.push(error),
+    });
+    await handlers.get('before_agent_start')!({ prompt: 'Verify nebula', systemPrompt: 'system' });
+    await handlers.get('context')!({ messages: [] });
+    const cite = () => tool!.execute('cite', { principleId: principle.principle_id, principleVersion: pin.revision, trigger: 'cited' }, undefined, undefined, {} as never);
+    expect((await cite()).details).toMatchObject({ status: 'rejected', reason: 'experience-request-not-observed' });
+    current = [{ scope: { taskId: 'task14', runId: 'run14', sessionId: identity().sessionId,
+      checkpointId: 'checkpoint1', attemptId: 'attempt1', requestId: 'request1' }, sourceRef: pin,
+      wireDigest: digestOwnerReadContent('wire1') }];
+    await handlers.get('tool_call')!({ toolCallId: 'edit-request1', toolName: 'edit', input: {} });
+    current = [{ ...current[0], scope: { ...current[0].scope, requestId: 'request2' }, wireDigest: digestOwnerReadContent('wire2') }];
+    expect((await cite()).details).toMatchObject({ status: 'accepted' });
+    await handlers.get('tool_result')!({ toolCallId: 'edit-request1', toolName: 'edit', input: {}, content: [], isError: false });
+    const adopt = () => tool!.execute('adopt', { principleId: principle.principle_id, principleVersion: pin.revision,
+      trigger: 'adopted', operationToolCallId: 'edit-request1' }, undefined, undefined, {} as never);
+    expect((await adopt()).details).toMatchObject({ status: 'accepted' });
+    expect((await adopt()).details).toMatchObject({ disposition: 'duplicate' });
+    const events = store.list_adoption_events();
+    expect(events.filter(item => item.evidence.trigger === 'request-exposure')).toHaveLength(2);
+    expect(events.filter(item => item.evidence.trigger === 'adopted').map(item => item.evidence.request?.requestId)).toEqual(['request1']);
+    expect(events.filter(item => item.evidence.trigger === 'cited').map(item => item.evidence.request?.requestId)).toEqual(['request2']);
+    store.update_principle(principle.principle_id, { action: 'new version' });
+    expect((await adopt()).details).toMatchObject({ status: 'rejected' });
+    expect(errors).toEqual([]);
+    cleanup();
+  });
   it('retrieves confirmed relevant content without promoting title, tags or ranking metadata', () => {
     const engine = new RetrievalEngine({ store, confirmedOnly: true });
     expect(engine.retrieve_for_task('nebula', 'chat', []).map(p => p.principle_id)).toEqual([principle.principle_id]);
@@ -181,20 +230,14 @@ describe('Project RAG confirmed experience lane', () => {
   });
 
   it('serves pinned confirmed candidates through the backend-only Gateway route', async () => {
-    const call = async (scopes: string[], query = 'nebula', taskType = 'chat', contextTags: string[] = ['nebula']) => {
-      const respond = vi.fn();
-      await roleOrchestrationHandlers['sekb.retrieve']({ params: { query, taskType, contextTags, readIdentity: identity() }, respond,
-        context: { getRuntimeConfig: cfg }, client: { connect: { client: { mode: 'backend' }, scopes } } } as never);
-      return respond.mock.calls[0];
-    };
-    expect((await call(['operator.read']))[0]).toBe(false);
-    const result = (await call(['operator.admin']))[1];
+    expect((await retrieve(['operator.read']))[0]).toBe(false);
+    const result = (await retrieve(['operator.admin']))[1];
     expect(result.candidates).toHaveLength(1);
     expect(result.candidates[0].sourceRef).toMatchObject({ domain: 'experience', authorityId: 'sekb', revision: getPrincipleVersion(principle) });
     expect(result.candidates[0]).toMatchObject({ condition: principle.condition, action: principle.action, reason: principle.reason });
-    expect((await call(['operator.admin'], 'nebula', 'chat', ['different-context']))[1].candidates).toEqual([]);
-    expect((await call(['operator.admin'], 'nebula', 'different-task'))[1].candidates).toEqual([]);
-    expect((await call(['operator.admin'], 'unrelatedquery'))[1].candidates).toEqual([]);
+    expect((await retrieve(['operator.admin'], 'nebula', 'chat', ['different-context']))[1].candidates).toEqual([]);
+    expect((await retrieve(['operator.admin'], 'nebula', 'different-task'))[1].candidates).toEqual([]);
+    expect((await retrieve(['operator.admin'], 'unrelatedquery'))[1].candidates).toEqual([]);
     expect(store.get_principle(principle.principle_id).retrieval_count).toBe(principle.retrieval_count);
     expect(store.list_adoption_events()).toEqual([]);
     const respond = vi.fn();
@@ -203,5 +246,42 @@ describe('Project RAG confirmed experience lane', () => {
       context: { getRuntimeConfig: cfg }, client: { connect: { client: { mode: 'backend' }, scopes: ['operator.admin'] } } } as never);
     expect(respond.mock.calls[0][1]).toMatchObject({ success: true, recorded: 1 });
     expect(store.list_adoption_events().map(row => row.evidence.trigger)).toEqual(['ui-exposure']);
+  });
+
+  it('offers only the revision ranked for this lookup when the owner updates the same ID', async () => {
+    const oldAdvice = frozen.sources['sum-v1'];
+    const newAdvice = frozen.sources['sum-v2'];
+    const distiller = new DistillationTool({ store });
+    function confirm({ principle_id, title, condition, action, reason, full_content }: typeof oldAdvice) {
+      return distiller.confirm_and_save({
+        cluster_summary: title, confidence: 1, source_trajectory_ids: [],
+        suggested_principle: { principle_id, title, condition, action, reason, full_content, task_types: ['chat'] },
+      }, null, { sessionId: identity().sessionId, sourceSystem: 'ui-confirm', drivenBy: 'agent', actor: 'tf1000-gateway-test' });
+    }
+    const lookup = async () => (await retrieve(['operator.admin'], 'invoice nebula'))[1];
+    const id = confirm(oldAdvice);
+    const oldRevision = getPrincipleVersion(store.get_principle(id));
+    expect((await lookup()).candidates).toContainEqual(expect.objectContaining({
+      principle_id: id, action: oldAdvice.action, sourceRef: expect.objectContaining({ revision: oldRevision }),
+    }));
+
+    const rank = RetrievalEngine.prototype.retrieve_for_task;
+    const ranking = vi.spyOn(RetrievalEngine.prototype, 'retrieve_for_task').mockImplementationOnce(function (this: RetrievalEngine, ...args) {
+      const ranked = rank.apply(this, args);
+      confirm(newAdvice);
+      return ranked;
+    });
+    try {
+      const during = await lookup();
+      expect(during).toMatchObject({ status: 'admitted', candidates: [{ principle_id: principle.principle_id }] });
+    } finally {
+      ranking.mockRestore();
+    }
+    const newRevision = getPrincipleVersion(store.get_principle(id));
+    expect(newRevision).not.toBe(oldRevision);
+    expect((await lookup()).candidates).toContainEqual(expect.objectContaining({
+      principle_id: id, action: newAdvice.action, content: newAdvice.full_content,
+      sourceRef: expect.objectContaining({ revision: newRevision, sourceDigest: newAdvice.sourceDigest }),
+    }));
   });
 });

@@ -1,0 +1,5 @@
+{
+  "code": 1,
+  "signal": null,
+  "output": "file:///D:/ClawX-work/autoresearch-catalog-20261127-01a21c8d/scripts/lib/experience-live-evidence.mjs:110\r\n  const records = raw.trace.modelCalls.records;\r\n                                       ^\r\n\r\nTypeError: Cannot read properties of undefined (reading 'records')\r\n    at summarizeLiveCase (file:///D:/ClawX-work/autoresearch-catalog-20261127-01a21c8d/scripts/lib/experience-live-evidence.mjs:110:40)\r\n    at <anonymous> (D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\scripts\\experience-live-case.mts:169:18)\r\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\r\n\r\nNode.js v24.22.1\r\n"
+}

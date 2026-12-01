@@ -16,6 +16,7 @@ type SessionLock = Awaited<ReturnType<typeof acquireSessionWriteLock>>;
 type AcquireSessionWriteLock = typeof acquireSessionWriteLock;
 type ActiveWriteLockState = {
   active: boolean;
+  lock: SessionLock;
 };
 
 type LockOptions = {
@@ -587,6 +588,7 @@ export type EmbeddedAttemptSessionLockController = {
     run: () => Promise<T> | T,
     options?: SessionWriteLockRunOptions,
   ): Promise<T>;
+  assertSessionWriteLockOwned(): void;
   acquireForCleanup(params?: { session?: unknown }): Promise<SessionLock>;
   hasSessionTakeover(): boolean;
   dispose(): Promise<void>;
@@ -829,7 +831,7 @@ export async function createEmbeddedAttemptSessionLockController(params: {
     }
   }
 
-  const noopLock: SessionLock = { release: async () => {} };
+  const noopLock: SessionLock = { isOwned: () => false, release: async () => {} };
 
   async function releaseHeldLockWithFence(): Promise<void> {
     if (!heldLock) {
@@ -927,11 +929,12 @@ export async function createEmbeddedAttemptSessionLockController(params: {
   }
 
   async function runWithRetainedLock<T>(
+    lock: SessionLock,
     run: () => Promise<T>,
     releaseRetainedUse: () => void,
   ): Promise<T> {
     try {
-      const activeLockState: ActiveWriteLockState = { active: true };
+      const activeLockState: ActiveWriteLockState = { active: true, lock };
       try {
         return await activeWriteLock.run(activeLockState, run);
       } finally {
@@ -940,6 +943,17 @@ export async function createEmbeddedAttemptSessionLockController(params: {
     } finally {
       releaseRetainedUse();
     }
+  }
+
+  function assertSessionWriteLockOwned(): void {
+    const activeLock = activeWriteLock.getStore();
+    const lock = activeLock?.active === true ? activeLock.lock : heldLock;
+    // Treat a missing ownership proof as a lost lease before context I/O proceeds.
+    if (!takeoverDetected && lock?.isOwned?.() === true) {
+      return;
+    }
+    takeoverDetected = true;
+    throw new EmbeddedAttemptSessionTakeoverError(params.lockOptions.sessionFile);
   }
 
   return {
@@ -972,6 +986,7 @@ export async function createEmbeddedAttemptSessionLockController(params: {
       });
       return result;
     },
+    assertSessionWriteLockOwned,
     async reacquireAfterPrompt(): Promise<void> {
       await waitForHeldLockDrain();
       if (takeoverDetected || heldLock) {
@@ -1025,14 +1040,18 @@ export async function createEmbeddedAttemptSessionLockController(params: {
           return await runWithLock();
         };
         if (owned) {
-          const activeLockState: ActiveWriteLockState = { active: true };
+          const activeLockState: ActiveWriteLockState = { active: true, lock };
           try {
             return await activeWriteLock.run(activeLockState, runLockedOperation);
           } finally {
             activeLockState.active = false;
           }
         }
-        return await runWithRetainedLock(runLockedOperation, releaseRetainedUse ?? (() => {}));
+        return await runWithRetainedLock(
+          lock,
+          runLockedOperation,
+          releaseRetainedUse ?? (() => {}),
+        );
       } finally {
         if (owned) {
           await lock.release();

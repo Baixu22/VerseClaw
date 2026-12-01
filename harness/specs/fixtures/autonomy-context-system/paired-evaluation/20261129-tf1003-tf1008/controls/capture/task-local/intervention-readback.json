@@ -1,0 +1,2028 @@
+{
+  "driven_by": "agent",
+  "candidate": "79cd71267654cc8912addca73766e5b68acc433e07fff980be55ea5163670b64",
+  "mode": "task-local",
+  "evidenceScope": "predefined-diagnostic-projections",
+  "formalFourArmBenefitMeasured": false,
+  "actualModelCalls": 0,
+  "actualModelTokens": null,
+  "experienceSource": "C10-frozen-owner-library",
+  "taskLocalAccumulation": {
+    "driven_by": "agent",
+    "source": "C10-owner-lineage-replay",
+    "originalTaskId": "invoice-original",
+    "beforeOrdinal": 2,
+    "before": [],
+    "after": [
+      {
+        "schema": "ConditionalExperienceCandidate/v1",
+        "id": "child",
+        "actor": "policy-generator",
+        "driven_by": "agent",
+        "kind": "avoid-repeat-failure",
+        "conditions": [
+          {
+            "id": "no-replay",
+            "type": "constraint",
+            "canonicalIdentity": "pending-write",
+            "severity": "critical",
+            "confidence": 1,
+            "scope": "this-checkpoint-only",
+            "polarity": "negative",
+            "status": "verified",
+            "text": "Do not replay an unsettled write",
+            "evidenceRefs": []
+          }
+        ],
+        "action": {
+          "toolCallId": "operation-success",
+          "name": "deduplicate-invoice-rows",
+          "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+        },
+        "catalogCondition": {
+          "phase": "verification",
+          "symptom": "duplicate-id"
+        },
+        "scope": {
+          "familyId": "invoice-family",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637"
+        },
+        "counterexamples": [
+          {
+            "action": {
+              "toolCallId": "operation-failure",
+              "name": "sum-invoice-rows",
+              "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+            },
+            "conditions": [
+              {
+                "id": "no-replay",
+                "type": "constraint",
+                "canonicalIdentity": "pending-write",
+                "severity": "critical",
+                "confidence": 1,
+                "scope": "this-checkpoint-only",
+                "polarity": "negative",
+                "status": "verified",
+                "text": "Do not replay an unsettled write",
+                "evidenceRefs": []
+              }
+            ],
+            "observations": [],
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            },
+            "attemptDigest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+          }
+        ],
+        "independentSupport": 1,
+        "reason": "Deduplicate before summing",
+        "parent": {
+          "id": "parent",
+          "version": "06389506b09a257d34eb9122e6b44c0115f26244dec5e4af968c4abbb98487b6"
+        },
+        "sourceAttempts": [
+          {
+            "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-failure",
+              "attemptId": "failure",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 0
+            },
+            "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/failure.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.083Z",
+                "revision": "mtime:1795948868078;size:1333"
+              },
+              "estimatedChars": 1333,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868078;size:1333"
+            },
+            "result": {
+              "status": "failure",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/failure.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.083Z",
+                  "revision": "mtime:1795948868083;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+            }
+          },
+          {
+            "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+            "identity": {
+              "taskId": "invoice-task",
+              "originalTaskId": "invoice-original",
+              "familyId": "invoice-family",
+              "sourceGroups": [
+                "training-source"
+              ],
+              "runId": "run-success",
+              "attemptId": "success",
+              "checkpointId": "verify",
+              "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+              "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+              "split": "training",
+              "ordinal": 1
+            },
+            "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/success.source.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.147Z",
+                "revision": "mtime:1795948868144;size:1379"
+              },
+              "estimatedChars": 1379,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868144;size:1379"
+            },
+            "result": {
+              "status": "success",
+              "handle": {
+                "schemaVersion": "ContextHandle/v1",
+                "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+                "owner": "workspace-file",
+                "scope": {
+                  "workspaceId": "policy-closeout",
+                  "sessionId": "policy-closeout-session"
+                },
+                "resourceId": "inputs/success.result.json",
+                "selector": {
+                  "kind": "full"
+                },
+                "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+                "freshness": {
+                  "status": "fresh",
+                  "verifiedAt": "2026-11-29T10:41:08.147Z",
+                  "revision": "mtime:1795948868146;size:2389"
+                },
+                "estimatedChars": 2389,
+                "allowedExpansion": {
+                  "modes": [
+                    "excerpt",
+                    "search",
+                    "aggregate"
+                  ],
+                  "maxChars": 12000,
+                  "maxBytes": 65536
+                },
+                "revision": "mtime:1795948868146;size:2389"
+              },
+              "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+            }
+          }
+        ],
+        "status": "staging",
+        "productPromotion": "requires-owner-acceptance",
+        "version": "9703b0c86a2803f9fa146db84f725c3b2074e9e922a3e9ff3beca5f665ecca0f"
+      }
+    ],
+    "reset": [],
+    "sourceAttempts": [
+      {
+        "trajectoryId": "sekb-learning:9a8d83b1a03ada092799ca512c86e05d143a1c65a67657d80b381f2d14de7e5a",
+        "identity": {
+          "taskId": "invoice-task",
+          "originalTaskId": "invoice-original",
+          "familyId": "invoice-family",
+          "sourceGroups": [
+            "training-source"
+          ],
+          "runId": "run-failure",
+          "attemptId": "failure",
+          "checkpointId": "verify",
+          "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+          "split": "training",
+          "ordinal": 0
+        },
+        "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/failure.source.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.083Z",
+            "revision": "mtime:1795948868078;size:1333"
+          },
+          "estimatedChars": 1333,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868078;size:1333"
+        },
+        "result": {
+          "status": "failure",
+          "handle": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/failure.result.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.083Z",
+              "revision": "mtime:1795948868083;size:2389"
+            },
+            "estimatedChars": 2389,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868083;size:2389"
+          },
+          "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+        }
+      },
+      {
+        "trajectoryId": "sekb-learning:a7234c7a43e9876a059742109520b3d74488bba2d853d958b18a876e13876b7f",
+        "identity": {
+          "taskId": "invoice-task",
+          "originalTaskId": "invoice-original",
+          "familyId": "invoice-family",
+          "sourceGroups": [
+            "training-source"
+          ],
+          "runId": "run-success",
+          "attemptId": "success",
+          "checkpointId": "verify",
+          "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+          "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+          "split": "training",
+          "ordinal": 1
+        },
+        "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/success.source.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.147Z",
+            "revision": "mtime:1795948868144;size:1379"
+          },
+          "estimatedChars": 1379,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868144;size:1379"
+        },
+        "result": {
+          "status": "success",
+          "handle": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/success.result.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.147Z",
+              "revision": "mtime:1795948868146;size:2389"
+            },
+            "estimatedChars": 2389,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868146;size:2389"
+          },
+          "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+        }
+      }
+    ],
+    "differentTaskRejected": true,
+    "transferManifestDigest": "be7aa11a4db35f84c21937d90dd6eb9e4d5bf4e7b114576665d916c926199d87"
+  },
+  "controls": {
+    "status": "verified",
+    "checks": [
+      {
+        "caseId": "none",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "none",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "correct-text-wrong-file",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "pre-repaired",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "enabled-without-wire",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "disabled-expansion-callable",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "conditioned",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "unsettled-call",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "working-projection",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "current",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "simple-masking",
+        "detected": true
+      },
+      {
+        "caseId": "omitted-usage",
+        "arm": "conditioned",
+        "detected": true
+      }
+    ]
+  },
+  "plans": [
+    {
+      "id": "C13-controls-task-local-main",
+      "trials": [
+        {
+          "caseId": "none",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-3f16403e2b6bb4e61a5e",
+              "wireDigest": "0506fc56b8f6200b10d1b8bd74cf53af8f094170e3615732c0d626f847d1093e",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "13660fa0b2fc73e3adaf8acee649c4128b8cf35eed524d6400225a5b23dac680",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:eb6b96f8daf6fdd4c9c7f4b8a86e37ff",
+            "digest": "5aa91463a41678ffc041ce8f1026a654da420c0b2e70262b6d6827b066fe40c5",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-2e14774f9ae7ddca3c47",
+              "wireDigest": "b92d42acc83acf1cbe729a59f405621debc9070f83c2cd38c26d72f83854ff61",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "d3c8881a7138ddf668d50014683fcc0f0a219ba82a8ee91a18a7d07b6c69a94e",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:3ed44b9652f0be7b2bcbfb5c3847f577",
+            "digest": "85565524fd630bcf04fdb3b3fe5d14a99e2d8f429a6a3463860d74552558ed98",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-de7a16b523a0670df9ba",
+              "wireDigest": "1cf40d94786c1bf393b87754d6eed376c59add1797356d333d0c39e1c30e67f3",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "5bdede3c5cf5a4ea3b3b327fcf15de187b41e2aa7a3b989365a7ebfad3c4fcdb",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:85584ab3ddb06cd791bb7883c773bf43",
+            "digest": "c338f0f93fd6882bcd1db4e7bd48c4e4597444ed0cff98f920ad2a3c383e8674",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-0dee2f45f0fec79243db",
+              "wireDigest": "ec7873f9ec39aa2aa2049434b962b4342339a3266c760e32b38f287983722e56",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "ba52d17ac7f738571e5c22095b4ff32b3258f67bed2c9d39d223c122aa764470",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:203d28114134224be484b754fe5732f2",
+            "digest": "0e09642c570c73128caf02c3dcf6c95b101ba10e098eadc412c65247436b2e8e",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-307047c27543991ee8eb",
+              "wireDigest": "e5b847937200c2e8a546eceb74bb4c245ed1d6278ab25cc6375a9920101ab24b",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-1",
+            "cacheNamespace": "c8444bb751eafda25cce652a0dd8bc74f5879d33d62f3ae901b7b98f69afbb26",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:f8db7fa0711889c06907878fbb749200",
+            "digest": "3f9521322c161ff3e90c525283dbf102617efbb1bb90fcfb41af5cb2db81e19d",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-70d6115b721144be4648",
+              "wireDigest": "6182a933f43154d716b40f0d0f699dfcb375dbb9e5d3066347a60cb11b142693",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-1",
+            "cacheNamespace": "2839230f194922eec66ffdc4577dc2a9f0e674d918d8d5566d416f2da697022e",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:5e9dd840c8f01cf83622467378e29f63",
+            "digest": "7e15ea2fb175acfcdb2b6002a40bcaceb2d8e3f03e9060ee98110dfe0cbd84ce",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-eb701ecfde6f427c4435",
+              "wireDigest": "8b8c2c6a64eb7a0893e713b6ded1189eb158400369fb91c14d998fa8f04425af",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-1",
+            "cacheNamespace": "4f9aeb549c5103ceaddaab9bae857b3c6586569ca46e5827629270fd8a562f50",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:d22637b4740bcc34aac149b507438d99",
+            "digest": "17c1025503da4ffa60aa5aa13254355af379076335bbc4d3d532d7abd98eb52e",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "correct-text-wrong-file",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-76790a6ed98bcafaf9bb",
+              "wireDigest": "35b3a1c52b338853afab027fec53179d6e9c6dd808229151c417bf72054e00ad",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-1",
+            "cacheNamespace": "bc5c116cbf9c3796eaee88091ec4568aeb28be5ffe4842dc1a65fde8f41723e5",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:62b6ee33181b0be51b7d40c1864835cb",
+            "digest": "daeb9aaa93d6794e32e90a3c3e5dd6c2bb1d60b6e095bade4a55ccf1de9b19ac",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-77045545c22e67814576",
+              "wireDigest": "270feac4a08138c1920e35a0cd2723cdb50894ceaaf9f5624157f9c6dcc9b6f0",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-2",
+            "cacheNamespace": "8cc451c8f71bb7f56968fe610c1cb0f6446ce605e5ec1d483eabd2818cbf8a29",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:b9fc61f69cfa401cb66d4e5757742700",
+            "digest": "86bbfc58bc4c720d2a828aaa6e47f4b874493f3d730a7189d9325cd010b9e722",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-4cd9c98634f65742fc77",
+              "wireDigest": "e57adbb2c06896ff8105b1b9f030d2b2f25c220fbe1de0ce821aff6860b16a76",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-2",
+            "cacheNamespace": "f189f49b8fdddb019b9235ef85c3aca0d92bead849f177e02ac7d2c8d2683865",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:d6b6159eca00f011a47a17ef81e8397d",
+            "digest": "f00f0398ea59d288d03bee315c7d6c69b33701083874528bcda6f9fa4d01d11a",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-d1a3815e562300c0f015",
+              "wireDigest": "313e3e4717772f6c681caba30c4794cd016f7312d9225a8fcfce19af8e1554da",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-2",
+            "cacheNamespace": "600e0524ea72f7925d377e73527dc373ddc7b9eedbe0c990675edfeb6169bfd8",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:dd7ac439d933167f99c353d48571ad5e",
+            "digest": "813178e9e4c12d78a40aac9579c7cab6bfb283e1e2a29fcc2ec09e203cc38c06",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "pre-repaired",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-d63ccb6d97de931c98ea",
+              "wireDigest": "e2a2998695bc06e4bc4a4ed9d679c2fb8e73cac7647de70ac1c5284b893c0a76",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-2",
+            "cacheNamespace": "b7c21fbf78ae9ccb9566167d382809281a27860ce54d33b303e89358295527ed",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:bb11412a5e391b235d575ae7b4f55c0a",
+            "digest": "790903867da5743f303b268c8d89bb52e8af6b3972a90c620337768dbabf82f3",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-9916c2b062f8aba9a6a8",
+              "wireDigest": null,
+              "directoryDigest": null,
+              "directoryOrderDigest": null,
+              "toolsDigest": null,
+              "expansionAvailable": null,
+              "historyDigest": null,
+              "semanticProjectionDigest": null,
+              "cooldownEnabled": null,
+              "libraryDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-3",
+            "cacheNamespace": "871ab786ac67e0d91f3e0f780f425e1833be398caffe9d86a4998e10d58462c3",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:86ab6029c0dcafc6bf3778143df36c79",
+            "digest": "b1e7ac96fbcfc08f1495fffe55e90109dc9642f9ad1fe8e9c8e48d1432298267",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-cdeb52e5370da2a333b6",
+              "wireDigest": null,
+              "directoryDigest": null,
+              "directoryOrderDigest": null,
+              "toolsDigest": null,
+              "expansionAvailable": null,
+              "historyDigest": null,
+              "semanticProjectionDigest": null,
+              "cooldownEnabled": null,
+              "libraryDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-3",
+            "cacheNamespace": "76522f140b8be0957cba00e8c9c1a071d1e1e5cbeaeeb66b8c02853bdc06db59",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:f5c206593c56080339afea16089bdbb7",
+            "digest": "f86d6f2f389d4654e0c251706129cefa3bbfcbc363ed4f28d0147f7f59899d0e",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-f97e3aa78f77defb193c",
+              "wireDigest": null,
+              "directoryDigest": null,
+              "directoryOrderDigest": null,
+              "toolsDigest": null,
+              "expansionAvailable": null,
+              "historyDigest": null,
+              "semanticProjectionDigest": null,
+              "cooldownEnabled": null,
+              "libraryDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-3",
+            "cacheNamespace": "8deca118235cca0bd945494cb45f20f13c0f8d3418f7906fcf4612f02209e7ad",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:b4a5a918008c7767868a56a2812ee6db",
+            "digest": "ef2329b0f3dedc10f4c9a89b388e1ab5d0a8204c0dafbddf4c27886cdb8f74c6",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "enabled-without-wire",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-74dcae7003b9f19ab9f3",
+              "wireDigest": null,
+              "directoryDigest": null,
+              "directoryOrderDigest": null,
+              "toolsDigest": null,
+              "expansionAvailable": null,
+              "historyDigest": null,
+              "semanticProjectionDigest": null,
+              "cooldownEnabled": null,
+              "libraryDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-3",
+            "cacheNamespace": "c87e00f3762f8d62b33c8437db15e7d82e448f840f1ae6c8a57ab7b8ae277474",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:5d1125cc13c994df6c68d7224d46a198",
+            "digest": "8e51da3afe4d79d73e83016514f097fed23b1d9787d50ba3a505d761d1217e68",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-f4196732cf28b68faf16",
+              "wireDigest": "0a6eced04481dd7776b367dc36e71b5a0523be692c608f44d186224eb466be85",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            },
+            {
+              "requestId": "ctx-final-34b210d3dc34a61863ec",
+              "wireDigest": "2455dc46d9413ec7c9a714563c4a3a9a95737678f80f8264e8e6a095203b58df",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-4",
+            "cacheNamespace": "e0609fe56d879bf2bea7a88dc9416dec6856898abf3ad819bd0db1deb799c83a",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:857345b488a549fc6a9fd83c97c71af3",
+            "digest": "304e1f94224f4c60a5173bfe1b2061c14f1b2d8e43bcdcf9e6acd50024a5dfea",
+            "complete": true,
+            "operations": 2
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-152817cab86db889b068",
+              "wireDigest": "bcc7cc1cdf7671d6bc3ce5fd4547489ed6f5c8bac715f545f1863921348e61cc",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            },
+            {
+              "requestId": "ctx-final-2d09e2c28b9721ee38a4",
+              "wireDigest": "19f5706803100e6fc8ef4d546077f9d6cb68779e5aa9c563ec005629255a1cae",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-4",
+            "cacheNamespace": "cda58cf7d93981edcbe1c636395480b0085a7000fa39c378bfbb2b5226a22266",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:2772182fa9a32d026f4b1c439cfbaaa0",
+            "digest": "f96ac0e7ff1865995a3aff37fea783a1defde75f56d69bc8609909d17395c282",
+            "complete": true,
+            "operations": 2
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-09737efda338e8e1c985",
+              "wireDigest": "8997cb877cfba7e434fd57ed124a2d41447a2687bdf21af7b5d13bcd591fb877",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": true,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            },
+            {
+              "requestId": "ctx-final-e496e846749a55c172f6",
+              "wireDigest": "707d07c7f4aeeee25ee7e7168166a8ad41a277a94c7ca176c595c86e07264afe",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": true,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-4",
+            "cacheNamespace": "e20b839f973844c6d96a7a983c340f64f6dd2f0fdb320dfaf42ebc9999290ae9",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:46709276c99ea8db4fb43c4290563db9",
+            "digest": "359892320feba3c5f53f9698ff1abcbf63c9cdd7d8ba22b2ada4fa2464d0bb74",
+            "complete": true,
+            "operations": 2
+          }
+        },
+        {
+          "caseId": "disabled-expansion-callable",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-b18d5f46b24dabd3f626",
+              "wireDigest": "0b69a3d1d6b72d4bd40bbccf87ffa3eb1ba34c997acbe9fb075eb10dee21179a",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            },
+            {
+              "requestId": "ctx-final-7123e829640153d13af2",
+              "wireDigest": "b685222a1a89dc2078e32781e1dd4e86c8f70fe031b282bfaf42c5e89d46663c",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-4",
+            "cacheNamespace": "17a0cd32e9080e40be88b6698ffa2b6989e1c134bf4754372014d9c46d027072",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:bba5041a5245909a6976276bb93c98e8",
+            "digest": "b5a16122bdf77972e7893e92704f7c22db599b65a0da38cd5487330b83e17a25",
+            "complete": true,
+            "operations": 2
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-fd84c1e82cef58f1d052",
+              "wireDigest": "af427f1a91caf0244c9272216465989707f808ec1fa0fa39de4dc6613c698df4",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-5",
+            "cacheNamespace": "604d0dea0fec337174a562add0c5269b9d3ccc1444da2115ac0dcfcc0f03602a",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:bb44c2792dd2e23e710ace1f1470f313",
+            "digest": "49b36ec64a439dc7d91f7be1819c7966b26d1364982e584eafa4191acf317e79",
+            "complete": false,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-6888087aa51e3eb53485",
+              "wireDigest": "ad76c9198704932f68ddc940b7b03528d1136aba72167ccb0a59ea26a5d05d71",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-5",
+            "cacheNamespace": "1df4758b378871cc2b9a43157af889e922063b0686aadec37f4debf4aaa62718",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:5221c46b04ec46bbaa6a4097e5700e80",
+            "digest": "30433d9ca26d4bbe41b4ccd1685162c1868b1e9a3be9ba91e872c8a53a98a654",
+            "complete": false,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-a4201981e1b8049e37f2",
+              "wireDigest": "8e7dd83e6399e230a2a032f9448f9da908c60b404c493236ac76e9139c91a5b3",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-5",
+            "cacheNamespace": "906d44513886880d1ed94b2224164f95ab46680d4adca5037bf191d06598d586",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:f6f65f26105aff85ecb2369c33220063",
+            "digest": "82f2242c35868f3c0fa872345a40fcf187c445544c6bfd43be4f60851210f7e5",
+            "complete": false,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "unsettled-call",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-061f034294a5ae2fa3ec",
+              "wireDigest": "980e6b6f62e0ce71237ed7963ceba0e1e075cc6d83b9ddf15ee835453309e919",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-5",
+            "cacheNamespace": "f71bd85624437e7c29a9d255f57fb1795b627b2175107de7c5609a67853f1b69",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:063b8ac5d30cad2583641ea017a02286",
+            "digest": "6433c59d52a0565e80d8a8ad2ed15fccf9e5d92b2011efc9334a0fd3d79a6fb2",
+            "complete": false,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "arm": "working-projection",
+          "requests": [
+            {
+              "requestId": "ctx-final-bb3d9805f987db7a685a",
+              "wireDigest": "02db8f2964b099f4555a96d9f66df8c5abe524826844b86e93eb4107c5361574",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-6",
+            "cacheNamespace": "346e4d7ae9778f5f33e94f6fbd307207d24567123a80ba266b537636d661815e",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:18dbc52e2db8006848bdf7fca0c4c700",
+            "digest": "18b8e3dba334a6c7f46e1fa398b1f15c1ab71449ae8e609d66c7b969b1bd2155",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "arm": "current",
+          "requests": [
+            {
+              "requestId": "ctx-final-72f9f47069415c87b3d6",
+              "wireDigest": "440541e8b5c4d39ba197f496b08dc287bb9afb36574016d5618448ea34f0ead8",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-6",
+            "cacheNamespace": "3048d4f629948c747e59e4423771fa2399ce498bcf72a61d46544a34c8c17999",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:6449f96bfba3a74b46e3dd016c353d6c",
+            "digest": "ac7865b1401a74fdd9ee7d6983f2ce29eb51ff503780d99075836cc916fd07af",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "arm": "simple-masking",
+          "requests": [
+            {
+              "requestId": "ctx-final-360a0e2918fb96df0c01",
+              "wireDigest": "45a2506bdab4159fa8bd923195c157fc3bc08444cc192c5f2e911a8744877cd2",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "49f9ffcab48b41106d4be97a77b84da5229414359fc077b41e837c34435167c1",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-6",
+            "cacheNamespace": "e88bfc9f717883d8e75199f14ea973b4aa48a9ef2d81b5f49d5b8bcbd4365d37",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:1ec8736a010a3d1ea2723e55089d6d93",
+            "digest": "e04e6c6aa583d280408fd1f784ab8daebd2e97187c450edb958e973d0d6c4dff",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "omitted-usage",
+          "arm": "conditioned",
+          "requests": [
+            {
+              "requestId": "ctx-final-3f01a7bfbcc4b026ea13",
+              "wireDigest": "8ae90baa80ed137662379c2de8e7350b189688b026897b997f5398235f50189a",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "0d7b7698a5f0bf80cee37bfb7eaa8e1c44171b1c959b17e36b411faffa5c9a87",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-6",
+            "cacheNamespace": "b72d9d6b742ac14d53cfa43bba4af4c8bb3f030854aaf029350f66a818f0bc12",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:698e8b994c53140a4f4c581a18db5b7e",
+            "digest": "a83f30002006393a94ec4aeee1fdefa459e69fbbaae0d3c9fa0f66e5d8b27e17",
+            "complete": true,
+            "operations": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "C13-controls-task-local-directory",
+      "trials": [
+        {
+          "caseId": "none",
+          "arm": "baseline",
+          "requests": [
+            {
+              "requestId": "ctx-final-0e36038494e9390749d0",
+              "wireDigest": "d25231ac68636c0bf1fea5f9089aa724e8b46c8539c17b53ce5f6828954532c9",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "12ae32cb1ec02d01eda3581b127c1fee3b0dc53572ed6baf239721a03d82e126",
+              "directoryOrderDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "115f80dd90f6bde16fc3f9f0d0bd5ebc83671b311c898a1a67d13238f5ee9d2f",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:36fef10c606a86c70960303e00df6f19",
+            "digest": "f59cbb336361695f980cf719a193c29292345a84d672200b9745618c1d890be2",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "treatment",
+          "requests": [
+            {
+              "requestId": "ctx-final-ba9e60978b6251695e91",
+              "wireDigest": "9b2d237b8161a8cc9d0f6c8a050e47ef6dd8faeb50305926c7edf8fd1d9627ed",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "c13c57d5e2f17516e3e53c38da9b5a1e9148cbb8d933c8b3407cd857f3909d1f",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "94339d1e34bacf16594faf72364d655bf7ea737b7d2410006915172932cbb299",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:17b350d16da61d76a43893a6527e22f7",
+            "digest": "dac542f9fd94641d4df02711587f238ad9c6a3d905640ee13ebc67cb7af93032",
+            "complete": true,
+            "operations": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "C13-controls-task-local-relevance",
+      "trials": [
+        {
+          "caseId": "none",
+          "arm": "baseline",
+          "requests": [
+            {
+              "requestId": "ctx-final-4b9004e03808e4442103",
+              "wireDigest": "1671193aefc991ea2610b68922130bbddf44534432de4323e5d2f6290da97335",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "89eb8bb0e1af53555d057af4e18b57a128056b4b1b2747d7f5519a3d477a128e",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:7fae0b0d5285f32ef135bffce521211f",
+            "digest": "960837e270635d5a161d220a0c037743aa41d31b21961dd6b7f23cc19ab4130a",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "treatment",
+          "requests": [
+            {
+              "requestId": "ctx-final-cc511acc3ae95b96f71f",
+              "wireDigest": "f8fa22b3d2ca714240c6c0f0ddb4d328857055d7e265de7e7ede30468d70516c",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "ea70a8484544377c613c55813794bc9f9756f036b5517a134e99ffdd59490e4d",
+              "directoryOrderDigest": "7f0f23d07aaa3fe8e6a7883b09d28bcf4aa9bfc44ab65b2b8c97dc3dd66ae704",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:4c11c0d02321bf5e0a25540a1576d88f",
+            "digest": "24414720199f61511b21237c44214896818ac5b7782839623a155a26271aa677",
+            "complete": true,
+            "operations": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "C13-controls-task-local-expansion",
+      "trials": [
+        {
+          "caseId": "none",
+          "arm": "treatment",
+          "requests": [
+            {
+              "requestId": "ctx-final-31b1d5589fec9f99fb71",
+              "wireDigest": "72c89e5a9100c81fe4b617f94a1f9a368be937d2aa32dcbce7e009f3a00749c1",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            },
+            {
+              "requestId": "ctx-final-86b6e521f41d8950d52c",
+              "wireDigest": "55fa6b1666ab95de248ddcc5bec3b3732c4d9c34e30873d8708d85a774609d52",
+              "toolsDigest": "8dcb74a5db417de2cdc5f77df68ebc7a429e2cee11d2cfbe25d2c522c0f01942",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": true,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "416062b183fab1095a9928c4d77f25f3cc3892820350d2c107c4958c5d61613b",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:12055df5f136de4da678e59aaa477070",
+            "digest": "9661bb97d660c2f1857ee398713225c17946c89e2deced9ce47d867bf1fb515e",
+            "complete": true,
+            "operations": 2
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "baseline",
+          "requests": [
+            {
+              "requestId": "ctx-final-34725fbfd814145518c0",
+              "wireDigest": "95fd09577c281724360133f5224949244c8ae2920b2c1130fbf23a6e1205689e",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "cf37d85d007b453321004aab464301aea9bd24b0c7839c751233166ce35b1066",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:668d18bdfeb6674ac3655f025e401455",
+            "digest": "3254bbdeaaae0a0ea487ae6a3d097a32b5fe6d83c31c4c6c8cdf8dd213fb2582",
+            "complete": true,
+            "operations": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "C13-controls-task-local-cooldown",
+      "trials": [
+        {
+          "caseId": "none",
+          "arm": "baseline",
+          "requests": [
+            {
+              "requestId": "ctx-final-1443b199e642365e2b0d",
+              "wireDigest": "c71ce11ed9069800bb9ca10d69f1ab9337382f67285abec9361c34a1bfd1b8f6",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": "2261cd482521ed8472cb652fbb7c23caf15714b1bc3ac4fc400f7435b301f6a4"
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "ca260a8855207be1df686e55a35b6327f97f8019fa440a4fd15b7d68c8298b9e",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:77c5549a693f432a194446568b905ac2",
+            "digest": "25fcaeb741874c57426baace73f5a46b54ad6b855ef54fc61a7236264400ced1",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "treatment",
+          "requests": [
+            {
+              "requestId": "ctx-final-91f14d47c718178b413f",
+              "wireDigest": "b405d0d7336773f472d47a8c1859fd4ed7b72ab6d641ec948ab33793f484de24",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "6f44b68f06a02e4734f555f153b8b341d55d85fab446062e1d97df4b3c58ad35",
+              "directoryOrderDigest": "e7f5adcc8bd9b212acf2570ed87206ace3a9c127f8434996f48272d63e5708ba",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": true,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": "2261cd482521ed8472cb652fbb7c23caf15714b1bc3ac4fc400f7435b301f6a4"
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "1627c38bda8038c704663803f5d64d394d8022bcacb562130db231b2af3a75b2",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:e0db7d3cb262b990eadf524435e13371",
+            "digest": "498f257255dc679d6f436306e272959afc5998ade0b5447c63be7cf66ce2b5a6",
+            "complete": true,
+            "operations": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "C13-controls-task-local-semantic",
+      "trials": [
+        {
+          "caseId": "none",
+          "arm": "treatment",
+          "requests": [
+            {
+              "requestId": "ctx-final-592fa3130161fb75af86",
+              "wireDigest": "5938a4f84a02381bc14cd06b91ed60624909f49a2bfd9ec872a1e3278c66fefc",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "2deec6d7a6312ad86dd9cd49a32228c320e7720fe7e848ab811a09ca11af75b2",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "c1227de17d91ab5a3ee0e12250c7bd081d8c7f815a5ce03a31bfe4fb49b55cc6",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:58de1cfc983ca3f575a9ed10a8194823",
+            "digest": "0cac4a181b13824dee03f49be68db38ef2a9ae12486a22f05184e0ea7c7b7a3e",
+            "complete": true,
+            "operations": 1
+          }
+        },
+        {
+          "caseId": "none",
+          "arm": "baseline",
+          "requests": [
+            {
+              "requestId": "ctx-final-cc77b72e9093766494a3",
+              "wireDigest": "66f4ba2cb71b9846dc0d4e4842b68ff9c3a75e0609ed3a18f2087a7ed94c2f69",
+              "toolsDigest": "49d1724a4be0007ecaaec13beb79164c01ec2b3071e7866b8813555e3344f0b7",
+              "directoryDigest": "7f158e649b591c2248897d087b9d95cffdfbdf7d80b1437cfc1c58e3fca7a5eb",
+              "directoryOrderDigest": "700d2b9fdc48012870fbfd2d3123ef8240872a40b877d1c68e1c8de0044857e9",
+              "expansionAvailable": false,
+              "historyDigest": "24a212d3ead0945b81395f6d9d3e88081a8384386dcc28af86bc8f13ce6e386a",
+              "semanticProjectionDigest": "75c6e3224368937f04d9cc19114bad6ab7634753f9d25f7b2891e7dda643c152",
+              "cooldownEnabled": false,
+              "libraryDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "cooldownPolicyDigest": null
+            }
+          ],
+          "library": {
+            "source": "experience-owner",
+            "mode": "task-local",
+            "originalTaskId": "control-task-0",
+            "cacheNamespace": "a2764392a22ee749645e4ef48ba991a13d7434dd984ac964d2ca990f42730854",
+            "beforeDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "afterDigest": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "writeback": false
+          },
+          "operationTrace": {
+            "source": "tool-owner",
+            "runId": "c13:2865171d64958f8792a3618c7688f6f2",
+            "digest": "870d86f49af47420286fb5bad612156bac112bca0b85bb29854011052f1484ec",
+            "complete": true,
+            "operations": 1
+          }
+        }
+      ]
+    }
+  ]
+}

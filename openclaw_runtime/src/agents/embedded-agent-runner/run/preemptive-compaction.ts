@@ -344,7 +344,7 @@ export async function buildObservationMaskingProjection(params: {
         entryId,
       },
     });
-    const verified = await verifyContextArchiveHandle(archiveHandle);
+    const verified = await verifyContextArchiveHandle(archiveHandle, params.archiveRoot);
     if (!verified.ok) {
       diagnostics.push(`archive_${verified.reason}:${entryId}`);
       continue;

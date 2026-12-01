@@ -1,0 +1,15 @@
+autoreview findings: 3
+[P2] [P2] Preserve actual operations when replaying incomplete SSE
+scripts/run-autonomy-live-adapter.mts:189
+A provider can emit a valid write_ledger tool call and then close HTTP 200 without [DONE]. The existing completions transport finalizes that stream, and agent-loop executes its tool calls. The adapter's new onUsage handler changes the accounting receipt to incomplete but does not prevent dispatch. This assertion consequently rejects a capture containing genuine owner-recorded operations, preventing its offline verification and export as an incomplete-evidence report. Either stop tool dispatch when completion is unproven or preserve and verify those operations while retaining unknown completion and costs.
+
+[P2] [P2] Recheck source files before committing confirmation
+scripts/lib/rsi-candidate-evolution-policy.mjs:382
+The asynchronous loop verifies each source separately, but the transaction only rechecks SQLite summaries. If an earlier source or result artifact changes while a later source is being reopened, its stored learningAttempt remains unchanged and confirmation still saves an active principle backed by invalid evidence. The screening and transfer-freezing paths already collect synchronous file-integrity checks for this interval. Collect equivalent checks here and execute them inside the confirmation transaction before saving.
+
+[P2] [P2] Validate ancestral lineage when admitting frozen transfers
+scripts/lib/rsi-candidate-evolution-policy.mjs:638
+readConditionalExperienceCandidate validates only the candidate's immediate source attempts; it does not follow candidate.parent. After freezing a child whose parent contributes different training sources, deleting or replacing the parent's owner record therefore leaves this admission check and ownerLibraryDigest unchanged. The transfer can start and complete despite losing the frozen ancestral version or its source bindings. Use readConditionalExperienceLineageSources at transfer admission so the same parent-version and ancestral-source checks enforced during generation and sealing also protect execution.
+
+overall: patch is incorrect (0.94)
+Three actionable gaps remain: incomplete SSE captures can contain operations that their verifier refuses, confirmation can commit after previously checked source files change, and transfer admission omits ancestral lineage validation. Review was read-only; no tests or provider calls were run.

@@ -1,0 +1,105 @@
+{
+  "schema": "ContextMaintenanceManifest/v1",
+  "actor": "codex/context-c04-01a2136f",
+  "driven_by": "agent",
+  "candidateSourceCommit": "698c2c647ba3a52db1007cf1406500b54f88491e",
+  "base": "89ce35af1bc248a030b86ed2d17e25b6a6d8da81",
+  "sourceFiles": [
+    {
+      "path": "README.ja-JP.md",
+      "sha256": "8489330430c115ceebb3c7772784f9dc7d6fac39010c2aa64d19211fb6de4ad0"
+    },
+    {
+      "path": "README.md",
+      "sha256": "3d2f02dee725b34b5ae4965d438f98fa35d6642654818282de421f906fcf4c58"
+    },
+    {
+      "path": "README.ru-RU.md",
+      "sha256": "845f59379fabd030d20b93ac6d0280c5a19f0c1b4a10f16d5e0713e52654c238"
+    },
+    {
+      "path": "README.zh-CN.md",
+      "sha256": "93cad3a8a74b27fbcf6410b7f98013933b3dce227bf69dc1652f009e04a2af47"
+    },
+    {
+      "path": "docs/modules/context-and-memory.md",
+      "sha256": "898c0af1dae80c56f8778388bae6638db494033e9f4ea46264f4fb2aca6e10a5"
+    },
+    {
+      "path": "harness/specs/tasks/autonomy-context-c04.md",
+      "sha256": "d55d16092a94c1e1c8bd387d68b7a57245ae18e859ae96836d04e62ed8614f40"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/prompt-cache-observability.ts",
+      "sha256": "e023f5f7a083d24d12f29365147d21d0adc95f5904aaf7512b018e0678be4373"
+    },
+    {
+      "path": "openclaw_runtime/src/agents/loop-context-pack.ts",
+      "sha256": "5be2b46bf2cb383aa625a6649f843e45c029cc46f2c7a578d764e4a5cb83ce81"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+      "sha256": "8834504593bd4aa73e506eee89ce63e6f4b7aa0d0d2c727c4a2220b02ae361d0"
+    },
+    {
+      "path": "openclaw_runtime/src/context-engine/turn-injection-budget.ts",
+      "sha256": "b79ba18738d90bebd67d1dfe9e3e4334256f9decfc73b948b77c40bf83c64808"
+    },
+    {
+      "path": "tests/unit/autonomy-context-maintenance.test.ts",
+      "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+    },
+    {
+      "path": "tests/unit/prompt-cache-hit-rate.test.ts",
+      "sha256": "dc1418dcde39204508e764b2cd19383f93f55369c92d9be97bc6690845a926b1"
+    },
+    {
+      "path": "tests/unit/tf0447-prompt-cache-benchmark.test.ts",
+      "sha256": "33550fd70bb329f8065fb9efdc23513824030ae8032b1de6766abfb1c1c9a94b"
+    }
+  ],
+  "artifacts": [
+    {
+      "file": "budget-ledger.json",
+      "sha256": "e562aed33009d217cbccaadec47cb4940b1f59c1465a3f1898051dc43a235e4c",
+      "rawPath": "D:\\tmp\\autonomy-context-c04-20261126-01a2136f\\c04-dev-unit-r2\\budget-ledger.json",
+      "rawSha256": "710d86e0ff5bc27685abe20b10f63403b9f0438a415b0f262dec947aab0b6872"
+    },
+    {
+      "file": "maintenance-decisions.json",
+      "sha256": "b208ef2521f23e07185dbf7abacfb35aa6588a8cb67911f7c1d19c3e753878fd",
+      "rawPath": "D:\\tmp\\autonomy-context-c04-20261126-01a2136f\\c04-dev-unit-r2\\maintenance-decisions.json",
+      "rawSha256": "8bb2647c6d4e97cb30511ee38d963b9aecaeab964107c1ff167d67b208519906"
+    },
+    {
+      "file": "cache-cost-observations.json",
+      "sha256": "ad36a0e0cd201a2ed15992760abe655fb7d37550d92237fd7022eec03be4a9d7",
+      "rawPath": "D:\\tmp\\autonomy-context-c04-20261126-01a2136f\\c04-dev-unit-r2\\cache-cost-observations.json",
+      "rawSha256": "b594c0d4c25b3cc11622b1d310e39b8f81018d8adc658e84bbefaefef4e71cc5"
+    },
+    {
+      "file": "review.json",
+      "sha256": "8e2b94290742a781ab0887eba0f8d7edbd1160521925a4b0e09a1734cf487b0a",
+      "rawPath": "D:\\tmp\\autonomy-context-c04-20261126-01a2136f\\c04-review-rr3.json",
+      "rawSha256": "618d070629adb0447bf247b0d2a1f552d9e69311b3279ebb74bd349f79eb7159"
+    },
+    {
+      "file": "historical-cache-replay.json",
+      "sha256": "2262c8c19ecf1e5fe5cc9b527adb94106864b9f1855e619fc675af3289f23222",
+      "rawPath": "D:\\tmp\\autonomy-context-c04-20261126-01a2136f\\c04-dev-unit-r2-old-cache-readback.json",
+      "rawSha256": "2262c8c19ecf1e5fe5cc9b527adb94106864b9f1855e619fc675af3289f23222"
+    },
+    {
+      "file": "validation.json",
+      "sha256": "ebc2f76bebd3fc9a39ac6971f216237f1dea95c1b29d05ae151fc90d19cafe9c"
+    }
+  ],
+  "frozenPolicySha256": "9b492f7b7716f72edb525fff8ca9a79315f80743c62e80d70f03e7cf8504946b",
+  "status": "development-verified",
+  "encoding": "utf-8",
+  "newline": "LF",
+  "recomputationScript": {
+    "path": "D:\\tmp\\autonomy-context-c04-20261126-01a2136f\\seal-c04-final.py",
+    "sha256": "013f922af8a565a199ae7552b4323aa14912b56d4f68c9382fbc0839aad69663"
+  }
+}

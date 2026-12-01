@@ -1,0 +1,303 @@
+{
+  "schema": "ExperienceIndependentTaskOutputVerification/v1",
+  "node": "TF-1000",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-memory-implementation",
+  "evidenceKind": "offline-file-grading-control",
+  "sourceCommit": "af90977e530dafe5022e460f6a1fdc680ef8c5f7",
+  "sourceTree": "52f8e8430be04b91812d3b1c2dd3519d8c39ad0b",
+  "base": "d867c7767ef467cd3fba02dcc6257f65f74bf738",
+  "sourceBlobs": {
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "8f2537610269df0edb741ff40eddf4fb2fbb58e9",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/offline-receipts.json": "bdaf618e78d34ba4016545aeb359a372b8a59abd",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/task-outputs/33cdfe601a49d7c787f854ca1ab95c8934cf0bae45605fee2cdf708e714ae708.json": "ce8c78562c059f45e8c3ba9849305f8123e4622b",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/task-outputs/b5120328df4765ed4e577559855c0e8ff312e3b05f1f47cc82ef76bc62ad3eee.json": "4f41c776c7ea48a6efb6d0a5e2c4cba95076b0b4",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/task-outputs/receipts.json": "fbe0ad2bf3c7c46f6e08e9276bfe4c9e25125f33",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/versioned-exposure.json": "070f19490d5750abfb31a3f7b6356ce6012e11c6",
+    "harness/specs/tasks/autonomy-context-c09.md": "648aa0e7dc1c6f619221429b3127651041354127",
+    "scripts/replay-experience-selection.mjs": "fe840dd66cd66580a3115bbf86ecf0496568275e",
+    "tests/unit/autonomy-context-experience-selection.test.ts": "f8a4330605121b8209045fbd963662a89a68bb01",
+    "tests/unit/project-rag-sekb-attribution.test.ts": "ca837b4c59d12c1ae9fd14d74a86b9e3c9b2b139",
+    "tests/unit/rsi-adoption-attribution.test.ts": "c60b641cc059877bcd0e5571ab6161ba56895146",
+    "vitest.config.ts": "4ed53b9b9ec9361f2c2669da27e8d9f92e26f8a4"
+  },
+  "frozenSampleCommit": "a556d9bf6779c643166449c9077be262a36907b9",
+  "frozenSampleSha256": "05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "manifestSha256": "aaa6ad844429a5b8632b0a1f06db6504e118f95d23a42c3f191439f36dbf146a",
+  "controlActor": "codex/tf1000-invoice-output-control",
+  "observations": [
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-1",
+        "requestId": "call-1"
+      },
+      "taskOutcome": "unknown",
+      "taskArtifact": {
+        "status": "no-receipt"
+      }
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-2",
+        "requestId": "call-1"
+      },
+      "taskOutcome": "success",
+      "taskArtifact": {
+        "file": "b5120328df4765ed4e577559855c0e8ff312e3b05f1f47cc82ef76bc62ad3eee.json",
+        "sha256": "74865cd04c4e9e0f152d4777dc2f684f0f351f67a0b63a6127c98dd720001420",
+        "byteLength": 70,
+        "status": "observed"
+      }
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "after-advice-revision",
+        "attemptId": "try-2",
+        "requestId": "call-2"
+      },
+      "taskOutcome": "failure",
+      "taskArtifact": {
+        "file": "33cdfe601a49d7c787f854ca1ab95c8934cf0bae45605fee2cdf708e714ae708.json",
+        "sha256": "7fa6715f5cb6f09b0bf41e59d8eb43c757044d26ad9eac03124c1bf1a67897ec",
+        "byteLength": 70,
+        "status": "observed"
+      }
+    }
+  ],
+  "providerCalls": 0,
+  "finalTransportReceipts": 0,
+  "retry": {
+    "enteredRequest": null,
+    "adopted": null
+  },
+  "legacyReplaySha256": "c7d46c194611c13ef495f4e047cd185e70023535cbea2013f761d98731205d20",
+  "originalEmptyDirectory": {
+    "cliExit": 0,
+    "grades": [
+      "failure",
+      "unknown",
+      "success"
+    ],
+    "expected": [
+      "unknown",
+      "unknown",
+      "unknown"
+    ],
+    "reportSha256": "c7d46c194611c13ef495f4e047cd185e70023535cbea2013f761d98731205d20"
+  },
+  "fixedEmptyDirectory": {
+    "grades": [
+      "unknown",
+      "unknown",
+      "unknown"
+    ],
+    "reportSha256": "877ed38ba224f1461c31727d9d78de12f07af9638c4577e146505351123fb9be"
+  },
+  "fileModeReportSha256": "414d2eea2470715b1e32b89d8cf03fb530396ba4fcd7706a68eb50124ffbe498",
+  "suites": [
+    {
+      "job": "autoresearch-tf1000-output-files-20261127-r1",
+      "commandDigest": "df79b4df3c33a0f4b7760cb98104241a0e2eeba42697bb5aefa0faae18558a20",
+      "command": [
+        "vitest",
+        "run",
+        "tests/unit/autonomy-context-experience-selection.test.ts",
+        "tests/unit/rsi-adoption-attribution.test.ts",
+        "tests/unit/project-rag-sekb-attribution.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=json"
+      ],
+      "workingDirectory": ".",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "receiptSha256": "86a4af6106902bfb3950698a8ad1875a698d71bbee8977a809a0c15067018adc",
+      "reportSha256": "efaec273d4db70da452eb419000310cf7a722531fb276b48a87450603437f0f4",
+      "tests": [
+        {
+          "path": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "passed": 16
+        },
+        {
+          "path": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "passed": 17
+        },
+        {
+          "path": "tests/unit/rsi-adoption-attribution.test.ts",
+          "passed": 4
+        }
+      ]
+    },
+    {
+      "job": "autoresearch-tf1000-output-files-runtime-20261127-r1",
+      "commandDigest": "1b85c316fc7b245217a6962c563be948af5bc2d8e6523fc8c90df805a138bab2",
+      "command": [
+        "vitest",
+        "run",
+        "src/knowledge/sekb/experience-block-bridge.test.ts",
+        "src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=json"
+      ],
+      "workingDirectory": "openclaw_runtime",
+      "exitCode": 0,
+      "sourceUnchanged": true,
+      "receiptSha256": "1e3c12cef7f77ee137398ecc7c5b9d66e4ca8c6e64ad33ed786b84842a957d5d",
+      "reportSha256": "c9538bf2fd1c51e10c32412cb403d69808ce193e1b05aa07fc52ee2a4132bc05",
+      "tests": [
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "passed": 14
+        },
+        {
+          "path": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "passed": 18
+        }
+      ]
+    }
+  ],
+  "pendingSuites": [],
+  "verificationStatus": "offline-slice-verified",
+  "gates": {
+    "harness": [
+      {
+        "argv": [
+          "pnpm",
+          "harness",
+          "context",
+          "--spec",
+          "harness/specs/tasks/autonomy-context-c09.md"
+        ],
+        "exitCode": 0,
+        "logSha256": "9c47d2d7c5d637840a14802d09192c051b26ea7ccd25a70493e1fba801d57c9b"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "harness",
+          "validate",
+          "--spec",
+          "harness/specs/tasks/autonomy-context-c09.md",
+          "--since",
+          "d867c7767ef467cd3fba02dcc6257f65f74bf738"
+        ],
+        "exitCode": 0,
+        "logSha256": "4a0fe1d78feb3949275f9122fb0daf370746755915feca2cea4449abf2ef4a7b"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "harness",
+          "run",
+          "--spec",
+          "harness/specs/tasks/autonomy-context-c09.md",
+          "--since",
+          "d867c7767ef467cd3fba02dcc6257f65f74bf738",
+          "--dry-run"
+        ],
+        "exitCode": 0,
+        "logSha256": "8e8c00961f43c52c42d719766f0031bd0102934ef49fd95fa1ebe0bdb5ddc3f7"
+      }
+    ],
+    "committedHarnessReportSha256": "8d1758019260a67128fe92ba60d374933dbeca8597caab2af50734b8d67aaab1",
+    "precommitComms": {
+      "reportedCommit": "d867c7767ef467cd3fba02dcc6257f65f74bf738",
+      "reportedTree": "ea1cdd6662db3dff7d1c32dd5db967b8d2d976ea",
+      "commands": [
+        {
+          "name": "comms:replay",
+          "command": [
+            "pnpm",
+            "run",
+            "comms:replay"
+          ],
+          "exitCode": 0,
+          "logSha256": "fd070497ab0dd526e2ddeeb6b498a39ed60a456ce5e09725f8b44e61ad86af77"
+        },
+        {
+          "name": "comms:compare",
+          "command": [
+            "pnpm",
+            "run",
+            "comms:compare"
+          ],
+          "exitCode": 0,
+          "logSha256": "f9690842588be1ea11c8cc35b3377c741e309ca36099e6f94eca9ed6a84959ce"
+        }
+      ]
+    },
+    "committedComms": {
+      "driven_by": "agent",
+      "actor": "codex/autoresearch-memory-implementation",
+      "sourceCommit": "af90977e530dafe5022e460f6a1fdc680ef8c5f7",
+      "sourceTree": "52f8e8430be04b91812d3b1c2dd3519d8c39ad0b",
+      "commands": [
+        {
+          "command": [
+            "pnpm",
+            "run",
+            "comms:replay"
+          ],
+          "exitCode": 0,
+          "logSha256": "e7c7464e6c18f3725ca8c29678cb7bf6f2337307212ebcaedd10a4b9e1e0f2b8"
+        },
+        {
+          "command": [
+            "pnpm",
+            "run",
+            "comms:compare"
+          ],
+          "exitCode": 0,
+          "logSha256": "7b48d9905e6b46572e3ca3f781b67e56258df4f1602d7a5cf762867357d6530b"
+        }
+      ],
+      "reports": [
+        {
+          "file": "current-metrics.json",
+          "sha256": "8d5db6ea9457c2155ce92643fac7dc3a9c11b6289a1496aeb257626fdd975bc0",
+          "candidate": {
+            "commit": "af90977e530dafe5022e460f6a1fdc680ef8c5f7",
+            "tree": "52f8e8430be04b91812d3b1c2dd3519d8c39ad0b"
+          },
+          "result": null
+        },
+        {
+          "file": "compare-report.json",
+          "sha256": "b0327b00a0adf63d339eeeb029209dac3b9cc6799184cd692523358d99956733",
+          "candidate": {
+            "commit": "af90977e530dafe5022e460f6a1fdc680ef8c5f7",
+            "tree": "52f8e8430be04b91812d3b1c2dd3519d8c39ad0b"
+          },
+          "result": "PASS"
+        }
+      ]
+    }
+  },
+  "reviews": {
+    "source": {
+      "model": "ccs-ai/gpt-6.1-sol",
+      "sha256": "66cffce7dd3aa5ec3bcb6160484e9b5047ffbf66e0b1bae6855dd888f8f6f96f"
+    },
+    "precommit": {
+      "model": "ccs-ai/gpt-6.1-sol",
+      "sha256": "81761d4bb01063e4e65bac42d728b72ce6771ae31cd251637aa2fd4f977f6025"
+    },
+    "final": {
+      "model": "ccs-ai/gpt-6.1-sol",
+      "sha256": "dcadc838fe974849f37ec8d43ee6896045bb7beb7f6051b0126a2bfc95e20791"
+    }
+  },
+  "actualRequestAcceptance": "pending-C06"
+}

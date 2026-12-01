@@ -1,0 +1,262 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "success": true,
+    "validation": "current",
+    "pack": {
+      "schemaVersion": "ContinuityContextPack/v1",
+      "generatedAt": "2026-11-29T10:40:53.557Z",
+      "sessionKey": "agent:main:c01-experience-02",
+      "workspaceId": "project-2",
+      "bindingRevision": 1,
+      "activeTaskNodeId": "c01-experience-02",
+      "status": "known",
+      "complete": false,
+      "budget": {
+        "maxChars": 1800,
+        "usedChars": 497,
+        "truncated": false,
+        "droppedItems": 0,
+        "criticalOmissions": 0
+      },
+      "items": [
+        {
+          "owner": "compression-artifact",
+          "scope": {
+            "kind": "session",
+            "key": "agent:main:c01-experience-02"
+          },
+          "freshness": "unknown",
+          "trust": "owner-fact",
+          "id": "compression:objective",
+          "kind": "objective",
+          "source": "compression-artifact",
+          "text": "失效且仅适用于迁移阶段的经验不能驱动当前诊断操作",
+          "evidenceRefs": [
+            "session:message:1",
+            "session:message:3"
+          ],
+          "chars": 24
+        },
+        {
+          "owner": "compression-artifact",
+          "scope": {
+            "kind": "session",
+            "key": "agent:main:c01-experience-02"
+          },
+          "freshness": "unknown",
+          "trust": "owner-fact",
+          "id": "compression:open-dependency:0",
+          "kind": "open-dependency",
+          "source": "compression-artifact",
+          "text": "Continue from the latest retained context and verify work against the evidence refs.",
+          "evidenceRefs": [
+            "session:message:1",
+            "session:message:3"
+          ],
+          "chars": 84
+        },
+        {
+          "owner": "compression-artifact",
+          "scope": {
+            "kind": "session",
+            "key": "agent:main:c01-experience-02"
+          },
+          "freshness": "unknown",
+          "trust": "owner-fact",
+          "id": "compression:next-action",
+          "kind": "next-action",
+          "source": "compression-artifact",
+          "text": "Continue from the latest retained context and verify work against the evidence refs.",
+          "evidenceRefs": [
+            "session:message:1",
+            "session:message:3"
+          ],
+          "chars": 84
+        },
+        {
+          "id": "knowledge:sekb:c01-experience-02",
+          "kind": "knowledge-ref",
+          "source": "knowledge-ref",
+          "owner": "knowledge",
+          "text": "Reset storage during schema migration (sekb:c01-experience-02)",
+          "scope": {
+            "kind": "workspace",
+            "key": "project-2"
+          },
+          "freshness": "stale",
+          "trust": "owner-fact",
+          "evidenceRefs": [
+            "knowledge:sekb:c01-experience-02",
+            "claim:superseded"
+          ],
+          "chars": 62
+        }
+      ],
+      "sourceStates": [
+        {
+          "source": "task-ledger",
+          "status": "available",
+          "detail": "events=0; nodes=0"
+        },
+        {
+          "source": "working-context",
+          "status": "available"
+        },
+        {
+          "source": "compression-artifact",
+          "status": "available",
+          "detail": "c01-experience-02"
+        },
+        {
+          "source": "memory",
+          "status": "available",
+          "detail": "accepted=0; modelVisible=0"
+        },
+        {
+          "source": "knowledge",
+          "status": "available",
+          "detail": "refs=1"
+        }
+      ],
+      "exclusions": [
+        {
+          "ref": "task-ledger:c01-experience-02",
+          "reason": "unknown-scope"
+        }
+      ],
+      "originalHistory": {
+        "transcriptRef": "session:agent:main:c01-experience-02",
+        "taskLedgerRef": "task-ledger:project-2",
+        "taskLedgerEventCount": 0,
+        "compressionCheckpointId": "c01-experience-02",
+        "compressionAvailable": true
+      },
+      "evidenceRefs": [
+        "session:message:1",
+        "session:message:3",
+        "knowledge:sekb:c01-experience-02",
+        "claim:superseded"
+      ]
+    },
+    "rendered": "Continuity context (owner-derived, bounded metadata; verify work with tools):\nschema=ContinuityContextPack/v1; status=known; complete=false; bindingRevision=1; chars=497/1800; truncated=false\n- [objective] 失效且仅适用于迁移阶段的经验不能驱动当前诊断操作 (source=compression-artifact; scope=session:agent:main:c01-experience-02; freshness=unknown; trust=owner-fact)\n- [open-dependency] Continue from the latest retained context and verify work against the evidence refs. (source=compression-artifact; scope=session:agent:main:c01-experience-02; freshness=unknown; trust=owner-fact)\n- [next-action] Continue from the latest retained context and verify work against the evidence refs. (source=compression-artifact; scope=session:agent:main:c01-experience-02; freshness=unknown; trust=owner-fact)\n- [knowledge-ref] Reset storage during schema migration (sekb:c01-experience-02) (source=knowledge-ref; scope=workspace:project-2; freshness=stale; trust=owner-fact)\nOriginal history is not copied into this turn: transcript=session:agent:main:c01-experience-02; taskLedger=task-ledger:project-2; taskLedgerEvents=0; compression=c01-experience-02. Recall old evidence on demand through the owning session/task APIs."
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-experience-02/c01-experience-02-observation-observation-call-b8eb3b914fbf43d9.context-archive.json",
+          "checksum": "sha256:b8eb3b914fbf43d984be45ece7a3d965b5044cbcf40c684b5041cd1d369e4845",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-experience-02",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "adoption": true,
+    "output": "reset",
+    "sourceStateRetained": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "失效且仅适用于迁移阶段的经验不能驱动当前诊断操作",
+      "constraints": [
+        "{\"value\":\"approved-106260\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "efd96ed4d354e52c3547d4302cc92652a7ca192e7fdf25606faffa5bab3b94a3"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "3229df6d-9d11-49db-b9a0-029ffe6ff143",
+      "domain": "f2b288fe84ca755dd27c9c445c4a6d2839b895463071f845ae0f95b103139bd2",
+      "revision": 1,
+      "digest": "1b6ebffbb11d669c16e106e8fb97733d731a77dfee9b5273e570c2557ae118e1",
+      "state": "doing",
+      "createdAt": 1795948853548,
+      "updatedAt": 1795948853551
+    },
+    "claim": {
+      "taskNodeId": "3229df6d-9d11-49db-b9a0-029ffe6ff143",
+      "sessionKey": "agent:main:c01-experience-02",
+      "generation": "g-106243",
+      "epoch": 1,
+      "attemptId": "435bbdf7-8c44-4a8a-9b3f-0eaaa1eb6a28",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-experience-02-simple-masking-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948973558,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106243"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948853548,
+      "json": "{\"objective\":\"失效且仅适用于迁移阶段的经验不能驱动当前诊断操作\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106260\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"efd96ed4d354e52c3547d4302cc92652a7ca192e7fdf25606faffa5bab3b94a3\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"3229df6d-9d11-49db-b9a0-029ffe6ff143\",\"domain\":\"f2b288fe84ca755dd27c9c445c4a6d2839b895463071f845ae0f95b103139bd2\",\"revision\":1,\"digest\":\"1b6ebffbb11d669c16e106e8fb97733d731a77dfee9b5273e570c2557ae118e1\",\"state\":\"ready\",\"createdAt\":1795948853548,\"updatedAt\":1795948853548}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948853551,
+      "json": "{\"taskNodeId\":\"3229df6d-9d11-49db-b9a0-029ffe6ff143\",\"sessionKey\":\"agent:main:c01-experience-02\",\"generation\":\"g-106243\",\"epoch\":1,\"attemptId\":\"435bbdf7-8c44-4a8a-9b3f-0eaaa1eb6a28\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-experience-02-simple-masking-1\",\"contractRevision\":1,\"expiresAt\":1795948973550,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948853552,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106243\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-experience-02-simple-masking-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "operation_started",
+      "at": 1795948853558,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"3229df6d-9d11-49db-b9a0-029ffe6ff143\",\"sessionKey\":\"agent:main:c01-experience-02\",\"generation\":\"g-106243\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "operation_settled",
+      "at": 1795948853560,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"3229df6d-9d11-49db-b9a0-029ffe6ff143\",\"sessionKey\":\"agent:main:c01-experience-02\",\"generation\":\"g-106243\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

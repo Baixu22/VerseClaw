@@ -7,6 +7,29 @@
   min-width: 0;
 }
 
+[data-testid='chat-page'] {
+  container: chat-page / inline-size;
+}
+
+[data-testid='chat-conversation-column'] {
+  overflow-x: clip;
+}
+
+/* When the chat canvas is too narrow to host both the transcript and a 352px
+ * side workspace panel (leaving less than 368px for the conversation column),
+ * give the open workspace panel the full canvas width on an opaque surface
+ * rather than squeezing the transcript and composer into a crushed sliver. */
+@container chat-page (max-width: 720px) {
+  [data-testid='artifact-panel-aside'][data-open='true'][data-placement='side'] {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    width: 100% !important;
+    border-left: 0;
+    background: var(--color-chat-canvas, var(--color-background-surface));
+  }
+}
+
 .chat-toolbar-shell {
   container: chat-toolbar / inline-size;
 }
@@ -61,8 +84,10 @@
 @container composer-actions (max-width: 660px) {
   .codex-permission-control,
   .codex-knowledge-trigger {
-    width: 32px;
-    max-width: 32px;
+    width: 30px;
+    max-width: 30px;
+    height: 30px;
+    min-height: 30px;
     justify-content: center;
     padding-inline: 0;
   }
@@ -74,20 +99,14 @@
   }
 }
 
-@container composer-actions (max-width: 470px) {
-  .codex-knowledge-trigger {
-    width: 30px;
-    max-width: 30px;
-  }
-}
-
 @container composer-actions (max-width: 520px) {
   .codex-composer-actions-row .codex-composer-control-group { flex-shrink: 1; }
 
   .codex-model-picker-trigger {
-    width: 32px;
-    max-width: 32px;
-    min-height: 32px;
+    width: 30px;
+    max-width: 30px;
+    height: 30px;
+    min-height: 30px;
     justify-content: center;
     padding: 0;
   }

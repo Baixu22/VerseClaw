@@ -53,6 +53,7 @@ for (const theme of ['light', 'dark'] as const) {
         gatewayRpcByMethod: {
           'sessions.list': { sessions: [{ key: 'agent:main:main', sessionId: 'link-preview-demo' }, linkedSession] },
           'chat.history': { messages: [] },
+          'chat.abort': { aborted: true, runIds: ['link-preview-send'] },
           '*': {},
         },
         hostApi: {
@@ -64,6 +65,16 @@ for (const theme of ['light', 'dark'] as const) {
           [JSON.stringify(['providers', 'getDefaultAccount', null])]: { accountId: 'link-preview-e2e' },
           [JSON.stringify(['chat', 'sendWithMedia', null])]: { success: true, result: { runId: 'link-preview-send' } },
           [JSON.stringify(['shell', 'openExternal', { url: repoUrl }])]: {},
+          [JSON.stringify(['sessions', 'resolveReference', null])]: {
+            reference: {
+              reference: linkedSession.key,
+              status: 'active',
+              sessionKey: linkedSession.key,
+              sessionGeneration: linkedSession.sessionId,
+              title: linkedSession.label,
+              workspaceId: 'link-preview-workspace',
+            },
+          },
           [JSON.stringify(['media', 'linkPreview', { mode: 'favicon', url: 'https://example.org' }])]: {
             favicon: await thumbnail(24, 24, '#497caa'),
           },
@@ -193,6 +204,41 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(editor).toBeFocused();
       await expect(isolated).toHaveCount(0);
       await expect.poll(previewRequests).toEqual([siteUrl, unavailableUrl, siteUrl]);
+      const sendControl = page.getByTestId('chat-composer-send');
+      await expect(sendControl).toHaveAttribute('data-send-state', 'running');
+      await sendControl.click();
+      await expect(sendControl).not.toHaveAttribute('data-send-state', /^(running|running-with-draft|starting)$/);
+
+      await editor.fill('@route');
+      const residentMenu = page.getByTestId('chat-resident-mention-menu');
+      await expect(residentMenu).toBeVisible();
+      await page.screenshot({ path: info.outputPath('resident-route-menu.png') });
+      await editor.press('ArrowDown');
+      await editor.press('ArrowDown');
+      await editor.press('ArrowDown');
+      await editor.press('ArrowDown');
+      await editor.press('Enter');
+      await expect(editor).toHaveValue('@route:task-ledger ');
+      await editor.press('Backspace');
+      await expect(editor).toHaveValue('@route:task-ledger');
+      await editor.press('Escape');
+      await expect(residentMenu).toBeHidden();
+      await page.getByTestId('composer-show-link-card').click();
+      await expect(page.getByTestId('chat-resident-reference')).toHaveAttribute('data-kind', 'route');
+      await page.keyboard.press('Enter');
+      await expect.poll(() => app.evaluate(() => {
+        const calls = (globalThis as typeof globalThis & {
+          __verseClawE2eHostCalls?: Array<{ module: string; action: string; payload?: { message?: string } }>;
+        }).__verseClawE2eHostCalls;
+        return calls?.filter(call => call.module === 'chat' && call.action === 'sendWithMedia').at(-1)?.payload?.message;
+      })).toBe('@route:task-ledger');
+      await expect(editor).toHaveValue('');
+
+      await editor.fill('@route:task-ledger');
+      await editor.press('Escape');
+      await page.getByTestId('composer-show-link-card').click();
+      await page.getByTestId('chat-resident-reference').last().click();
+      await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#/task-ledger');
     } finally {
       await closeElectronApp(app);
     }

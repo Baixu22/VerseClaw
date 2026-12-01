@@ -1,0 +1,22 @@
+{
+  "driven_by": "agent",
+  "evidence": [
+    {
+      "state": "archive-expanded",
+      "messages": 4
+    },
+    {
+      "state": "archive-narrow",
+      "viewport": 375,
+      "width": 375,
+      "messages": 2
+    },
+    {
+      "state": "missing-narrow",
+      "viewport": 375,
+      "width": 375,
+      "buttons": 1,
+      "history": false
+    }
+  ]
+}

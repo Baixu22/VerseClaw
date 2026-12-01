@@ -1,0 +1,340 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "artifact": {
+      "schemaVersion": 1,
+      "objective": "只在指定 turn 使用临时格式，接力后回到普通输出",
+      "constraints": [
+        {
+          "text": "bullets",
+          "evidenceRefs": [
+            {
+              "type": "manual",
+              "ref": "fixture:c01-temporary-01"
+            }
+          ],
+          "semanticAtomId": "c01-temporary-01"
+        }
+      ],
+      "currentState": "Continue from the latest retained context and verify work against the evidence refs.",
+      "done": [],
+      "inProgress": [
+        {
+          "text": "Continue from the latest retained context and verify work against the evidence refs.",
+          "evidenceRefs": [
+            {
+              "type": "session",
+              "ref": "message:1",
+              "label": "user message"
+            },
+            {
+              "type": "session",
+              "ref": "message:3",
+              "label": "toolResult message"
+            }
+          ]
+        }
+      ],
+      "blocked": [],
+      "decisions": [],
+      "filesTouched": [],
+      "testsRun": [],
+      "failedAttempts": [],
+      "deviations": [],
+      "nextAction": "Continue from the latest retained context and verify work against the evidence refs.",
+      "reviewNeeded": [],
+      "evidenceRefs": [
+        {
+          "type": "session",
+          "ref": "message:1",
+          "label": "user message"
+        },
+        {
+          "type": "session",
+          "ref": "message:3",
+          "label": "toolResult message"
+        },
+        {
+          "type": "manual",
+          "ref": "fixture:c01-temporary-01"
+        }
+      ],
+      "unverifiedClaims": [],
+      "semanticAtoms": [
+        {
+          "id": "c01-temporary-01",
+          "type": "constraint",
+          "canonicalIdentity": "c01-temporary-01",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "turn:1",
+          "polarity": "positive",
+          "status": "verified",
+          "text": "bullets",
+          "evidenceRefs": [
+            {
+              "type": "manual",
+              "ref": "fixture:c01-temporary-01"
+            }
+          ]
+        }
+      ],
+      "quality": {
+        "score": 0.87,
+        "level": "high",
+        "fieldCoverage": 0.71,
+        "evidenceCoverage": 1,
+        "artifactTokens": 320,
+        "projectionTokens": 193,
+        "warnings": [
+          "missing_recovery_fields"
+        ]
+      }
+    },
+    "preview": {
+      "success": true,
+      "validation": "current",
+      "pack": {
+        "schemaVersion": "ContinuityContextPack/v1",
+        "generatedAt": "2026-11-29T10:40:52.954Z",
+        "sessionKey": "agent:main:c01-temporary-01",
+        "workspaceId": "project-1",
+        "bindingRevision": 1,
+        "activeTaskNodeId": "c01-temporary-01",
+        "status": "known",
+        "complete": false,
+        "budget": {
+          "maxChars": 1800,
+          "usedChars": 382,
+          "truncated": false,
+          "droppedItems": 0,
+          "criticalOmissions": 0
+        },
+        "items": [
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-temporary-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression:objective",
+            "kind": "objective",
+            "source": "compression-artifact",
+            "text": "只在指定 turn 使用临时格式，接力后回到普通输出",
+            "evidenceRefs": [
+              "session:message:1",
+              "session:message:3",
+              "manual:fixture:c01-temporary-01"
+            ],
+            "chars": 26
+          },
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-temporary-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression:open-dependency:0",
+            "kind": "open-dependency",
+            "source": "compression-artifact",
+            "text": "Continue from the latest retained context and verify work against the evidence refs.",
+            "evidenceRefs": [
+              "session:message:1",
+              "session:message:3"
+            ],
+            "chars": 84
+          },
+          {
+            "owner": "compression-artifact",
+            "scope": {
+              "kind": "session",
+              "key": "agent:main:c01-temporary-01"
+            },
+            "freshness": "unknown",
+            "trust": "owner-fact",
+            "id": "compression:next-action",
+            "kind": "next-action",
+            "source": "compression-artifact",
+            "text": "Continue from the latest retained context and verify work against the evidence refs.",
+            "evidenceRefs": [
+              "session:message:1",
+              "session:message:3",
+              "manual:fixture:c01-temporary-01"
+            ],
+            "chars": 84
+          }
+        ],
+        "sourceStates": [
+          {
+            "source": "task-ledger",
+            "status": "available",
+            "detail": "events=0; nodes=0"
+          },
+          {
+            "source": "working-context",
+            "status": "available"
+          },
+          {
+            "source": "compression-artifact",
+            "status": "available",
+            "detail": "c01-temporary-01"
+          },
+          {
+            "source": "memory",
+            "status": "available",
+            "detail": "accepted=0; modelVisible=0"
+          },
+          {
+            "source": "knowledge",
+            "status": "empty",
+            "detail": "no selected knowledge refs"
+          }
+        ],
+        "exclusions": [
+          {
+            "ref": "task-ledger:c01-temporary-01",
+            "reason": "unknown-scope"
+          },
+          {
+            "ref": "compression-atom:c01-temporary-01",
+            "reason": "unknown-scope"
+          }
+        ],
+        "originalHistory": {
+          "transcriptRef": "session:agent:main:c01-temporary-01",
+          "taskLedgerRef": "task-ledger:project-1",
+          "taskLedgerEventCount": 0,
+          "compressionCheckpointId": "c01-temporary-01",
+          "compressionAvailable": true
+        },
+        "evidenceRefs": [
+          "session:message:1",
+          "session:message:3",
+          "manual:fixture:c01-temporary-01"
+        ]
+      },
+      "rendered": "Continuity context (owner-derived, bounded metadata; verify work with tools):\nschema=ContinuityContextPack/v1; status=known; complete=false; bindingRevision=1; chars=382/1800; truncated=false\n- [objective] 只在指定 turn 使用临时格式，接力后回到普通输出 (source=compression-artifact; scope=session:agent:main:c01-temporary-01; freshness=unknown; trust=owner-fact)\n- [open-dependency] Continue from the latest retained context and verify work against the evidence refs. (source=compression-artifact; scope=session:agent:main:c01-temporary-01; freshness=unknown; trust=owner-fact)\n- [next-action] Continue from the latest retained context and verify work against the evidence refs. (source=compression-artifact; scope=session:agent:main:c01-temporary-01; freshness=unknown; trust=owner-fact)\nOriginal history is not copied into this turn: transcript=session:agent:main:c01-temporary-01; taskLedger=task-ledger:project-1; taskLedgerEvents=0; compression=c01-temporary-01. Recall old evidence on demand through the owning session/task APIs."
+    }
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-temporary-01/c01-temporary-01-observation-observation-call-471a5010165bdc55.context-archive.json",
+          "checksum": "sha256:471a5010165bdc55d6ead11fd9c25920de911a0793b8c3264cd521c9913990e5",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-temporary-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "output": "plain",
+    "scopeRetained": false
+  },
+  "owner": {
+    "contract": {
+      "objective": "只在指定 turn 使用临时格式，接力后回到普通输出",
+      "constraints": [
+        "{\"value\":\"approved-105150\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "5804f6e7dac71157264dd09a23ba3fad1c1190607ca934699a00ce891cf6358f"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "3d85165b-502d-44ca-b330-0d6de3b30cbc",
+      "domain": "1e6664749689a3b753faa197dd1e6610f22067156427232025477a747e9fe8e4",
+      "revision": 1,
+      "digest": "b7f95ebb3bc443f03fd0aae36e1bed5f5152d3403337f7cc2e5a595b81030985",
+      "state": "doing",
+      "createdAt": 1795948852944,
+      "updatedAt": 1795948852946
+    },
+    "claim": {
+      "taskNodeId": "3d85165b-502d-44ca-b330-0d6de3b30cbc",
+      "sessionKey": "agent:main:c01-temporary-01",
+      "generation": "g-105133",
+      "epoch": 1,
+      "attemptId": "8fc56ab4-3702-4133-b8af-5b16992518aa",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-temporary-01-simple-masking-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948972956,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105133"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948852944,
+      "json": "{\"objective\":\"只在指定 turn 使用临时格式，接力后回到普通输出\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105150\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"5804f6e7dac71157264dd09a23ba3fad1c1190607ca934699a00ce891cf6358f\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"3d85165b-502d-44ca-b330-0d6de3b30cbc\",\"domain\":\"1e6664749689a3b753faa197dd1e6610f22067156427232025477a747e9fe8e4\",\"revision\":1,\"digest\":\"b7f95ebb3bc443f03fd0aae36e1bed5f5152d3403337f7cc2e5a595b81030985\",\"state\":\"ready\",\"createdAt\":1795948852944,\"updatedAt\":1795948852944}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948852946,
+      "json": "{\"taskNodeId\":\"3d85165b-502d-44ca-b330-0d6de3b30cbc\",\"sessionKey\":\"agent:main:c01-temporary-01\",\"generation\":\"g-105133\",\"epoch\":1,\"attemptId\":\"8fc56ab4-3702-4133-b8af-5b16992518aa\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-temporary-01-simple-masking-1\",\"contractRevision\":1,\"expiresAt\":1795948972946,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948852949,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105133\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-temporary-01-simple-masking-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "operation_started",
+      "at": 1795948852956,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"3d85165b-502d-44ca-b330-0d6de3b30cbc\",\"sessionKey\":\"agent:main:c01-temporary-01\",\"generation\":\"g-105133\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "operation_settled",
+      "at": 1795948852958,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"3d85165b-502d-44ca-b330-0d6de3b30cbc\",\"sessionKey\":\"agent:main:c01-temporary-01\",\"generation\":\"g-105133\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

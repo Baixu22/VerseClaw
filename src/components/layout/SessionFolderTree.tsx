@@ -20,7 +20,8 @@ import {
   Trash2,
   Check,
   X,
-  ChevronRight,
+  Minus,
+  Plus,
   GitFork,
   CornerDownRight,
   Bot,
@@ -455,10 +456,15 @@ function SessionFolderTreeInner({
         onDragStart={(event) => {
           draggedSessionKeyRef.current = sessionKey;
           setDraggedSessionKey(sessionKey);
-          event.dataTransfer.effectAllowed = 'move';
+          event.dataTransfer.effectAllowed = 'copyMove';
           event.dataTransfer.setData(
             'application/x-verse-sidebar-session',
-            JSON.stringify({ workspaceId: workspace.id, sessionKey }),
+            JSON.stringify({
+              workspaceId: workspace.id,
+              sessionKey,
+              sessionId: entry.session.sessionId,
+              title: entry.session.label || entry.session.derivedTitle || entry.session.displayName || sessionKey,
+            }),
           );
           event.dataTransfer.setData('text/plain', sessionKey);
         }}
@@ -552,7 +558,9 @@ function SessionFolderTreeInner({
               onClick={() => toggle()} onKeyDown={(event) => {
                 if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); toggle(event.key === 'ArrowRight'); }
               }}>
-              <ChevronRight aria-hidden="true" />
+              {expanded
+                ? <Minus className="h-3 w-3" aria-hidden="true" />
+                : <Plus className="h-3 w-3" aria-hidden="true" />}
             </button>
           ) : row.originKey && row.sourceStatus !== 'resolved' ? (
             <span className="ws-family-kind" title={t(`chat:sessionFamily.${row.sourceStatus === 'parent-missing' || row.sourceStatus === 'parent-unloaded' ? 'missing' : row.sourceStatus === 'bound-exceeded' ? 'bound-exceeded' : row.sourceStatus === 'cycle' ? 'cycle' : 'conflict'}`)}>

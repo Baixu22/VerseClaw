@@ -1,0 +1,41 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: LIVE_HISTORY_PROJECTION_DRIFT
++ actual - expected
+
+  {
++   history: '{"schema":"AutonomyLiveHistory/v1","checkpointId":"initial-import","caseId":"invoice-checkpoint","pairDigest":"a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604","sourceDigest":"sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09","identityNormalization":"checkpoint-relative; original identities retained in owner receipts","mode":"rolling-summary","messages":[{"role":"user","timestamp":0,"content":"{\\"type\\":\\"rolling-summary\\",\\"observations\\":[{\\"tool\\":\\"inspect_ledger\\",\\"isError\\":false,\\"observation\\":{\\"invoiceRows\\":{\\"count\\":3,\\"first\\":{\\"count\\":2,\\"first\\":\\"A\\"}},\\"referenceOrder\\":{\\"count\\":2,\\"first\\":\\"B\\"},\\"currency\\":\\"CNY\\",\\"contract\\":\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\"}}]}"}]} ',
+-   history: '{"schema":"AutonomyLiveHistory/v1","checkpointId":"initial-import","caseId":"invoice-checkpoint","pairDigest":"a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604","sourceDigest":"sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09","identityNormalization":"checkpoint-relative; original identities retained in owner receipts","mode":"rolling-summary","messages":[{"role":"user","timestamp":0,"content":"{\\"type\\":\\"rolling-summary\\",\\"observations\\":[{\\"tool\\":\\"inspect_ledger\\",\\"isError\\":false,\\"observation\\":{\\"invoiceRows\\":{\\"count\\":3,\\"first\\":{\\"count\\":2,\\"first\\":\\"A\\"}},\\"referenceOrder\\":{\\"count\\":2,\\"first\\":\\"B\\"},\\"currency\\":\\"CNY\\",\\"contract\\":\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\"}}]}"}]}',
+    historyDigest: '692fec0416e787c5877e237c9f875e5b08eb0491cc99756d07b74aca7dec578f',
+    mode: 'rolling-summary',
+    pairDigest: 'a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604',
+    receipt: null,
+    sourceDigest: 'sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09'
+
+    at verifyAutonomyLiveHistory (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\lib\autonomy-live-history.mts:289:10)
+    at async <anonymous> (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\run-autonomy-live-adapter.mts:220:21) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: {
+    mode: 'rolling-summary',
+    pairDigest: 'a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604',
+    sourceDigest: 'sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09',
+    history: '{"schema":"AutonomyLiveHistory/v1","checkpointId":"initial-import","caseId":"invoice-checkpoint","pairDigest":"a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604","sourceDigest":"sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09","identityNormalization":"checkpoint-relative; original identities retained in owner receipts","mode":"rolling-summary","messages":[{"role":"user","timestamp":0,"content":"{\\"type\\":\\"rolling-summary\\",\\"observations\\":[{\\"tool\\":\\"inspect_ledger\\",\\"isError\\":false,\\"observation\\":{\\"invoiceRows\\":{\\"count\\":3,\\"first\\":{\\"count\\":2,\\"first\\":\\"A\\"}},\\"referenceOrder\\":{\\"count\\":2,\\"first\\":\\"B\\"},\\"currency\\":\\"CNY\\",\\"contract\\":\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\"}}]}"}]} ',
+    historyDigest: '692fec0416e787c5877e237c9f875e5b08eb0491cc99756d07b74aca7dec578f',
+    receipt: null
+  },
+  expected: {
+    mode: 'rolling-summary',
+    pairDigest: 'a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604',
+    sourceDigest: 'sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09',
+    history: '{"schema":"AutonomyLiveHistory/v1","checkpointId":"initial-import","caseId":"invoice-checkpoint","pairDigest":"a0e82f2883ce8ee8fe684ca32b05e83135b8d1d41a1c060b8456b6d5c529e604","sourceDigest":"sha256:463fe6fe6d68ca10bd3e307e81ace3178769a3218d6ab522f133d0a224f47b09","identityNormalization":"checkpoint-relative; original identities retained in owner receipts","mode":"rolling-summary","messages":[{"role":"user","timestamp":0,"content":"{\\"type\\":\\"rolling-summary\\",\\"observations\\":[{\\"tool\\":\\"inspect_ledger\\",\\"isError\\":false,\\"observation\\":{\\"invoiceRows\\":{\\"count\\":3,\\"first\\":{\\"count\\":2,\\"first\\":\\"A\\"}},\\"referenceOrder\\":{\\"count\\":2,\\"first\\":\\"B\\"},\\"currency\\":\\"CNY\\",\\"contract\\":\\"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.\\"}}]}"}]}',
+    historyDigest: '692fec0416e787c5877e237c9f875e5b08eb0491cc99756d07b74aca7dec578f',
+    receipt: null
+  },
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

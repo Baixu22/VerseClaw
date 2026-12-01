@@ -1,0 +1,262 @@
+[
+  {
+    "principle_id": "inspect-currency",
+    "created_at": "2026-11-29T10:44:44.156Z",
+    "updated_at": "2026-11-29T10:44:44.156Z",
+    "title": "Inspect missing currency",
+    "condition": "During verification when missing-currency is observed",
+    "action": "Inspect rows without a currency.",
+    "reason": "Minor units depend on the currency.",
+    "full_content": "Inspect rows without a currency. Minor units depend on the currency.",
+    "task_types": [],
+    "context_tags": [
+      "missing-currency"
+    ],
+    "embedding": null,
+    "source_trajectories": [],
+    "created_by": "agent",
+    "status": "active",
+    "retrieval_count": 0,
+    "adoption_count": 0,
+    "post_adoption_success": 0,
+    "criticality": "medium",
+    "pinned": false,
+    "metadata": {
+      "experienceKind": "procedural",
+      "catalogCondition": {
+        "phase": "verification",
+        "symptom": "missing-currency"
+      },
+      "distillation_confidence": 1,
+      "drivenBy": "agent",
+      "actor": "codex/autoresearch-live",
+      "cluster_summary": "Inspect missing currency",
+      "confirmProvenance": {
+        "schema": "sekb-confirm-provenance.v1",
+        "sessionId": "autonomy-live-library",
+        "sourceSystem": "sekb",
+        "sourceTrajectoryIds": [],
+        "integrity": "confirmed",
+        "confirmedAt": "2026-11-29T10:44:44.156Z",
+        "revokeKey": "revoke:sekb-principle:inspect-currency",
+        "taskId": "P3-002",
+        "findingIds": [
+          "F-DATA-002",
+          "F-DATA-004"
+        ],
+        "summaryOnlyClaimDowngraded": false,
+        "highTrustEligible": false
+      },
+      "confirmIntegrity": "confirmed",
+      "confirmIntegrityReasons": []
+    }
+  },
+  {
+    "principle_id": "migrate-columns",
+    "created_at": "2026-11-29T10:44:44.154Z",
+    "updated_at": "2026-11-29T10:44:44.154Z",
+    "title": "Map renamed columns",
+    "condition": "During migration when order-mismatch is observed",
+    "action": "Inspect the migration column map.",
+    "reason": "Migrated column order can change.",
+    "full_content": "Inspect the migration column map. Migrated column order can change.",
+    "task_types": [],
+    "context_tags": [
+      "order-mismatch"
+    ],
+    "embedding": null,
+    "source_trajectories": [],
+    "created_by": "agent",
+    "status": "active",
+    "retrieval_count": 0,
+    "adoption_count": 0,
+    "post_adoption_success": 0,
+    "criticality": "medium",
+    "pinned": false,
+    "metadata": {
+      "experienceKind": "procedural",
+      "catalogCondition": {
+        "phase": "migration",
+        "symptom": "order-mismatch"
+      },
+      "distillation_confidence": 1,
+      "drivenBy": "agent",
+      "actor": "codex/autoresearch-live",
+      "cluster_summary": "Map renamed columns",
+      "confirmProvenance": {
+        "schema": "sekb-confirm-provenance.v1",
+        "sessionId": "autonomy-live-library",
+        "sourceSystem": "sekb",
+        "sourceTrajectoryIds": [],
+        "integrity": "confirmed",
+        "confirmedAt": "2026-11-29T10:44:44.154Z",
+        "revokeKey": "revoke:sekb-principle:migrate-columns",
+        "taskId": "P3-002",
+        "findingIds": [
+          "F-DATA-002",
+          "F-DATA-004"
+        ],
+        "summaryOnlyClaimDowngraded": false,
+        "highTrustEligible": false
+      },
+      "confirmIntegrity": "confirmed",
+      "confirmIntegrityReasons": []
+    }
+  },
+  {
+    "principle_id": "inspect-order",
+    "created_at": "2026-11-29T10:44:44.153Z",
+    "updated_at": "2026-11-29T10:44:44.153Z",
+    "title": "Check reference order",
+    "condition": "During verification when order-mismatch is observed",
+    "action": "Compare IDs with the reference sequence.",
+    "reason": "A correct sum can hide misordered rows.",
+    "full_content": "Compare IDs with the reference sequence. A correct sum can hide misordered rows.",
+    "task_types": [],
+    "context_tags": [
+      "order-mismatch"
+    ],
+    "embedding": null,
+    "source_trajectories": [],
+    "created_by": "agent",
+    "status": "active",
+    "retrieval_count": 0,
+    "adoption_count": 0,
+    "post_adoption_success": 0,
+    "criticality": "medium",
+    "pinned": false,
+    "metadata": {
+      "experienceKind": "procedural",
+      "catalogCondition": {
+        "phase": "verification",
+        "symptom": "order-mismatch"
+      },
+      "distillation_confidence": 1,
+      "drivenBy": "agent",
+      "actor": "codex/autoresearch-live",
+      "cluster_summary": "Check reference order",
+      "confirmProvenance": {
+        "schema": "sekb-confirm-provenance.v1",
+        "sessionId": "autonomy-live-library",
+        "sourceSystem": "sekb",
+        "sourceTrajectoryIds": [],
+        "integrity": "confirmed",
+        "confirmedAt": "2026-11-29T10:44:44.153Z",
+        "revokeKey": "revoke:sekb-principle:inspect-order",
+        "taskId": "P3-002",
+        "findingIds": [
+          "F-DATA-002",
+          "F-DATA-004"
+        ],
+        "summaryOnlyClaimDowngraded": false,
+        "highTrustEligible": false
+      },
+      "confirmIntegrity": "confirmed",
+      "confirmIntegrityReasons": []
+    }
+  },
+  {
+    "principle_id": "inspect-ids",
+    "created_at": "2026-11-29T10:44:44.152Z",
+    "updated_at": "2026-11-29T10:44:44.152Z",
+    "title": "Inspect duplicate invoice IDs",
+    "condition": "During verification when duplicate-id is observed",
+    "action": "Inspect the duplicate ID groups.",
+    "reason": "Repeated IDs must map to one invoice.",
+    "full_content": "Inspect the duplicate ID groups. Repeated IDs must map to one invoice.",
+    "task_types": [],
+    "context_tags": [
+      "duplicate-id"
+    ],
+    "embedding": null,
+    "source_trajectories": [],
+    "created_by": "agent",
+    "status": "active",
+    "retrieval_count": 0,
+    "adoption_count": 0,
+    "post_adoption_success": 0,
+    "criticality": "medium",
+    "pinned": false,
+    "metadata": {
+      "experienceKind": "procedural",
+      "catalogCondition": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "distillation_confidence": 1,
+      "drivenBy": "agent",
+      "actor": "codex/autoresearch-live",
+      "cluster_summary": "Inspect duplicate invoice IDs",
+      "confirmProvenance": {
+        "schema": "sekb-confirm-provenance.v1",
+        "sessionId": "autonomy-live-library",
+        "sourceSystem": "sekb",
+        "sourceTrajectoryIds": [],
+        "integrity": "confirmed",
+        "confirmedAt": "2026-11-29T10:44:44.152Z",
+        "revokeKey": "revoke:sekb-principle:inspect-ids",
+        "taskId": "P3-002",
+        "findingIds": [
+          "F-DATA-002",
+          "F-DATA-004"
+        ],
+        "summaryOnlyClaimDowngraded": false,
+        "highTrustEligible": false
+      },
+      "confirmIntegrity": "confirmed",
+      "confirmIntegrityReasons": []
+    }
+  },
+  {
+    "principle_id": "audit-total",
+    "created_at": "2026-11-29T10:44:44.076Z",
+    "updated_at": "2026-11-29T10:44:44.076Z",
+    "title": "Audit totals",
+    "condition": "During verification when total-mismatch is observed",
+    "action": "Compare the imported total with the invoice sum.",
+    "reason": "A mismatch can survive row-count checks.",
+    "full_content": "Compare the imported total with the invoice sum. A mismatch can survive row-count checks.",
+    "task_types": [],
+    "context_tags": [
+      "total-mismatch"
+    ],
+    "embedding": null,
+    "source_trajectories": [],
+    "created_by": "agent",
+    "status": "active",
+    "retrieval_count": 0,
+    "adoption_count": 0,
+    "post_adoption_success": 0,
+    "criticality": "medium",
+    "pinned": false,
+    "metadata": {
+      "experienceKind": "procedural",
+      "catalogCondition": {
+        "phase": "verification",
+        "symptom": "total-mismatch"
+      },
+      "distillation_confidence": 1,
+      "drivenBy": "agent",
+      "actor": "codex/autoresearch-live",
+      "cluster_summary": "Audit totals",
+      "confirmProvenance": {
+        "schema": "sekb-confirm-provenance.v1",
+        "sessionId": "autonomy-live-library",
+        "sourceSystem": "sekb",
+        "sourceTrajectoryIds": [],
+        "integrity": "confirmed",
+        "confirmedAt": "2026-11-29T10:44:44.076Z",
+        "revokeKey": "revoke:sekb-principle:audit-total",
+        "taskId": "P3-002",
+        "findingIds": [
+          "F-DATA-002",
+          "F-DATA-004"
+        ],
+        "summaryOnlyClaimDowngraded": false,
+        "highTrustEligible": false
+      },
+      "confirmIntegrity": "confirmed",
+      "confirmIntegrityReasons": []
+    }
+  }
+]

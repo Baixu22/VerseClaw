@@ -79,7 +79,13 @@
       "detached": "デタッチ HEAD",
       "changes": "{{count}} 件の変更",
       "conflicts": "競合",
-      "clean": "クリーン"
+      "clean": "クリーン",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "オープン",
+        "draft": "ドラフト",
+        "openAction": "PR #{{number}} を開く：{{title}}"
+      }
     },
     "taskKinds": {
       "mission": "ミッション",
@@ -436,6 +442,17 @@
     "timeline": "Git ライフサイクル",
     "timelineDescription": "コミット、チェックアウト、リセット、リベースなどの参照移動",
     "timelineEmpty": "Git ライフサイクルの記録はまだありません",
+    "timelineAll": "承認と Git アクティビティ",
+    "timelineAllDescription": "このワークスペースの権限判断と Git 参照移動の履歴",
+    "timelineApprovals": "権限承認",
+    "timelineApprovalsDescription": "このワークスペースで審査された高リスクコマンドや Git 操作",
+    "timelinePending": "保留中の承認",
+    "timelinePendingDescription": "続行前に明示的な判断を待っているリクエスト",
+    "approvalsEmpty": "権限承認の記録はまだありません",
+    "pendingEmpty": "保留中の承認はありません",
+    "approve": "承認",
+    "deny": "拒否",
+    "decisionFailed": "承認判断の送信に失敗しました",
     "timelineUnavailable": "Git ライフサイクルを利用できません",
     "reflogUnavailable": "Git ライフサイクルを利用できません",
     "approvalsUnavailable": "承認記録を利用できません",
@@ -1425,6 +1442,14 @@
     "draftCopyValue": "{{value}} をコピー",
     "draftKinds": {
       "session": "会話",
+      "task": "タスク",
+      "agent": "Agent",
+      "knowledge": "ナレッジ",
+      "mcp": "MCP サービス",
+      "cron": "スケジュール済みタスク",
+      "channel": "チャンネル",
+      "panel": "ワークスペースパネル",
+      "route": "アプリページ",
       "path": "ワークスペースのファイル",
       "npm": "npm パッケージ",
       "pypi": "Python パッケージ",
@@ -1442,6 +1467,41 @@
       "website": "ウェブページ",
       "color": "色",
       "size": "サイズ"
+    },
+    "residentTargets": {
+      "knowledgeBot": "ナレッジアシスタント"
+    },
+    "residentRoutes": {
+      "settings.general": "一般設定",
+      "settings.models": "モデル",
+      "settings.capabilities": "機能",
+      "knowledge": "ナレッジ",
+      "task-ledger": "タスク台帳",
+      "observability": "オブザーバビリティ",
+      "cron": "スケジュール済みタスク",
+      "inbox": "受信箱"
+    },
+    "residentPanels": {
+      "review": "コードレビュー",
+      "browser": "ブラウザー",
+      "files": "ファイル",
+      "terminal": "ターミナル",
+      "audit": "監査",
+      "agents": "Agent",
+      "artifact": "成果物"
+    },
+    "residentMentions": {
+      "title": "プロジェクト参照",
+      "subtitle": "ナレッジソース、Agent、タスク、サービス、アプリページ",
+      "menuLabel": "プロジェクト参照",
+      "groups": {
+        "agents": "Agent",
+        "knowledge": "ナレッジ",
+        "tasks": "タスク",
+        "panels": "パネル",
+        "services": "サービス",
+        "routes": "ページ"
+      }
     },
     "editSource": "ソース編集",
     "showReference": "参照を表示",
@@ -2106,6 +2166,7 @@
     "workspaceActions": "ワークスペース操作",
     "workspaceActionFailed": "ワークスペース操作に失敗しました: {{error}}",
     "permissionModeTitle": "権限モード",
+    "permissionModeTriggerLabel": "現在の権限モード：{{mode}}",
     "permissionMenuTitle": "Verse Claw の操作をどのように承認しますか？",
     "permissionLearnMore": "詳細",
     "permissionMode": {
@@ -2433,6 +2494,8 @@
     "createFolder": "新規フォルダ",
     "untitledFolder": "無題フォルダ",
     "switchToProject": "{{name}} に切り替え",
+    "openProjectGit": "Git レビューとワークツリー",
+    "openProjectAudit": "承認と監査",
     "clearSearch": "検索をクリア",
     "searchNoResults": "会話が見つかりません",
     "empty": "会話はまだありません",
@@ -2978,9 +3041,10 @@
   },
   "sessionFamily": {
     "toggle": "{{count}} 件の派生セッションを開閉",
-    "navigation": "セッションの関係",
+    "navigation": "会話の系譜",
+    "description": "会話の派生元を示します。Git ブランチと worktree は別管理です。",
     "kind": {
-      "fork": "分岐",
+      "fork": "会話の分岐",
       "handoff": "引き継ぎ",
       "spawn": "ワーカー",
       "unknown": "参照元を利用できません"
@@ -3023,6 +3087,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "実行段階",
     "verification": {
       "unavailable": "利用不可",
       "pending": "検証記録を待機中",
@@ -3198,5 +3263,38 @@
     "sourceShare": "記録された文字数の割合",
     "sourceTotal": "記録された構成：{{value}} 文字",
     "detailedBreakdown": "詳細なソースを表示"
+  },
+  "sessionReference": {
+    "back": "引用元の会話に戻る",
+    "backToChat": "チャットに戻る",
+    "untitled": "無題の会話",
+    "archived": "アーカイブ済み",
+    "missing": "会話が見つかりません",
+    "unavailable": "会話を読み込めません",
+    "stale": "会話の参照が変更されました",
+    "ambiguous": "参照先の会話を特定できません",
+    "forbidden": "この会話にアクセスできません",
+    "loading": "会話を開いています…",
+    "archiveHint": "この会話はアーカイブされています。履歴を確認するか、アーカイブを解除して会話を続けられます。",
+    "missingHint": "会話が削除されたか、参照が無効です。",
+    "readHint": "元の記録から会話の状態を確認します。読み込みに失敗した場合は再試行してください。",
+    "restoreFailed": "アーカイブを解除できませんでした。再試行してください。",
+    "restore": "アーカイブを解除して続ける",
+    "restoring": "解除しています…",
+    "retry": "再試行",
+    "history": "最近のメッセージ",
+    "expandHistory": "以前のメッセージを表示",
+    "collapseHistory": "以前のメッセージを閉じる",
+    "historyRange": "最近のメッセージを表示しています。アーカイブを解除すると会話を続けられます。",
+    "details": "会話の詳細",
+    "readOnly": "読み取り専用",
+    "you": "あなた",
+    "assistant": "アシスタント",
+    "empty": "この会話にはまだメッセージがありません。",
+    "read": "読み込み済み",
+    "readFailed": "読み込み失敗",
+    "count": "{{count}} 件",
+    "partial": "履歴の一部",
+    "range": "送信時に読み込んだ範囲です。以前のメッセージは必要に応じて取得できます。"
   }
 }

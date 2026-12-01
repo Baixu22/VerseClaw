@@ -1,0 +1,7 @@
+autoreview findings: 1
+[P1] [P1] Validate main-arm interventions, not only labels
+shared/autonomy-context-experiment.ts:107
+`freezeAutonomyExperiment` checks only the four arm IDs for a main plan; unlike ablations, it does not validate the arms’ intervention contract. A plan can therefore assign identical history, directory, tools, and policy settings to every arm, and the trial verifier will accept matching readbacks. Since the analysis can pass the non-inferiority route when quality is equal and treatment cost is at most 90% of baseline, this permits a `PASS` without measuring the registered mechanisms.
+
+overall: patch is incorrect (0.94)
+The main-plan freezer accepts mislabeled or identical arms, allowing the C01 analysis to pass without testing the registered interventions.

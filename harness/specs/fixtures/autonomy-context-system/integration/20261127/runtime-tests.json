@@ -1,0 +1,945 @@
+{
+  "numTotalTestSuites": 21,
+  "numPassedTestSuites": 21,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 53,
+  "numPassedTests": 53,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1795771260114,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "DCS W1 attempt factory deps wiring"
+          ],
+          "fullName": "DCS W1 attempt factory deps wiring resolveEmbeddedDcsExtensionDeps returns sink + store and sets handler config via factories",
+          "status": "passed",
+          "title": "resolveEmbeddedDcsExtensionDeps returns sink + store and sets handler config via factories",
+          "duration": 18.29149999999936,
+          "failureMessages": [],
+          "location": {
+            "line": 65,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS W1 attempt factory deps wiring"
+          ],
+          "fullName": "DCS W1 attempt factory deps wiring omits task-state handler config when DCS deps are absent (safe negative path)",
+          "status": "passed",
+          "title": "omits task-state handler config when DCS deps are absent (safe negative path)",
+          "duration": 0.5355000000017753,
+          "failureMessages": [],
+          "location": {
+            "line": 101,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS W1 attempt factory deps wiring"
+          ],
+          "fullName": "DCS W1 attempt factory deps wiring omits trajectoryCapture when SEKB is not enabled",
+          "status": "passed",
+          "title": "omits trajectoryCapture when SEKB is not enabled",
+          "duration": 0.2864000000008673,
+          "failureMessages": [],
+          "location": {
+            "line": 119,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS W1 attempt factory deps wiring"
+          ],
+          "fullName": "DCS W1 attempt factory deps wiring TASK-P0-04: BlockStore open failure returns user-visible degradation notice",
+          "status": "passed",
+          "title": "TASK-P0-04: BlockStore open failure returns user-visible degradation notice",
+          "duration": 1.1147000000019034,
+          "failureMessages": [],
+          "location": {
+            "line": 128,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS W1 attempt factory deps wiring"
+          ],
+          "fullName": "DCS W1 attempt factory deps wiring TASK-P0-04: FactService failure keeps BlockStore and surfaces fact-store notice",
+          "status": "passed",
+          "title": "TASK-P0-04: FactService failure keeps BlockStore and surfaces fact-store notice",
+          "duration": 0.6356999999989057,
+          "failureMessages": [],
+          "location": {
+            "line": 143,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS W1 attempt factory deps wiring"
+          ],
+          "fullName": "DCS W1 attempt factory deps wiring TASK-P0-04: notice builders never claim feature is absent",
+          "status": "passed",
+          "title": "TASK-P0-04: notice builders never claim feature is absent",
+          "duration": 0.3312999999980093,
+          "failureMessages": [],
+          "location": {
+            "line": 159,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795771272894,
+      "endTime": 1795771272915.6357,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "schema + happy path"
+          ],
+          "fullName": "DCS Stage 5 context agent tools schema + happy path context_read returns full_content for task_state",
+          "status": "passed",
+          "title": "context_read returns full_content for task_state",
+          "duration": 11.448700000000827,
+          "failureMessages": [],
+          "location": {
+            "line": 114,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "schema + happy path"
+          ],
+          "fullName": "DCS Stage 5 context agent tools schema + happy path context_read exposes include_archived and persists explicit recall",
+          "status": "passed",
+          "title": "context_read exposes include_archived and persists explicit recall",
+          "duration": 1.6322999999974854,
+          "failureMessages": [],
+          "location": {
+            "line": 144,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "schema + happy path"
+          ],
+          "fullName": "DCS Stage 5 context agent tools schema + happy path context_search wraps searchContext",
+          "status": "passed",
+          "title": "context_search wraps searchContext",
+          "duration": 1.1961000000010245,
+          "failureMessages": [],
+          "location": {
+            "line": 187,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "schema + happy path"
+          ],
+          "fullName": "DCS Stage 5 context agent tools schema + happy path context_write appends notes with write_origin",
+          "status": "passed",
+          "title": "context_write appends notes with write_origin",
+          "duration": 4.657499999993888,
+          "failureMessages": [],
+          "location": {
+            "line": 209,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "auth / reject paths"
+          ],
+          "fullName": "DCS Stage 5 context agent tools auth / reject paths omits tools when blockStore or sessionId missing",
+          "status": "passed",
+          "title": "omits tools when blockStore or sessionId missing",
+          "duration": 1.0058999999964726,
+          "failureMessages": [],
+          "location": {
+            "line": 236,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "auth / reject paths"
+          ],
+          "fullName": "DCS Stage 5 context agent tools auth / reject paths context_write rejects non-whitelisted role",
+          "status": "passed",
+          "title": "context_write rejects non-whitelisted role",
+          "duration": 0.3809999999939464,
+          "failureMessages": [],
+          "location": {
+            "line": 243,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "auth / reject paths"
+          ],
+          "fullName": "DCS Stage 5 context agent tools auth / reject paths context_read reports empty when store returns no blocks (auth empty set)",
+          "status": "passed",
+          "title": "context_read reports empty when store returns no blocks (auth empty set)",
+          "duration": 0.36119999999937136,
+          "failureMessages": [],
+          "location": {
+            "line": 260,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "production catalog registration"
+          ],
+          "fullName": "DCS Stage 5 context agent tools production catalog registration createOpenClawCodingTools includes three names when DCS deps present",
+          "status": "passed",
+          "title": "createOpenClawCodingTools includes three names when DCS deps present",
+          "duration": 1195.3346999999994,
+          "failureMessages": [],
+          "location": {
+            "line": 280,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "production catalog registration"
+          ],
+          "fullName": "DCS Stage 5 context agent tools production catalog registration createOpenClawCodingTools omits context tools without DCS deps",
+          "status": "passed",
+          "title": "createOpenClawCodingTools omits context tools without DCS deps",
+          "duration": 652.071299999996,
+          "failureMessages": [],
+          "location": {
+            "line": 300,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context agent tools",
+            "child instruction accuracy"
+          ],
+          "fullName": "DCS Stage 5 context agent tools child instruction accuracy CHILD_CONTEXT_READ_INSTRUCTION names a registered tool",
+          "status": "passed",
+          "title": "CHILD_CONTEXT_READ_INSTRUCTION names a registered tool",
+          "duration": 0.8167000000030384,
+          "failureMessages": [],
+          "location": {
+            "line": 317,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') RED: view tools invisible without factService (dep-gate like Block tools)",
+          "status": "passed",
+          "title": "RED: view tools invisible without factService (dep-gate like Block tools)",
+          "duration": 3.0420000000012806,
+          "failureMessages": [],
+          "location": {
+            "line": 386,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') context_impact returns callers + radius evidence from real FactStore",
+          "status": "passed",
+          "title": "context_impact returns callers + radius evidence from real FactStore",
+          "duration": 137.62889999999607,
+          "failureMessages": [],
+          "location": {
+            "line": 402,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') createDcsContextAgentTools registers 4 view tools when factService present",
+          "status": "passed",
+          "title": "createDcsContextAgentTools registers 4 view tools when factService present",
+          "duration": 105.4062000000049,
+          "failureMessages": [],
+          "location": {
+            "line": 427,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') createOpenClawCodingTools includes view tools when factService provided",
+          "status": "passed",
+          "title": "createOpenClawCodingTools includes view tools when factService provided",
+          "duration": 594.9986999999965,
+          "failureMessages": [],
+          "location": {
+            "line": 438,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') createOpenClawCodingTools omits view tools without factService (flag-off-equivalent)",
+          "status": "passed",
+          "title": "createOpenClawCodingTools omits view tools without factService (flag-off-equivalent)",
+          "duration": 579.6475000000064,
+          "failureMessages": [],
+          "location": {
+            "line": 458,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') context_verify with changedFiles includes relatedTests field",
+          "status": "passed",
+          "title": "context_verify with changedFiles includes relatedTests field",
+          "duration": 23.49040000000241,
+          "failureMessages": [],
+          "location": {
+            "line": 478,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS FactStore view tools (C0-1')"
+          ],
+          "fullName": "DCS FactStore view tools (C0-1') schema budget recorder records toolCount and schemaChars (W0-4)",
+          "status": "passed",
+          "title": "schema budget recorder records toolCount and schemaChars (W0-4)",
+          "duration": 21.164499999998952,
+          "failureMessages": [],
+          "location": {
+            "line": 492,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "TF-0495 standard context view tool surface"
+          ],
+          "fullName": "TF-0495 standard context view tool surface auto-discovers view tools from healthy workspace + FactService + permission",
+          "status": "passed",
+          "title": "auto-discovers view tools from healthy workspace + FactService + permission",
+          "duration": 23.988600000004226,
+          "failureMessages": [],
+          "location": {
+            "line": 540,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "TF-0495 standard context view tool surface"
+          ],
+          "fullName": "TF-0495 standard context view tool surface explicit false remains a rollback and keeps view tools out",
+          "status": "passed",
+          "title": "explicit false remains a rollback and keeps view tools out",
+          "duration": 20.539199999999255,
+          "failureMessages": [],
+          "location": {
+            "line": 562,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "TF-0495 standard context view tool surface"
+          ],
+          "fullName": "TF-0495 standard context view tool surface permission denial is visible and execution fails closed",
+          "status": "passed",
+          "title": "permission denial is visible and execution fails closed",
+          "duration": 20.92319999999745,
+          "failureMessages": [],
+          "location": {
+            "line": 576,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "TF-0495 standard context view tool surface"
+          ],
+          "fullName": "TF-0495 standard context view tool surface on_demand summary mode: default registry list has no full schema property dump",
+          "status": "passed",
+          "title": "on_demand summary mode: default registry list has no full schema property dump",
+          "duration": 23.513999999995576,
+          "failureMessages": [],
+          "location": {
+            "line": 605,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795771291389,
+      "endTime": 1795771294812.514,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/openclaw_runtime/src/agents/tools/context-agent-tools.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore does not create shared-state schema during construction",
+          "status": "passed",
+          "title": "does not create shared-state schema during construction",
+          "duration": 106.8796999999995,
+          "failureMessages": [],
+          "location": {
+            "line": 17,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 创建收敛后的表、治理列和 6 个显式索引",
+          "status": "passed",
+          "title": "创建收敛后的表、治理列和 6 个显式索引",
+          "duration": 8.498700000000099,
+          "failureMessages": [],
+          "location": {
+            "line": 29,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore rejects null context block ids at the SQLite boundary",
+          "status": "passed",
+          "title": "rejects null context block ids at the SQLite boundary",
+          "duration": 7.502999999998792,
+          "failureMessages": [],
+          "location": {
+            "line": 79,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 在写事务前执行 P0 准入，并记录静默拒绝",
+          "status": "passed",
+          "title": "在写事务前执行 P0 准入，并记录静默拒绝",
+          "duration": 14.182300000000396,
+          "failureMessages": [],
+          "location": {
+            "line": 108,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 尝试提取实体并记录 success、empty、failed 状态",
+          "status": "passed",
+          "title": "尝试提取实体并记录 success、empty、failed 状态",
+          "duration": 9.768500000000131,
+          "failureMessages": [],
+          "location": {
+            "line": 183,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 同 ID 原位更新保留 created_at，并在同一事务中替换 entity map",
+          "status": "passed",
+          "title": "同 ID 原位更新保留 created_at，并在同一事务中替换 entity map",
+          "duration": 8.481400000000576,
+          "failureMessages": [],
+          "location": {
+            "line": 219,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 按持久化 confidence 和时间确定性限制 experience/environment 容量",
+          "status": "passed",
+          "title": "按持久化 confidence 和时间确定性限制 experience/environment 容量",
+          "duration": 10.26260000000002,
+          "failureMessages": [],
+          "location": {
+            "line": 255,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore counts future-invalid experience and environment blocks toward capacity",
+          "status": "passed",
+          "title": "counts future-invalid experience and environment blocks toward capacity",
+          "duration": 9.816399999999703,
+          "failureMessages": [],
+          "location": {
+            "line": 299,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 默认只读本 session，global 需显式开启，invalidate 后不再返回",
+          "status": "passed",
+          "title": "默认只读本 session，global 需显式开启，invalidate 后不再返回",
+          "duration": 8.196899999999005,
+          "failureMessages": [],
+          "location": {
+            "line": 374,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore invalidate immediately overrides a future invalid_at",
+          "status": "passed",
+          "title": "invalidate immediately overrides a future invalid_at",
+          "duration": 7.519800000000032,
+          "failureMessages": [],
+          "location": {
+            "line": 396,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 仅允许 child 根据自己的 HandoffPack 查询直接 parent",
+          "status": "passed",
+          "title": "仅允许 child 根据自己的 HandoffPack 查询直接 parent",
+          "duration": 9.057600000000093,
+          "failureMessages": [],
+          "location": {
+            "line": 418,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore 畸形 HandoffPack 不授予直接 parent 查询权限",
+          "status": "passed",
+          "title": "畸形 HandoffPack 不授予直接 parent 查询权限",
+          "duration": 10.54110000000037,
+          "failureMessages": [],
+          "location": {
+            "line": 461,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS BlockStore"
+          ],
+          "fullName": "DCS BlockStore recall only updates archived blocks visible to the requester",
+          "status": "passed",
+          "title": "recall only updates archived blocks visible to the requester",
+          "duration": 8.98530000000028,
+          "failureMessages": [],
+          "location": {
+            "line": 505,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795771261151,
+      "endTime": 1795771261370.9854,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/openclaw_runtime/src/context-engine/block-store.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "context item registry read failures"
+          ],
+          "fullName": "context item registry read failures keeps the fail-open result but counts query and get failures",
+          "status": "passed",
+          "title": "keeps the fail-open result but counts query and get failures",
+          "duration": 1.028599999999642,
+          "failureMessages": [],
+          "location": {
+            "line": 24,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "context item registry read failures"
+          ],
+          "fullName": "context item registry read failures does not count successful reads",
+          "status": "passed",
+          "title": "does not count successful reads",
+          "duration": 0.2194999999992433,
+          "failureMessages": [],
+          "location": {
+            "line": 34,
+            "column": 3
+          },
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795771261411,
+      "endTime": 1795771261412.2195,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/openclaw_runtime/src/context-engine/registry/context-item-registry.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "CONTEXT_WRITE_ROLE_WHITELIST"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool CONTEXT_WRITE_ROLE_WHITELIST contains planner, architect, implementer",
+          "status": "passed",
+          "title": "contains planner, architect, implementer",
+          "duration": 0.6448999999993248,
+          "failureMessages": [],
+          "location": {
+            "line": 32,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — role whitelist (ANTI-7)"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — role whitelist (ANTI-7) rejects non-whitelisted role",
+          "status": "passed",
+          "title": "rejects non-whitelisted role",
+          "duration": 0.7107999999989261,
+          "failureMessages": [],
+          "location": {
+            "line": 40,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — role whitelist (ANTI-7)"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — role whitelist (ANTI-7) accepts whitelisted role (planner)",
+          "status": "passed",
+          "title": "accepts whitelisted role (planner)",
+          "duration": 0.5853000000006432,
+          "failureMessages": [],
+          "location": {
+            "line": 57,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — role whitelist (ANTI-7)"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — role whitelist (ANTI-7) accepts whitelisted role (architect)",
+          "status": "passed",
+          "title": "accepts whitelisted role (architect)",
+          "duration": 0.28290000000015425,
+          "failureMessages": [],
+          "location": {
+            "line": 73,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — role whitelist (ANTI-7)"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — role whitelist (ANTI-7) accepts whitelisted role (implementer)",
+          "status": "passed",
+          "title": "accepts whitelisted role (implementer)",
+          "duration": 0.2400999999990745,
+          "failureMessages": [],
+          "location": {
+            "line": 88,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — block_type is always notes"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — block_type is always notes writes a notes Block (sole agent_writable type)",
+          "status": "passed",
+          "title": "writes a notes Block (sole agent_writable type)",
+          "duration": 0.2600000000002183,
+          "failureMessages": [],
+          "location": {
+            "line": 105,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — operations"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — operations append: concatenates with existing notes Block content",
+          "status": "passed",
+          "title": "append: concatenates with existing notes Block content",
+          "duration": 0.24910000000090804,
+          "failureMessages": [],
+          "location": {
+            "line": 129,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — operations"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — operations replace: overwrites notes Block content",
+          "status": "passed",
+          "title": "replace: overwrites notes Block content",
+          "duration": 0.24880000000121072,
+          "failureMessages": [],
+          "location": {
+            "line": 148,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — operations"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — operations clear: sets content to empty string",
+          "status": "passed",
+          "title": "clear: sets content to empty string",
+          "duration": 0.24690000000009604,
+          "failureMessages": [],
+          "location": {
+            "line": 167,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — operations"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — operations append without existing Block: content is just the new note",
+          "status": "passed",
+          "title": "append without existing Block: content is just the new note",
+          "duration": 0.25159999999959837,
+          "failureMessages": [],
+          "location": {
+            "line": 186,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        },
+        {
+          "ancestorTitles": [
+            "DCS Stage 5 context-write-tool",
+            "writeContext — sink not provided"
+          ],
+          "fullName": "DCS Stage 5 context-write-tool writeContext — sink not provided returns accepted=false when sink is missing",
+          "status": "passed",
+          "title": "returns accepted=false when sink is missing",
+          "duration": 0.1672999999991589,
+          "failureMessages": [],
+          "location": {
+            "line": 207,
+            "column": 5
+          },
+          "meta": {},
+          "tags": []
+        }
+      ],
+      "startTime": 1795771261391,
+      "endTime": 1795771261395.2517,
+      "status": "passed",
+      "message": "",
+      "name": "D:/ClawX-work/autonomy-context-c04-20261126/openclaw_runtime/src/context-engine/tools/context-write-tool.test.ts"
+    }
+  ]
+}

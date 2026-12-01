@@ -20,14 +20,32 @@ const READ_ONLY_GIT_SUBCOMMANDS = new Set([
   "ls-files",
   "rev-parse",
   "show",
-  "status",
 ]);
 
 const READ_ONLY_GH_PR_SUBCOMMANDS = new Set(["checks", "diff", "list", "status", "view"]);
 const READ_ONLY_GH_ISSUE_SUBCOMMANDS = new Set(["list", "status", "view"]);
 
 const UNSAFE_RG_FLAGS = new Set(["--pre", "--pre-glob", "--hostname-bin"]);
-const UNSAFE_GIT_FLAGS = new Set(["--ext-diff", "--textconv", "--output", "-o", "--open-files-in-pager"]);
+const UNSAFE_GIT_LONG_FLAGS = [
+  "--ext-diff",
+  "--textconv",
+  "--output",
+  "--open-files-in-pager",
+  "--paginate",
+] as const;
+const UNSAFE_GIT_GLOBAL_LONG_FLAGS = [
+  "--paginate",
+  "--git-dir",
+  "--work-tree",
+  "--namespace",
+  "--config-env",
+  "--exec-path",
+] as const;
+const GIT_GREP_SHORT_VALUE_FLAGS = new Set(["e", "f", "m", "A", "B", "C"]);
+const GIT_LOG_SHORT_VALUE_FLAGS = new Set(["n", "L", "S", "G", "l"]);
+const GIT_DIFF_SHORT_VALUE_FLAGS = new Set(["L", "S", "G", "l"]);
+// Covers argument expansion in Bash, zsh, cmd, and PowerShell.
+const UNSAFE_UNQUOTED_SHELL_EXPANSIONS = new Set(["$", "*", "?", "{", "}", "[", "]", "@", "(", ")", "^", "~", "#"]);
 
 /** Git global flags that consume the next token as their value, so that value
  * is not mistaken for the subcommand (`git -C /repo status`). */
@@ -69,7 +87,8 @@ export function readShellCommand(record: Record<string, unknown> | undefined): s
 }
 
 function tokenizeSimpleShellCommand(command: string): string[] | undefined {
-  if (/[;&|<>\n\r`]/.test(command) || command.includes("$(") || command.includes("\\")) {
+  // Expansion can inject unsafe options into an otherwise read-only command.
+  if (/[;&|<>\n\r`]/.test(command) || command.includes("\\") || command.includes("%") || command.includes("!")) {
     return undefined;
   }
   const tokens: string[] = [];
@@ -80,6 +99,9 @@ function tokenizeSimpleShellCommand(command: string): string[] | undefined {
       if (char === quote) {
         quote = undefined;
       } else {
+        if (quote === '"' && char === "$") {
+          return undefined;
+        }
         current += char;
       }
       continue;
@@ -87,6 +109,9 @@ function tokenizeSimpleShellCommand(command: string): string[] | undefined {
     if (char === "'" || char === '"') {
       quote = char;
       continue;
+    }
+    if (UNSAFE_UNQUOTED_SHELL_EXPANSIONS.has(char)) {
+      return undefined;
     }
     if (/\s/.test(char)) {
       if (current) {
@@ -108,40 +133,28 @@ function tokenizeSimpleShellCommand(command: string): string[] | undefined {
 
 function isReadOnlySedCommand(tokens: readonly string[]): boolean {
   const args = tokens.slice(1);
-  if (args.some((token) => token === "--in-place" || token.startsWith("--in-place="))) {
-    return false;
-  }
-  if (args.some((token) => token.startsWith("-") && token !== "-" && token.includes("i"))) {
-    return false;
-  }
-  // `sed -e 'w /tmp/out'` and mixed scripts are easy to misclassify. Only
-  // allow the simple line-print shape that agents use for file inspection.
-  if (args.some((token) => token === "-e" || token === "--expression")) {
-    return false;
-  }
   let sawSuppressAutoPrint = false;
   let expression: string | undefined;
-  for (const token of args) {
-    if (token === "--in-place" || token.startsWith("--in-place=")) {
-      return false;
-    }
-    if (token === "--quiet" || token === "--silent") {
+  for (let index = 0; index < args.length; index += 1) {
+    const token = args[index];
+    if (token === "-n" || token === "--quiet" || token === "--silent") {
       sawSuppressAutoPrint = true;
       continue;
     }
     if (token.startsWith("-") && token !== "-") {
-      if (token.includes("i")) {
-        return false;
-      }
-      if (token.includes("n")) {
-        sawSuppressAutoPrint = true;
-      }
-      continue;
+      return false;
     }
-    expression ??= token;
-    break;
+    expression = token;
+    const fileArgs = args.slice(index + 1);
+    const hasOptionTerminator = fileArgs[0] === "--";
+    const inputFiles = hasOptionTerminator ? fileArgs.slice(1) : fileArgs;
+    return (
+      sawSuppressAutoPrint &&
+      /^(\d+|\$)(,(\d+|\$))?p$/.test(expression) &&
+      (hasOptionTerminator || inputFiles.every((file) => !file.startsWith("-")))
+    );
   }
-  return sawSuppressAutoPrint && expression != null && /^(\d+|\$)(,(\d+|\$))?p$/.test(expression);
+  return false;
 }
 
 function hasUnsafeRipgrepFlag(tokens: readonly string[]): boolean {
@@ -150,16 +163,67 @@ function hasUnsafeRipgrepFlag(tokens: readonly string[]): boolean {
   });
 }
 
-function hasUnsafeGitFlag(tokens: readonly string[]): boolean {
-  return tokens.some((token) => {
-    const normalized = normalizeLowercaseStringOrEmpty(token);
-    return (
-      UNSAFE_GIT_FLAGS.has(normalized) ||
-      token.startsWith("-O") ||
-      normalized.startsWith("--output=") ||
-      normalized.startsWith("--open-files-in-pager=")
-    );
-  });
+/** Git accepts unambiguous prefixes of long options (e.g. `--open=echo` for
+ * `--open-files-in-pager=echo`). Match any prefix of an unsafe long flag while
+ * keeping the exact read-only `--text` flag distinct from `--textconv`. */
+function isUnsafeGitLongFlag(token: string, unsafeFlags: readonly string[]): boolean {
+  const normalized = normalizeLowercaseStringOrEmpty(token);
+  if (!normalized.startsWith("--") || normalized.length <= 2) {
+    return false;
+  }
+  const bare = normalized.includes("=") ? normalized.slice(0, normalized.indexOf("=")) : normalized;
+  if (bare.length <= 2 || bare === "--text") {
+    return false;
+  }
+  return unsafeFlags.some((flag) => flag.startsWith(bare));
+}
+
+function gitShortValueFlagsFor(subcommand: string): ReadonlySet<string> | undefined {
+  if (subcommand === "grep") {
+    return GIT_GREP_SHORT_VALUE_FLAGS;
+  }
+  if (subcommand === "log") {
+    return GIT_LOG_SHORT_VALUE_FLAGS;
+  }
+  if (subcommand === "diff" || subcommand === "show") {
+    return GIT_DIFF_SHORT_VALUE_FLAGS;
+  }
+  return undefined;
+}
+
+function hasUnsafeGitSubcommandFlag(subcommand: string, args: readonly string[]): boolean {
+  const valueFlags = gitShortValueFlagsFor(subcommand);
+  for (let index = 0; index < args.length; index += 1) {
+    const token = args[index];
+    if (!token) {
+      continue;
+    }
+    if (token === "--") {
+      break;
+    }
+    if (token.startsWith("--")) {
+      if (isUnsafeGitLongFlag(token, UNSAFE_GIT_LONG_FLAGS)) {
+        return true;
+      }
+      continue;
+    }
+    if (token.startsWith("-") && token.length > 1) {
+      const chars = token.slice(1);
+      for (let pos = 0; pos < chars.length; pos += 1) {
+        const flag = chars[pos];
+        if (flag === "o" || flag === "O") {
+          return true;
+        }
+        if (valueFlags?.has(flag)) {
+          if (pos + 1 === chars.length) {
+            index += 1;
+          }
+          break;
+        }
+      }
+    }
+  }
+  return false;
 }
 
 /** Resolve the real git subcommand, skipping global flags and their values.
@@ -180,7 +244,11 @@ function resolveGitSubcommand(
     }
     if (token.startsWith("-")) {
       const bare = token.includes("=") ? token.slice(0, token.indexOf("=")) : token;
-      if (UNSAFE_GIT_GLOBAL_FLAGS.has(bare) || /^-[cC]/.test(token)) {
+      if (
+        UNSAFE_GIT_GLOBAL_FLAGS.has(bare) ||
+        isUnsafeGitLongFlag(token, UNSAFE_GIT_GLOBAL_LONG_FLAGS) ||
+        /^-[^-]*[cCp]/.test(token)
+      ) {
         return { unsafeFlag: true };
       }
       if (!token.includes("=") && GIT_GLOBAL_FLAGS_WITH_VALUE.has(token)) {
@@ -194,14 +262,15 @@ function resolveGitSubcommand(
 }
 
 function isReadOnlyGitCommand(tokens: readonly string[]): boolean {
-  if (hasUnsafeGitFlag(tokens)) {
-    return false;
-  }
   const resolved = resolveGitSubcommand(tokens);
   if (!resolved || "unsafeFlag" in resolved) {
     return false;
   }
   const { subcommand, index } = resolved;
+  const rest = tokens.slice(index + 1);
+  if (hasUnsafeGitSubcommandFlag(subcommand, rest)) {
+    return false;
+  }
   // Git diff readers otherwise run converters or diff helpers from local configuration.
   // Require the guards first so neither can be consumed as another option's value.
   if (["diff", "show", "log"].includes(subcommand) &&
@@ -211,7 +280,6 @@ function isReadOnlyGitCommand(tokens: readonly string[]): boolean {
   if (READ_ONLY_GIT_SUBCOMMANDS.has(subcommand)) {
     return true;
   }
-  const rest = tokens.slice(index + 1);
   return subcommand === "remote" && rest.length === 1 && rest[0] === "-v";
 }
 

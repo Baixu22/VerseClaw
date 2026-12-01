@@ -22,13 +22,18 @@ import type { TrajectoryCapture } from "../../knowledge/sekb/trajectory-capture.
 import { openOpenClawStateDatabase } from "../../state/openclaw-state-db.js";
 import { createContextBlockSink } from "../harness/hook-context.js";
 import { log } from "./logger.js";
-import {
-  resolveEmbeddedSekbRuntime,
-  type EmbeddedSekbRuntime,
-} from "./sekb-runtime.js";
+import { resolveEmbeddedSekbRuntime, type EmbeddedSekbRuntime } from "./sekb-runtime.js";
 
 export type EmbeddedDcsExtensionDeps = {
-  workingMemoryStore: Pick<BlockStoreApi, "query" | "queryByEntity" | "upsert" | "invalidate">;
+  workingMemoryStore: Pick<
+    BlockStoreApi,
+    | "query"
+    | "queryByEntity"
+    | "upsert"
+    | "invalidate"
+    | "applyContextUpdate"
+    | "readContextUpdateView"
+  >;
   contextBlockSink: ContextBlockSink;
   objective?: string;
   parentSessionId?: string;
@@ -107,6 +112,7 @@ export function buildFactServiceUnavailableNotice(error: unknown): string {
  * FactService is attached when workspaceRoot is set (dep-gate, no default-true flag).
  */
 export function resolveEmbeddedDcsExtensionDeps(params: {
+  sessionKey?: string;
   prompt?: string;
   spawnedBy?: string | null;
   cfg?: OpenClawConfig;
@@ -117,7 +123,9 @@ export function resolveEmbeddedDcsExtensionDeps(params: {
   writeSet?: string[];
 }): DcsDepsResolution {
   try {
-    const workingMemoryStore = new BlockStore(openOpenClawStateDatabase().db);
+    const workingMemoryStore = new BlockStore(openOpenClawStateDatabase().db, {
+      sessionKey: params.sessionKey,
+    });
     const contextBlockSink = createContextBlockSink(workingMemoryStore);
     const objective = params.prompt?.trim() || undefined;
     const parentSessionId = params.spawnedBy?.trim() || undefined;

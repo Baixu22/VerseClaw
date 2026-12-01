@@ -248,6 +248,7 @@
   "json-store",
   "persistent-dedupe",
   "keyed-async-queue",
+  "knowledge-retrieval",
   "qa-runner-runtime",
   "qa-live-transport-scenarios",
   "memory-core",

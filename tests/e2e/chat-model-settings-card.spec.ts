@@ -41,6 +41,26 @@ async function openModels(page: Page) {
   })).toBeLessThan(0.2);
 }
 async function inspectCard(page: Page) {
+  await page.mouse.move(8, 8);
+  await expect(page.getByTestId('chat-agent-effort-tooltip')).toBeHidden();
+  await expect.poll(() => page.getByTestId('chat-agent-effort-track').evaluate(track => track.getBoundingClientRect().height)).toBeCloseTo(32, 1);
+  const idle = await page.getByTestId('chat-agent-effort-preview').evaluate(preview => {
+    const surface = preview.querySelector('.effort-track-surface')!;
+    const progress = preview.querySelector('.effort-preview-progress')!;
+    const track = preview.querySelector('[data-testid="chat-agent-effort-track"]')!;
+    const thumb = preview.querySelector('[data-testid="chat-agent-effort-thumb"]')!;
+    const ticks = [...preview.querySelectorAll('.effort-preview-tick')];
+    return { background: getComputedStyle(surface).backgroundColor,
+      progress: getComputedStyle(progress).backgroundImage, height: track.getBoundingClientRect().height,
+      thumbWidth: getComputedStyle(thumb).width, thumbHeight: getComputedStyle(thumb).height,
+      ticks: ticks.filter(tick => getComputedStyle(tick).display !== 'none').length };
+  });
+  expect(idle.background).not.toBe('rgba(0, 0, 0, 0)');
+  expect(idle.progress).not.toBe('none');
+  expect(idle.height).toBeCloseTo(32, 0);
+  expect(idle.thumbWidth).toBe('12px');
+  expect(idle.thumbHeight).toBe('20px');
+  expect(idle.ticks).toBe(9);
   await page.getByTestId('chat-agent-effort-slider').hover();
   const tooltip = page.getByTestId('chat-agent-effort-tooltip');
   await expect.poll(() => tooltip.evaluate(element => new DOMMatrixReadOnly(getComputedStyle(element).transform).m42)).toBeCloseTo(-36, 0);
@@ -69,7 +89,7 @@ async function inspectCard(page: Page) {
   expect(geometry.tooltipLeft).toBeGreaterThanOrEqual(6);
   expect(geometry.tooltipRight).toBeLessThanOrEqual(geometry.viewport - 6);
   await expect(page.getByTestId('chat-agent-effort-label')).toBeHidden();
-  return geometry;
+  return { ...geometry, idle };
 }
 async function language(page: Page, value: string) {
   await page.evaluate(async language => {

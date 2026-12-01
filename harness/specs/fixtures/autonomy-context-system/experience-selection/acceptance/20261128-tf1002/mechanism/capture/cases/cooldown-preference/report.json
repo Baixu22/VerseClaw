@@ -1,0 +1,385 @@
+{
+  "schema": "ExperienceRequestMatrixCase/v2",
+  "driven_by": "agent",
+  "actor": "codex/experience-request-matrix",
+  "namespaceId": "sekb:ddf44f2f1a8208ac206482df540e5dbb26b6fe17f2f5fb243013cb1f940e0632",
+  "identity": {
+    "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+    "runId": "experience-http-loop",
+    "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+    "sessionKey": "agent:main:main"
+  },
+  "scenario": {
+    "id": "cooldown-preference",
+    "checkpoint": "initial-import",
+    "arm": "conditional",
+    "behavior": "adopt",
+    "cooldownMode": "preference"
+  },
+  "frozenSampleDigest": "sha256:05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "sourceBindings": [
+    {
+      "label": "sum-v1",
+      "principleId": "audit-total",
+      "version": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+      "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:ddf44f2f1a8208ac206482df540e5dbb26b6fe17f2f5fb243013cb1f940e0632",
+        "subjectId": "audit-total",
+        "revision": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      }
+    }
+  ],
+  "requestId": "ctx-final-08bea40a6fcbf7a2c382",
+  "selection": {
+    "available": [
+      {
+        "id": "audit-total",
+        "version": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d"
+      }
+    ],
+    "offered": [
+      {
+        "id": "audit-total",
+        "version": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "chars": 89,
+        "estimatedTokens": 75,
+        "lengthBucket": "short",
+        "source": {
+          "domain": "experience",
+          "authorityId": "sekb",
+          "namespaceId": "sekb:ddf44f2f1a8208ac206482df540e5dbb26b6fe17f2f5fb243013cb1f940e0632",
+          "subjectId": "audit-total",
+          "revision": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+          "schema": "SourceRef/v2",
+          "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+          "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+          "locator": {
+            "coordinateSpace": "raw-source-utf8-v1",
+            "startByte": 0,
+            "endByteExclusive": 89,
+            "startLine": 1,
+            "endLine": 1
+          }
+        }
+      }
+    ],
+    "arm": "conditional",
+    "checkpointId": "initial-import",
+    "seed": null,
+    "selected": [
+      {
+        "id": "audit-total",
+        "version": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "chars": 89,
+        "estimatedTokens": 75,
+        "lengthBucket": "short"
+      }
+    ],
+    "compliantCount": 1,
+    "rejectedCount": 0,
+    "estimatedTokens": 75,
+    "actualTokens": null,
+    "unmatchedPairings": []
+  },
+  "rows": [
+    {
+      "label": "sum-v1",
+      "principleId": "audit-total",
+      "version": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+      "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "sourceRef": {
+        "domain": "experience",
+        "authorityId": "sekb",
+        "namespaceId": "sekb:ddf44f2f1a8208ac206482df540e5dbb26b6fe17f2f5fb243013cb1f940e0632",
+        "subjectId": "audit-total",
+        "revision": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "schema": "SourceRef/v2",
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "policyEpoch": "sha256:e87e58486fae7cd1b3f072fbaca7425961fc942567245c3ab822ed199704c9f7",
+        "locator": {
+          "coordinateSpace": "raw-source-utf8-v1",
+          "startByte": 0,
+          "endByteExclusive": 89,
+          "startLine": 1,
+          "endLine": 1
+        }
+      },
+      "applicable": true,
+      "available": true,
+      "offered": true,
+      "selected": true,
+      "enteredRequest": true,
+      "cited": false,
+      "adopted": true
+    }
+  ],
+  "requestCount": 3,
+  "transport": "observed",
+  "independentTaskOutcome": "success",
+  "grade": {
+    "eventId": "7637dcc249040ee553084c03e8677030bb4b046c50d4853bc3dd26ec4d4cea6d",
+    "principleId": "audit-total",
+    "evidence": {
+      "runId": "experience-http-loop",
+      "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+      "sessionKey": "agent:main:main",
+      "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+      "experimentId": null,
+      "arm": null,
+      "repeat": null,
+      "request": {
+        "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+        "attemptId": "sha256:403305a133d917b7f5515f100c86431ee9d0e442370cb2014ae80f37f8571c79",
+        "requestId": "ctx-final-08bea40a6fcbf7a2c382"
+      },
+      "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+      "schemaVersion": "RsiExperienceAttribution/v1",
+      "principleVersion": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+      "trajectoryId": "8f149f57-78ab-4d6e-a568-9f0596f209d1",
+      "trigger": "outcome",
+      "source": "grader",
+      "outcome": "success",
+      "outcomeKind": "task",
+      "observationId": "sha256:56c56f071f85d3f6caaf856ae45fba3381a194327ab666e19949bee71eb0cfe8",
+      "operation": null,
+      "actor": "independent-file-grader",
+      "driven_by": "agent"
+    },
+    "status": "accepted",
+    "reason": null,
+    "recordedAt": "2026-11-28T17:11:42.779Z",
+    "duplicateCount": 0,
+    "conflictCount": 0,
+    "rejectionCount": 0,
+    "firstRejection": null,
+    "lastConflict": null,
+    "disposition": "recorded"
+  },
+  "actualModelTokens": null,
+  "provider": "local-scripted-http",
+  "tokenUsageSource": "scripted-provider-fixture",
+  "executionError": null,
+  "requestDigests": [
+    "sha256:1866df49ebfb1bd2586766b99ac54f236616cd22bc7b4142509a424e29a03cc1",
+    "sha256:df1ea874aef2e147e0f73b5a66b19bb871f89592f440d0accdc0e8c7cb295f72",
+    "sha256:b6215eec1f818d9305b41ca58eac4a3d4261427f37848cd651b052ed7b2ff81a"
+  ],
+  "artifactDigest": "sha256:56c56f071f85d3f6caaf856ae45fba3381a194327ab666e19949bee71eb0cfe8",
+  "receipts": [
+    {
+      "eventId": "50067eeb47113a5fa93fb70a6f12b10dc77b453f5e83c87b6ccdd8d950c93a78",
+      "principleId": "audit-total",
+      "evidence": {
+        "runId": "experience-http-loop",
+        "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+        "sessionKey": "agent:main:main",
+        "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:403305a133d917b7f5515f100c86431ee9d0e442370cb2014ae80f37f8571c79",
+          "requestId": "ctx-final-08bea40a6fcbf7a2c382"
+        },
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "trajectoryId": "8f149f57-78ab-4d6e-a568-9f0596f209d1",
+        "trigger": "request-exposure",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": null,
+        "operation": null,
+        "actor": "embedded-agent",
+        "driven_by": "agent",
+        "wireDigest": "sha256:1866df49ebfb1bd2586766b99ac54f236616cd22bc7b4142509a424e29a03cc1"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T17:11:42.624Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "bf6223a57ce27fb9e938314c1dd0af4613d59377af0a194c9b244eeae7bd08e2",
+      "principleId": "audit-total",
+      "evidence": {
+        "runId": "experience-http-loop",
+        "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+        "sessionKey": "agent:main:main",
+        "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:403305a133d917b7f5515f100c86431ee9d0e442370cb2014ae80f37f8571c79",
+          "requestId": "ctx-final-08bea40a6fcbf7a2c382"
+        },
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "trajectoryId": "8f149f57-78ab-4d6e-a568-9f0596f209d1",
+        "trigger": "operation",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": "tool_result",
+        "operation": {
+          "toolCallId": "inspect-invoices",
+          "toolName": "inspect_ledger",
+          "observed": true,
+          "succeeded": true
+        },
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T17:11:42.626Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "6553f5846047414fe5eecfff598be3f2b4dc4abc86a97621c358caf50767923a",
+      "principleId": "audit-total",
+      "evidence": {
+        "runId": "experience-http-loop",
+        "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+        "sessionKey": "agent:main:main",
+        "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:403305a133d917b7f5515f100c86431ee9d0e442370cb2014ae80f37f8571c79",
+          "requestId": "ctx-final-08bea40a6fcbf7a2c382"
+        },
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "trajectoryId": "8f149f57-78ab-4d6e-a568-9f0596f209d1",
+        "trigger": "adopted",
+        "source": "agent",
+        "outcome": "unknown",
+        "outcomeKind": null,
+        "observationId": null,
+        "operation": {
+          "toolCallId": "inspect-invoices",
+          "toolName": "inspect_ledger",
+          "observed": true,
+          "succeeded": true
+        },
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T17:11:42.763Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "c55fce0aeb216f670e2fb607a826b16ef5b61c4bad06084e91fc4eb24793245c",
+      "principleId": "audit-total",
+      "evidence": {
+        "runId": "experience-http-loop",
+        "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+        "sessionKey": "agent:main:main",
+        "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:403305a133d917b7f5515f100c86431ee9d0e442370cb2014ae80f37f8571c79",
+          "requestId": "ctx-final-08bea40a6fcbf7a2c382"
+        },
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "trajectoryId": "8f149f57-78ab-4d6e-a568-9f0596f209d1",
+        "trigger": "outcome",
+        "source": "runtime",
+        "outcome": "unknown",
+        "outcomeKind": "operational",
+        "observationId": "agent_end:8f149f57-78ab-4d6e-a568-9f0596f209d1",
+        "operation": null,
+        "actor": "embedded-agent",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T17:11:42.776Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    },
+    {
+      "eventId": "7637dcc249040ee553084c03e8677030bb4b046c50d4853bc3dd26ec4d4cea6d",
+      "principleId": "audit-total",
+      "evidence": {
+        "runId": "experience-http-loop",
+        "sessionId": "01a22324-29af-70fa-9936-34485ab38f14",
+        "sessionKey": "agent:main:main",
+        "taskId": "057d94ed-f568-4c65-99a3-f3867aae441d",
+        "experimentId": null,
+        "arm": null,
+        "repeat": null,
+        "request": {
+          "checkpointId": "sha256:28f6766b5fb80e872afcf27841930088024e6e9fd95a0a0d8df076b911376978",
+          "attemptId": "sha256:403305a133d917b7f5515f100c86431ee9d0e442370cb2014ae80f37f8571c79",
+          "requestId": "ctx-final-08bea40a6fcbf7a2c382"
+        },
+        "sourceDigest": "sha256:bd3af9fdde2e8795f8df97508a4b763d7da12dfe80f30d6e434f7541fb781b5d",
+        "schemaVersion": "RsiExperienceAttribution/v1",
+        "principleVersion": "c57adfc62285ca22894930920c424f2f9b5223940c6fa860e8eea9de35a44b5a",
+        "trajectoryId": "8f149f57-78ab-4d6e-a568-9f0596f209d1",
+        "trigger": "outcome",
+        "source": "grader",
+        "outcome": "success",
+        "outcomeKind": "task",
+        "observationId": "sha256:56c56f071f85d3f6caaf856ae45fba3381a194327ab666e19949bee71eb0cfe8",
+        "operation": null,
+        "actor": "independent-file-grader",
+        "driven_by": "agent"
+      },
+      "status": "accepted",
+      "reason": null,
+      "recordedAt": "2026-11-28T17:11:42.779Z",
+      "duplicateCount": 0,
+      "conflictCount": 0,
+      "rejectionCount": 0,
+      "firstRejection": null,
+      "lastConflict": null
+    }
+  ]
+}

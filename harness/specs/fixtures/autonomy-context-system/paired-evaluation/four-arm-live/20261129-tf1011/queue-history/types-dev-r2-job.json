@@ -1,0 +1,128 @@
+{
+  "id": "tf1011-20261129-types-dev-r2",
+  "owner": "codex/autoresearch-01a21c8d",
+  "threadId": "01a21c8d-a769-7a50-9798-977f9400874b",
+  "title": "TF1011 types-dev-r2",
+  "argv": [
+    "C:\\Program Files\\nodejs\\node.exe",
+    "D:/tmp/c13-four-arm-live-20261129/gate.mjs",
+    "types",
+    "types-dev-r2"
+  ],
+  "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+  "resources": {
+    "memoryMiB": 3072,
+    "commitMiB": 3584,
+    "cpuSlots": 1,
+    "diskMiB": 1024,
+    "heavy": true,
+    "exclusive": [
+      "tf1011-01a21c8d"
+    ]
+  },
+  "dependsOn": [
+    "tf1011-20261129-unit-dev-r2"
+  ],
+  "priority": 5,
+  "maxSeconds": 1800,
+  "bindings": [
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\.gitattributes",
+      "sha256": "f248f861b876c2c7c2b413e2453d460c44535b6de423db2ed63df470d008c232"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.ja-JP.md",
+      "sha256": "d80d4aa216ac60d8f0230cea1f4c1aa6bc7c8ec31819805de2a8beba2dd65a6e"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.md",
+      "sha256": "10f97d399a1ae832a372ee737e413cc1c2c48591080cd424d8fab8c982db0d6e"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.ru-RU.md",
+      "sha256": "017c4e22d223b74c69ced3e4322a4e28c32c10759abac9f1fe30db6ead00bebc"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\README.zh-CN.md",
+      "sha256": "1067c6812d4a28d3f0141c64b158c5aa5132c86658fd13a8e7250eb1b86dfbd1"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\harness\\specs\\tasks\\autonomy-context-c13.md",
+      "sha256": "6b779a521d88b91afb388a5067d2afae33a7619c6ba00368068d0dc3b78b8675"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\lib\\autonomy-live-adapter.mts",
+      "sha256": "0dc1a56b75e4d382a46f0c6e94aaa4c04a471c301ff3e8280aefea78f323431f"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\run-autonomy-live-adapter.mts",
+      "sha256": "998086bad0eb3f91d26eed0e7d33914291bc924b3d670c2172747f348b3557a9"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\shared\\autonomy-context-experiment.ts",
+      "sha256": "dc1b72cf2b3f5cb9c0d4d1e4411d5ed7de7e7df91071979851301d074aa0b97d"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\tests\\unit\\autonomy-context-paired-behavior.test.ts",
+      "sha256": "33f09186a71c93f9c39c6c9cf5f2b3518045286075efa145cc0b35d16afddcaa"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\harness\\specs\\tasks\\autonomy-context-c13-main-live.md",
+      "sha256": "ccda25a1685d4a600f28dfa1fbdcadc95c52cc99df09e375a5f31a59da41fb63"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\scripts\\lib\\autonomy-live-history.mts",
+      "sha256": "8130fb4ca8470a0bd70649e08b5b9254610e066732d042def64faed565c228b4"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\tests\\unit\\autonomy-live-history.test.ts",
+      "sha256": "ec0fe246d493c8d83b0a43bfc70f114bd19c98d1607654df8c5327f5469937cd"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\package.json",
+      "sha256": "530e698d34113a56d56ab1e664e85604fca6350bc51e5759858f27031ca35e16"
+    },
+    {
+      "path": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\pnpm-lock.yaml",
+      "sha256": "b21110b2298d264663635cd9f841117007fd82e07025f7c0bbbac5841ab8c572"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\gate.mjs",
+      "sha256": "8063ec61c70937102b3a1b27691256653728aef76ac8cc86070206c0bfa3a8e8"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\tsconfig.json",
+      "sha256": "0a0bb0d0a86b42e5331b120f30c8afd30aec574110055ce88a4be643de3c884d"
+    },
+    {
+      "path": "D:\\tmp\\c13-four-arm-live-20261129\\tamper.mts",
+      "sha256": "b5c1c29b8da8c7cca6a4f233dc6664f91d831f306a6aac10bcfcc3cc30fad56a"
+    }
+  ],
+  "status": "cancelled",
+  "createdAt": 1795957900.673926,
+  "updatedAt": 1795958314.568774,
+  "driven_by": "agent",
+  "processes": [],
+  "peaks": {},
+  "waitReasons": [
+    {
+      "code": "dependency_unfinished",
+      "jobId": "tf1011-20261129-unit-dev-r2",
+      "status": "queued"
+    },
+    {
+      "code": "heavy_slot",
+      "externalPids": [],
+      "activeJobs": [
+        "g4-formal-executor-20261129-r35-retry2"
+      ]
+    },
+    {
+      "code": "physical_memory",
+      "availableMiB": 5272.715,
+      "requiredMiB": 7147.492
+    }
+  ],
+  "commandDigest": "bf19977b72df1a854544ba3658325c8dc92763e6280f916b662d51253cacf9ac"
+}

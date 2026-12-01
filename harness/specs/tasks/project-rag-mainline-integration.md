@@ -6,7 +6,7 @@ title: 将 G2 六项 RAG 开发交付接入同一主线候选
 scenario: gateway-backend-communication
 taskType: runtime-bridge
 intent: 将 G2 检索修复、生效能力、证据单元、配对评测、记忆经验和 Research 接入同一源码候选。
-diffBase: 3fea1bee8
+diffBase: 90cf4f18755a1413efdf97f58f09015fd70a479c
 touchedAreas:
   - eslint.config.mjs
   - openclaw_runtime/src/knowledge/retrieval/**

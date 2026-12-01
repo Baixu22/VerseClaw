@@ -1,0 +1,62 @@
+{
+  "schema": "session-task-review-fixes-integration/v1",
+  "driven_by": "agent",
+  "realHumanEvidence": false,
+  "actor": "codex/tf0950-integration-01a22854",
+  "at": "2026-11-29T19:10:55.179537+00:00",
+  "taskForest": {
+    "id": "TF-0950",
+    "targetStatus": "done"
+  },
+  "branch": "codex/tf0950-session-task-integration-20261130",
+  "mainlineBase": "5cc93585a036f3a13eed77f356f8a20c1e7cae66",
+  "codeCandidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "priorMainlineIntegration": {
+    "pr280": true,
+    "pr287": "https://github.com/Baixu22/VerseClaw/pull/287",
+    "mergeCommit": "c92ed890056068ca07769c0a410cd0cd90101085"
+  },
+  "rawArtifactsDir": "D:/tmp/tf0950-integration-20261130/candidate-a01f51a07",
+  "priorFailureArchive": "D:/tmp/tf0950-integration-20261130/serial-r1",
+  "originalReproArchive": "D:/tmp/clawx-session-task-review-20261125/REPORT.md",
+  "verification": {
+    "lightChecks": {
+      "passed": 10,
+      "total": 10,
+      "status": "passed"
+    },
+    "serialUnit": {
+      "files": 22,
+      "passed": 517,
+      "total": 517,
+      "validatorStatus": "passed",
+      "scale1000FullSnapshotCalls": 0,
+      "scale10000FullSnapshotCalls": 0
+    },
+    "runtimeBuildAndSmoke": {
+      "exitCode": 0
+    },
+    "typecheck": {
+      "nodeExitCode": 0,
+      "webExitCode": 0,
+      "testTf0950Errors": 0,
+      "testPreexistingOutsideScopeErrors": 13
+    },
+    "desktopBuild": {
+      "exitCode": 0
+    },
+    "electronE2E": {
+      "passed": 6,
+      "total": 6,
+      "exitCode": 0
+    },
+    "independentCodeReview": {
+      "model": "ccs-ai/gpt-6.1-sol",
+      "rounds": 4,
+      "verdict": "PASS"
+    }
+  }
+}

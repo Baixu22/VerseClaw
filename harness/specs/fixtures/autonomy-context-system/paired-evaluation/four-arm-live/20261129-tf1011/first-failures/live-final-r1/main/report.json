@@ -1,0 +1,83 @@
+{
+  "schema": "AutonomyLiveAdapterCapture/v1",
+  "driven_by": "agent",
+  "evidenceKind": "live-provider",
+  "preflight": false,
+  "candidateDigest": "922714d7902560d9dbac3ddac5f146f82378f1e26761df6c2a5e22931d5168b3",
+  "planDigest": "1a82e461692576a1d1fa7eddd82b610f606057a3a44ac15c5b8f36ebf717fa88",
+  "trialCount": 4,
+  "modelCalls": 4,
+  "actualModelTokens": null,
+  "grades": [
+    {
+      "arm": "conditioned",
+      "grade": "unknown",
+      "missing": [
+        "missing-wire:ctx-final-1f20c4aaebd5f98d94e6",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": []
+    },
+    {
+      "arm": "working-projection",
+      "grade": "unknown",
+      "missing": [
+        "missing-wire:ctx-final-ef7eb5384d8ae6b47d55",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": []
+    },
+    {
+      "arm": "current",
+      "grade": "unknown",
+      "missing": [
+        "missing-wire:ctx-final-63504a3c1e8c3b0f3a86",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": []
+    },
+    {
+      "arm": "simple-masking",
+      "grade": "unknown",
+      "missing": [
+        "missing-wire:ctx-final-3fb32cfae24c3844a462",
+        "missing-directoryDigest",
+        "missing-directoryOrderDigest",
+        "missing-historyDigest",
+        "missing-semanticProjectionDigest",
+        "missing-cooldownEnabled",
+        "missing-tools",
+        "missing-expansion",
+        "missing-request-library",
+        "missing-result"
+      ],
+      "vetoes": []
+    }
+  ],
+  "actualCostUsd": null,
+  "mainExperiment": "EVIDENCE_INSUFFICIENT"
+}

@@ -20,7 +20,20 @@ import {
 import { isRecord } from "../runtime-core/index.js";
 import type { RuntimeContextProvider } from "../runtime-core/index.js";
 import type { AgentMessage } from "../agents/runtime/index.js";
-import { computeMemoryExtraSystemPrompt } from "./chat-turn-memory-injection.js";
+import type {
+  SessionContextApplicationReceipt,
+  SessionContextPolicy,
+} from "../../../shared/types/session-effective-policy.js";
+import {
+  resolveBackendContextPolicy,
+  type BackendContextPolicyInput,
+} from "./backend-capability-policy.js";
+import {
+  computeMemoryExtraSystemPrompt,
+  resolveMemoryInjectPilotConfig,
+  shouldInjectChatTurnMemory,
+  MEMORY_PILOT_TOKEN_CHAR_WIDTH,
+} from "./chat-turn-memory-injection.js";
 import {
   computeVtokenExtraSystemPrompt,
   resolveVtokenAssemblyConfig,
@@ -45,6 +58,11 @@ import {
 } from "./context-candidate.js";
 import { recordContextFinalSnapshot } from "./context-final-snapshot.js";
 import type { PromptContributionAdmission } from "./prompt-contribution-authority.js";
+import {
+  selectExperienceCatalogArm,
+  type ExperienceCatalogSelectionRequest,
+  type ExperienceCatalogSelectionResult,
+} from "../knowledge/sekb/experience-block-bridge.js";
 import { isContextEnhancementKillSwitchEngaged } from "./enhancement-kill-switch.js";
 import { applySessionStartInjection } from "./session-start-injection.js";
 import {
@@ -151,6 +169,10 @@ export type ContextOrchestratorLineage = {
   error?: string;
   /** Present only when a native capability declaration was received. */
   nativeContext?: NativeContextNegotiation;
+  /** Present when backend capability policy negotiation was evaluated for this turn. */
+  backendPolicy?: SessionContextPolicy;
+  /** Effective application receipt separating projection from wire/usage evidence. */
+  applicationReceipt?: SessionContextApplicationReceipt;
   /**
    * A2b: the start-of-session plan this turn was decided on, with per-source
    * requested/applied/dropped and reasons. Absent when no request was made.
@@ -193,6 +215,8 @@ export type ContextOrchestratorInput = {
   memoryProviderFactory?: () => readonly RuntimeContextProvider[];
   /** Provider ids selected for the memory pilot, used to keep lineage/receipts honest. */
   memoryProviderIds?: readonly string[];
+  /** Optional SEKB catalog arm, collected by the same deferred memory projection. */
+  experienceCatalog?: ExperienceCatalogSelectionRequest & { authorityObjectId?: string };
   /** Optional VT RPC client (tests / shared worker). */
   vtokenClient?: VtokenRpcClient;
   /**
@@ -200,6 +224,11 @@ export type ContextOrchestratorInput = {
    * existing memory/vtoken flag decisions byte-for-byte unchanged.
    */
   nativeContextCapabilities?: NativeContextCapabilities;
+  /**
+   * C11 backend capability policy input. Absent leaves existing orchestrator
+   * behavior byte-for-byte unchanged.
+   */
+  backendContextPolicy?: BackendContextPolicyInput;
   /**
    * FP-P0-05: turn identifier. When supplied, memory-pilot and VToken charge the
    * turn-wide shared injection budget (the same ledger the DCS Assembler and the
@@ -229,6 +258,7 @@ export type ContextOrchestratorOptions = {
 export type ContextOrchestratorResult = {
   extraSystemPrompt: string | undefined;
   lineage: ContextOrchestratorLineage;
+  experienceCatalog?: ExperienceCatalogSelectionResult;
 };
 
 /** Compose the real post-orchestrator component without spending or widening the managed limit. */
@@ -282,6 +312,7 @@ const DEFAULT_STAGES: ContextOrchestratorStage[] = ["memory", "vtoken"];
 let lastLineage: ContextOrchestratorLineage | null = null;
 const lineageByTurn = new Map<string, ContextOrchestratorLineage>();
 const nativeNegotiationByTurn = new Map<string, NativeContextNegotiation>();
+const backendPolicyByTurn = new Map<string, SessionContextPolicy>();
 
 function rememberLineage(lineage: ContextOrchestratorLineage): void {
   lastLineage = lineage;
@@ -293,6 +324,51 @@ function rememberNativeNegotiation(
   negotiation: NativeContextNegotiation,
 ): void {
   if (turnId) nativeNegotiationByTurn.set(turnId, negotiation);
+}
+
+function rememberBackendPolicy(
+  turnId: string | undefined,
+  policy: SessionContextPolicy | undefined,
+): void {
+  if (!turnId) return;
+  if (policy) backendPolicyByTurn.set(turnId, policy);
+  else backendPolicyByTurn.delete(turnId);
+}
+
+function gateUnsupportedBackendCandidates(turnId: string): void {
+  const policy = backendPolicyByTurn.get(turnId);
+  if (!policy || policy.receipt.policyRollback) return;
+  const messageReplacement = policy.operations.find(
+    (entry) => entry.operation === "message-replacement",
+  );
+  if (
+    !messageReplacement ||
+    (messageReplacement.status !== "unsupported" && messageReplacement.status !== "ignored")
+  ) {
+    return;
+  }
+  const collection = getContextCandidateCollection(turnId);
+  if (!collection || collection.diagnostics.finalized) return;
+  const keptCandidates: typeof collection.candidates = [];
+  const keptLineageIndexes: typeof collection.candidateLineageIndexes = [];
+  for (let index = 0; index < collection.candidates.length; index += 1) {
+    const candidate = collection.candidates[index];
+    if (candidate && candidate.target === "message_replacement") {
+      const lineage = collection.lineage[collection.candidateLineageIndexes[index] ?? -1];
+      if (lineage) {
+        lineage.disposition = "skip";
+        lineage.charsRequested = 0;
+        lineage.charsApplied = 0;
+        lineage.reason = "skip-channel";
+        lineage.novelty = undefined;
+      }
+      continue;
+    }
+    keptCandidates.push(candidate);
+    keptLineageIndexes.push(collection.candidateLineageIndexes[index] ?? -1);
+  }
+  collection.candidates = keptCandidates;
+  collection.candidateLineageIndexes = keptLineageIndexes;
 }
 
 function gateBlockStoreInjectionForNativeContext(turnId: string): void {
@@ -335,6 +411,7 @@ export function resetContextOrchestratorLineageForTests(): void {
   lastLineage = null;
   lineageByTurn.clear();
   nativeNegotiationByTurn.clear();
+  backendPolicyByTurn.clear();
 }
 
 export type ContextOrchestratorCandidateInput = Omit<
@@ -422,6 +499,7 @@ export function finalizeContextOrchestratorTurn(params: {
 } {
   const wasFinalized = getContextCandidateCollection(params.turnId)?.diagnostics.finalized === true;
   gateBlockStoreInjectionForNativeContext(params.turnId);
+  gateUnsupportedBackendCandidates(params.turnId);
   const ledger = beginTurnInjectionBudget({ turnId: params.turnId });
   if (params.dcsProjectionEnabled === true) {
     reserveTurnInjectionCapacity(ledger, DCS_PROJECTION_CHANNELS, KNOWLEDGE_INJECTION_CHAR_BUDGET);
@@ -501,6 +579,19 @@ export function finalizeContextOrchestratorTurn(params: {
     turnLineage.candidates = collection.lineage;
     turnLineage.candidateDiagnostics = collection.diagnostics;
     turnLineage.totalCharsAdded = collection.diagnostics.charsApplied;
+    if (turnLineage.applicationReceipt) {
+      const projectedAnything =
+        collection.diagnostics.charsApplied > 0 || Boolean(projected.projection.messageReplacement);
+      const projectionStatus = projectedAnything ? "projected" : "not-projected";
+      turnLineage.applicationReceipt = {
+        ...turnLineage.applicationReceipt,
+        projectionStatus,
+        appliedOnWire:
+          turnLineage.applicationReceipt.wireStatus === "observed"
+            ? projectionStatus === "projected"
+            : null,
+      };
+    }
     for (const source of turnLineage.sources) {
       const entries = collection.lineage.filter((entry) => entry.sourceId === source.id);
       if (entries.length === 0) continue;
@@ -546,6 +637,7 @@ export function finalizeContextOrchestratorTurn(params: {
 export function endContextOrchestratorTurn(turnId: string): ContextCandidateCollection | undefined {
   lineageByTurn.delete(turnId);
   nativeNegotiationByTurn.delete(turnId);
+  backendPolicyByTurn.delete(turnId);
   return endContextCandidateCollection(turnId);
 }
 
@@ -728,9 +820,26 @@ export async function computeContextExtraSystemPrompt(
   const started = Date.now();
   const stagesRequested = resolveStages(options.stages);
   const log = options.log;
-  const nativeContext = resolveNativeContextNegotiation(cfg, input.nativeContextCapabilities);
+  const nativeContext = resolveNativeContextNegotiation(
+    cfg,
+    input.nativeContextCapabilities ?? input.backendContextPolicy?.explicitNativeCapabilities,
+  );
   const hasNativeDeclaration = nativeContext.nativeMemory || nativeContext.nativeContextGating;
   rememberNativeNegotiation(input.turnId, nativeContext);
+  const backendPolicy = input.backendContextPolicy
+    ? resolveBackendContextPolicy({
+        ...input.backendContextPolicy,
+        explicitNativeCapabilities:
+          input.backendContextPolicy.explicitNativeCapabilities ??
+          (hasNativeDeclaration
+            ? {
+                nativeMemory: nativeContext.nativeMemory,
+                nativeContextGating: nativeContext.nativeContextGating,
+              }
+            : undefined),
+      })
+    : undefined;
+  rememberBackendPolicy(input.turnId, backendPolicy);
   const lineage: ContextOrchestratorLineage = {
     unbudgeted: !input.turnId,
     turnId: input.turnId,
@@ -749,11 +858,20 @@ export async function computeContextExtraSystemPrompt(
     totalCharsAdded: 0,
     durationMs: 0,
     ...(hasNativeDeclaration ? { nativeContext } : {}),
+    ...(backendPolicy
+      ? { backendPolicy, applicationReceipt: structuredClone(backendPolicy.receipt) }
+      : {}),
   };
 
   const deferProjection = input.deferProjection === true && input.turnId !== undefined;
   if (input.deferProjection === true && !input.turnId) {
     lineage.error = "deferred context projection requires turnId";
+    lineage.durationMs = Date.now() - started;
+    rememberLineage(lineage);
+    return { extraSystemPrompt, lineage };
+  }
+  if (input.experienceCatalog && !deferProjection) {
+    lineage.error = "experience catalog requires deferred context projection";
     lineage.durationMs = Date.now() - started;
     rememberLineage(lineage);
     return { extraSystemPrompt, lineage };
@@ -767,6 +885,7 @@ export async function computeContextExtraSystemPrompt(
   }
 
   let result = extraSystemPrompt;
+  let experienceCatalog: ExperienceCatalogSelectionResult | undefined;
   const baseLen = result?.length ?? 0;
   // FP-P0-05: join the turn-wide ledger when the caller identified the turn.
   // Without a turnId the stages behave exactly as before (unbudgeted), so this
@@ -801,6 +920,22 @@ export async function computeContextExtraSystemPrompt(
           applied: false,
           chars: 0,
           reason: "enhancement-kill-switch",
+        });
+      }
+      if (input.experienceCatalog) {
+        recordContextOrchestratorSourceDecision(input.turnId!, {
+          sourceId: "sekb-experience-catalog",
+          channel: "memory_pilot",
+          target: "message",
+          reason: "kill-switch",
+        });
+        lineage.sources.push({
+          id: "sekb-experience-catalog",
+          stage: "memory",
+          enabled: false,
+          applied: false,
+          chars: 0,
+          reason: "kill-switch",
         });
       }
       if (!deferProjection) {
@@ -951,6 +1086,86 @@ export async function computeContextExtraSystemPrompt(
           });
         }
       }
+
+      if (input.experienceCatalog) {
+        const pilot = resolveMemoryInjectPilotConfig(cfg);
+        const sessionAllowed = Boolean(input.sessionKey) && shouldInjectChatTurnMemory(pilot, {
+          sessionKey: input.sessionKey,
+        });
+        const context = input.experienceCatalog.readContext;
+        const identityMatches = Boolean(input.sessionId) && context.sessionId === input.sessionId &&
+          context.sessionKey === input.sessionKey;
+        if (!enabled || !sessionAllowed || !identityMatches) {
+          recordContextOrchestratorSourceDecision(input.turnId!, {
+            sourceId: "sekb-experience-catalog",
+            channel: "memory_pilot",
+            target: "message",
+            reason: enabled ? "skip-channel" : "flag-off",
+          });
+          lineage.sources.push({
+            id: "sekb-experience-catalog",
+            stage: "memory",
+            enabled: false,
+            applied: false,
+            chars: 0,
+            reason: !enabled ? "flag-off" : !sessionAllowed ? "session-out-of-scope" : "identity-mismatch",
+          });
+        } else {
+          const existing = getContextCandidateCollection(input.turnId!)?.candidates
+            .filter((candidate) => candidate.channel === "memory_pilot") ?? [];
+          const existingText = existing.map((candidate) => candidate.text).join("\n\n");
+          const usedTokens = Math.ceil((existingText.length + (existingText ? 2 : 0)) / MEMORY_PILOT_TOKEN_CHAR_WIDTH);
+          const remainingTokens = Math.max(0, pilot.totalTokenBudget - usedTokens);
+          const requestedTokens = input.experienceCatalog.tokenBudget;
+          if (requestedTokens !== undefined && (!Number.isSafeInteger(requestedTokens) || requestedTokens < 0)) {
+            throw new Error("Catalog limits must be nonnegative safe integers");
+          }
+          const { selection } = collectExperienceCatalogCandidate({
+            ...input.experienceCatalog,
+            tokenBudget: Math.min(requestedTokens ?? remainingTokens, remainingTokens),
+            turnId: input.turnId!,
+          });
+          experienceCatalog = selection;
+          if (turnLedger) turnLedger.experienceCatalog = {
+            available: selection.compliantSources.map(source => ({ id: source.subjectId, version: source.revision, sourceDigest: source.sourceDigest })),
+            offered: selection.selectedItems.map(item => ({ id: item.principleId, version: item.version,
+              chars: item.charLength, estimatedTokens: item.estimatedTokens, lengthBucket: item.lengthBucket,
+              source: structuredClone(selection.compliantSources.find(source => source.subjectId === item.principleId && source.revision === item.version)!) })),
+            arm: selection.arm, checkpointId: selection.checkpointId, seed: selection.seed,
+            selected: selection.selectedItems.map(item => ({ id: item.principleId, version: item.version,
+              chars: item.charLength, estimatedTokens: item.estimatedTokens, lengthBucket: item.lengthBucket })),
+            compliantCount: selection.compliantCount, rejectedCount: selection.rejectedCount,
+            estimatedTokens: selection.estimatedTotalTokens, actualTokens: null,
+            unmatchedPairings: structuredClone(selection.unmatchedPairings),
+          };
+          lineage.sources.push({
+            id: "sekb-experience-catalog",
+            stage: "memory",
+            enabled: true,
+            applied: false,
+            chars: selection.formattedInjection.length,
+            tokens: selection.estimatedTotalTokens,
+            reason: selection.formattedInjection ? "candidate-collected" : "empty",
+          });
+        }
+      }
+    }
+
+    if (input.experienceCatalog && !stagesRequested.includes("memory")) {
+      recordContextOrchestratorSourceDecision(input.turnId!, {
+        sourceId: "sekb-experience-catalog",
+        channel: "memory_pilot",
+        target: "message",
+        reason: "skip-channel",
+      });
+      lineage.sources.push({
+        id: "sekb-experience-catalog",
+        stage: "memory",
+        enabled: false,
+        applied: false,
+        chars: 0,
+        reason: "stage-not-requested",
+      });
     }
 
     if (stagesRequested.includes("vtoken")) {
@@ -1074,5 +1289,55 @@ export async function computeContextExtraSystemPrompt(
 
   lineage.durationMs = Date.now() - started;
   rememberLineage(lineage);
-  return { extraSystemPrompt: result, lineage };
+  return { extraSystemPrompt: result, lineage, ...(experienceCatalog ? { experienceCatalog } : {}) };
+}
+
+type OrchestrateExperienceCatalogParams = ExperienceCatalogSelectionRequest & {
+  turnId: string;
+  authorityObjectId?: string;
+};
+
+function collectExperienceCatalogCandidate(
+  params: OrchestrateExperienceCatalogParams,
+): {
+  selection: ExperienceCatalogSelectionResult;
+  lineage: ContextCandidateLineage;
+} {
+  const selection = selectExperienceCatalogArm(params);
+  if (!selection.formattedInjection) {
+    return {
+      selection,
+      lineage: recordContextOrchestratorSourceDecision(params.turnId, {
+        sourceId: "sekb-experience-catalog",
+        channel: "memory_pilot",
+        target: "message",
+        reason: "empty",
+      }),
+    };
+  }
+  const authorityVersion = selection.selectedIds
+    .map((id) => `${id}@${selection.selectedVersions[id]}`)
+    .join(",");
+  return {
+    selection,
+    lineage: collectContextOrchestratorCandidate(params.turnId, {
+      authorityObjectId: params.authorityObjectId ?? `sekb:catalog:${params.arm}:${params.checkpointId}`,
+      authorityVersion: authorityVersion || "empty",
+      sourceId: "sekb-experience-catalog",
+      channel: "memory_pilot",
+      target: "message",
+      text: selection.formattedInjection,
+      knowledgePacking: {
+        schema: "KnowledgeCandidatePacking/v2",
+        unitId: `sekb:catalog:${params.arm}:${params.checkpointId}`,
+        citations: selection.selectedItems.map(item => {
+          const snapshot = params.entries.find(entry => entry.principle.principle_id === item.principleId &&
+            entry.ownerSnapshot.source.revision === item.version)!.ownerSnapshot;
+          return { refId: `sekb:${item.principleId}@${item.version}`, sourceRef: structuredClone(snapshot.source),
+            sourceDigest: snapshot.source.sourceDigest, chunkDigest: snapshot.contentDigest,
+            retainedBodyChars: snapshot.content.length, retainedBodyUtf8Bytes: Buffer.byteLength(snapshot.content, "utf8") };
+        }),
+      },
+    }),
+  };
 }

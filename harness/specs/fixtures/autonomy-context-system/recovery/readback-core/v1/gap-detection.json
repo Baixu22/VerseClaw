@@ -1,0 +1,211 @@
+{
+  "schema": "ContextGapRecoveryEvidence/v1",
+  "actor": "codex/context-system-01a2136f",
+  "driven_by": "agent",
+  "observations": [
+    {
+      "detected": {
+        "gaps": [
+          {
+            "taskNodeId": "f7f99ab1-e2e3-44cb-bb4f-cfc964aa930d",
+            "reason": "invalid_ref",
+            "resourceId": "missing-resource-c05",
+            "selector": "missing-selector-c05",
+            "checksum": null,
+            "gapId": "gap_cfda13bff0c6bf66d0029a81a05b9888c4a4f9233733d8d0e261ede47193ef4a"
+          }
+        ],
+        "detectionBasis": "declared-owner-references",
+        "unassessedLosses": "unknown",
+        "recovery": {
+          "ok": false,
+          "projection": {
+            "resourceMap": [
+              {
+                "resourceId": "project_rule:agents@v1",
+                "kind": "project_rule",
+                "title": "AGENTS.md",
+                "purpose": "AGENTS.md",
+                "triggerHints": [
+                  "rule:agents.corepack-pnpm",
+                  "rule:agents.no-parallel-truth"
+                ],
+                "compactViewAvailable": true
+              },
+              {
+                "resourceId": "project_rule:context-runtime-kit-boundary@v1",
+                "kind": "project_rule",
+                "title": "Context Runtime Kit Boundary",
+                "purpose": "Context Runtime Kit Boundary",
+                "triggerHints": [
+                  "rule:context-runtime-boundary.hard-claim-evidence",
+                  "rule:context-runtime-boundary.shadow-first"
+                ],
+                "compactViewAvailable": true
+              },
+              {
+                "resourceId": "skill:context-runtime-kit@v1",
+                "kind": "skill",
+                "title": "Context Runtime Kit Skill",
+                "purpose": "Build verifiable context resources and selectors.",
+                "triggerHints": [
+                  "compact recovery",
+                  "context runtime",
+                  "selector evidence"
+                ],
+                "compactViewAvailable": false
+              },
+              {
+                "resourceId": "toolset:local.shell@v1",
+                "kind": "toolset",
+                "title": "Local shell tools",
+                "purpose": "Local shell tools",
+                "triggerHints": [
+                  "schema:tool.run_shell.field.command.type",
+                  "schema:tool.run_shell.field.cwd.default",
+                  "schema:tool.run_shell.field.cwd.nullable",
+                  "schema:tool.run_shell.field.cwd.type",
+                  "schema:tool.run_shell.field.mode.default",
+                  "schema:tool.run_shell.field.mode.enum",
+                  "schema:tool.run_shell.field.mode.type",
+                  "schema:tool.run_shell.permission"
+                ],
+                "compactViewAvailable": true
+              }
+            ],
+            "requiredSelectors": [
+              {
+                "resourceId": "missing-resource-c05",
+                "selector": "missing-selector-c05",
+                "kind": "toolset"
+              },
+              {
+                "resourceId": "missing-resource-c05",
+                "selector": "missing-selector-c05",
+                "kind": "toolset"
+              }
+            ],
+            "resolvedChunks": [],
+            "unverifiedClaims": [],
+            "blockers": [],
+            "failedAttemptsToAvoid": [],
+            "nextAction": "Read missing selector",
+            "missingReferenceDiagnostics": [
+              {
+                "status": "invalid_ref",
+                "resourceId": "missing-resource-c05",
+                "selector": "missing-selector-c05",
+                "message": "Invalid resource id: missing-resource-c05"
+              },
+              {
+                "status": "invalid_ref",
+                "resourceId": "missing-resource-c05",
+                "selector": "missing-selector-c05",
+                "message": "Invalid resource id: missing-resource-c05"
+              }
+            ],
+            "staleReferenceDiagnostics": []
+          },
+          "diagnostics": [
+            {
+              "status": "invalid_ref",
+              "resourceId": "missing-resource-c05",
+              "selector": "missing-selector-c05",
+              "message": "Invalid resource id: missing-resource-c05"
+            },
+            {
+              "status": "invalid_ref",
+              "resourceId": "missing-resource-c05",
+              "selector": "missing-selector-c05",
+              "message": "Invalid resource id: missing-resource-c05"
+            }
+          ],
+          "rollback": {
+            "available": false,
+            "strategy": "unimplemented",
+            "reason": "no_executor_wired"
+          }
+        }
+      },
+      "undeclared": {
+        "gaps": [],
+        "detectionBasis": "declared-owner-references",
+        "unassessedLosses": "unknown",
+        "recovery": {
+          "ok": true,
+          "projection": {
+            "resourceMap": [
+              {
+                "resourceId": "project_rule:agents@v1",
+                "kind": "project_rule",
+                "title": "AGENTS.md",
+                "purpose": "AGENTS.md",
+                "triggerHints": [
+                  "rule:agents.corepack-pnpm",
+                  "rule:agents.no-parallel-truth"
+                ],
+                "compactViewAvailable": true
+              },
+              {
+                "resourceId": "project_rule:context-runtime-kit-boundary@v1",
+                "kind": "project_rule",
+                "title": "Context Runtime Kit Boundary",
+                "purpose": "Context Runtime Kit Boundary",
+                "triggerHints": [
+                  "rule:context-runtime-boundary.hard-claim-evidence",
+                  "rule:context-runtime-boundary.shadow-first"
+                ],
+                "compactViewAvailable": true
+              },
+              {
+                "resourceId": "skill:context-runtime-kit@v1",
+                "kind": "skill",
+                "title": "Context Runtime Kit Skill",
+                "purpose": "Build verifiable context resources and selectors.",
+                "triggerHints": [
+                  "compact recovery",
+                  "context runtime",
+                  "selector evidence"
+                ],
+                "compactViewAvailable": false
+              },
+              {
+                "resourceId": "toolset:local.shell@v1",
+                "kind": "toolset",
+                "title": "Local shell tools",
+                "purpose": "Local shell tools",
+                "triggerHints": [
+                  "schema:tool.run_shell.field.command.type",
+                  "schema:tool.run_shell.field.cwd.default",
+                  "schema:tool.run_shell.field.cwd.nullable",
+                  "schema:tool.run_shell.field.cwd.type",
+                  "schema:tool.run_shell.field.mode.default",
+                  "schema:tool.run_shell.field.mode.enum",
+                  "schema:tool.run_shell.field.mode.type",
+                  "schema:tool.run_shell.permission"
+                ],
+                "compactViewAvailable": true
+              }
+            ],
+            "requiredSelectors": [],
+            "resolvedChunks": [],
+            "unverifiedClaims": [],
+            "blockers": [],
+            "failedAttemptsToAvoid": [],
+            "nextAction": "Read missing selector",
+            "missingReferenceDiagnostics": [],
+            "staleReferenceDiagnostics": []
+          },
+          "diagnostics": [],
+          "rollback": {
+            "available": false,
+            "strategy": "unimplemented",
+            "reason": "no_executor_wired"
+          }
+        }
+      }
+    }
+  ],
+  "productProviderCalls": 0,
+  "measurementBasis": "production-functions-and-original-TaskSystem-SQLite"
+}

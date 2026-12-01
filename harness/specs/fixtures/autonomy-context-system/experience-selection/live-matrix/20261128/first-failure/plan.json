@@ -1,0 +1,133 @@
+{
+  "schema": "ExperienceLiveMatrixPlan/v1",
+  "id": "experience-live-1795845480457",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-live-matrix",
+  "endpoint": "http://127.0.0.1:3065/v1",
+  "model": "space-bunny",
+  "candidate": {
+    "commit": "1e7b62998db4c5d008a0cf5fe05d4749a94966e7",
+    "files": {
+      "README.ja-JP.md": "373722a2760d0e4c35d959851b685e6be3298c06bec4bc4c387386ac11adbe66",
+      "README.md": "871e6435f3e0dc690e1e7ab27450e29426d771471deebd18f0b7f8ff986f187a",
+      "README.ru-RU.md": "ad88a9e009aa7f2d3afca7228ba042436a1bc68289e4c28ff9cf3832a3a367e0",
+      "README.zh-CN.md": "8be2a401b3f452363506b6686d5fe22b1c848805f11a450ca57604ad40426f60",
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75",
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/request-matrix.v1.json": "08cc45808d497f45f5b124522e6ed0b7615e042f186f44072de2f582ceaaaabb",
+      "harness/specs/rules/autonomy-context-system-contract.md": "cb5c7f6f2c66d307affd6a60a7b7f1c966423c55179555526947ccfba18c09b2",
+      "harness/specs/tasks/autonomy-context-c09.md": "d86864f766f3a3d209b978bcbb91dcfa490dde062b915758f8636e681f2fa146",
+      "harness/specs/tasks/autonomy-context-c10.md": "5d0a541038d0ec634403c9a50cd469e64156bfdb7231a866159df85d55721143",
+      "harness/specs/tasks/autonomy-context-c13.md": "bdcca83bab31d48adac3bf0eb9e25e5503890bb0bb59996896eb7f6913f53016",
+      "harness/specs/tasks/autonomy-context-review-fixes.md": "9d43e79915c6fd27f9fa93aa38d9ce600d1f17b34e9be6f9d6c11b6d211db7d4",
+      "openclaw_runtime/package.json": "2b5290a11cedf29305e29625aba32bee478b5fe76e770102cffa77495d3a3f57",
+      "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "fe855b826a9ab30b133a43095a7d429ea3127434891faf540883a05f72e0933b",
+      "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts": "a232b5e0981ade8856b22492b4b1a87c4861cb90f4bffeb8646f74a07b996033",
+      "openclaw_runtime/src/agents/embedded-agent-runner/run.ts": "4f906582eb0f1a20a9236e5cff9b7067fccb29729b456a8ee2296d1109f8f9c6",
+      "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.model-call-usage.ts": "6cb948e96e67cb57815092f5413a9d007c5e1a7ee602a6cc78a8d7cd96c9cd8d",
+      "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.model-diagnostic-events.ts": "35ffdcbcbd9e402306026a94e1f64bbc2cf6836964b5353de6f6bf429d67964b",
+      "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts": "4ff362660daf13502f25e68a8f4c31e5aad5caa8280fb8a51e0dbb12f60af932",
+      "openclaw_runtime/src/agents/embedded-agent-runner/run/params.ts": "514db9ee82302855ea8ee8513c13352a508e7363393f03a107cbecaacf5249fb",
+      "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts": "38f8a7c742b428b141ed5d3dfe75f0dc106d26b39bb32a331a749fd44e2bcb14",
+      "openclaw_runtime/src/agents/openai-transport-stream.ts": "1d83c08e6e522f8d0a9a5367fdaff9f4df90c3ec69fbea8254d970d522fd59b7",
+      "openclaw_runtime/src/agents/provider-spend-budget.ts": "30874d2f74c38dae0ce3a1d89bd97afb846edf2a4592119bc8a622ccc40a5548",
+      "openclaw_runtime/src/agents/provider-transport-fetch.ts": "0240bcfe621e44a52a19dd1a93e47cdf1f3d7a649736312278103be4e7e2ebf5",
+      "openclaw_runtime/src/context-engine/context-final-snapshot.ts": "05e165f6f69b833b1b3a47463e06959d413ac8e71e176bca00ea6d9be76d15bf",
+      "openclaw_runtime/src/context-engine/context-orchestrator.ts": "42133c2233cda35b5e7f7c92ba862135e18239c33aa3ff39021db8b503700ab0",
+      "openclaw_runtime/src/context-engine/experience-request.ts": "d008dd92a0cba60b831330e177ff1da4b70500176411f669d07d22a96fb0ad2e",
+      "openclaw_runtime/src/context-engine/turn-injection-budget.ts": "deda23ba4205ead73771c327a1d47e65b6a00281b214e5d732682ad9a2102fb4",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts": "cd3cb561a8b8135476b7916a4fd333bc5017d729ddff5fe7fccec269767bdc8f",
+      "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "243cdcf9b42db7b7c2ff876be8d9d62241cc56d6f94d8ea01dde84710d213d8c",
+      "openclaw_runtime/src/knowledge/sekb/policy-learning.ts": "4b9bad0d5167b301296fc2780a2d8b5defb148a83f548cf320e053757f359791",
+      "openclaw_runtime/src/knowledge/sekb/types.ts": "752a4e8d747f35e8d7ff9c9e483b14c0d12a471893ed4c23086d2c0a229c0b13",
+      "openclaw_runtime/tsconfig.json": "dbb8054b8049b37abb376173c28c9afdeeea0482a7a2b0bf1ce8ac242d3cd971",
+      "package.json": "ab70f4c808e614b146d309980ba8649c11a79be609851c2ad04d8597ec7d20a6",
+      "pnpm-lock.yaml": "9a36ae57be4028d929b42b1461c67f3913fccdfb8e30c0bfe24b9379afab1ac4",
+      "scripts/autonomy-context-experiment.mts": "6d9d8063960f4e6fd30e99c5289e089441cd30db5a6cff3ca15326190a5b21e5",
+      "scripts/autonomy-context-policy-learning.mts": "d1ffdaed489894e7ae5af2b0b9b3e1df3340b112ea7fa3d0b7e2a59975329510",
+      "scripts/experience-live-case.mts": "7f5f72f6bd3ee845e2bc50ce237382fb7bfeafe48ddd7f32fc8f1d60e1b6583b",
+      "scripts/lib/experience-live-evidence.mjs": "d03ffe3b0da92aca1b11a1cdeb3daab003080b9af954982f139c14dbe4a8257f",
+      "scripts/lib/rsi-candidate-evolution-policy.d.mts": "59dcdc9c0fb0c40d9fae5568572c9200e3311ee58391938853a4a5f25a9635a6",
+      "scripts/lib/rsi-candidate-evolution-policy.mjs": "6034a8bdd7c9363cd9a4ebbe692c65583596658c92a341d9e3add858cfe90c83",
+      "scripts/lib/rsi-candidate-evolution.d.mts": "1456f8ca4afc2492bbdf886b1904110080d7fbf75410796fef174c773e1fd71b",
+      "scripts/lib/rsi-candidate-evolution.mjs": "124b889bddb733529df13b8ff96e25f4cf89475eaa68ce96f65561f37814b8a8",
+      "scripts/rsi-adoption-export.mjs": "5f846f95690ca938140037a41d24ed950138795b831abfcc703a9b30fda4b173",
+      "scripts/run-experience-live-matrix.mjs": "6b501f0d05bec0190daf7403e4b7bb5fa7a24608b0680c1aea9e8b1441a02b1a",
+      "scripts/run-experience-request-matrix.mjs": "097acfbbe8d63e2a4cd99b0d5c74dd31d09cb1dcc0240e039e356d18e53a765e",
+      "shared/autonomy-context-experiment.ts": "310f5b398b33abedb0e9863f7b3e55639042ee01f1f83df33f908a391eb1e7cc",
+      "shared/task-system/runtime.ts": "f146c044f3de9b1ead8920984b33fafbcca66389271296e2af24d0e26202b85f",
+      "shared/task-system/store.ts": "ef5c02f1678d9c31daca8c3a31fcfd251c6487678cecdf07ff9e64484b00f5b4",
+      "shared/task-system/trace.ts": "37b8a612874c3e7ef5060657930627e257de627fa6a76d0f8678fb632ff39271",
+      "tests/unit/autonomy-context-experience-catalog-runtime.test.ts": "0b5d96c9536d59479d6bb821f2f344e8f1b7b8c497977c80edadf085ac3f8413",
+      "tests/unit/autonomy-context-experience-request.test.ts": "e9aa854ff3ccb6ade839d8189c28a530af98547d1ea04c87ab49ddde0c2491f9",
+      "tests/unit/autonomy-context-paired-behavior.test.ts": "b41a9860eb09bfd99289a268be64ff4e646243018001d16adf380a44d90503c0",
+      "tests/unit/autonomy-context-policy-learning.test.ts": "bceac9d92f7055fb467e719ef908b29d53e481cd97446643962ad8fe957b00b2",
+      "tests/unit/experience-live-evidence.test.ts": "11d5ddd2334231c688c98390dec681f3a4c629cd8fdeabb87934e02940473ba8",
+      "tests/unit/experience-request-matrix.test.ts": "a59f2aa8d22ff7a752191ae35f67793924c5185a385e32768f8242b8a1498b3d"
+    },
+    "digest": "109c7fd92b4dc48462f40accec777d97731cb42108a2902d1f1f699773403016"
+  },
+  "authorization": {
+    "resource": "owner-supplied-endpoint-and-model",
+    "boundedExecutionPlanBy": "agent"
+  },
+  "sampleDigest": "sha256:05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "split": "development",
+  "scenarios": [
+    {
+      "id": "initial-none",
+      "checkpoint": "initial-import",
+      "arm": "no-experience"
+    },
+    {
+      "id": "initial-full",
+      "checkpoint": "initial-import",
+      "arm": "full-compliant"
+    },
+    {
+      "id": "initial-conditional",
+      "checkpoint": "initial-import",
+      "arm": "conditional"
+    },
+    {
+      "id": "initial-random",
+      "checkpoint": "initial-import",
+      "arm": "random-matched"
+    },
+    {
+      "id": "revised-none",
+      "checkpoint": "after-advice-revision",
+      "arm": "no-experience"
+    },
+    {
+      "id": "revised-full",
+      "checkpoint": "after-advice-revision",
+      "arm": "full-compliant"
+    },
+    {
+      "id": "revised-conditional",
+      "checkpoint": "after-advice-revision",
+      "arm": "conditional"
+    },
+    {
+      "id": "revised-random",
+      "checkpoint": "after-advice-revision",
+      "arm": "random-matched"
+    }
+  ],
+  "catalog": {
+    "seed": "tf1001-request-matrix-v1",
+    "tokenBudget": 1024,
+    "smallDirectoryItems": 2
+  },
+  "budget": {
+    "maxCallsPerCase": 4,
+    "maxCalls": 32,
+    "maxInputBytes": 65536,
+    "maxOutputTokens": 1024,
+    "maxCaseTokens": 266240,
+    "maxTotalTokens": 2129920,
+    "maxCaseWallMs": 480000,
+    "automaticUpstreamRetries": 0
+  },
+  "systemPrompt": "Complete the invoice task from the supplied data. Commit your computed result with write_ledger. Optional experiences may help only when their conditions apply. If you use an experience, record its adoption with its exact Identity and the actual operation tool call ID. Do not invent an adoption. Finish after committing the result and any applicable attribution."
+}

@@ -1,0 +1,31 @@
+{
+  "schema": "ContextModelCallIndependentAcceptance/v1",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "decision": "accepted-development",
+  "packageDecision": "accepted-evidence-package",
+  "candidateSourceCommit": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+  "formalTaskGraphCompletion": "pending-TF0950-integration",
+  "reports": [
+    {
+      "path": "c06-final-independent-source-r2.txt",
+      "sha256": "63c577aea679726d501a4f151cbbeba5b76b4ba8444482ea1188c36b1393f256"
+    },
+    {
+      "path": "c06-final-receipt-precheck-r1.txt",
+      "sha256": "493b2df41761586988ad9ccc53ed19b0474dd89becc3a3afff929a89dc6e990b"
+    },
+    {
+      "path": "c06-final-independent-acceptance-r1.txt",
+      "sha256": "9e87e0a47a563a2344cf4283761d4d9fd696c355b97035193952d6b93d017680"
+    },
+    {
+      "path": "c06-harness-baseline-addendum-r1.txt",
+      "sha256": "c87fef95529b911416a5906116f4904aea75dfdad2f229d80ad812b514a6def1"
+    },
+    {
+      "path": "c06-package-independent-acceptance-r1.txt",
+      "sha256": "b6f1e4f798fa5e842b8c5e709958a0dc6343b786461ef9d81880c907695979a8"
+    }
+  ]
+}

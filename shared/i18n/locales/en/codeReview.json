@@ -68,6 +68,8 @@
     "repositoryPlaceholder": "hello-world",
     "number": "PR number",
     "numberPlaceholder": "42",
+    "numberDecrease": "Decrease PR number",
+    "numberIncrease": "Increase PR number",
     "read": "Read pull request",
     "loading": "Reading remote evidence...",
     "empty": "Enter a GitHub repository and pull request number to inspect bounded, read-only evidence.",

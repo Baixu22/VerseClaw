@@ -233,6 +233,8 @@ export type SessionExecutionMigrationState = {
 };
 
 export type SessionEntry = {
+  /** Only the restore owner extends this chain; a reset/fork generation invalidates it. */
+  referenceRestoreLineage?: { generation: string; previousGenerations: string[] };
   /** Durable execution-environment migration gate read by task/model entry points. */
   executionMigration?: SessionExecutionMigrationState;
   /**

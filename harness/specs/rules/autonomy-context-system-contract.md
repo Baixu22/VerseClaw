@@ -15,10 +15,17 @@ appliesTo:
 - 复用 SemanticAtom 与原 owner 状态。confirmed、verified、agent_approved、stale、superseded、unknown 和生命周期状态分别解释；压缩和接力不得把假设、否定、临时要求或未结算效果改成另一语义。
 - 受控编辑绑定 operationId、base revision/digest、source pins 与执行侧提供的完整 scope。旧版本、跨 scope、同 ID 异 payload、撤销来源、未解析 selector、半写入和 tool-call 配对破坏在发布前拒绝。
 - offload 先归档并重新校验，再改变活跃投影。原 transcript、源文件和历史回执由原 owner 保留；摘要不能成为源事实的唯一副本。
+- 上下文编辑在归档准备后、提交事务内重新读取原owner；执行时的任务凭据与修订必须匹配派发身份。幂等回执、notes和投影版本由同一SQLite事务保存；版本容量满时拒绝新写并保留已有引用。
 - 结果分别记录 accepted、appliedRevision、effectiveFromModelCall 和 wireObserved。没有实际传输证据的 backend 只能报告对应投影状态。
+- 显式工作视图试点沿原Task准入初始化Workspace权限版本；原Workspace文件与Task提交屏障覆盖编辑发布及物理发送检查。提交时的权限版本随原revision读取，撤销后重新授权不能为旧revision改签。常规关闭路径不读取额外配置或初始化权限版本；会话活动时间不参与权限摘要。
 - 多个 message_replacement 候选必须有确定的互斥和优先级，不能最后写入静默覆盖；任务合同后置恢复仍须进入最终请求核算。
 - 模型编辑只进入自己的 notes 和获准的 observation/derived 投影；外部内容保持原信任等级，不能变成 system 指令、持久接受事实或新授权。
 - 经验消费保留 condition/action、来源版本、适用 scope、有效期和抑制条件。exposure、citation、adoption、operational outcome 与独立任务 grade 分开；检索或自述不证明收益。
+- 经验目录的提供回执记录桥接入口提交的条目，最终选中集合从实际保留的完整来源 pin 派生。物理发送前拒绝且零请求为确定未暴露；缺传输回执保留 unknown。发送校验只检查最终保留的版本。
+- 冷却仅作用于可选程序经验，关闭时跳过机会历史。已见机会引用由原SEKB owner保存，按回执绑定的执行顺序重建；未知记录暂缓投影，后续完整窗口可解除暂缓。事实、偏好、权限、硬约束、pinned及critical条目由原owner控制，正文与生命周期不因冷却改变。
+- 启用冷却的真实目录请求由原请求观察器自动记录适用条件和最终选择；空投影也保留条件观察。机会顺序由SEKB SQLite事务分配，重放同请求去重，关闭策略不写机会记录。
+- 条件经验的筛选、确认和迁移封存核对原SQLite候选及来源版本。重新计算摘要不能接受改写的条件、行动或反例；确认重试保留原生命周期和累计计数。训练、开发和已消费留出按输入、原任务、任务族与共同来源隔离。
+- 配对分析从原Task完整调用、工具操作和唯一运行区间派生结果与成本；跨试次复用owner调用拒绝，来源不明、漏记和未结算传播unknown。墙钟覆盖工具和等待，不能用模型调用耗时之和代替。计划回读重新验证单因素约束与原冻结统计门槛。
 - fork、handoff、负责人换代、restart 与任务 revision 改变时重新读取 owner；继承引用不继承 writer、权限或资源 lease。
 - native context/compaction 由 effective backend capability 决定，缺失能力不回退为双重压缩或虚假应用。
 - 整理、搜索、摘要、回读和失败重试消耗原任务预算；未知成本不能记零。缓存优化不得延迟约束修订、权限撤销或硬容量拒绝。

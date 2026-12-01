@@ -4,6 +4,8 @@ import type { KnowledgeAnswerMode } from '@shared/knowledge/answer';
 import { hostApi } from '@/lib/host-api';
 import { hostEvents } from '@/lib/host-events';
 import { errorMessageFrom } from '@/lib/user-error';
+import { AppError } from '@/lib/error-model';
+import i18n from '@/i18n';
 import type { KnowledgeLibrarianGroundedAnswer } from '@/lib/knowledge-librarian';
 import type { KnowledgeChatContext } from '../Chat/KnowledgeChat';
 import { conversationKey, readConversation, updateConversation } from './knowledge-conversations';
@@ -66,6 +68,7 @@ export function startKnowledgeQuestion({
       const history = (previous?.messages ?? []).slice(-8).flatMap(message => message.role === 'system'
         ? [] : [{ role: message.role, content: message.content }]);
       const result = await hostApi.knowledge.answerFromSourceSet({
+        target: context.target,
         requestId, question, sourceRefs: context.sourceRefs ?? [], synthesis: true, history, answerMode: mode,
         ...(workspaceId ? { workspaceId } : {}),
         ...(context.sourceSetId ? { sourceSetId: context.sourceSetId } : {}),
@@ -75,7 +78,7 @@ export function startKnowledgeQuestion({
         corpus: isExperienceSourceRef(source.citation?.sourceRef) ? 'all' as const : isMemorySourceRef(source.citation?.sourceRef) ? 'memory' as const : 'wiki' as const,
         answerCitation: result.claims?.flatMap(claim => claim.citations).find(citation => citation.sourceId === source.citation?.refId) }));
       const grounded: KnowledgeLibrarianGroundedAnswer = {
-        question, answer: result.answer, sources, unknowns: result.unknowns,
+        question, answer: result.answer, sources, unknowns: result.unknowns, temporaryExcerpt: result.temporaryExcerpt,
         suggestions: result.suggestedNextActions, nextActions: result.suggestedNextActions,
         groundingStatus: result.groundingStatus, answerMode: result.answerMode ?? mode,
         claims: result.claims,
@@ -100,7 +103,8 @@ export function startKnowledgeQuestion({
       });
       return { phase, error };
     } catch (reason) {
-      const error = errorMessageFrom(reason);
+      const error = reason instanceof AppError && reason.details?.backendCode === 'KNOWLEDGE_TARGET_UNAVAILABLE'
+        ? i18n.t('knowledge:questionTarget.unavailable') : errorMessageFrom(reason);
       requests.delete(key);
       update({ phase: 'failed', error });
       return { phase: 'failed' as const, error };

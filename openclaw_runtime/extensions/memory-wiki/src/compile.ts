@@ -359,7 +359,7 @@ async function collectMarkdownFiles(rootDir: string, relativeDir: string): Promi
     .toSorted((left, right) => left.localeCompare(right));
 }
 
-async function readPageSummaries(rootDir: string): Promise<WikiPageSummary[]> {
+export async function readPageSummaries(rootDir: string): Promise<WikiPageSummary[]> {
   const filePaths = (
     await Promise.all(COMPILE_PAGE_GROUPS.map((group) => collectMarkdownFiles(rootDir, group.dir)))
   ).flat();
@@ -1099,7 +1099,7 @@ type AgentDigestClaimHealthSummary = {
   missingEvidence: number;
 };
 
-type AgentDigestContradictionCluster = {
+export type AgentDigestContradictionCluster = {
   key: string;
   label: string;
   kind: "claim-id" | "page-note";
@@ -1420,6 +1420,36 @@ export async function compileMemoryWikiVault(
     pages,
     claimCount: pages.reduce((total, page) => total + page.claims.length, 0),
     updatedFiles,
+  };
+}
+
+export async function previewMemoryWikiCompile(config: ResolvedMemoryWikiConfig) {
+  const rootDir = config.vault.path;
+  await fs.access(rootDir);
+  const pages = await readPageSummaries(rootDir);
+  const checkedAt = new Date();
+  const freshnessReports = [
+    ...pages.flatMap((page) => {
+      const freshness = assessPageFreshness(page, checkedAt);
+      return freshness.level === "stale"
+        ? [{ pageId: page.id, pagePath: page.relativePath, pageTitle: page.title, reason: freshness.reason, lastUpdated: page.updatedAt }]
+        : [];
+    }),
+    ...collectWikiClaimHealth(pages, checkedAt).flatMap((claim) => (
+      claim.freshness.level === "stale"
+        ? [{ pageId: claim.pageId, pagePath: claim.pagePath, pageTitle: claim.pageTitle, reason: claim.freshness.reason, claimId: claim.claimId }]
+        : []
+    )),
+  ];
+  const pageCounts = buildPageCounts(pages);
+  return {
+    vaultRoot: rootDir,
+    pageCounts,
+    pages,
+    claimCount: pages.reduce((total, page) => total + page.claims.length, 0),
+    updatedFiles: [],
+    contradictionClusters: buildAgentDigestContradictionClusters(pages),
+    freshnessReports,
   };
 }
 

@@ -1,0 +1,30 @@
+{
+  "schema": "TF1000TF1001Verification/v1",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-01a21c8d",
+  "candidate": {
+    "commit": "3e5148024ffbd158ba7121b8767088170d186a30",
+    "tree": "03a03d3459155b24f3387c841aaf1425c1474a06",
+    "dirty": false
+  },
+  "sourceUnchanged": true,
+  "passed": true,
+  "memoryControl": {
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "1800MiB",
+    "GOGC": "20"
+  },
+  "steps": [
+    {
+      "name": "types",
+      "args": [
+        "node_modules/@typescript/native-preview/bin/tsgo.js",
+        "--project",
+        "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\tsconfig.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

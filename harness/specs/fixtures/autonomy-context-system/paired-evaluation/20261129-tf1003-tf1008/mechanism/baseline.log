@@ -1,0 +1,25 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "sourceMode": "frozen-git-candidate",
+  "sourceCandidate": "5e8c2e2861bb87d33149a2a284430fe204bb1f63",
+  "verifiedFiles": 62,
+  "reportMode": "historical-replay",
+  "changedRows": [],
+  "families": 15,
+  "executedRows": 60,
+  "semanticDigest": "aa52aa4acbd3c2e3f296f88284e5ed7322538a217380e8109e1906d50bd6751b",
+  "gradeCounts": {
+    "current": {
+      "pass": 24,
+      "fail": 6,
+      "unknown": 0
+    },
+    "simple-masking": {
+      "pass": 24,
+      "fail": 6,
+      "unknown": 0
+    }
+  },
+  "liveProviderCalls": 0
+}

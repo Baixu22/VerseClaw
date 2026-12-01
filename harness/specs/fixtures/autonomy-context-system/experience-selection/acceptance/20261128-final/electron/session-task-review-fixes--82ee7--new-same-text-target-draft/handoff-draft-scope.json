@@ -1,0 +1,334 @@
+{
+  "driven_by": "agent",
+  "actor": "session-task-fixes-electron",
+  "provider": "local-scripted",
+  "editTarget": true,
+  "remount": true,
+  "stayTarget": false,
+  "status": "passed",
+  "ownerDraftAfterManualClear": "Owner draft after manual clearing",
+  "targetSessionKey": "agent:main:session-1795872657434-85bdd26b-41e",
+  "selectedSessionKey": "agent:main:dashboard:32f8641c-6172-418c-9ade-edc2ddaa85dc",
+  "targetDraft": "Owner draft after manual clearing",
+  "history": {
+    "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e",
+    "sessionId": "b3eb683d-074e-48fd-bf01-38eefb06ed8c",
+    "messages": [
+      {
+        "role": "user",
+        "content": "REVIEW-HANDOFF-SCOPE: continue the recorded source",
+        "timestamp": 1795872657897,
+        "idempotencyKey": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0:user",
+        "__openclaw": {
+          "id": "c8e94f29",
+          "recordTimestampMs": 1795872658381,
+          "seq": 1
+        }
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "text",
+            "text": "HANDOFF-TARGET-ANSWER-FINISHED"
+          }
+        ],
+        "api": "openai-completions",
+        "provider": "custom-sessionc",
+        "model": "mock-coder",
+        "usage": {
+          "input": 120,
+          "output": 30,
+          "totalTokens": 150,
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "total": 0
+          }
+        },
+        "stopReason": "stop",
+        "timestamp": 1795872658403,
+        "__openclaw": {
+          "id": "0e724a9d",
+          "recordTimestampMs": 1795872658417,
+          "seq": 2
+        }
+      }
+    ],
+    "defaults": {
+      "modelProvider": "custom-sessionc",
+      "model": "mock-coder",
+      "contextTokens": 128000,
+      "thinkingLevels": [
+        {
+          "id": "off",
+          "label": "off"
+        },
+        {
+          "id": "minimal",
+          "label": "minimal"
+        },
+        {
+          "id": "low",
+          "label": "low"
+        },
+        {
+          "id": "medium",
+          "label": "medium"
+        },
+        {
+          "id": "high",
+          "label": "high"
+        }
+      ],
+      "thinkingOptions": [
+        "off",
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "thinkingDefault": "medium"
+    },
+    "sessionInfo": {
+      "key": "agent:main:session-1795872657434-85bdd26b-41e",
+      "kind": "direct",
+      "displayName": "Verse Claw",
+      "chatType": "direct",
+      "origin": {
+        "label": "Verse Claw",
+        "provider": "webchat",
+        "surface": "webchat",
+        "chatType": "direct"
+      },
+      "updatedAt": 1795872658576,
+      "sessionId": "b3eb683d-074e-48fd-bf01-38eefb06ed8c",
+      "systemSent": true,
+      "abortedLastRun": false,
+      "thinkingLevels": [
+        {
+          "id": "off",
+          "label": "off"
+        },
+        {
+          "id": "minimal",
+          "label": "minimal"
+        },
+        {
+          "id": "low",
+          "label": "low"
+        },
+        {
+          "id": "medium",
+          "label": "medium"
+        },
+        {
+          "id": "high",
+          "label": "high"
+        }
+      ],
+      "thinkingOptions": [
+        "off",
+        "minimal",
+        "low",
+        "medium",
+        "high"
+      ],
+      "thinkingDefault": "medium",
+      "inputTokens": 120,
+      "outputTokens": 30,
+      "totalTokens": 120,
+      "totalTokensFresh": true,
+      "estimatedCostUsd": 0,
+      "status": "done",
+      "startedAt": 1795872658354,
+      "endedAt": 1795872658448,
+      "runtimeMs": 94,
+      "parentSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+      "modelProvider": "custom-sessionc",
+      "model": "mock-coder",
+      "agentRuntime": {
+        "id": "auto",
+        "source": "implicit"
+      },
+      "contextTokens": 128000,
+      "deliveryContext": {
+        "channel": "webchat"
+      },
+      "lastChannel": "webchat",
+      "hasActiveRun": false
+    },
+    "thinkingLevel": "medium"
+  },
+  "providerLog": [
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:30 GMT+8] Sender (untrusted metadata):\n``",
+      "toolResults": {},
+      "issued": "text:HANDOFF-SCOPE-ANSWER-FINISHED"
+    },
+    {
+      "model": "mock-coder",
+      "turn": "[Sat 2026-11-28 21:30 GMT+8] Sender (untrusted metadata):\n``",
+      "toolResults": {},
+      "issued": "text:HANDOFF-TARGET-ANSWER-FINISHED"
+    }
+  ],
+  "responses": [
+    {
+      "id": "0f281143-806b-49b0-9ecb-994c3a1b5787",
+      "ok": true,
+      "data": {
+        "success": true,
+        "operation": {
+          "id": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "workspaceId": "review-handoff-scope",
+          "agentId": "main",
+          "sourceSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "sourceGeneration": "6ed09396-04cd-4bff-b7bd-bcaebf4ddcbf",
+          "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e",
+          "sessionGeneration": "b3eb683d-074e-48fd-bf01-38eefb06ed8c",
+          "draftInput": "REVIEW-HANDOFF-SCOPE: continue the recorded source",
+          "draftDigest": "76e0e6b83bed48af6a350129ab2d1206e68ec429339c75952116a4b17e8c5b83",
+          "firstSendIdempotencyKey": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "phase": "ready",
+          "handoffDepth": 1,
+          "handoffRootSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "rootHandoffId": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "createdAt": "2026-11-28T13:30:57.434Z",
+          "updatedAt": "2026-11-28T13:30:57.616Z"
+        }
+      }
+    },
+    {
+      "id": "4ca30af7-0fe2-466f-9025-c4cc266c8a97",
+      "ok": true,
+      "data": {
+        "success": true,
+        "operation": {
+          "id": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "workspaceId": "review-handoff-scope",
+          "agentId": "main",
+          "sourceSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "sourceGeneration": "6ed09396-04cd-4bff-b7bd-bcaebf4ddcbf",
+          "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e",
+          "sessionGeneration": "b3eb683d-074e-48fd-bf01-38eefb06ed8c",
+          "draftInput": "REVIEW-HANDOFF-SCOPE: continue the recorded source",
+          "draftDigest": "76e0e6b83bed48af6a350129ab2d1206e68ec429339c75952116a4b17e8c5b83",
+          "firstSendIdempotencyKey": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "phase": "accepted",
+          "handoffDepth": 1,
+          "handoffRootSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "rootHandoffId": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "createdAt": "2026-11-28T13:30:57.434Z",
+          "updatedAt": "2026-11-28T13:30:58.006Z",
+          "firstSendRequestDigest": "7e32a9a1d40703bda2abc2e445c9b1ffe21acfe091a7d54d9c6de7dd4137cff1",
+          "error": null,
+          "receipt": {
+            "source": "gateway-ack",
+            "run": {
+              "runId": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+              "scope": {
+                "workspaceId": "review-handoff-scope",
+                "projectId": "review-handoff-scope",
+                "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "af0a8b99-2f30-4d86-94a5-f49d76407d2e",
+      "ok": true,
+      "data": {
+        "success": true,
+        "operation": {
+          "id": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "workspaceId": "review-handoff-scope",
+          "agentId": "main",
+          "sourceSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "sourceGeneration": "6ed09396-04cd-4bff-b7bd-bcaebf4ddcbf",
+          "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e",
+          "sessionGeneration": "b3eb683d-074e-48fd-bf01-38eefb06ed8c",
+          "draftInput": "REVIEW-HANDOFF-SCOPE: continue the recorded source",
+          "draftDigest": "76e0e6b83bed48af6a350129ab2d1206e68ec429339c75952116a4b17e8c5b83",
+          "firstSendIdempotencyKey": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "phase": "sent",
+          "handoffDepth": 1,
+          "handoffRootSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "rootHandoffId": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "createdAt": "2026-11-28T13:30:57.434Z",
+          "updatedAt": "2026-11-28T13:30:58.476Z",
+          "firstSendRequestDigest": "7e32a9a1d40703bda2abc2e445c9b1ffe21acfe091a7d54d9c6de7dd4137cff1",
+          "error": null,
+          "receipt": {
+            "source": "transcript",
+            "run": {
+              "runId": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+              "scope": {
+                "workspaceId": "review-handoff-scope",
+                "projectId": "review-handoff-scope",
+                "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "35903cb6-08dd-4b76-ac5d-78fc428bda9c",
+      "ok": true,
+      "data": {
+        "success": true,
+        "operation": null
+      }
+    },
+    {
+      "id": "0cc4aeb5-4c18-4d3e-af2a-932d5a702a05",
+      "ok": true,
+      "data": {
+        "success": true,
+        "operation": null
+      }
+    },
+    {
+      "id": "02b9ad17-dce5-409c-b485-77fc2ea700d5",
+      "ok": true,
+      "data": {
+        "success": true,
+        "operation": {
+          "id": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "workspaceId": "review-handoff-scope",
+          "agentId": "main",
+          "sourceSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "sourceGeneration": "6ed09396-04cd-4bff-b7bd-bcaebf4ddcbf",
+          "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e",
+          "sessionGeneration": "b3eb683d-074e-48fd-bf01-38eefb06ed8c",
+          "draftInput": "REVIEW-HANDOFF-SCOPE: continue the recorded source",
+          "draftDigest": "76e0e6b83bed48af6a350129ab2d1206e68ec429339c75952116a4b17e8c5b83",
+          "firstSendIdempotencyKey": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "phase": "sent",
+          "handoffDepth": 1,
+          "handoffRootSessionKey": "agent:main:session-1795872641352-reviewhandoffscope",
+          "rootHandoffId": "85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+          "createdAt": "2026-11-28T13:30:57.434Z",
+          "updatedAt": "2026-11-28T13:30:58.476Z",
+          "firstSendRequestDigest": "7e32a9a1d40703bda2abc2e445c9b1ffe21acfe091a7d54d9c6de7dd4137cff1",
+          "error": null,
+          "receipt": {
+            "source": "transcript",
+            "run": {
+              "runId": "handoff-first:85bdd26b-41ef-4dd3-8796-4ac6a1ceadb0",
+              "scope": {
+                "workspaceId": "review-handoff-scope",
+                "projectId": "review-handoff-scope",
+                "sessionKey": "agent:main:session-1795872657434-85bdd26b-41e"
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

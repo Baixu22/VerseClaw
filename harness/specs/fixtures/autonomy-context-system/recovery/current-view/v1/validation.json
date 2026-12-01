@@ -1,0 +1,3783 @@
+{
+  "actor": "codex/context-relay-01a21bcc",
+  "driven_by": "agent",
+  "candidateBase": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+  "candidateSourceCommit": "c29df73ef162f4e2d4c8e3a8dbc783588839c04f",
+  "schema": "CurrentViewValidation/v1",
+  "status": "development-verified-pending-C03",
+  "node": "TF-1010",
+  "testCount": 69,
+  "currentViewScenarios": 21,
+  "commands": [
+    {
+      "tag": "unit-r3",
+      "plan": "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r3-plan.json",
+      "planSha256": "f6a4f00f586ebdb0eb9beef894b748f70adfee4f02d82e1c3706af326708f1a5",
+      "record": {
+        "schema": "ContextNodeCommands/v1",
+        "driven_by": "agent",
+        "actor": "codex/context-relay-01a21bcc",
+        "startedAt": 1795765279.992782,
+        "planSha256": "f6a4f00f586ebdb0eb9beef894b748f70adfee4f02d82e1c3706af326708f1a5",
+        "commands": [
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "node_modules/vitest/vitest.mjs",
+              "run",
+              "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "tests/unit/context-folding-expand.test.ts",
+              "tests/unit/context-archive-recall.test.ts",
+              "tests/unit/autonomy-context-maintenance.test.ts",
+              "--pool=forks",
+              "--maxWorkers=1",
+              "--no-file-parallelism",
+              "--reporter=json",
+              "--outputFile=D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r3\\vitest.json"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 228.00608015060425,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r3-commands.json.0.stdout.log",
+            "stdoutSha256": "3fb9642764358a35fb62950624fd3330e857954d2ca9258bb047087b15b097d0",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r3-commands.json.0.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "candidate": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "exitCode": 0,
+        "candidateAfter": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "sourceUnchanged": true,
+        "endedAt": 1795765508.9884005
+      },
+      "resourceReceipt": {
+        "schema": "StandaloneDevelopmentReceipt/v1",
+        "actor": "codex/context-relay-01a21bcc",
+        "driven_by": "agent",
+        "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+        "queueGrant": null,
+        "executionMode": "standalone-bounded-development",
+        "planSha256": "f6a4f00f586ebdb0eb9beef894b748f70adfee4f02d82e1c3706af326708f1a5",
+        "observedAt": 1795765279.872905,
+        "resources": {
+          "physicalAvailableMiB": 1744.22265625,
+          "commitAvailableMiB": 23975.671875,
+          "diskFreeMiB": 20398.328125,
+          "cpuPercent": 49.8
+        },
+        "requested": {
+          "memoryMiB": 1024,
+          "commitMiB": 1024,
+          "diskMiB": 64,
+          "maxSeconds": 600
+        },
+        "waitReasons": [],
+        "commandStarted": true,
+        "argv": [
+          "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-X",
+          "utf8",
+          "-B",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\run-check.py",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r3-plan.json"
+        ],
+        "startedAt": 1795765279.872905,
+        "processes": [
+          {
+            "pid": 30964,
+            "createdAt": 1795765279.878821,
+            "name": "python.exe"
+          },
+          {
+            "pid": 31256,
+            "createdAt": 1795765280.240311,
+            "name": "git.exe"
+          },
+          {
+            "pid": 23340,
+            "createdAt": 1795765280.2566853,
+            "name": "git.exe"
+          },
+          {
+            "pid": 30136,
+            "createdAt": 1795765280.7240548,
+            "name": "node.exe"
+          },
+          {
+            "pid": 17184,
+            "createdAt": 1795765282.2643087,
+            "name": "node.exe"
+          },
+          {
+            "pid": 13916,
+            "createdAt": 1795765282.2710967,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 25032,
+            "createdAt": 1795765283.327834,
+            "name": "esbuild.exe"
+          },
+          {
+            "pid": 17760,
+            "createdAt": 1795765292.6849947,
+            "name": "node.exe"
+          },
+          {
+            "pid": 25484,
+            "createdAt": 1795765453.0443811,
+            "name": "node.exe"
+          },
+          {
+            "pid": 27632,
+            "createdAt": 1795765454.2157161,
+            "name": "node.exe"
+          },
+          {
+            "pid": 28312,
+            "createdAt": 1795765454.2222018,
+            "name": "node.exe"
+          },
+          {
+            "pid": 30652,
+            "createdAt": 1795765454.226398,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 27092,
+            "createdAt": 1795765454.2206557,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 460,
+            "createdAt": 1795765456.3996143,
+            "name": "node.exe"
+          },
+          {
+            "pid": 28840,
+            "createdAt": 1795765456.4067812,
+            "name": "node.exe"
+          },
+          {
+            "pid": 22340,
+            "createdAt": 1795765456.41249,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 7808,
+            "createdAt": 1795765456.404484,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 13660,
+            "createdAt": 1795765457.1114028,
+            "name": "node.exe"
+          },
+          {
+            "pid": 22372,
+            "createdAt": 1795765457.122877,
+            "name": "node.exe"
+          },
+          {
+            "pid": 27304,
+            "createdAt": 1795765457.128726,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 13612,
+            "createdAt": 1795765457.1190867,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 29024,
+            "createdAt": 1795765458.9879665,
+            "name": "node.exe"
+          },
+          {
+            "pid": 31392,
+            "createdAt": 1795765460.2657819,
+            "name": "node.exe"
+          },
+          {
+            "pid": 30948,
+            "createdAt": 1795765490.915112,
+            "name": "node.exe"
+          },
+          {
+            "pid": 3700,
+            "createdAt": 1795765508.812329,
+            "name": "git.exe"
+          },
+          {
+            "pid": 2412,
+            "createdAt": 1795765508.8209317,
+            "name": "git.exe"
+          }
+        ],
+        "peaks": {
+          "rssMiB": 852.9296875,
+          "processCount": 8
+        },
+        "exitCode": 0,
+        "endedAt": 1795765509.4602928,
+        "survivors": [],
+        "treeExited": true,
+        "sourceUnchanged": true,
+        "budgetExceeded": false,
+        "memoryEstimateExceeded": false,
+        "status": "completed"
+      },
+      "postRunSourceChanges": []
+    },
+    {
+      "tag": "types-r3",
+      "plan": "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-plan.json",
+      "planSha256": "e159871c94aaf4df45f5c46aa10b6b8517276c5a3eff79cc22dcb62dc0d54e86",
+      "record": {
+        "schema": "ContextNodeCommands/v1",
+        "driven_by": "agent",
+        "actor": "codex/context-relay-01a21bcc",
+        "startedAt": 1795765640.6820817,
+        "planSha256": "e159871c94aaf4df45f5c46aa10b6b8517276c5a3eff79cc22dcb62dc0d54e86",
+        "commands": [
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "node_modules/@typescript/native-preview/bin/tsgo.js",
+              "-p",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-tsconfig.json",
+              "--pretty",
+              "false"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 57.29350543022156,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-commands.json.0.stdout.log",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-commands.json.0.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "candidate": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-tsconfig.json",
+              "sha256": "712d31466bf4a8905bd515b955449eed39a17b7409141d4b7c0dd4e31695b23c"
+            },
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "exitCode": 0,
+        "candidateAfter": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-tsconfig.json",
+              "sha256": "712d31466bf4a8905bd515b955449eed39a17b7409141d4b7c0dd4e31695b23c"
+            },
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "sourceUnchanged": true,
+        "endedAt": 1795765698.5445776
+      },
+      "resourceReceipt": {
+        "schema": "StandaloneDevelopmentReceipt/v1",
+        "actor": "codex/context-relay-01a21bcc",
+        "driven_by": "agent",
+        "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+        "queueGrant": null,
+        "executionMode": "standalone-bounded-development",
+        "planSha256": "e159871c94aaf4df45f5c46aa10b6b8517276c5a3eff79cc22dcb62dc0d54e86",
+        "observedAt": 1795765640.5956278,
+        "resources": {
+          "physicalAvailableMiB": 4206.47265625,
+          "commitAvailableMiB": 25336.4296875,
+          "diskFreeMiB": 24815.18359375,
+          "cpuPercent": 56.4
+        },
+        "requested": {
+          "memoryMiB": 3072,
+          "commitMiB": 4096,
+          "diskMiB": 64,
+          "maxSeconds": 600
+        },
+        "waitReasons": [],
+        "commandStarted": true,
+        "argv": [
+          "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-X",
+          "utf8",
+          "-B",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\run-check.py",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-plan.json"
+        ],
+        "startedAt": 1795765640.5956278,
+        "processes": [
+          {
+            "pid": 27668,
+            "createdAt": 1795765640.5985773,
+            "name": "python.exe"
+          },
+          {
+            "pid": 28708,
+            "createdAt": 1795765641.0038905,
+            "name": "node.exe"
+          },
+          {
+            "pid": 25856,
+            "createdAt": 1795765641.109578,
+            "name": "tsgo.exe"
+          }
+        ],
+        "peaks": {
+          "rssMiB": 2725.39453125,
+          "processCount": 3
+        },
+        "exitCode": 0,
+        "endedAt": 1795765698.5588193,
+        "survivors": [],
+        "treeExited": true,
+        "sourceUnchanged": true,
+        "budgetExceeded": false,
+        "memoryEstimateExceeded": false,
+        "status": "completed"
+      },
+      "postRunSourceChanges": []
+    },
+    {
+      "tag": "static-r3",
+      "plan": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-plan.json",
+      "planSha256": "3b5b100865e412296166c75e5e52132b3badf82caa852493866fe8efd91e4f90",
+      "record": {
+        "schema": "ContextNodeCommands/v1",
+        "driven_by": "agent",
+        "actor": "codex/context-relay-01a21bcc",
+        "startedAt": 1795765563.0887277,
+        "planSha256": "3b5b100865e412296166c75e5e52132b3badf82caa852493866fe8efd91e4f90",
+        "commands": [
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "node_modules/eslint/bin/eslint.js",
+              "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "tests/unit/fixtures/context-working-view-checks.ts"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 7.126706123352051,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.0.stdout.log",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.0.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "scripts/contract-check.mjs"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 2.2341668605804443,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.1.stdout.log",
+            "stdoutSha256": "1da8e86468137f802419573013ae77adf92a595f8e982ff4c80fb8c78c35cc52",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.1.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "scripts/comms/replay.mjs"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 0.20510339736938477,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.2.stdout.log",
+            "stdoutSha256": "c0d38ac4caec554b796714c504cb146a277d5a1ee87f93f1c4478ae26e750b9e",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.2.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "scripts/comms/compare.mjs"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 0.13346195220947266,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.3.stdout.log",
+            "stdoutSha256": "6aeb44e42e70886de6733f9bd5569560f25857a18e07217bbaa1893bbd636fe9",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.3.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "harness/src/cli.mjs",
+              "validate",
+              "--spec",
+              "harness/specs/tasks/autonomy-context-c05-view.md",
+              "--since",
+              "316393c2ae084cdc44478819f0e8ea004baf7fa6"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 0.7114074230194092,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.4.stdout.log",
+            "stdoutSha256": "433973731a57020bdd802f1265dbb6c33bab4840355bfc5717c66f66cddad0d5",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.4.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "argv": [
+              "C:/Program Files/nodejs/node.exe",
+              "harness/src/cli.mjs",
+              "run",
+              "--spec",
+              "harness/specs/tasks/autonomy-context-c05-view.md",
+              "--since",
+              "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+              "--dry-run"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 0.7199678421020508,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.5.stdout.log",
+            "stdoutSha256": "350acda505bbdf630fd520c84c0a232d2dc1bc04a7a1b6619c6d06a1a89c8495",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.5.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          {
+            "argv": [
+              "git",
+              "diff",
+              "--check"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 0.11008715629577637,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.6.stdout.log",
+            "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-commands.json.6.stderr.log",
+            "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          }
+        ],
+        "candidate": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "exitCode": 0,
+        "candidateAfter": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "sourceUnchanged": true,
+        "endedAt": 1795765574.9295654
+      },
+      "resourceReceipt": {
+        "schema": "StandaloneDevelopmentReceipt/v1",
+        "actor": "codex/context-relay-01a21bcc",
+        "driven_by": "agent",
+        "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+        "queueGrant": null,
+        "executionMode": "standalone-bounded-development",
+        "planSha256": "3b5b100865e412296166c75e5e52132b3badf82caa852493866fe8efd91e4f90",
+        "observedAt": 1795765563.010719,
+        "resources": {
+          "physicalAvailableMiB": 4282.796875,
+          "commitAvailableMiB": 25298.1015625,
+          "diskFreeMiB": 18843.7890625,
+          "cpuPercent": 30.0
+        },
+        "requested": {
+          "memoryMiB": 512,
+          "commitMiB": 768,
+          "diskMiB": 64,
+          "maxSeconds": 600
+        },
+        "waitReasons": [],
+        "commandStarted": true,
+        "argv": [
+          "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-X",
+          "utf8",
+          "-B",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\run-check.py",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-plan.json"
+        ],
+        "startedAt": 1795765563.011405,
+        "processes": [
+          {
+            "pid": 29380,
+            "createdAt": 1795765563.0131037,
+            "name": "python.exe"
+          },
+          {
+            "pid": 27880,
+            "createdAt": 1795765563.3848016,
+            "name": "node.exe"
+          },
+          {
+            "pid": 18668,
+            "createdAt": 1795765570.5148175,
+            "name": "node.exe"
+          },
+          {
+            "pid": 25824,
+            "createdAt": 1795765572.9649584,
+            "name": "node.exe"
+          },
+          {
+            "pid": 4820,
+            "createdAt": 1795765573.0995867,
+            "name": "node.exe"
+          },
+          {
+            "pid": 30152,
+            "createdAt": 1795765573.4303503,
+            "name": "git.exe"
+          },
+          {
+            "pid": 30652,
+            "createdAt": 1795765573.4391985,
+            "name": "git.exe"
+          },
+          {
+            "pid": 25720,
+            "createdAt": 1795765573.8125768,
+            "name": "node.exe"
+          },
+          {
+            "pid": 25108,
+            "createdAt": 1795765574.0436423,
+            "name": "git.exe"
+          },
+          {
+            "pid": 25192,
+            "createdAt": 1795765574.0520835,
+            "name": "git.exe"
+          },
+          {
+            "pid": 11388,
+            "createdAt": 1795765574.5335352,
+            "name": "git.exe"
+          },
+          {
+            "pid": 28864,
+            "createdAt": 1795765574.542986,
+            "name": "git.exe"
+          }
+        ],
+        "peaks": {
+          "rssMiB": 343.2109375,
+          "processCount": 4
+        },
+        "exitCode": 0,
+        "endedAt": 1795765575.1415832,
+        "survivors": [],
+        "treeExited": true,
+        "sourceUnchanged": true,
+        "budgetExceeded": false,
+        "memoryEstimateExceeded": false,
+        "status": "completed"
+      },
+      "postRunSourceChanges": []
+    },
+    {
+      "tag": "review-r4",
+      "plan": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-plan.json",
+      "planSha256": "6c865eb7b313c7e7199e5fff9a78f5e798aeb212254d9a469bfca4b1d7e194d4",
+      "record": {
+        "schema": "ContextNodeCommands/v1",
+        "driven_by": "agent",
+        "actor": "codex/context-relay-01a21bcc",
+        "startedAt": 1795765504.4662254,
+        "planSha256": "6c865eb7b313c7e7199e5fff9a78f5e798aeb212254d9a469bfca4b1d7e194d4",
+        "commands": [
+          {
+            "argv": [
+              "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+              "-X",
+              "utf8",
+              "-B",
+              "openclaw_runtime/.agents/skills/autoreview/scripts/autoreview",
+              "--mode",
+              "local",
+              "--engine",
+              "codex",
+              "--model",
+              "ccs-ai/gpt-6.1-sol",
+              "--thinking",
+              "high",
+              "--no-web-search",
+              "--codex-bin",
+              "C:/Program Files/nodejs/codex.cmd",
+              "--prompt-file",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-notes.txt",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-0.json",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-1.json",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-2.json",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-3.json",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-4.json",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-5.json",
+              "--dataset",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-sources.json",
+              "--json-output",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4.json",
+              "--output",
+              "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4.txt",
+              "--stream-engine-output"
+            ],
+            "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+            "exitCode": 0,
+            "seconds": 369.9912357330322,
+            "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-commands.json.0.stdout.log",
+            "stdoutSha256": "1af4ee2af5dffc98715826ab08ed0d4816101e4005fc22cf634eff89ff05629a",
+            "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-commands.json.0.stderr.log",
+            "stderrSha256": "b12fc8c73a23c8b4291808bbcd54f258d3f7a25d2d659240ed0082f3cf759aed"
+          }
+        ],
+        "candidate": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-notes.txt",
+              "sha256": "276bb621522ba125125e1e4288d01237ec99c9f8f818b8d2b81fdc0de84fcb57"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-0.json",
+              "sha256": "3cca9c435a77511cd05543006a71ccef885820a5a25723ac14db137b51687845"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-1.json",
+              "sha256": "34e2c237ce5e3ddd3c953aaf59ce1945dc62f1154ef021d8c6a2040ef41f91ed"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-2.json",
+              "sha256": "ee3b65064dde7a8210178872f60f19e52f12dd77bc7344e9632c109a94fc1cd1"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-3.json",
+              "sha256": "c3daa2bc87f2fdb10bb177a77f532a9593c7ffbdb7c07d3e5825af259ba3489c"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-4.json",
+              "sha256": "bf55493bab8ec8ac0f2c4d204bd76e22279b9a1c12ac29db9f4d73aedc1e83d7"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-5.json",
+              "sha256": "adb33a31050559996e786b8c8994fd75958f9aad6d231aaafaf70a1d3ebdca56"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-sources.json",
+              "sha256": "0117481a70ce921222110c143224ad4e23f75fe04e2e6aaade62060375c941f3"
+            },
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "exitCode": 0,
+        "candidateAfter": {
+          "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+          "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+          "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+          "files": [
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-notes.txt",
+              "sha256": "276bb621522ba125125e1e4288d01237ec99c9f8f818b8d2b81fdc0de84fcb57"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-0.json",
+              "sha256": "3cca9c435a77511cd05543006a71ccef885820a5a25723ac14db137b51687845"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-1.json",
+              "sha256": "34e2c237ce5e3ddd3c953aaf59ce1945dc62f1154ef021d8c6a2040ef41f91ed"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-2.json",
+              "sha256": "ee3b65064dde7a8210178872f60f19e52f12dd77bc7344e9632c109a94fc1cd1"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-3.json",
+              "sha256": "c3daa2bc87f2fdb10bb177a77f532a9593c7ffbdb7c07d3e5825af259ba3489c"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-4.json",
+              "sha256": "bf55493bab8ec8ac0f2c4d204bd76e22279b9a1c12ac29db9f4d73aedc1e83d7"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-owner-5.json",
+              "sha256": "adb33a31050559996e786b8c8994fd75958f9aad6d231aaafaf70a1d3ebdca56"
+            },
+            {
+              "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-sources.json",
+              "sha256": "0117481a70ce921222110c143224ad4e23f75fe04e2e6aaade62060375c941f3"
+            },
+            {
+              "path": "README.ja-JP.md",
+              "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+            },
+            {
+              "path": "README.md",
+              "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+            },
+            {
+              "path": "README.ru-RU.md",
+              "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+            },
+            {
+              "path": "README.zh-CN.md",
+              "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+            },
+            {
+              "path": "docs/modules/context-and-memory.md",
+              "sha256": "c68208ef5ff498f5d0c52ee701fd2ca185d498bf6d7a8a276498cb266a7938b0"
+            },
+            {
+              "path": "electron/services/session-cascade-delete.ts",
+              "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+            },
+            {
+              "path": "electron/services/sessions-api.ts",
+              "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+            },
+            {
+              "path": "electron/utils/session-files.ts",
+              "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+            },
+            {
+              "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+              "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+            },
+            {
+              "path": "harness/specs/rules/autonomy-context-system-contract.md",
+              "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+            },
+            {
+              "path": "harness/specs/scenarios/autonomy-context-system.md",
+              "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c03.md",
+              "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+            },
+            {
+              "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+              "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+              "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+              "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+              "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+              "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+              "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+              "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+              "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+            },
+            {
+              "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+              "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block-store.ts",
+              "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/block.ts",
+              "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+              "sha256": "68f6f95a30e99ff84607cb49ffdd53d49f90c074eceae70bbae58ab4c05a8e71"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+              "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+              "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+              "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-update.ts",
+              "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+              "sha256": "1a8b53fe31fe993f9652a1cd5df1884b3dd7eb3f03ff55e5805673472bca6cf4"
+            },
+            {
+              "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+              "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+              "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+              "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+            },
+            {
+              "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+              "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+            },
+            {
+              "path": "shared/task-system/context-readback.ts",
+              "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+            },
+            {
+              "path": "shared/task-system/store.ts",
+              "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+            },
+            {
+              "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+              "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+            },
+            {
+              "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+              "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+            },
+            {
+              "path": "tests/unit/autonomy-context-maintenance.test.ts",
+              "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+            },
+            {
+              "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+              "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+            },
+            {
+              "path": "tests/unit/autonomy-context-update.test.ts",
+              "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+            },
+            {
+              "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+              "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+            },
+            {
+              "path": "tests/unit/context-archive-recall.test.ts",
+              "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+            },
+            {
+              "path": "tests/unit/context-folding-expand.test.ts",
+              "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+            },
+            {
+              "path": "tests/unit/fixtures/context-working-view-checks.ts",
+              "sha256": "f5faf8d2bb5e5f07c76234dd16bff9f0550eb79fbfc101a5d901d4f620867b94"
+            },
+            {
+              "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+              "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+            },
+            {
+              "path": "tsconfig.test.json",
+              "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+            },
+            {
+              "path": "vitest.config.ts",
+              "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+            }
+          ]
+        },
+        "sourceUnchanged": true,
+        "endedAt": 1795765875.0086932
+      },
+      "resourceReceipt": {
+        "schema": "StandaloneDevelopmentReceipt/v1",
+        "actor": "codex/context-relay-01a21bcc",
+        "driven_by": "agent",
+        "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+        "queueGrant": null,
+        "executionMode": "standalone-bounded-development",
+        "planSha256": "6c865eb7b313c7e7199e5fff9a78f5e798aeb212254d9a469bfca4b1d7e194d4",
+        "observedAt": 1795765504.3883448,
+        "resources": {
+          "physicalAvailableMiB": 3908.53515625,
+          "commitAvailableMiB": 24921.3515625,
+          "diskFreeMiB": 19680.0859375,
+          "cpuPercent": 47.0
+        },
+        "requested": {
+          "memoryMiB": 896,
+          "commitMiB": 1024,
+          "diskMiB": 64,
+          "maxSeconds": 1800
+        },
+        "waitReasons": [],
+        "commandStarted": true,
+        "argv": [
+          "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-X",
+          "utf8",
+          "-B",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\run-check.py",
+          "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-plan.json"
+        ],
+        "startedAt": 1795765504.3883448,
+        "processes": [
+          {
+            "pid": 28880,
+            "createdAt": 1795765504.3905911,
+            "name": "python.exe"
+          },
+          {
+            "pid": 8236,
+            "createdAt": 1795765504.7688787,
+            "name": "python.exe"
+          },
+          {
+            "pid": 3840,
+            "createdAt": 1795765504.9158869,
+            "name": "git.exe"
+          },
+          {
+            "pid": 20460,
+            "createdAt": 1795765505.7504027,
+            "name": "git.exe"
+          },
+          {
+            "pid": 25548,
+            "createdAt": 1795765505.7602007,
+            "name": "git.exe"
+          },
+          {
+            "pid": 6868,
+            "createdAt": 1795765506.3760095,
+            "name": "git.exe"
+          },
+          {
+            "pid": 16624,
+            "createdAt": 1795765506.3859715,
+            "name": "git.exe"
+          },
+          {
+            "pid": 24256,
+            "createdAt": 1795765506.81334,
+            "name": "cmd.exe"
+          },
+          {
+            "pid": 8752,
+            "createdAt": 1795765506.839546,
+            "name": "node.exe"
+          },
+          {
+            "pid": 29732,
+            "createdAt": 1795765506.9221952,
+            "name": "codex.exe"
+          },
+          {
+            "pid": 28504,
+            "createdAt": 1795765508.64275,
+            "name": "git.exe"
+          },
+          {
+            "pid": 18652,
+            "createdAt": 1795765508.647066,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30412,
+            "createdAt": 1795765508.6636195,
+            "name": "git.exe"
+          },
+          {
+            "pid": 20584,
+            "createdAt": 1795765508.692997,
+            "name": "git.exe"
+          },
+          {
+            "pid": 23404,
+            "createdAt": 1795765508.7780485,
+            "name": "git-remote-https.exe"
+          },
+          {
+            "pid": 31384,
+            "createdAt": 1795765509.332866,
+            "name": "ae-mcp-current.exe"
+          },
+          {
+            "pid": 24168,
+            "createdAt": 1795765509.335071,
+            "name": "node_repl.exe"
+          },
+          {
+            "pid": 27748,
+            "createdAt": 1795765509.337016,
+            "name": "node_repl.exe"
+          },
+          {
+            "pid": 16780,
+            "createdAt": 1795765509.3385794,
+            "name": "cmd.exe"
+          },
+          {
+            "pid": 29268,
+            "createdAt": 1795765509.4640143,
+            "name": "git.exe"
+          },
+          {
+            "pid": 29848,
+            "createdAt": 1795765509.466879,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 25696,
+            "createdAt": 1795765509.4838524,
+            "name": "git.exe"
+          },
+          {
+            "pid": 16588,
+            "createdAt": 1795765509.3412588,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 416,
+            "createdAt": 1795765509.5051613,
+            "name": "node.exe"
+          },
+          {
+            "pid": 21752,
+            "createdAt": 1795765509.3394935,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30044,
+            "createdAt": 1795765509.337746,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30636,
+            "createdAt": 1795765509.3360748,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 16124,
+            "createdAt": 1795765520.6010084,
+            "name": "cmd.exe"
+          },
+          {
+            "pid": 31196,
+            "createdAt": 1795765520.6258943,
+            "name": "node.exe"
+          },
+          {
+            "pid": 30684,
+            "createdAt": 1795765538.7504687,
+            "name": "codex-code-mode-host.exe"
+          },
+          {
+            "pid": 28992,
+            "createdAt": 1795765538.7542171,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 23724,
+            "createdAt": 1795765539.5707135,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 16816,
+            "createdAt": 1795765539.5785737,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 29004,
+            "createdAt": 1795765539.6324413,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 3736,
+            "createdAt": 1795765539.6365347,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 29760,
+            "createdAt": 1795765565.030134,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 28216,
+            "createdAt": 1795765565.0336704,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 4508,
+            "createdAt": 1795765566.6212895,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 26248,
+            "createdAt": 1795765566.6328025,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 28312,
+            "createdAt": 1795765566.6372318,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 31368,
+            "createdAt": 1795765566.6535757,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 25472,
+            "createdAt": 1795765566.661014,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30140,
+            "createdAt": 1795765566.6372783,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 9836,
+            "createdAt": 1795765566.681672,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 31380,
+            "createdAt": 1795765566.6447787,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 30272,
+            "createdAt": 1795765566.6496687,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 12048,
+            "createdAt": 1795765567.2178407,
+            "name": "rg.exe"
+          },
+          {
+            "pid": 28708,
+            "createdAt": 1795765567.2178283,
+            "name": "rg.exe"
+          },
+          {
+            "pid": 2180,
+            "createdAt": 1795765567.7544796,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 20108,
+            "createdAt": 1795765567.7712653,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 30924,
+            "createdAt": 1795765567.7758596,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 25696,
+            "createdAt": 1795765626.869458,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 20844,
+            "createdAt": 1795765626.9020965,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 31028,
+            "createdAt": 1795765626.9062488,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30644,
+            "createdAt": 1795765627.9261389,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 24952,
+            "createdAt": 1795765627.941959,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 25824,
+            "createdAt": 1795765627.9445117,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 15012,
+            "createdAt": 1795765628.3515856,
+            "name": "rg.exe"
+          },
+          {
+            "pid": 15692,
+            "createdAt": 1795765628.8764524,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 29652,
+            "createdAt": 1795765628.8893895,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 30820,
+            "createdAt": 1795765628.9022732,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 31264,
+            "createdAt": 1795765628.9063084,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 11980,
+            "createdAt": 1795765628.893598,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 29928,
+            "createdAt": 1795765628.8975415,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 27968,
+            "createdAt": 1795765705.858919,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 27132,
+            "createdAt": 1795765705.8620212,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 31004,
+            "createdAt": 1795765707.098192,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 28356,
+            "createdAt": 1795765707.1138968,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 18556,
+            "createdAt": 1795765707.1174223,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 12800,
+            "createdAt": 1795765708.1086783,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 10544,
+            "createdAt": 1795765708.1275456,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 25048,
+            "createdAt": 1795765708.1305535,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30156,
+            "createdAt": 1795765708.151153,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 31156,
+            "createdAt": 1795765708.1542728,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 25024,
+            "createdAt": 1795765708.12211,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 16804,
+            "createdAt": 1795765708.1253164,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 29168,
+            "createdAt": 1795765708.9958436,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 21284,
+            "createdAt": 1795765709.0088987,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 5788,
+            "createdAt": 1795765709.011875,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 22580,
+            "createdAt": 1795765759.1845648,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 30444,
+            "createdAt": 1795765759.20374,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 28104,
+            "createdAt": 1795765759.2075644,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 27784,
+            "createdAt": 1795765760.152508,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 1244,
+            "createdAt": 1795765760.1653411,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 27644,
+            "createdAt": 1795765760.1681528,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 11292,
+            "createdAt": 1795765761.0742722,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 27612,
+            "createdAt": 1795765761.0777464,
+            "name": "codex-windows-sandbox-setup.exe"
+          },
+          {
+            "pid": 25304,
+            "createdAt": 1795765761.0803745,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 30416,
+            "createdAt": 1795765761.0866153,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 25748,
+            "createdAt": 1795765761.0893905,
+            "name": "conhost.exe"
+          },
+          {
+            "pid": 27148,
+            "createdAt": 1795765761.8556683,
+            "name": "codex-command-runner-0.172.0.exe"
+          },
+          {
+            "pid": 25776,
+            "createdAt": 1795765761.8687105,
+            "name": "pwsh.exe"
+          },
+          {
+            "pid": 25808,
+            "createdAt": 1795765761.871136,
+            "name": "conhost.exe"
+          }
+        ],
+        "peaks": {
+          "rssMiB": 775.22265625,
+          "processCount": 28
+        },
+        "exitCode": 0,
+        "endedAt": 1795765875.213698,
+        "survivors": [],
+        "treeExited": true,
+        "sourceUnchanged": true,
+        "budgetExceeded": false,
+        "memoryEstimateExceeded": false,
+        "status": "completed"
+      },
+      "postRunSourceChanges": []
+    }
+  ],
+  "review": {
+    "model": "ccs-ai/gpt-6.1-sol",
+    "status": "clean",
+    "confidence": 0.84,
+    "authorization": "2026-11-27 user replaced AGENTS.md review-model instructions"
+  },
+  "harnessCi": {
+    "tag": "harnessci-r2",
+    "plan": "D:\\tmp\\autonomy-context-c05-relay-20261127\\harnessci-r2-plan.json",
+    "planSha256": "23ea39a5b6ab4ebe56f8ca3b360dd8b2aa7a797eed5a39cb5608e8848c995202",
+    "record": {
+      "schema": "ContextNodeCommands/v1",
+      "driven_by": "agent",
+      "actor": "codex/context-relay-01a21bcc",
+      "startedAt": 1795764012.8061411,
+      "planSha256": "23ea39a5b6ab4ebe56f8ca3b360dd8b2aa7a797eed5a39cb5608e8848c995202",
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "C:/Users/27933/AppData/Roaming/npm/node_modules/pnpm/bin/pnpm.cjs",
+            "run",
+            "harness:ci"
+          ],
+          "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+          "exitCode": 1,
+          "seconds": 31.741824626922607,
+          "stdout": "D:\\tmp\\autonomy-context-c05-relay-20261127\\harnessci-r2-commands.json.0.stdout.log",
+          "stdoutSha256": "1aca69c38a7816aa77c6ec66ce66bf5799b0881b1164f4909075cd2b7cb522d6",
+          "stderr": "D:\\tmp\\autonomy-context-c05-relay-20261127\\harnessci-r2-commands.json.0.stderr.log",
+          "stderrSha256": "3464b2b0d146c6cd857956a6f96480c02125bf8883f1ef559ee8d8af47eb83ef"
+        }
+      ],
+      "candidate": {
+        "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+        "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+        "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+        "files": [
+          {
+            "path": "README.ja-JP.md",
+            "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+          },
+          {
+            "path": "README.md",
+            "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+          },
+          {
+            "path": "README.ru-RU.md",
+            "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+          },
+          {
+            "path": "README.zh-CN.md",
+            "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+          },
+          {
+            "path": "docs/modules/context-and-memory.md",
+            "sha256": "76a39a9a642a014f38a23a89408185a1561c23b7766731ea0a4b46e1fb38a03d"
+          },
+          {
+            "path": "electron/services/session-cascade-delete.ts",
+            "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+          },
+          {
+            "path": "electron/services/sessions-api.ts",
+            "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+          },
+          {
+            "path": "electron/utils/session-files.ts",
+            "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+          },
+          {
+            "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+            "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+          },
+          {
+            "path": "harness/specs/rules/autonomy-context-system-contract.md",
+            "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+          },
+          {
+            "path": "harness/specs/scenarios/autonomy-context-system.md",
+            "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+          },
+          {
+            "path": "harness/specs/tasks/autonomy-context-c03.md",
+            "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+          },
+          {
+            "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+            "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+            "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+            "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+            "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+            "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+            "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+            "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+            "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+            "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/block-store.ts",
+            "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/block.ts",
+            "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+            "sha256": "f38e4f9cf06282b559dff3fb0a9a76e45bc310ff6009771c5fd35a11336df564"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+            "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+            "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+            "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-update.ts",
+            "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+            "sha256": "5919a974815864f394cf15e88a93219767632d17f97176b21b3cc88edea70282"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+            "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+          },
+          {
+            "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+            "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+          },
+          {
+            "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+            "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+          },
+          {
+            "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+            "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+          },
+          {
+            "path": "shared/task-system/context-readback.ts",
+            "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+          },
+          {
+            "path": "shared/task-system/store.ts",
+            "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+          },
+          {
+            "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+            "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+          },
+          {
+            "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+            "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+          },
+          {
+            "path": "tests/unit/autonomy-context-maintenance.test.ts",
+            "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+          },
+          {
+            "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+            "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+          },
+          {
+            "path": "tests/unit/autonomy-context-update.test.ts",
+            "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+          },
+          {
+            "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+            "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+          },
+          {
+            "path": "tests/unit/context-archive-recall.test.ts",
+            "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+          },
+          {
+            "path": "tests/unit/context-folding-expand.test.ts",
+            "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+          },
+          {
+            "path": "tests/unit/fixtures/context-working-view-checks.ts",
+            "sha256": "baedd4236cf5aecad0908cd750f5ac04180e8e8738d277d4bb6b9029f5e2355a"
+          },
+          {
+            "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+            "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+          },
+          {
+            "path": "tsconfig.test.json",
+            "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+          },
+          {
+            "path": "vitest.config.ts",
+            "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+          }
+        ]
+      },
+      "exitCode": 1,
+      "candidateAfter": {
+        "commit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+        "tree": "49d7e886335c2c557af6381bb22a6a1a5841fcd4",
+        "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/context-engine/context-folding/expand.ts\n M openclaw_runtime/src/context-engine/context-gap-recovery.ts\n?? harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json\n?? harness/specs/tasks/autonomy-context-c05-view.md\n?? openclaw_runtime/src/context-engine/context-working-view-recovery.ts\n?? tests/unit/autonomy-context-working-view-recovery.test.ts\n?? tests/unit/fixtures/context-working-view-checks.ts",
+        "files": [
+          {
+            "path": "README.ja-JP.md",
+            "sha256": "00d52d5a73c64ba0b4f7740656d54ce00d402d1c805b1df02be95538440d85f4"
+          },
+          {
+            "path": "README.md",
+            "sha256": "21f375af7834e14ee3afbf26719ff64fb0902de929467bb2d49210bd046a4d74"
+          },
+          {
+            "path": "README.ru-RU.md",
+            "sha256": "c2626577049725bb3b675b7528342257790dad7713a4a3bdb97ed6ee1b50ccd6"
+          },
+          {
+            "path": "README.zh-CN.md",
+            "sha256": "6c25991acb3e71c2c3119687b24e6fcd20405ccbde8b07e03cedc95b4fde28d2"
+          },
+          {
+            "path": "docs/modules/context-and-memory.md",
+            "sha256": "76a39a9a642a014f38a23a89408185a1561c23b7766731ea0a4b46e1fb38a03d"
+          },
+          {
+            "path": "electron/services/session-cascade-delete.ts",
+            "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+          },
+          {
+            "path": "electron/services/sessions-api.ts",
+            "sha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675"
+          },
+          {
+            "path": "electron/utils/session-files.ts",
+            "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+          },
+          {
+            "path": "harness/specs/fixtures/autonomy-context-system/recovery/development/c03-committed-binding.json",
+            "sha256": "13801be5245a4990a1c0b324578ce4ce7921232e931e173def73b3d28e46bbc7"
+          },
+          {
+            "path": "harness/specs/rules/autonomy-context-system-contract.md",
+            "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+          },
+          {
+            "path": "harness/specs/scenarios/autonomy-context-system.md",
+            "sha256": "8dafd859edbb7f51dac4ecf3afb37313e0efbf6b78cb97a930c1e68a9f641fa7"
+          },
+          {
+            "path": "harness/specs/tasks/autonomy-context-c03.md",
+            "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+          },
+          {
+            "path": "harness/specs/tasks/autonomy-context-c05-view.md",
+            "sha256": "f42948e630e78eaf2a7f64592275f9446c49babf6d906592070b23592a36597d"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+            "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+            "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+            "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+            "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+            "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+            "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+            "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+          },
+          {
+            "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+            "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/block-store.ts",
+            "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/block.ts",
+            "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+            "sha256": "f38e4f9cf06282b559dff3fb0a9a76e45bc310ff6009771c5fd35a11336df564"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+            "sha256": "c101a2b5049a807b1a7b18d0203f707f531aa24993267f01a6c312afb0303ed5"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+            "sha256": "c58532a4c3de943522bb50c8999072252da4be5acf1d0fef5e09cc3b647075d0"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+            "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-update.ts",
+            "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+            "sha256": "5919a974815864f394cf15e88a93219767632d17f97176b21b3cc88edea70282"
+          },
+          {
+            "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+            "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+          },
+          {
+            "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+            "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+          },
+          {
+            "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+            "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+          },
+          {
+            "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+            "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+          },
+          {
+            "path": "shared/task-system/context-readback.ts",
+            "sha256": "b26307aea579affce8b512c2d3fc5191c94f6a02ea9ce452e1c83c99bdf4c422"
+          },
+          {
+            "path": "shared/task-system/store.ts",
+            "sha256": "296a281453b781a4e159a0b640de1d892813f2097dd24146eaa8b71bf34614ff"
+          },
+          {
+            "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+            "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+          },
+          {
+            "path": "tests/unit/autonomy-context-gap-recovery.test.ts",
+            "sha256": "4aec3907df58b2fb9b5db459e57809b99087a8cdbfc65ba7f18fa12ac6fb8ed2"
+          },
+          {
+            "path": "tests/unit/autonomy-context-maintenance.test.ts",
+            "sha256": "17a98128b4f7ddfea5b363acc59f50f1060d6672538f456fadef7f32d2003026"
+          },
+          {
+            "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+            "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+          },
+          {
+            "path": "tests/unit/autonomy-context-update.test.ts",
+            "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+          },
+          {
+            "path": "tests/unit/autonomy-context-working-view-recovery.test.ts",
+            "sha256": "dea00ff67843adbad66159457389059fe9cb85a80a5d6ad0fb22af7f64ee5d66"
+          },
+          {
+            "path": "tests/unit/context-archive-recall.test.ts",
+            "sha256": "e4247ccd61b3b6920f320f50f9e4c56eeb2a4fa9a4a48c10bcd472ea6b05ec4a"
+          },
+          {
+            "path": "tests/unit/context-folding-expand.test.ts",
+            "sha256": "ee71c78d0686e9770609a12128f3a6ffefefd03a99688c62e1bdae9b89ad94b5"
+          },
+          {
+            "path": "tests/unit/fixtures/context-working-view-checks.ts",
+            "sha256": "baedd4236cf5aecad0908cd750f5ac04180e8e8738d277d4bb6b9029f5e2355a"
+          },
+          {
+            "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+            "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+          },
+          {
+            "path": "tsconfig.test.json",
+            "sha256": "d955f555eb6ea9abb946b292ca1249c23645b99728a02b7a7d6e9359c8cc49c4"
+          },
+          {
+            "path": "vitest.config.ts",
+            "sha256": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42"
+          }
+        ]
+      },
+      "sourceUnchanged": true,
+      "endedAt": 1795764045.204234
+    },
+    "resourceReceipt": {
+      "schema": "StandaloneDevelopmentReceipt/v1",
+      "actor": "codex/context-relay-01a21bcc",
+      "driven_by": "agent",
+      "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+      "queueGrant": null,
+      "executionMode": "standalone-bounded-development",
+      "planSha256": "23ea39a5b6ab4ebe56f8ca3b360dd8b2aa7a797eed5a39cb5608e8848c995202",
+      "observedAt": 1795764012.7120843,
+      "resources": {
+        "physicalAvailableMiB": 3041.16796875,
+        "commitAvailableMiB": 22051.890625,
+        "diskFreeMiB": 31159.4140625,
+        "cpuPercent": 78.2
+      },
+      "requested": {
+        "memoryMiB": 1024,
+        "commitMiB": 1536,
+        "diskMiB": 64,
+        "maxSeconds": 600
+      },
+      "waitReasons": [],
+      "commandStarted": true,
+      "argv": [
+        "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+        "-X",
+        "utf8",
+        "-B",
+        "D:\\tmp\\autonomy-context-c05-relay-20261127\\run-check.py",
+        "D:\\tmp\\autonomy-context-c05-relay-20261127\\harnessci-r2-plan.json"
+      ],
+      "startedAt": 1795764012.7132583,
+      "processes": [
+        {
+          "pid": 25108,
+          "createdAt": 1795764012.7167683,
+          "name": "python.exe"
+        },
+        {
+          "pid": 25236,
+          "createdAt": 1795764013.0843685,
+          "name": "node.exe"
+        },
+        {
+          "pid": 2936,
+          "createdAt": 1795764013.4293635,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 7788,
+          "createdAt": 1795764013.456027,
+          "name": "node.exe"
+        },
+        {
+          "pid": 19180,
+          "createdAt": 1795764013.9977372,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 26252,
+          "createdAt": 1795764014.022544,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25560,
+          "createdAt": 1795764014.3812535,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 6772,
+          "createdAt": 1795764014.4008713,
+          "name": "node.exe"
+        },
+        {
+          "pid": 22616,
+          "createdAt": 1795764015.1545837,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25328,
+          "createdAt": 1795764015.618117,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 9356,
+          "createdAt": 1795764015.6383018,
+          "name": "node.exe"
+        },
+        {
+          "pid": 21236,
+          "createdAt": 1795764016.0755632,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 3240,
+          "createdAt": 1795764016.086216,
+          "name": "node.exe"
+        },
+        {
+          "pid": 18296,
+          "createdAt": 1795764016.3474276,
+          "name": "git.exe"
+        },
+        {
+          "pid": 23900,
+          "createdAt": 1795764016.5321057,
+          "name": "git.exe"
+        },
+        {
+          "pid": 7828,
+          "createdAt": 1795764016.543002,
+          "name": "git.exe"
+        },
+        {
+          "pid": 25132,
+          "createdAt": 1795764017.0645878,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25644,
+          "createdAt": 1795764017.500625,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 24528,
+          "createdAt": 1795764017.5320735,
+          "name": "node.exe"
+        },
+        {
+          "pid": 13260,
+          "createdAt": 1795764018.2314808,
+          "name": "node.exe"
+        },
+        {
+          "pid": 12132,
+          "createdAt": 1795764018.6051486,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 24560,
+          "createdAt": 1795764018.6377652,
+          "name": "node.exe"
+        },
+        {
+          "pid": 9528,
+          "createdAt": 1795764019.2757044,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 25708,
+          "createdAt": 1795764019.2924023,
+          "name": "node.exe"
+        },
+        {
+          "pid": 5380,
+          "createdAt": 1795764019.7232642,
+          "name": "git.exe"
+        },
+        {
+          "pid": 23340,
+          "createdAt": 1795764019.7309952,
+          "name": "git.exe"
+        },
+        {
+          "pid": 23400,
+          "createdAt": 1795764020.2819352,
+          "name": "node.exe"
+        },
+        {
+          "pid": 13968,
+          "createdAt": 1795764020.9315307,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 25372,
+          "createdAt": 1795764020.953924,
+          "name": "node.exe"
+        },
+        {
+          "pid": 13264,
+          "createdAt": 1795764021.4671748,
+          "name": "node.exe"
+        },
+        {
+          "pid": 16864,
+          "createdAt": 1795764021.4724152,
+          "name": "conhost.exe"
+        },
+        {
+          "pid": 5148,
+          "createdAt": 1795764021.9162626,
+          "name": "esbuild.exe"
+        },
+        {
+          "pid": 5524,
+          "createdAt": 1795764022.0438008,
+          "name": "cmd.exe"
+        },
+        {
+          "pid": 23404,
+          "createdAt": 1795764022.061277,
+          "name": "net.exe"
+        },
+        {
+          "pid": 13100,
+          "createdAt": 1795764023.7796636,
+          "name": "node.exe"
+        },
+        {
+          "pid": 15064,
+          "createdAt": 1795764029.8198104,
+          "name": "git.exe"
+        },
+        {
+          "pid": 21808,
+          "createdAt": 1795764030.188517,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25044,
+          "createdAt": 1795764030.8307295,
+          "name": "node.exe"
+        },
+        {
+          "pid": 16596,
+          "createdAt": 1795764031.153442,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25216,
+          "createdAt": 1795764031.3547485,
+          "name": "git.exe"
+        },
+        {
+          "pid": 8508,
+          "createdAt": 1795764031.364434,
+          "name": "git.exe"
+        },
+        {
+          "pid": 20908,
+          "createdAt": 1795764031.894775,
+          "name": "git.exe"
+        },
+        {
+          "pid": 24500,
+          "createdAt": 1795764032.2058587,
+          "name": "node.exe"
+        },
+        {
+          "pid": 15364,
+          "createdAt": 1795764032.4040415,
+          "name": "git.exe"
+        },
+        {
+          "pid": 3024,
+          "createdAt": 1795764032.4121475,
+          "name": "git.exe"
+        },
+        {
+          "pid": 17316,
+          "createdAt": 1795764032.8284516,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25688,
+          "createdAt": 1795764032.9263692,
+          "name": "git.exe"
+        },
+        {
+          "pid": 26268,
+          "createdAt": 1795764033.4598205,
+          "name": "git.exe"
+        },
+        {
+          "pid": 17544,
+          "createdAt": 1795764033.8844776,
+          "name": "node.exe"
+        },
+        {
+          "pid": 24648,
+          "createdAt": 1795764033.9871297,
+          "name": "git.exe"
+        },
+        {
+          "pid": 24360,
+          "createdAt": 1795764034.2633357,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25452,
+          "createdAt": 1795764035.5351472,
+          "name": "git.exe"
+        },
+        {
+          "pid": 3240,
+          "createdAt": 1795764036.0456808,
+          "name": "git.exe"
+        },
+        {
+          "pid": 10980,
+          "createdAt": 1795764036.05717,
+          "name": "git.exe"
+        },
+        {
+          "pid": 11772,
+          "createdAt": 1795764036.576886,
+          "name": "git.exe"
+        },
+        {
+          "pid": 15908,
+          "createdAt": 1795764037.1028552,
+          "name": "git.exe"
+        },
+        {
+          "pid": 22232,
+          "createdAt": 1795764038.140847,
+          "name": "git.exe"
+        },
+        {
+          "pid": 25456,
+          "createdAt": 1795764038.6398113,
+          "name": "git.exe"
+        },
+        {
+          "pid": 18204,
+          "createdAt": 1795764038.6519833,
+          "name": "git.exe"
+        },
+        {
+          "pid": 16096,
+          "createdAt": 1795764038.959318,
+          "name": "node.exe"
+        },
+        {
+          "pid": 25732,
+          "createdAt": 1795764041.200435,
+          "name": "node.exe"
+        },
+        {
+          "pid": 9080,
+          "createdAt": 1795764043.1737432,
+          "name": "node.exe"
+        },
+        {
+          "pid": 9628,
+          "createdAt": 1795764044.8621535,
+          "name": "git.exe"
+        },
+        {
+          "pid": 16624,
+          "createdAt": 1795764044.8718812,
+          "name": "git.exe"
+        }
+      ],
+      "peaks": {
+        "rssMiB": 728.8359375,
+        "processCount": 13
+      },
+      "exitCode": 1,
+      "endedAt": 1795764045.387975,
+      "survivors": [],
+      "treeExited": true,
+      "sourceUnchanged": true,
+      "budgetExceeded": false,
+      "memoryEstimateExceeded": false,
+      "status": "failed"
+    },
+    "postRunSourceChanges": [
+      "docs/modules/context-and-memory.md",
+      "openclaw_runtime/src/context-engine/context-folding/expand.ts",
+      "openclaw_runtime/src/context-engine/context-working-view-recovery.ts",
+      "tests/unit/fixtures/context-working-view-checks.ts"
+    ]
+  },
+  "dependency": {
+    "schema": "ContextC03CommittedBinding/v1",
+    "actor": "codex/context-relay-01a21bcc",
+    "driven_by": "agent",
+    "sourceCommit": "d8c67e84acf5174178ae994981521cb6ec30ddda",
+    "snapshotCommit": "316393c2ae084cdc44478819f0e8ea004baf7fa6",
+    "files": [
+      {
+        "path": "electron/services/session-cascade-delete.ts",
+        "portableLfSha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "electron/services/sessions-api.ts",
+        "portableLfSha256": "59ff6b291c67e39af4b19ce5ba5e5195813d330f1f55bccf02b257ffcaca6675",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "electron/utils/session-files.ts",
+        "portableLfSha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "harness/specs/rules/autonomy-context-system-contract.md",
+        "portableLfSha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+        "portableLfSha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+        "portableLfSha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+        "portableLfSha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+        "portableLfSha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+        "portableLfSha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+        "portableLfSha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+        "portableLfSha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+        "portableLfSha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/context-engine/block-store.ts",
+        "portableLfSha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/context-engine/block.ts",
+        "portableLfSha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+        "portableLfSha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+        "portableLfSha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+        "portableLfSha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+        "portableLfSha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+        "portableLfSha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+        "portableLfSha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "harness/specs/tasks/autonomy-context-c03.md",
+        "portableLfSha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+        "portableLfSha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "openclaw_runtime/src/context-engine/context-update.ts",
+        "portableLfSha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+        "portableLfSha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702",
+        "matchesCommittedSource": true
+      },
+      {
+        "path": "tests/unit/autonomy-context-update.test.ts",
+        "portableLfSha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e",
+        "matchesCommittedSource": true
+      }
+    ],
+    "combinedDocumentation": [
+      "README.ja-JP.md",
+      "README.md",
+      "README.ru-RU.md",
+      "README.zh-CN.md",
+      "docs/modules/context-and-memory.md",
+      "harness/specs/scenarios/autonomy-context-system.md"
+    ],
+    "formalC03Acceptance": "pending",
+    "observedAt": "2026-11-27",
+    "comparison": "git source bytes and working-tree bytes with CRLF normalized to LF"
+  },
+  "harnessCiFailure": {
+    "passed": 58,
+    "failed": 1,
+    "reason": "harness/specs/tasks/observability-run-reading.md is missing lifecycleStatus",
+    "presentInBaseCommit": true,
+    "remainingChainedStages": "not-run"
+  },
+  "pending": [
+    "C03 formal acceptance on the integrated candidate",
+    "full project type/build/Electron acceptance"
+  ],
+  "resourceObservation": "The prior types-r2 run peaked at 2704 MiB and retained memoryEstimateExceeded=true. The final typecheck reserves 3072 MiB based on that observation.",
+  "measurementBasis": "production owner functions with agent-driven fixture assertions",
+  "firstAttempts": [
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\focused-r1-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\forest-r2-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\forest-r3-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\harnessci-r1-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\harnessci-r2-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r1-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r2-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r3-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r4-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r1-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r2-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\static-r3-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r1-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r2-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\types-r3-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r1-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r2-plan.json.standalone-receipt.json",
+    "D:\\tmp\\autonomy-context-c05-relay-20261127\\unit-r3-plan.json.standalone-receipt.json"
+  ],
+  "invalidReviewAttempts": [
+    {
+      "tag": "review-r1",
+      "model": "ccs-workbuddy/deepseek-v4.1-flash",
+      "reason": "preliminary-response-confidence-zero",
+      "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r1.json"
+    },
+    {
+      "tag": "review-r2",
+      "model": "ccs-workbuddy/deepseek-v4.1-flash",
+      "reason": "output-budget-exhausted-no-final-JSON",
+      "outputTokens": 32768,
+      "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r2-commands.json"
+    }
+  ],
+  "acceptedReviewFinding": {
+    "tag": "review-r3",
+    "model": "ccs-ai/gpt-6.1-sol",
+    "finding": "C03 archive envelope was returned instead of the pinned source fragment",
+    "resolution": "Select the fragment only after whole-payload verification; bound and charge the returned UTF8 content",
+    "regressions": [
+      "39-byte exact archive fragment",
+      "UTF8 partial archive fragment"
+    ],
+    "path": "D:\\tmp\\autonomy-context-c05-relay-20261127\\review-r3.json"
+  },
+  "dependencies": "Reused root and runtime node_modules junctions from D:/ClawX-work/autonomy-context-tf0955-20261125",
+  "earlierInterruptedAttempt": {
+    "receipt": "D:/tmp/autonomy-context-c05-view-20261127-01a2136f/unit-r3-plan.json.standalone-receipt.json",
+    "finalStatus": "unknown",
+    "relayObservation": "No matching worker process remained at relay start."
+  }
+}

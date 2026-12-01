@@ -39,14 +39,19 @@ export function withSessionTaskRequesterReference<T>(
 }
 
 /** Called by the run owner on terminal cleanup, never by a cache TTL. */
-export function clearSessionTaskScopeRun(runId: string, identity?: { sessionKey: string; sessionGeneration: string }): void {
+export function clearSessionTaskScopeRun(
+  runId: string,
+  identity?: { sessionKey: string; sessionGeneration: string },
+): void {
   if (identity) terminalIdentities.set(runId, identity);
   if (sessionTaskEffectsInFlight(runId)) closingRuns.add(runId);
   else {
     claimsByRun.delete(runId);
-    const terminalIdentity = terminalIdentities.get(runId); terminalIdentities.delete(runId);
-    void import('./execution-checkout-tools.js').then(owner => owner.finishExecutionCheckoutRun(runId, terminalIdentity))
-      .catch(error => console.warn('Checkout terminal reconciliation retained ownership', error));
+    const terminalIdentity = terminalIdentities.get(runId);
+    terminalIdentities.delete(runId);
+    void import("./execution-checkout-tools.js")
+      .then((owner) => owner.finishExecutionCheckoutRun(runId, terminalIdentity))
+      .catch((error) => console.warn("Checkout terminal reconciliation retained ownership", error));
   }
 }
 
@@ -82,8 +87,10 @@ export async function withSessionTaskScope<T>(
   args: unknown,
   signal: AbortSignal | undefined,
   execute: (admission?: SessionTaskEffectAdmission) => Promise<T>,
-  effect?: { operationId: string; checkoutAccess: 'write' | 'control' }
-    & Pick<SessionTaskEffectRequest, 'expectedTaskNodeId' | 'expectedTaskEpoch'>,
+  effect?: { operationId: string; checkoutAccess: "write" | "control" } & Pick<
+    SessionTaskEffectRequest,
+    "expectedTaskNodeId" | "expectedTaskEpoch"
+  >,
 ): Promise<T> {
   if (process.env.CLAWX_TASK_SCOPE_BRIDGE !== "1" || !requiresSessionTaskScope(toolName, args))
     return execute();
@@ -97,10 +104,14 @@ export async function withSessionTaskScope<T>(
   effectsByRun.set(runId, sessionTaskEffectsInFlight(runId) + 1);
   const previousClaim = claimsByRun.get(runId);
   const admittedTask = previousClaim?.credential;
-  const currentRunTask = previousClaim && admittedTask && previousClaim.run.scope.sessionKey === sessionKey
-    && previousClaim.sessionGeneration === sessionGeneration
-    && effect?.expectedTaskNodeId === admittedTask.taskNodeId
-    && effect.expectedTaskEpoch !== undefined && effect.expectedTaskEpoch < admittedTask.epoch;
+  const currentRunTask =
+    previousClaim &&
+    admittedTask &&
+    previousClaim.run.scope.sessionKey === sessionKey &&
+    previousClaim.sessionGeneration === sessionGeneration &&
+    effect?.expectedTaskNodeId === admittedTask.taskNodeId &&
+    effect.expectedTaskEpoch !== undefined &&
+    effect.expectedTaskEpoch < admittedTask.epoch;
   const request: SessionTaskEffectRequest = {
     requestId: randomUUID(),
     sessionKey,
@@ -108,11 +119,17 @@ export async function withSessionTaskScope<T>(
     runId,
     workspaceDir,
     toolName,
+    ...(context?.config?.runtime?.contextFamily?.workingView?.enabled === true &&
+    ["context_update", "context_read"].includes(toolName)
+      ? { contextWorkingView: true as const }
+      : {}),
     ...(context?.taskScopeProjectWorkspaceDir
       ? { projectWorkspaceDir: context.taskScopeProjectWorkspaceDir }
       : {}),
     ...(previousClaim ? { expectedClaimId: previousClaim.id } : {}),
-    ...(previousClaim?.executionRevision !== undefined ? { expectedExecutionRevision: previousClaim.executionRevision } : {}),
+    ...(previousClaim?.executionRevision !== undefined
+      ? { expectedExecutionRevision: previousClaim.executionRevision }
+      : {}),
     ...(effect ?? {}),
     ...(currentRunTask ? { expectedTaskEpoch: admittedTask.epoch } : {}),
   };
@@ -139,8 +156,10 @@ export async function withSessionTaskScope<T>(
     }
     if (signal?.aborted) {
       if (admission.checkout?.unused) {
-        const { createWorktreeService } = await import('./worktree-service.js');
-        createWorktreeService(admission.checkout.baseRoot).releaseUnusedWriter(admission.checkout.credential);
+        const { createWorktreeService } = await import("./worktree-service.js");
+        createWorktreeService(admission.checkout.baseRoot).releaseUnusedWriter(
+          admission.checkout.credential,
+        );
       }
       signal.throwIfAborted();
     }

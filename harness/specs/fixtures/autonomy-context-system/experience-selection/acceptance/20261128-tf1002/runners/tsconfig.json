@@ -1,0 +1,14 @@
+{
+  "extends": "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tsconfig.test.json",
+  "compilerOptions": {"composite":false,"incremental":false,"noEmit":true,"skipLibCheck":true,"allowJs":true,"checkJs":false,
+    "typeRoots":["C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/node_modules/@types","C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/node_modules"]},
+  "include": [],
+  "files": [
+    "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/shared/types/tar.d.ts",
+    "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/openclaw_runtime/src/agents/embedded-agent-runner/run.ts",
+    "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/scripts/run-experience-cooldown.mts",
+    "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-cooldown.test.ts",
+    "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-catalog-runtime.test.ts",
+    "C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/tests/unit/autonomy-context-experience-request.test.ts"
+  ]
+}

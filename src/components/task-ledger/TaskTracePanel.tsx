@@ -85,7 +85,7 @@ export function TaskTracePanel({
           <Loader2 className="ml-auto h-4 w-4 animate-spin" aria-hidden="true" />
         )}
       </summary>
-      <div className="space-y-3 rounded-lg bg-surface-input px-3 py-2.5 text-sm">
+      <div className="mt-1 space-y-3 rounded-xl border border-border/50 bg-surface-input px-3 py-3 text-sm sm:px-4">
         {visible?.loading && <p role="status">{t("trace.loading")}</p>}
         {visible?.failed && (
           <p role="alert" className="text-red-700 dark:text-red-400">
@@ -99,8 +99,8 @@ export function TaskTracePanel({
                 data-testid="task-trace-status"
                 className={
                   report.status === "current"
-                    ? "text-green-700 dark:text-green-400"
-                    : "text-amber-700 dark:text-amber-400"
+                    ? "inline-flex rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs font-medium text-emerald-700 dark:text-emerald-400"
+                    : "inline-flex rounded-full border border-amber-500/25 bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-700 dark:text-amber-400"
                 }
               >
                 {t(`trace.states.${report.status}`)}
@@ -117,7 +117,7 @@ export function TaskTracePanel({
                 {t("trace.goal", { goal: report.ancestors.at(-1)!.objective })}
               </p>
             )}
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground" data-testid="task-trace-summary">
+            <div className="flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-muted-foreground" data-testid="task-trace-summary">
               {(['queue', 'execution', 'verification', 'recovery'] as const).map(phase => report.phases[phase].durationMs !== null && (
                 <span key={phase}>{t(`trace.phases.${phase}`)}: <span className="tabular-nums text-foreground">{duration(report.phases[phase].durationMs)}</span></span>
               ))}
@@ -125,7 +125,7 @@ export function TaskTracePanel({
               {report.costs.totalUsd !== null && <span>{t('trace.estimatedCost', { amount: report.costs.totalUsd.toFixed(6) })}</span>}
             </div>
             <details className="border-t border-border/60 py-1" data-testid="task-trace-metrics">
-              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('trace.metrics')}</summary>
+              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('trace.metrics')}</summary>
               <div className="space-y-3 py-2">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3" data-testid="task-trace-cost">
               <div>
@@ -159,7 +159,7 @@ export function TaskTracePanel({
               className="border-t border-border/60 py-1"
               data-testid="task-trace-execution"
             >
-              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {t("trace.executionCount", {
                   runs: report.runs.length,
                   operations: report.operations.length,
@@ -184,7 +184,7 @@ export function TaskTracePanel({
               className="border-t border-border/60 py-1"
               data-testid="task-trace-checks"
             >
-              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {t("trace.checks", { count: report.checks.length })}
               </summary>
               <ul className="mt-2 space-y-3">
@@ -210,7 +210,7 @@ export function TaskTracePanel({
                 className="border-t border-border/60 py-1"
                 data-testid="task-trace-diagnostics"
               >
-                <summary className="cursor-pointer rounded-sm text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-400">
+                <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs font-medium text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-amber-400">
                   {t("trace.diagnosticCount", { count: report.diagnostics.length })}
                 </summary>
                 <ul className="mt-2 space-y-1">

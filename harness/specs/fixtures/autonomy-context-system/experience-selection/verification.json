@@ -1,0 +1,172 @@
+{
+  "schema": "OfflineExperienceVerification/v1",
+  "driven_by": "agent",
+  "actor": "codex/tf1000-offline-replay",
+  "node": "TF-1000",
+  "evidenceKind": "frozen-development-fixture",
+  "scope": "Offline experience accounting only",
+  "candidate": "d6342901f33cb895c6b4aaf7dc9eea9f4395fde2",
+  "tree": "3e39fc484d7e2482a0d1f1291c946106c5ed7e09",
+  "planningBase": "9122a2549b650ee91a1e9245f46dc1891c7a429c",
+  "frozenOpportunitiesCommit": "a556d9bf6779c643166449c9077be262a36907b9",
+  "sourceInputs": {
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": {
+      "blob": "8f2537610269df0edb741ff40eddf4fb2fbb58e9",
+      "sha256LF": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75"
+    },
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/offline-receipts.json": {
+      "blob": "bdaf618e78d34ba4016545aeb359a372b8a59abd",
+      "sha256LF": "0f629fcf4774e674c706f1731067a8cd5b47c996f37be42c6f40339bfc322928"
+    },
+    "harness/specs/tasks/autonomy-context-c09.md": {
+      "blob": "a4e1c418a4c50ecc82b8fbee3c606fc0aaf31d3d",
+      "sha256LF": "848f7eea0e5907f2d243e7e47144f75170ec23482eb3fb2b15495bf70c6cc150"
+    },
+    "scripts/replay-experience-selection.mjs": {
+      "blob": "571c8e01474b622fd892bd3e1a16e82d240bc2e9",
+      "sha256LF": "1cef0cc3020785c91231f9701712386240fb31ea86ea8274b8a762efb63aec58"
+    },
+    "tests/unit/autonomy-context-experience-selection.test.ts": {
+      "blob": "5744df907cfe938a49a92afab26a184a0f8bb719",
+      "sha256LF": "0b770c99b7c44b162a12dea4c288453378c99ce52c1ac2811a94437a761cb875"
+    }
+  },
+  "versionedExposureSha256LF": "c7d46c194611c13ef495f4e047cd185e70023535cbea2013f761d98731205d20",
+  "actualProviderCalls": 0,
+  "actualTransportReceipts": 0,
+  "actualRequestAcceptance": "pending-C06",
+  "replayCommand": "node scripts/replay-experience-selection.mjs",
+  "scoreUnit": "one synthetic request per attempt/checkpoint in one original invoice task",
+  "checks": [
+    {
+      "command": "node scripts/replay-experience-selection.mjs",
+      "exit": 0,
+      "logSha256": "c7d46c194611c13ef495f4e047cd185e70023535cbea2013f761d98731205d20"
+    },
+    {
+      "command": "pnpm harness context --spec harness/specs/tasks/autonomy-context-c09.md",
+      "exit": 0,
+      "logSha256": "27fc8930b07c724b2497bfa562244c22c46b3708c8c4801455588a4cf9ff28bc"
+    },
+    {
+      "command": "pnpm harness validate --spec harness/specs/tasks/autonomy-context-c09.md --since 9122a2549b650ee91a1e9245f46dc1891c7a429c",
+      "exit": 0,
+      "logSha256": "a9c1d83f26aee03472945507eba2f65b0cd8feac732389225d2b259dcd30f9a7"
+    },
+    {
+      "command": "pnpm harness run --spec harness/specs/tasks/autonomy-context-c09.md --since 9122a2549b650ee91a1e9245f46dc1891c7a429c --dry-run",
+      "exit": 0,
+      "logSha256": "1441d549b77ee92d8d7b33e640a75a78a747afaeb8344f0a7d6e80fb21e30fa4"
+    },
+    {
+      "command": "pnpm run comms:replay",
+      "exit": 0,
+      "logSha256": "05071207604ca645f442107cf2357d6eea7cc834e3e9dbbce4d2b36410452ab1"
+    },
+    {
+      "command": "pnpm run comms:compare",
+      "exit": 0,
+      "logSha256": "94da87c64c4d8d0643607740f559b5a684cfdd1879233b841847cc251e149185"
+    },
+    {
+      "command": "git diff --check 9122a2549b650ee91a1e9245f46dc1891c7a429c d6342901f33cb895c6b4aaf7dc9eea9f4395fde2",
+      "exit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "node node_modules/eslint/bin/eslint.js scripts/replay-experience-selection.mjs tests/unit/autonomy-context-experience-selection.test.ts",
+      "exit": 0,
+      "logSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": "vitest run tests/unit/rsi-adoption-attribution.test.ts tests/unit/autonomy-context-experience-selection.test.ts --maxWorkers=1 --no-file-parallelism",
+      "exit": 0,
+      "testFilesPassed": 2,
+      "testsPassed": 18,
+      "source": "independent reviewer command receipt",
+      "executionId": "call_01_k4X735CiIpdeUItRiPma6667"
+    },
+    {
+      "command": "vitest run src/knowledge/sekb/experience-block-bridge.test.ts src/agents/embedded-agent-runner/sekb-runtime.test.ts --maxWorkers=1",
+      "cwd": "openclaw_runtime",
+      "exit": 1,
+      "testsPassed": 18,
+      "passedFile": "experience-block-bridge.test.ts",
+      "failedToCollect": "sekb-runtime.test.ts",
+      "cause": "Cannot find package 'openclaw/plugin-sdk/knowledge-retrieval' imported by extensions/memory-wiki/src/query.ts",
+      "executionId": "call_00_SfLfKbs2D9543xdqTJuC6017"
+    }
+  ],
+  "independentReadback": {
+    "passed": 19,
+    "cases": [
+      "candidate and frozen sample Git objects",
+      "owner pins and independent phase/symptom labels",
+      "task oracle derived from invoice input",
+      "byte-exact report from committed inputs",
+      "all frozen opportunities counted",
+      "funnel including unknown and numerator-denominator pairs",
+      "known applicable miss",
+      "real action differs from cited one",
+      "missing receipt retains unknown across retry of same request id",
+      "confirmed assembly loss separate from missing receipt",
+      "old version cannot adopt on behalf of new version",
+      "matched successful action and task results independently graded",
+      "unchanged stage receipts replay idempotently even if order reverses",
+      "conflicting receipt rejected",
+      "unknown data for missing operation",
+      "revoked or superseded pin in capture rejects with diagnostic",
+      "orphan receipt isolated across every coordinate",
+      "changed bytes never receive source attribution",
+      "missing evidence produces no zero-denominator rate"
+    ]
+  },
+  "review": {
+    "model": "ccs-workbuddy/deepseek-v4.1-flash",
+    "candidate": "d6342901f33cb895c6b4aaf7dc9eea9f4395fde2",
+    "scope": "offline fixture and accounting",
+    "result": "offline checks accepted after repairs",
+    "plainTextExcerptSha256": "e57a920a590172aac73c869511cd6acd5a86cf4d2b9f79553c5e39609733d96d"
+  },
+  "firstFailures": [
+    {
+      "step": "pnpm harness context before dependencies were available",
+      "exit": 1,
+      "diagnostic": "ERR_PNPM_IGNORED_BUILDS for node-llama-cpp during automatic install",
+      "recovery": "Ran the same Harness entry point with the existing installed dependencies and pnpm_config_verify_deps_before_run=false."
+    },
+    {
+      "candidate": "cb4f0ced8332bc8ed5234a81fd29054687dbbaaf",
+      "step": "default Vitest environment",
+      "exit": 1,
+      "diagnostic": "The URL must be of scheme file",
+      "resolution": "Use the Node test environment for filesystem fixtures."
+    },
+    {
+      "candidate": "cb4f0ced8332bc8ed5234a81fd29054687dbbaaf",
+      "case": "missing operation for claimed source",
+      "observed": {
+        "disposition": "citation-only",
+        "adopted": false,
+        "metrics": {
+          "numerator": 0,
+          "denominator": 3,
+          "unknown": 0,
+          "rate": 0
+        }
+      },
+      "resolution": "unknown-adoption"
+    },
+    {
+      "candidate": "cb4f0ced8332bc8ed5234a81fd29054687dbbaaf",
+      "case": "superseded pin in complete request",
+      "observed": {
+        "disposition": "unavailable",
+        "available": false,
+        "enteredRequest": true,
+        "exposedDenominator": 3
+      },
+      "resolution": "reject capture with unavailable source diagnostic"
+    }
+  ]
+}

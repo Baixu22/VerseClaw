@@ -966,4 +966,31 @@ test.describe('Knowledge Hub MVP', () => {
       }],
     });
   });
+
+  test('renders the knowledge reading scope menu outside the assistant window', async ({ electronApp, page }) => {
+    await installIpcMocks(electronApp, {
+      gatewayStatus: { state: 'running', port: 18789, pid: 12345, gatewayReady: true },
+      gatewayRpc: { [stableStringify(['sessions.list', {}])]: { success: true, result: { sessions: [] } } },
+      hostApi: { ...readyProviderHostApi },
+    });
+    await page.reload();
+    await completeSetup(page);
+    await page.getByTestId('sidebar-nav-knowledge').click();
+    await page.getByTestId('knowledge-librarian-open').click();
+    const scope = page.getByTestId('knowledge-question-scope');
+    await expect(scope).toBeVisible();
+    await scope.click();
+    const menu = page.getByTestId('knowledge-question-scope-menu');
+    await expect(menu).toBeVisible();
+    await expect(page.getByTestId('knowledge-question-scope-option-project')).toContainText('Project knowledge');
+    const bounds = await menu.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.y).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+    expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(await page.evaluate(() => innerHeight));
+    expect(await menu.evaluate(element => !document.querySelector('[data-testid="knowledge-chat-page"]')?.contains(element))).toBe(true);
+    await page.getByTestId('knowledge-question-scope-option-project').click();
+    await expect(scope).toContainText('Project knowledge');
+  });
 });

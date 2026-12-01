@@ -66,6 +66,23 @@ test('success and error use matching outline bounds in session rows and activity
   } finally { await closeElectronApp(app); }
 });
 
+test('composer permission trigger announces the active mode at narrow widths', async ({ launchElectronApp }, testInfo) => {
+  const app = await launchElectronApp({ skipSetup: true, visualMode: true });
+  try {
+    await seed(app, history, {}, { ...workspace, permissionMode: 'fullAccess' });
+    const page = await getStableWindow(app);
+    await page.reload();
+    const trigger = page.getByTestId('chat-composer-permission-mode');
+    await expect(trigger).toHaveAttribute('aria-label', 'Permission mode: Full access');
+    await expect(trigger).toHaveClass(/codex-permission-trigger--warning/);
+    await layout(page, 375, 800, 'light');
+    await expect(trigger).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath('permission-full-access-narrow.png') });
+    await trigger.click();
+    await expect(page.getByTestId('chat-composer-permission-option-fullAccess')).toHaveAttribute('aria-pressed', 'true');
+  } finally { await closeElectronApp(app); }
+});
+
 test('real host command gate persists approve and deny decisions selected in the composer', async ({ launchElectronApp }, testInfo) => {
   const root = testInfo.outputPath('permission-workspace');
   await mkdir(root, { recursive: true });
@@ -83,12 +100,25 @@ test('real host command gate persists approve and deny decisions selected in the
       const api = (window as unknown as { verseClaw: { hostInvoke: (request: unknown) => Promise<{ok:boolean;data:{approvalRequired:boolean;approval:{id:string}}}> } }).verseClaw;
       return api.hostInvoke({ id: crypto.randomUUID(), module: 'terminal', action: 'run', payload: { command, timeoutMs: 1000 } });
     }, command);
-    const denied = await request('curl --version');
+    const longCommand = `curl --header "X-Review: ${'a'.repeat(512)}" https://example.invalid`;
+    const denied = await request(longCommand);
     expect(denied.ok).toBe(true); expect(denied.data.approvalRequired).toBe(true);
     await seed(app, history, {}, profile, true);
     await page.reload();
     const card = page.getByTestId('chat-run-pending-approvals');
     await expect(card).toBeVisible();
+    const commandPreview = card.getByTestId('host-approval-command');
+    await expect(commandPreview).toHaveText(longCommand);
+    await layout(page, 375, 800, 'light');
+    const commandLayout = await commandPreview.evaluate((element) => ({
+      clientHeight: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+    }));
+    expect(commandLayout.scrollHeight).toBeGreaterThan(commandLayout.clientHeight);
+    expect(commandLayout.scrollWidth).toBeLessThanOrEqual(commandLayout.clientWidth);
+    await page.screenshot({ path: testInfo.outputPath('real-host-approval-command-narrow.png') });
     const permissionButtons = await Promise.all([
       card.getByRole('button', { name: 'Deny', exact: true }).boundingBox(),
       card.getByRole('button', { name: 'Approve', exact: true }).boundingBox(),

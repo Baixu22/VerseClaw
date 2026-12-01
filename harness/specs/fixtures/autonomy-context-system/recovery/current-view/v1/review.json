@@ -1,0 +1,6 @@
+{
+  "findings": [],
+  "overall_confidence": 0.84,
+  "overall_correctness": "patch is correct",
+  "overall_explanation": "回读路径在读取前后核对工作视图、Task 身份、来源 pin 与权限；归档需通过完整 payload 和 checksum 校验。结果按实际返回的 UTF-8 字节结算，部分读取保留部分状态，超时保留预留，重复请求复用原 Task 回执；禁用时在读取 owner 前返回。"
+}

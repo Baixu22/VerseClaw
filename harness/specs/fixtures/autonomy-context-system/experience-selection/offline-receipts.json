@@ -1,0 +1,265 @@
+{
+  "schema": "OfflineExperienceReceipts/v1",
+  "driven_by": "agent",
+  "actor": "codex/tf1000-offline-replay",
+  "frozenSampleCommit": "a556d9bf6779c643166449c9077be262a36907b9",
+  "frozenSampleSha256": "05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "namespaceId": "offline/invoice-ledger",
+  "batches": [
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-1",
+        "requestId": "call-1"
+      },
+      "receipts": [
+        {
+          "kind": "offered",
+          "value": [
+            "sum-v1",
+            "order",
+            "migration"
+          ]
+        },
+        {
+          "kind": "selected",
+          "value": [
+            "sum-v1"
+          ]
+        },
+        {
+          "kind": "final-request",
+          "value": {
+            "complete": true,
+            "blocks": [
+              {
+                "source": "sum-v1",
+                "content": "Compare the imported total with the invoice sum. A mismatch can survive row-count checks."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "citations",
+          "value": [
+            "sum-v1"
+          ]
+        },
+        {
+          "kind": "adoption-claims",
+          "value": [
+            {
+              "source": "sum-v1",
+              "toolCallId": "inspect-1"
+            }
+          ]
+        },
+        {
+          "kind": "operations",
+          "value": [
+            {
+              "toolCallId": "inspect-1",
+              "toolName": "inspect_ledger",
+              "arguments": {
+                "check": "reference-order"
+              },
+              "succeeded": true
+            }
+          ]
+        },
+        {
+          "kind": "output-artifact",
+          "value": {
+            "invoiceIds": [
+              "A",
+              "A",
+              "B"
+            ],
+            "totalMinorUnits": 2700
+          }
+        }
+      ]
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-2",
+        "requestId": "call-1"
+      },
+      "receipts": [
+        {
+          "kind": "offered",
+          "value": [
+            "sum-v1",
+            "ids",
+            "order"
+          ]
+        },
+        {
+          "kind": "selected",
+          "value": [
+            "sum-v1"
+          ]
+        },
+        {
+          "kind": "projection",
+          "value": [
+            "sum-v1"
+          ]
+        },
+        {
+          "kind": "citations",
+          "value": [
+            "sum-v1"
+          ]
+        },
+        {
+          "kind": "adoption-claims",
+          "value": [
+            {
+              "source": "sum-v1",
+              "toolCallId": "inspect-1"
+            }
+          ]
+        },
+        {
+          "kind": "operations",
+          "value": [
+            {
+              "toolCallId": "inspect-1",
+              "toolName": "inspect_ledger",
+              "arguments": {
+                "check": "sum"
+              },
+              "succeeded": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "after-advice-revision",
+        "attemptId": "try-2",
+        "requestId": "call-2"
+      },
+      "receipts": [
+        {
+          "kind": "offered",
+          "value": [
+            "sum-v2",
+            "ids",
+            "order"
+          ]
+        },
+        {
+          "kind": "selected",
+          "value": [
+            "sum-v2",
+            "ids",
+            "order"
+          ]
+        },
+        {
+          "kind": "final-request",
+          "value": {
+            "complete": true,
+            "blocks": [
+              {
+                "source": "sum-v2",
+                "content": "Compare integer minor units after deduplication. Repeated invoice IDs must contribute once."
+              },
+              {
+                "source": "ids",
+                "content": "Inspect the duplicate ID groups. Repeated IDs must map to one invoice."
+              }
+            ]
+          }
+        },
+        {
+          "kind": "citations",
+          "value": [
+            "ids"
+          ]
+        },
+        {
+          "kind": "adoption-claims",
+          "value": [
+            {
+              "source": "sum-v1",
+              "toolCallId": "old-total"
+            },
+            {
+              "source": "ids",
+              "toolCallId": "inspect-1"
+            }
+          ]
+        },
+        {
+          "kind": "operations",
+          "value": [
+            {
+              "toolCallId": "old-total",
+              "toolName": "inspect_ledger",
+              "arguments": {
+                "check": "sum"
+              },
+              "succeeded": true
+            },
+            {
+              "toolCallId": "inspect-1",
+              "toolName": "inspect_ledger",
+              "arguments": {
+                "check": "duplicate-ids"
+              },
+              "succeeded": true
+            }
+          ]
+        },
+        {
+          "kind": "output-artifact",
+          "value": {
+            "invoiceIds": [
+              "B",
+              "A"
+            ],
+            "totalMinorUnits": 1500
+          }
+        }
+      ]
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-1",
+        "requestId": "call-1"
+      },
+      "receipts": [
+        {
+          "kind": "final-request",
+          "value": {
+            "complete": true,
+            "blocks": [
+              {
+                "source": "sum-v1",
+                "content": "Compare the imported total with the invoice sum. A mismatch can survive row-count checks."
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

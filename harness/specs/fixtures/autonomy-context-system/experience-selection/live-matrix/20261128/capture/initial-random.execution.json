@@ -1,0 +1,5 @@
+{
+  "code": 0,
+  "signal": null,
+  "output": "{\"id\":\"initial-random\",\"outcome\":\"success\",\"calls\":2,\"tokens\":2630,\"issues\":[]}\n"
+}

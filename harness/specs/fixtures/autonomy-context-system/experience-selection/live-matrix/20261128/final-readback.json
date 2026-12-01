@@ -1,0 +1,12 @@
+{
+  "driven_by": "agent",
+  "status": "passed",
+  "candidate": "f1b4e8083aec35799f2df01c579ea8b691d6073cd28ce6e90ecff98acf1bfa86",
+  "sourceFiles": 57,
+  "sealedFiles": 138,
+  "credentialScan": "clean",
+  "completeCaptureReadback": "passed",
+  "incompleteCaptureReadback": "passed",
+  "rejectTamperedEvidence": 1,
+  "refuseOutputOverwrite": 1
+}

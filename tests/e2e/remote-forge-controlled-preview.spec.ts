@@ -258,15 +258,24 @@ test.describe('Remote Forge controlled preview', () => {
       await page.getByTestId('sidebar-more-code-review').click();
       await page.getByTestId('workspace-review-view-pull-requests').click();
       await expect(page.getByTestId('remote-forge-panel')).toBeVisible();
+      await page.setViewportSize({ width: 320, height: 740 });
       await page.getByTestId('remote-forge-owner').fill('acme');
       await page.getByTestId('remote-forge-repository').fill('demo');
-      await page.getByTestId('remote-forge-number').fill('7');
+      const numberInput = page.getByTestId('remote-forge-number');
+      await numberInput.fill('1');
+      await expect(page.getByTestId('remote-forge-number-previous')).toBeDisabled();
+      await numberInput.fill('6');
+      await page.getByTestId('remote-forge-number-next').click();
+      await expect(numberInput).toHaveValue('7');
+      expect(await page.getByTestId('remote-forge-lookup').evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
       await page.getByTestId('remote-forge-read').click();
 
       await expect(page.getByTestId('remote-forge-read')).toContainText('Read pull request', { timeout: 20_000 });
       expect(await page.getByTestId('remote-forge-error').allTextContents()).toEqual([]);
       await expect.poll(() => forge.requests.length).toBeGreaterThan(0);
       await expect(page.getByTestId('remote-forge-title')).toContainText('Controlled preview read');
+      expect(await page.getByTestId('remote-forge-panel').evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+      await page.setViewportSize({ width: 1280, height: 900 });
       await expect(page.getByTestId('remote-forge-readiness')).toContainText('Ready');
       await expect(page.getByTestId('remote-forge-completeness')).toContainText('Complete evidence');
       await expect(page.getByTestId('remote-forge-file')).toHaveCount(1);

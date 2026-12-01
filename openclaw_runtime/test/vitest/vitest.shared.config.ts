@@ -104,6 +104,7 @@ function sourcePackageAliasesFromExports(packageId: string, exports: Record<stri
   return Object.keys(exports)
     .map((exportKey) => (exportKey === "." ? undefined : exportKey.slice(2)))
     .filter((subpath) => subpath === undefined || (subpath && !subpath.includes("..")))
+    // Undefined root entries sort after subpaths, keeping the prefix alias last.
     .toSorted((a, b) => (a ?? "").localeCompare(b ?? ""))
     .map((subpath) => sourcePackageAlias(packageId, subpath));
 }
@@ -405,6 +406,7 @@ export const sharedVitestConfig = {
         find: "@openclaw/normalization-core",
         replacement: path.join(repoRoot, "packages", "normalization-core", "src", "index.ts"),
       },
+      sourcePackageAlias("markdown-core", "ir"),
       sourcePackageAlias("media-core", "base64"),
       sourcePackageAlias("media-core", "constants"),
       sourcePackageAlias("media-core", "content-length"),
@@ -421,6 +423,7 @@ export const sharedVitestConfig = {
         markdownCorePackageJson.exports,
       ),
       ...sourcePackageAliasesFromExports("acp-core", acpCorePackageJson.exports),
+      ...sourcePackageAliasesFromExports("markdown-core", markdownCorePackageJson.exports),
       ...sourcePluginSdkSubpaths.map((subpath) => ({
         find: `openclaw/plugin-sdk/${subpath}`,
         replacement: path.join(repoRoot, "src", "plugin-sdk", `${subpath}.ts`),
@@ -643,4 +646,3 @@ export const sharedVitestConfig = {
     ...loadVitestExperimentalConfig(),
   },
 };
-

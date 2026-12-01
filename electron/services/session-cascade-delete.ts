@@ -21,9 +21,11 @@ export type HostCascadeReport = {
 export async function runHostSessionDerivativeCascade(
   sessionKey: string,
   baseId: string,
+  options?: { generationOnly?: boolean; cleanupLogicalKey?: boolean },
 ): Promise<HostCascadeReport> {
   const removed: HostCascadeReport['removed'] = [];
   const errors: HostCascadeReport['errors'] = [];
+  const includeLogicalKey = !options?.generationOnly || options.cleanupLogicalKey === true;
 
   // KS-02: real DCS BlockStore cleanup first. This is the same SQLite that
   // runtime context_search/context_read consume; journal cleanup alone is not
@@ -36,12 +38,14 @@ export async function runHostSessionDerivativeCascade(
       },
     });
     const blockStore = new BlockStore(database.db);
-    const blocks = await blockStore.enumerateBySession(sessionKey);
-    for (const block of blocks) {
-      await blockStore.deleteBlock(block.block_id);
-      removed.push({ kind: 'dcs_experience_block', id: block.block_id });
-    }
-    const { remaining } = await blockStore.deleteBySession(sessionKey);
+    const target = options?.generationOnly ? baseId : sessionKey;
+    const blocks = await blockStore.enumerateBySession(target);
+    if (options?.generationOnly && includeLogicalKey) blocks.push(...await blockStore.enumerateBySession(sessionKey));
+    const { remaining } = await blockStore.deleteBySession(target, {
+      generationOnly: options?.generationOnly,
+      ...(options?.generationOnly && includeLogicalKey ? { legacySessionKey: sessionKey } : {}),
+    });
+    for (const block of blocks) removed.push({ kind: 'dcs_experience_block', id: block.block_id });
     if (remaining > 0) {
       errors.push({
         kind: 'dcs_experience_block',
@@ -65,11 +69,11 @@ export async function runHostSessionDerivativeCascade(
     const journalDir = join(stateDir, 'dcs-experience-journal');
     if (existsSync(journalDir)) {
       for (const name of readdirSync(journalDir)) {
-        if (!name.includes(baseId) && !name.includes(sessionKey.replace(/[:/\\]/g, '_'))) {
+        if (!name.includes(baseId) && (!includeLogicalKey || !name.includes(sessionKey.replace(/[:/\\]/g, '_')))) {
           // also match experience:sekb:<session>:...
           try {
             const raw = readFileSync(join(journalDir, name), 'utf8');
-            if (!raw.includes(sessionKey) && !raw.includes(baseId)) continue;
+            if (!raw.includes(baseId) && (!includeLogicalKey || !raw.includes(sessionKey))) continue;
           } catch {
             continue;
           }
@@ -138,7 +142,7 @@ export async function runHostSessionDerivativeCascade(
             listDcsExperienceJournalIds: () => removed.filter((r) => r.kind === 'dcs_experience_journal').map((r) => r.id),
             deleteDcsExperienceJournal: () => undefined,
           }),
-          { aliasSessionIds: [sessionKey] },
+          { aliasSessionIds: includeLogicalKey ? [sessionKey] : [] },
         );
         removed.push(...report.removed);
         errors.push(...report.errors);
@@ -147,7 +151,7 @@ export async function runHostSessionDerivativeCascade(
         for (const principle of store.query_principles({})) {
           const provenance = principle.metadata?.confirmProvenance as { sessionId?: string } | undefined;
           const sessionId = provenance?.sessionId ?? (principle.metadata?.sessionId as string | undefined);
-          if (sessionId !== sessionKey) continue;
+          if (sessionId !== baseId && (!includeLogicalKey || sessionId !== sessionKey)) continue;
           try {
             if (typeof store.delete_principle === 'function') store.delete_principle(principle.principle_id);
             else store.archive_principle?.(principle.principle_id);
@@ -161,7 +165,7 @@ export async function runHostSessionDerivativeCascade(
             });
           }
         }
-        if (typeof store.purge_expired_trajectories === 'function') {
+        if (!options?.generationOnly && typeof store.purge_expired_trajectories === 'function') {
           for (const id of store.purge_expired_trajectories()) {
             removed.push({ kind: 'sekb_trajectory', id });
           }

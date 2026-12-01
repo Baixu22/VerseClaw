@@ -13,6 +13,8 @@
 
 Knowledge 不是 Memory。Task Ledger Working Context 也不是长期 Memory。Session transcript 也不是上下文本身；每次 turn 只选择其中相关且有界的部分。
 
+内置 Memory Wiki 通过 `openclaw/plugin-sdk/knowledge-retrieval` 使用原来源回读、结构投影及引用校验接口。该入口同时登记于包导出和 Runtime 构建列表，开发检出与编译产物使用同一公开接口。
+
 ### 聊天中的上下文详情
 
 输入框旁的 Lobe UI TokenTag 只显示无填充的线条圆环。悬停或键盘聚焦可查看上下文用量与容量，点击圆环可保持展开，按 Esc 或点击外部关闭。标题、用量和关闭入口固定显示，来源列表单独滚动。紧凑分项表格用颜色标记来源，并用2px细线显示所记录字符的组成占比；“查看详细来源”可展开全部来源组。设置 → 通用 → 外观中的“显示上下文用量”开关立即生效，并在重启后保留。
@@ -31,7 +33,35 @@ Main经运行时已有的只读入口读取每个Agent的SQLite会话元数据�
 
 记忆回执按需读取，包含来源、引用和预算；读取失败可以重试。尚未产生组成报告的会话显示待测状态。
 
+### 上下文维护预算
+
+`planContextMaintenance` 通过调用方提供的 `readOwner()` 同步读取当前任务、会话代次、writer epoch、修订、模型与 backend 身份，以及原行动、时间、权限、资源和费用状态。任务修订、来源变化、阶段切换、压力、恢复和显式请求可以触发判定；正常短任务返回 `skip`。缺少权限、资源、用量或窗口数据时返回具体的拒绝或回退原因。
+
+维护最多占原任务行动总额的25%；同一缺口最多回读2次、累计32768字节。修订与恢复保留原计数，未结算工具效果先对账。只有身份与来源均匹配的热缓存可以延后非紧急压力整理；权限撤销、任务修订与硬容量事件立即重新判定。
+
+全模型窗口使用 inclusive `promptTokens` 与独立的输出预留，合同、bootstrap和工具schema是输入中的分项，不重复相加。`evaluateTurnContextMaintenance` 将判定附在原turn ledger上，并单独保留增强通道的字符总量、已用量与余量。`LoopContextPack` 的诊断元数据可携带维护原因与阶段，prompt文本和前缀hash只依据原上下文内容。调用方负责消费判定和装配请求。
+
+`accountContextMaintenanceCosts` 从原TaskSystem模型调用回执按callId去重，分别汇总执行、整理、回读、失败和重试的输入、输出、cache、费用与耗时。未知数据保留null，同时显示已知小计；冲突回执不能形成已知总成本。缓存命中率的分母为input + cacheRead + cacheWrite，缺少任一分项时保持未知。
+
+预算接口与指定生产函数回放的规格位于`harness/specs/tasks/autonomy-context-c04.md`；实际工具注册和最终请求接线由`autonomy-context-system-design.md`中的C06管理。
+
 ## 2. Context 控制平面
+
+### 有界证据回读
+
+`detectContextWorkingViewEvidenceGaps` 对照调用方从原任务或检查点取得的声明来源 pin 与当前工作视图，找出来源缺失、重复或不明确、版本变化或精确片段尚未保留的情况；无法据此检测的材料损失标记为 `unknown`。`recoverContextWorkingViewEvidenceGap` 从原 transcript owner 或校验通过的 C03 归档取得有界内容，并在读取前后复核视图 revision/digest、来源、任务身份与权限。持久会话的调用方须持有原 transcript owner 锁。
+
+同一来源 pin 的缺口身份不包含视图 revision 或归档 ID，因此视图修订或重新归档后重新检测出的缺口仍沿用原 Task 的回读次数和字节额度。读完后发生撤销或视图变化会拒绝正文，同时保留已读字节；超时且完成状态未知的读取继续占用预留。结果包含来源 pin、视图引用及 `projectionApplied: false`，由后续请求装配处理其使用。
+
+归档路径先校验完整 payload、checksum 与来源 pin，再对原始正文片段施加字符和 UTF8 字节上限。回读正文及 Task 回执计量对应这个片段；归档的结构元数据不占用正文输出额度。
+
+`recoverContextEvidenceGap` 复用原`context_expand`读取已准入的ContextHandle。它在读取前后核对原owner、任务修订、会话代次、权限、资源和来源pins；来源撤销或版本改变时返回未解决缺口。返回状态区分`available`、`partial`、`unresolved`与重复回执；结果自身的`wireObserved`固定为 false，实际请求是否使用结果由后续装配另行记录。
+
+`TaskSystemStore.reserveContextReadback`和`settleContextReadback`在原Task请求与事件中记录读取预留、实际返回UTF8字节、耗时与摘要hash。原始正文由来源owner保留。重复请求读取原回执，未结算读取继续占用字节额度；换代和重启保留同来源缺口的计量。回读记录与Task效果完成记录分开保存。
+
+执行侧的`readBaseOwner()`提供原行动、回读和费用计量，排除这组新回执；原Task事务传入当前回读累计值，再由维护预算接口判定25%行动份额、同缺口2次和累计32768字节。当前来源handle从`readCurrentHandle()`的原owner回读，模型参数不能提供预算批准或writer身份。
+
+`detectCvkEvidenceGaps`使用既有CVK诊断，只报告声明过的来源与selector缺口。缺失handle、部分读取、校验失败与无法评估的丢失分别记录。C05的当前工作视图接线依赖C03来源owner，实际工具注册与请求装配沿C06实施。
 
 ### 2.1 组成
 
@@ -57,6 +87,29 @@ flowchart LR
 - `shared/types/context-item.ts`
 
 ### 2.2 Context Runtime Kit
+
+开发接口 `BlockStore.applyContextUpdate` 支持 `note_replace`、`keep_exact`、`condense`、`offload` 和 `restore`。请求包含 operationId、预期 revision/digest 与来源片段 pins；宿主提供当前会话、任务、权限与下一次调用身份，并在归档准备后、事务提交前重新读取原 owner。
+
+工作视图保存原 ContextItem、来源引用、呈现方式及有界笔记或摘要。移出正文前先写归档并回读 checksum；笔记、投影头、版本与幂等回执由现有 SQLite 事务共同提交。相同操作重放返回原回执，同 ID 异参或陈旧版本返回冲突。任务、合同修订或写入者换代后，新执行身份使用独立版本空间，旧版本仍可按原身份读取；每个空间最多保留 64 个版本，达到容量时拒绝新写。恢复历史视图产生新 revision。
+
+持久会话来源在原会话写锁内只读刷新，锁覆盖归档准备和视图发布；会话身份或文件变化时拒绝提交。归档准备前先保存会话归属标识，使首次准备中断后仍可由原会话删除流程清理正式文件和 pending 文件；删除事务提交后执行文件清理，失败保留重试标识。
+
+显式设置 `runtime.contextFamily.workingView.enabled: true` 后，桌面运行时通过原工具准入注册 `context_update`。默认关闭。会话须绑定原 Workspace、当前代次和活跃 Task writer；`context_read` 返回当前 revision/digest 与最多 16 组完整原始工具调用的 pins，供后续编辑引用。
+
+每次调用由 Context Orchestrator 消费一个工作视图 replacement。笔记以未验证的 user data 呈现；工具观察保留角色、toolCallId 与错误状态。竞争 replacement 在预算扣费前拒绝，注入预算不足时保持原历史；持久 transcript 保存原文。当前试点仅整理文本工具观察，多模态编辑明确拒绝。
+
+Workspace 原文件保存权限版本，权限修改、编辑提交与实际发送共享既有进程锁；Task 提交屏障同时保护任务版本。准备和发送均核对提交时的权限、当前任务与来源，撤销后重新授权须先形成新编辑版本。提供方排队与 DNS 解析后再次核对，响应等待期间释放锁以允许暂停或撤权。
+
+原编辑回执中的 `effectiveFromModelCall` 标记预期调用，`wireObserved` 保持 false。实际调用的 ContextFinalSnapshot 关联原 operation/revision/pins，成功收到提供方响应头后追加独立 wire digest。最终请求预算包含后置 Task 合同、实际工具 schema、输出余量及序列化开销；UTF-8 字节上界用于保守准入，实际 usage 仍从原模型计量读取。缺少请求正文或无法确认发送时保留未观察状态。
+
+### 后端能力驱动的上下文策略消费
+
+`openclaw_runtime/src/context-engine/backend-capability-policy.ts` 为 `SessionEffectivePolicy`、Harness 生命周期、`ContextEngine` 注册表隔离与 `ContextOrchestrator` 提供统一的后端能力策略解析（规格见 `harness/specs/tasks/autonomy-context-c11.md`）：
+
+- **后端分类与单压缩 owner**：依据已注册 Harness、已注册 CLI 后端及 `ContextEngine` 元数据区分 `host-editable`、`native-compaction`、`opaque` 与 `unknown` 后端；原生后端接管时仅消费其声明支持接口，同一会话运行中不同时启用两个 compaction owner。
+- **模型、代次与多模态重算**：模型或提供方切换、能力代次变更/过期/不匹配，以及消息中出现 `image` / `audio` / `video` / `document` 等多模态载荷时，重算可用 prompt 预算与允许操作，记录 `ignored` / `unsupported` 原因，并使 Harness 内的上一轮投影缓存失效。
+- **禁止按模型名推断与诚实记账**：`nativeMemory`、`nativeContextGating` 与 `ownsNativeCompaction` 仅来自显式能力声明或已注册后端，绝不从 `modelId` 命名推断；缺失 wire 观察时 `appliedOnWire` 为 `null`，缺失或未结算 usage 时 `tokens` 与 `costUsd` 保持 `null`（不记零成本）。
+- **损坏插件隔离与按后端回退**：插件引擎在工厂、契约校验、运行抛出或返回非法 `assemble()` 结构时自动隔离并回退到 `legacy`（`compact()` 与 `prepareSubagentSpawn()` 首次失败立即记入隔离并向上抛错，后续调用统一回退 `legacy`；`owner` 回归 `core`，不继承插件 `ownsCompaction` 或扩大权限）；显式关闭某后端策略（`policyDisabled`）时跳过多模态预算扣减、保留其原生能力与既有 fallback，不改变冻结默认。
 
 Context Runtime Kit（CRK）拥有：
 

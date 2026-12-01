@@ -1,0 +1,315 @@
+{
+  "schema": "OriginalC03ReviewBinding/v1",
+  "driven_by": "agent",
+  "actor": "codex/context-relay-01a21bcc",
+  "sourceCommit": "d8c67e84acf5174178ae994981521cb6ec30ddda",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "originalReviewPath": "D:\\tmp\\autonomy-context-system-20261126\\c03-autoreview-r22.json",
+  "originalReviewSha256": "80f2833681f9fe7fb36147c11ca3f1019ea6d0e68ac66a79cd00aec11e7c218c",
+  "commands": {
+    "schema": "ContextNodeCommands/v1",
+    "driven_by": "agent",
+    "actor": "codex/context-system-01a213b7",
+    "startedAt": 1795758319.7705233,
+    "planSha256": "bd756da10a44bff575233a68daf43ba01cc3c9c8239de6617a3b5df1a98b1000",
+    "commands": [
+      {
+        "argv": [
+          "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+          "-X",
+          "utf8",
+          "-B",
+          "openclaw_runtime/.agents/skills/autoreview/scripts/autoreview",
+          "--mode",
+          "local",
+          "--engine",
+          "codex",
+          "--model",
+          "ccs-ai/gpt-6.1-sol",
+          "--thinking",
+          "high",
+          "--no-web-search",
+          "--prompt-file",
+          "D:\\tmp\\autonomy-context-system-20261126\\c03-review-r22-notes.md",
+          "--json-output",
+          "D:\\tmp\\autonomy-context-system-20261126\\c03-autoreview-r22.json",
+          "--output",
+          "D:\\tmp\\autonomy-context-system-20261126\\c03-autoreview-r22.txt"
+        ],
+        "cwd": "D:\\ClawX-work\\autonomy-context-tf0955-20261125",
+        "exitCode": 0,
+        "seconds": 224.85316634178162,
+        "stdout": "D:\\tmp\\autonomy-context-system-20261126\\c03-review-r22-command.json.0.stdout.log",
+        "stdoutSha256": "8a27409a1f75d8c2662365aafae4b33400ad8924e4f75c1cea527753744f937a",
+        "stderr": "D:\\tmp\\autonomy-context-system-20261126\\c03-review-r22-command.json.0.stderr.log",
+        "stderrSha256": "475c079f01387a4271dbd37b28cdb30e1e3ca6529387616ce47f63713fed59d3"
+      }
+    ],
+    "candidate": {
+      "commit": "704f565238581d293263ff7e5c39fa7739686ac8",
+      "tree": "887cc4d9b169132abe6563b20e81378ccddfc627",
+      "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M electron/services/session-cascade-delete.ts\n M electron/services/sessions-api.ts\n M electron/utils/session-files.ts\n M harness/specs/rules/autonomy-context-system-contract.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/agents/embedded-agent-runner/compact.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts\n M openclaw_runtime/src/agents/session-write-lock.ts\n M openclaw_runtime/src/agents/sessions/session-manager.ts\n M openclaw_runtime/src/agents/tools/context-agent-tools.ts\n M openclaw_runtime/src/context-engine/block-store.ts\n M openclaw_runtime/src/context-engine/block.ts\n M openclaw_runtime/src/context-engine/registry/context-item-registry.ts\n M openclaw_runtime/src/state/openclaw-state-db.generated.d.ts\n M openclaw_runtime/src/state/openclaw-state-schema.generated.ts\n M openclaw_runtime/src/state/openclaw-state-schema.sql\n M tests/e2e/long-session-lifecycle-faults.spec.ts\n M tests/unit/r0-2-sessions-delete-fail.test.ts\n?? harness/specs/tasks/autonomy-context-c03.md\n?? openclaw_runtime/src/context-engine/context-update-store.ts\n?? openclaw_runtime/src/context-engine/context-update.ts\n?? tests/unit/autonomy-context-transcript-update.test.ts\n?? tests/unit/autonomy-context-update.test.ts",
+      "files": [
+        {
+          "path": "README.ja-JP.md",
+          "sha256": "d0d11fa34c205d99e010c47e4769441d1fec6b07f91919198812b671051e99e4"
+        },
+        {
+          "path": "README.md",
+          "sha256": "a99b344555f4d0da4df049ebfa0505e743d3471cc7f95955e7451a1497fe5eaa"
+        },
+        {
+          "path": "README.ru-RU.md",
+          "sha256": "92b5a14c8ff4878d0b4b38a4fb888b7f0b6e90c066aa6ef62a67bab6ecdc7b78"
+        },
+        {
+          "path": "README.zh-CN.md",
+          "sha256": "603817315d1af1b454bef68915f564b62a9ac512daeee253b6aa56a9da62a2f3"
+        },
+        {
+          "path": "docs/modules/context-and-memory.md",
+          "sha256": "fda7f5b6c2fe5fd3564e7499ee7e679a99d97826b4daf8f2245e6e0ae7c62f48"
+        },
+        {
+          "path": "electron/services/session-cascade-delete.ts",
+          "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+        },
+        {
+          "path": "electron/services/sessions-api.ts",
+          "sha256": "ddb0047f17c1be9e3e4cc63624c027131d27f8afa4d8686c1e8135504e2d72ba"
+        },
+        {
+          "path": "electron/utils/session-files.ts",
+          "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+        },
+        {
+          "path": "harness/specs/rules/autonomy-context-system-contract.md",
+          "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+        },
+        {
+          "path": "harness/specs/scenarios/autonomy-context-system.md",
+          "sha256": "491362a55228a462d9738e33bd4c6484c8af269ff53b0f90811a9c2965bcedd8"
+        },
+        {
+          "path": "harness/specs/tasks/autonomy-context-c03.md",
+          "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+          "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+          "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+          "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+          "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+          "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+          "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+          "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+          "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/block-store.ts",
+          "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/block.ts",
+          "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+          "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/context-update.ts",
+          "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+          "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+        },
+        {
+          "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+          "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+        },
+        {
+          "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+          "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+        },
+        {
+          "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+          "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+        },
+        {
+          "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+          "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+        },
+        {
+          "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+          "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+        },
+        {
+          "path": "tests/unit/autonomy-context-update.test.ts",
+          "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+        },
+        {
+          "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+          "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+        }
+      ]
+    },
+    "exitCode": 0,
+    "candidateAfter": {
+      "commit": "704f565238581d293263ff7e5c39fa7739686ac8",
+      "tree": "887cc4d9b169132abe6563b20e81378ccddfc627",
+      "status": "M README.ja-JP.md\n M README.md\n M README.ru-RU.md\n M README.zh-CN.md\n M docs/modules/context-and-memory.md\n M electron/services/session-cascade-delete.ts\n M electron/services/sessions-api.ts\n M electron/utils/session-files.ts\n M harness/specs/rules/autonomy-context-system-contract.md\n M harness/specs/scenarios/autonomy-context-system.md\n M openclaw_runtime/src/agents/embedded-agent-runner/compact.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts\n M openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts\n M openclaw_runtime/src/agents/session-write-lock.ts\n M openclaw_runtime/src/agents/sessions/session-manager.ts\n M openclaw_runtime/src/agents/tools/context-agent-tools.ts\n M openclaw_runtime/src/context-engine/block-store.ts\n M openclaw_runtime/src/context-engine/block.ts\n M openclaw_runtime/src/context-engine/registry/context-item-registry.ts\n M openclaw_runtime/src/state/openclaw-state-db.generated.d.ts\n M openclaw_runtime/src/state/openclaw-state-schema.generated.ts\n M openclaw_runtime/src/state/openclaw-state-schema.sql\n M tests/e2e/long-session-lifecycle-faults.spec.ts\n M tests/unit/r0-2-sessions-delete-fail.test.ts\n?? harness/specs/tasks/autonomy-context-c03.md\n?? openclaw_runtime/src/context-engine/context-update-store.ts\n?? openclaw_runtime/src/context-engine/context-update.ts\n?? tests/unit/autonomy-context-transcript-update.test.ts\n?? tests/unit/autonomy-context-update.test.ts",
+      "files": [
+        {
+          "path": "README.ja-JP.md",
+          "sha256": "d0d11fa34c205d99e010c47e4769441d1fec6b07f91919198812b671051e99e4"
+        },
+        {
+          "path": "README.md",
+          "sha256": "a99b344555f4d0da4df049ebfa0505e743d3471cc7f95955e7451a1497fe5eaa"
+        },
+        {
+          "path": "README.ru-RU.md",
+          "sha256": "92b5a14c8ff4878d0b4b38a4fb888b7f0b6e90c066aa6ef62a67bab6ecdc7b78"
+        },
+        {
+          "path": "README.zh-CN.md",
+          "sha256": "603817315d1af1b454bef68915f564b62a9ac512daeee253b6aa56a9da62a2f3"
+        },
+        {
+          "path": "docs/modules/context-and-memory.md",
+          "sha256": "fda7f5b6c2fe5fd3564e7499ee7e679a99d97826b4daf8f2245e6e0ae7c62f48"
+        },
+        {
+          "path": "electron/services/session-cascade-delete.ts",
+          "sha256": "7a77d9e50dc6ee1ef7aa0823b6723118a77c2a8656b8f06e5ed0622047afd789"
+        },
+        {
+          "path": "electron/services/sessions-api.ts",
+          "sha256": "ddb0047f17c1be9e3e4cc63624c027131d27f8afa4d8686c1e8135504e2d72ba"
+        },
+        {
+          "path": "electron/utils/session-files.ts",
+          "sha256": "420432c3641df17e013264599e8224d9dda30df0748f362ae7a39a14c3e7fcd3"
+        },
+        {
+          "path": "harness/specs/rules/autonomy-context-system-contract.md",
+          "sha256": "2aecb650b29cffcd0d393a97fcaead6ffc3ca816eb6e40e17d85880c43f934f3"
+        },
+        {
+          "path": "harness/specs/scenarios/autonomy-context-system.md",
+          "sha256": "491362a55228a462d9738e33bd4c6484c8af269ff53b0f90811a9c2965bcedd8"
+        },
+        {
+          "path": "harness/specs/tasks/autonomy-context-c03.md",
+          "sha256": "d7d98dfcb5d1b20535280fd06c8dd286f9b05515262a41985005dbd557c843fb"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/compact.ts",
+          "sha256": "977fc7ff1edf0d2b9612eca5eaced47e3cdee8be5bd650620e5b17b97142fb00"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/dcs-extension-deps.ts",
+          "sha256": "a014a694025d5e40ead36e4e267830a5302cc719faecb1ddaa30770f57ee6b5b"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts",
+          "sha256": "7e5b22d2994fdc0350294ff5ae4fa15458c9413d9e72e161be44415d3c2e74d1"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.session-lock.ts",
+          "sha256": "aef73dc1f6d85e8e386002715194ece9a479771d3dd910669ab476b96962e909"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts",
+          "sha256": "78a129823c3fe84dd7457ca5e906272829ce45ff69335d38c85cbb563b151896"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/session-write-lock.ts",
+          "sha256": "a3869c6043cae63fafecec5e11667a52341a15fbfec127bbc080769062287258"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/sessions/session-manager.ts",
+          "sha256": "75902435a6a87e72d38d2fcfdc34318d4b38227b400014d8bd8c4065983b5102"
+        },
+        {
+          "path": "openclaw_runtime/src/agents/tools/context-agent-tools.ts",
+          "sha256": "e6f6d4ea283d43d8d0d44dceca9c1e0fc0426eb2a1374b2817f153c4675262ef"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/block-store.ts",
+          "sha256": "3a94e2da0413c2b1211db7f1eddf53a5a9c4148754cf2955715687ab58b53e0d"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/block.ts",
+          "sha256": "4bf37ebb7ef740dfe1884275bc10700e09c25358d29bbe84d42e08150dfb1d4b"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/context-update-store.ts",
+          "sha256": "604e7ef84320628a842450e56c8a061fa0cbc19e0ef618e154c8568fa92fa349"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/context-update.ts",
+          "sha256": "27b9bc901438bb0a35b7e8958ce781d36ae4db35c67ae4e5722aedf39d0f7270"
+        },
+        {
+          "path": "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+          "sha256": "9d62d4851e3ff7b93566f4b07e617f9d0e8cad584bd80cc36942edd4e958ccbc"
+        },
+        {
+          "path": "openclaw_runtime/src/state/openclaw-state-db.generated.d.ts",
+          "sha256": "8af0e2fe7fbd63a3c93fc2c630d1da2f0da1729c0f6cd6b8d3bf62569998881e"
+        },
+        {
+          "path": "openclaw_runtime/src/state/openclaw-state-schema.generated.ts",
+          "sha256": "73a05160d44c1f57c928545aa659dd92c2265abeff127cddeeda384fb31d86df"
+        },
+        {
+          "path": "openclaw_runtime/src/state/openclaw-state-schema.sql",
+          "sha256": "748f146235c6be36bd1b12739cfcc577d0d4726e266bef34e4cda455c3add0a0"
+        },
+        {
+          "path": "tests/e2e/long-session-lifecycle-faults.spec.ts",
+          "sha256": "592d27a8e192edd8f6b6e6d5dadd276d6f88cece9f5e24a8384b8ddfbfe3f6b0"
+        },
+        {
+          "path": "tests/unit/autonomy-context-transcript-update.test.ts",
+          "sha256": "6c085f2f5a4c2d86096731dd3424db03f01e580458885961822e050f73dac702"
+        },
+        {
+          "path": "tests/unit/autonomy-context-update.test.ts",
+          "sha256": "9a16c753e786b75aeab55e136a091eafe742100f8758efe76bb0e554266ca72e"
+        },
+        {
+          "path": "tests/unit/r0-2-sessions-delete-fail.test.ts",
+          "sha256": "228855faa46908202459d8d3eb32490e2b656d4c3d2d9baf56c130552080b1a0"
+        }
+      ]
+    },
+    "sourceUnchanged": true,
+    "endedAt": 1795758545.3761747
+  },
+  "scope": "Original C03 implementation; integration fixture/SDK/Electron changes reviewed separately in review-r3"
+}

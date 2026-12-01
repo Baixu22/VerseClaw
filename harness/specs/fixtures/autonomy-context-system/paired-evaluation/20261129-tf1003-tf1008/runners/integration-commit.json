@@ -1,0 +1,51 @@
+{
+  "driven_by": "agent",
+  "base": "406b62a406fec4b5785a252479253ba817e48dff",
+  "source": {
+    "commit": "64ae5795e4c13e4952ae5138727213bc4e5a18e4",
+    "tree": "92555ba56905063d3b95ad03ef36b6d669f98735",
+    "dirty": false
+  },
+  "candidate": {
+    "commit": "fc60826fe6c8831e398f79419818685473d7c737",
+    "tree": "f13235716c94a4dcd8edff3f8cca4dad6c447c1f",
+    "dirty": false
+  },
+  "files": {
+    ".gitattributes": "0d9eb004d76f01e0cd8b089ea7b226a325121ea878feb1e978381cc9ca7e5ac3",
+    "README.ja-JP.md": "b6eb992fa0ba28cf091a1888edc351c0bd97a666fd5b3c116b11ad5207fce30a",
+    "README.md": "8dc570e5ea400b00297284dfb03b6840140dbda7c42577bf5294d5d70743e6a0",
+    "README.ru-RU.md": "2739f3dd0216e53ee7b28ff53f40fd08442e5d0f1b8ac43fcc58dee66d2697a9",
+    "README.zh-CN.md": "5530ae8b858a080b19946ae9190c87469dd9706999ba97cd3b4f78ed5276342d",
+    "harness/specs/rules/autonomy-context-system-contract.md": "ca64d15ae2b8a70aedc825f006cabd1a936a51376f098648ec69e23c2240956a",
+    "harness/specs/tasks/autonomy-context-c10-c13-closeout.md": "fdab7d637218ea35928e31add6edbed0321c2760fee651c389bd2d4218390b00",
+    "harness/specs/tasks/autonomy-context-c10.md": "a75a4af41d0cade9bc773204b47a546e3418e72cafb86448630670a33eb1fdbc",
+    "harness/specs/tasks/autonomy-context-c13.md": "6f631200c13f1ccb5e22c0a56d8efe0feef859d78aae72dd91639ecd605a9d33",
+    "openclaw_runtime/src/context-engine/context-final-snapshot.ts": "1dc29a0ecdbb2d301af208e12bf6203e19cdfa49d85ac375ff5bc55a3b30fd67",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.d.mts": "969f5384232f065f2b9bfba650af6d9f6f86553111a1372e0835f727728acf1f",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs": "74c7e8bcd0b189a64a20e400a61411771deeb47a2c220981d61fcb21e43c5b37",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning.ts": "7f4e012978bdfce6448789c0845ff4f026c41dce570ec45024b245d9a540129b",
+    "scripts/autonomy-context-experiment.mts": "9a15c3873da1d04b6974b54cb77adc36f2c1d7951e6608a8996fcd4686b14995",
+    "scripts/autonomy-context-policy-learning.mts": "eec9a0201470985fac6d18f1355c8cfabafd33eb89d74abe7bd9aa3162ba3cc4",
+    "scripts/capture-autonomy-experiment-controls.mts": "18a0018ad33064d17c4a4942fa39e63841dc6e61d5ff4b911a13bcf4f6cae5b6",
+    "scripts/capture-autonomy-policy-acceptance.mts": "1de3b5020b4be0cf39ade158e21f77847f20eeaca5dd8fdfefbc95a4eb0c36da",
+    "scripts/lib/autonomy-live-adapter.mts": "5e979aa2ac1c802cccb18e5a954cb707ddd76fc92e2540bb6b452382dbca0d6f",
+    "scripts/lib/rsi-candidate-evolution-policy.d.mts": "64dcd85cf7f14c4e91e4284563205e42524fe5307c86fb1e056a24e121879d4a",
+    "scripts/lib/rsi-candidate-evolution-policy.mjs": "acddbd6590296d11fa6eb11d26aff5438e9e07543ee6bfe1d388469c349d5ca8",
+    "scripts/lib/rsi-candidate-evolution.d.mts": "e7154e14b06aae5d5a1143ca5e88a8f3b3553424a4803069e83a35c76d749145",
+    "scripts/lib/rsi-candidate-evolution.mjs": "38d16937bb58d1ff8cc9cfe8ebed7b1a45e012bd09576003a7e7a39ba877c96b",
+    "scripts/rsi-adoption-export.mjs": "5f846f95690ca938140037a41d24ed950138795b831abfcc703a9b30fda4b173",
+    "scripts/run-autonomy-live-adapter.mts": "9ffdcedd7809240cf61c6606509ec2792ed4c2c58f3289902c3bc86640ef4151",
+    "scripts/verify-autonomy-context-baseline.mjs": "58e0ed0f837d3c9868dd5ef266034375d4277a88c4875b9b6d3c115b2af1f422",
+    "shared/autonomy-context-experiment.ts": "dacb043a010fd9ae8924d7e570b691f498ddf72cabe7a22c633026507afc3cf8",
+    "tests/unit/autonomy-context-paired-behavior.test.ts": "d7aaa485bbcc5211884b8fb19a6a3ce9f2c5e356100bb46d0bd82df753a3a8f9",
+    "tests/unit/autonomy-context-policy-learning.test.ts": "fb40a2aa6614442875a2cd66f2f06be09d1c083e1b948f4fa97b2198a920ff80",
+    "tests/unit/rsi-candidate-evolution.test.ts": "df4dabff48dc9cacb797bee7e6c49a94b7200d2c06eabce2c07fb5b44e0aafc5"
+  },
+  "intersections": [
+    "README.ja-JP.md",
+    "README.md",
+    "README.ru-RU.md",
+    "README.zh-CN.md"
+  ]
+}

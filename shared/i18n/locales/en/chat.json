@@ -79,7 +79,13 @@
       "detached": "Detached HEAD",
       "changes": "{{count}} changes",
       "conflicts": "Conflicts",
-      "clean": "Clean"
+      "clean": "Clean",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "Open",
+        "draft": "Draft",
+        "openAction": "Open pull request #{{number}}: {{title}}"
+      }
     },
     "taskKinds": {
       "mission": "Mission",
@@ -436,6 +442,17 @@
     "timeline": "Git lifecycle",
     "timelineDescription": "Commits, checkouts, resets, rebases, and other ref movement",
     "timelineEmpty": "No Git lifecycle entries yet",
+    "timelineAll": "Approvals & Git activity",
+    "timelineAllDescription": "Permission decisions and Git reference movements for this workspace",
+    "timelineApprovals": "Permission approvals",
+    "timelineApprovalsDescription": "High-risk commands, file writes, and Git actions reviewed in this workspace",
+    "timelinePending": "Pending approvals",
+    "timelinePendingDescription": "Requests waiting for an explicit decision before continuing",
+    "approvalsEmpty": "No permission approvals recorded yet",
+    "pendingEmpty": "No pending approvals",
+    "approve": "Approve",
+    "deny": "Deny",
+    "decisionFailed": "Could not submit approval decision",
     "timelineUnavailable": "Git lifecycle is unavailable",
     "reflogUnavailable": "Git history is unavailable",
     "approvalsUnavailable": "Approvals are unavailable",
@@ -1425,6 +1442,14 @@
     "draftCopyValue": "Copy {{value}}",
     "draftKinds": {
       "session": "Conversation",
+      "task": "Task",
+      "agent": "Agent",
+      "knowledge": "Knowledge",
+      "mcp": "MCP service",
+      "cron": "Scheduled task",
+      "channel": "Channel",
+      "panel": "Workspace panel",
+      "route": "App page",
       "path": "Workspace file",
       "npm": "npm package",
       "pypi": "Python package",
@@ -1442,6 +1467,41 @@
       "website": "Website",
       "color": "Color",
       "size": "Dimensions"
+    },
+    "residentTargets": {
+      "knowledgeBot": "Knowledge assistant"
+    },
+    "residentRoutes": {
+      "settings.general": "General settings",
+      "settings.models": "Models",
+      "settings.capabilities": "Capabilities",
+      "knowledge": "Knowledge",
+      "task-ledger": "Task Ledger",
+      "observability": "Observability",
+      "cron": "Scheduled tasks",
+      "inbox": "Inbox"
+    },
+    "residentPanels": {
+      "review": "Code review",
+      "browser": "Browser",
+      "files": "Files",
+      "terminal": "Terminal",
+      "audit": "Audit",
+      "agents": "Agents",
+      "artifact": "Artifacts"
+    },
+    "residentMentions": {
+      "title": "Project references",
+      "subtitle": "Knowledge sets, agents, tasks, services and app pages",
+      "menuLabel": "Project references",
+      "groups": {
+        "agents": "Agents",
+        "knowledge": "Knowledge",
+        "tasks": "Tasks",
+        "panels": "Panels",
+        "services": "Services",
+        "routes": "Pages"
+      }
     },
     "editSource": "Edit source",
     "showReference": "Show reference",
@@ -2120,6 +2180,7 @@
     "workspaceActions": "Workspace actions",
     "workspaceActionFailed": "Workspace action failed: {{error}}",
     "permissionModeTitle": "Permission mode",
+    "permissionModeTriggerLabel": "Permission mode: {{mode}}",
     "permissionMenuTitle": "How should Verse Claw approve actions?",
     "permissionLearnMore": "Learn more",
     "permissionMode": {
@@ -2433,6 +2494,8 @@
     "createFolder": "New folder",
     "untitledFolder": "Untitled folder",
     "switchToProject": "Switch to {{name}}",
+    "openProjectGit": "Git review & worktrees",
+    "openProjectAudit": "Approvals & audit",
     "clearSearch": "Clear search",
     "searchNoResults": "No conversations found",
     "empty": "No conversations yet",
@@ -2978,9 +3041,10 @@
   },
   "sessionFamily": {
     "toggle": "Show or hide {{count}} descendants",
-    "navigation": "Session family",
+    "navigation": "Conversation lineage",
+    "description": "Session links track conversation ancestry; Git branches and worktrees are separate.",
     "kind": {
-      "fork": "Fork",
+      "fork": "Conversation fork",
       "handoff": "Handoff",
       "spawn": "Worker",
       "unknown": "Source unavailable"
@@ -3023,6 +3087,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "Execution stages",
     "verification": {
       "unavailable": "Unavailable",
       "pending": "Awaiting verifier receipts",
@@ -3198,5 +3263,38 @@
     "sourceShare": "Share of recorded characters",
     "sourceTotal": "Recorded composition: {{value}} characters",
     "detailedBreakdown": "See detailed breakdown"
+  },
+  "sessionReference": {
+    "back": "Back to source conversation",
+    "backToChat": "Back to chat",
+    "untitled": "Untitled conversation",
+    "archived": "Archived",
+    "missing": "Conversation not found",
+    "unavailable": "Conversation temporarily unavailable",
+    "stale": "Conversation reference changed",
+    "ambiguous": "Conversation reference is ambiguous",
+    "forbidden": "Conversation access unavailable",
+    "loading": "Opening conversation…",
+    "archiveHint": "This conversation is archived. Read its history or unarchive it to continue chatting.",
+    "missingHint": "This conversation was deleted, or the reference is invalid.",
+    "readHint": "The conversation status is checked against its original record. Retry if the read fails.",
+    "restoreFailed": "The conversation could not be unarchived. Try again.",
+    "restore": "Unarchive and continue",
+    "restoring": "Unarchiving…",
+    "retry": "Retry",
+    "history": "Recent messages",
+    "expandHistory": "Show earlier messages",
+    "collapseHistory": "Hide earlier messages",
+    "historyRange": "Recent messages are shown here. Unarchive to continue the conversation.",
+    "details": "Conversation details",
+    "readOnly": "Read only",
+    "you": "You",
+    "assistant": "Assistant",
+    "empty": "This conversation has no messages yet.",
+    "read": "Read",
+    "readFailed": "Could not read",
+    "count": "{{count}} messages",
+    "partial": "Partial history",
+    "range": "This receipt records the range read when sending. Earlier messages can be requested separately."
   }
 }

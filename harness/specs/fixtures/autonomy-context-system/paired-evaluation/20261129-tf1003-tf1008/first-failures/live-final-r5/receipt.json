@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "jobId": "tf1003-1008-20261129-live-final-r5",
+  "commandDigest": "2f1cdaf32c20380869bf13b869e40b670e401ce9fd7272423536439c22727ef8",
+  "leaseToken": "829f54045a0b46eaa1f4c4a911a8d68d",
+  "actor": "codex/autoresearch-01a21c8d",
+  "driven_by": "agent",
+  "status": "failed",
+  "commandStarted": true,
+  "exitCode": null,
+  "exitCodeObserved": false,
+  "treeExited": true,
+  "root": {
+    "pid": 3272,
+    "createdAt": 1795951013.6000748
+  },
+  "sourceUnchanged": true,
+  "bindingErrors": [],
+  "error": "supervisor_exited_without_receipt; native exit code unavailable; reconciled after all descendants exited",
+  "logs": {
+    "stdout.log": {
+      "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-live-final-r5\\stdout.log",
+      "sha256": "fe52abbb280b398996fedd744a6c6edc828e8642648f456b415a46197254a784"
+    },
+    "stderr.log": {
+      "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-live-final-r5\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

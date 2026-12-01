@@ -1,0 +1,46 @@
+{
+  "schema": "AutonomyC11IndependentAcceptance/v1",
+  "driven_by": "agent",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "nodeId": "TF-1012",
+  "parentNodeId": "TF-0967",
+  "verdict": "PASS",
+  "acceptedAt": "2026-11-30T01:41:00+08:00",
+  "reviewer": {
+    "agentId": "01a22863-8813-7a82-8867-5c92948a4d29",
+    "model": "ccs-ai/gpt-6.1-sol",
+    "nickname": "Aquinas"
+  },
+  "candidate": {
+    "commit": "3e7683e200640b59a2804cf6d993d78d91e52096",
+    "tree": "889ea9ea51b7de6c223e4fb9ef1b171a733c890b",
+    "dirtySourceFiles": 0
+  },
+  "verified": {
+    "manifestSourcesMatched": 10,
+    "liveVitestTestsPassed": 20,
+    "liveVitestExitCode": 0,
+    "liveVitestFilesPassed": 2,
+    "liveHarnessValidateExitCode": 0,
+    "manifestEvidenceMatched": 5
+  },
+  "retainedHistory": [
+    {
+      "addressedInCommit": "bce70a8f484eb1951c4dfc09a299c57f558d5bf2",
+      "agentId": "01a22848-7a94-71d3-85c8-70725849146f",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "nickname": "Linnaeus",
+      "stage": "independent-code-review-r1",
+      "findings": 4
+    },
+    {
+      "verdict": "FAIL",
+      "agentId": "01a22859-8131-7ed3-b222-dbbc58808718",
+      "addressedInCommit": "3e7683e200640b59a2804cf6d993d78d91e52096",
+      "model": "ccs-ai/gpt-6.1-sol",
+      "candidateCommit": "bce70a8f484eb1951c4dfc09a299c57f558d5bf2",
+      "nickname": "Gauss",
+      "stage": "independent-acceptance-r1"
+    }
+  ]
+}

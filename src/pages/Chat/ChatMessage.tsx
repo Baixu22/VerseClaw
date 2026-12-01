@@ -1,4 +1,5 @@
 import { AssistantMarkdown } from '@/components/assistant-render/AssistantMarkdown';
+import { MessageReferenceScope, SessionReferenceReads } from '@/components/assistant-render/MessageReferences';
 import { assistantPhaseLabels, type AssistantOutputPhase } from './execution-projection';
 import { UserMessageBubble } from '@/components/assistant-render/UserMessageBubble';
 import { BookOpen } from 'lucide-react';
@@ -568,10 +569,16 @@ export const ChatMessage = memo(function ChatMessage({
                 sendLabel={t('messageActions.sendEdit')}
               />
             ) : (
-              <UserMessageBubble text={text} allowSidePreview />
+              <MessageReferenceScope references={message.sessionReferences}>
+                <UserMessageBubble text={text} allowSidePreview />
+                <SessionReferenceReads references={message.sessionReferences} />
+              </MessageReferenceScope>
             )
           ) : (
-            <AssistantMarkdown text={text} isStreaming={isStreaming} allowSidePreview />
+            <MessageReferenceScope references={message.sessionReferences}>
+              <AssistantMarkdown text={text} isStreaming={isStreaming} allowSidePreview />
+              <SessionReferenceReads references={message.sessionReferences} />
+            </MessageReferenceScope>
           )
         )}
 

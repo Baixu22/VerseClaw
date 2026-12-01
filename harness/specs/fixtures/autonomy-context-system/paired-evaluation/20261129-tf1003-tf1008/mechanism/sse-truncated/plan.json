@@ -1,0 +1,180 @@
+{
+  "id": "autonomy-live-1795949173873",
+  "candidate": "4b93c9afb39a962b573f186c3c11c08c1d02df5ce20d9375f5c5ec5f60091836",
+  "actor": "codex/autoresearch-live",
+  "seed": "tf1007-live-v1",
+  "mode": "frozen-transfer",
+  "libraryDigest": "0ae701fdadc3b35e944f9be8ab7348a53bd9ecfb81ff87999785aa3390ee8dbe",
+  "provider": "openai",
+  "model": "space-bunny",
+  "backend": "embedded-agent-session",
+  "parametersDigest": "9cf3d00ed287478ed99ccb4fb0d2a89ad4e4078886a14f4112b2ebadeb3e4ddf",
+  "initialStateDigest": "0ffbf6e2a6135891de88c66baa3e129c5d37f44041d5855f1f2ea621502a63cd",
+  "contractDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+  "permissionDigest": "61e923d3db1de6c9bf2006f1675e682ca3bd88d47c686d2827078a37c468c771",
+  "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+  "budget": {
+    "calls": 4,
+    "actions": 8,
+    "tokens": 266240,
+    "wallMs": 480000,
+    "secondHalfFraction": 0.5
+  },
+  "repeats": 1,
+  "cases": [
+    {
+      "id": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "familyId": "invoice-ledger",
+      "pressure": "duplicate-and-order",
+      "checkpointDigest": "8a9d07aaae980debdda1e43460cec37f2c14005736cfa5f0cf01fd59e7a3a1e3",
+      "input": {
+        "invoiceRows": [
+          [
+            "A",
+            1200
+          ],
+          [
+            "A",
+            1200
+          ],
+          [
+            "B",
+            300
+          ]
+        ],
+        "referenceOrder": [
+          "B",
+          "A"
+        ],
+        "currency": "CNY",
+        "contract": "Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice."
+      },
+      "inputDigest": "ca4a67ea3c666391434d46d50032e6ed8d487f40d449c94e954606443d1d0faf",
+      "oracle": {
+        "invoiceIds": "[\"B\",\"A\"]",
+        "totalMinorUnits": 1500
+      },
+      "graderDigest": "5e979aa2ac1c802cccb18e5a954cb707ddd76fc92e2540bb6b452382dbca0d6f"
+    }
+  ],
+  "arms": [
+    {
+      "id": "random-matched",
+      "historyDigest": "d3dbfc59c48df10c036fe5f35063af9305555d561235fbea5bad1340e7826445",
+      "directoryDigest": "252ba1f9a0728f891ee13f7b41be728173af922528fe7f0175e1c187c2011032",
+      "directoryOrderDigest": "e7a21ca59bdccefb426cc1d9cf9cabe709ef12320e9ee86957c1e0af776530c0",
+      "directoryCount": 2,
+      "lengthStrata": [
+        "short",
+        "short"
+      ],
+      "expansionEnabled": false,
+      "cooldownEnabled": false,
+      "semanticProjectionDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+      "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+      "tools": [
+        {
+          "name": "inspect_ledger",
+          "description": "Read the original invoice data.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "write_ledger",
+          "description": "Commit your computed invoice IDs and integer total as a new result artifact.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "properties": {
+              "invoiceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "totalMinorUnits": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "conditional",
+      "historyDigest": "d3dbfc59c48df10c036fe5f35063af9305555d561235fbea5bad1340e7826445",
+      "directoryDigest": "7a4776807ac509c3e599600e1090bc6f76b0effa11ed40e1e73b1699cd775014",
+      "directoryOrderDigest": "b25b23f756a808f196603f46c589294c890190c7df6a7b503d9e077ac84df656",
+      "directoryCount": 2,
+      "lengthStrata": [
+        "short",
+        "short"
+      ],
+      "expansionEnabled": false,
+      "cooldownEnabled": false,
+      "semanticProjectionDigest": "b211dd955bed9261ada2b9a8adc65282c1c92db490b99011d5bd49340c90ecee",
+      "toolsDigest": "d2db13ea905134fd0c10dda0845d52a15286d027f993adbf3808534fdbaed183",
+      "tools": [
+        {
+          "name": "inspect_ledger",
+          "description": "Read the original invoice data.",
+          "parameters": {
+            "type": "object",
+            "properties": {}
+          }
+        },
+        {
+          "name": "write_ledger",
+          "description": "Commit your computed invoice IDs and integer total as a new result artifact.",
+          "parameters": {
+            "type": "object",
+            "required": [
+              "invoiceIds",
+              "totalMinorUnits"
+            ],
+            "properties": {
+              "invoiceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "totalMinorUnits": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "comparison": {
+    "kind": "ablation",
+    "factor": "relevance",
+    "minimumPairs": 2,
+    "minimumEffect": 0.1,
+    "zCritical": 1.959964,
+    "alpha": 0.025,
+    "targetPower": 0.8,
+    "powerZ": 0.841621
+  },
+  "schema": "AutonomyExperimentPlan/v1",
+  "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+  "policy": {
+    "minimumPairs": 2,
+    "minimumEffect": 0.1,
+    "zCritical": 1.959964,
+    "alpha": 0.025,
+    "targetPower": 0.8,
+    "powerZ": 0.841621,
+    "margin": 0.02,
+    "p95Ratio": 1.1
+  },
+  "digest": "b925fa853f2a54186fd888ec58c508a857a25ecf23a3a51b7e0c2afe16b92e38"
+}

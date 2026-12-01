@@ -30,3 +30,5 @@ namespace and subject from another authority remains an independent source.
 
 Source reads and artifact generation do not confer apply authority. Keep the
 existing review and apply boundary and label verification as agent-driven.
+
+Health audits enumerate through the owner-admitted catalog. Workspace and Source Set reports bind to the captured workspace, session and source-set revision. Each document read revalidates its owner version pin. Excluded or unreadable entries do not enter findings or coverage, and report reads do not rerun checks or change source records.

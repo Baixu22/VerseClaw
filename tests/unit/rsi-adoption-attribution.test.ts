@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { KnowledgeStore } from '../../openclaw_runtime/src/knowledge/sekb/knowledge-store';
+import { digestOwnerReadContent } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
 import { closeOpenClawStateDatabaseForTest } from '../../openclaw_runtime/src/state/openclaw-state-db';
 import {
   getPrincipleVersion,
@@ -42,6 +43,30 @@ function setup() {
 }
 
 describe('versioned SEKB adoption attribution', () => {
+  it('requires request exposure and keeps retries, checkpoints and model calls separate', () => {
+    const { principle, record } = setup();
+    const request = { checkpointId: 'checkpoint-1', attemptId: 'attempt-1', requestId: 'call-1' };
+    const sourceDigest = digestOwnerReadContent(principle.full_content);
+    const wireDigest = digestOwnerReadContent('actual request bytes');
+    const scoped = (patch: Partial<SekbAdoptionEvidence> = {}) => record({ request, sourceDigest, ...patch });
+    scoped({ trigger: 'context-exposure' });
+    expect(scoped({ trigger: 'cited', source: 'agent' }).reason).toBe('principle-not-exposed');
+    const sent = scoped({ trigger: 'request-exposure', wireDigest });
+    expect(sent.status).toBe('accepted');
+    expect(scoped({ trigger: 'request-exposure', wireDigest }).disposition).toBe('duplicate');
+    expect(scoped({ trigger: 'request-exposure', wireDigest: digestOwnerReadContent('changed') }).disposition).toBe('conflict');
+    const operation = { toolCallId: 'check', toolName: 'inspect', observed: true, succeeded: true };
+    scoped({ trigger: 'operation', operation });
+    expect(scoped({ trigger: 'adopted', source: 'agent', operation }).status).toBe('accepted');
+    for (const field of ['checkpointId', 'attemptId', 'requestId'] as const) {
+      expect(scoped({ request: { ...request, [field]: 'next' }, trigger: 'adopted', source: 'agent', operation }).reason)
+        .toBe('principle-not-exposed');
+    }
+    expect(scoped({ sourceDigest: digestOwnerReadContent('other'), trigger: 'request-exposure', wireDigest }).reason)
+      .toBe('principle-digest-mismatch');
+    expect(() => scoped({ request: { ...request, attemptId: '' } })).toThrow('request attribution identity');
+    expect(() => scoped({ trigger: 'request-exposure' })).toThrow('wire receipt');
+  });
   it('separates exposure, citation, adoption, operational completion and independent grading', () => {
     const { store, principle, record } = setup();
     expect(record().status).toBe('accepted');

@@ -1,0 +1,28 @@
+{
+  "driven_by": "agent",
+  "actor": "codex/tf0950-integration-01a22854",
+  "candidate": {
+    "commit": "a01f51a07e54b4e13e286a771399dcf9b1b31de6",
+    "tree": "59e95b97bb6f99cb33791f3697442f62c05a84d9"
+  },
+  "typeNodeExit": 0,
+  "typeWebExit": 0,
+  "typeTestExit": 2,
+  "typeTestTotalErrors": 13,
+  "typeTestTf0950Errors": [],
+  "typeTestPreexistingOutsideScopeErrors": [
+    "scripts/capture-autonomy-experiment-controls.mts(18,37): error TS7016: Could not find a declaration file for module './lib/experience-live-evidence.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/lib/experience-live-evidence.mjs' implicitly has an 'any' type.",
+    "scripts/capture-autonomy-experiment-controls.mts(19,36): error TS7016: Could not find a declaration file for module './run-experience-request-matrix.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/run-experience-request-matrix.mjs' implicitly has an 'any' type.",
+    "scripts/lib/autonomy-live-adapter.mts(36,76): error TS7016: Could not find a declaration file for module './experience-live-evidence.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/lib/experience-live-evidence.mjs' implicitly has an 'any' type.",
+    "scripts/lib/autonomy-live-adapter.mts(368,44): error TS7006: Parameter 'item' implicitly has an 'any' type.",
+    "scripts/lib/autonomy-live-history.mts(22,26): error TS7016: Could not find a declaration file for module './experience-live-evidence.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/lib/experience-live-evidence.mjs' implicitly has an 'any' type.",
+    "tests/unit/autonomy-context-experience-selection.test.ts(43,51): error TS7016: Could not find a declaration file for module '../../scripts/replay-experience-selection.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/replay-experience-selection.mjs' implicitly has an 'any' type.",
+    "tests/unit/autonomy-live-history.test.ts(12,24): error TS7016: Could not find a declaration file for module '../../scripts/lib/experience-live-evidence.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/lib/experience-live-evidence.mjs' implicitly has an 'any' type.",
+    "tests/unit/chat-api-workspace-fingerprint.test.ts(88,36): error TS2345: Argument of type '{ sessionKey: string; workspaceId: string; expectedSessionGeneration: string; expectedGuideRunId: string; inputMode: string; message: string; knowledgeScope: string; idempotencyKey: string; }' is not assignable to parameter of type 'ChatSendWithMediaPayload'.",
+    "tests/unit/chat-api-workspace-fingerprint.test.ts(90,36): error TS2345: Argument of type '{ sessionKey: string; workspaceId: string; expectedSessionGeneration: string; expectedGuideRunId: string; inputMode: string; message: string; knowledgeScope: string; idempotencyKey: string; }' is not assignable to parameter of type 'ChatSendWithMediaPayload'.",
+    "tests/unit/experience-live-evidence.test.ts(7,131): error TS7016: Could not find a declaration file for module '../../scripts/lib/experience-live-evidence.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/lib/experience-live-evidence.mjs' implicitly has an 'any' type.",
+    "tests/unit/experience-request-matrix.test.ts(7,58): error TS7016: Could not find a declaration file for module '../../scripts/run-experience-request-matrix.mjs'. 'D:/ClawX-work/tf0950-session-task-integration-20261130/scripts/run-experience-request-matrix.mjs' implicitly has an 'any' type.",
+    "tests/unit/session-collaboration-boundary-retention.test.ts(47,61): error TS2322: Type 'string' is not assignable to type 'WorkspaceId'.",
+    "tests/unit/session-collaboration-boundary-retention.test.ts(47,83): error TS2322: Type 'string' is not assignable to type 'ProjectId'."
+  ]
+}

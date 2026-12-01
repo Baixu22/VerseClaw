@@ -1,0 +1,19 @@
+autoreview findings: 4
+[P1] [P1] Reject omitted executions when replaying live captures
+scripts/run-autonomy-live-adapter.mts:96
+Verification enumerates observations.json rather than captured executions. Removing a failed observation and recomputing analysis.json, report.json and integrity.json leaves its original raw.json, Task records and wire artifacts unchecked. Removing all observations also changes the recomputed preflight flag to true, allowing an executed NO_GO capture to verify as an empty EVIDENCE_INSUFFICIENT capture. Derive executed trial coverage from the original artifacts and reject omitted observations before analysis.
+
+[P2] [P2] Recheck holdout consumption when starting a frozen transfer
+scripts/lib/rsi-candidate-evolution-policy.mjs:357
+Consumed-holdout checking occurs only in freezeExperienceTransfer. Two manifests with overlapping held-out inputs can both be frozen before either starts; after executing the first, withFrozenExperienceTransfer still accepts the second because admission checks only its manifest and run ID. This bypasses TRANSFER_CONSUMED_HOLDOUT without changing source labels or hashes. Recheck and reserve consumed source identities transactionally at execution admission, while preserving the paired arms of the admitted manifest.
+
+[P2] [P2] Quarantine principles inserted during a read-only transfer
+scripts/lib/rsi-candidate-evolution-policy.mjs:369
+The contamination branch examines only principles already present in manifest.library. If execution saves a new active principle, the owner digest changes and the run is marked quarantined, but the new principle remains active and quarantinedPrincipleIds can be empty. Subsequent retrieval can therefore consume experience written during the held-out run. Compare the complete owner library before and after execution and quarantine newly introduced or changed entries through the existing lifecycle.
+
+[P2] [P2] Keep deleted accepted candidates out of task-local libraries
+scripts/lib/rsi-candidate-evolution-policy.mjs:392
+A missing principle is always treated as an eligible staging candidate. After confirming and adding a candidate to a task-local library, the existing governed delete operation removes its principle while retaining the candidate and confirmation trajectories. The next read returns the deleted candidate again; deleting an archived candidate likewise reverses its exclusion. Distinguish never-confirmed staging candidates from previously confirmed candidates whose owner row has been deleted, and keep the latter unavailable.
+
+overall: patch is incorrect (0.97)
+The earlier candidate-version and archived-confirmation checks are present, but execution admission still permits consumed-holdout reuse, contamination cleanup leaves inserted principles active, and task-local reads can revive deleted candidates. Live replay also allows observed failures and their costs to disappear by omitting observations. Review was read-only; no tests or providers were run.

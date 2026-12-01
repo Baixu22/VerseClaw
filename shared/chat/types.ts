@@ -42,6 +42,7 @@ export interface AttachedFileMeta {
 
 /** Raw message from OpenClaw chat.history */
 export interface RawMessage {
+  sessionReferences?: import('../types/session-reference').SessionReferenceReceipt[];
   role: 'user' | 'assistant' | 'system' | 'toolresult';
   content: unknown; // string | ContentBlock[]
   timestamp?: number;
@@ -203,6 +204,7 @@ export type ChatResendUserMessageInput = {
  * the prior 8-positional-arg signature; callers pass only the fields they need.
  */
 export type SendOptions = {
+  sessionReferences?: import('../types/session-reference').SessionReferenceInput[];
   /** Send a reply to a displayed question immediately through ordinary chat.send. */
   respondToInteraction?: boolean;
   workspaceId?: string | null;

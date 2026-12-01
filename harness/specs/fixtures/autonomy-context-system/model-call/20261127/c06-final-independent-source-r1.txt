@@ -1,0 +1,53 @@
+C06 最终独立源码审查 r1
+reviewer: ccs-ai/gpt-6.1-sol
+driven_by: agent
+actor: codex-c06-final-independent-source
+日期: 2026-11-27 Asia/Shanghai
+HEAD: ed3475decbd04ff0153fd072cdf17d6f07a1c85b
+工作树: D:/ClawX-work/autonomy-context-c04-20261126
+结论: 所审两处补充修复及相邻调用链未发现可复现剩余源码缺陷。最终验收待新候选运行产物复算。
+
+1. eager 已有视图与 system-only phase
+attempt.ts 在 runEmbeddedAttempt 内新建 workingViewRuntime 和 extension factories；preparePromptHistory 在 session.prompt 前经 registerContextPreparation 的回调对本 attempt 的历史 eager prepare。历史 replacement 保留原 transcript；实际 context 回调才应用投影。before_agent_start 现在读取 collection.projection；已有投影时只读取 systemPromptAddition，不再次对空数组执行 projectContextCandidates。没有缓存投影时继续原 finalizeCandidates([], seal:false)。这避免已经准备好的 replacement.original 与空数组发生 working_view_history_changed。
+Session.prompt 在 emitBeforeAgentStart 之后才提交本轮 user message；context-candidate.ts 的 prefix 检查保留 eager 历史后新增 user message，符合该顺序。
+
+2. loop-r3 首次失败核对与新 fixture
+已读取 loop-r3 stderr、standalone receipt。首次失败在测试 eager prepare 回调内发生，尚未进入 before_agent_start；receipt exitCode=1、status=failed、sourceUnchanged=true、treeExited=true，保留该失败。
+旧 fixture 用同一个 factory 完成一轮 prompt 后再 eager prepare，旧 collection.original 与增长后的 session history 不一致；生产每 attempt 新 factory，故该失败不能判断新 before_agent_start 分支失效。
+当前测试 sealed-eager-existing-view 在本 attempt factory 创建前，先用 previous runtime 通过真实 BlockStore owner note_replace 提交 revision 1；随后创建当前 runtime/factory，prompt 前调用 prepareContextProjection(session.messages)。断言 eager 返回 revision 1 且 HTTP 请求为0，随后完整8请求循环，并对0..7的工作视图 wire receipt、初始 seed operation、最终revision4、原 transcript、Task、三工具schema、RC03 sealed bundle/correlation、缓存marker消除与已有notes持续在wire中进行断言。该 fixture 准确覆盖真正新attempt消费已有view的顺序。
+
+3. checkpoint 最终发送复核
+context-working-view-runtime.ts 的 checkCurrent 同步检查 captured binding、Task identity、source pins、permission，以及 restoreTaskModelContext(guard, context.systemPrompt) 与冻结 systemPrompt 的字节相等性。exactText读取、wire precheck(request.check)、最终dispatch共用此函数。
+最终dispatch在 withExecution 内进入 execution.withOwnerCommit，Task access.withWriteBarrier 在 ordered/reentrant domain barrier 内运行 checkCurrent 后立即调用send，期间没有await；fetch-guard 在DNS与dispatcher准备之后才调用dispatchGuard。TaskSystemStore的写入同样使用该access barrier，避免封签后checkpoint已变化却继续发送陈旧合同文本。
+新 sealed-late-checkpoint-change 在真实serializer onPayload 回调调用 tasks.checkpoint；断言前三请求到达、第四请求未到达、原失败码CONTEXT_WORKING_VIEW_TASK_CONTEXT_CHANGED、第四sealed bundle存在且无workingViewWire、checkpoint持久值为CHECKPOINT_CHANGED_AFTER_PAYLOAD、原证据仍在transcript。测试注入在wire precheck之前，直接覆盖封签后的共享checkCurrent；最终DNS后write barrier的执行位置由源码核对。该测试并不单独区分两次late复核中哪次拦截。
+
+审查方法与边界
+完整阅读根AGENTS.md、openclaw_runtime/AGENTS.md与agents、tools、embedded-agent-runner/run作用域AGENTS；另读取gateway与server-methods作用域指令。读取C06任务合同；完整阅读context-working-view-runtime、projection、request与Task authority/barrier helper；读取extensions changed finalizer完整函数及before_agent_start/context handlers，attempt creation/eager prepare/restore/wrap调用位置，Session.prompt入口与ExtensionRunner专用拒绝传播，provider-fetch/SSRF dispatch及serializer相邻改动，runtime-loop新测试的setup、真实script HTTP provider、注入与断言。未运行测试或构建；源码只读；本报告是唯一写入。
+保留sealed-source-review-r3及review-r3 stdout/stderr；旧候选结果不转记为新候选通过。等待主agent提供最终同候选产物后再做完整C06验收判定。
+
+当前文件 SHA256:
+befe76a59592564a979cc8cf8d1591938293b786078f99f3bf4e8c49a115b72a  AGENTS.md
+f10e0a01272febb69970bdb284cd8459536274a3cd8d9de065bede300cb7b5d4  openclaw_runtime/AGENTS.md
+7d340cc98f131a885da0a83bb230dd5528d5ff59390820b30c1c409c77977fc0  openclaw_runtime/src/agents/AGENTS.md
+53b697a64d47709f0f3a52db0ad0c3a07c054cab1d40083159028591bcc87042  openclaw_runtime/src/agents/embedded-agent-runner/run/AGENTS.md
+beff74544808f4df9c0bb5f7b9c4b5c7b037c24b0ea1cd879f00a2be47dabfbf  openclaw_runtime/src/agents/tools/AGENTS.md
+b21035453d9ae1eb1c43dd00d62daa1833c7900278a960e7253595f1b7a08516  harness/specs/tasks/autonomy-context-c06.md
+db443332c674f3784b357ece4e698fd4aaf41c592cd026c4978d1967c25f7f59  openclaw_runtime/src/agents/embedded-agent-runner/context-working-view-runtime.ts
+3b84d5c30e39cc7d69520ab8e4da09cc6534d796d350d827c27873bd35ed7213  openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts
+55f54df9f4ebc31e50ccc6ce230d721cd617d70d4aa40f917caa89d8e1863e7b  openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts
+4ae904e9892a08cf64565d680fb33ac3834bbe16c3a014f5bcc823bc2ee1a3ac  openclaw_runtime/src/agents/sessions/agent-session.ts
+ecc675b80e6e5b94e41cf11112f206406e20a2d7b380b1395ba9804379e2eb19  openclaw_runtime/src/agents/sessions/extensions/runner.ts
+dce194855b32e85fe75b8b040acce1bf2dc3e2db817cf9e321d8664c38098810  openclaw_runtime/src/agents/execution-task-guard.ts
+69c925174bc1f9f940ae5bd93031e6bd3017ea8ce87f3daa52a58bc87a9f609b  openclaw_runtime/src/agents/execution-task-authority.ts
+d568a263305c28f9ab5bcf5e20f43815947cf79515c0ffe1fa9d532765ef40c6  openclaw_runtime/src/agents/execution-task-barrier.ts
+7d13716752b2c9ea34e2ed3c3db0990d14980e6b5691d9267d30f17188cd36a9  shared/task-system/runtime.ts
+d01766171ece4a9590f9e99c218117372b79dc9ac1e90e4a83585e85f57a65ab  shared/task-system/context-authority.ts
+df841d64d4ae03d3566de655c46f5ab87edf2dbf4a6667119592be431f934502  openclaw_runtime/src/context-engine/context-working-view-projection.ts
+fe3e7880337db6df0aaba64ba84cb1ff7dbcf77cb75f2744a71642e178c04845  openclaw_runtime/src/context-engine/context-working-view-request.ts
+9efcae739126d1e276d49dece1b16590a015e40b192b2905fda6b180bed8dbad  openclaw_runtime/src/context-engine/context-candidate.ts
+1d83c08e6e522f8d0a9a5367fdaff9f4df90c3ec69fbea8254d970d522fd59b7  openclaw_runtime/src/agents/openai-transport-stream.ts
+7fef277f71616d63f6130937043c4fc24f2e58243cb56640252a52a127c1ac52  openclaw_runtime/src/agents/provider-transport-fetch.ts
+e5133c6f5e5b283d16eb6bcc87d71f3699185ab1fc887acd486985383edfd0b8  openclaw_runtime/src/agents/transport-stream-shared.ts
+04d624debeee7d07f029746431fa055cc33108fb4627b24264a9d634a908f0e2  openclaw_runtime/src/infra/net/fetch-guard.ts
+145fd7ac13e55c45a90b9af938e675446b60691418044e5fffd60d72d979eba5  tests/unit/autonomy-context-runtime-loop.test.ts
+

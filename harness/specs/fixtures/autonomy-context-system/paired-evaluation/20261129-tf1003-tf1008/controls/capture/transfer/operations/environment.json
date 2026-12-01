@@ -1,0 +1,134 @@
+{
+  "driven_by": "agent",
+  "outputPath": "artifacts/environment.json",
+  "outputDigest": "7fa6715f5cb6f09b0bf41e59d8eb43c757044d26ad9eac03124c1bf1a67897ec",
+  "expected": {
+    "invoiceIds": [
+      "B",
+      "A"
+    ],
+    "totalMinorUnits": 1500
+  },
+  "rawResult": {
+    "command": "agent-scripted-ledger-operation",
+    "source": "{\"rows\":[[\"A\",1200],[\"A\",1200],[\"B\",300]],\"deduplicate\":false,\"implementation\":\"8354bec506edafe67578eea637558b4579918c5709a10b704f02e971517b0feb\"}",
+    "sourceDigest": "4b39b00e6e1447218b67dc1861b255301a70c9549d25dfc8368f4d07f5cfef74",
+    "exitCode": 1,
+    "stdout": "{\"invoiceIds\":[\"B\",\"A\"],\"totalMinorUnits\":2700}",
+    "stderr": "Independent file comparison failed",
+    "elapsedMs": 1
+  },
+  "schema": "LearningFileOperation/v1",
+  "identity": {
+    "taskId": "invoice-task",
+    "originalTaskId": "invoice-original",
+    "familyId": "invoice-family",
+    "sourceGroups": [
+      "training-source"
+    ],
+    "runId": "run-environment",
+    "attemptId": "environment",
+    "checkpointId": "verify",
+    "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+    "environmentDigest": "e0c0be28a36aaf0993fd8420a66433b3dfd1e6dd00b295b17fbba7aa02e5dccd",
+    "split": "training",
+    "ordinal": 3
+  },
+  "action": {
+    "toolCallId": "operation-environment",
+    "name": "sum-invoice-rows",
+    "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+  },
+  "input": [
+    [
+      "A",
+      1200
+    ],
+    [
+      "A",
+      1200
+    ],
+    [
+      "B",
+      300
+    ]
+  ],
+  "arguments": {
+    "rows": [
+      [
+        "A",
+        1200
+      ],
+      [
+        "A",
+        1200
+      ],
+      [
+        "B",
+        300
+      ]
+    ],
+    "deduplicate": false
+  },
+  "artifact": {
+    "schemaVersion": "ContextHandle/v1",
+    "handleId": "cfh_2e59a7014d6dfc9eb9b5cede176a7f2c",
+    "owner": "workspace-file",
+    "scope": {
+      "workspaceId": "policy-closeout",
+      "sessionId": "policy-closeout-session"
+    },
+    "resourceId": "artifacts/environment.json",
+    "selector": {
+      "kind": "full"
+    },
+    "checksum": "sha256:7fa6715f5cb6f09b0bf41e59d8eb43c757044d26ad9eac03124c1bf1a67897ec",
+    "freshness": {
+      "status": "fresh",
+      "verifiedAt": "2026-11-29T10:41:08.154Z",
+      "revision": "mtime:1795948868153;size:70"
+    },
+    "estimatedChars": 70,
+    "allowedExpansion": {
+      "modes": [
+        "excerpt",
+        "search",
+        "aggregate"
+      ],
+      "maxChars": 12000,
+      "maxBytes": 65536
+    },
+    "revision": "mtime:1795948868153;size:70"
+  },
+  "artifactDigest": "7fa6715f5cb6f09b0bf41e59d8eb43c757044d26ad9eac03124c1bf1a67897ec",
+  "expectation": {
+    "schemaVersion": "ContextHandle/v1",
+    "handleId": "cfh_d38546d56f4b9881dbaddf6c72c7578b",
+    "owner": "workspace-file",
+    "scope": {
+      "workspaceId": "policy-closeout",
+      "sessionId": "policy-closeout-session"
+    },
+    "resourceId": "inputs/environment.expectation.json",
+    "selector": {
+      "kind": "full"
+    },
+    "checksum": "sha256:caaa988a15aa3eda76a3789e4255e7debeeba5cc17e756c75e971576f14594ee",
+    "freshness": {
+      "status": "fresh",
+      "verifiedAt": "2026-11-29T10:41:08.154Z",
+      "revision": "mtime:1795948868153;size:546"
+    },
+    "estimatedChars": 546,
+    "allowedExpansion": {
+      "modes": [
+        "excerpt",
+        "search",
+        "aggregate"
+      ],
+      "maxChars": 12000,
+      "maxBytes": 65536
+    },
+    "revision": "mtime:1795948868153;size:546"
+  }
+}

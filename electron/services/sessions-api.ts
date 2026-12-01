@@ -4,6 +4,7 @@ import { readSystemControl } from './workspaces-api';
 import { existsSync, openSync, closeSync, fstatSync, readFileSync, readSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
+import { loadExistingSqliteSessionStoreReadOnly, resolveSqliteSessionStoreDatabasePath } from '../../openclaw_runtime/src/config/sessions/store-sqlite';
 import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import type { RawMessage } from '@shared/chat/types';
 import type { AgentReasoningEffort } from '@shared/types/agent';
@@ -197,6 +198,7 @@ type ParsedTranscriptLine = {
 };
 
 type SessionPayload = {
+  expectedSessionGeneration?: unknown;
   resumeOperationId?: unknown;
   id?: unknown;
   sessionKey?: unknown;
@@ -1193,7 +1195,21 @@ async function loadSessionTranscriptByKey(sessionKey: string, limit: number, gat
   }
 }
 
-async function deleteSession(sessionKey: string): Promise<SessionDeleteResult> {
+async function deleteSessionDerivatives(sessionKey: string, sessionId: string): Promise<SessionDeleteResult> {
+  try {
+    const { runHostSessionDerivativeCascade } = await import('./session-cascade-delete');
+    const cascade = await runHostSessionDerivativeCascade(sessionKey, sessionId);
+    if (!cascade.success) {
+      const detail = cascade.errors.map(entry => `${entry.kind}:${entry.id} (${entry.error})`).join('; ');
+      return { success: false, partial: true, error: `Derivative cascade incomplete: ${detail}`, remainingPaths: [] };
+    }
+    return { success: true };
+  } catch (error) {
+    return { success: false, partial: true, error: `Derivative cascade failed: ${String(error)}`, remainingPaths: [] };
+  }
+}
+
+async function deleteSession(sessionKey: string, committedSessionId?: string): Promise<SessionDeleteResult> {
   if (!sessionKey || !sessionKey.startsWith('agent:')) {
     return { success: false, error: `Invalid sessionKey: ${sessionKey}` };
   }
@@ -1204,6 +1220,12 @@ async function deleteSession(sessionKey: string): Promise<SessionDeleteResult> {
   const agentId = parts[1];
   if (!SAFE_SESSION_SEGMENT.test(agentId)) {
     return { success: false, error: `Invalid agentId: ${agentId}` };
+  }
+
+  // A matching Runtime receipt owns cleanup even when the legacy JSON index is absent.
+  if (committedSessionId) {
+    const cascade = await deleteSessionDerivatives(sessionKey, committedSessionId);
+    if (!cascade.success) return cascade;
   }
 
   const sessionsDir = join(getOpenClawConfigDir(), 'agents', agentId, 'sessions');
@@ -1246,33 +1268,9 @@ async function deleteSession(sessionKey: string): Promise<SessionDeleteResult> {
 
   const { resolvedSrcPath, sessionsDirAbs, baseId } = resolution;
   logger.info(`[session:delete] file: ${resolvedSrcPath}`);
-  // KS-02: coordinate derivative cleanup before transcript mutation. If any
-  // derivative residual remains, keep the transcript and the operation
-  // incomplete/retryable instead of reporting best-effort success.
-  try {
-    const { runHostSessionDerivativeCascade } = await import('./session-cascade-delete');
-    const cascade = await runHostSessionDerivativeCascade(sessionKey, baseId);
-    if (!cascade.success) {
-        const detail = cascade.errors
-        .map((entry) => `${entry.kind}:${entry.id} (${entry.error})`)
-        .join('; ');
-      logger.warn(`[session:delete] derivative cascade incomplete retryable=${cascade.retryable}: ${detail}`);
-      return {
-        success: false,
-        partial: true,
-        error: `Derivative cascade incomplete: ${detail}`,
-        remainingPaths: [],
-      };
-    }
-    logger.info(`[session:delete] derivative cascade removed ${cascade.removed.length} item(s)`);
-  } catch (error) {
-    logger.warn(`[session:delete] derivative cascade failed: ${String(error)}`);
-    return {
-      success: false,
-      partial: true,
-      error: `Derivative cascade failed: ${String(error)}`,
-      remainingPaths: [],
-    };
+  if (!committedSessionId) {
+    const cascade = await deleteSessionDerivatives(sessionKey, baseId);
+    if (!cascade.success) return cascade;
   }
   const sweep = await sweepSessionArtefacts(sessionsDirAbs, baseId);
   for (const removedPath of sweep.removed) {
@@ -1569,11 +1567,12 @@ async function restoreSession(
       agentId: parsed.agentId,
       operationKind: 'restore',
       expectedOperationId: payload.resumeOperationId,
-      requestDigest: buildSessionMutationRequestDigest('restore', { sessionKey }),
+      requestDigest: buildSessionMutationRequestDigest('restore', { sessionKey, ...(payload.expectedSessionGeneration ? { expectedSessionGeneration: payload.expectedSessionGeneration } : {}) }),
     });
     gate = await pinMutationWorkspace(gate, getOptionalWorkspaceId(payload));
     const result = await gatewayManager.rpc<Record<string, unknown>>('sessions.restore', {
       key: sessionKey,
+      ...(typeof payload.expectedSessionGeneration === 'string' ? { expectedSessionGeneration: payload.expectedSessionGeneration } : {}),
       operationId: gate.operationId,
     }, 30_000);
     if (result?.ok === false && result.operationId === gate.operationId && result.key === sessionKey) {
@@ -1636,9 +1635,21 @@ async function permanentDeleteSession(payload: SessionPayload): Promise<{ succes
   const transcriptPath = removed.transcriptPath;
   const sessionsDirAbs = dirname(transcriptPath);
   const baseId = basename(transcriptPath).replace(/\.archived\.jsonl$/, '');
+  const snapshot = removed.sessionsJsonSnapshot;
+  const snapshotSessionId = snapshot && typeof snapshot === 'object' && 'sessionId' in snapshot ? snapshot.sessionId : undefined;
+  const generationId = typeof snapshotSessionId === 'string' && snapshotSessionId.trim() ? snapshotSessionId.trim() : baseId;
+  let cleanupLogicalKey: boolean;
+  try {
+    const storePath = join(dirname(archiveIndexPath), 'sessions.json');
+    const liveStore = existsSync(resolveSqliteSessionStoreDatabasePath(storePath))
+      ? loadExistingSqliteSessionStoreReadOnly(storePath)
+      : existsSync(storePath) ? JSON.parse(readFileSync(storePath, 'utf8')) as Record<string, unknown> : {};
+    // Key-owned legacy derivatives belong to a live owner if the key has been reused.
+    cleanupLogicalKey = !Object.hasOwn(liveStore, sessionKey);
+  } catch (error) { return { success: false, error: `Session generation lookup failed: ${String(error)}` }; }
   try {
     const { runHostSessionDerivativeCascade } = await import('./session-cascade-delete');
-    const cascade = await runHostSessionDerivativeCascade(sessionKey, baseId);
+    const cascade = await runHostSessionDerivativeCascade(sessionKey, generationId, { generationOnly: true, cleanupLogicalKey });
     if (!cascade.success) {
       const detail = cascade.errors.map((entry) => `${entry.kind}:${entry.id} (${entry.error})`).join('; ');
       return { success: false, error: `Derivative cascade incomplete: ${detail}` };
@@ -1647,7 +1658,7 @@ async function permanentDeleteSession(payload: SessionPayload): Promise<{ succes
     return { success: false, error: `Derivative cascade failed: ${String(error)}` };
   }
   const sweep = await sweepSessionArtefacts(sessionsDirAbs, baseId);
-  const archiveCleanup = await cleanupContextArchiveArtifacts({ sessionIds: [baseId] });
+  const archiveCleanup = await cleanupContextArchiveArtifacts({ sessionIds: [generationId, ...(cleanupLogicalKey ? [sessionKey] : [])] });
   for (const removedPath of [...sweep.removed, ...archiveCleanup.removed]) {
     logger.info(`[session:permanentDelete] Unlinked ${removedPath}`);
   }
@@ -1790,7 +1801,7 @@ async function deleteSessionViaRuntime(
     gate = await saveMutationReceipt(gate, { key: sessionKey, operationId: gate.operationId,
       journalState: 'runtime_committed', sessionId: result.sessionId });
     if (gate.localSweepCommitted !== true) {
-      const sweepResult = await deleteSession(sessionKey);
+      const sweepResult = await deleteSession(sessionKey, result.sessionId);
       const legacyStoreAbsent = !sweepResult.success && /Could not read sessions\.json:.*ENOENT/i.test(sweepResult.error ?? '');
       if (!sweepResult.success && !legacyStoreAbsent) {
         return { ...await mutationFailure(gate, sweepResult.error ?? 'Local session sweep incomplete'),
@@ -2173,6 +2184,20 @@ export function createSessionsApi(ctx: {
       );
 
       return { success: true, summaries };
+    },
+    resolveReference: async (payload) => {
+      const reference = { reference: payload.reference, expectedSessionGeneration: payload.expectedSessionGeneration };
+      if (!ctx.gatewayManager) return { success: false, reference: { ...reference, status: 'unavailable' } };
+      try {
+        const result = await ctx.gatewayManager.rpc<import('@shared/host-api/contract').SessionReferenceResolveResult>('sessions.describe', {
+          key: payload.reference, includeArchived: true, referenceHistory: payload.includeHistory === true,
+          ...(payload.expectedSessionGeneration ? { expectedSessionGeneration: payload.expectedSessionGeneration } : {}),
+        }, 15_000);
+        if (!result?.reference) return { success: false, reference: { ...reference, status: 'unavailable' } };
+        return { ...result, success: true };
+      } catch {
+        return { success: false, reference: { ...reference, status: 'unavailable' } };
+      }
     },
     history: async (payload) => {
       const body = isRecord(payload) ? payload as SessionPayload : {};

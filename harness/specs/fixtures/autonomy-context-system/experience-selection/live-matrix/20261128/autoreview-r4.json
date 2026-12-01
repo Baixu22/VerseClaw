@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "body": "The readback checks the requested model in the wire request, but never checks the model reported in the upstream SSE frames. A loopback service that silently serves a fallback model can therefore produce a `captured` report labeled with `raw.model`, even though `result.models` contains a different model. Reject missing or mismatched response model identities before counting the case as complete.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/experience-live-evidence.mjs",
+        "line": 147
+      },
+      "confidence": 0.96,
+      "priority": "P1",
+      "title": "[P1] Validate the model reported by upstream responses"
+    }
+  ],
+  "overall_confidence": 0.96,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The response usage and task evidence are joined, but successful readback does not verify that the provider actually served the requested model. This can misattribute a full capture to the wrong model."
+}

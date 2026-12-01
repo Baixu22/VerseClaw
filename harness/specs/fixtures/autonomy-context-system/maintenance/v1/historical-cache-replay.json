@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "taskId": "TF-0447",
+  "driven_by": "agent",
+  "generatedBy": "tests/unit/tf0447-prompt-cache-benchmark.test.ts",
+  "command": "vitest run tests/unit/tf0447-prompt-cache-benchmark.test.ts",
+  "taskSet": "harness/specs/fixtures/tf0447-prompt-cache-benchmark/tasks.json",
+  "taskCount": 7,
+  "unknownInputReason": "Historical usage records omit cacheWrite; their denominator remains unknown.",
+  "boundary": "Replays a recorded usage shape; no model is called and no provider bill is verified. The number proves the accounting and attribution path, not production cost.",
+  "aggregate": {
+    "cacheReadTokens": 0,
+    "totalPromptTokens": 0,
+    "observations": 0,
+    "breaks": 0,
+    "hitRate": null
+  },
+  "perTask": [
+    {
+      "id": "code-warm-1",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": null
+    },
+    {
+      "id": "code-warm-2",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": null
+    },
+    {
+      "id": "code-warm-3",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": null
+    },
+    {
+      "id": "code-break-system",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": [
+        "systemPrompt"
+      ]
+    },
+    {
+      "id": "code-cold-1",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": [
+        "tools"
+      ]
+    },
+    {
+      "id": "chat-warm-1",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": null
+    },
+    {
+      "id": "chat-warm-2",
+      "cacheReadTokens": null,
+      "totalPromptTokens": null,
+      "hitRate": null,
+      "breaks": 0,
+      "breakChanges": null
+    }
+  ]
+}

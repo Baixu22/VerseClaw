@@ -734,7 +734,95 @@
     "allClear": "Всё в порядке",
     "allClearHint": "Проблем не обнаружено. Запустите проверку для подтверждения.",
     "lintComplete": "Линтинг завершён",
-    "compileComplete": "Компиляция завершена"
+    "compileComplete": "Компиляция завершена",
+    "healthAudit": {
+      "scopeLabel": "Область проверки",
+      "projectScope": "Текущая рабочая область",
+      "loadLatest": "Открыть последний отчёт",
+      "noPreviousReport": "Для этой рабочей области нет сохранённого отчёта проверки.",
+      "title": "Проверка состояния знаний",
+      "runAt": "Проверено {{time}}",
+      "status": {
+        "completed": "Завершено",
+        "partial": "Частично",
+        "unavailable": "Недоступно"
+      },
+      "sourceMode": {
+        "fresh": "Новый запуск",
+        "cached": "Сохранённый отчёт"
+      },
+      "reportNotSaved": "Результат доступен сейчас, но сохранить его для последующего чтения не удалось.",
+      "coverage": "Проверено страниц: {{documents}}, черновиков: {{drafts}}, элементов входящих: {{inbox}}. Пропущено: {{skipped}}.",
+      "limited": "Охват проверки ограничен.",
+      "criteriaTitle": "Критерии проверки",
+      "criteria": {
+        "exactDuplicateDigest": "Точные дубликаты группируются по SHA-256 нормализованного содержимого.",
+        "conditionAwareNoAutoMerge": "Содержимое с разными условиями применения остаётся раздельным и не объединяется автоматически.",
+        "nearDuplicateMethod": "Кандидаты на сходство определяются по Jaccard для токенов, CJK-биграмм и триграмм.",
+        "nearDuplicateThreshold": "Порог сходства {{threshold}}.",
+        "staleDays": "Материал считается устаревшим после {{days}} дней без обновления.",
+        "indexHealthRetrievalOnly": "Состояние индекса описывает только доступность поиска.",
+        "sha256-normalized-content": "SHA-256 нормализованного содержимого.",
+        "same-body-applicability-differs": "Содержимое совпадает, условия применения различаются.",
+        "lexical-similarity-candidate": "Лексически похожий кандидат требует проверки.",
+        "no-source-identifiers": "Не указаны идентификаторы источников.",
+        "stale-days": "С момента обновления прошло более {{days}} дней.",
+        "expiry-timestamp": "Срок действия истёк.",
+        "isolated-admitted-links": "У допущенных страниц нет входящих или исходящих ссылок.",
+        "wiki-compiler-claim-conflict": "Компилятор Wiki обнаружил конфликтующие значения утверждения.",
+        "wiki-compiler-freshness": "Проверка актуальности компилятором Wiki.",
+        "wiki-lint-broken-link": "Wiki lint обнаружил неработающую ссылку.",
+        "wiki-lint-missing-evidence": "Wiki lint обнаружил отсутствие доказательств или происхождения.",
+        "wiki-lint-claim-conflict": "Wiki lint обнаружил конфликт утверждений."
+      },
+      "checkStatus": {
+        "completed": "Завершено",
+        "failed": "Ошибка",
+        "unavailable": "Недоступно",
+        "skipped": "Пропущено"
+      },
+      "checks": {
+        "duplicates": "Дубликаты",
+        "stale": "Устаревшие материалы",
+        "broken_references": "Неработающие ссылки",
+        "missing_sources": "Нет источников",
+        "conflicts": "Конфликты",
+        "compile": "Предпросмотр компиляции",
+        "lint": "Предпросмотр lint",
+        "index_health": "Индекс поиска"
+      },
+      "indexHealth": "Состояние индекса поиска",
+      "indexStatus": {
+        "ready": "Готов",
+        "degraded": "Снижен",
+        "unavailable": "Недоступен"
+      },
+      "indexNote": "Состояние отражает доступность поиска, а не результат проверки знаний.",
+      "issueKinds": {
+        "exact_duplicate": "Точный дубликат",
+        "same_body_different_conditions": "Содержимое совпадает, условия различаются",
+        "near_duplicate": "Кандидат на сходство",
+        "broken_reference": "Неработающая ссылка",
+        "isolated_page": "Изолированная страница",
+        "missing_source": "Нет источника",
+        "expired": "Просроченный материал",
+        "stale": "Устаревший материал",
+        "real_conflict": "Конфликт утверждений"
+      },
+      "similarityScore": "Сходство {{score}}",
+      "reviewRequired": "Требуется проверка",
+      "affectedItems": "затронутых объектов",
+      "evidence": "Доказательства",
+      "version": "Версия",
+      "applicability": "Условия применения",
+      "moreEvidence": "Ещё объектов: {{count}}",
+      "handoff": {
+        "proposal": "Подготовить предложение",
+        "draft": "Подготовить черновик",
+        "review_only": "Открыть проверку"
+      },
+      "handoffReason": "Запрошена проверка: {{kind}}."
+    }
   },
   "dialogs": {
     "pickFiles": "Импортировать файлы знаний",
@@ -774,6 +862,16 @@
     "title": "Источники",
     "typeHint": "Фильтруйте и просматривайте этот тип источников",
     "countLabel": "{{count}} страниц"
+  },
+  "questionTarget": {
+    "label": "Область чтения",
+    "choose": "Выберите материал",
+    "page": "Текущий документ",
+    "selection": "Выделенный фрагмент",
+    "source-set": "Набор источников",
+    "project": "Знания проекта",
+    "excerpt": "Цитата из выделенного фрагмента",
+    "unavailable": "Выбранный материал изменился или недоступен. Откройте его заново или выберите другую область чтения."
   },
   "sourceSet": {
     "title": "Текущий Source Set",

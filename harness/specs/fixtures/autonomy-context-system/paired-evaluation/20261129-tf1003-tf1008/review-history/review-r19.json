@@ -1,0 +1,18 @@
+{
+  "findings": [
+    {
+      "body": "For an HTTP 200 stream that ends with `[DONE]` but omits usage, `readLiveUsage()` returns `complete: true, usage: null`. This branch consequently retains `snapshot.usage`, which the transport initializes to zero counters and the diagnostic observer accepts on a local `done` event. The Task ledger then records missing usage as measured zero tokens. The live reader skips comparison when wire usage is null, while offline verification subsequently fails with `LIVE_RAW_USAGE_DRIFT`. Conflicting usage frames have the same problem. Derive nullable usage from the original wire receipt independently of stream completion, preserving unknown counters when that receipt is absent or invalid.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/lib/autonomy-live-adapter.mts",
+        "line": 384
+      },
+      "confidence": 0.99,
+      "priority": "P2",
+      "title": "[P2] Preserve unknown usage when a completed stream lacks valid counters"
+    }
+  ],
+  "overall_confidence": 0.94,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The live adapter still converts absent or conflicting usage into concrete token counters for completed streams, corrupting cost evidence and preventing offline replay. Review was read-only; no tests or provider calls were run."
+}

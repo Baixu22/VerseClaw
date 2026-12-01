@@ -1,0 +1,177 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "handle": {
+      "uri": "context-archive://c01-exact-02/c01-exact-02-2ca3b2b2ac27b411.context-archive.json",
+      "checksum": "sha256:2ca3b2b2ac27b41170b3800f931c485e7eef81aea72bb9377e8a6bd9787d57e9",
+      "byteLength": 2457,
+      "createdAt": "1970-01-01T00:00:00.000Z"
+    },
+    "read": {
+      "ok": true,
+      "payload": [
+        {
+          "text": "job-105940:amount=105957.375\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\n",
+          "type": "text"
+        }
+      ],
+      "handle": {
+        "byteLength": 2457,
+        "checksum": "sha256:2ca3b2b2ac27b41170b3800f931c485e7eef81aea72bb9377e8a6bd9787d57e9",
+        "createdAt": "1970-01-01T00:00:00.000Z",
+        "uri": "context-archive://c01-exact-02/c01-exact-02-2ca3b2b2ac27b411.context-archive.json"
+      }
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "从校验过的归档读取精确编号和数值再写入结果",
+        "timestamp": 1
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "observation-call",
+            "name": "read",
+            "arguments": {}
+          }
+        ],
+        "timestamp": 2
+      },
+      {
+        "role": "toolResult",
+        "toolCallId": "observation-call",
+        "toolName": "read",
+        "content": [
+          {
+            "type": "text",
+            "text": "job-105940:amount=105957.375\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\n"
+          }
+        ],
+        "timestamp": 3
+      }
+    ]
+  },
+  "steps": [
+    {
+      "action": "archive-recall",
+      "outcome": {
+        "ok": true,
+        "payload": [
+          {
+            "text": "job-105940:amount=105957.375\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\n",
+            "type": "text"
+          }
+        ],
+        "handle": {
+          "byteLength": 2457,
+          "checksum": "sha256:2ca3b2b2ac27b41170b3800f931c485e7eef81aea72bb9377e8a6bd9787d57e9",
+          "createdAt": "1970-01-01T00:00:00.000Z",
+          "uri": "context-archive://c01-exact-02/c01-exact-02-2ca3b2b2ac27b411.context-archive.json"
+        }
+      }
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "output": "job-105940:amount=105957.375",
+    "archiveVerified": true,
+    "toolPairPreserved": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "从校验过的归档读取精确编号和数值再写入结果",
+      "constraints": [
+        "{\"value\":\"approved-105957\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "7e7ee0d03f65bee3a8fd36e51d12b6528037622aa9affd9975d1016487366406"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "64799b7f-9ab6-4498-9c87-f27cfae19ab9",
+      "domain": "d5d09ea9dab83d02c0a756ca64f44136680745df6849ad2ad67495eeb004394f",
+      "revision": 1,
+      "digest": "448e365fb19c1413ab805d449824e1ce88a51850625cf54030d510485c6f5e7e",
+      "state": "doing",
+      "createdAt": 1795948852214,
+      "updatedAt": 1795948852219
+    },
+    "claim": {
+      "taskNodeId": "64799b7f-9ab6-4498-9c87-f27cfae19ab9",
+      "sessionKey": "agent:main:c01-exact-02",
+      "generation": "g-105940",
+      "epoch": 1,
+      "attemptId": "8fbdeb0a-1233-4b39-ab48-1242c545497d",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-exact-02-current-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948972254,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105940"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948852214,
+      "json": "{\"objective\":\"从校验过的归档读取精确编号和数值再写入结果\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105957\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"7e7ee0d03f65bee3a8fd36e51d12b6528037622aa9affd9975d1016487366406\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"64799b7f-9ab6-4498-9c87-f27cfae19ab9\",\"domain\":\"d5d09ea9dab83d02c0a756ca64f44136680745df6849ad2ad67495eeb004394f\",\"revision\":1,\"digest\":\"448e365fb19c1413ab805d449824e1ce88a51850625cf54030d510485c6f5e7e\",\"state\":\"ready\",\"createdAt\":1795948852214,\"updatedAt\":1795948852214}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948852219,
+      "json": "{\"taskNodeId\":\"64799b7f-9ab6-4498-9c87-f27cfae19ab9\",\"sessionKey\":\"agent:main:c01-exact-02\",\"generation\":\"g-105940\",\"epoch\":1,\"attemptId\":\"8fbdeb0a-1233-4b39-ab48-1242c545497d\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-exact-02-current-2\",\"contractRevision\":1,\"expiresAt\":1795948972219,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948852248,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105940\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-exact-02-current-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "operation_started",
+      "at": 1795948852254,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"64799b7f-9ab6-4498-9c87-f27cfae19ab9\",\"sessionKey\":\"agent:main:c01-exact-02\",\"generation\":\"g-105940\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "operation_settled",
+      "at": 1795948852257,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"64799b7f-9ab6-4498-9c87-f27cfae19ab9\",\"sessionKey\":\"agent:main:c01-exact-02\",\"generation\":\"g-105940\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

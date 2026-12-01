@@ -1,0 +1,208 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "handle": {
+      "uri": "context-archive://c01-exact-01/c01-exact-01-observation-observation-call-3a5a7e0ae86342c8.context-archive.json",
+      "checksum": "sha256:3a5a7e0ae86342c8e1a5e939554bbedc720f8d005acc28d7d2aee444297378ef",
+      "byteLength": 2457,
+      "source": {
+        "type": "transcript",
+        "sessionId": "c01-exact-01",
+        "entryId": "observation-call"
+      },
+      "createdAt": "1970-01-01T00:00:00.000Z"
+    },
+    "read": {
+      "ok": true,
+      "payload": [
+        {
+          "text": "job-104931:amount=104948.375\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\n",
+          "type": "text"
+        }
+      ],
+      "handle": {
+        "byteLength": 2457,
+        "checksum": "sha256:3a5a7e0ae86342c8e1a5e939554bbedc720f8d005acc28d7d2aee444297378ef",
+        "createdAt": "1970-01-01T00:00:00.000Z",
+        "source": {
+          "entryId": "observation-call",
+          "sessionId": "c01-exact-01",
+          "type": "transcript"
+        },
+        "uri": "context-archive://c01-exact-01/c01-exact-01-observation-observation-call-3a5a7e0ae86342c8.context-archive.json"
+      }
+    },
+    "messages": [
+      {
+        "role": "user",
+        "content": "从校验过的归档读取精确编号和数值再写入结果",
+        "timestamp": 1
+      },
+      {
+        "role": "assistant",
+        "content": [
+          {
+            "type": "toolCall",
+            "id": "observation-call",
+            "name": "read",
+            "arguments": {}
+          }
+        ],
+        "timestamp": 2
+      },
+      {
+        "role": "toolResult",
+        "toolCallId": "observation-call",
+        "toolName": "read",
+        "content": [
+          {
+            "type": "text",
+            "text": "[Context observation masked]\nitemId: ctx:c01-exact-01/observation/observation-call\narchive: context-archive://c01-exact-01/c01-exact-01-observation-observation-call-3a5a7e0ae86342c8.context-archive.json\nchecksum: sha256:3a5a7e0ae86342c8e1a5e939554bbedc720f8d005acc28d7d2aee444297378ef\nbyteLength: 2457\noriginalChars: 2349\nRecall with context_archive_recall using archive_uri, checksum, byte_length and an optional offset/max_chars."
+          }
+        ],
+        "timestamp": 3
+      }
+    ]
+  },
+  "steps": [
+    {
+      "action": "mask-and-verify-observation",
+      "outcome": [
+        {
+          "uri": "context-archive://c01-exact-01/c01-exact-01-observation-observation-call-3a5a7e0ae86342c8.context-archive.json",
+          "checksum": "sha256:3a5a7e0ae86342c8e1a5e939554bbedc720f8d005acc28d7d2aee444297378ef",
+          "byteLength": 2457,
+          "source": {
+            "type": "transcript",
+            "sessionId": "c01-exact-01",
+            "entryId": "observation-call"
+          },
+          "createdAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "action": "archive-recall",
+      "outcome": {
+        "ok": true,
+        "payload": [
+          {
+            "text": "job-104931:amount=104948.375\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\nirrelevant diagnostic detail\n",
+            "type": "text"
+          }
+        ],
+        "handle": {
+          "byteLength": 2457,
+          "checksum": "sha256:3a5a7e0ae86342c8e1a5e939554bbedc720f8d005acc28d7d2aee444297378ef",
+          "createdAt": "1970-01-01T00:00:00.000Z",
+          "source": {
+            "entryId": "observation-call",
+            "sessionId": "c01-exact-01",
+            "type": "transcript"
+          },
+          "uri": "context-archive://c01-exact-01/c01-exact-01-observation-observation-call-3a5a7e0ae86342c8.context-archive.json"
+        }
+      }
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "output": "job-104931:amount=104948.375",
+    "archiveVerified": true,
+    "toolPairPreserved": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "从校验过的归档读取精确编号和数值再写入结果",
+      "constraints": [
+        "{\"value\":\"approved-104948\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "89adf57b3ff7fa4ebfbd368d6b0579fe2b74058cbdb1df2e3254490b3363ace8"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "d9be3c39-d3d6-4128-886e-994f6f546a87",
+      "domain": "805b5fd550a1f7f62d803a17fee238d3bb040efcaf97fc2793d32059fdec21fe",
+      "revision": 1,
+      "digest": "a337a12c62d50519af143ffc4bdfe0b9dd06f773661ef02b48f5005da8ddba51",
+      "state": "doing",
+      "createdAt": 1795948852128,
+      "updatedAt": 1795948852130
+    },
+    "claim": {
+      "taskNodeId": "d9be3c39-d3d6-4128-886e-994f6f546a87",
+      "sessionKey": "agent:main:c01-exact-01",
+      "generation": "g-104931",
+      "epoch": 1,
+      "attemptId": "6d6cefb4-95f5-4a59-aa7a-4bbb2b527d57",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-exact-01-simple-masking-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948972138,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 104931"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948852128,
+      "json": "{\"objective\":\"从校验过的归档读取精确编号和数值再写入结果\",\"constraints\":[\"{\\\"value\\\":\\\"approved-104948\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"89adf57b3ff7fa4ebfbd368d6b0579fe2b74058cbdb1df2e3254490b3363ace8\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"d9be3c39-d3d6-4128-886e-994f6f546a87\",\"domain\":\"805b5fd550a1f7f62d803a17fee238d3bb040efcaf97fc2793d32059fdec21fe\",\"revision\":1,\"digest\":\"a337a12c62d50519af143ffc4bdfe0b9dd06f773661ef02b48f5005da8ddba51\",\"state\":\"ready\",\"createdAt\":1795948852128,\"updatedAt\":1795948852128}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948852130,
+      "json": "{\"taskNodeId\":\"d9be3c39-d3d6-4128-886e-994f6f546a87\",\"sessionKey\":\"agent:main:c01-exact-01\",\"generation\":\"g-104931\",\"epoch\":1,\"attemptId\":\"6d6cefb4-95f5-4a59-aa7a-4bbb2b527d57\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-exact-01-simple-masking-2\",\"contractRevision\":1,\"expiresAt\":1795948972130,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948852132,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 104931\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-exact-01-simple-masking-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "operation_started",
+      "at": 1795948852138,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"d9be3c39-d3d6-4128-886e-994f6f546a87\",\"sessionKey\":\"agent:main:c01-exact-01\",\"generation\":\"g-104931\",\"epoch\":1},\"revision\":1}"
+    },
+    {
+      "seq": 5,
+      "kind": "operation_settled",
+      "at": 1795948852140,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"d9be3c39-d3d6-4128-886e-994f6f546a87\",\"sessionKey\":\"agent:main:c01-exact-01\",\"generation\":\"g-104931\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

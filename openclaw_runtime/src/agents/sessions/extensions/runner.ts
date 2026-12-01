@@ -4,6 +4,7 @@
 
 import type { KeyId } from "@earendil-works/pi-tui";
 import { SealMutationError } from "../../../context-engine/seal-registry.js";
+import { ContextWorkingViewRejectedError } from "../../../context-engine/context-working-view-request.js";
 import type { ImageContent, Model } from "../../../llm/types.js";
 import { type Theme, theme } from "../../modes/interactive/theme/theme.js";
 import type { AgentMessage } from "../../runtime/index.js";
@@ -930,7 +931,8 @@ export class ExtensionRunner {
           }
         } catch (err) {
           // A seal denial is a send boundary, not an optional extension failure.
-          if (err instanceof SealMutationError) throw err;
+          if (err instanceof SealMutationError || err instanceof ContextWorkingViewRejectedError)
+            throw err;
           const message = err instanceof Error ? err.message : String(err);
           const stack = err instanceof Error ? err.stack : undefined;
           this.emitError({
@@ -1028,6 +1030,7 @@ export class ExtensionRunner {
             }
           }
         } catch (err) {
+          if (err instanceof ContextWorkingViewRejectedError) throw err;
           const message = err instanceof Error ? err.message : String(err);
           const stack = err instanceof Error ? err.stack : undefined;
           this.emitError({

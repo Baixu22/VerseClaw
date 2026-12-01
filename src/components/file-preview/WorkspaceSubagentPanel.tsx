@@ -335,7 +335,7 @@ export function WorkspaceSubagentPanel({ childSessionKey }: { childSessionKey: s
 
       <div className="mt-2 shrink-0 border-t border-border/60 pt-2">
         <label htmlFor={dispatchInputId} className="mb-1 block text-2xs font-medium text-muted-foreground">
-          {steerTarget ? tAgents('collaboration.controls.interruptSend') : t('agentsPanel.dispatchLabel')}
+          {steerTarget ? tAgents('collaboration.controls.interruptSend') : t('agentsPanel.dispatchLabel', { role: identity.name })}
         </label>
         <div className="flex items-end gap-2">
           <Textarea

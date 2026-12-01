@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "jobId": "tf1003-1008-20261129-live-final-r4",
+  "actor": "codex/autoresearch-01a21c8d",
+  "driven_by": "agent",
+  "leaseToken": "d8178346a6dd46dbaea2a7977e0d0c7b",
+  "commandDigest": "27050839a6d5e6c2c8b2cdaf7b745c1914cdf6a5d3034b8b9c60c3c30b878e80",
+  "commandStarted": true,
+  "status": "failed",
+  "startedAt": 1795950034.2297099,
+  "endedAt": 1795950049.5511932,
+  "exitCode": 1,
+  "treeExited": true,
+  "root": {
+    "pid": 8052,
+    "createdAt": 1795950034.2277193
+  },
+  "processes": [
+    {
+      "pid": 8052,
+      "createdAt": 1795950034.2277184,
+      "name": "node.exe"
+    },
+    {
+      "pid": 10116,
+      "createdAt": 1795950034.2334023,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 16920,
+      "createdAt": 1795950034.3385582,
+      "name": "git.exe"
+    },
+    {
+      "pid": 32508,
+      "createdAt": 1795950034.3464622,
+      "name": "git.exe"
+    },
+    {
+      "pid": 5576,
+      "createdAt": 1795950034.5130348,
+      "name": "conhost.exe"
+    },
+    {
+      "pid": 23092,
+      "createdAt": 1795950034.5089016,
+      "name": "node.exe"
+    },
+    {
+      "pid": 29812,
+      "createdAt": 1795950040.3503914,
+      "name": "git.exe"
+    },
+    {
+      "pid": 34716,
+      "createdAt": 1795950040.342619,
+      "name": "git.exe"
+    },
+    {
+      "pid": 3708,
+      "createdAt": 1795950041.8170147,
+      "name": "git.exe"
+    },
+    {
+      "pid": 33956,
+      "createdAt": 1795950041.8249989,
+      "name": "git.exe"
+    },
+    {
+      "pid": 2372,
+      "createdAt": 1795950046.5701542,
+      "name": "git.exe"
+    },
+    {
+      "pid": 35312,
+      "createdAt": 1795950046.5776691,
+      "name": "git.exe"
+    },
+    {
+      "pid": 31640,
+      "createdAt": 1795950047.0775127,
+      "name": "git.exe"
+    },
+    {
+      "pid": 31980,
+      "createdAt": 1795950047.094345,
+      "name": "git.exe"
+    }
+  ],
+  "peaks": {
+    "rssMiB": 536.848,
+    "commitMiB": 578.938,
+    "processCount": 6,
+    "cpuPercent": 146.29,
+    "cpuSecondsObserved": 8.266,
+    "readBytesObserved": 80840225,
+    "writeBytesObserved": 27544437
+  },
+  "budgetExceeded": false,
+  "sourceUnchanged": true,
+  "bindingErrors": [],
+  "error": null,
+  "logs": {
+    "stdout.log": {
+      "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-live-final-r4\\stdout.log",
+      "sha256": "e10bc671012d56840cedb649ee3d87a877d02bd68d9ededac724e40ce58d51c6"
+    },
+    "stderr.log": {
+      "path": "D:\\ClawX-acceptance\\resource-queue\\runs\\tf1003-1008-20261129-live-final-r4\\stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

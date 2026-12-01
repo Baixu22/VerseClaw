@@ -5,7 +5,7 @@ import { canonicalPath } from "../../../../shared/task-system/identity.js";
 import { SESSION_COLLABORATION_MATERIAL_KINDS } from "../../../../shared/types/session-collaboration-material.js";
 import { assertSystemExecutionAllowed, readProjectCoordinator } from "../../../../shared/task-system/project-coordinator.js";
 import { createExecutionTaskAccess } from "../execution-task-authority.js";
-import { getSessionEntry } from '../../config/sessions/store.js';
+import { getSessionEntry } from "../../config/sessions/store.js";
 import type {
   TaskCheckpoint,
   TaskContractInput,
@@ -148,7 +148,7 @@ export function createPersistentTaskTool(input: {
       expectedSequence: Type.Optional(Type.Integer({ minimum: 0 })),
       throughSequence: Type.Optional(Type.Integer({ minimum: 0 })),
       requestId: Type.Optional(Type.String()),
-      expectedRevision: Type.Optional(Type.Integer({minimum:1})),
+      expectedRevision: Type.Optional(Type.Integer({ minimum: 1 })),
       revisionReason: Type.Optional(Type.String({ maxLength: 500 })),
       nextAction: Type.Optional(Type.String({ maxLength: 500 })),
       assumptions: Type.Optional(Type.Array(Type.String({ maxLength: 500 }), { maxItems: 30 })),
@@ -216,20 +216,40 @@ export function createPersistentTaskTool(input: {
         };
         if (scope) {
           if (p.action === "startNextPlanTask") {
-            const result = store.startNextPlanTask(scope, str("taskNodeId"), Number(p.expectedRevision), str("requestId"), pinned ?? undefined);
+            const result = store.startNextPlanTask(
+              scope,
+              str("taskNodeId"),
+              Number(p.expectedRevision),
+              str("requestId"),
+              pinned ?? undefined,
+            );
             pinned = result.claim;
             return { content: [{ type: "text", text: JSON.stringify(result) }], details: result };
           }
-          const result = p.action === "planStatus"
-            ? store.projectPlan(scope.workspaceId, typeof p.taskNodeId === "string" ? p.taskNodeId : undefined) ?? null
-            : store.saveProjectPlan(scope, {
-                requestId: str("requestId"), goal: p.contract as ProjectPlanInput["goal"],
-                children: p.children as TaskPlanItem[], nextAction: str("nextAction"),
-                assumptions: p.assumptions as string[] | undefined, decisions: p.decisions as string[] | undefined,
-                revise: p.taskNodeId !== undefined || p.expectedRevision !== undefined || p.revisionReason !== undefined
-                  ? { taskNodeId: str("taskNodeId"), expectedRevision: Number(p.expectedRevision), reason: str("revisionReason") }
-                  : undefined,
-              });
+          const result =
+            p.action === "planStatus"
+              ? (store.projectPlan(
+                  scope.workspaceId,
+                  typeof p.taskNodeId === "string" ? p.taskNodeId : undefined,
+                ) ?? null)
+              : store.saveProjectPlan(scope, {
+                  requestId: str("requestId"),
+                  goal: p.contract as ProjectPlanInput["goal"],
+                  children: p.children as TaskPlanItem[],
+                  nextAction: str("nextAction"),
+                  assumptions: p.assumptions as string[] | undefined,
+                  decisions: p.decisions as string[] | undefined,
+                  revise:
+                    p.taskNodeId !== undefined ||
+                    p.expectedRevision !== undefined ||
+                    p.revisionReason !== undefined
+                      ? {
+                          taskNodeId: str("taskNodeId"),
+                          expectedRevision: Number(p.expectedRevision),
+                          reason: str("revisionReason"),
+                        }
+                      : undefined,
+                });
           return { content: [{ type: "text", text: JSON.stringify(result) }], details: result };
         }
         const current = store.binding(input.sessionKey, input.generation);
@@ -245,9 +265,19 @@ export function createPersistentTaskTool(input: {
           );
           return { content: [{ type: "text", text: JSON.stringify(task) }], details: task };
         }
-        if (p.action === 'history') result = store.history(str('taskNodeId'), typeof p.afterSequence === 'number' ? p.afterSequence : undefined, typeof p.limit === 'number' ? p.limit : undefined);
-        else if (p.action === 'readRetainedArtifact') result = store.readRetainedArtifactPage(str('taskNodeId'), str('receiptId'),
-          typeof p.offset === 'number' ? p.offset : undefined, typeof p.length === 'number' ? p.length : undefined);
+        if (p.action === "history")
+          result = store.history(
+            str("taskNodeId"),
+            typeof p.afterSequence === "number" ? p.afterSequence : undefined,
+            typeof p.limit === "number" ? p.limit : undefined,
+          );
+        else if (p.action === "readRetainedArtifact")
+          result = store.readRetainedArtifactPage(
+            str("taskNodeId"),
+            str("receiptId"),
+            typeof p.offset === "number" ? p.offset : undefined,
+            typeof p.length === "number" ? p.length : undefined,
+          );
         else if (p.action === "changes")
           result = store.changes(
             input.sessionKey,
@@ -277,10 +307,19 @@ export function createPersistentTaskTool(input: {
         else if (p.action === "decompose" && pinned)
           result = store.decompose(pinned, p.children as TaskPlanItem[], str("requestId"));
         else if (p.action === "start") {
-          result=store.start({taskNodeId:typeof p.taskNodeId==='string'?p.taskNodeId:undefined,contract:p.contract as TaskContractInput|undefined},input.sessionKey,input.generation,str('requestId'),pinned??undefined);
-          const claim=(result as {claim:TaskCredential}).claim;
+          result = store.start(
+            {
+              taskNodeId: typeof p.taskNodeId === "string" ? p.taskNodeId : undefined,
+              contract: p.contract as TaskContractInput | undefined,
+            },
+            input.sessionKey,
+            input.generation,
+            str("requestId"),
+            pinned ?? undefined,
+          );
+          const claim = (result as { claim: TaskCredential }).claim;
           store.assertOwner(claim);
-          pinned=claim;
+          pinned = claim;
         } else if (p.action === "create")
           result = store.create(p.contract as TaskContractInput, str("requestId"), undefined, {
             source: "runtime-task-tool",
@@ -307,7 +346,12 @@ export function createPersistentTaskTool(input: {
           current.claim?.sessionKey === input.sessionKey &&
           current.claim.generation === input.generation
         ) {
-          if (pinned && (pinned.taskNodeId !== current.claim.taskNodeId || ![pinned.epoch, pinned.epoch + 1].includes(current.claim.epoch))) throw new Error("TASK_STALE_OWNER");
+          if (
+            pinned &&
+            (pinned.taskNodeId !== current.claim.taskNodeId ||
+              ![pinned.epoch, pinned.epoch + 1].includes(current.claim.epoch))
+          )
+            throw new Error("TASK_STALE_OWNER");
           result = store.control(current.claim, "cancel");
         } else {
           if (!current?.claim || current.referenceOnly) throw new Error("TASK_CLAIM_REQUIRED");
@@ -320,7 +364,11 @@ export function createPersistentTaskTool(input: {
           pinned = c;
           if (p.action === "revise") {
             store.assertOwner(c);
-            result = store.revise(c.taskNodeId, Number(p.expectedRevision), p.contract as TaskContractInput);
+            result = store.revise(
+              c.taskNodeId,
+              Number(p.expectedRevision),
+              p.contract as TaskContractInput,
+            );
           } else if (p.action === "decompose")
             result = store.decompose(c, p.children as TaskPlanItem[], str("requestId"));
           else if (p.action === "reconcile") {
@@ -361,49 +409,95 @@ export function createPersistentTaskTool(input: {
             result = store.control(c, p.action);
             pinned = (result as { claim: TaskCredential }).claim;
           } else if (p.action === "submit") result = store.submit(c, str("candidate"));
-          else if (p.action === "repair") result = store.repair(c, str("candidate"), str("requestId"), str("reason"));
+          else if (p.action === "repair")
+            result = store.repair(c, str("candidate"), str("requestId"), str("reason"));
           else if (p.action === "review") {
             const candidate = str("candidate");
             const parentTools = input.inheritedToolAllowlist;
             const denied = input.inheritedToolDenylist ?? [];
-            if (!['sessions_spawn', 'team_orchestrate'].some(name =>
-              (!parentTools || parentTools.includes(name)) && !denied.includes(name)))
-              throw new Error('TASK_REVIEW_DELEGATION_NOT_ALLOWED');
-            const readTools = ['read', 'glob', 'grep'].filter(name =>
-              (!parentTools || parentTools.includes(name)) && !denied.includes(name));
-            if (!readTools.includes('read')) throw new Error('TASK_REVIEW_READ_PERMISSION_REQUIRED');
-            const [{ spawnRoleSubagent }, { spawnSubagentDirect }, { getRuntimeConfig }, { resolveOrchestrationContext }] = await Promise.all([
-              import('../role-spawn.js'), import('../subagent-spawn.js'), import('../../config/config.js'),
-              import('../orchestration-workspace-context.js'),
+            if (
+              !["sessions_spawn", "team_orchestrate"].some(
+                (name) => (!parentTools || parentTools.includes(name)) && !denied.includes(name),
+              )
+            )
+              throw new Error("TASK_REVIEW_DELEGATION_NOT_ALLOWED");
+            const readTools = ["read", "glob", "grep"].filter(
+              (name) => (!parentTools || parentTools.includes(name)) && !denied.includes(name),
+            );
+            if (!readTools.includes("read"))
+              throw new Error("TASK_REVIEW_READ_PERMISSION_REQUIRED");
+            const [
+              { spawnRoleSubagent },
+              { spawnSubagentDirect },
+              { getRuntimeConfig },
+              { resolveOrchestrationContext },
+            ] = await Promise.all([
+              import("../role-spawn.js"),
+              import("../subagent-spawn.js"),
+              import("../../config/config.js"),
+              import("../orchestration-workspace-context.js"),
             ]);
             const cfg = getRuntimeConfig();
-            const context = resolveOrchestrationContext({ sessionKey: c.sessionKey,
-              expectedSessionGeneration: c.generation, workspaceDir: input.workspace }, () => cfg);
+            const context = resolveOrchestrationContext(
+              {
+                sessionKey: c.sessionKey,
+                expectedSessionGeneration: c.generation,
+                workspaceDir: input.workspace,
+              },
+              () => cfg,
+            );
             const reservation = store.reserveReview(c, candidate, str("requestId"));
             if (reservation.replayed) result = { ...reservation.result, replayed: true };
             else {
               const submission = store.submission(c);
-              const task = `Independently review this submitted project candidate. Read the listed files from disk, check the task criteria and report concrete findings. Do not modify files. Return verificationVerdict=pass|fail|repair_required.\n${JSON.stringify({
-                contract: current.contract, candidate, artifacts: submission.artifacts,
-              })}`;
-              const admission = await spawnRoleSubagent({ role: 'reviewer', task, cfg, writeSet: [], agentId: context.requesterAgentIdOverride,
-                orchestration: { orchestrationRunId: reservation.id, roleName: 'reviewer', isVerifier: true,
-                  phase: 'verifier', leadRole: 'planner', originalTask: current.contract.objective,
-                  verifierNoSelfRepair: true, taskNodeId: c.taskNodeId },
-              }, { ...context, agentSessionKey: c.sessionKey, completionOwnerKey: c.sessionKey,
-                reviewReservationId: reservation.id,
-                workspaceDir: context.workspaceDir, assertWorkspaceCurrent: context.assertWorkspaceCurrent,
-                inheritedToolAllowlist: readTools,
-                inheritedToolDenylist: input.inheritedToolDenylist,
-              }, { spawn: spawnSubagentDirect });
-              const receipt = { status: admission.status, runId: admission.result?.runId,
-                childSessionKey: admission.result?.childSessionKey, error: admission.error ?? admission.result?.error,
-                dispatchOutcome: admission.result?.dispatchOutcome };
+              const task = `Independently review this submitted project candidate. Read the listed files from disk, check the task criteria and report concrete findings. Do not modify files. Return verificationVerdict=pass|fail|repair_required.\n${JSON.stringify(
+                {
+                  contract: current.contract,
+                  candidate,
+                  artifacts: submission.artifacts,
+                },
+              )}`;
+              const admission = await spawnRoleSubagent(
+                {
+                  role: "reviewer",
+                  task,
+                  cfg,
+                  writeSet: [],
+                  agentId: context.requesterAgentIdOverride,
+                  orchestration: {
+                    orchestrationRunId: reservation.id,
+                    roleName: "reviewer",
+                    isVerifier: true,
+                    phase: "verifier",
+                    leadRole: "planner",
+                    originalTask: current.contract.objective,
+                    verifierNoSelfRepair: true,
+                    taskNodeId: c.taskNodeId,
+                  },
+                },
+                {
+                  ...context,
+                  agentSessionKey: c.sessionKey,
+                  completionOwnerKey: c.sessionKey,
+                  reviewReservationId: reservation.id,
+                  workspaceDir: context.workspaceDir,
+                  assertWorkspaceCurrent: context.assertWorkspaceCurrent,
+                  inheritedToolAllowlist: readTools,
+                  inheritedToolDenylist: input.inheritedToolDenylist,
+                },
+                { spawn: spawnSubagentDirect },
+              );
+              const receipt = {
+                status: admission.status,
+                runId: admission.result?.runId,
+                childSessionKey: admission.result?.childSessionKey,
+                error: admission.error ?? admission.result?.error,
+                dispatchOutcome: admission.result?.dispatchOutcome,
+              };
               store.recordReviewDispatch(c, reservation, receipt);
               result = receipt;
             }
-          }
-          else if (p.action === "verifyFile")
+          } else if (p.action === "verifyFile")
             result = store.verifyFile(
               c,
               str("criterionId"),

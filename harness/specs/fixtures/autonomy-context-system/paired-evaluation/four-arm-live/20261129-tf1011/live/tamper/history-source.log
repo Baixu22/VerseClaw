@@ -1,0 +1,22 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: LIVE_HISTORY_OBSERVATION_BYTES
++ actual - expected
+
++ '{"changed":true}'
+- '{"invoiceRows":[["A",1200],["A",1200],["B",300]],"referenceOrder":["B","A"],"currency":"CNY","contract":"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice."}'
+
+    at checkpointSource (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\lib\autonomy-live-history.mts:76:10)
+    at verifyAutonomyLiveHistory (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\lib\autonomy-live-history.mts:253:3)
+    at <anonymous> (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\run-autonomy-live-adapter.mts:220:27) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: '{"changed":true}',
+  expected: '{"invoiceRows":[["A",1200],["A",1200],["B",300]],"referenceOrder":["B","A"],"currency":"CNY","contract":"Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice."}',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

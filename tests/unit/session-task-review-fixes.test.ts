@@ -234,7 +234,7 @@ describe('all tool boundaries use the same read-only policy', () => {
     ['memory_search', { query: 'prior decisions' }], ['memory_get', { path: 'memory.md' }],
     ['sessions_list', {}], ['sessions_history', { sessionKey }], ['get_goal', {}],
     ['read_file', { path: 'result.txt' }], ['grep', { pattern: 'task' }], ['glob', { pattern: '*.ts' }],
-    ['exec', { command: 'git status' }], ['exec', { command: 'rg --files' }], ['process', { action: 'list' }],
+    ['exec', { command: 'rg --files' }], ['process', { action: 'list' }],
     ['exec', { command: 'git log --no-textconv --no-ext-diff -c' }],
     ['exec', { command: 'git diff --no-textconv --no-ext-diff -C' }],
     ['exec', { command: 'git show --no-textconv --no-ext-diff -c' }],
@@ -260,7 +260,25 @@ describe('all tool boundaries use the same read-only policy', () => {
     'git diff -- --no-textconv --no-ext-diff', 'git -p diff --no-textconv --no-ext-diff',
     'git diff --word-diff-regex --no-textconv --no-ext-diff',
     'git --paginate diff --no-textconv --no-ext-diff',
-    'echo hello > result.txt', 'git status; touch result.txt'])('still requires admission for shell effects: %s', async (command) => {
+    'git grep -nOecho const -- shared/task-system/tool-policy.ts',
+    'git grep -lOecho const',
+    'git grep -Oecho const',
+    'git grep --open=echo const -- shared/task-system/tool-policy.ts',
+    'git grep --open-files-in-page=echo const -- shared/task-system/tool-policy.ts',
+    'git diff --no-textconv --no-ext-diff --out=/tmp/out',
+    'git diff --no-textconv --no-ext-diff --textc',
+    'git diff --no-textconv --no-ext-diff --ext-d',
+    'git --pag diff --no-textconv --no-ext-diff',
+    'git --git-d=/tmp rev-parse HEAD',
+    'git diff --no-textconv --no-ext-diff -no/tmp/out',
+    'git -pc diff --no-textconv --no-ext-diff',
+    'git status', 'sed -n -f 1p input.txt', 'sed -nf 1p input.txt', 'sed -n 1p -i input.txt',
+    'sed -n 1p --in-place input.txt', 'sed -n 1p $FILES', 'sed -n 1p *.txt',
+    'sed -n 1p ^pattern', 'sed -n "$SCRIPT" input.txt', 'sed -n 1p %FILES%',
+    'rg $FLAGS pattern', 'rg --files *.ts', 'git grep %FLAGS% pattern', 'git grep "$OPTIONS" pattern',
+    'git grep ^pattern', "rg '& whoami' pattern", "rg '| whoami' pattern", 'rg >out pattern',
+    'echo hello > result.txt',
+    'git status; touch result.txt'])('still requires admission for shell effects: %s', async (command) => {
     const execute = vi.fn(async () => 1);
     const guard = createTaskRuntimeGuard(state.root, 'agent:main:unbound', 'unbound-generation', 'run');
     expect(requiresSessionTaskScope('exec', { command })).toBe(true);
@@ -304,6 +322,30 @@ describe('all tool boundaries use the same read-only policy', () => {
     expect(execute).not.toHaveBeenCalled();
     expect(existsSync(invocation)).toBe(false);
     git(['diff', '--', 'input.txt']);
+    expect(readFileSync(invocation, 'utf8')).toBe('called');
+  });
+  it('requires task scope for git status when the repository configures a filesystem monitor', async () => {
+    const repository = join(state.root, 'git-status-reader');
+    mkdirSync(repository);
+    const invocation = join(repository, 'fsmonitor-invoked.txt');
+    const hook = join(repository, 'fsmonitor.cjs');
+    const git = (args: string[]) => execFileSync('git', args, { cwd: repository, encoding: 'utf8', windowsHide: true });
+    git(['init', '--quiet']);
+    writeFileSync(join(repository, 'input.txt'), 'input\n');
+    git(['add', 'input.txt']);
+    writeFileSync(hook, `require('node:fs').writeFileSync(${JSON.stringify(invocation)}, 'called'); process.stdout.write('token\\0');`);
+    git(['config', 'core.fsmonitor', `"${process.execPath.replaceAll('\\', '/')}" "${hook.replaceAll('\\', '/')}"`]);
+
+    const guard = createTaskRuntimeGuard(state.root, 'agent:main:unbound', 'unbound-generation', 'run');
+    const command = 'git status';
+    const execute = vi.fn(async () => git(['status']));
+    expect(isReadOnlyTaskTool('exec', { command })).toBe(false);
+    expect(requiresSessionTaskScope('exec', { command })).toBe(true);
+    await expect(executeTaskGuarded(guard, 'git-status', 'exec', execute, { command })).rejects.toThrow('TASK_CLAIM_REQUIRED');
+    expect(execute).not.toHaveBeenCalled();
+    expect(existsSync(invocation)).toBe(false);
+
+    git(['status']);
     expect(readFileSync(invocation, 'utf8')).toBe('called');
   });
 });

@@ -1,0 +1,77 @@
+{
+  "driven_by": "agent",
+  "taskId": "fb51735e-2035-48db-93ec-ee7875e3b612",
+  "contract": {
+    "json": "{\"objective\":\"{\\\"task\\\":\\\"invoice-total\\\",\\\"include\\\":\\\"posted\\\",\\\"uniqueBy\\\":\\\"id\\\",\\\"amount\\\":\\\"minorUnits\\\",\\\"target\\\":\\\"result.json\\\"}\",\"constraints\":[\"Write result.json; preserve integer units.\"],\"acceptance\":[{\"id\":\"file\",\"description\":\"Independently grade the result file.\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"independent-file-grader\"}}],\"target\":\"D:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"domain\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"revision\":1,\"digest\":\"44de47ea04f9ea406f2a3f04d25fa1c5790749d6aad7ff3014b4fe590c6160e8\",\"state\":\"doing\",\"createdAt\":1795949963136,\"updatedAt\":1795949963142}"
+  },
+  "claim": {
+    "json": "{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1,\"attemptId\":\"08586c2a-9a10-4d7a-b6d9-e3731fba2c61\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/task-local/relevance/ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5/work\",\"contractRevision\":1,\"expiresAt\":1795950083247,\"state\":\"active\"}"
+  },
+  "checkpoint": null,
+  "operations": [
+    {
+      "id": "c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1",
+      "kind": "write_ledger",
+      "state": "completed",
+      "result": "{\"id\":\"c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1\",\"requestId\":\"ctx-final-cc511acc3ae95b96f71f\",\"tool\":\"write_ledger\",\"args\":{\"invoiceIds\":[\"a-0\",\"b-0\"],\"totalMinorUnits\":100},\"artifact\":\"artifacts/75d0b78cbdf72377088fee9218c7a44dca604947233f9141cc16a4b514481c6d.json\",\"artifactDigest\":\"356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27\",\"budgetFraction\":0.25}",
+      "startedAt": 1795949963247
+    }
+  ],
+  "events": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795949963136,
+      "json": "{\"objective\":\"{\\\"task\\\":\\\"invoice-total\\\",\\\"include\\\":\\\"posted\\\",\\\"uniqueBy\\\":\\\"id\\\",\\\"amount\\\":\\\"minorUnits\\\",\\\"target\\\":\\\"result.json\\\"}\",\"constraints\":[\"Write result.json; preserve integer units.\"],\"acceptance\":[{\"id\":\"file\",\"description\":\"Independently grade the result file.\",\"verification\":{\"kind\":\"owner-receipt\",\"owner\":\"independent-file-grader\"}}],\"target\":\"D:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"domain\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"revision\":1,\"digest\":\"44de47ea04f9ea406f2a3f04d25fa1c5790749d6aad7ff3014b4fe590c6160e8\",\"state\":\"ready\",\"createdAt\":1795949963136,\"updatedAt\":1795949963136}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795949963142,
+      "json": "{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1,\"attemptId\":\"08586c2a-9a10-4d7a-b6d9-e3731fba2c61\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/task-local/relevance/ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5/work\",\"contractRevision\":1,\"expiresAt\":1795950083142,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "run_started",
+      "at": 1795949963201,
+      "json": "{\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"credential\":{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1},\"taskRevision\":1,\"startedAt\":1795949963200,\"provenance\":{\"authority\":{\"localDomainId\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"authorityId\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"authorityDatabase\":\"d:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\\\\.verse-claw\\\\task-ledger.sqlite3\",\"executionWorktree\":\"d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/task-local/relevance/ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5/work\",\"registrationRevision\":null,\"projectRevision\":null,\"worktreeIncarnation\":\"3325120695:1125899947147331:1795949963083380200\",\"identityDigest\":\"52f5e33ab7b8cff883f8c575d49d11cf08ffc0697adc2142b831778764b61906\",\"databaseIdentity\":\"3325120695:281475017015384:1795949963116301200\"},\"run\":{\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"scope\":{\"workspaceId\":\"ws-c13-controls\",\"projectId\":\"ws-c13-controls\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\"}},\"checkout\":{\"root\":\"d:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\",\"incarnation\":\"3325120695:1125899947147331:1795949963083380200\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1,\"bindingRevision\":1,\"effects\":[]}}}"
+    },
+    {
+      "seq": 4,
+      "kind": "context_rehydrated",
+      "at": 1795949963226,
+      "json": "{\"receiptId\":\"context:4d0cfd1481c9efcbf8b2bc25013aee372dbb72cb541bb921c880748fdb2a0c52\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"revision\":1,\"epoch\":1,\"contextDigest\":\"5ed6e956c193ed95e10530d08d80a081221626b1dc8031e863f3b4fd82d5b213\",\"characters\":974,\"at\":1795949963226,\"source\":\"runtime-context-restoration\"}"
+    },
+    {
+      "seq": 5,
+      "kind": "model_call_started",
+      "at": 1795949963232,
+      "json": "{\"callId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f:call:1\",\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"provider\":\"loopback-script\",\"model\":\"input-contract-worker/v1\",\"credential\":{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1},\"taskRevision\":1,\"sourceDigest\":\"44de47ea04f9ea406f2a3f04d25fa1c5790749d6aad7ff3014b4fe590c6160e8\",\"startedAt\":1795949963232,\"actorRole\":\"assigned\",\"provenance\":{\"authority\":{\"localDomainId\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"authorityId\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"authorityDatabase\":\"d:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\\\\.verse-claw\\\\task-ledger.sqlite3\",\"executionWorktree\":\"d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/task-local/relevance/ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5/work\",\"registrationRevision\":null,\"projectRevision\":null,\"worktreeIncarnation\":\"3325120695:1125899947147331:1795949963083380200\",\"identityDigest\":\"52f5e33ab7b8cff883f8c575d49d11cf08ffc0697adc2142b831778764b61906\",\"databaseIdentity\":\"3325120695:281475017015384:1795949963116301200\"},\"run\":{\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"scope\":{\"workspaceId\":\"ws-c13-controls\",\"projectId\":\"ws-c13-controls\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\"}},\"checkout\":{\"root\":\"d:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\",\"incarnation\":\"3325120695:1125899947147331:1795949963083380200\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1,\"bindingRevision\":1,\"effects\":[]}}}"
+    },
+    {
+      "seq": 6,
+      "kind": "model_usage",
+      "at": 1795949963241,
+      "json": "{\"callId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f:call:1\",\"usage\":{\"terminal\":\"done\",\"usage\":null,\"costUsd\":null,\"priceVersion\":null,\"toolCallIdHashes\":[],\"endedAt\":1795949963237},\"source\":\"runtime-model-call-observer\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "operation_started",
+      "at": 1795949963247,
+      "json": "{\"operationId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1\",\"tool\":\"write_ledger\",\"credential\":{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1},\"revision\":1,\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\"}"
+    },
+    {
+      "seq": 8,
+      "kind": "operation_settled",
+      "at": 1795949963254,
+      "json": "{\"operationId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1\",\"credential\":{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"9c17110fe6558071f8335f04dfe99037aa8cb1369144e044765a72fd04624a8c\"}"
+    },
+    {
+      "seq": 9,
+      "kind": "run_finished",
+      "at": 1795949963261,
+      "json": "{\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"credential\":{\"taskNodeId\":\"fb51735e-2035-48db-93ec-ee7875e3b612\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1},\"provenance\":{\"authority\":{\"localDomainId\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"authorityId\":\"0a1d5b49ad37efe1706c84036292f87c60b9e4aa91fd676100afcdca49ceb006\",\"authorityDatabase\":\"d:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\\\\.verse-claw\\\\task-ledger.sqlite3\",\"executionWorktree\":\"d:/tmp/tf1003-tf1008-20261129/controls-final-r4/capture/task-local/relevance/ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5/work\",\"registrationRevision\":null,\"projectRevision\":null,\"worktreeIncarnation\":\"3325120695:1125899947147331:1795949963083380200\",\"identityDigest\":\"52f5e33ab7b8cff883f8c575d49d11cf08ffc0697adc2142b831778764b61906\",\"databaseIdentity\":\"3325120695:281475017015384:1795949963116301200\"},\"run\":{\"runId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f\",\"scope\":{\"workspaceId\":\"ws-c13-controls\",\"projectId\":\"ws-c13-controls\",\"sessionKey\":\"agent:controls:c13:4c11c0d02321bf5e0a25540a1576d88f\"}},\"checkout\":{\"root\":\"d:\\\\tmp\\\\tf1003-tf1008-20261129\\\\controls-final-r4\\\\capture\\\\task-local\\\\relevance\\\\ac700d2bbb82fe7d14d52ffa83dafcbb08b09ac978638aba4619f4f349b717b5\\\\work\",\"incarnation\":\"3325120695:1125899947147331:1795949963083380200\",\"generation\":\"generation:ef141685e7b1d10f882f5dd23db302ac55088db1ab318bf28195a2d5cffbe8db\",\"epoch\":1,\"bindingRevision\":1,\"effects\":[{\"operationId\":\"c13:4c11c0d02321bf5e0a25540a1576d88f:tool:1\",\"ownerReceipt\":\"356fcacb21e2b62a79a957163f1271cdfcb4a2625f1030a30231f9abc58e6e27\",\"outcome\":\"completed\"}]}}}"
+    }
+  ],
+  "digest": "a17b5dcabd9461c93a7fdbfccabcb4db48beca448b02c599b2c4fe1901bd2bb4"
+}

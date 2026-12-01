@@ -2,6 +2,7 @@
 import { MEDIA_AUDIO_FIELD_LABELS } from "./media-audio-field-metadata.js";
 
 export const FIELD_LABELS: Record<string, string> = {
+  "runtime.contextFamily.workingView.enabled": "Versioned Working View Pilot",
   "runtime.handoff.enabled": "Desktop handoff depth limit",
   "runtime.handoff.maxDepth": "Maximum session relay depth",
 
@@ -794,7 +795,8 @@ export const FIELD_LABELS: Record<string, string> = {
   "runtime.contextBlock.contextFolding.enabled": "Context Folding Enabled",
   "runtime.contextBlock.sessionStartInjection": "Session Start Injection",
   "runtime.contextBlock.sessionStartInjection.enabled": "Session Start Injection Enabled",
-  "runtime.contextBlock.sessionStartInjection.budgetChars": "Session Start Injection Budget (chars)",
+  "runtime.contextBlock.sessionStartInjection.budgetChars":
+    "Session Start Injection Budget (chars)",
   "runtime.memory.injectPilot": "Runtime Memory Chat-turn Injection Pilot",
   "runtime.memory.injectPilot.enabled": "Runtime Memory Injection Pilot Enabled",
   "runtime.memory.injectPilot.providers": "Runtime Memory Injection Pilot Providers",

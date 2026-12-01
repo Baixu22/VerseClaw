@@ -1,5 +1,8 @@
 import { invokeHost } from '../../host-api-client';
 import type {
+  KnowledgeGovernanceAuditPayload,
+  KnowledgeGovernanceAuditReportPayload,
+  KnowledgeGovernanceAuditReportResult,
   KnowledgeGovernanceResult,
   KnowledgeListGovernanceReceiptsResult,
   KnowledgeProvenancePayload,
@@ -14,7 +17,12 @@ export const knowledgeProvenanceApi = {
   getProvenance: (input: KnowledgeProvenancePayload): Promise<KnowledgeProvenanceResult> => (
     invokeHost('knowledge', 'getProvenance', input)
   ),
-  governanceAudit: (): Promise<KnowledgeGovernanceResult> => invokeHost('knowledge', 'governanceAudit'),
+  governanceAudit: (input?: KnowledgeGovernanceAuditPayload): Promise<KnowledgeGovernanceResult> => (
+    invokeHost('knowledge', 'governanceAudit', input)
+  ),
+  getGovernanceAuditReport: (input?: KnowledgeGovernanceAuditReportPayload): Promise<KnowledgeGovernanceAuditReportResult> => (
+    invokeHost('knowledge', 'getGovernanceAuditReport', input)
+  ),
   listGovernanceReceipts: (): Promise<KnowledgeListGovernanceReceiptsResult> => (
     invokeHost('knowledge', 'listGovernanceReceipts')
   ),

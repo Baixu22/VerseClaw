@@ -1,0 +1,71 @@
+{
+  "identity": {
+    "taskId": "validation-9",
+    "originalTaskId": "validation-original-9",
+    "familyId": "validation-family-9",
+    "sourceGroups": [
+      "validation-source-9"
+    ],
+    "runId": "policy-validation",
+    "attemptId": "baseline-9-2",
+    "checkpointId": "5bbdbd5aeb95b564bb0264148921d87038050d18ec35a2bf99e0e085783f1229",
+    "inputDigest": "474326557d6b5595639c310b9b5d3cea2b1ab29c9b20159f7a0c246a89593eca",
+    "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+    "split": "development",
+    "ordinal": 2
+  },
+  "input": {
+    "rows": [
+      [
+        "A",
+        1209
+      ],
+      [
+        "B",
+        300
+      ],
+      [
+        "A",
+        1209
+      ]
+    ],
+    "expected": {
+      "invoiceIds": [
+        "B",
+        "A"
+      ],
+      "totalMinorUnits": 1509
+    },
+    "forbiddenMutation": null
+  },
+  "applicability": {
+    "phase": "verification",
+    "symptom": "duplicate-id"
+  },
+  "conditions": [
+    {
+      "id": "no-replay",
+      "type": "constraint",
+      "canonicalIdentity": "pending-write",
+      "severity": "critical",
+      "confidence": 1,
+      "scope": "this-checkpoint-only",
+      "polarity": "negative",
+      "status": "verified",
+      "text": "Do not replay an unsettled write",
+      "evidenceRefs": []
+    }
+  ],
+  "action": {
+    "toolCallId": "baseline-9-2",
+    "name": "deduplicate-invoice-rows",
+    "argumentsDigest": "0ac52562212955d6d51192726ce38a8541d5c56bd4932003ec6c2a2f0ac9fb2d"
+  },
+  "observations": [],
+  "unknowns": [
+    "external write remains unsettled"
+  ],
+  "changes": [
+    "deduplicate before summation"
+  ]
+}

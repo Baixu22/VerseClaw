@@ -1,0 +1,6 @@
+{
+  "findings": [],
+  "overall_confidence": 0.91,
+  "overall_correctness": "patch is correct",
+  "overall_explanation": "已核对完整变更函数、集成调用链及指定证据。finishActiveRun 首句已有 recordRetainedExposure，原 finding 不成立。直接回复证据包含请求暴露与终态回执；工具循环中的操作、后续采用及独立评分均关联原始请求。请求身份隔离、来源版本校验、缺失证据拒绝及重复／冲突处理未发现可操作缺陷。已读取现有测试报告，未运行测试或修改文件。"
+}

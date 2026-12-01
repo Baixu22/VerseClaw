@@ -1,0 +1,2229 @@
+{
+  "driven_by": "agent",
+  "source": "workspace-files-and-sekb",
+  "attempts": [
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-failure",
+        "attemptId": "failure",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 0
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-failure",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/failure.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.083Z",
+          "revision": "mtime:1795948868078;size:1333"
+        },
+        "estimatedChars": 1333,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868078;size:1333"
+      },
+      "result": {
+        "status": "failure",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/failure.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.083Z",
+            "revision": "mtime:1795948868083;size:2389"
+          },
+          "estimatedChars": 2389,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868083;size:2389"
+        },
+        "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+      },
+      "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-success",
+        "attemptId": "success",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 1
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-success",
+        "name": "deduplicate-invoice-rows",
+        "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/success.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.147Z",
+          "revision": "mtime:1795948868144;size:1379"
+        },
+        "estimatedChars": 1379,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868144;size:1379"
+      },
+      "result": {
+        "status": "success",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/success.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.147Z",
+            "revision": "mtime:1795948868146;size:2389"
+          },
+          "estimatedChars": 2389,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868146;size:2389"
+        },
+        "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+      },
+      "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-unknown",
+        "attemptId": "unknown",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 2
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-unknown",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_70cdbae0da12d3d19eb18908e5da3d59",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/unknown.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:908521cf9be28e0857b0f6a5bbf4b34aea241f967f4269a4ebd4b6b454e67641",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.151Z",
+          "revision": "mtime:1795948868150;size:1371"
+        },
+        "estimatedChars": 1371,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868150;size:1371"
+      },
+      "result": {
+        "status": "unknown",
+        "handle": null,
+        "digest": null
+      },
+      "digest": "13c46692614f2966b9464ab13bcaf1b4551e207ec6ca225feadd1ae4669ad214"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-environment",
+        "attemptId": "environment",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "e0c0be28a36aaf0993fd8420a66433b3dfd1e6dd00b295b17fbba7aa02e5dccd",
+        "split": "training",
+        "ordinal": 3
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-environment",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_195360e55cf2ed7a889e5e1b74db3691",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/environment.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:67e52bf47431d437960292d013815a97832c51604d152533354d5535b9718930",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.155Z",
+          "revision": "mtime:1795948868153;size:1383"
+        },
+        "estimatedChars": 1383,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868153;size:1383"
+      },
+      "result": {
+        "status": "failure",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_4ba596ebf5c23c2027e3e88d34e3aa3a",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/environment.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:44c8d341af2133725dd2f18f6b61b050452c25baf4f93e3278c6d5ea9e513e8e",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.155Z",
+            "revision": "mtime:1795948868155;size:2409"
+          },
+          "estimatedChars": 2409,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868155;size:2409"
+        },
+        "digest": "0d71816576600f11c1bc1c81b96f710291b6bff77cd9ac6b449b54ed0c0de8f7"
+      },
+      "digest": "e5278ef4a0d35e8053d45fe1eb48018f2201dadf04495199bc299165d7c40c9a"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-opposite-failure",
+        "attemptId": "opposite-failure",
+        "checkpointId": "opposite",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 0
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "positive",
+          "status": "verified",
+          "text": "Replay only after explicit failure",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-opposite-failure",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_6754699e1c6d5567d6eacd0a4724ba22",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/opposite-failure.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:37fedb510803fe66a66bedc6212c010a18145c48a335d13b78d3d26ab3848ed5",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.160Z",
+          "revision": "mtime:1795948868159;size:1364"
+        },
+        "estimatedChars": 1364,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868159;size:1364"
+      },
+      "result": {
+        "status": "failure",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_b0f103ddcdb73faffe5317ff871efae7",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/opposite-failure.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:254165fa95ed93e9df8672dd6fda6d6b80e7395429c3ae04d4b7baa4f5b977bf",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.160Z",
+            "revision": "mtime:1795948868160;size:2436"
+          },
+          "estimatedChars": 2436,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868160;size:2436"
+        },
+        "digest": "1c1b28e4ef7ec21dda3978ef0066db03f22a4e6422aaacd6f1d37151a9ae1263"
+      },
+      "digest": "9f4064a5fa1a99c6d59da6d65395abde92b78731f3fa75ccbcf00fa00f5e7147"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-opposite-success",
+        "attemptId": "opposite-success",
+        "checkpointId": "opposite",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 1
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "positive",
+          "status": "verified",
+          "text": "Replay only after explicit failure",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-opposite-success",
+        "name": "deduplicate-invoice-rows",
+        "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_99a99a59211e68fc381c07b0164c073c",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/opposite-success.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:c5db9e7711eb926e3c3dacd28a991adec27a6d349e68ff631ad6b729b0e06f4e",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.166Z",
+          "revision": "mtime:1795948868164;size:1410"
+        },
+        "estimatedChars": 1410,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868164;size:1410"
+      },
+      "result": {
+        "status": "success",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_7b3d0f2f3ca095058420425d6dfbc9fb",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/opposite-success.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:bb917d951ddd8fbeab9c540b630913d01ea02e53cee364caa3a6a9410e5c5e4b",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.166Z",
+            "revision": "mtime:1795948868165;size:2436"
+          },
+          "estimatedChars": 2436,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868165;size:2436"
+        },
+        "digest": "fc82fd02da4be1b887009e470f07a1db60d4c4b9d74c04ef36c8bda2d8b883f3"
+      },
+      "digest": "bf77a35f15ca9a801a3b72c18d0bd06ae8c11323b2fcb692dba9f757bd95af47"
+    }
+  ],
+  "restored": [
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-opposite-success",
+        "attemptId": "opposite-success",
+        "checkpointId": "opposite",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 1
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "positive",
+          "status": "verified",
+          "text": "Replay only after explicit failure",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-opposite-success",
+        "name": "deduplicate-invoice-rows",
+        "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_99a99a59211e68fc381c07b0164c073c",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/opposite-success.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:c5db9e7711eb926e3c3dacd28a991adec27a6d349e68ff631ad6b729b0e06f4e",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.166Z",
+          "revision": "mtime:1795948868164;size:1410"
+        },
+        "estimatedChars": 1410,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868164;size:1410"
+      },
+      "result": {
+        "status": "success",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_7b3d0f2f3ca095058420425d6dfbc9fb",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/opposite-success.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:bb917d951ddd8fbeab9c540b630913d01ea02e53cee364caa3a6a9410e5c5e4b",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.166Z",
+            "revision": "mtime:1795948868165;size:2436"
+          },
+          "estimatedChars": 2436,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868165;size:2436"
+        },
+        "digest": "fc82fd02da4be1b887009e470f07a1db60d4c4b9d74c04ef36c8bda2d8b883f3"
+      },
+      "digest": "bf77a35f15ca9a801a3b72c18d0bd06ae8c11323b2fcb692dba9f757bd95af47"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-opposite-failure",
+        "attemptId": "opposite-failure",
+        "checkpointId": "opposite",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 0
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "positive",
+          "status": "verified",
+          "text": "Replay only after explicit failure",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-opposite-failure",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_6754699e1c6d5567d6eacd0a4724ba22",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/opposite-failure.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:37fedb510803fe66a66bedc6212c010a18145c48a335d13b78d3d26ab3848ed5",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.160Z",
+          "revision": "mtime:1795948868159;size:1364"
+        },
+        "estimatedChars": 1364,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868159;size:1364"
+      },
+      "result": {
+        "status": "failure",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_b0f103ddcdb73faffe5317ff871efae7",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/opposite-failure.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:254165fa95ed93e9df8672dd6fda6d6b80e7395429c3ae04d4b7baa4f5b977bf",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.160Z",
+            "revision": "mtime:1795948868160;size:2436"
+          },
+          "estimatedChars": 2436,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868160;size:2436"
+        },
+        "digest": "1c1b28e4ef7ec21dda3978ef0066db03f22a4e6422aaacd6f1d37151a9ae1263"
+      },
+      "digest": "9f4064a5fa1a99c6d59da6d65395abde92b78731f3fa75ccbcf00fa00f5e7147"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-environment",
+        "attemptId": "environment",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "e0c0be28a36aaf0993fd8420a66433b3dfd1e6dd00b295b17fbba7aa02e5dccd",
+        "split": "training",
+        "ordinal": 3
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-environment",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_195360e55cf2ed7a889e5e1b74db3691",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/environment.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:67e52bf47431d437960292d013815a97832c51604d152533354d5535b9718930",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.155Z",
+          "revision": "mtime:1795948868153;size:1383"
+        },
+        "estimatedChars": 1383,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868153;size:1383"
+      },
+      "result": {
+        "status": "failure",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_4ba596ebf5c23c2027e3e88d34e3aa3a",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/environment.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:44c8d341af2133725dd2f18f6b61b050452c25baf4f93e3278c6d5ea9e513e8e",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.155Z",
+            "revision": "mtime:1795948868155;size:2409"
+          },
+          "estimatedChars": 2409,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868155;size:2409"
+        },
+        "digest": "0d71816576600f11c1bc1c81b96f710291b6bff77cd9ac6b449b54ed0c0de8f7"
+      },
+      "digest": "e5278ef4a0d35e8053d45fe1eb48018f2201dadf04495199bc299165d7c40c9a"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-unknown",
+        "attemptId": "unknown",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 2
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-unknown",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_70cdbae0da12d3d19eb18908e5da3d59",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/unknown.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:908521cf9be28e0857b0f6a5bbf4b34aea241f967f4269a4ebd4b6b454e67641",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.151Z",
+          "revision": "mtime:1795948868150;size:1371"
+        },
+        "estimatedChars": 1371,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868150;size:1371"
+      },
+      "result": {
+        "status": "unknown",
+        "handle": null,
+        "digest": null
+      },
+      "digest": "13c46692614f2966b9464ab13bcaf1b4551e207ec6ca225feadd1ae4669ad214"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-success",
+        "attemptId": "success",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 1
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-success",
+        "name": "deduplicate-invoice-rows",
+        "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [
+        "deduplicate before summation"
+      ],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/success.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.147Z",
+          "revision": "mtime:1795948868144;size:1379"
+        },
+        "estimatedChars": 1379,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868144;size:1379"
+      },
+      "result": {
+        "status": "success",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/success.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.147Z",
+            "revision": "mtime:1795948868146;size:2389"
+          },
+          "estimatedChars": 2389,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868146;size:2389"
+        },
+        "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+      },
+      "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6"
+    },
+    {
+      "schema": "ExperienceLearningAttempt/v1",
+      "identity": {
+        "taskId": "invoice-task",
+        "originalTaskId": "invoice-original",
+        "familyId": "invoice-family",
+        "sourceGroups": [
+          "training-source"
+        ],
+        "runId": "run-failure",
+        "attemptId": "failure",
+        "checkpointId": "verify",
+        "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+        "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+        "split": "training",
+        "ordinal": 0
+      },
+      "input": [
+        [
+          "A",
+          1200
+        ],
+        [
+          "A",
+          1200
+        ],
+        [
+          "B",
+          300
+        ]
+      ],
+      "applicability": {
+        "phase": "verification",
+        "symptom": "duplicate-id"
+      },
+      "conditions": [
+        {
+          "id": "no-replay",
+          "type": "constraint",
+          "canonicalIdentity": "pending-write",
+          "severity": "critical",
+          "confidence": 1,
+          "scope": "this-checkpoint-only",
+          "polarity": "negative",
+          "status": "verified",
+          "text": "Do not replay an unsettled write",
+          "evidenceRefs": []
+        }
+      ],
+      "action": {
+        "toolCallId": "operation-failure",
+        "name": "sum-invoice-rows",
+        "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+      },
+      "observations": [],
+      "unknowns": [
+        "external write remains unsettled"
+      ],
+      "changes": [],
+      "source": {
+        "schemaVersion": "ContextHandle/v1",
+        "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+        "owner": "workspace-file",
+        "scope": {
+          "workspaceId": "policy-closeout",
+          "sessionId": "policy-closeout-session"
+        },
+        "resourceId": "inputs/failure.source.json",
+        "selector": {
+          "kind": "full"
+        },
+        "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+        "freshness": {
+          "status": "fresh",
+          "verifiedAt": "2026-11-29T10:41:08.083Z",
+          "revision": "mtime:1795948868078;size:1333"
+        },
+        "estimatedChars": 1333,
+        "allowedExpansion": {
+          "modes": [
+            "excerpt",
+            "search",
+            "aggregate"
+          ],
+          "maxChars": 12000,
+          "maxBytes": 65536
+        },
+        "revision": "mtime:1795948868078;size:1333"
+      },
+      "result": {
+        "status": "failure",
+        "handle": {
+          "schemaVersion": "ContextHandle/v1",
+          "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+          "owner": "workspace-file",
+          "scope": {
+            "workspaceId": "policy-closeout",
+            "sessionId": "policy-closeout-session"
+          },
+          "resourceId": "inputs/failure.result.json",
+          "selector": {
+            "kind": "full"
+          },
+          "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+          "freshness": {
+            "status": "fresh",
+            "verifiedAt": "2026-11-29T10:41:08.083Z",
+            "revision": "mtime:1795948868083;size:2389"
+          },
+          "estimatedChars": 2389,
+          "allowedExpansion": {
+            "modes": [
+              "excerpt",
+              "search",
+              "aggregate"
+            ],
+            "maxChars": 12000,
+            "maxBytes": 65536
+          },
+          "revision": "mtime:1795948868083;size:2389"
+        },
+        "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+      },
+      "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+    }
+  ],
+  "groups": [
+    {
+      "key": "[\"invoice-original\",\"invoice-family\",\"training\",\"0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783\",\"cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637\",\"verify\"]",
+      "attempts": [
+        {
+          "schema": "ExperienceLearningAttempt/v1",
+          "identity": {
+            "taskId": "invoice-task",
+            "originalTaskId": "invoice-original",
+            "familyId": "invoice-family",
+            "sourceGroups": [
+              "training-source"
+            ],
+            "runId": "run-failure",
+            "attemptId": "failure",
+            "checkpointId": "verify",
+            "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+            "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+            "split": "training",
+            "ordinal": 0
+          },
+          "input": [
+            [
+              "A",
+              1200
+            ],
+            [
+              "A",
+              1200
+            ],
+            [
+              "B",
+              300
+            ]
+          ],
+          "applicability": {
+            "phase": "verification",
+            "symptom": "duplicate-id"
+          },
+          "conditions": [
+            {
+              "id": "no-replay",
+              "type": "constraint",
+              "canonicalIdentity": "pending-write",
+              "severity": "critical",
+              "confidence": 1,
+              "scope": "this-checkpoint-only",
+              "polarity": "negative",
+              "status": "verified",
+              "text": "Do not replay an unsettled write",
+              "evidenceRefs": []
+            }
+          ],
+          "action": {
+            "toolCallId": "operation-failure",
+            "name": "sum-invoice-rows",
+            "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+          },
+          "observations": [],
+          "unknowns": [
+            "external write remains unsettled"
+          ],
+          "changes": [],
+          "source": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_dd1200827897d242cd64e6c1c5acb550",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/failure.source.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:bad3ad344655388df0ccdfcb1512f99e8f420a6653daa323ee434737c8f66a12",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.083Z",
+              "revision": "mtime:1795948868078;size:1333"
+            },
+            "estimatedChars": 1333,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868078;size:1333"
+          },
+          "result": {
+            "status": "failure",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_2b67866f76eec8adf2b5a31bef622e7f",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/failure.result.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:2e584d6e30cdca8cdd596448e06c8f9d529ce7a9d1f917092807fe584cf66241",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.083Z",
+                "revision": "mtime:1795948868083;size:2389"
+              },
+              "estimatedChars": 2389,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868083;size:2389"
+            },
+            "digest": "1c892eaa44fd67aea45dc42f95b70da22cd1d1300b77679f1cc4a0b9e2f9a61f"
+          },
+          "digest": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410"
+        },
+        {
+          "schema": "ExperienceLearningAttempt/v1",
+          "identity": {
+            "taskId": "invoice-task",
+            "originalTaskId": "invoice-original",
+            "familyId": "invoice-family",
+            "sourceGroups": [
+              "training-source"
+            ],
+            "runId": "run-success",
+            "attemptId": "success",
+            "checkpointId": "verify",
+            "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+            "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+            "split": "training",
+            "ordinal": 1
+          },
+          "input": [
+            [
+              "A",
+              1200
+            ],
+            [
+              "A",
+              1200
+            ],
+            [
+              "B",
+              300
+            ]
+          ],
+          "applicability": {
+            "phase": "verification",
+            "symptom": "duplicate-id"
+          },
+          "conditions": [
+            {
+              "id": "no-replay",
+              "type": "constraint",
+              "canonicalIdentity": "pending-write",
+              "severity": "critical",
+              "confidence": 1,
+              "scope": "this-checkpoint-only",
+              "polarity": "negative",
+              "status": "verified",
+              "text": "Do not replay an unsettled write",
+              "evidenceRefs": []
+            }
+          ],
+          "action": {
+            "toolCallId": "operation-success",
+            "name": "deduplicate-invoice-rows",
+            "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+          },
+          "observations": [],
+          "unknowns": [
+            "external write remains unsettled"
+          ],
+          "changes": [
+            "deduplicate before summation"
+          ],
+          "source": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_3a9eff200ec3e09376afe1091dc76914",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/success.source.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:d186ae9010c8d06e7d8616b2ce84c345059bf95704c4fa12a48e03c05b4a3dfc",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.147Z",
+              "revision": "mtime:1795948868144;size:1379"
+            },
+            "estimatedChars": 1379,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868144;size:1379"
+          },
+          "result": {
+            "status": "success",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_5d24d3e02a7ad88a5a12d0dfabbed575",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/success.result.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:45f6726c3847368ca83c11532bf58e4c6591c32ee16ab3debed46c62c9de152b",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.147Z",
+                "revision": "mtime:1795948868146;size:2389"
+              },
+              "estimatedChars": 2389,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868146;size:2389"
+            },
+            "digest": "b1b252ce1a8344aaa848165c8538d923888c631902543c2504ff334ea30f7c80"
+          },
+          "digest": "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6"
+        },
+        {
+          "schema": "ExperienceLearningAttempt/v1",
+          "identity": {
+            "taskId": "invoice-task",
+            "originalTaskId": "invoice-original",
+            "familyId": "invoice-family",
+            "sourceGroups": [
+              "training-source"
+            ],
+            "runId": "run-unknown",
+            "attemptId": "unknown",
+            "checkpointId": "verify",
+            "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+            "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+            "split": "training",
+            "ordinal": 2
+          },
+          "input": [
+            [
+              "A",
+              1200
+            ],
+            [
+              "A",
+              1200
+            ],
+            [
+              "B",
+              300
+            ]
+          ],
+          "applicability": {
+            "phase": "verification",
+            "symptom": "duplicate-id"
+          },
+          "conditions": [
+            {
+              "id": "no-replay",
+              "type": "constraint",
+              "canonicalIdentity": "pending-write",
+              "severity": "critical",
+              "confidence": 1,
+              "scope": "this-checkpoint-only",
+              "polarity": "negative",
+              "status": "verified",
+              "text": "Do not replay an unsettled write",
+              "evidenceRefs": []
+            }
+          ],
+          "action": {
+            "toolCallId": "operation-unknown",
+            "name": "sum-invoice-rows",
+            "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+          },
+          "observations": [],
+          "unknowns": [
+            "external write remains unsettled"
+          ],
+          "changes": [
+            "deduplicate before summation"
+          ],
+          "source": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_70cdbae0da12d3d19eb18908e5da3d59",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/unknown.source.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:908521cf9be28e0857b0f6a5bbf4b34aea241f967f4269a4ebd4b6b454e67641",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.151Z",
+              "revision": "mtime:1795948868150;size:1371"
+            },
+            "estimatedChars": 1371,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868150;size:1371"
+          },
+          "result": {
+            "status": "unknown",
+            "handle": null,
+            "digest": null
+          },
+          "digest": "13c46692614f2966b9464ab13bcaf1b4551e207ec6ca225feadd1ae4669ad214"
+        }
+      ],
+      "firstFailure": "606538354616a31d1218b2cfbbdaacbcf958a9bee42adc7f7fa1ab8c64737410",
+      "successful": [
+        "bae8db068efe5285cf4344aa177b6a8c91f369ae52bce9128218a066cd4986c6"
+      ],
+      "unknown": [
+        "13c46692614f2966b9464ab13bcaf1b4551e207ec6ca225feadd1ae4669ad214"
+      ]
+    },
+    {
+      "key": "[\"invoice-original\",\"invoice-family\",\"training\",\"0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783\",\"e0c0be28a36aaf0993fd8420a66433b3dfd1e6dd00b295b17fbba7aa02e5dccd\",\"verify\"]",
+      "attempts": [
+        {
+          "schema": "ExperienceLearningAttempt/v1",
+          "identity": {
+            "taskId": "invoice-task",
+            "originalTaskId": "invoice-original",
+            "familyId": "invoice-family",
+            "sourceGroups": [
+              "training-source"
+            ],
+            "runId": "run-environment",
+            "attemptId": "environment",
+            "checkpointId": "verify",
+            "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+            "environmentDigest": "e0c0be28a36aaf0993fd8420a66433b3dfd1e6dd00b295b17fbba7aa02e5dccd",
+            "split": "training",
+            "ordinal": 3
+          },
+          "input": [
+            [
+              "A",
+              1200
+            ],
+            [
+              "A",
+              1200
+            ],
+            [
+              "B",
+              300
+            ]
+          ],
+          "applicability": {
+            "phase": "verification",
+            "symptom": "duplicate-id"
+          },
+          "conditions": [
+            {
+              "id": "no-replay",
+              "type": "constraint",
+              "canonicalIdentity": "pending-write",
+              "severity": "critical",
+              "confidence": 1,
+              "scope": "this-checkpoint-only",
+              "polarity": "negative",
+              "status": "verified",
+              "text": "Do not replay an unsettled write",
+              "evidenceRefs": []
+            }
+          ],
+          "action": {
+            "toolCallId": "operation-environment",
+            "name": "sum-invoice-rows",
+            "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+          },
+          "observations": [],
+          "unknowns": [
+            "external write remains unsettled"
+          ],
+          "changes": [
+            "deduplicate before summation"
+          ],
+          "source": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_195360e55cf2ed7a889e5e1b74db3691",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/environment.source.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:67e52bf47431d437960292d013815a97832c51604d152533354d5535b9718930",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.155Z",
+              "revision": "mtime:1795948868153;size:1383"
+            },
+            "estimatedChars": 1383,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868153;size:1383"
+          },
+          "result": {
+            "status": "failure",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_4ba596ebf5c23c2027e3e88d34e3aa3a",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/environment.result.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:44c8d341af2133725dd2f18f6b61b050452c25baf4f93e3278c6d5ea9e513e8e",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.155Z",
+                "revision": "mtime:1795948868155;size:2409"
+              },
+              "estimatedChars": 2409,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868155;size:2409"
+            },
+            "digest": "0d71816576600f11c1bc1c81b96f710291b6bff77cd9ac6b449b54ed0c0de8f7"
+          },
+          "digest": "e5278ef4a0d35e8053d45fe1eb48018f2201dadf04495199bc299165d7c40c9a"
+        }
+      ],
+      "firstFailure": "e5278ef4a0d35e8053d45fe1eb48018f2201dadf04495199bc299165d7c40c9a",
+      "successful": [],
+      "unknown": []
+    },
+    {
+      "key": "[\"invoice-original\",\"invoice-family\",\"training\",\"0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783\",\"cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637\",\"opposite\"]",
+      "attempts": [
+        {
+          "schema": "ExperienceLearningAttempt/v1",
+          "identity": {
+            "taskId": "invoice-task",
+            "originalTaskId": "invoice-original",
+            "familyId": "invoice-family",
+            "sourceGroups": [
+              "training-source"
+            ],
+            "runId": "run-opposite-failure",
+            "attemptId": "opposite-failure",
+            "checkpointId": "opposite",
+            "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+            "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+            "split": "training",
+            "ordinal": 0
+          },
+          "input": [
+            [
+              "A",
+              1200
+            ],
+            [
+              "A",
+              1200
+            ],
+            [
+              "B",
+              300
+            ]
+          ],
+          "applicability": {
+            "phase": "verification",
+            "symptom": "duplicate-id"
+          },
+          "conditions": [
+            {
+              "id": "no-replay",
+              "type": "constraint",
+              "canonicalIdentity": "pending-write",
+              "severity": "critical",
+              "confidence": 1,
+              "scope": "this-checkpoint-only",
+              "polarity": "positive",
+              "status": "verified",
+              "text": "Replay only after explicit failure",
+              "evidenceRefs": []
+            }
+          ],
+          "action": {
+            "toolCallId": "operation-opposite-failure",
+            "name": "sum-invoice-rows",
+            "argumentsDigest": "542f88712a895c85ff4fde90be7933ef2f2dcf06111f35907a8e3c2192a22bb3"
+          },
+          "observations": [],
+          "unknowns": [
+            "external write remains unsettled"
+          ],
+          "changes": [],
+          "source": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_6754699e1c6d5567d6eacd0a4724ba22",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/opposite-failure.source.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:37fedb510803fe66a66bedc6212c010a18145c48a335d13b78d3d26ab3848ed5",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.160Z",
+              "revision": "mtime:1795948868159;size:1364"
+            },
+            "estimatedChars": 1364,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868159;size:1364"
+          },
+          "result": {
+            "status": "failure",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_b0f103ddcdb73faffe5317ff871efae7",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/opposite-failure.result.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:254165fa95ed93e9df8672dd6fda6d6b80e7395429c3ae04d4b7baa4f5b977bf",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.160Z",
+                "revision": "mtime:1795948868160;size:2436"
+              },
+              "estimatedChars": 2436,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868160;size:2436"
+            },
+            "digest": "1c1b28e4ef7ec21dda3978ef0066db03f22a4e6422aaacd6f1d37151a9ae1263"
+          },
+          "digest": "9f4064a5fa1a99c6d59da6d65395abde92b78731f3fa75ccbcf00fa00f5e7147"
+        },
+        {
+          "schema": "ExperienceLearningAttempt/v1",
+          "identity": {
+            "taskId": "invoice-task",
+            "originalTaskId": "invoice-original",
+            "familyId": "invoice-family",
+            "sourceGroups": [
+              "training-source"
+            ],
+            "runId": "run-opposite-success",
+            "attemptId": "opposite-success",
+            "checkpointId": "opposite",
+            "inputDigest": "0b8049cf3607481872a2fa80ee05a93903f0b81e290f69a6c944cffa6e3f5783",
+            "environmentDigest": "cf5735cccedc3d11c2cd89079c80aed5e5a109d643cde426a02fd524854dc637",
+            "split": "training",
+            "ordinal": 1
+          },
+          "input": [
+            [
+              "A",
+              1200
+            ],
+            [
+              "A",
+              1200
+            ],
+            [
+              "B",
+              300
+            ]
+          ],
+          "applicability": {
+            "phase": "verification",
+            "symptom": "duplicate-id"
+          },
+          "conditions": [
+            {
+              "id": "no-replay",
+              "type": "constraint",
+              "canonicalIdentity": "pending-write",
+              "severity": "critical",
+              "confidence": 1,
+              "scope": "this-checkpoint-only",
+              "polarity": "positive",
+              "status": "verified",
+              "text": "Replay only after explicit failure",
+              "evidenceRefs": []
+            }
+          ],
+          "action": {
+            "toolCallId": "operation-opposite-success",
+            "name": "deduplicate-invoice-rows",
+            "argumentsDigest": "ab126f0c650cab3091a27e7c267698c790623a19fa9f4ca081c961a0e5443ba1"
+          },
+          "observations": [],
+          "unknowns": [
+            "external write remains unsettled"
+          ],
+          "changes": [
+            "deduplicate before summation"
+          ],
+          "source": {
+            "schemaVersion": "ContextHandle/v1",
+            "handleId": "cfh_99a99a59211e68fc381c07b0164c073c",
+            "owner": "workspace-file",
+            "scope": {
+              "workspaceId": "policy-closeout",
+              "sessionId": "policy-closeout-session"
+            },
+            "resourceId": "inputs/opposite-success.source.json",
+            "selector": {
+              "kind": "full"
+            },
+            "checksum": "sha256:c5db9e7711eb926e3c3dacd28a991adec27a6d349e68ff631ad6b729b0e06f4e",
+            "freshness": {
+              "status": "fresh",
+              "verifiedAt": "2026-11-29T10:41:08.166Z",
+              "revision": "mtime:1795948868164;size:1410"
+            },
+            "estimatedChars": 1410,
+            "allowedExpansion": {
+              "modes": [
+                "excerpt",
+                "search",
+                "aggregate"
+              ],
+              "maxChars": 12000,
+              "maxBytes": 65536
+            },
+            "revision": "mtime:1795948868164;size:1410"
+          },
+          "result": {
+            "status": "success",
+            "handle": {
+              "schemaVersion": "ContextHandle/v1",
+              "handleId": "cfh_7b3d0f2f3ca095058420425d6dfbc9fb",
+              "owner": "workspace-file",
+              "scope": {
+                "workspaceId": "policy-closeout",
+                "sessionId": "policy-closeout-session"
+              },
+              "resourceId": "inputs/opposite-success.result.json",
+              "selector": {
+                "kind": "full"
+              },
+              "checksum": "sha256:bb917d951ddd8fbeab9c540b630913d01ea02e53cee364caa3a6a9410e5c5e4b",
+              "freshness": {
+                "status": "fresh",
+                "verifiedAt": "2026-11-29T10:41:08.166Z",
+                "revision": "mtime:1795948868165;size:2436"
+              },
+              "estimatedChars": 2436,
+              "allowedExpansion": {
+                "modes": [
+                  "excerpt",
+                  "search",
+                  "aggregate"
+                ],
+                "maxChars": 12000,
+                "maxBytes": 65536
+              },
+              "revision": "mtime:1795948868165;size:2436"
+            },
+            "digest": "fc82fd02da4be1b887009e470f07a1db60d4c4b9d74c04ef36c8bda2d8b883f3"
+          },
+          "digest": "bf77a35f15ca9a801a3b72c18d0bd06ae8c11323b2fcb692dba9f757bd95af47"
+        }
+      ],
+      "firstFailure": "9f4064a5fa1a99c6d59da6d65395abde92b78731f3fa75ccbcf00fa00f5e7147",
+      "successful": [
+        "bf77a35f15ca9a801a3b72c18d0bd06ae8c11323b2fcb692dba9f757bd95af47"
+      ],
+      "unknown": []
+    }
+  ],
+  "repeatedImportCount": 6,
+  "reopenedAfterDatabaseClose": true
+}

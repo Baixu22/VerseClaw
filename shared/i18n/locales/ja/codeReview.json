@@ -68,6 +68,8 @@
     "repositoryPlaceholder": "hello-world",
     "number": "PR 番号",
     "numberPlaceholder": "42",
+    "numberDecrease": "PR 番号を1つ減らす",
+    "numberIncrease": "PR 番号を1つ増やす",
     "read": "Pull Request を読み取る",
     "loading": "リモート証拠を読み取っています...",
     "empty": "GitHub リポジトリと Pull Request 番号を入力して、上限付きの読み取り専用証拠を確認します。",

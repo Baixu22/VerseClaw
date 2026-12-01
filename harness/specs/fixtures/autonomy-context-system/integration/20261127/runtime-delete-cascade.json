@@ -1,0 +1,111 @@
+{
+  "driven_by": "agent",
+  "runtimeReceipt": "fixture",
+  "observations": [
+    {
+      "first": {
+        "success": false,
+        "operationId": "b379fae6-eb43-4e85-be3b-e2233a3f6030",
+        "sessionId": "abc123",
+        "expectedSessionId": "abc123",
+        "error": "Derivative cascade incomplete: dcs_experience_block:session:agent:main:abc123 (injected_context_delete_failure)",
+        "retryable": true,
+        "recoveryRequired": true,
+        "partial": true,
+        "remainingPaths": []
+      },
+      "retried": {
+        "success": true,
+        "operationId": "b379fae6-eb43-4e85-be3b-e2233a3f6030",
+        "sessionId": "abc123",
+        "expectedSessionId": "abc123",
+        "resourceReclamation": {
+          "schema": "LongSessionResourceReclamation/v1",
+          "action": "session-delete",
+          "scope": {
+            "workspaceId": "workspace-a",
+            "sessionKey": "agent:main:abc123",
+            "expectedSessionId": "abc123"
+          },
+          "generatedAt": "2026-11-27T09:18:36.687Z",
+          "owners": [
+            {
+              "kind": "terminal",
+              "owner": "TerminalSessionManager",
+              "outcome": "not-owned",
+              "authority": "managed",
+              "generation": "abc123",
+              "attempted": 0,
+              "reclaimed": 0,
+              "kept": 0
+            },
+            {
+              "kind": "browser",
+              "owner": "HostAgentBrowserService",
+              "outcome": "not-owned",
+              "authority": "managed",
+              "generation": "abc123",
+              "attempted": 0,
+              "reclaimed": 0,
+              "kept": 0
+            },
+            {
+              "kind": "background-port",
+              "owner": "ResourceTracker",
+              "outcome": "not-owned",
+              "authority": "managed",
+              "generation": "abc123",
+              "attempted": 0,
+              "reclaimed": 0,
+              "kept": 0
+            },
+            {
+              "kind": "worktree",
+              "owner": "WorktreeService",
+              "outcome": "not-owned",
+              "authority": "managed",
+              "generation": "abc123",
+              "attempted": 0,
+              "reclaimed": 0,
+              "kept": 0,
+              "detail": "runtime lifecycle owner reports worktree cleanup; Main never scans or deletes a worktree directory"
+            },
+            {
+              "kind": "admission-permit",
+              "owner": "SessionAdmissionRegistry",
+              "outcome": "not-owned",
+              "authority": "managed",
+              "generation": "abc123",
+              "attempted": 0,
+              "reclaimed": 0,
+              "kept": 0,
+              "detail": "runtime canonical finalizer completed the admission fence/drain for this generation"
+            }
+          ],
+          "activeResidue": 0,
+          "keptOnLeave": 0,
+          "recoveryRequired": false,
+          "recoveryId": null,
+          "retryable": false
+        }
+      },
+      "residualRows": 0,
+      "archiveDirectoryAbsent": true
+    },
+    {
+      "removedArchive": {
+        "success": true
+      },
+      "remainingGenerations": [
+        {
+          "session_id": "fresh-generation"
+        }
+      ],
+      "freshGenerationPreserved": true,
+      "legacyLiveOwnerPreserved": true,
+      "legacyDeleted": {
+        "success": true
+      }
+    }
+  ]
+}

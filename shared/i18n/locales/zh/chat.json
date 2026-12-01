@@ -79,7 +79,13 @@
       "detached": "游离 HEAD",
       "changes": "{{count}} 项变更",
       "conflicts": "冲突",
-      "clean": "干净"
+      "clean": "干净",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "开放",
+        "draft": "草稿",
+        "openAction": "打开 PR #{{number}}：{{title}}"
+      }
     },
     "taskKinds": {
       "mission": "任务目标",
@@ -436,6 +442,17 @@
     "timeline": "Git 生命周期",
     "timelineDescription": "提交、切换、重置、变基及其他引用移动",
     "timelineEmpty": "暂无 Git 生命周期记录",
+    "timelineAll": "审批与 Git 动态",
+    "timelineAllDescription": "当前工作区的权限决策与 Git 引用移动记录",
+    "timelineApprovals": "权限审批",
+    "timelineApprovalsDescription": "当前工作区的高风险命令、写入与 Git 审批记录",
+    "timelinePending": "待处理审批",
+    "timelinePendingDescription": "等待明确批准或拒绝的挂起请求",
+    "approvalsEmpty": "暂无权限审批记录",
+    "pendingEmpty": "暂无待处理审批",
+    "approve": "批准",
+    "deny": "拒绝",
+    "decisionFailed": "提交审批决定失败",
     "timelineUnavailable": "Git 生命周期暂不可用",
     "reflogUnavailable": "Git 生命周期暂不可用",
     "approvalsUnavailable": "审批记录暂不可用",
@@ -1425,6 +1442,14 @@
     "draftCopyValue": "复制 {{value}}",
     "draftKinds": {
       "session": "会话",
+      "task": "任务",
+      "agent": "Agent",
+      "knowledge": "知识库",
+      "mcp": "MCP 服务",
+      "cron": "定时任务",
+      "channel": "消息渠道",
+      "panel": "工作区面板",
+      "route": "应用页面",
       "path": "工作区文件",
       "npm": "npm 包",
       "pypi": "Python 包",
@@ -1442,6 +1467,41 @@
       "website": "网页",
       "color": "色值",
       "size": "尺寸"
+    },
+    "residentTargets": {
+      "knowledgeBot": "知识助手"
+    },
+    "residentRoutes": {
+      "settings.general": "常规设置",
+      "settings.models": "模型",
+      "settings.capabilities": "功能",
+      "knowledge": "知识库",
+      "task-ledger": "任务账本",
+      "observability": "可观测性",
+      "cron": "定时任务",
+      "inbox": "收件箱"
+    },
+    "residentPanels": {
+      "review": "代码审查",
+      "browser": "浏览器",
+      "files": "文件",
+      "terminal": "终端",
+      "audit": "审计",
+      "agents": "Agent",
+      "artifact": "产物"
+    },
+    "residentMentions": {
+      "title": "项目引用",
+      "subtitle": "知识来源集、Agent、任务、服务和应用页面",
+      "menuLabel": "项目引用",
+      "groups": {
+        "agents": "Agent",
+        "knowledge": "知识库",
+        "tasks": "任务",
+        "panels": "面板",
+        "services": "服务",
+        "routes": "页面"
+      }
     },
     "editSource": "编辑源码",
     "showReference": "显示引用",
@@ -2106,6 +2166,7 @@
     "workspaceActions": "工作区操作",
     "workspaceActionFailed": "工作区操作失败：{{error}}",
     "permissionModeTitle": "权限模式",
+    "permissionModeTriggerLabel": "当前权限模式：{{mode}}",
     "permissionMenuTitle": "应如何批准 Verse Claw 操作？",
     "permissionLearnMore": "了解更多",
     "permissionMode": {
@@ -2433,6 +2494,8 @@
     "createFolder": "新建分组",
     "untitledFolder": "未命名分组",
     "switchToProject": "切换到 {{name}}",
+    "openProjectGit": "Git 审查与工作树",
+    "openProjectAudit": "审批与审计",
     "clearSearch": "清除搜索",
     "searchNoResults": "未找到会话",
     "empty": "还没有会话",
@@ -2978,9 +3041,10 @@
   },
   "sessionFamily": {
     "toggle": "展开或收起 {{count}} 个派生会话",
-    "navigation": "会话家族",
+    "navigation": "会话关系",
+    "description": "此处记录会话来源关系；Git 分支与工作树单独管理。",
     "kind": {
-      "fork": "分支",
+      "fork": "会话分支",
       "handoff": "续接",
       "spawn": "子代理",
       "unknown": "来源不可用"
@@ -3023,6 +3087,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "执行阶段",
     "verification": {
       "unavailable": "不可用",
       "pending": "等待验证回执",
@@ -3198,5 +3263,38 @@
     "sourceShare": "占已记录字符",
     "sourceTotal": "已记录组成：{{value}} 字符",
     "detailedBreakdown": "查看详细来源"
+  },
+  "sessionReference": {
+    "back": "返回来源会话",
+    "backToChat": "返回聊天",
+    "untitled": "未命名会话",
+    "archived": "已归档",
+    "missing": "会话不存在",
+    "unavailable": "暂时无法读取会话",
+    "stale": "会话引用已变化",
+    "ambiguous": "无法确定引用的会话",
+    "forbidden": "无法访问此会话",
+    "loading": "正在打开会话…",
+    "archiveHint": "此会话已归档。可以查看记录，取消归档后继续聊天。",
+    "missingHint": "该会话已删除，或引用无效。",
+    "readHint": "会话状态由原始记录确认。读取失败时可以重试。",
+    "restoreFailed": "取消归档未成功，请重试。",
+    "restore": "取消归档并继续",
+    "restoring": "正在取消归档…",
+    "retry": "重试",
+    "history": "最近对话",
+    "expandHistory": "展开较早记录",
+    "collapseHistory": "收起较早记录",
+    "historyRange": "此处展示最近的聊天记录，取消归档后可继续对话。",
+    "details": "会话详情",
+    "readOnly": "只读",
+    "you": "你",
+    "assistant": "助手",
+    "empty": "此会话暂无聊天记录。",
+    "read": "已读取",
+    "readFailed": "未能读取",
+    "count": "{{count}} 条",
+    "partial": "部分记录",
+    "range": "此回执记录发送时读取的范围；较早记录可按需继续读取。"
   }
 }

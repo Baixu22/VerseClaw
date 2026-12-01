@@ -1,0 +1,32 @@
+{
+  "candidate": {
+    "commit": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+    "tree": "98c96117959923806f2896944f7fba752d8c7870",
+    "dirty": false
+  },
+  "files": {
+    "README.ja-JP.md": "f42f22fa3f83da7c80d7deb17965fd11ad86869a63bc2006fe87a644e8778768",
+    "README.md": "5df3e82acca62f742ae96a2013efe71afd8ab41e06ae11dc28709b12bd0a1b53",
+    "README.ru-RU.md": "b89000d7e28c3921d4f0cedf9318eac40c76087abb7bbf9d5ef07a2be2664cf2",
+    "README.zh-CN.md": "559e82f62a93f59f69249ddae3f6a73908e0e4a79560614b8c5fbffcf9c53f1d",
+    "docs/dev/chat-model-selection.md": "09f0e26a58fd0d4d9e8a485902078669bc891d84c631b0263c7cbadf7fb02395",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/cooldown-matrix.v1.json": "a7e6dd154255f2af5bf88c5b84526cf2114757d9d6a58350c2aa723699c811b7",
+    "harness/specs/rules/autonomy-context-system-contract.md": "5a70ebcda44ba8a554c511bbfd5f2a78f01c63818d1b19c4d6faa2e1410c23de",
+    "harness/specs/rules/ui-motion-material-system.md": "f05d20800d803d5656569fa892c8912e7a4d0f405ddc05726a656dba07d98102",
+    "harness/specs/scenarios/windows-ui-v2.md": "78ad4602f8a0be20659100b7f03ba9c023cbf4261cb706031394044deacae254",
+    "harness/specs/tasks/autonomy-context-c09.md": "479ac453f24d0e7767746eb28b5fd033951d52cdea40892cc869062041bdcae8",
+    "harness/specs/tasks/chat-effort-preview-slider-20261124.md": "b1cd460dbed64b37bb139c08ec1be61dbaed68959639926ed44458d42f7451f3",
+    "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "9c2b361744066f120a0d3eab28de17a0d7f49a671f2c187a406eb2be1cd00e33",
+    "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts": "56df4e49e47a987b76673a67a01ad93fa9bcd3b4255abe5dbedb5f3c4e6c9932",
+    "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.ts": "14b5c331c1b420cdedbffad0390836f0bd830ab19ffb11867e848e766b2aa155",
+    "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "27658698432680cc830152a1f06246aa0fde63c44dfade99b10344ed8a5466aa",
+    "openclaw_runtime/src/knowledge/sekb/knowledge-store.ts": "8af3cb007b68991d720787cd502f368f63a0be124aeb693841963a9acb600cfa",
+    "scripts/run-experience-cooldown.mts": "a1a89ef222dde391cfdfbcfea13aded85168e945f1f0dc396de7873cec03de66",
+    "src/components/chat/EffortPreviewSlider.tsx": "98f4bc6d1c9c94194bf863a307644e35c4ae0edd7cccbb86803353970965a676",
+    "src/styles/chat-model-settings.css": "6d05e0e7f6c5da5f61d8bc01aab58b4d27fec7dfbe7a52c11bf4d43ca4d6af07",
+    "tests/e2e/chat-model-settings-card.spec.ts": "5683e850d34fc7c62bc0c2f6d9b403c668f494b7e497e6542d58261b3e38054f",
+    "tests/unit/autonomy-context-cooldown.test.ts": "eb64447563a32ff7297844d23c4df91d2b4562084d5114d030015cadf09d1b93",
+    "tests/unit/autonomy-context-experience-catalog-runtime.test.ts": "23b88abc4b1581696150c967c02991dd457767285577fa6a5cbe89effcecbc55",
+    "tests/unit/autonomy-context-experience-request.test.ts": "905c9633f2b9b3a5c5982d9beb903215fa94fd356bc16af6ace77fac0f087d57"
+  }
+}

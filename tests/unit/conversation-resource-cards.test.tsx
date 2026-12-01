@@ -10,7 +10,11 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { ChatMessage } from '@/pages/Chat/ChatMessage';
 import type { AttachedFileMeta, RawMessage } from '@/stores/chat';
 import chatEnglish from '@shared/i18n/locales/en/chat.json';
-import { MessageReferenceProvider } from '@/components/assistant-render/MessageReferences';
+import {
+  MessageReferenceProvider,
+  SessionReference,
+  useDraftSessions,
+} from '@/components/assistant-render/MessageReferences';
 import { maskChatSecrets } from '@/lib/chat-display-text';
 
 const { readBinaryFile, statFile, thumbnails, linkPreview, openExternal, showItemInFolder, openPath, openWorkspacePanel } = vi.hoisted(() => ({
@@ -45,7 +49,21 @@ function renderInApp(ui: ReactNode) {
   return render(<TooltipProvider>{ui}</TooltipProvider>);
 }
 
+function RememberDroppedSession({ id, title }: { id: string; title: string }) {
+  const { rememberSession } = useDraftSessions();
+  return <button type="button" onClick={() => rememberSession(id, { key: id, label: title })}>Remember dropped session</button>;
+}
+
 describe('conversation text', () => {
+  it('renders the read receipt on the user turn carrying the reference', () => {
+    renderInApp(<MessageReferenceProvider sessions={[]} labels={{}} open={vi.fn()}>
+      <ChatMessage message={{ role: 'user', content: 'Continue the referenced discussion.', sessionReferences: [{
+        reference: 'agent:main:review', status: 'archived', title: 'Review notes', readStatus: 'read', messageCount: 20, truncated: true,
+      }] }} />
+    </MessageReferenceProvider>);
+    expect(screen.getByTestId('session-reference-reads')).toHaveTextContent('Review notes');
+    expect(screen.getByTestId('session-reference-reads')).toHaveTextContent('20');
+  });
   it('resolves exact session IDs and keys, preserving ambiguous IDs, fenced code and existing links', () => {
     const open = vi.fn();
     const sessions = [
@@ -59,10 +77,32 @@ describe('conversation text', () => {
     const buttons = screen.getAllByRole('button', { name: /Design/ });
     expect(buttons).toHaveLength(2);
     fireEvent.click(buttons[0]);
-    expect(open).toHaveBeenCalledWith('agent:main:design');
+    expect(open).toHaveBeenCalledWith('agent:main:design', { reference: 'agent:main:design', expectedSessionGeneration: 'generation-1' });
     expect(container.querySelector('pre')).toHaveTextContent('generation-1');
     expect(container.querySelector('pre button')).toBeNull();
     expect(container).toHaveTextContent('duplicate generation-12');
+  });
+
+  it('uses the dropped session title when it resolves an ambiguous session ID', async () => {
+    const id = 'agent:main:dragged';
+    const title = 'A clearly named conversation';
+    renderInApp(<MessageReferenceProvider sessions={[
+      { key: id, sessionId: 'generation-one', label: 'Stale title' },
+      { key: 'agent:main:other', sessionId: id, label: 'Another conversation' },
+    ]} labels={{}} open={vi.fn()}>
+      <RememberDroppedSession id={id} title={title} />
+      <SessionReference id={id} />
+    </MessageReferenceProvider>);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remember dropped session' }));
+    const reference = await screen.findByRole('button', { name: new RegExp(title) });
+    expect(reference).toHaveTextContent(`@${title}`);
+    const children = Array.from(reference.children);
+    expect(children[0]).toHaveClass('chat-session-reference__at');
+    expect(children[0]).toHaveTextContent('@');
+    expect(children[1]?.tagName.toLowerCase()).toBe('svg');
+    expect(children[2]).toHaveClass('chat-session-reference__label');
+    expect(children[2]).toHaveTextContent(title);
   });
 
   it('masks tokens in rich content and copies while preserving the editable original', async () => {

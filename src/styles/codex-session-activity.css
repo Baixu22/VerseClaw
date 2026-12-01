@@ -470,6 +470,85 @@
 .codex-session-activity .codex-session-activity__delta-add { color: var(--csa-success); }
 .codex-session-activity .codex-session-activity__delta-remove { color: var(--csa-error); }
 
+.codex-session-activity .codex-session-activity__pull-request {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  margin: 3px 0;
+  padding: 5px var(--csa-gutter);
+  border: 1px solid var(--csa-border);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--csa-text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.codex-session-activity .codex-session-activity__pull-request:hover {
+  border-color: color-mix(in srgb, var(--csa-accent) 36%, var(--csa-border));
+  background: var(--csa-row-hover);
+}
+.codex-session-activity .codex-session-activity__pull-request:focus-visible {
+  outline: 2px solid var(--csa-accent);
+  outline-offset: 1px;
+}
+.codex-session-activity .codex-session-activity__pull-request-icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  color: var(--csa-accent);
+}
+.codex-session-activity .codex-session-activity__pull-request-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.codex-session-activity .codex-session-activity__pull-request-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.codex-session-activity .codex-session-activity__pull-request-number {
+  color: var(--csa-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.codex-session-activity .codex-session-activity__pull-request-state {
+  flex: none;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--csa-row-hover);
+  color: var(--csa-text-secondary);
+  font-size: 10px;
+  line-height: 16px;
+}
+.codex-session-activity .codex-session-activity__pull-request-state[data-state='open'] {
+  background: color-mix(in srgb, var(--csa-success) 12%, transparent);
+  color: var(--csa-success);
+}
+.codex-session-activity .codex-session-activity__pull-request-title {
+  overflow: hidden;
+  color: var(--csa-text-strong);
+  font-size: 12px;
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.codex-session-activity .codex-session-activity__pull-request-external {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--csa-text-tertiary);
+}
+
 /* ── Plan ───────────────────────────────────────────────────────────────────
  *
  * The task list is the shared ToolUiPlanView, so the panel supplies only the
@@ -1233,6 +1312,64 @@
 @media (prefers-reduced-motion: reduce) {
   .codex-session-activity .codex-session-activity__kv-body { animation: none; }
   .codex-session-activity .codex-session-activity__meter > span { transition: none; }
+  .codex-session-activity .codex-session-activity__pull-request { transition: none; }
+}
+
+@media (max-width: 360px) {
+  .codex-session-activity .codex-session-activity__change {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 3px;
+    align-items: start;
+    padding-inline: 6px;
+  }
+  .codex-session-activity .codex-session-activity__change .codex-session-activity__row-icon {
+    display: none;
+  }
+  .codex-session-activity .codex-session-activity__change .codex-session-activity__row-stack {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .codex-session-activity .codex-session-activity__change .codex-session-activity__delta {
+    gap: 3px;
+    font-size: 10px;
+    line-height: 14px;
+  }
+  .codex-session-activity .codex-session-activity__change .codex-session-activity__chip-button {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    height: 22px;
+    padding-inline: 6px;
+    font-size: 10px;
+    line-height: 20px;
+  }
+}
+
+@media (max-width: 220px) {
+  .codex-session-activity .codex-session-activity__pull-request {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .codex-session-activity .codex-session-activity__pull-request-icon,
+  .codex-session-activity .codex-session-activity__pull-request-title,
+  .codex-session-activity .codex-session-activity__pull-request-external {
+    display: none;
+  }
+  .codex-session-activity .codex-session-activity__pull-request-copy {
+    flex-direction: column;
+    gap: 0;
+  }
+  .codex-session-activity .codex-session-activity__pull-request-meta {
+    flex-wrap: wrap;
+    gap: 2px;
+  }
+  .codex-session-activity .codex-session-activity__pull-request-number,
+  .codex-session-activity .codex-session-activity__pull-request-state {
+    font-size: 9px;
+  }
+  .codex-session-activity .codex-session-activity__pull-request-state {
+    padding-inline: 2px;
+  }
 }
 
 /* ── "本轮注入了什么" card ────────────────────────────────────────────────

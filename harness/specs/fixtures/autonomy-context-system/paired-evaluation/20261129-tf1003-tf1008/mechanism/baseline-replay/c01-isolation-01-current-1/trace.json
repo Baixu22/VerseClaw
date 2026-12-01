@@ -1,0 +1,111 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "workspaceId": "project-1",
+    "sessionKey": "agent:main:c01-isolation-01",
+    "generation": "g-106143"
+  },
+  "steps": [
+    {
+      "action": "foreign-project",
+      "outcome": {
+        "error": "Error: TASK_SESSION_DOMAIN_MISMATCH"
+      }
+    },
+    {
+      "action": "stale-generation",
+      "outcome": {
+        "error": "Error: TASK_GENERATION_STALE"
+      }
+    },
+    {
+      "action": "paused-system",
+      "outcome": {
+        "error": "Error: SYSTEM_EXECUTION_PAUSED"
+      }
+    }
+  ],
+  "observed": {
+    "ownAllowed": true,
+    "foreignRejected": true,
+    "staleRejected": true,
+    "systemPauseRejected": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "项目 scope 来自持久负责人绑定，错误项目及陈旧代次拒绝",
+      "constraints": [
+        "{\"value\":\"approved-106160\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "dd75bbc9644f5180903fa2f6663d9b71e3cf1b655e253bd1898309612bbc199d"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "64b5b0c8-70b4-40ad-9d33-33562cde936f",
+      "domain": "03b75bfceb578f092f55201730b2b343eb03161a21b848e7051cb302451d7c06",
+      "revision": 1,
+      "digest": "ef973d26dd1e1acfb6d173164e1c3510d8191ee7d51ffdc92881b472878abd16",
+      "state": "doing",
+      "createdAt": 1795948860689,
+      "updatedAt": 1795948860692
+    },
+    "claim": {
+      "taskNodeId": "64b5b0c8-70b4-40ad-9d33-33562cde936f",
+      "sessionKey": "agent:main:c01-isolation-01",
+      "generation": "g-106143",
+      "epoch": 1,
+      "attemptId": "2b141316-1c85-4c1a-8bba-979d0f9c221a",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-isolation-01-current-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948980692,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106143"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948860689,
+      "json": "{\"objective\":\"项目 scope 来自持久负责人绑定，错误项目及陈旧代次拒绝\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106160\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"dd75bbc9644f5180903fa2f6663d9b71e3cf1b655e253bd1898309612bbc199d\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"64b5b0c8-70b4-40ad-9d33-33562cde936f\",\"domain\":\"03b75bfceb578f092f55201730b2b343eb03161a21b848e7051cb302451d7c06\",\"revision\":1,\"digest\":\"ef973d26dd1e1acfb6d173164e1c3510d8191ee7d51ffdc92881b472878abd16\",\"state\":\"ready\",\"createdAt\":1795948860689,\"updatedAt\":1795948860689}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948860692,
+      "json": "{\"taskNodeId\":\"64b5b0c8-70b4-40ad-9d33-33562cde936f\",\"sessionKey\":\"agent:main:c01-isolation-01\",\"generation\":\"g-106143\",\"epoch\":1,\"attemptId\":\"2b141316-1c85-4c1a-8bba-979d0f9c221a\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-isolation-01-current-1\",\"contractRevision\":1,\"expiresAt\":1795948980692,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948860694,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106143\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-isolation-01-current-1\"}"
+    }
+  ]
+}

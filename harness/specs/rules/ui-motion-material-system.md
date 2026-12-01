@@ -28,7 +28,7 @@ Requirements:
 - The default primary action is a grayscale foreground/background inversion. Blue is reserved for links, keyboard focus, running state, and the supplied reasoning slider's right-edge feedback.
 - A visible state exposes at most one primary action; secondary actions use ghost, icon, or overflow-menu treatment.
 - Navigation rows are approximately 31px high with 13-14px type, 16px icons, an 8px inner radius, and a low-contrast grayscale selected state.
-- Sidebar, toolbar, popover, elevated panel, control, and scrim materials come from shared grayscale tokens rather than local arbitrary colors.
+- Sidebar, toolbar, popover, elevated panel, control, and scrim materials come from shared grayscale tokens rather than local arbitrary colors. The reasoning slider's track and progress must resolve defined theme tokens and remain visible before hover in light and dark themes.
 - Product icons prefer the migrated FakeCoding `codex-icons` or `officialMenuIcons` SVG with its source stroke/fill rules; use normalized Lucide icons only when no reference asset exists.
 - Large moving surfaces animate only compositor-friendly transform and opacity properties.
 - Opening an overlay must not transform the mounted background application tree; animate only the overlay itself.

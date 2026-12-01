@@ -1,0 +1,6 @@
+{
+  "findings": [],
+  "overall_confidence": 0.85,
+  "overall_correctness": "patch is correct",
+  "overall_explanation": "No actionable correctness or security defects were identified in the reviewed changes. The four-arm configuration preserves history and owner bindings, bounded requests, legacy relevance behavior, and the 26,173-pair statistical minimum. Preparation timing and explicit archive-root handling address the previously reported issues. Review used read-only source inspection; no tests or model endpoint calls were run."
+}

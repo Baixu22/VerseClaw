@@ -3022,6 +3022,12 @@ export type ImageGenerationTestResult = {
   result?: unknown;
 };
 
+export type SessionReferenceResolvePayload = import('../types/session-reference').SessionReferenceInput & { includeHistory?: boolean };
+export type SessionReferenceResolveResult = HostSuccess & {
+  reference: import('../types/session-reference').SessionReference;
+  messages?: RawMessage[];
+};
+
 export type SessionHistoryPayload = {
   sessionKey?: string;
   agentId?: string;
@@ -3070,7 +3076,7 @@ export type SessionArchivePayload = {
   originalWorkspaceId?: string | null;
   originalFolderId?: string | null;
 };
-export type SessionRestorePayload = { id: string; resumeOperationId?: string };
+export type SessionRestorePayload = { id: string; resumeOperationId?: string; expectedSessionGeneration?: string };
 export type SessionPermanentDeletePayload = { id: string };
 export type SessionListArchivedPayload = { agentId?: string };
 export type SessionListArchivedResult = HostSuccess & {
@@ -3656,6 +3662,7 @@ export type ChatCapabilityActionResult = {
 };
 export type ChatSendWithMediaPayload = {
   sessionKey: string;
+  sessionReferences?: import('../types/session-reference').SessionReferenceInput[];
   workspaceId?: string | null;
   message?: string;
   deliver?: boolean;
@@ -3682,6 +3689,7 @@ export type ChatSendWithMediaPayload = {
   runtimeIntensity?: RuntimeIntensityPreference;
 };
 export type ChatSendWithMediaResult = HostSuccess & {
+  sessionReferences?: import('../types/session-reference').SessionReferenceReceipt[];
   result?: { runId?: string };
   denial?: {
     code: 'TOKEN_BUDGET_EXCEEDED' | 'COST_BUDGET_EXCEEDED';
@@ -4733,7 +4741,15 @@ export type KnowledgeSourceSetAnswerSource = {
   updatedAt?: string;
   readRange?: { fromLine: number; toLine: number; totalLines?: number; truncated: boolean };
 };
+/** The renderer selects material; the owner authorizes each durable read. */
+export type KnowledgeQuestionTarget =
+  | { kind: 'project' }
+  | { kind: 'source-set' }
+  | { kind: 'page'; displayedText?: string }
+  | { kind: 'selection'; text: string; displayedText?: string };
+
 export type KnowledgeAnswerFromSourceSetPayload = {
+  target?: KnowledgeQuestionTarget;
   requestId?: string;
   answerMode?: KnowledgeAnswerMode;
   question: string;
@@ -4747,6 +4763,7 @@ export type KnowledgeAnswerFromSourceSetPayload = {
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 };
 export type KnowledgeAnswerFromSourceSetResult = HostSuccess & {
+  temporaryExcerpt?: { text: string; start: number; end: number };
   answerMode?: KnowledgeAnswerMode;
   retainedEvidence?: RetainedEvidenceManifestV1;
   question: string;
@@ -4970,14 +4987,128 @@ export type KnowledgeGovernanceIssueSeverity = 'error' | 'warning' | 'info';
 
 export type KnowledgeGovernanceIssueCategory = 'contradiction' | 'stale' | 'dangling' | 'duplicate' | 'provenance_gap';
 
+export type KnowledgeHealthCheckKind =
+  | 'duplicates'
+  | 'stale'
+  | 'broken_references'
+  | 'missing_sources'
+  | 'conflicts'
+  | 'compile'
+  | 'lint'
+  | 'index_health';
+
+export type KnowledgeHealthCheckStatus = 'completed' | 'failed' | 'unavailable' | 'skipped';
+
+export type KnowledgeHealthAuditReportStatus = 'completed' | 'partial' | 'unavailable';
+
+export type KnowledgeHealthAuditSourceMode = 'fresh' | 'cached';
+
+export type KnowledgeGovernanceIssueKind =
+  | 'exact_duplicate'
+  | 'same_body_different_conditions'
+  | 'near_duplicate'
+  | 'broken_reference'
+  | 'isolated_page'
+  | 'missing_source'
+  | 'expired'
+  | 'stale'
+  | 'real_conflict';
+
+export type KnowledgeGovernanceIssueEvidence = {
+  targetKind: 'wiki-page' | 'draft' | 'inbox' | 'source-set' | 'source';
+  targetId: string;
+  title: string;
+  path?: string;
+  version?: string;
+  contentDigest?: string;
+  applicability?: string[];
+  excerpt?: string;
+  detail?: string;
+};
+
+export type KnowledgeGovernanceIssueHandoff = {
+  recommendedFlow: 'draft' | 'proposal' | 'review_only';
+  targetKind: 'wiki-page' | 'draft' | 'inbox' | 'source-set';
+  targetId: string;
+  targetTitle: string;
+  operation?: 'create' | 'update' | 'merge' | 'archive';
+  reason: string;
+};
+
+export type KnowledgeHealthCheckStatusEntry = {
+  check: KnowledgeHealthCheckKind;
+  status: KnowledgeHealthCheckStatus;
+  /** Null when failed, unavailable, or skipped so missing checks are never reported as zero issues. */
+  issueCount: number | null;
+  error?: string;
+  detail?: string;
+  checkedAt: string;
+};
+
+export type KnowledgeHealthIndexStatus = {
+  scope: 'retrieval-only';
+  status: 'ready' | 'degraded' | 'unavailable';
+  indexState?: string;
+  vectorState?: string;
+  embeddingState?: string;
+  lastIndexedAt?: string;
+  summary: string;
+  detail?: string;
+  note: string;
+};
+
+export type KnowledgeHealthAuditCoverage = {
+  scopeKind: 'project' | 'source-set';
+  workspaceId: string | null;
+  sourceSetId?: string;
+  sourceSetTitle?: string;
+  sourceSetRevision?: string;
+  inspectedDocuments: number;
+  inspectedDrafts: number;
+  inspectedInboxItems: number;
+  skippedItems: number;
+  limited: boolean;
+  criteriaVersion: string;
+  criteria: {
+    exactDuplicateDigest: string;
+    conditionAwareNoAutoMerge: boolean;
+    nearDuplicateMethod: string;
+    nearDuplicateThreshold: number;
+    staleDaysThreshold: number;
+    indexHealthRetrievalOnly: boolean;
+  };
+};
+
+export type KnowledgeGovernanceAuditBreakdown = {
+  exactDuplicates: number;
+  conditionVariants: number;
+  nearDuplicates: number;
+  brokenReferences: number;
+  isolatedPages: number;
+  missingSources: number;
+  expiredItems: number;
+  staleItems: number;
+  realConflicts: number;
+};
+
 export type KnowledgeGovernanceIssue = {
   id: string;
   category: KnowledgeGovernanceIssueCategory;
+  kind?: KnowledgeGovernanceIssueKind;
+  check?: KnowledgeHealthCheckKind;
   severity: KnowledgeGovernanceIssueSeverity;
   title: string;
   description: string;
   affectedPageIds: string[];
   affectedPagePaths: string[];
+  criterion?: string;
+  groupDigest?: string;
+  similarityScore?: number;
+  autoMergeAllowed?: boolean;
+  requiresVerification?: boolean;
+  impactScope?: string;
+  evidence?: KnowledgeGovernanceIssueEvidence[];
+  handoff?: KnowledgeGovernanceIssueHandoff;
   stewardSuggestion?: string;
   detectedAt: string;
 };
@@ -5004,7 +5135,25 @@ export type KnowledgeQualityMetrics = {
   metrics: KnowledgeQualityMetric[];
 };
 
+export type KnowledgeGovernanceAuditPayload = {
+  scopeKind?: 'project' | 'source-set';
+  workspaceId?: string | null;
+  sourceSetId?: string;
+};
+
+export type KnowledgeGovernanceAuditReportPayload = {
+  scopeKind?: 'project' | 'source-set';
+  workspaceId?: string | null;
+  sourceSetId?: string;
+};
+
 export type KnowledgeGovernanceResult = HostSuccess & {
+  reportId?: string;
+  reportVersion?: string;
+  sourceMode?: KnowledgeHealthAuditSourceMode;
+  status?: KnowledgeHealthAuditReportStatus;
+  reportAvailable?: boolean;
+  reportPersisted?: boolean;
   runAt: string;
   issues: KnowledgeGovernanceIssue[];
   summaries: {
@@ -5014,7 +5163,18 @@ export type KnowledgeGovernanceResult = HostSuccess & {
     duplicates: number;
     provenanceGaps: number;
   };
+  breakdown?: KnowledgeGovernanceAuditBreakdown;
+  checks?: KnowledgeHealthCheckStatusEntry[];
+  incompleteChecks?: KnowledgeHealthCheckKind[];
+  coverage?: KnowledgeHealthAuditCoverage;
+  indexHealth?: KnowledgeHealthIndexStatus;
   qualityMetrics?: KnowledgeQualityMetrics;
+};
+
+export type KnowledgeGovernanceAuditReportResult = HostSuccess & {
+  available: boolean;
+  report?: KnowledgeGovernanceResult;
+  error?: string;
 };
 
 // 鈹€鈹€ Watched Directories 鈹€鈹€
@@ -6338,6 +6498,7 @@ export type HostApiContract = {
     delete: (payload: SessionDeletePayload) => SessionDeleteResult;
     rename: (payload: SessionRenamePayload) => HostSuccess;
     summaries: (payload?: SessionSummariesPayload) => SessionSummariesResult;
+    resolveReference: (payload: SessionReferenceResolvePayload) => SessionReferenceResolveResult;
     history: (payload: SessionHistoryPayload) => SessionHistoryResult;
     sendWorker: (payload: SessionSendWorkerPayload) => SessionSendWorkerResult;
     patchThinking: (payload: SessionPatchThinkingPayload) => HostSuccess & { result?: unknown };
@@ -6464,7 +6625,8 @@ export type HostApiContract = {
     recordKnowledgeReference: (payload: KnowledgeRecordReferencePayload) => KnowledgeProvenanceResult;
     getProvenance: (payload: KnowledgeProvenancePayload) => KnowledgeProvenanceResult;
 
-    governanceAudit: () => KnowledgeGovernanceResult;
+    governanceAudit: (payload?: KnowledgeGovernanceAuditPayload) => KnowledgeGovernanceResult;
+    getGovernanceAuditReport: (payload?: KnowledgeGovernanceAuditReportPayload) => KnowledgeGovernanceAuditReportResult;
     listGovernanceReceipts: () => KnowledgeListGovernanceReceiptsResult;
     listWatchedDirectories: () => KnowledgeWatchedDirectoryConfig[];
     listSourceConnectors: () => HostSuccess & { connectors: Array<KnowledgeGithubConnectorConfig & { receipt?: KnowledgeConnectorReceipt }> };

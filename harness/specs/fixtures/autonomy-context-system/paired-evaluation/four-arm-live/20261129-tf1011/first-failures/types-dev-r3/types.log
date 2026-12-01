@@ -1,0 +1,20 @@
+scripts/lib/autonomy-live-history.mts(41,59): error TS2345: Argument of type '{ workspaceId: string; projectId: string; sessionKey: SessionKey; sessionGeneration: string; }' is not assignable to parameter of type 'AutonomySessionScope'.
+  Type '{ workspaceId: string; projectId: string; sessionKey: SessionKey; sessionGeneration: string; }' is not assignable to type 'AutonomyProjectScope'.
+    Types of property 'workspaceId' are incompatible.
+      Type 'string' is not assignable to type 'WorkspaceId'.
+        Type 'string' is not assignable to type '{ readonly [identityKind]: "workspace"; }'.
+scripts/lib/autonomy-live-history.mts(225,59): error TS2345: Argument of type '{ workspaceId: string; projectId: string; sessionKey: SessionKey; sessionGeneration: string; }' is not assignable to parameter of type 'AutonomySessionScope'.
+  Type '{ workspaceId: string; projectId: string; sessionKey: SessionKey; sessionGeneration: string; }' is not assignable to type 'AutonomyProjectScope'.
+    Types of property 'workspaceId' are incompatible.
+      Type 'string' is not assignable to type 'WorkspaceId'.
+        Type 'string' is not assignable to type '{ readonly [identityKind]: "workspace"; }'.
+tests/unit/autonomy-live-history.test.ts(73,63): error TS2345: Argument of type '{ sessionId: string; itemId: string; payload: string; archiveRoot: string; }' is not assignable to parameter of type 'ContextArchiveCreateInput'.
+  Types of property 'itemId' are incompatible.
+    Type 'string' is not assignable to type 'ContextItemId'.
+      Type 'string' is not assignable to type '{ readonly __brand: "ContextItemId"; }'.
+tests/unit/autonomy-live-history.test.ts(76,43): error TS2345: Argument of type '{ sessionId: string; itemId: string; payload: string; archiveRoot: string; }' is not assignable to parameter of type 'ContextArchiveCreateInput'.
+  Types of property 'itemId' are incompatible.
+    Type 'string' is not assignable to type 'ContextItemId'.
+      Type 'string' is not assignable to type '{ readonly __brand: "ContextItemId"; }'.
+tests/unit/autonomy-live-history.test.ts(137,35): error TS2322: Type 'string' is not assignable to type 'WorkspaceId'.
+  Type 'string' is not assignable to type '{ readonly [identityKind]: "workspace"; }'.

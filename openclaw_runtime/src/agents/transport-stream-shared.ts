@@ -5,6 +5,7 @@
  */
 import { createAssistantMessageEventStream } from "../llm/utils/event-stream.js";
 import { redactSensitiveText } from "../logging/redact.js";
+import { findContextWorkingViewRejection } from "../context-engine/context-working-view-request.js";
 import { truncateErrorDetail } from "./provider-http-errors.js";
 
 type TransportUsage = {
@@ -215,6 +216,7 @@ export function assignTransportErrorDetails(
   error: unknown,
   signal?: AbortSignal,
 ): void {
+  error = findContextWorkingViewRejection(error) ?? error;
   output.stopReason = signal?.aborted ? "aborted" : "error";
   output.errorMessage = error instanceof Error ? error.message : JSON.stringify(error);
   Object.assign(output, extractTransportErrorDetails(error));

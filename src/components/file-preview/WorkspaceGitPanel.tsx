@@ -1107,14 +1107,14 @@ export function WorkspaceGitPanel({
                 ) : worktrees.map((worktree) => {
                   const current = pathEquals(worktree.path, currentWorktree?.path);
                   return (
-                    <div key={worktree.path} className="git-worktree-row" data-testid="workspace-git-worktree-row">
+                    <div key={worktree.path} className="git-worktree-row" data-current={current} data-testid="workspace-git-worktree-row">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="min-w-[120px] flex-1">
                           <p className="git-path flex items-center gap-1.5 text-xs font-medium text-foreground"><FolderGit2 className="h-3.5 w-3.5 shrink-0" />{worktree.branch || compactCommit(worktree.head)}</p>
                           <p className="git-path mt-1 font-mono text-[11px] text-muted-foreground">{worktree.path}</p>
                         </div>
                         <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                          {current ? <span className="git-status">{t('workspace.git.worktrees.current')}</span> : null}
+                          {current ? <span className="git-status" data-tone="current">{t('workspace.git.worktrees.current')}</span> : null}
                           {worktree.locked ? (
                             <span className="git-status" data-tone="warning">
                               <AlertTriangle className="h-3 w-3" />

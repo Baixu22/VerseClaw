@@ -734,7 +734,95 @@
     "allClear": "問題ありません",
     "allClearHint": "ガバナンスの問題は検出されていません。ヘルスチェックを実行して確認してください。",
     "lintComplete": "Lint完了",
-    "compileComplete": "コンパイル完了"
+    "compileComplete": "コンパイル完了",
+    "healthAudit": {
+      "scopeLabel": "確認範囲",
+      "projectScope": "現在のワークスペース",
+      "loadLatest": "最新レポートを読む",
+      "noPreviousReport": "このワークスペースに保存済みの監査レポートはありません。",
+      "title": "ナレッジ健全性監査",
+      "runAt": "確認日時：{{time}}",
+      "status": {
+        "completed": "完了",
+        "partial": "一部完了",
+        "unavailable": "利用不可"
+      },
+      "sourceMode": {
+        "fresh": "新しい実行",
+        "cached": "保存済みレポート"
+      },
+      "reportNotSaved": "今回の結果は表示できますが、次回参照用に保存できませんでした。",
+      "coverage": "ページ {{documents}} 件、下書き {{drafts}} 件、受信箱 {{inbox}} 件を確認し、{{skipped}} 件をスキップしました。",
+      "limited": "確認範囲に上限があります。",
+      "criteriaTitle": "監査基準",
+      "criteria": {
+        "exactDuplicateDigest": "正規化した本文の SHA-256 ダイジェストで完全一致をグループ化します。",
+        "conditionAwareNoAutoMerge": "適用条件が異なる内容は分けて保持し、自動統合しません。",
+        "nearDuplicateMethod": "正規化トークン、CJK バイグラム、トライグラムの Jaccard 類似度で候補を抽出します。",
+        "nearDuplicateThreshold": "類似度しきい値 {{threshold}}。",
+        "staleDays": "{{days}} 日を超えて更新されていない項目を古い情報として扱います。",
+        "indexHealthRetrievalOnly": "インデックス状態は検索可用性のみを示します。",
+        "sha256-normalized-content": "正規化本文の SHA-256 ダイジェスト。",
+        "same-body-applicability-differs": "本文ダイジェストは一致し、適用条件は異なります。",
+        "lexical-similarity-candidate": "語句の類似候補です。内容の確認が必要です。",
+        "no-source-identifiers": "ソース ID が記録されていません。",
+        "stale-days": "最終更新から {{days}} 日以上経過しています。",
+        "expiry-timestamp": "有効期限を過ぎています。",
+        "isolated-admitted-links": "許可されたページ間にリンクがありません。",
+        "wiki-compiler-claim-conflict": "Wiki コンパイラーが主張値の競合を検出しました。",
+        "wiki-compiler-freshness": "Wiki コンパイラーの鮮度チェック。",
+        "wiki-lint-broken-link": "Wiki lint がリンク切れを検出しました。",
+        "wiki-lint-missing-evidence": "Wiki lint が根拠または出典の不足を検出しました。",
+        "wiki-lint-claim-conflict": "Wiki lint が主張の競合を検出しました。"
+      },
+      "checkStatus": {
+        "completed": "完了",
+        "failed": "失敗",
+        "unavailable": "利用不可",
+        "skipped": "スキップ"
+      },
+      "checks": {
+        "duplicates": "重複",
+        "stale": "古い情報",
+        "broken_references": "リンク切れ",
+        "missing_sources": "出典不足",
+        "conflicts": "競合",
+        "compile": "コンパイルプレビュー",
+        "lint": "Lint プレビュー",
+        "index_health": "検索インデックス"
+      },
+      "indexHealth": "検索インデックス状態",
+      "indexStatus": {
+        "ready": "準備完了",
+        "degraded": "低下",
+        "unavailable": "利用不可"
+      },
+      "indexNote": "検索の可用性を示す状態であり、ナレッジガバナンスの結果ではありません。",
+      "issueKinds": {
+        "exact_duplicate": "完全一致の重複",
+        "same_body_different_conditions": "本文一致、条件違い",
+        "near_duplicate": "類似候補",
+        "broken_reference": "リンク切れ",
+        "isolated_page": "孤立ページ",
+        "missing_source": "出典不足",
+        "expired": "期限切れ項目",
+        "stale": "古い項目",
+        "real_conflict": "主張の競合"
+      },
+      "similarityScore": "類似度 {{score}}",
+      "reviewRequired": "確認が必要",
+      "affectedItems": "件の対象",
+      "evidence": "根拠",
+      "version": "バージョン",
+      "applicability": "適用条件",
+      "moreEvidence": "ほか {{count}} 件",
+      "handoff": {
+        "proposal": "提案を準備",
+        "draft": "下書きを準備",
+        "review_only": "レビューを開く"
+      },
+      "handoffReason": "{{kind}} の確認依頼。"
+    }
   },
   "dialogs": {
     "pickFiles": "知識ファイルをインポート",
@@ -774,6 +862,16 @@
     "title": "ソース",
     "typeHint": "このソース種別をフィルターして表示",
     "countLabel": "{{count}} ページ"
+  },
+  "questionTarget": {
+    "label": "参照範囲",
+    "choose": "参照する資料を選択",
+    "page": "現在の文書",
+    "selection": "選択した箇所",
+    "source-set": "ソースセット",
+    "project": "プロジェクト資料",
+    "excerpt": "選択箇所からの抜粋",
+    "unavailable": "選択した資料が変更されたか、読み取れません。資料を開き直すか、別の参照範囲を選んでください。"
   },
   "sourceSet": {
     "title": "現在の Source Set",

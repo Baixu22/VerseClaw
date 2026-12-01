@@ -1,0 +1,128 @@
+{
+  "schema": "SekbFrozenOpportunityReadback/v1",
+  "node": "TF-1000",
+  "scope": "SEKB owner admission, retrieval and version replacement",
+  "driven_by": "agent",
+  "actor": "codex/tf1000-runtime",
+  "candidateCommit": "66c334810d70cb5c5914c67b1113acda41d6cc22",
+  "candidateTree": "06d93969738392c6f90d7b2c83218c06dc6935fb",
+  "base": "097ec71be738ca0df55dbfd2eaa18f7b65833468",
+  "sourceBlobs": {
+    "harness/specs/tasks/autonomy-context-c09.md": "0400c4e8c9c32a03ac24c77473af11090d3ce0d4",
+    "openclaw_runtime/package.json": "e263b631ec2be45b570709b07e4c056a58136b8e",
+    "openclaw_runtime/scripts/lib/plugin-sdk-entrypoints.json": "ff5ece2eef5e8a8bca617549e4230c1d303f8813",
+    "openclaw_runtime/test/vitest/vitest.shared.config.ts": "5bd953fbb3a69b3f1c08d8cc0e2e91786365f924",
+    "tests/unit/autonomy-context-experience-selection.test.ts": "c4d7d28a00335028d0bd6f100e9cf308658ae1ed",
+    "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts": "fc5c473e1cbe3c30405dc81dd4b42882084270ec",
+    "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts": "eb95e5fb1bd3cdf724969488361986dbe729d371",
+    "tests/unit/rsi-adoption-attribution.test.ts": "c60b641cc059877bcd0e5571ab6161ba56895146",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "8f2537610269df0edb741ff40eddf4fb2fbb58e9",
+    "openclaw_runtime/src/plugin-sdk/knowledge-retrieval.ts": "ecd1678d8e67ec57b09c6368b9b76159fd0a5934"
+  },
+  "frozenSampleCommit": "a556d9bf6779c643166449c9077be262a36907b9",
+  "actualProviderCalls": 0,
+  "actualModelRequestReceipts": 0,
+  "observed": {
+    "test": "reads every frozen opportunity from SEKB before ranking and rejects the old owner pin after revision",
+    "owner": "KnowledgeStore (temporary SQLite), DistillationTool.confirm_and_save, SekbChatKnowledgeSourceAdapter",
+    "retriever": "RetrievalEngine.retrieve_for_error",
+    "offered": [
+      "audit-total"
+    ],
+    "applicableNotOffered": [
+      "inspect-ids",
+      "inspect-order"
+    ],
+    "oldPinAfterReplacement": "revision_mismatch"
+  },
+  "suites": [
+    {
+      "path": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+      "passed": 14
+    },
+    {
+      "path": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+      "passed": 18
+    },
+    {
+      "path": "tests/unit/autonomy-context-experience-selection.test.ts",
+      "passed": 15
+    },
+    {
+      "path": "tests/unit/rsi-adoption-attribution.test.ts",
+      "passed": 4
+    }
+  ],
+  "totalPassed": 51,
+  "commands": [
+    {
+      "command": "pnpm --dir openclaw_runtime exec vitest run",
+      "suites": [
+        "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+        "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts"
+      ],
+      "flags": [
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ],
+      "exitCode": 0,
+      "reportSha256": "dbfff8023e8776279962f65cb3765c88fd54dbd1614841831b816444f9ab142a",
+      "logSha256": "173b38dd1b45711774089d0d08c5226789b2ac0774d11a25cb89786a21012172"
+    },
+    {
+      "command": "pnpm exec vitest run",
+      "suites": [
+        "tests/unit/autonomy-context-experience-selection.test.ts",
+        "tests/unit/rsi-adoption-attribution.test.ts"
+      ],
+      "flags": [
+        "--maxWorkers=1",
+        "--no-file-parallelism"
+      ],
+      "exitCode": 0,
+      "reportSha256": "c5c537d21d476731635c56bcb4533b1169477556dbe0feda3bd1fd54581a49c5",
+      "logSha256": "93b63febc22c58881eec9da1ef3ba03487427c6a1dc4fc9447ffeea522cef82b"
+    }
+  ],
+  "queue": {
+    "id": "autoresearch-tf1000-sekb-sdk-20261126-r2",
+    "exitCode": 0,
+    "commandStarted": true,
+    "sourceUnchanged": true,
+    "treeExited": true,
+    "budgetExceeded": false,
+    "receiptSha256": "02d3c8931ed3d7b0aa0318911966423f6341b10fe94b55f0f252b3f5d1319cbc"
+  },
+  "firstFailures": [
+    {
+      "base": "097ec71be738ca0df55dbfd2eaa18f7b65833468",
+      "exit": 1,
+      "problem": "ERR_PACKAGE_PATH_NOT_EXPORTED: openclaw/plugin-sdk/knowledge-retrieval",
+      "logSha256": "e69a9b0e25d4543db1e8309c093fb734ea03e52874b7783a2baef761b11858d5"
+    },
+    {
+      "run": "autoresearch-tf1000-sekb-sdk-20261126-r1",
+      "exit": 1,
+      "failedToCollect": "sekb-runtime.test.ts",
+      "problem": "Cannot find package '@openclaw/markdown-core/ir'",
+      "passedBridgeCases": 18,
+      "reportSha256": "20f6fcf8628922c9798819879875e61346d7622cf0c75fe6de4eb9f64fb91085"
+    }
+  ],
+  "reviews": [
+    {
+      "model": "ccs-ai/gpt-6.1-sol",
+      "reviewerThread": "01a21835-9384-7190-90ff-aac0cb257806",
+      "verdict": "accepted for SEKB owner and SDK repair",
+      "plainTextSha256": "91a8fe4478af0a38dca0c928aa5d349f4ce3099d7f34b784384d0625d7b42ea5"
+    }
+  ],
+  "harness": {
+    "context": 0,
+    "validate": 0,
+    "replay": 0,
+    "compare": 0,
+    "dryRun": 0
+  },
+  "nextDependency": "TF-0961 final transport receipt"
+}

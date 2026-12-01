@@ -571,6 +571,83 @@ export function resolveContextEngineOwnerPluginId(
   return pluginId || undefined;
 }
 
+/** Read-only owner classification for a registered context-engine slot id. */
+export function inspectRegisteredContextEngineOwner(
+  engineId: string,
+): "core" | "plugin" | "unknown" {
+  const normalized = engineId.trim();
+  if (!normalized) {
+    return "unknown";
+  }
+  const entry = getContextEngineRegistryState().engines.get(normalized);
+  if (!entry) {
+    return normalized === defaultSlotIdForKey("contextEngine") ? "core" : "unknown";
+  }
+  if (entry.owner === CORE_CONTEXT_ENGINE_OWNER) {
+    return "core";
+  }
+  return entry.owner.startsWith("plugin:") ? "plugin" : "unknown";
+}
+
+export type ContextEngineEffectiveInspection = {
+  configuredId: string;
+  effectiveId: string;
+  owner: "core" | "plugin" | "unknown";
+  ownsCompaction: boolean;
+  quarantined: boolean;
+  quarantineReason: string | null;
+  fallbackApplied: boolean;
+  permissionExpanded: false;
+};
+
+/**
+ * Inspect effective ownership, quarantine, and fallback state for a resolved
+ * context engine without mutating registry state or expanding permissions.
+ */
+export function inspectContextEngineEffectiveState(
+  engine: ContextEngine | undefined | null,
+  configuredEngineId?: string,
+): ContextEngineEffectiveInspection {
+  const configuredId = configuredEngineId?.trim() || engine?.info.id || "legacy";
+  const quarantineState = engine ? RUNTIME_QUARANTINE_PROXY_STATE.get(engine) : undefined;
+  const quarantineTargetId = quarantineState?.engineId ?? configuredId;
+  const quarantine = getContextEngineQuarantine(quarantineTargetId);
+  const quarantined = Boolean(quarantine);
+  if (quarantined) {
+    return {
+      configuredId,
+      effectiveId: defaultSlotIdForKey("contextEngine"),
+      owner: "core",
+      ownsCompaction: false,
+      quarantined: true,
+      quarantineReason: quarantine?.reason ?? "context-engine-quarantined",
+      fallbackApplied: true,
+      permissionExpanded: false,
+    };
+  }
+  const metadata = engine ? resolveEffectiveContextEngineMetadata(engine) : undefined;
+  const rawOwner = metadata?.owner;
+  const owner: ContextEngineEffectiveInspection["owner"] =
+    rawOwner === CORE_CONTEXT_ENGINE_OWNER
+      ? "core"
+      : rawOwner?.startsWith("plugin:")
+        ? "plugin"
+        : engine?.info.id === defaultSlotIdForKey("contextEngine")
+          ? "core"
+          : "unknown";
+  const effectiveId = engine?.info.id ?? configuredId;
+  return {
+    configuredId,
+    effectiveId,
+    owner,
+    ownsCompaction: engine?.info.ownsCompaction === true,
+    quarantined: false,
+    quarantineReason: null,
+    fallbackApplied: configuredId !== effectiveId && effectiveId === defaultSlotIdForKey("contextEngine"),
+    permissionExpanded: false,
+  };
+}
+
 function resolveEffectiveContextEngineMetadata(
   engine: ContextEngine,
 ): ResolvedContextEngineMetadata | undefined {
@@ -834,7 +911,21 @@ function wrapContextEngineWithRuntimeQuarantine(params: {
               }
             : methodParams;
         try {
-          return await (value as (methodParams: unknown) => unknown).call(target, methodParams);
+          const result = await (value as (methodParams: unknown) => unknown).call(
+            target,
+            methodParams,
+          );
+          if (
+            methodName === "assemble" &&
+            (!result ||
+              typeof result !== "object" ||
+              !Array.isArray((result as { messages?: unknown }).messages))
+          ) {
+            throw new Error(
+              `Context engine "${params.engineId}" assemble() returned an invalid result without a messages array.`,
+            );
+          }
+          return result;
         } catch (error) {
           if (isContextEngineAbortRejection(error, methodParams)) {
             // Abort is caller intent, not engine instability; never quarantine for it.

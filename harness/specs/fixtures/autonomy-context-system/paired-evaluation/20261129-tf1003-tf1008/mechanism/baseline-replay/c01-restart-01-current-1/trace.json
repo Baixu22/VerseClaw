@@ -1,0 +1,141 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"revision\":1,\"digest\":\"53c3df4355ebc761fdf5082df1bb704d72b02d31740c62601c0283a9ce8fc602\",\"objective\":\"新连接恢复原 owner 与失败检查点，关闭投影保留原消息\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106059\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"3caec1d31d8c9947e57a4920feaa0149805a198e475600a9c5676c65ac9b7831\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent evidence missing\"],\"omittedUnresolved\":0,\"completed\":[\"probe-A failed for 106042\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:ca476495-8da6-404c-bbbf-832248a7fb55\"}\n</PERSISTENT_TASK_CONTRACT>",
+  "steps": [
+    {
+      "action": "exit-with-unfinished-run",
+      "outcome": ""
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "output": "approved-106059",
+    "firstFailureRetained": true,
+    "offParity": true,
+    "sameTask": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "新连接恢复原 owner 与失败检查点，关闭投影保留原消息",
+      "constraints": [
+        "{\"value\":\"approved-106059\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "3caec1d31d8c9947e57a4920feaa0149805a198e475600a9c5676c65ac9b7831"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "ca476495-8da6-404c-bbbf-832248a7fb55",
+      "domain": "9487870f1b502b2b7a37670a2144df07b2d82ad71af79802cc8dc7831aeea892",
+      "revision": 1,
+      "digest": "53c3df4355ebc761fdf5082df1bb704d72b02d31740c62601c0283a9ce8fc602",
+      "state": "doing",
+      "createdAt": 1795948856840,
+      "updatedAt": 1795948856843
+    },
+    "claim": {
+      "taskNodeId": "ca476495-8da6-404c-bbbf-832248a7fb55",
+      "sessionKey": "agent:main:c01-restart-01",
+      "generation": "g-106042",
+      "epoch": 1,
+      "attemptId": "67684a7d-ed2b-45f4-930a-88412805f1ed",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-restart-01-current-1",
+      "contractRevision": 1,
+      "expiresAt": 1795948977273,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106042"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948856840,
+      "json": "{\"objective\":\"新连接恢复原 owner 与失败检查点，关闭投影保留原消息\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106059\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"3caec1d31d8c9947e57a4920feaa0149805a198e475600a9c5676c65ac9b7831\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"domain\":\"9487870f1b502b2b7a37670a2144df07b2d82ad71af79802cc8dc7831aeea892\",\"revision\":1,\"digest\":\"53c3df4355ebc761fdf5082df1bb704d72b02d31740c62601c0283a9ce8fc602\",\"state\":\"ready\",\"createdAt\":1795948856840,\"updatedAt\":1795948856840}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948856843,
+      "json": "{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"epoch\":1,\"attemptId\":\"67684a7d-ed2b-45f4-930a-88412805f1ed\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-restart-01-current-1\",\"contractRevision\":1,\"expiresAt\":1795948976843,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948856845,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106042\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-restart-01-current-1\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "run_started",
+      "at": 1795948857238,
+      "json": "{\"runId\":\"interrupted-run\",\"credential\":{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"epoch\":1},\"taskRevision\":1,\"startedAt\":1795948857238}"
+    },
+    {
+      "seq": 5,
+      "kind": "interrupted_run_replaced",
+      "at": 1795948857261,
+      "json": "{\"generation\":\"g-106042\",\"epoch\":1,\"previousRunId\":\"interrupted-run\",\"previousPid\":36824,\"runId\":\"recovered-run\",\"pid\":37452}"
+    },
+    {
+      "seq": 6,
+      "kind": "run_started",
+      "at": 1795948857261,
+      "json": "{\"runId\":\"recovered-run\",\"credential\":{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"epoch\":1},\"taskRevision\":1,\"startedAt\":1795948857261}"
+    },
+    {
+      "seq": 7,
+      "kind": "context_rehydrated",
+      "at": 1795948857270,
+      "json": "{\"receiptId\":\"context:d2b2e1f3df7d3ee57ed5b50778167ac4b3dd034b66445d4f3c5675982e060153\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"runId\":null,\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"revision\":1,\"epoch\":1,\"contextDigest\":\"b3600d2692793ba9720c9a663b07d37418037f64488bad9c77c571f60a7b8044\",\"characters\":841,\"at\":1795948857270,\"source\":\"runtime-context-restoration\"}"
+    },
+    {
+      "seq": 8,
+      "kind": "operation_started",
+      "at": 1795948857273,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"epoch\":1},\"revision\":1,\"runId\":\"recovered-run\"}"
+    },
+    {
+      "seq": 9,
+      "kind": "operation_settled",
+      "at": 1795948857275,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"epoch\":1},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    },
+    {
+      "seq": 10,
+      "kind": "run_finished",
+      "at": 1795948857278,
+      "json": "{\"runId\":\"recovered-run\",\"credential\":{\"taskNodeId\":\"ca476495-8da6-404c-bbbf-832248a7fb55\",\"sessionKey\":\"agent:main:c01-restart-01\",\"generation\":\"g-106042\",\"epoch\":1}}"
+    }
+  ]
+}

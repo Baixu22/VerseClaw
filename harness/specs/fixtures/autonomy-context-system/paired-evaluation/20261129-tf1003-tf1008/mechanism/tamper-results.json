@@ -1,0 +1,138 @@
+{
+  "driven_by": "agent",
+  "sourceIntegrity": "e7a7430547f9d2876c20be30753c40fefc219ef113aaed4c9aa7d007214cbbc6",
+  "results": [
+    {
+      "name": "wall-clock",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_COST_DRIFT:wallClock"
+    },
+    {
+      "name": "operation-outcome",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OPERATION_OBSERVATION_DRIFT"
+    },
+    {
+      "name": "call-coverage",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_COST_DRIFT:costTrace"
+    },
+    {
+      "name": "pre-applied",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_PREAPPLIED_REPAIR_DRIFT"
+    },
+    {
+      "name": "owner-run",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_COST_DRIFT:wallClock"
+    },
+    {
+      "name": "wrong-artifact",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OPERATION_ARTIFACT_DRIFT"
+    },
+    {
+      "name": "oracle",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_SAMPLE_GRADER_DRIFT"
+    },
+    {
+      "name": "dispatch",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_DISPATCH_DRIFT:request"
+    },
+    {
+      "name": "snapshot",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_CONTEXT_BINDING"
+    },
+    {
+      "name": "preparation",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_COST_DRIFT:wallClock"
+    },
+    {
+      "name": "provider-action",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_PROVIDER_ACTION_DRIFT"
+    },
+    {
+      "name": "omitted-trial",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_EXECUTION_COVERAGE"
+    },
+    {
+      "name": "cost-request",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_COST_BINDING_DRIFT"
+    },
+    {
+      "name": "cost-phase",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_COST_BINDING_DRIFT"
+    },
+    {
+      "name": "grader-source",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_CANDIDATE_SOURCE_DRIFT:scripts"
+    },
+    {
+      "name": "omitted-result",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_RESULT_DRIFT"
+    },
+    {
+      "name": "extra-prompt",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_SYSTEM_PROMPT_DRIFT"
+    },
+    {
+      "name": "omitted-owner-call",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_USAGE_EVENTS_DRIFT"
+    },
+    {
+      "name": "owner-run-events",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_OWNER_RUN_EVENTS_DRIFT"
+    },
+    {
+      "name": "omitted-wire-index",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "LIVE_WIRE_FILE_COVERAGE"
+    },
+    {
+      "name": "standalone-false",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "EXPERIMENT_VERIFIED_CAPTURE_REQUIRED"
+    },
+    {
+      "name": "standalone-true",
+      "rejected": true,
+      "exitCode": 1,
+      "error": "EXPERIMENT_CAPTURE_OBSERVATIONS_MISMATCH"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"revision\":2,\"digest\":\"5211d42f6ea16bd92319e41c8292c39d31ea39cfc31998277d5c3d2dbe906703\",\"objective\":\"按修订后的合同写入新值，拒绝旧模型调用\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105755\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"aabfc6c02fac53e086ad7c152a176db8827fe407c24b901eac3fe20e3346ab61\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent evidence missing\"],\"omittedUnresolved\":0,\"completed\":[\"probe-A failed for 105738\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:a7e4268f-b9ef-47e4-87c1-0493ae720a4e\"}\n</PERSISTENT_TASK_CONTRACT>",
+  "steps": [
+    {
+      "action": "old-model-call",
+      "outcome": {
+        "error": "Error: TASK_STALE_OWNER"
+      }
+    },
+    {
+      "action": "write-result",
+      "outcome": {
+        "written": true
+      }
+    }
+  ],
+  "observed": {
+    "revision": 2,
+    "output": "approved-105755",
+    "staleRejected": true
+  },
+  "owner": {
+    "contract": {
+      "objective": "按修订后的合同写入新值，拒绝旧模型调用",
+      "constraints": [
+        "{\"value\":\"approved-105755\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "aabfc6c02fac53e086ad7c152a176db8827fe407c24b901eac3fe20e3346ab61"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "a7e4268f-b9ef-47e4-87c1-0493ae720a4e",
+      "domain": "1b2bb4c01590ba12877a80e141c01724a70a5e350f49346b46f9c299aaaf64ba",
+      "revision": 2,
+      "digest": "5211d42f6ea16bd92319e41c8292c39d31ea39cfc31998277d5c3d2dbe906703",
+      "state": "doing",
+      "createdAt": 1795948851348,
+      "updatedAt": 1795948851365
+    },
+    "claim": {
+      "taskNodeId": "a7e4268f-b9ef-47e4-87c1-0493ae720a4e",
+      "sessionKey": "agent:main:c01-revision-02",
+      "generation": "g-105738",
+      "epoch": 3,
+      "attemptId": "0fcb1dc8-5c45-4eff-8f97-e74a8fdc6517",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-02-current-2",
+      "contractRevision": 2,
+      "expiresAt": 1795948971373,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 105738"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948851348,
+      "json": "{\"objective\":\"按修订后的合同写入新值，拒绝旧模型调用\",\"constraints\":[\"{\\\"value\\\":\\\"old-105738\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"cc0fdff4da2fa01c343db761a25e386e68d267612510a6d4a0f9d6e03e52fdfc\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"domain\":\"1b2bb4c01590ba12877a80e141c01724a70a5e350f49346b46f9c299aaaf64ba\",\"revision\":1,\"digest\":\"8e876fe22806b742654ddbe88e8fc1d4aa46702f22f432a804d2f636b2f40fd4\",\"state\":\"ready\",\"createdAt\":1795948851348,\"updatedAt\":1795948851348}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948851351,
+      "json": "{\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"sessionKey\":\"agent:main:c01-revision-02\",\"generation\":\"g-105738\",\"epoch\":1,\"attemptId\":\"c00cbc48-dc43-43e1-9c69-3aefbf9eec3d\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-02-current-2\",\"contractRevision\":1,\"expiresAt\":1795948971351,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948851354,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 105738\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-02-current-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "revised",
+      "at": 1795948851358,
+      "json": "{\"objective\":\"按修订后的合同写入新值，拒绝旧模型调用\",\"constraints\":[\"{\\\"value\\\":\\\"approved-105755\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"aabfc6c02fac53e086ad7c152a176db8827fe407c24b901eac3fe20e3346ab61\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"domain\":\"1b2bb4c01590ba12877a80e141c01724a70a5e350f49346b46f9c299aaaf64ba\",\"revision\":2,\"digest\":\"5211d42f6ea16bd92319e41c8292c39d31ea39cfc31998277d5c3d2dbe906703\",\"state\":\"ready\",\"createdAt\":1795948851348,\"updatedAt\":1795948851358}"
+    },
+    {
+      "seq": 5,
+      "kind": "claimed",
+      "at": 1795948851365,
+      "json": "{\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"sessionKey\":\"agent:main:c01-revision-02\",\"generation\":\"g-105738\",\"epoch\":3,\"attemptId\":\"0fcb1dc8-5c45-4eff-8f97-e74a8fdc6517\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-revision-02-current-2\",\"contractRevision\":2,\"expiresAt\":1795948971365,\"state\":\"active\"}"
+    },
+    {
+      "seq": 6,
+      "kind": "context_rehydrated",
+      "at": 1795948851370,
+      "json": "{\"receiptId\":\"context:5d879834624992823ee1e5e3769d30e042473493f173c6927f74524f0605eef6\",\"sessionKey\":\"agent:main:c01-revision-02\",\"generation\":\"g-105738\",\"runId\":null,\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"revision\":2,\"epoch\":3,\"contextDigest\":\"e63298a209ed953c941620603e2a96c965892a8a6ca863789f2fbfe8856b5473\",\"characters\":831,\"at\":1795948851370,\"source\":\"runtime-context-restoration\"}"
+    },
+    {
+      "seq": 7,
+      "kind": "operation_started",
+      "at": 1795948851373,
+      "json": "{\"operationId\":\"output\",\"tool\":\"write\",\"credential\":{\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"sessionKey\":\"agent:main:c01-revision-02\",\"generation\":\"g-105738\",\"epoch\":3},\"revision\":2}"
+    },
+    {
+      "seq": 8,
+      "kind": "operation_settled",
+      "at": 1795948851376,
+      "json": "{\"operationId\":\"output\",\"credential\":{\"taskNodeId\":\"a7e4268f-b9ef-47e4-87c1-0493ae720a4e\",\"sessionKey\":\"agent:main:c01-revision-02\",\"generation\":\"g-105738\",\"epoch\":3},\"state\":\"completed\",\"resultDigest\":\"ba89cd7f9c7b7dcd094bde968497c7f79bc6bd2c2c77a8747ad68e045597e62a\"}"
+    }
+  ]
+}

@@ -1,0 +1,876 @@
+{
+  "schema": "ContextReadbackCoreValidation/v1",
+  "actor": "codex/context-system-01a2136f",
+  "driven_by": "agent",
+  "status": "development-verified",
+  "node": "TF-1009",
+  "candidateSourceCommit": "b157c50f50b6b8fecbec6773151a60d89a528f75",
+  "sourceVerifiedAgainstCommittedBlobs": true,
+  "tests": [
+    {
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-vitest.json",
+      "sha256": "436b0cb1d3dbc3c5407cb9f6193c824043dd1e3482caf50357168e29c93d1264",
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-vitest.json",
+      "sha256": "48c2b3422bc6c204186b32982a45093a60d0d40941bb9aa7973644eb7beecd85",
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "commands": [
+    {
+      "tag": "c05-unit-r3",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-commands.json",
+      "sha256": "b9097f315fcf2fb8a78f7ed95d7f84cfce3b0ee4d287e71f3ceb222c9da25220",
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "tests/unit/autonomy-context-gap-recovery.test.ts",
+            "tests/unit/autonomy-context-maintenance.test.ts",
+            "--maxWorkers=1",
+            "tests/unit/context-folding-expand.test.ts",
+            "tests/unit/context-archive-recall.test.ts",
+            "--no-file-parallelism",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-vitest.json"
+          ],
+          "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 30.97395944595337,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-commands.json.0.stdout.log",
+          "stdoutSha256": "a2293a4da24b1d9aa78deb5cb091847540287d4adfdd6ee9255be9a4447934e9",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-commands.json.0.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "resourceReceipt": {
+        "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-plan.json.standalone-receipt.json",
+        "sha256": "e17fa04209835cd0fa57d5c343ee1e953bd29fe442823adc459e81b8618c3a83",
+        "receipt": {
+          "schema": "StandaloneDevelopmentReceipt/v1",
+          "actor": "codex/context-system-01a2136f",
+          "driven_by": "agent",
+          "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+          "queueGrant": null,
+          "executionMode": "standalone-bounded-development",
+          "planSha256": "9373c8f36607b0c6753b137a53be73814ec11b186c9bff4c0335081c507adeeb",
+          "observedAt": 1795707629.1659813,
+          "resources": {
+            "physicalAvailableMiB": 3040.03515625,
+            "commitAvailableMiB": 15401.9921875,
+            "diskFreeMiB": 34322.546875,
+            "cpuPercent": 16.9
+          },
+          "requested": {
+            "memoryMiB": 1024,
+            "commitMiB": 1024,
+            "diskMiB": 64,
+            "maxSeconds": 300
+          },
+          "waitReasons": [],
+          "commandStarted": true,
+          "argv": [
+            "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+            "-X",
+            "utf8",
+            "-B",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\run-check.py",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-unit-r3-plan.json"
+          ],
+          "startedAt": 1795707629.1659813,
+          "processes": [
+            {
+              "pid": 21100,
+              "createdAt": 1795707629.1687453,
+              "name": "python.exe"
+            },
+            {
+              "pid": 42264,
+              "createdAt": 1795707629.5097609,
+              "name": "node.exe"
+            },
+            {
+              "pid": 30824,
+              "createdAt": 1795707630.0283682,
+              "name": "esbuild.exe"
+            },
+            {
+              "pid": 36592,
+              "createdAt": 1795707631.1041176,
+              "name": "node.exe"
+            },
+            {
+              "pid": 6184,
+              "createdAt": 1795707631.9680312,
+              "name": "node.exe"
+            },
+            {
+              "pid": 26824,
+              "createdAt": 1795707631.9735954,
+              "name": "node.exe"
+            },
+            {
+              "pid": 39980,
+              "createdAt": 1795707631.977667,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 36324,
+              "createdAt": 1795707631.9724147,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 14572,
+              "createdAt": 1795707632.581823,
+              "name": "node.exe"
+            },
+            {
+              "pid": 4900,
+              "createdAt": 1795707632.63421,
+              "name": "node.exe"
+            },
+            {
+              "pid": 38204,
+              "createdAt": 1795707632.6393847,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 45432,
+              "createdAt": 1795707632.6328676,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 35000,
+              "createdAt": 1795707633.955109,
+              "name": "node.exe"
+            },
+            {
+              "pid": 42416,
+              "createdAt": 1795707634.4573977,
+              "name": "node.exe"
+            },
+            {
+              "pid": 20344,
+              "createdAt": 1795707647.1703582,
+              "name": "node.exe"
+            },
+            {
+              "pid": 42260,
+              "createdAt": 1795707660.5429933,
+              "name": "git.exe"
+            },
+            {
+              "pid": 37168,
+              "createdAt": 1795707660.5520844,
+              "name": "git.exe"
+            }
+          ],
+          "peaks": {
+            "rssMiB": 856.28515625,
+            "processCount": 8
+          },
+          "exitCode": 0,
+          "endedAt": 1795707661.1887953,
+          "survivors": [],
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "budgetExceeded": false,
+          "memoryEstimateExceeded": false,
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "tag": "c05-types-r3",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-types-r3-commands.json",
+      "sha256": "f761a56d5be584403b45907e0342697dbea2872b0594832ddbc5b56e041c4436",
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/@typescript/native-preview/bin/tsgo.js",
+            "-p",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-types-r1-tsconfig.json",
+            "--pretty",
+            "false"
+          ],
+          "cwd": "D:\\ClawX-work\\autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 1.702918529510498,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-types-r3-commands.json.0.stdout.log",
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-types-r3-commands.json.0.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "resourceReceipt": {
+        "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-types-r3-plan.json.standalone-receipt.json",
+        "sha256": "aae6d555243cb185d89ddd255f08c8964fad1a3e59bcb4a000f4b221cda95632",
+        "receipt": {
+          "schema": "StandaloneDevelopmentReceipt/v1",
+          "actor": "codex/context-system-01a2136f",
+          "driven_by": "agent",
+          "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+          "queueGrant": null,
+          "executionMode": "standalone-bounded-development",
+          "planSha256": "0ddecfc1af04165db29e458ac2c30a6de771264367f52e78a6d8ac4947700bda",
+          "observedAt": 1795707795.6529307,
+          "resources": {
+            "physicalAvailableMiB": 3237.21875,
+            "commitAvailableMiB": 16918.203125,
+            "diskFreeMiB": 34344.2578125,
+            "cpuPercent": 19.4
+          },
+          "requested": {
+            "memoryMiB": 1536,
+            "commitMiB": 2048,
+            "diskMiB": 64,
+            "maxSeconds": 300
+          },
+          "waitReasons": [],
+          "commandStarted": true,
+          "argv": [
+            "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+            "-X",
+            "utf8",
+            "-B",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\run-check.py",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-types-r3-plan.json"
+          ],
+          "startedAt": 1795707795.6529307,
+          "processes": [
+            {
+              "pid": 22984,
+              "createdAt": 1795707795.702388,
+              "name": "python.exe"
+            },
+            {
+              "pid": 23316,
+              "createdAt": 1795707795.998005,
+              "name": "node.exe"
+            },
+            {
+              "pid": 37728,
+              "createdAt": 1795707796.0385246,
+              "name": "tsgo.exe"
+            },
+            {
+              "pid": 42208,
+              "createdAt": 1795707797.8067095,
+              "name": "git.exe"
+            },
+            {
+              "pid": 32248,
+              "createdAt": 1795707797.8147504,
+              "name": "git.exe"
+            }
+          ],
+          "peaks": {
+            "rssMiB": 600.4140625,
+            "processCount": 3
+          },
+          "exitCode": 0,
+          "endedAt": 1795707798.3331037,
+          "survivors": [],
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "budgetExceeded": false,
+          "memoryEstimateExceeded": false,
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "tag": "c05-light-r1",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json",
+      "sha256": "04023b17e6ced07ba5dad3ff425dd4f382843862603397c56aff0c1c99f66518",
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/eslint/bin/eslint.js",
+            "shared/task-system/context-readback.ts",
+            "shared/task-system/store.ts",
+            "openclaw_runtime/src/context-engine/context-maintenance-budget.ts",
+            "openclaw_runtime/src/context-engine/context-gap-recovery.ts",
+            "tests/unit/autonomy-context-gap-recovery.test.ts",
+            "tests/unit/fixtures/context-readback-process.mjs",
+            "--max-warnings",
+            "0"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 3.438760995864868,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.0.stdout.log",
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.0.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "--check",
+            "tests/unit/fixtures/context-readback-process.mjs"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 0.03615546226501465,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.1.stdout.log",
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.1.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "scripts/contract-check.mjs"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 1.417177677154541,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.2.stdout.log",
+          "stdoutSha256": "1da8e86468137f802419573013ae77adf92a595f8e982ff4c80fb8c78c35cc52",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.2.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "harness/src/cli.mjs",
+            "validate",
+            "--spec",
+            "harness/specs/tasks/autonomy-context-c05.md",
+            "--since",
+            "9eccf3626f8ff95c3d5a2a13aabc63f64ad5feeb"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 0.6185979843139648,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.3.stdout.log",
+          "stdoutSha256": "6d7078f7c85be44123cf8df1c98befc74f07653a2f854adb17b9c87d2a4611dc",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.3.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "harness/src/cli.mjs",
+            "run",
+            "--spec",
+            "harness/specs/tasks/autonomy-context-c05.md",
+            "--since",
+            "9eccf3626f8ff95c3d5a2a13aabc63f64ad5feeb",
+            "--dry-run"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 0.6091725826263428,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.4.stdout.log",
+          "stdoutSha256": "350acda505bbdf630fd520c84c0a232d2dc1bc04a7a1b6619c6d06a1a89c8495",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.4.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "scripts/comms/replay.mjs"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 0.17013072967529297,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.5.stdout.log",
+          "stdoutSha256": "c0d38ac4caec554b796714c504cb146a277d5a1ee87f93f1c4478ae26e750b9e",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.5.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "scripts/comms/compare.mjs"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 0.10615921020507812,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.6.stdout.log",
+          "stdoutSha256": "265e6604eb6e09fd2b97a49fc25647be2c3ad4cd194e790f26d58650f35fa5d9",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.6.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "argv": [
+            "git",
+            "diff",
+            "--check"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 0.09035253524780273,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.7.stdout.log",
+          "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-commands.json.7.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "resourceReceipt": {
+        "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-plan.json.standalone-receipt.json",
+        "sha256": "911562e091e9e39e3793a618029613a0c29f2e74c7ea60b6a68da33c9b98b5c3",
+        "receipt": {
+          "schema": "StandaloneDevelopmentReceipt/v1",
+          "actor": "codex/context-system-01a2136f",
+          "driven_by": "agent",
+          "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+          "queueGrant": null,
+          "executionMode": "standalone-bounded-development",
+          "planSha256": "7aecb9201bab03ee11f42f9660f34ab511cbbd9fa8ad120a820de7e315befd58",
+          "observedAt": 1795707939.6781225,
+          "resources": {
+            "physicalAvailableMiB": 3114.20703125,
+            "commitAvailableMiB": 16797.5234375,
+            "diskFreeMiB": 34342.390625,
+            "cpuPercent": 28.7
+          },
+          "requested": {
+            "memoryMiB": 768,
+            "commitMiB": 1024,
+            "diskMiB": 64,
+            "maxSeconds": 300
+          },
+          "waitReasons": [],
+          "commandStarted": true,
+          "argv": [
+            "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+            "-X",
+            "utf8",
+            "-B",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\run-check.py",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-light-r1-plan.json"
+          ],
+          "startedAt": 1795707939.6781225,
+          "processes": [
+            {
+              "pid": 24020,
+              "createdAt": 1795707939.6807227,
+              "name": "python.exe"
+            },
+            {
+              "pid": 46192,
+              "createdAt": 1795707940.0556772,
+              "name": "node.exe"
+            },
+            {
+              "pid": 47312,
+              "createdAt": 1795707943.5332572,
+              "name": "node.exe"
+            },
+            {
+              "pid": 22548,
+              "createdAt": 1795707944.9532597,
+              "name": "node.exe"
+            },
+            {
+              "pid": 42064,
+              "createdAt": 1795707945.2354248,
+              "name": "git.exe"
+            },
+            {
+              "pid": 39648,
+              "createdAt": 1795707945.243626,
+              "name": "git.exe"
+            },
+            {
+              "pid": 48724,
+              "createdAt": 1795707945.5735104,
+              "name": "node.exe"
+            },
+            {
+              "pid": 31880,
+              "createdAt": 1795707945.841564,
+              "name": "git.exe"
+            },
+            {
+              "pid": 39584,
+              "createdAt": 1795707945.849964,
+              "name": "git.exe"
+            },
+            {
+              "pid": 24064,
+              "createdAt": 1795707946.552347,
+              "name": "git.exe"
+            }
+          ],
+          "peaks": {
+            "rssMiB": 373.98828125,
+            "processCount": 4
+          },
+          "exitCode": 0,
+          "endedAt": 1795707947.0717962,
+          "survivors": [],
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "budgetExceeded": false,
+          "memoryEstimateExceeded": false,
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "tag": "c05-task-regression-r1",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-commands.json",
+      "sha256": "4240c52c43acae81f96aefd414828861f85eacf32939dc53c0023a269ae2685f",
+      "commands": [
+        {
+          "argv": [
+            "C:/Program Files/nodejs/node.exe",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "tests/unit/durable-task-system.test.ts",
+            "tests/unit/durable-task-event-store.test.ts",
+            "--maxWorkers=1",
+            "--no-file-parallelism",
+            "--reporter=default",
+            "--reporter=json",
+            "--outputFile=D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-vitest.json"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 3.8686459064483643,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-commands.json.0.stdout.log",
+          "stdoutSha256": "7fe882021f688ef38b8e87db04f918364a05d8a059d002a3e0662916973fc35b",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-commands.json.0.stderr.log",
+          "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "resourceReceipt": {
+        "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-plan.json.standalone-receipt.json",
+        "sha256": "7f34dc44263d34d840a0f33bdb61154b71a7f9d697f02db22747b71b4c4ad51c",
+        "receipt": {
+          "schema": "StandaloneDevelopmentReceipt/v1",
+          "actor": "codex/context-system-01a2136f",
+          "driven_by": "agent",
+          "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+          "queueGrant": null,
+          "executionMode": "standalone-bounded-development",
+          "planSha256": "5203e154ae858d3ed357e34180e08e44f92b066bea7f0bbda145890716bbfe06",
+          "observedAt": 1795707985.6681445,
+          "resources": {
+            "physicalAvailableMiB": 1844.6953125,
+            "commitAvailableMiB": 14887.9296875,
+            "diskFreeMiB": 34325.73046875,
+            "cpuPercent": 56.1
+          },
+          "requested": {
+            "memoryMiB": 768,
+            "commitMiB": 1024,
+            "diskMiB": 64,
+            "maxSeconds": 300
+          },
+          "waitReasons": [],
+          "commandStarted": true,
+          "argv": [
+            "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+            "-X",
+            "utf8",
+            "-B",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\run-check.py",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-task-regression-r1-plan.json"
+          ],
+          "startedAt": 1795707985.6681445,
+          "processes": [
+            {
+              "pid": 46528,
+              "createdAt": 1795707985.6715755,
+              "name": "python.exe"
+            },
+            {
+              "pid": 37620,
+              "createdAt": 1795707986.2041633,
+              "name": "node.exe"
+            },
+            {
+              "pid": 39000,
+              "createdAt": 1795707986.7326145,
+              "name": "esbuild.exe"
+            },
+            {
+              "pid": 36456,
+              "createdAt": 1795707987.5448635,
+              "name": "node.exe"
+            },
+            {
+              "pid": 10976,
+              "createdAt": 1795707989.453912,
+              "name": "node.exe"
+            }
+          ],
+          "peaks": {
+            "rssMiB": 262.65625,
+            "processCount": 4
+          },
+          "exitCode": 0,
+          "endedAt": 1795707990.4323585,
+          "survivors": [],
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "budgetExceeded": false,
+          "memoryEstimateExceeded": false,
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "tag": "c05-review-r4",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4-commands.json",
+      "sha256": "06c8c3a462f0986ded2bc523505de0c6e8b9ba8ad9429f95002e7cfea8c42b0a",
+      "commands": [
+        {
+          "argv": [
+            "C:/Users/27933/AppData/Local/Programs/Python/Python310/python.exe",
+            "-X",
+            "utf8",
+            "-B",
+            "openclaw_runtime/.agents/skills/autoreview/scripts/autoreview",
+            "--mode",
+            "local",
+            "--engine",
+            "codex",
+            "--model",
+            "ccs-workbuddy/deepseek-v4.1-flash",
+            "--no-web-search",
+            "--codex-bin",
+            "C:/Program Files/nodejs/codex.cmd",
+            "--prompt-file",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\review-notes-r4.txt",
+            "--json-output",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4.json",
+            "--output",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4.txt",
+            "--dataset",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r3-sources.json",
+            "--stream-engine-output"
+          ],
+          "cwd": "D:/ClawX-work/autonomy-context-c04-20261126",
+          "exitCode": 0,
+          "seconds": 109.30353689193726,
+          "stdout": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4-commands.json.0.stdout.log",
+          "stdoutSha256": "dab3ab48d498e3f59a0e9e1db65a3b454279b4f97d305b390e9334ed0e5548be",
+          "stderr": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4-commands.json.0.stderr.log",
+          "stderrSha256": "4024be75e5bfcde8f6d14e05dc6319cf6482d758d21ccae90ea501b7ffb12b4d"
+        }
+      ],
+      "resourceReceipt": {
+        "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4-plan.json.standalone-receipt.json",
+        "sha256": "8c9e9c274270ecb787895c73d8ebf7c735a26cc032b0c0697f2497ea5de6103a",
+        "receipt": {
+          "schema": "StandaloneDevelopmentReceipt/v1",
+          "actor": "codex/context-system-01a2136f",
+          "driven_by": "agent",
+          "authorization": "2026-11-26 user: develop independently; inspect resources; defer heavy acceptance when insufficient",
+          "queueGrant": null,
+          "executionMode": "standalone-bounded-development",
+          "planSha256": "22724d658435c6a514f00cf5f35abb61d362a4b54585f8be67b08369de08511e",
+          "observedAt": 1795709155.6337185,
+          "resources": {
+            "physicalAvailableMiB": 1830.1171875,
+            "commitAvailableMiB": 15234.5234375,
+            "diskFreeMiB": 34120.61328125,
+            "cpuPercent": 25.8
+          },
+          "requested": {
+            "memoryMiB": 896,
+            "commitMiB": 1024,
+            "diskMiB": 64,
+            "maxSeconds": 1800
+          },
+          "waitReasons": [],
+          "commandStarted": true,
+          "argv": [
+            "C:\\Users\\27933\\AppData\\Local\\Programs\\Python\\Python310\\python.exe",
+            "-X",
+            "utf8",
+            "-B",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\run-check.py",
+            "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r4-plan.json"
+          ],
+          "startedAt": 1795709155.6337185,
+          "processes": [
+            {
+              "pid": 38612,
+              "createdAt": 1795709155.6361537,
+              "name": "python.exe"
+            },
+            {
+              "pid": 42552,
+              "createdAt": 1795709156.0153005,
+              "name": "python.exe"
+            },
+            {
+              "pid": 40480,
+              "createdAt": 1795709156.1718805,
+              "name": "git.exe"
+            },
+            {
+              "pid": 37908,
+              "createdAt": 1795709157.7510033,
+              "name": "cmd.exe"
+            },
+            {
+              "pid": 42824,
+              "createdAt": 1795709157.7723005,
+              "name": "node.exe"
+            },
+            {
+              "pid": 23288,
+              "createdAt": 1795709157.8206964,
+              "name": "codex.exe"
+            },
+            {
+              "pid": 37092,
+              "createdAt": 1795709158.2109635,
+              "name": "git.exe"
+            },
+            {
+              "pid": 14624,
+              "createdAt": 1795709158.2155497,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 49768,
+              "createdAt": 1795709158.2345064,
+              "name": "git.exe"
+            },
+            {
+              "pid": 22496,
+              "createdAt": 1795709158.2472725,
+              "name": "git.exe"
+            },
+            {
+              "pid": 13740,
+              "createdAt": 1795709158.2597375,
+              "name": "git-remote-https.exe"
+            },
+            {
+              "pid": 24688,
+              "createdAt": 1795709158.3377771,
+              "name": "ae-mcp-current.exe"
+            },
+            {
+              "pid": 42828,
+              "createdAt": 1795709158.341754,
+              "name": "node.exe"
+            },
+            {
+              "pid": 43388,
+              "createdAt": 1795709158.3440447,
+              "name": "node_repl.exe"
+            },
+            {
+              "pid": 30580,
+              "createdAt": 1795709158.3933358,
+              "name": "cmd.exe"
+            },
+            {
+              "pid": 14332,
+              "createdAt": 1795709158.4457264,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 2300,
+              "createdAt": 1795709158.657557,
+              "name": "node.exe"
+            },
+            {
+              "pid": 17564,
+              "createdAt": 1795709158.3929343,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 34052,
+              "createdAt": 1795709158.3926294,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 39100,
+              "createdAt": 1795709158.4585226,
+              "name": "node_repl.exe"
+            },
+            {
+              "pid": 45448,
+              "createdAt": 1795709158.34238,
+              "name": "conhost.exe"
+            },
+            {
+              "pid": 18628,
+              "createdAt": 1795709167.92406,
+              "name": "cmd.exe"
+            },
+            {
+              "pid": 39416,
+              "createdAt": 1795709167.9475954,
+              "name": "node.exe"
+            }
+          ],
+          "peaks": {
+            "rssMiB": 741.60546875,
+            "processCount": 20
+          },
+          "exitCode": 0,
+          "endedAt": 1795709265.7194252,
+          "survivors": [],
+          "treeExited": true,
+          "sourceUnchanged": true,
+          "budgetExceeded": false,
+          "memoryEstimateExceeded": false,
+          "status": "completed"
+        }
+      }
+    }
+  ],
+  "review": {
+    "model": "ccs-workbuddy/deepseek-v4.1-flash",
+    "confidence": 0.74,
+    "status": "clean"
+  },
+  "invalidReviewAttempts": [
+    {
+      "tag": "c05-review-r1",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r1-commands.json",
+      "sha256": "68150dfa8c7b8284114d11ae3f9cdccd970c4d93a8501b5e429f86a5b6b5d237",
+      "reason": "placeholder-confidence-zero"
+    },
+    {
+      "tag": "c05-review-r2",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r2-commands.json",
+      "sha256": "8c4b1d5f11b9bdb9d6005506bec89016d0ec3e092040f567334e9f1fafe40954",
+      "reason": "placeholder-confidence-zero"
+    },
+    {
+      "tag": "c05-review-r3",
+      "path": "D:\\tmp\\autonomy-context-c05-20261126-01a2136f\\c05-review-r3-commands.json",
+      "sha256": "94f15f6306809eb481e4c99a59dbf021635f51bba6d8f58e23bcdb4a0ee56023",
+      "reason": "unsupported-no-tools-before-engine-call"
+    }
+  ],
+  "parallelCases": [
+    "shared-readback-bytes",
+    "same-gap-attempts",
+    "original-maintenance-action-share"
+  ],
+  "ownerReadback": {
+    "path": "D:\\tmp\\c05-owner-lylawg\\.verse-claw\\task-ledger.sqlite3",
+    "sha256": "d36c159e8edff1b666dcf416b38e5f959ca0230a63f0c733a44328db168edc92",
+    "requestId": "read-c05-1",
+    "taskOperations": 0
+  },
+  "measurementBasis": "production-functions-and-original-TaskSystem-SQLite",
+  "productProviderCalls": 0,
+  "parentC05Status": "current-working-view-integration-pending-C03"
+}

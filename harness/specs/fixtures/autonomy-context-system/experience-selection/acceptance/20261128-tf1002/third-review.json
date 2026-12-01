@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "body": "When both order receipts for a retained opportunity become unreadable, reopening changes its sequence to null. This calculation then excludes that sequence, and the SQLite allocator considers only experience-opportunity peers. For example, an unreadable historical sequence 0 followed by the first automatic request produces another sequence 0. Restoring the historical receipt leaves two different requests with sequence 0, so sequenceConflict permanently suppresses the source. Preserve a compatible ordering mechanism across retained and automatic records without inferring missing order from caller annotations.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 180
+      },
+      "confidence": 0.99,
+      "priority": "P2",
+      "title": "Prevent automatic sequences from colliding with repaired history"
+    },
+    {
+      "body": "An ordered unknown encountered before cooled becomes true sets uncertain, but subsequent condition disappearance and reappearance cannot clear it because both transitions require cooled. Production preparation suppresses the entry while uncertain, so automatic observations also have offered=false and cannot establish the offered window that otherwise clears uncertainty. A single unknown opportunity before the minimum threshold therefore remains suppressed even after a fully observed condition gap and return. Handle recovery from uncertain state using the later verified condition observations; retain the historical unknown count.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts",
+        "line": 220
+      },
+      "confidence": 0.97,
+      "priority": "P2",
+      "title": "Allow verified condition transitions to resolve unknown suppression"
+    },
+    {
+      "body": "The collector checks sequence uniqueness only within generated records. It never compares them with the verified retained history. In the insufficient scenario, historical sequences 0 and 1 followed by incorrectly generated sequences 0, 1 and 2 pass this check and all subsequent assertions, although later production preparation rejects that combined history as conflicting. Changing these generated sequence values and refreshing the integrity manifest also leaves the reported result unchanged. Independently validate generated order against verified historical sequences and recompute the combined history before accepting the evidence.",
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-cooldown.mts",
+        "line": 107
+      },
+      "confidence": 0.99,
+      "priority": "P2",
+      "title": "Check generated sequence compatibility with retained history"
+    }
+  ],
+  "overall_confidence": 0.98,
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "The automatic capture path introduces sequence collisions after receipt repair, and ordered unknown history can become permanently suppressed despite later verified condition transitions. The collector also accepts generated sequences that conflict with retained history. Conclusions are based on read-only source inspection; no tests were run."
+}

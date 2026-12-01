@@ -1,0 +1,16 @@
+{
+  "schema": "ContextOffParity/v1",
+  "driven_by": "agent",
+  "actor": "codex/context-relay-01a21bcc",
+  "candidateSourceCommit": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+  "evidenceKind": "production behavior regressions",
+  "testReports": [
+    "changed-r5-tests.json",
+    "runtime-r3-tests.json"
+  ],
+  "cases": [
+    "keeps tool registration and read payloads identical when the pilot is disabled",
+    "retains the original function input and prompt when no pilot candidate is registered",
+    "lets Main save flag-off Workspace state without reading runtime configuration or creating an epoch"
+  ]
+}

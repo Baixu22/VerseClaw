@@ -465,7 +465,7 @@
 }
 
 /* Execution location and task progress share one inset tray behind the input. */
-[data-testid='chat-page'].bg-background { background: var(--color-chat-canvas); }
+[data-testid='chat-page'] { background: var(--color-chat-canvas); }
 .composer-execution-tray {
   position: relative;
   z-index: 1;
@@ -546,7 +546,7 @@
   box-decoration-break: clone;
 }
 .composer-inline-token {
-  color: color-mix(in srgb, var(--color-chat-running) 60%, var(--color-chat-foreground));
+  color: color-mix(in srgb, var(--appearance-ink, var(--color-chat-running)) 72%, var(--color-chat-foreground));
   text-decoration: underline;
   text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
   text-underline-offset: 3px;
@@ -674,7 +674,7 @@
   gap: 8px;
 }
 .composer-standalone-link { outline: none; }
-.composer-standalone-link:focus-visible > :is(.composer-reference-line, .composer-session-reference) {
+.composer-standalone-link:focus-visible > .composer-reference-line {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
   border-radius: 6px;
@@ -705,20 +705,35 @@
   display: inline-flex;
   align-items: center;
   vertical-align: top;
-  gap: 1px;
-  max-width: min(100%, 240px);
+  gap: 4px;
+  max-width: min(100%, 300px);
   margin-block-end: 4px;
-  padding: 1px 2px;
-  border: 1px solid var(--color-chat-composer-border);
+  padding: 0;
+  border: 0;
   border-radius: 6px;
-  background: var(--color-chat-menu);
+  background: transparent;
 }
 .composer-session-reference .chat-session-reference {
   max-width: none;
   min-height: 24px;
-  padding: 0 4px;
+  padding: 0 2px;
   background: transparent;
-  font-size: 13px;
+  font-size: 14px;
+  line-height: 24px;
+}
+.composer-resident-reference {
+  display: inline-flex;
+  align-items: center;
+  max-width: min(100%, 280px);
+  margin-block-end: 4px;
+  padding: 1px 2px;
+  border: 1px solid color-mix(in srgb, var(--appearance-ink, var(--color-chat-running)) 28%, var(--color-chat-composer-border));
+  border-radius: 6px;
+  background: var(--color-chat-menu);
+}
+.composer-resident-reference .chat-resident-reference {
+  border: 0;
+  background: transparent;
 }
 .draft-reference-list {
   display: grid;
@@ -770,6 +785,13 @@ button.draft-reference-row:hover { background: var(--color-chat-tray-hover); }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.draft-reference-title-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
 }
 .draft-reference-title { font-size: 13px; line-height: 17px; font-weight: 550; }
 .draft-reference-detail, .draft-reference-kind, .draft-reference-action { color: var(--color-chat-secondary); }
@@ -869,6 +891,14 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
   @apply text-red-700 dark:text-red-400;
 }
 
+.chat-context-token-tag[data-status='low'].codex-composer-control:is(:hover, .is-active, [aria-expanded='true'], [data-state='open']) {
+  @apply text-amber-700 dark:text-amber-400;
+}
+
+.chat-context-token-tag[data-status='overload'].codex-composer-control:is(:hover, .is-active, [aria-expanded='true'], [data-state='open']) {
+  @apply text-red-700 dark:text-red-400;
+}
+
 .chat-context-token-tag:is([data-status='low'], [data-status='overload']):hover:not(:disabled) {
   opacity: 0.88;
 }
@@ -911,11 +941,18 @@ button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { 
 
 .chat-context-token-tag .ant-progress-circle-path {
   stroke: currentColor !important;
+  stroke-linecap: round;
   transition: stroke-dashoffset 150ms linear !important;
 }
 
+.chat-context-token-tag .ant-progress-circle-rail,
 .chat-context-token-tag .ant-progress-circle-trail {
-  stroke: color-mix(in srgb, var(--color-chat-foreground) 16%, transparent);
+  stroke: color-mix(in srgb, var(--color-chat-foreground) 22%, transparent) !important;
+}
+
+.dark .chat-context-token-tag .ant-progress-circle-rail,
+.dark .chat-context-token-tag .ant-progress-circle-trail {
+  stroke: color-mix(in srgb, var(--color-chat-foreground) 26%, transparent) !important;
 }
 
 .chat-context-details {

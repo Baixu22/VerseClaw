@@ -19,6 +19,12 @@ export const SESSION_ARCHIVE_INDEX_VERSION = 1;
 
 export type SessionArchiveEntry = SessionArchiveIndexSnapshot;
 
+/** Older archive snapshots recover their generation from the owner-created filename. */
+export function resolveArchivedSessionId(transcriptPath: string): string | undefined {
+  const match = path.basename(transcriptPath).match(/^(.+)\.archived\.jsonl$/);
+  return match?.[1] && isNonEmptyString(match[1]) ? match[1] : undefined;
+}
+
 export type SessionArchiveIndex = {
   version: 1;
   entries: SessionArchiveEntry[];

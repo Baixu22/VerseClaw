@@ -42,10 +42,15 @@ const hostApiMock = vi.hoisted(() => ({
   listProposals: vi.fn(),
   listReviewBundles: vi.fn(),
   listGovernanceReceipts: vi.fn(),
+  listDelegations: vi.fn(),
+  delegationToolEffects: vi.fn(),
   previewChange: vi.fn(),
   applyReviewedChange: vi.fn(),
+  createDelegation: vi.fn(),
+  revokeDelegation: vi.fn(),
   stewardReview: vi.fn(),
   governanceAudit: vi.fn(),
+  getGovernanceAuditReport: vi.fn(),
   recordKnowledgeReference: vi.fn(),
   getProvenance: vi.fn(),
   openVault: vi.fn(),
@@ -97,10 +102,15 @@ vi.mock('@/lib/host-api', () => ({
       listProposals: hostApiMock.listProposals,
       listReviewBundles: hostApiMock.listReviewBundles,
       listGovernanceReceipts: hostApiMock.listGovernanceReceipts,
+      listDelegations: hostApiMock.listDelegations,
+      delegationToolEffects: hostApiMock.delegationToolEffects,
       previewChange: hostApiMock.previewChange,
       applyReviewedChange: hostApiMock.applyReviewedChange,
+      createDelegation: hostApiMock.createDelegation,
+      revokeDelegation: hostApiMock.revokeDelegation,
       stewardReview: hostApiMock.stewardReview,
       governanceAudit: hostApiMock.governanceAudit,
+      getGovernanceAuditReport: hostApiMock.getGovernanceAuditReport,
       recordKnowledgeReference: hostApiMock.recordKnowledgeReference,
       getProvenance: hostApiMock.getProvenance,
       openVault: hostApiMock.openVault,
@@ -438,6 +448,14 @@ const labels: Record<string, string> = {
   'governance.lastReview': 'Latest Steward Review',
   'governance.noReview': 'No steward review has run.',
   'governance.runHealthCheck': 'Run Health Check',
+  'governance.healthAudit.loadLatest': 'Read latest report',
+  'governance.healthAudit.scopeLabel': 'Scope',
+  'governance.healthAudit.projectScope': 'Current workspace',
+  'governance.healthAudit.status.partial': 'Partial',
+  'governance.healthAudit.checks.lint': 'Lint preview',
+  'governance.healthAudit.checkStatus.failed': 'Failed',
+  'governance.healthAudit.issueKinds.exact_duplicate': 'Exact duplicate',
+  'governance.healthAudit.handoff.proposal': 'Prepare proposal',
   'governance.runLint': 'Run Lint',
   'governance.runCompile': 'Run Compile',
   'governance.checking': 'Checking...',
@@ -553,10 +571,22 @@ describe('Knowledge page', () => {
     hostApiMock.listProposals.mockReset();
     hostApiMock.listReviewBundles.mockReset();
     hostApiMock.listGovernanceReceipts.mockResolvedValue({ success: true, receipts: [] });
+    hostApiMock.listDelegations.mockReset().mockResolvedValue({ success: true, delegations: [] });
+    hostApiMock.delegationToolEffects.mockReset().mockResolvedValue({ success: true, toolEffects: [] });
     hostApiMock.previewChange.mockReset();
     hostApiMock.applyReviewedChange.mockReset();
+    hostApiMock.createDelegation.mockReset().mockResolvedValue({
+      success: true,
+      delegation: {
+        id: 'delegation-test', workspaceId: 'default', objectId: 'proposal:proposal-1',
+        action: 'proposal.apply', principalId: 'operator', issuedAt: '2026-11-30T00:00:00.000Z',
+        expiresAt: '2026-11-30T00:01:00.000Z',
+      },
+    });
+    hostApiMock.revokeDelegation.mockReset().mockResolvedValue({ success: true });
     hostApiMock.stewardReview.mockReset();
     hostApiMock.governanceAudit.mockReset();
+    hostApiMock.getGovernanceAuditReport.mockReset().mockResolvedValue({ success: true, available: false });
     hostApiMock.recordKnowledgeReference.mockReset();
     hostApiMock.getProvenance.mockReset();
     hostApiMock.openVault.mockReset();
@@ -896,7 +926,7 @@ describe('Knowledge page', () => {
         sourceIds: ['notes/decision.md'],
         sourceRefs: [],
         tags: [],
-        workspaceId: null,
+        workspaceId: 'default',
         agentId: null,
         createdBy: 'user',
         createdAt: '2026-06-19T00:00:00.000Z',
@@ -935,7 +965,7 @@ describe('Knowledge page', () => {
           sourceIds: ['notes/decision.md'],
           sourceRefs: [],
           tags: [],
-          workspaceId: null,
+          workspaceId: 'default',
           agentId: null,
           createdBy: 'user',
           createdAt: '2026-06-19T00:00:00.000Z',
@@ -1183,7 +1213,9 @@ describe('Knowledge page', () => {
 
     fireEvent.click(screen.getByTestId('knowledge-review-apply'));
     await waitFor(() => expect(hostApiMock.reviewDraft).toHaveBeenCalledWith({ id: 'draft-1', action: 'approve', stewardNotes: undefined }));
-    await waitFor(() => expect(hostApiMock.applyReviewedChange).toHaveBeenCalledWith({ reviewBundleId: 'kb_proposal-1_draft-1' }));
+    await waitFor(() => expect(hostApiMock.applyReviewedChange).toHaveBeenCalledWith({
+      reviewBundleId: 'kb_proposal-1_draft-1', delegationId: 'delegation-test', principalId: 'operator',
+    }));
   });
 
   it('builds a Source Set from search results and creates Studio artifact drafts without applying', async () => {
@@ -1287,6 +1319,126 @@ describe('Knowledge page', () => {
     await waitFor(() => expect(hostApiMock.promoteInboxItemToDraft).toHaveBeenCalledWith({ id: 'inbox-2' }));
     expect(hostApiMock.applyDraft).not.toHaveBeenCalled();
     expect(hostApiMock.applyReviewedChange).not.toHaveBeenCalled();
+  });
+
+  it('loads the persisted report without running a new health check', async () => {
+    hostApiMock.listSourceSets.mockResolvedValue({
+      success: true,
+      sourceSets: [{
+        id: 'source-set-1', title: 'Release manuals', sourceRefs: [],
+        createdAt: '2026-11-20T00:00:00.000Z', updatedAt: '2026-11-20T00:00:00.000Z',
+      }],
+    });
+    hostApiMock.getGovernanceAuditReport.mockResolvedValue({
+      success: true,
+      available: true,
+      report: {
+        success: true,
+        reportId: 'report-1',
+        reportVersion: 'knowledge-health-audit.v1',
+        sourceMode: 'cached',
+        reportAvailable: true,
+        reportPersisted: true,
+        status: 'partial',
+        runAt: '2026-11-29T10:00:00.000Z',
+        issues: [],
+        summaries: { contradictions: 0, stale: 0, dangling: 0, duplicates: 0, provenanceGaps: 0 },
+        breakdown: {
+          exactDuplicates: 0, conditionVariants: 0, nearDuplicates: 0, brokenReferences: 0,
+          isolatedPages: 0, missingSources: 0, expiredItems: 0, staleItems: 0, realConflicts: 0,
+        },
+        checks: [
+          { check: 'compile', status: 'completed', issueCount: 0, checkedAt: '2026-11-29T10:00:00.000Z' },
+          { check: 'lint', status: 'failed', issueCount: null, error: 'Lint unavailable', checkedAt: '2026-11-29T10:00:00.000Z' },
+        ],
+        incompleteChecks: ['lint'],
+        coverage: {
+          scopeKind: 'project', workspaceId: 'workspace-1', inspectedDocuments: 2,
+          inspectedDrafts: 1, inspectedInboxItems: 0, skippedItems: 0, limited: false,
+          criteriaVersion: 'knowledge-health-audit-criteria.v1',
+          criteria: {
+            exactDuplicateDigest: 'SHA-256', conditionAwareNoAutoMerge: true,
+            nearDuplicateMethod: 'Jaccard', nearDuplicateThreshold: 0.45,
+            staleDaysThreshold: 30, indexHealthRetrievalOnly: true,
+          },
+        },
+        indexHealth: { scope: 'retrieval-only', status: 'ready', summary: 'Retrieval ready', note: 'Retrieval only.' },
+      },
+    });
+    renderKnowledge();
+
+    await screen.findByTestId('knowledge-page');
+    fireEvent.pointerDown(screen.getByTestId('knowledge-more-actions'));
+    fireEvent.click(screen.getByText('Audit Center'));
+    await screen.findByTestId('knowledge-governance');
+    await waitFor(() => expect(screen.getByTestId('knowledge-health-audit-scope')).toContainElement(
+      screen.getByRole('option', { name: 'Release manuals' }),
+    ));
+    fireEvent.change(screen.getByTestId('knowledge-health-audit-scope'), { target: { value: 'source-set-1' } });
+    fireEvent.click(screen.getByTestId('knowledge-governance-load-latest'));
+
+    await waitFor(() => expect(hostApiMock.getGovernanceAuditReport).toHaveBeenCalled());
+    expect(hostApiMock.getGovernanceAuditReport).toHaveBeenCalledWith(expect.objectContaining({
+      scopeKind: 'source-set', sourceSetId: 'source-set-1',
+    }));
+    expect(hostApiMock.governanceAudit).not.toHaveBeenCalled();
+    expect(await screen.findByTestId('knowledge-health-audit-status')).toHaveTextContent('Partial');
+    expect(screen.getByTestId('knowledge-health-check-lint')).toHaveTextContent('Lint unavailable');
+  });
+
+  it('routes a health finding into its review workflow without creating a change', async () => {
+    hostApiMock.getGovernanceAuditReport.mockResolvedValue({
+      success: true,
+      available: true,
+      report: {
+        success: true,
+        reportId: 'report-2',
+        sourceMode: 'cached',
+        reportAvailable: true,
+        reportPersisted: true,
+        status: 'completed',
+        runAt: '2026-11-29T10:00:00.000Z',
+        issues: [{
+          id: 'duplicate-1', category: 'duplicate', kind: 'exact_duplicate', severity: 'warning',
+          title: 'Note one · Note two', description: 'Matching normalized content.',
+          affectedPageIds: ['wiki/one.md', 'wiki/two.md'], affectedPagePaths: ['wiki/one.md', 'wiki/two.md'],
+          detectedAt: '2026-11-29T10:00:00.000Z', criterion: 'sha256-normalized-content', groupDigest: 'digest-1',
+          autoMergeAllowed: false, requiresVerification: true,
+          evidence: [
+            { targetKind: 'wiki-page', targetId: 'wiki/one.md', title: 'Note one', path: 'wiki/one.md', version: '1', contentDigest: 'digest-1' },
+            { targetKind: 'wiki-page', targetId: 'wiki/two.md', title: 'Note two', path: 'wiki/two.md', version: '2', contentDigest: 'digest-1' },
+          ],
+          handoff: { recommendedFlow: 'proposal', targetKind: 'wiki-page', targetId: 'wiki/one.md', targetTitle: 'Note one', operation: 'merge', reason: 'exact_duplicate' },
+        }],
+        summaries: { contradictions: 0, stale: 0, dangling: 0, duplicates: 1, provenanceGaps: 0 },
+        checks: [], incompleteChecks: [],
+        coverage: {
+          scopeKind: 'project', workspaceId: 'workspace-1', inspectedDocuments: 2,
+          inspectedDrafts: 0, inspectedInboxItems: 0, skippedItems: 0, limited: false,
+          criteriaVersion: 'knowledge-health-audit-criteria.v1',
+          criteria: {
+            exactDuplicateDigest: 'SHA-256', conditionAwareNoAutoMerge: true,
+            nearDuplicateMethod: 'Jaccard', nearDuplicateThreshold: 0.45,
+            staleDaysThreshold: 30, indexHealthRetrievalOnly: true,
+          },
+        },
+        indexHealth: { scope: 'retrieval-only', status: 'ready', summary: 'Retrieval ready', note: 'Retrieval only.' },
+      },
+    });
+    renderKnowledge();
+
+    await screen.findByTestId('knowledge-page');
+    fireEvent.pointerDown(screen.getByTestId('knowledge-more-actions'));
+    fireEvent.click(screen.getByText('Audit Center'));
+    await screen.findByTestId('knowledge-governance');
+    fireEvent.click(screen.getByTestId('knowledge-governance-load-latest'));
+    fireEvent.click(await screen.findByTestId('governance-handoff-duplicate-1'));
+
+    expect(await screen.findByTestId('knowledge-lifecycle')).toBeInTheDocument();
+    expect(screen.getByTestId('knowledge-lifecycle-target')).toHaveValue('wiki/one.md');
+    expect(screen.getByTestId('knowledge-lifecycle-merge-source')).toHaveValue('wiki/two.md');
+    expect(hostApiMock.createDraft).not.toHaveBeenCalled();
+    expect(hostApiMock.proposeChange).not.toHaveBeenCalled();
   });
 
   it('shows Governance quality metrics after a health check', async () => {
@@ -1462,7 +1614,9 @@ describe('Knowledge page', () => {
     expect(hostApiMock.applyReviewedChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('knowledge-review-apply'));
     await waitFor(() => expect(hostApiMock.reviewDraft).toHaveBeenCalledWith(expect.objectContaining({ id: 'draft-2', action: 'approve' })));
-    await waitFor(() => expect(hostApiMock.applyReviewedChange).toHaveBeenCalledWith({ reviewBundleId: 'kb_proposal-2_draft-2' }));
+    await waitFor(() => expect(hostApiMock.applyReviewedChange).toHaveBeenCalledWith({
+      reviewBundleId: 'kb_proposal-2_draft-2', delegationId: 'delegation-test', principalId: 'operator',
+    }));
   });
 
   it('keeps the current draft and proposal when an earlier proposal request finishes late', async () => {
@@ -1494,7 +1648,9 @@ describe('Knowledge page', () => {
     expect(screen.queryByTestId('knowledge-review-prepare')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('knowledge-review-apply'));
     await waitFor(() => expect(hostApiMock.reviewDraft).toHaveBeenCalledWith(expect.objectContaining({ id: second.id })));
-    await waitFor(() => expect(hostApiMock.applyReviewedChange).toHaveBeenCalledWith({ reviewBundleId: 'kb_proposal-2_draft-2' }));
+    await waitFor(() => expect(hostApiMock.applyReviewedChange).toHaveBeenCalledWith({
+      reviewBundleId: 'kb_proposal-2_draft-2', delegationId: 'delegation-test', principalId: 'operator',
+    }));
   });
 
   it('validates an OKF folder and imports only user-selected concepts', async () => {

@@ -1,0 +1,24 @@
+C06 精选证据包独立验收 r1
+reviewer: ccs-ai/gpt-6.1-sol
+driven_by: agent
+actor: codex-c06-package-independent-acceptance
+日期: 2026-11-27 Asia/Shanghai
+verdict: accepted-evidence-package
+candidateSourceCommit: 62f92b5b2c989d9d8966cb7675cc30b137d8f4e6
+包目录: D:\ClawX-work\autonomy-context-c04-20261126\harness\specs\fixtures\autonomy-context-system\model-call\20261127
+manifest检查时status: awaiting-independent-evidence-acceptance
+
+72/72产物SHA256及bytes逐项符合manifest，全部UTF8/LF无CR；41/41 portableLfSha256与candidateSourceCommit真实Git blob及当前源文件规范化LF后相符。
+validation七组内嵌commands/resourceReceipt与D盘原件逐对象相等；七份plan副本逐对象相等。changed-r5 183测试、runtime-r3 60测试和review-r5 JSON副本与原件相等。18个HTTP场景副本逐对象与原始已复算产物相等；wire-readback的逐条HTTP摘要和workingViewWire与场景对应；model-call-chain的attempt/index、binding与bundleDigest逐条对应。保留attempt资源回执与原件一致。
+四份独立报告副本只经过BOM移除与LF规范化，文本内容与原报告一致；包内文件哈希以包manifest为准，报告内原D盘路径的哈希继续指向原件。
+包保留发送前RC03 WireReceipt与响应头后workingViewWireObserved的区别，原HTTP为脚本server收到的真实请求字节。TF0950集成pending、C07-C14原状态和失败证据分层继续有效。此结论允许主agent将manifest从awaiting-independent-evidence-acceptance改为证据包已验收；状态变更本身由主agent完成。
+Harness原58/1失败及当前缺lifecycleStatus诊断见独立addendum，原acceptance报告不覆盖。该addendum尚未包含在当前72项manifest内，后续加入需更新manifest哈希。
+
+SHA256:
+ce37dc10e43acece2fd76f68eb55a81005f61d0c6cf9db69ab00eece00938aec  manifest.json
+ce9d8e143c552484a9ae73e4c8fd5559cf2feadea4695df2899ed5ac93b2d2d1  validation.json
+5e4880e26bc99c80c0689e36a3e00d701739087cea51ddd38bb1dbf6f8e8a77e  wire-readback.json
+8e75abbf85dc9c3d2ab7bb27b7b58e65ecf3b148138e3211d9d2123d0f663ab3  model-call-chain.json
+f9c90dca30701d236213ec9ae1a3b9592010ce08256e330c6f5e818e49ef85f0  D:/tmp/autonomy-context-c06-20261127-01a21bcc/c06-harness-baseline-addendum-r1.txt
+
+本轮只读复核，无测试/构建执行；仅写本报告及Harness addendum。

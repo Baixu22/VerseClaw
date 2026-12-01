@@ -1,0 +1,1820 @@
+{
+  "schema": "ContextModelCallChain/v1",
+  "driven_by": "agent",
+  "actor": "codex/context-relay-01a21bcc",
+  "candidateSourceCommit": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+  "calls": [
+    {
+      "scenario": "kill-switch",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/kill-switch-runtime-http.json"
+    },
+    {
+      "scenario": "kill-switch",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/kill-switch-runtime-http.json"
+    },
+    {
+      "scenario": "kill-switch",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/kill-switch-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-f987-72de-ba49-551f85fe28ab"
+          },
+          "sessionId": "01a21d31-f987-72de-ba49-551f85fe28ab",
+          "credential": {
+            "taskNodeId": "e21b26e8-4fd5-44db-84a8-962bc8a71093",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-f987-72de-ba49-551f85fe28ab",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:24b46a11c3e9a89932414735c6339ad57672da14b506afeb5707d765e3084435",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-f987-72de-ba49-551f85fe28ab/observation/c988881e",
+            "revision": "c988881e:sha256:05576818b6f139c431f1e976575f71ac5b053057371cc581060a94e797d83806",
+            "digest": "sha256:ad71c3c53e9299f9fd3edceecdfac28908f2f3d6c2aa16072074d95427789609",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:247861fe3c24334012745ef8b44010d21b9365a5d8cc7373d2831097f2bd5906"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 4,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-f987-72de-ba49-551f85fe28ab"
+          },
+          "sessionId": "01a21d31-f987-72de-ba49-551f85fe28ab",
+          "credential": {
+            "taskNodeId": "e21b26e8-4fd5-44db-84a8-962bc8a71093",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-f987-72de-ba49-551f85fe28ab",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:24b46a11c3e9a89932414735c6339ad57672da14b506afeb5707d765e3084435",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-f987-72de-ba49-551f85fe28ab/observation/c988881e",
+            "revision": "c988881e:sha256:05576818b6f139c431f1e976575f71ac5b053057371cc581060a94e797d83806",
+            "digest": "sha256:ad71c3c53e9299f9fd3edceecdfac28908f2f3d6c2aa16072074d95427789609",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:247861fe3c24334012745ef8b44010d21b9365a5d8cc7373d2831097f2bd5906"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 5,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-f987-72de-ba49-551f85fe28ab"
+          },
+          "sessionId": "01a21d31-f987-72de-ba49-551f85fe28ab",
+          "credential": {
+            "taskNodeId": "e21b26e8-4fd5-44db-84a8-962bc8a71093",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-f987-72de-ba49-551f85fe28ab",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:801da020471f2afe2d61e26eb25cf515a2f9a134c94b0f3e8ea7efc25aeda07a",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-f987-72de-ba49-551f85fe28ab/observation/c988881e",
+            "revision": "c988881e:sha256:05576818b6f139c431f1e976575f71ac5b053057371cc581060a94e797d83806",
+            "digest": "sha256:ad71c3c53e9299f9fd3edceecdfac28908f2f3d6c2aa16072074d95427789609",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:247861fe3c24334012745ef8b44010d21b9365a5d8cc7373d2831097f2bd5906"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "attemptIndex": 0,
+      "modelCallIndex": 6,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-f987-72de-ba49-551f85fe28ab"
+          },
+          "sessionId": "01a21d31-f987-72de-ba49-551f85fe28ab",
+          "credential": {
+            "taskNodeId": "e21b26e8-4fd5-44db-84a8-962bc8a71093",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-f987-72de-ba49-551f85fe28ab",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:801da020471f2afe2d61e26eb25cf515a2f9a134c94b0f3e8ea7efc25aeda07a",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-f987-72de-ba49-551f85fe28ab/observation/c988881e",
+            "revision": "c988881e:sha256:05576818b6f139c431f1e976575f71ac5b053057371cc581060a94e797d83806",
+            "digest": "sha256:ad71c3c53e9299f9fd3edceecdfac28908f2f3d6c2aa16072074d95427789609",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:247861fe3c24334012745ef8b44010d21b9365a5d8cc7373d2831097f2bd5906"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-summary",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-summary-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-summary",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-summary-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-summary",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/omitted-summary-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-b9be-7fbd-9afa-313af217b0b1"
+          },
+          "sessionId": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+          "credential": {
+            "taskNodeId": "a0df3735-a1c7-4288-be02-2260a6063636",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:b16872265a6cea3a65bf8744efba282f1278cfd13037acbad25a5f0106271e58",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-b9be-7fbd-9afa-313af217b0b1/observation/2709217f",
+            "revision": "2709217f:sha256:a99a0e28eecf684f256523739b4306c2e3b370434736019460ea0fd509b8c29b",
+            "digest": "sha256:8063d8c313959001a26a2c19b68c5c4df7bf57e54cf1a09806bb107b85695bd8",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:90e60abdec12b5b2ae4f900280691a5ccfe9dece2f9edba83ff3cbd3b65efd31"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 4,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-b9be-7fbd-9afa-313af217b0b1"
+          },
+          "sessionId": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+          "credential": {
+            "taskNodeId": "a0df3735-a1c7-4288-be02-2260a6063636",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:b16872265a6cea3a65bf8744efba282f1278cfd13037acbad25a5f0106271e58",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-b9be-7fbd-9afa-313af217b0b1/observation/2709217f",
+            "revision": "2709217f:sha256:a99a0e28eecf684f256523739b4306c2e3b370434736019460ea0fd509b8c29b",
+            "digest": "sha256:8063d8c313959001a26a2c19b68c5c4df7bf57e54cf1a09806bb107b85695bd8",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:90e60abdec12b5b2ae4f900280691a5ccfe9dece2f9edba83ff3cbd3b65efd31"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 5,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-b9be-7fbd-9afa-313af217b0b1"
+          },
+          "sessionId": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+          "credential": {
+            "taskNodeId": "a0df3735-a1c7-4288-be02-2260a6063636",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:9ae43f59549ba498745c1e246e1c9a7ccfd30a3aad7ff6e30f785999116fa6eb",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-b9be-7fbd-9afa-313af217b0b1/observation/2709217f",
+            "revision": "2709217f:sha256:a99a0e28eecf684f256523739b4306c2e3b370434736019460ea0fd509b8c29b",
+            "digest": "sha256:8063d8c313959001a26a2c19b68c5c4df7bf57e54cf1a09806bb107b85695bd8",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:90e60abdec12b5b2ae4f900280691a5ccfe9dece2f9edba83ff3cbd3b65efd31"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 6,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-b9be-7fbd-9afa-313af217b0b1"
+          },
+          "sessionId": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+          "credential": {
+            "taskNodeId": "a0df3735-a1c7-4288-be02-2260a6063636",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:9ae43f59549ba498745c1e246e1c9a7ccfd30a3aad7ff6e30f785999116fa6eb",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-b9be-7fbd-9afa-313af217b0b1/observation/2709217f",
+            "revision": "2709217f:sha256:a99a0e28eecf684f256523739b4306c2e3b370434736019460ea0fd509b8c29b",
+            "digest": "sha256:8063d8c313959001a26a2c19b68c5c4df7bf57e54cf1a09806bb107b85695bd8",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:90e60abdec12b5b2ae4f900280691a5ccfe9dece2f9edba83ff3cbd3b65efd31"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "attemptIndex": 0,
+      "modelCallIndex": 7,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-b9be-7fbd-9afa-313af217b0b1"
+          },
+          "sessionId": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+          "credential": {
+            "taskNodeId": "a0df3735-a1c7-4288-be02-2260a6063636",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-b9be-7fbd-9afa-313af217b0b1",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "restore-c06",
+        "revision": 3,
+        "digest": "sha256:f6f11bf04e8c4a52f2a652a4e9078d3c9028be53731ddfc7c20b3508ba1a1d7e",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-b9be-7fbd-9afa-313af217b0b1/observation/2709217f",
+            "revision": "2709217f:sha256:a99a0e28eecf684f256523739b4306c2e3b370434736019460ea0fd509b8c29b",
+            "digest": "sha256:8063d8c313959001a26a2c19b68c5c4df7bf57e54cf1a09806bb107b85695bd8",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:90e60abdec12b5b2ae4f900280691a5ccfe9dece2f9edba83ff3cbd3b65efd31"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "pilot-disabled",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/pilot-disabled-runtime-http.json"
+    },
+    {
+      "scenario": "pilot-disabled",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/pilot-disabled-runtime-http.json"
+    },
+    {
+      "scenario": "pilot-disabled",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/pilot-disabled-runtime-http.json"
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/pin-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/pin-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/pin-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/replacement-conflict-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/replacement-conflict-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/replacement-conflict-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-0842-7729-a158-90aa3704c890"
+          },
+          "sessionId": "01a21d31-0842-7729-a158-90aa3704c890",
+          "credential": {
+            "taskNodeId": "c5d6d39e-0d23-4b95-bbb0-27dc62fbab24",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-0842-7729-a158-90aa3704c890",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:0e67c0311af412adea972fdf506edf3173dcf057ed2c7f592c49a163d2f33cce",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-0842-7729-a158-90aa3704c890/observation/8f8e1711",
+            "revision": "8f8e1711:sha256:cdfd75a24b39c4e6d4f5eae3e5d2108324febb397c075e295b84cf7a94a58136",
+            "digest": "sha256:0752848b13082f00c045f07646864d76c08c158d8cde597960599406381f7dff",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:74af75be9172c97ad93679c0b7ac271e68e9f6a193ae4acef08526ba4bd80759"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 4,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-0842-7729-a158-90aa3704c890"
+          },
+          "sessionId": "01a21d31-0842-7729-a158-90aa3704c890",
+          "credential": {
+            "taskNodeId": "c5d6d39e-0d23-4b95-bbb0-27dc62fbab24",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-0842-7729-a158-90aa3704c890",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:0e67c0311af412adea972fdf506edf3173dcf057ed2c7f592c49a163d2f33cce",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-0842-7729-a158-90aa3704c890/observation/8f8e1711",
+            "revision": "8f8e1711:sha256:cdfd75a24b39c4e6d4f5eae3e5d2108324febb397c075e295b84cf7a94a58136",
+            "digest": "sha256:0752848b13082f00c045f07646864d76c08c158d8cde597960599406381f7dff",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:74af75be9172c97ad93679c0b7ac271e68e9f6a193ae4acef08526ba4bd80759"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 5,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-0842-7729-a158-90aa3704c890"
+          },
+          "sessionId": "01a21d31-0842-7729-a158-90aa3704c890",
+          "credential": {
+            "taskNodeId": "c5d6d39e-0d23-4b95-bbb0-27dc62fbab24",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-0842-7729-a158-90aa3704c890",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:1fd7fdadbe895b4551fd439eb9d4a93418f0b710edb4d9c7e0de46fdc3e77731",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-0842-7729-a158-90aa3704c890/observation/8f8e1711",
+            "revision": "8f8e1711:sha256:cdfd75a24b39c4e6d4f5eae3e5d2108324febb397c075e295b84cf7a94a58136",
+            "digest": "sha256:0752848b13082f00c045f07646864d76c08c158d8cde597960599406381f7dff",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:74af75be9172c97ad93679c0b7ac271e68e9f6a193ae4acef08526ba4bd80759"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 6,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-0842-7729-a158-90aa3704c890"
+          },
+          "sessionId": "01a21d31-0842-7729-a158-90aa3704c890",
+          "credential": {
+            "taskNodeId": "c5d6d39e-0d23-4b95-bbb0-27dc62fbab24",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-0842-7729-a158-90aa3704c890",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:1fd7fdadbe895b4551fd439eb9d4a93418f0b710edb4d9c7e0de46fdc3e77731",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-0842-7729-a158-90aa3704c890/observation/8f8e1711",
+            "revision": "8f8e1711:sha256:cdfd75a24b39c4e6d4f5eae3e5d2108324febb397c075e295b84cf7a94a58136",
+            "digest": "sha256:0752848b13082f00c045f07646864d76c08c158d8cde597960599406381f7dff",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:74af75be9172c97ad93679c0b7ac271e68e9f6a193ae4acef08526ba4bd80759"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 7,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-0842-7729-a158-90aa3704c890"
+          },
+          "sessionId": "01a21d31-0842-7729-a158-90aa3704c890",
+          "credential": {
+            "taskNodeId": "c5d6d39e-0d23-4b95-bbb0-27dc62fbab24",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-0842-7729-a158-90aa3704c890",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "restore-c06",
+        "revision": 3,
+        "digest": "sha256:d29f9d5a9685d1d3a9867946476b0d84ff0ecc5cca3f27fa0ed01bd5dc4ebf7c",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-0842-7729-a158-90aa3704c890/observation/8f8e1711",
+            "revision": "8f8e1711:sha256:cdfd75a24b39c4e6d4f5eae3e5d2108324febb397c075e295b84cf7a94a58136",
+            "digest": "sha256:0752848b13082f00c045f07646864d76c08c158d8cde597960599406381f7dff",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:74af75be9172c97ad93679c0b7ac271e68e9f6a193ae4acef08526ba4bd80759"
+      },
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/revoked-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/revoked-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/revoked-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/revoked-permission-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/revoked-permission-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-permission",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/revoked-permission-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": "cb28cdf5915b4fabb9e89603af5abe1903ca6451c157539c04aace169c167f26",
+      "originalReceiptIds": [
+        "rcpt_dcbab42a-71a0-496c-8131-31567f355584",
+        "rcpt_7d302ea0-b6b0-4060-a102-8e0905c0860f"
+      ],
+      "evidence": "runtime/sealed-dispatch-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": "b3828ea8ba254b7131b821f2c145596c30114d88ac3f1a6242a7d33191843dd8",
+      "originalReceiptIds": [
+        "rcpt_97ff2495-f8f1-48e1-90a4-4a5f85f7cc57",
+        "rcpt_f4a7751a-d431-4cfe-b243-e7f3808fe114"
+      ],
+      "evidence": "runtime/sealed-dispatch-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": "4a4dcf348f4265c7c9ad90b99c6cc3244a6dc4014803f85ce31a8073a154e2f0",
+      "originalReceiptIds": [
+        "rcpt_3d199794-6562-4704-813f-1a00fb2c3de8",
+        "rcpt_229eea97-7441-4e24-84b2-1fdcfc6e9c80"
+      ],
+      "evidence": "runtime/sealed-dispatch-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "seed-notes-c06",
+        "revision": 1,
+        "digest": "sha256:a7d28adaf559b7c91ba0c7c002f0ba5c5283bca266b358dddbaefcc86f57cae8",
+        "pins": [],
+        "authorityDigest": "sha256:bfe7d4777faba62d38e2f366cce9c8464371a42de3ea400e4af6f0487e66d9cb"
+      },
+      "bundleDigest": "5e45198b8f0f48d18a02b30bb25ec12beaede6d630e898d3a4f7f71108379dee",
+      "originalReceiptIds": [
+        "rcpt_7d7ef683-071c-4c6a-9288-33c3d4029c63",
+        "rcpt_073af00c-a5a0-433c-bdde-0213f31c7ed3"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "seed-notes-c06",
+        "revision": 1,
+        "digest": "sha256:a7d28adaf559b7c91ba0c7c002f0ba5c5283bca266b358dddbaefcc86f57cae8",
+        "pins": [],
+        "authorityDigest": "sha256:bfe7d4777faba62d38e2f366cce9c8464371a42de3ea400e4af6f0487e66d9cb"
+      },
+      "bundleDigest": "91ce90601d987f79bcabe1b85f9913642c3520d97076b0993e883ceae7a17cbb",
+      "originalReceiptIds": [
+        "rcpt_f74f5ea1-dfad-4f3d-a16c-44487a05e8fa",
+        "rcpt_3c9c1692-dea1-483c-92a8-dc5b7adf7f78"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "seed-notes-c06",
+        "revision": 1,
+        "digest": "sha256:a7d28adaf559b7c91ba0c7c002f0ba5c5283bca266b358dddbaefcc86f57cae8",
+        "pins": [],
+        "authorityDigest": "sha256:bfe7d4777faba62d38e2f366cce9c8464371a42de3ea400e4af6f0487e66d9cb"
+      },
+      "bundleDigest": "b0423ba05a9b3baba706d09576889b31becd89e943c941ab8d4a4113298c524b",
+      "originalReceiptIds": [
+        "rcpt_42c2e146-7b54-4da6-9f88-f9805dc3281d",
+        "rcpt_b486c045-2280-4c65-85ab-47f1581da090"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 2,
+        "digest": "sha256:ef1a3e40275185797e2a41807be1eb87812d64650cf7bea8ed09e774d4d9512b",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-4f65-7e49-840b-a4d0fd9cb286/observation/5effc959",
+            "revision": "5effc959:sha256:ac34b73e3e7301be64ee2db19d202f9d56876e5a7cb1803e14e1e4747bf9834f",
+            "digest": "sha256:6b4bd625c8a8f8437ad2c5915a1b865146b6d1f4b934416de4cae7216742699b",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:1a95c4dddc7471a56c783730447ce26dde148081c20a4b3ddffa84f047a8ca2a"
+      },
+      "bundleDigest": "e6c5fc08f9164d597b02ce03e762b5715638fa8439fefa5a0ac810a2ac7ed78e",
+      "originalReceiptIds": [
+        "rcpt_e6e31c73-a048-4146-bb51-657672a2dffb",
+        "rcpt_3e9fdeb0-0f00-4da9-8480-d550f647ddb8"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 4,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 2,
+        "digest": "sha256:ef1a3e40275185797e2a41807be1eb87812d64650cf7bea8ed09e774d4d9512b",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-4f65-7e49-840b-a4d0fd9cb286/observation/5effc959",
+            "revision": "5effc959:sha256:ac34b73e3e7301be64ee2db19d202f9d56876e5a7cb1803e14e1e4747bf9834f",
+            "digest": "sha256:6b4bd625c8a8f8437ad2c5915a1b865146b6d1f4b934416de4cae7216742699b",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:1a95c4dddc7471a56c783730447ce26dde148081c20a4b3ddffa84f047a8ca2a"
+      },
+      "bundleDigest": "9690da94168241783d843c204956d8c3e8f008244373170841dedd1904378f77",
+      "originalReceiptIds": [
+        "rcpt_a00313c7-4200-40c0-9abf-a24a2fa23227",
+        "rcpt_53194e41-647a-45e8-bc0a-73f342880495"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 5,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 3,
+        "digest": "sha256:30601b8afe3444f3094b47f0e9d5350ac18f270a6ac7544772c298bc0f1421f5",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-4f65-7e49-840b-a4d0fd9cb286/observation/5effc959",
+            "revision": "5effc959:sha256:ac34b73e3e7301be64ee2db19d202f9d56876e5a7cb1803e14e1e4747bf9834f",
+            "digest": "sha256:6b4bd625c8a8f8437ad2c5915a1b865146b6d1f4b934416de4cae7216742699b",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:1a95c4dddc7471a56c783730447ce26dde148081c20a4b3ddffa84f047a8ca2a"
+      },
+      "bundleDigest": "957dd42bb7e81002a765cb9817266e49114d62bcd19fccc90bbb382ca5c61f4d",
+      "originalReceiptIds": [
+        "rcpt_eab36d4b-3711-4348-b1ed-707951ed7e28",
+        "rcpt_04e4a6f7-6f26-4f17-87e7-815105c6e71c"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 6,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 3,
+        "digest": "sha256:30601b8afe3444f3094b47f0e9d5350ac18f270a6ac7544772c298bc0f1421f5",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-4f65-7e49-840b-a4d0fd9cb286/observation/5effc959",
+            "revision": "5effc959:sha256:ac34b73e3e7301be64ee2db19d202f9d56876e5a7cb1803e14e1e4747bf9834f",
+            "digest": "sha256:6b4bd625c8a8f8437ad2c5915a1b865146b6d1f4b934416de4cae7216742699b",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:1a95c4dddc7471a56c783730447ce26dde148081c20a4b3ddffa84f047a8ca2a"
+      },
+      "bundleDigest": "281e4b3d17a0a8681d3e1dc2eefe2aa61c3dcabb239b381e14580933dca3d238",
+      "originalReceiptIds": [
+        "rcpt_f1227949-4627-4d8b-a2f6-be366173f3df",
+        "rcpt_b4d62d54-b423-46bb-9624-b0e120de0058"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "attemptIndex": 0,
+      "modelCallIndex": 7,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-4f65-7e49-840b-a4d0fd9cb286"
+          },
+          "sessionId": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+          "credential": {
+            "taskNodeId": "ac815900-68d8-4057-8cf8-f0efc52966cd",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-4f65-7e49-840b-a4d0fd9cb286",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "restore-c06",
+        "revision": 4,
+        "digest": "sha256:8cfc25e1585ab7d8a7d9e72ddb9fb0cff1e202e65ee4985a1078f79e81254a3a",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-4f65-7e49-840b-a4d0fd9cb286/observation/5effc959",
+            "revision": "5effc959:sha256:ac34b73e3e7301be64ee2db19d202f9d56876e5a7cb1803e14e1e4747bf9834f",
+            "digest": "sha256:6b4bd625c8a8f8437ad2c5915a1b865146b6d1f4b934416de4cae7216742699b",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:1a95c4dddc7471a56c783730447ce26dde148081c20a4b3ddffa84f047a8ca2a"
+      },
+      "bundleDigest": "391466b31966f76613939c782021adb98deb824fe310c83c2311790fcccc3eb6",
+      "originalReceiptIds": [
+        "rcpt_8d557997-a143-4007-8397-e76acbde2462",
+        "rcpt_bf85f1b4-3b16-4ce2-815a-793db6503b6d"
+      ],
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": "abd70c384750370cc92a19e5bfeaa484d2ce0ed2ddd8b4caa455966519e9dd53",
+      "originalReceiptIds": [
+        "rcpt_cbd1628b-f270-4851-b151-b6c8ed8cfc6e",
+        "rcpt_837dd6fa-7a4f-4aaa-a137-50b2fe9d5af0"
+      ],
+      "evidence": "runtime/sealed-late-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": "8cd61ac8a299112cde6a0a24e4748a519ab4cfc2724aa13f8b9eb6367912a3de",
+      "originalReceiptIds": [
+        "rcpt_fe3beb23-a02e-48e7-a64f-042cec1f4757",
+        "rcpt_ff6d29e4-d298-4bfb-b2b2-de433a5a4285"
+      ],
+      "evidence": "runtime/sealed-late-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": "6d618f2cc7db48f383b08bcce75ae3c93aa5e16ef8af54ce6ae97d05145d51c7",
+      "originalReceiptIds": [
+        "rcpt_eb175a86-e243-4af9-83ba-64687679d9a8",
+        "rcpt_a8257b91-0053-47b2-8d45-4175aed7d4ee"
+      ],
+      "evidence": "runtime/sealed-late-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": "aa3b54702af8073c1a5a80250def57e234c1e8eadfaa9c8ff6ed9ee3fca3fd18",
+      "originalReceiptIds": [
+        "rcpt_ad235d4a-2cdf-4962-80cc-e71765688435",
+        "rcpt_3380292d-dc70-488c-baeb-fc61d3e8604e"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": "f88248c2de4ef0fee838311f2fd9e8af9231987c0431e34adebfcdc99217525e",
+      "originalReceiptIds": [
+        "rcpt_4c156ecf-edcf-4699-a834-e4c8a7badc08",
+        "rcpt_5ecc4418-5a44-46f5-8653-2d076953c9b3"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": "feff8434ca1db3adf287d913789c2c32199761dcaebe12cd143e9ae31d1d1ffd",
+      "originalReceiptIds": [
+        "rcpt_20c57235-97cf-436f-877d-811617061160",
+        "rcpt_80687d1d-3369-48f1-bc05-2a540f6afbd4"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 3,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-190d-7ff5-bcef-2acfb8ed810d"
+          },
+          "sessionId": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+          "credential": {
+            "taskNodeId": "61735226-e2bb-44ff-ac04-15f0c6cdbc20",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:415a97d03d7cc811043c6d50562d68580720fdd391642db3ce8d4c9227000f22",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-190d-7ff5-bcef-2acfb8ed810d/observation/5bceedeb",
+            "revision": "5bceedeb:sha256:2f6d9639e51b7e4b330dadab889c911316dfb483bb37a68d227ff1ea43784d2d",
+            "digest": "sha256:3dda94ed75f6e9588834332f64aa0d5b4b9d6bfeff8fcc70fb817f22b16114bc",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:a42f8ac5655459050605fdc71d02bc407f68ac60166e6677f3834453bb74e25f"
+      },
+      "bundleDigest": "fc28d5eba0c25243104aba28498a5c900ecd6c1e056f49b9bf3d67cb871b870d",
+      "originalReceiptIds": [
+        "rcpt_a13c1cf3-1251-406f-9adc-1cc7f51b7d1c",
+        "rcpt_ca8d25db-510e-4b9c-be8f-3840bb8cbf9a"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 4,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-190d-7ff5-bcef-2acfb8ed810d"
+          },
+          "sessionId": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+          "credential": {
+            "taskNodeId": "61735226-e2bb-44ff-ac04-15f0c6cdbc20",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 1,
+        "digest": "sha256:415a97d03d7cc811043c6d50562d68580720fdd391642db3ce8d4c9227000f22",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-190d-7ff5-bcef-2acfb8ed810d/observation/5bceedeb",
+            "revision": "5bceedeb:sha256:2f6d9639e51b7e4b330dadab889c911316dfb483bb37a68d227ff1ea43784d2d",
+            "digest": "sha256:3dda94ed75f6e9588834332f64aa0d5b4b9d6bfeff8fcc70fb817f22b16114bc",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:a42f8ac5655459050605fdc71d02bc407f68ac60166e6677f3834453bb74e25f"
+      },
+      "bundleDigest": "42f09fdea292fe36ad3ac46629df1fdeffb7fcce4641dd735522abc0d4c13486",
+      "originalReceiptIds": [
+        "rcpt_219f58df-99a1-4135-99f6-7fe475a6505b",
+        "rcpt_2f71119a-fce9-429e-8778-0d4f979ec659"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 5,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-190d-7ff5-bcef-2acfb8ed810d"
+          },
+          "sessionId": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+          "credential": {
+            "taskNodeId": "61735226-e2bb-44ff-ac04-15f0c6cdbc20",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:3e7f102902b05a8a0a499da4ce2f85add4944acc158a6bdebbf4eb2949430445",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-190d-7ff5-bcef-2acfb8ed810d/observation/5bceedeb",
+            "revision": "5bceedeb:sha256:2f6d9639e51b7e4b330dadab889c911316dfb483bb37a68d227ff1ea43784d2d",
+            "digest": "sha256:3dda94ed75f6e9588834332f64aa0d5b4b9d6bfeff8fcc70fb817f22b16114bc",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:a42f8ac5655459050605fdc71d02bc407f68ac60166e6677f3834453bb74e25f"
+      },
+      "bundleDigest": "4e12ebd9e2ef8677ef33324140271f9b4a09fab8d846c3d8e3b0947da201256b",
+      "originalReceiptIds": [
+        "rcpt_56427987-272b-4bc4-8d62-85c16160f16a",
+        "rcpt_fa04c1df-6e23-4903-842e-a3900b4caa61"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 6,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-190d-7ff5-bcef-2acfb8ed810d"
+          },
+          "sessionId": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+          "credential": {
+            "taskNodeId": "61735226-e2bb-44ff-ac04-15f0c6cdbc20",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 2,
+        "digest": "sha256:3e7f102902b05a8a0a499da4ce2f85add4944acc158a6bdebbf4eb2949430445",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-190d-7ff5-bcef-2acfb8ed810d/observation/5bceedeb",
+            "revision": "5bceedeb:sha256:2f6d9639e51b7e4b330dadab889c911316dfb483bb37a68d227ff1ea43784d2d",
+            "digest": "sha256:3dda94ed75f6e9588834332f64aa0d5b4b9d6bfeff8fcc70fb817f22b16114bc",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:a42f8ac5655459050605fdc71d02bc407f68ac60166e6677f3834453bb74e25f"
+      },
+      "bundleDigest": "d267d84fb5e95a9f60c3894118e31de61c3f8acb4ffda96421d30952f441566f",
+      "originalReceiptIds": [
+        "rcpt_d84c5e0d-ddd8-48e0-8fb5-ffb099e7ae52",
+        "rcpt_f0947448-f87a-47ac-ae22-370fb6e5a735"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "attemptIndex": 0,
+      "modelCallIndex": 7,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-190d-7ff5-bcef-2acfb8ed810d"
+          },
+          "sessionId": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+          "credential": {
+            "taskNodeId": "61735226-e2bb-44ff-ac04-15f0c6cdbc20",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-190d-7ff5-bcef-2acfb8ed810d",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "restore-c06",
+        "revision": 3,
+        "digest": "sha256:cb512c9246c0699de19bd7cce84ccde4375b848589326f5b2dbcfc1baa265535",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-190d-7ff5-bcef-2acfb8ed810d/observation/5bceedeb",
+            "revision": "5bceedeb:sha256:2f6d9639e51b7e4b330dadab889c911316dfb483bb37a68d227ff1ea43784d2d",
+            "digest": "sha256:3dda94ed75f6e9588834332f64aa0d5b4b9d6bfeff8fcc70fb817f22b16114bc",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:a42f8ac5655459050605fdc71d02bc407f68ac60166e6677f3834453bb74e25f"
+      },
+      "bundleDigest": "2204733febed2446ddf4dc962d6367440a700fc3373258070b8adbb61a4bf524",
+      "originalReceiptIds": [
+        "rcpt_8b5f578b-597c-43f8-afbf-0e1bd47399ac",
+        "rcpt_a303b676-a100-4c3e-a359-737e3db8553d"
+      ],
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 0,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "seed-notes-c06",
+        "revision": 1,
+        "digest": "sha256:9534deea975ea146a1ac1b96b739c315668486d136da5f084880e9d9660e7f25",
+        "pins": [],
+        "authorityDigest": "sha256:77a6f7d846019dfc8903c50890f368785864747937ac3d79ddcce2cee01b0a90"
+      },
+      "bundleDigest": "4e4156ac2c6f455294fd12b6d16ec7f54c381fcb1668a0ca9c0f3e1bcb0afd8f",
+      "originalReceiptIds": [
+        "rcpt_ac858592-d7af-4832-a459-143b6328dbc7",
+        "rcpt_80acd818-f2cb-4129-a911-190205bfb223"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 1,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "seed-notes-c06",
+        "revision": 1,
+        "digest": "sha256:9534deea975ea146a1ac1b96b739c315668486d136da5f084880e9d9660e7f25",
+        "pins": [],
+        "authorityDigest": "sha256:77a6f7d846019dfc8903c50890f368785864747937ac3d79ddcce2cee01b0a90"
+      },
+      "bundleDigest": "e3172710563eb4c0d8a3ff7e057cb46fc23c0f840f86cf918c8b8cc1983d0134",
+      "originalReceiptIds": [
+        "rcpt_8c79fd4b-7daf-4e24-a344-5c496d3f2c22",
+        "rcpt_6c2e20ff-c890-4dd0-bf90-90297dcfd5c6"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 2,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "seed-notes-c06",
+        "revision": 1,
+        "digest": "sha256:9534deea975ea146a1ac1b96b739c315668486d136da5f084880e9d9660e7f25",
+        "pins": [],
+        "authorityDigest": "sha256:77a6f7d846019dfc8903c50890f368785864747937ac3d79ddcce2cee01b0a90"
+      },
+      "bundleDigest": "946761fcaa357325b4d76aeed37b6a268b3f953e0554fd36f11f4d8d4908c7fa",
+      "originalReceiptIds": [
+        "rcpt_6efdd78a-cd8e-4f74-a3c9-94c3dc72d86c",
+        "rcpt_5928266b-03ca-4210-b4a1-a50361615bd0"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 3,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 2,
+        "digest": "sha256:851cb92e0e15ac445823578f424af21534fa03f09d7aa6a33417db291ef9cea2",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-6615-71d4-9a73-c3228504ee8e/observation/91cfe1f5",
+            "revision": "91cfe1f5:sha256:99878b33f7e415141c5d673ed4929a67e39e958fa5768d9dabbd7260a93f9023",
+            "digest": "sha256:04bae9dead1523039a6f10424f9d5ae5374a589d376b793edd4b7915f6f5570c",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:689867933cb5dc8b8acb28983e190ebf5ff01825a65072725379928c51a8c631"
+      },
+      "bundleDigest": "268d499a2185da270d029d0dcdc17a690b46f153c8520c4f0ca7d071664c8411",
+      "originalReceiptIds": [
+        "rcpt_65b51dd8-35d0-4f83-a5b8-e61ee02ce248",
+        "rcpt_5e1792d5-f60a-487b-b282-cc08ab47afec"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 4,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "condense-c06",
+        "revision": 2,
+        "digest": "sha256:851cb92e0e15ac445823578f424af21534fa03f09d7aa6a33417db291ef9cea2",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-6615-71d4-9a73-c3228504ee8e/observation/91cfe1f5",
+            "revision": "91cfe1f5:sha256:99878b33f7e415141c5d673ed4929a67e39e958fa5768d9dabbd7260a93f9023",
+            "digest": "sha256:04bae9dead1523039a6f10424f9d5ae5374a589d376b793edd4b7915f6f5570c",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:689867933cb5dc8b8acb28983e190ebf5ff01825a65072725379928c51a8c631"
+      },
+      "bundleDigest": "5b9b3ce60219c60348e9480969c1bbe71085b15309bb31b04f6a4e5868a21c28",
+      "originalReceiptIds": [
+        "rcpt_53996b12-94b7-491a-8efb-358e1448e34f",
+        "rcpt_745a9e09-341a-4cfa-add1-6914335b462a"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 5,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 3,
+        "digest": "sha256:98c3b25ad19d73fb4ba1279384744e23076b4d7108c24a404c99d8d7766b8008",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-6615-71d4-9a73-c3228504ee8e/observation/91cfe1f5",
+            "revision": "91cfe1f5:sha256:99878b33f7e415141c5d673ed4929a67e39e958fa5768d9dabbd7260a93f9023",
+            "digest": "sha256:04bae9dead1523039a6f10424f9d5ae5374a589d376b793edd4b7915f6f5570c",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:689867933cb5dc8b8acb28983e190ebf5ff01825a65072725379928c51a8c631"
+      },
+      "bundleDigest": "35f5fa24859ba00c9caae9c6e55b5cc74c23adbef6c87c47414f0f12e1d374a6",
+      "originalReceiptIds": [
+        "rcpt_105b7441-63a4-41b8-87c8-99a32a935bed",
+        "rcpt_d1edcd0f-69c0-4e46-b3c2-90e02d5f6d07"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 6,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "offload-c06",
+        "revision": 3,
+        "digest": "sha256:98c3b25ad19d73fb4ba1279384744e23076b4d7108c24a404c99d8d7766b8008",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-6615-71d4-9a73-c3228504ee8e/observation/91cfe1f5",
+            "revision": "91cfe1f5:sha256:99878b33f7e415141c5d673ed4929a67e39e958fa5768d9dabbd7260a93f9023",
+            "digest": "sha256:04bae9dead1523039a6f10424f9d5ae5374a589d376b793edd4b7915f6f5570c",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:689867933cb5dc8b8acb28983e190ebf5ff01825a65072725379928c51a8c631"
+      },
+      "bundleDigest": "1607259f5cd53b943070d346c64b1217d9829e4cd6bb969826303cd030bd6326",
+      "originalReceiptIds": [
+        "rcpt_24b33fdc-9df8-4225-95f8-fb1343baf352",
+        "rcpt_510ca757-b8fa-4c0b-9bf5-f0be7e21de2b"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "attemptIndex": 1,
+      "modelCallIndex": 7,
+      "binding": {
+        "identity": {
+          "scope": {
+            "workspaceId": "ws-c06-http",
+            "projectId": "ws-c06-http",
+            "sessionKey": "agent:main:c06-http",
+            "sessionGeneration": "01a21d31-6615-71d4-9a73-c3228504ee8e"
+          },
+          "sessionId": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+          "credential": {
+            "taskNodeId": "60ed4ddc-c408-43b7-958a-7255b28eb90b",
+            "sessionKey": "agent:main:c06-http",
+            "generation": "01a21d31-6615-71d4-9a73-c3228504ee8e",
+            "epoch": 1
+          },
+          "taskRevision": 1
+        },
+        "operationId": "restore-c06",
+        "revision": 4,
+        "digest": "sha256:1768cbeb8729f2d49237a22ff2b502fb0f1929208c71335525f2a1029d7bd955",
+        "pins": [
+          {
+            "itemId": "ctx:01a21d31-6615-71d4-9a73-c3228504ee8e/observation/91cfe1f5",
+            "revision": "91cfe1f5:sha256:99878b33f7e415141c5d673ed4929a67e39e958fa5768d9dabbd7260a93f9023",
+            "digest": "sha256:04bae9dead1523039a6f10424f9d5ae5374a589d376b793edd4b7915f6f5570c",
+            "offset": 0,
+            "length": 655
+          }
+        ],
+        "authorityDigest": "sha256:689867933cb5dc8b8acb28983e190ebf5ff01825a65072725379928c51a8c631"
+      },
+      "bundleDigest": "3b795a2106fb9957346d6f8d38cfb2d5c8d9170db40ac0234e648f750aa08108",
+      "originalReceiptIds": [
+        "rcpt_ff7834ed-0af5-4a86-b2d1-16a31d5af0b1",
+        "rcpt_3f44c4c3-349b-4326-b876-4d3d924a7cbc"
+      ],
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/task-revision-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/task-revision-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/task-revision-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "wire-budget",
+      "attemptIndex": 0,
+      "modelCallIndex": 0,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/wire-budget-runtime-http.json"
+    },
+    {
+      "scenario": "wire-budget",
+      "attemptIndex": 0,
+      "modelCallIndex": 1,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/wire-budget-runtime-http.json"
+    },
+    {
+      "scenario": "wire-budget",
+      "attemptIndex": 0,
+      "modelCallIndex": 2,
+      "binding": null,
+      "bundleDigest": null,
+      "originalReceiptIds": [],
+      "evidence": "runtime/wire-budget-runtime-http.json"
+    }
+  ]
+}

@@ -1,0 +1,297 @@
+{
+  "schema": "AutonomyEffectiveApplicationReceipts/v1",
+  "driven_by": "agent",
+  "actor": "codex/autonomy-c11-01a22829",
+  "nodeId": "TF-1012",
+  "parentNodeId": "TF-0967",
+  "spec": "harness/specs/tasks/autonomy-context-c11.md",
+  "branch": "codex/autonomy-context-c11-20261130",
+  "baseCommit": "3e7683e200640b59a2804cf6d993d78d91e52096",
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "receiptCount": 3,
+  "receipts": [
+    {
+      "scenario": "orchestrator-opaque-message-replacement-blocked",
+      "messageReplacementBlocked": true,
+      "receipt": {
+        "schemaVersion": "ContextBackendApplicationReceipt/v1",
+        "backend": "opaque-cli",
+        "backendClass": "opaque",
+        "provider": "vendor",
+        "model": "vendor-1",
+        "capabilityGeneration": null,
+        "generationState": "effective",
+        "compactionOwner": "unknown",
+        "dualCompactionPrevented": false,
+        "nativeCapabilitySource": "none",
+        "contextEngine": {
+          "configuredId": "legacy",
+          "effectiveId": "legacy",
+          "owner": "core",
+          "quarantined": false,
+          "quarantineReason": null,
+          "fallbackApplied": false,
+          "permissionExpanded": false
+        },
+        "multimodal": {
+          "hasMultimodal": false,
+          "kinds": [],
+          "blockCount": 0,
+          "reservedTokens": 0,
+          "budgetRecomputed": false,
+          "digest": "sha256:9c7d54b0bf7a9369d8594201c7b11955514343809d09fbec33966c1fd9794015"
+        },
+        "budget": {
+          "baseContextTokens": null,
+          "availablePromptTokens": null,
+          "reservedMultimodalTokens": 0,
+          "recomputed": false,
+          "recomputeReasons": [],
+          "status": "unverified"
+        },
+        "projectionStatus": "not-projected",
+        "wireStatus": "unsupported",
+        "usageStatus": "unknown",
+        "appliedOnWire": null,
+        "tokens": null,
+        "costUsd": null,
+        "ignoredOperations": [
+          {
+            "operation": "multimodal-text-compaction",
+            "status": "ignored",
+            "owner": "opaque-cli",
+            "reason": "no-multimodal-attachments-in-turn"
+          }
+        ],
+        "unsupportedOperations": [
+          {
+            "operation": "working-view",
+            "status": "unsupported",
+            "owner": "opaque-cli",
+            "reason": "opaque-or-unknown-backend-cannot-edit-provider-request"
+          },
+          {
+            "operation": "message-replacement",
+            "status": "unsupported",
+            "owner": "opaque-cli",
+            "reason": "backend-lacks-assemble-before-prompt-capability"
+          },
+          {
+            "operation": "native-memory",
+            "status": "unsupported",
+            "owner": null,
+            "reason": "native-capability-not-declared-never-inferred-from-model-name"
+          },
+          {
+            "operation": "native-context-gating",
+            "status": "unsupported",
+            "owner": null,
+            "reason": "native-capability-not-declared-never-inferred-from-model-name"
+          },
+          {
+            "operation": "context-engine-assemble",
+            "status": "unsupported",
+            "owner": "legacy",
+            "reason": "host-lacks-assemble-before-prompt-capability"
+          },
+          {
+            "operation": "wire-observation",
+            "status": "unsupported",
+            "owner": "opaque-cli",
+            "reason": "backend-does-not-expose-wire-payload"
+          }
+        ],
+        "policyRollback": false
+      }
+    },
+    {
+      "scenario": "harness-native-multimodal-recomputed-budget-missing-wire-usage",
+      "inputTokenBudget": 16000,
+      "multimodalReservedTokens": 2560,
+      "effectiveAssembleBudget": 13440,
+      "receipt": {
+        "schemaVersion": "ContextBackendApplicationReceipt/v1",
+        "backend": "codex",
+        "backendClass": "native-compaction",
+        "provider": "openai",
+        "model": "gpt-5.4",
+        "capabilityGeneration": "gen-1",
+        "generationState": "effective",
+        "compactionOwner": "native-backend",
+        "dualCompactionPrevented": true,
+        "nativeCapabilitySource": "registered-harness",
+        "contextEngine": {
+          "configuredId": "native-view",
+          "effectiveId": "native-view",
+          "owner": "unknown",
+          "quarantined": false,
+          "quarantineReason": null,
+          "fallbackApplied": false,
+          "permissionExpanded": false
+        },
+        "multimodal": {
+          "hasMultimodal": true,
+          "kinds": [
+            "document",
+            "image"
+          ],
+          "blockCount": 2,
+          "reservedTokens": 2560,
+          "budgetRecomputed": true,
+          "digest": "sha256:6bf7896dabfa54cd4c1132ce2bfbd2baa41bbdd1aedd53b710629f88c2731c04"
+        },
+        "budget": {
+          "baseContextTokens": 16000,
+          "availablePromptTokens": 13440,
+          "reservedMultimodalTokens": 2560,
+          "recomputed": true,
+          "recomputeReasons": [
+            "multimodal-material"
+          ],
+          "status": "effective"
+        },
+        "projectionStatus": "projected",
+        "wireStatus": "missing",
+        "usageStatus": "unknown",
+        "appliedOnWire": null,
+        "tokens": null,
+        "costUsd": null,
+        "ignoredOperations": [
+          {
+            "operation": "host-auto-compaction",
+            "status": "ignored",
+            "owner": "codex",
+            "reason": "native-backend-owns-compaction-no-dual-owner"
+          },
+          {
+            "operation": "context-engine-maintain",
+            "status": "ignored",
+            "owner": "native-view",
+            "reason": "native-backend-owns-compaction-maintenance-deferred"
+          }
+        ],
+        "unsupportedOperations": [
+          {
+            "operation": "working-view",
+            "status": "unsupported",
+            "owner": "codex",
+            "reason": "native-owner-does-not-accept-host-working-view-edits"
+          },
+          {
+            "operation": "message-replacement",
+            "status": "unsupported",
+            "owner": "codex",
+            "reason": "backend-does-not-support-host-message-replacement"
+          },
+          {
+            "operation": "native-memory",
+            "status": "unsupported",
+            "owner": null,
+            "reason": "native-capability-not-declared-never-inferred-from-model-name"
+          },
+          {
+            "operation": "native-context-gating",
+            "status": "unsupported",
+            "owner": null,
+            "reason": "native-capability-not-declared-never-inferred-from-model-name"
+          },
+          {
+            "operation": "multimodal-text-compaction",
+            "status": "unsupported",
+            "owner": "codex",
+            "reason": "multimodal-attachments-preserve-binary-blocks"
+          }
+        ],
+        "policyRollback": false
+      }
+    },
+    {
+      "scenario": "per-backend-policy-rollback-preserves-native-capabilities",
+      "nativeContextPreserved": true,
+      "receipt": {
+        "schemaVersion": "ContextBackendApplicationReceipt/v1",
+        "backend": "opaque-cli",
+        "backendClass": "opaque",
+        "provider": null,
+        "model": null,
+        "capabilityGeneration": null,
+        "generationState": "unverified",
+        "compactionOwner": "unknown",
+        "dualCompactionPrevented": false,
+        "nativeCapabilitySource": "explicit-declaration",
+        "contextEngine": {
+          "configuredId": "legacy",
+          "effectiveId": "legacy",
+          "owner": "core",
+          "quarantined": false,
+          "quarantineReason": null,
+          "fallbackApplied": false,
+          "permissionExpanded": false
+        },
+        "multimodal": {
+          "hasMultimodal": false,
+          "kinds": [],
+          "blockCount": 0,
+          "reservedTokens": 0,
+          "budgetRecomputed": false,
+          "digest": "sha256:9c7d54b0bf7a9369d8594201c7b11955514343809d09fbec33966c1fd9794015"
+        },
+        "budget": {
+          "baseContextTokens": null,
+          "availablePromptTokens": null,
+          "reservedMultimodalTokens": 0,
+          "recomputed": false,
+          "recomputeReasons": [],
+          "status": "unverified"
+        },
+        "projectionStatus": "not-projected",
+        "wireStatus": "unsupported",
+        "usageStatus": "unknown",
+        "appliedOnWire": null,
+        "tokens": null,
+        "costUsd": null,
+        "ignoredOperations": [
+          {
+            "operation": "working-view",
+            "status": "ignored",
+            "owner": "opaque-cli",
+            "reason": "backend-context-policy-disabled-rollback"
+          },
+          {
+            "operation": "multimodal-text-compaction",
+            "status": "ignored",
+            "owner": "opaque-cli",
+            "reason": "no-multimodal-attachments-in-turn"
+          }
+        ],
+        "unsupportedOperations": [
+          {
+            "operation": "message-replacement",
+            "status": "unsupported",
+            "owner": "opaque-cli",
+            "reason": "backend-lacks-assemble-before-prompt-capability"
+          },
+          {
+            "operation": "native-context-gating",
+            "status": "unsupported",
+            "owner": null,
+            "reason": "native-capability-not-declared-never-inferred-from-model-name"
+          },
+          {
+            "operation": "context-engine-assemble",
+            "status": "unsupported",
+            "owner": "legacy",
+            "reason": "host-lacks-assemble-before-prompt-capability"
+          },
+          {
+            "operation": "wire-observation",
+            "status": "unsupported",
+            "owner": "opaque-cli",
+            "reason": "backend-does-not-expose-wire-payload"
+          }
+        ],
+        "policyRollback": true
+      }
+    }
+  ]
+}

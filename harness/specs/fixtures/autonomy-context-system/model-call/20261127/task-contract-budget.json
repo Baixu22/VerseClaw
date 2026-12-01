@@ -1,0 +1,1373 @@
+{
+  "schema": "ContextTaskContractBudget/v1",
+  "driven_by": "agent",
+  "actor": "codex/context-relay-01a21bcc",
+  "candidateSourceCommit": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+  "calls": [
+    {
+      "scenario": "kill-switch",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "kill-switch",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "kill-switch",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 3,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 8769,
+          "wireInputTokenUpperBound": 6699,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 4,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 12020,
+          "wireInputTokenUpperBound": 8477,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 5,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 14445,
+          "wireInputTokenUpperBound": 10137,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 6,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 18982,
+          "wireInputTokenUpperBound": 12647,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "omitted-summary",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "omitted-summary",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "omitted-summary",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 3,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 8773,
+          "wireInputTokenUpperBound": 6701,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 4,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 12024,
+          "wireInputTokenUpperBound": 8479,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 5,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 14453,
+          "wireInputTokenUpperBound": 10141,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 6,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 18990,
+          "wireInputTokenUpperBound": 12651,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 7,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 20521,
+          "wireInputTokenUpperBound": 13358,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "pilot-disabled",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "pilot-disabled",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "pilot-disabled",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 3,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 8705,
+          "wireInputTokenUpperBound": 6667,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 4,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 603,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 11956,
+          "wireInputTokenUpperBound": 8445,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 5,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 14317,
+          "wireInputTokenUpperBound": 10073,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 6,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 18854,
+          "wireInputTokenUpperBound": 12583,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 7,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 1421,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 20317,
+          "wireInputTokenUpperBound": 13256,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "revoked-permission",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "revoked-permission",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "revoked-permission",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 272,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1269,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 4158,
+          "wireInputTokenUpperBound": 4069,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 272,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1269,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 4812,
+          "wireInputTokenUpperBound": 4336,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 272,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1269,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 6893,
+          "wireInputTokenUpperBound": 5449,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 3,
+      "coverage": {
+        "managedChars": 1002,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1999,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 9229,
+          "wireInputTokenUpperBound": 7074,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 4,
+      "coverage": {
+        "managedChars": 1002,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1999,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 12590,
+          "wireInputTokenUpperBound": 8913,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 5,
+      "coverage": {
+        "managedChars": 2091,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 3088,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 15027,
+          "wireInputTokenUpperBound": 10579,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 6,
+      "coverage": {
+        "managedChars": 2091,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 3088,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 19674,
+          "wireInputTokenUpperBound": 13150,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 7,
+      "coverage": {
+        "managedChars": 2363,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 3360,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 21213,
+          "wireInputTokenUpperBound": 13861,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 997,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": []
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 3,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1456,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 8733,
+          "wireInputTokenUpperBound": 6679,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 4,
+      "coverage": {
+        "managedChars": 459,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1456,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 11984,
+          "wireInputTokenUpperBound": 8457,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 5,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 2274,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 14373,
+          "wireInputTokenUpperBound": 10099,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 6,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 2274,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 18910,
+          "wireInputTokenUpperBound": 12609,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 7,
+      "coverage": {
+        "managedChars": 1277,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 2274,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 20401,
+          "wireInputTokenUpperBound": 13296,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 272,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1269,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 4158,
+          "wireInputTokenUpperBound": 4069,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 272,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1269,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 4812,
+          "wireInputTokenUpperBound": 4336,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 272,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1269,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 6893,
+          "wireInputTokenUpperBound": 5449,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 3,
+      "coverage": {
+        "managedChars": 1002,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1999,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 9229,
+          "wireInputTokenUpperBound": 7074,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 4,
+      "coverage": {
+        "managedChars": 1002,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 1999,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 12590,
+          "wireInputTokenUpperBound": 8913,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 5,
+      "coverage": {
+        "managedChars": 2091,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 3088,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 15027,
+          "wireInputTokenUpperBound": 10579,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 6,
+      "coverage": {
+        "managedChars": 2091,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 3088,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 19674,
+          "wireInputTokenUpperBound": 13150,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 7,
+      "coverage": {
+        "managedChars": 2363,
+        "postOrchestratorChars": 853,
+        "totalPromptChars": 3360,
+        "basePromptChars": 144,
+        "unaccountedChars": 0,
+        "overaccountedChars": 0,
+        "unbudgeted": false
+      },
+      "observations": [
+        {
+          "inputTokenUpperBound": 21213,
+          "wireInputTokenUpperBound": 13861,
+          "outputTokens": 256,
+          "usage": "unknown"
+        }
+      ]
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "wire-budget",
+      "modelCallIndex": 0,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "wire-budget",
+      "modelCallIndex": 1,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    },
+    {
+      "scenario": "wire-budget",
+      "modelCallIndex": 2,
+      "coverage": {
+        "managedChars": 0,
+        "postOrchestratorChars": 0,
+        "totalPromptChars": 144,
+        "basePromptChars": 0,
+        "unaccountedChars": 144,
+        "overaccountedChars": 0,
+        "unbudgeted": true
+      },
+      "observations": []
+    }
+  ]
+}

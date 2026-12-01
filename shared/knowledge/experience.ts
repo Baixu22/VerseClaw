@@ -3,6 +3,14 @@ import { getMemorySourceOwner } from './memory.js';
 
 /** ExperienceRef/v1 uses the canonical owner pin and its content version. */
 export type ExperienceRefV1 = SourceRefV2 & { domain: 'experience'; authorityId: 'sekb' };
+export type ExperienceRequestScope = {
+  taskId: string;
+  runId: string;
+  sessionId: string;
+  checkpointId: string;
+  attemptId: string;
+  requestId: string;
+};
 export type ExperienceCandidate = {
   principle_id: string; title: string; condition: string; action: string; reason: string;
   retrieval_count: number; sourceRef: ExperienceRefV1; content: string; snapshot: OwnerReadSnapshotV1;

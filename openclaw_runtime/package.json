@@ -1077,6 +1077,10 @@
       "types": "./src/plugin-sdk/keyed-async-queue.ts",
       "default": "./src/plugin-sdk/keyed-async-queue.ts"
     },
+    "./plugin-sdk/knowledge-retrieval": {
+      "types": "./src/plugin-sdk/knowledge-retrieval.ts",
+      "default": "./src/plugin-sdk/knowledge-retrieval.ts"
+    },
     "./plugin-sdk/qa-runner-runtime": {
       "types": "./src/plugin-sdk/qa-runner-runtime.ts",
       "default": "./src/plugin-sdk/qa-runner-runtime.ts"
@@ -1148,6 +1152,10 @@
     "./plugin-sdk/memory-host-core": {
       "types": "./src/plugin-sdk/memory-host-core.ts",
       "default": "./src/plugin-sdk/memory-host-core.ts"
+    },
+    "./plugin-sdk/knowledge-retrieval": {
+      "types": "./src/plugin-sdk/knowledge-retrieval.ts",
+      "default": "./src/plugin-sdk/knowledge-retrieval.ts"
     },
     "./plugin-sdk/memory-host-events": {
       "types": "./src/plugin-sdk/memory-host-events.ts",

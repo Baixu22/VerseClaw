@@ -6,6 +6,22 @@ import {
 } from '../../openclaw_runtime/src/agents/provider-payload-cache-shape';
 
 describe('DeepSeek prompt cache runtime helpers', () => {
+  it.each([
+    { prompt_tokens: 1051, prompt_cache_hit_tokens: 130, prompt_cache_miss_tokens: 921, prompt_tokens_details: { cached_tokens: 130 } },
+    { prompt_tokens: 1051, prompt_tokens_details: { cached_tokens: 130 } },
+    { input_tokens: 1051, input_tokens_details: { cached_tokens: 130 } },
+  ])('keeps OpenAI-compatible cache usage ahead of zero-filled compatibility fields: %j', prompt => {
+    expect(normalizeUsage({ ...prompt, cache_read_input_tokens: 0, cached_tokens: 0,
+      cache_creation_input_tokens: 0, completion_tokens: 151, total_tokens: 1202,
+    })).toMatchObject({ input: 921, output: 151, cacheRead: 130, cacheWrite: 0, total: 1202 });
+  });
+
+  it('preserves normalized and Anthropic-exclusive input accounting', () => {
+    expect(normalizeUsage({ input: 921, output: 151, cacheRead: 130, total: 1202 }))
+      .toMatchObject({ input: 921, output: 151, cacheRead: 130, total: 1202 });
+    expect(normalizeUsage({ input_tokens: 921, output_tokens: 151, cache_read_input_tokens: 130 }))
+      .toMatchObject({ input: 921, output: 151, cacheRead: 130 });
+  });
   it('normalizes DeepSeek top-level prompt cache hit and miss tokens', () => {
     expect(normalizeUsage({
       prompt_tokens: 20_100,

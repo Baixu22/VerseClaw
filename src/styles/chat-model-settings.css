@@ -98,6 +98,8 @@
 }
 
 .chat-model-settings-slider .effort-preview-input {
+  top: -6px;
+  height: 44px;
   pointer-events: auto;
 }
 
@@ -108,6 +110,9 @@
   font-weight: 500;
   line-height: 16px;
   letter-spacing: -0.005em;
+  border: 1px solid var(--color-chat-tray-border);
+  background: var(--color-chat-menu);
+  box-shadow: var(--shadow-xl-spread);
 }
 
 .chat-model-settings-slider .effort-preview-label {

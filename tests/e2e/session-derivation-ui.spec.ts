@@ -41,6 +41,8 @@ test('question fork keeps its source draft and handoff submits one reviewed firs
     await expect(page.getByTestId('chat-composer-input')).toHaveValue('A new question held as a draft');
     await openSessionNavigation(page);
     await expect(page.getByTestId('session-family-source')).toBeVisible();
+    await expect(page.getByTestId('session-family-explanation')).toHaveText('Session links track conversation ancestry; Git branches and worktrees are separate.');
+    await expect(page.getByTestId('session-family-source')).toContainText('Conversation fork');
     const listed = await rpc<{ sessions: Array<{ key: string; parentSessionKey?: string; forkedFromParent?: boolean }> }>('sessions.list', {});
     const fork = listed.sessions.find((session) => session.parentSessionKey === project.sessionKey && session.forkedFromParent);
     expect(fork).toBeTruthy();

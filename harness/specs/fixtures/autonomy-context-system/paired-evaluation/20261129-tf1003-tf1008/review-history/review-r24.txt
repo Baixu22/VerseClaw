@@ -1,0 +1,7 @@
+autoreview findings: 1
+[P2] [P2] Validate the candidate binding in standalone C10 replay
+scripts/capture-autonomy-policy-acceptance.mts:228
+The documented `--verify` path returns `report.json` after checking only its status; it neither recomputes `candidate.json.digest` nor compares `report.candidateDigest` with that candidate. Changing only the report's candidate digest and regenerating `integrity.json` therefore passes verification and returns a passing result attributed to a different candidate, without changing any original attempts or owner records. The C13 `readTransfer` caller performs these additional checks, but direct C10 verification bypasses them. Recompute the candidate body digest and require both stored candidate digests to match before returning the report.
+
+overall: patch is incorrect (0.9)
+The current diff and untracked source files were reviewed with the relevant owners and callers. One candidate-attribution integrity gap remains in the standalone C10 capture verifier: it accepts rewritten report metadata without checking its binding to the captured candidate. No files were modified, tests run, providers called, or nested reviewers invoked.

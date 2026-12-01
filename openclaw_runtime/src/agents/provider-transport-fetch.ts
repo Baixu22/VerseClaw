@@ -4,6 +4,17 @@
  * Applies request timeouts, proxy/TLS overrides, SSRF policy, local-service leases, retry hints, and SSE normalization.
  */
 import {
+  hasContextWorkingViewRequest,
+  admitContextWorkingViewWire,
+  contextWorkingViewDispatchGuard,
+  findContextWorkingViewRejection,
+} from "../context-engine/context-working-view-request.js";
+import {
+  hasExperienceRequest,
+  observeExperienceWire,
+  experienceRequestDispatchGuard,
+} from "../context-engine/experience-request.js";
+import {
   asFiniteNumberInRange,
   clampTimerTimeoutMs,
   parseStrictFiniteNumber,
@@ -63,7 +74,7 @@ import {
   type ShadowReceiptOptions,
 } from "./shadow-census.js";
 import { buildStage1RequestEnvelope } from "./stage1-request-envelope.js";
-import { admitProviderSpendWireAttempt } from './provider-spend-context.js';
+import { admitProviderSpendWireAttempt } from "./provider-spend-context.js";
 
 const DEFAULT_MAX_SDK_RETRY_WAIT_SECONDS = 60;
 const OPENAI_SDK_STREAM_CONTENT_SNIFF_BYTES = 2 * 1024;
@@ -754,7 +765,11 @@ export function buildGuardedModelFetch(
       `message=${error instanceof Error ? error.message : read(record.message)}`,
     ].join(" ");
   };
-  const fetchRequest = async (input: Parameters<typeof fetch>[0], init: Parameters<typeof fetch>[1], spendTicket: ReturnType<typeof admitProviderSpendWireAttempt>) => {
+  const fetchRequest = async (
+    input: Parameters<typeof fetch>[0],
+    init: Parameters<typeof fetch>[1],
+    spendTicket: ReturnType<typeof admitProviderSpendWireAttempt>,
+  ) => {
     // NET-E (TF-0442): share the caller's logical deadline. An already-expired
     // deadline fails closed before any provider request is prepared, and a live
     // budget tightens the provider window to what remains.
@@ -768,7 +783,10 @@ export function buildGuardedModelFetch(
     }
     const requestTimeoutMs = clampRequestTimeoutToDeadline(configuredProviderTimeoutMs);
     const attemptBudget = configuredAttemptBudget ?? getRequestAttemptBudget();
-    const physicalAttempt = attemptBudget?.tryRecordAttempt({ layer: "provider-transport", outcome: "failure" });
+    const physicalAttempt = attemptBudget?.tryRecordAttempt({
+      layer: "provider-transport",
+      outcome: "failure",
+    });
     if (attemptBudget && physicalAttempt === undefined) {
       throw new ProviderRequestAttemptBudgetExhaustedError();
     }
@@ -807,7 +825,11 @@ export function buildGuardedModelFetch(
         ...(request.body ? ({ duplex: "half" } as const) : {}),
       } satisfies RequestInit & { duplex?: "half" });
     const baseInit = requestInit ?? init;
-    const shouldReadProviderBody = Boolean(shadow) || isProviderPayloadTraceEnabled();
+    const shouldReadProviderBody =
+      Boolean(shadow) ||
+      isProviderPayloadTraceEnabled() ||
+      hasContextWorkingViewRequest() ||
+      hasExperienceRequest();
     const providerBody = shouldReadProviderBody
       ? await readProviderRequestJsonBody(request, baseInit)
       : undefined;
@@ -895,7 +917,25 @@ export function buildGuardedModelFetch(
     const synthesizeJsonAsSse = await requestBodyHasStreamTrue(request, baseInit);
     const baseSignal = baseInit?.signal ?? undefined;
     const localServiceSignal = buildModelRequestSignal(baseSignal, requestTimeoutMs);
+    const workingViewDispatch = contextWorkingViewDispatchGuard();
+    const experienceDispatch = experienceRequestDispatchGuard();
+    const dispatch =
+      workingViewDispatch || experienceDispatch
+        ? (send: () => Promise<Response>) => {
+            const observedSend = () => {
+              spendTicket?.markSent();
+              return send();
+            };
+            const withExperience = () => experienceDispatch ? experienceDispatch(observedSend) : observedSend();
+            return workingViewDispatch ? workingViewDispatch(withExperience) : withExperience();
+          }
+        : undefined;
     const guardedFetchOptions = {
+      ...(dispatch
+        ? {
+            dispatchGuard: dispatch,
+          }
+        : {}),
       url,
       init: baseInit,
       capture: {
@@ -984,18 +1024,25 @@ export function buildGuardedModelFetch(
         baseInit?.headers,
         localServiceSignal,
       );
-      spendTicket?.markSent();
+      const confirmWorkingViewWire = await admitContextWorkingViewWire(providerBody);
+      if (!dispatch) spendTicket?.markSent();
       result = await fetchWithSsrFGuard(
         useEnvProxy
           ? withTrustedEnvProxyGuardedFetchMode(guardedFetchOptions)
           : guardedFetchOptions,
       );
+      confirmWorkingViewWire?.();
+      try {
+        observeExperienceWire(providerBody);
+      } catch (error) {
+        log.warn(`experience wire observation failed: ${String(error)}`);
+      }
     } catch (error) {
       log.warn(
         `[model-fetch] error provider=${model.provider} api=${model.api} model=${model.id} ` +
           `elapsedMs=${Date.now() - fetchStartedAt} ${summarizeError(error)}`,
       );
-      endpointTicket.record("failure");
+      endpointTicket.record(findContextWorkingViewRejection(error) ? "neutral" : "failure");
       localServiceLease?.release();
       releaseOutboundSlot();
       throw error;
@@ -1040,7 +1087,11 @@ export function buildGuardedModelFetch(
   };
   return async (input, init) => {
     const ticket = admitProviderSpendWireAttempt();
-    try { return await fetchRequest(input, init, ticket); }
-    catch (error) { ticket?.rejectBeforeSend(); throw error; }
+    try {
+      return await fetchRequest(input, init, ticket);
+    } catch (error) {
+      ticket?.rejectBeforeSend();
+      throw error;
+    }
   };
 }

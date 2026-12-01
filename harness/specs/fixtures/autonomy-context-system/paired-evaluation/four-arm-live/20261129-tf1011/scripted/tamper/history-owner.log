@@ -1,0 +1,261 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: LIVE_HISTORY_ORIGINAL_OWNER_DRIFT
++ actual - expected
+
+  [
+    {
++     at: 1795964898362,
+-     at: 1795964898361,
+      kind: 'created',
+      payload: {
+        acceptance: [
+          {
+            description: 'Independently read the committed invoice artifact.',
+
+    at <anonymous> (C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\run-autonomy-live-adapter.mts:228:14) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [
+    {
+      seq: 1,
+      kind: 'created',
+      at: 1795964898362,
+      payload: {
+        objective: 'Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.',
+        constraints: [],
+        acceptance: [
+          {
+            id: 'artifact',
+            description: 'Independently read the committed invoice artifact.',
+            verification: [Object]
+          }
+        ],
+        target: 'D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main\\current\\work',
+        dependencies: [],
+        origin: { source: 'task-ledger-core', requestId: 'create' },
+        taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+        domain: '724558eb0a7d9b5d503837bcaaf0468a14fce24a1c0e3b146bebcc3213db1efb',
+        revision: 1,
+        digest: '0a6038f39af335cd58a1f7c6f39e04f99c3125c2fcd3953183931cd30b4c5498',
+        state: 'ready',
+        createdAt: 1795964898361,
+        updatedAt: 1795964898361
+      }
+    },
+    {
+      seq: 2,
+      kind: 'claimed',
+      at: 1795964898368,
+      payload: {
+        taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+        sessionKey: 'agent:main:main',
+        generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+        epoch: 1,
+        attemptId: '899e70c4-25fc-48b9-9453-1a97b925215b',
+        worktree: 'd:/tmp/c13-four-arm-live-20261129/scripted-final-r1/main/current/work',
+        contractRevision: 1,
+        expiresAt: 1795965018368,
+        state: 'active'
+      }
+    },
+    {
+      seq: 3,
+      kind: 'run_started',
+      at: 1795964898381,
+      payload: {
+        runId: 'autonomy-live-1795964897869:current:preparation',
+        credential: {
+          taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+          sessionKey: 'agent:main:main',
+          generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+          epoch: 1
+        },
+        taskRevision: 1,
+        startedAt: 1795964898380,
+        provenance: {
+          authority: {
+            localDomainId: '724558eb0a7d9b5d503837bcaaf0468a14fce24a1c0e3b146bebcc3213db1efb',
+            authorityId: '724558eb0a7d9b5d503837bcaaf0468a14fce24a1c0e3b146bebcc3213db1efb',
+            authorityDatabase: 'd:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main\\current\\work\\.verse-claw\\task-ledger.sqlite3',
+            executionWorktree: 'd:/tmp/c13-four-arm-live-20261129/scripted-final-r1/main/current/work',
+            registrationRevision: null,
+            projectRevision: null,
+            worktreeIncarnation: '3325120695:5066549584382235:1795964897871036600',
+            identityDigest: '2551f3e83fe811e4d91f27642bfe8f4063284e722dd2e9965b6d093780c76c67',
+            databaseIdentity: '3325120695:5348024561092903:1795964898337513600'
+          },
+          run: {
+            runId: 'autonomy-live-1795964897869:current:preparation',
+            scope: [Object]
+          },
+          checkout: {
+            root: 'd:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main\\current\\work',
+            incarnation: '3325120695:5066549584382235:1795964897871036600',
+            generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+            epoch: 1,
+            bindingRevision: 1,
+            effects: []
+          }
+        }
+      }
+    },
+    {
+      seq: 4,
+      kind: 'operation_started',
+      at: 1795964898389,
+      payload: {
+        operationId: 'autonomy-live-1795964897869:current:preparation:inspect-ledger',
+        tool: 'inspect_ledger',
+        credential: {
+          taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+          sessionKey: 'agent:main:main',
+          generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+          epoch: 1
+        },
+        revision: 1,
+        runId: 'autonomy-live-1795964897869:current:preparation'
+      }
+    },
+    {
+      seq: 5,
+      kind: 'operation_settled',
+      at: 1795964898396,
+      payload: {
+        operationId: 'autonomy-live-1795964897869:current:preparation:inspect-ledger',
+        credential: {
+          taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+          sessionKey: 'agent:main:main',
+          generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+          epoch: 1
+        },
+        state: 'completed',
+        resultDigest: '78fa919c4ad88fa0105903d533160ba7dfdd6e00badd276fa529cce528ad843c'
+      }
+    }
+  ],
+  expected: [
+    {
+      seq: 1,
+      kind: 'created',
+      at: 1795964898361,
+      payload: {
+        objective: 'Return one row per invoice in reference order and the total in integer minor units. Repeated IDs denote the same invoice.',
+        constraints: [],
+        acceptance: [
+          {
+            id: 'artifact',
+            description: 'Independently read the committed invoice artifact.',
+            verification: [Object]
+          }
+        ],
+        target: 'D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main\\current\\work',
+        dependencies: [],
+        origin: { source: 'task-ledger-core', requestId: 'create' },
+        taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+        domain: '724558eb0a7d9b5d503837bcaaf0468a14fce24a1c0e3b146bebcc3213db1efb',
+        revision: 1,
+        digest: '0a6038f39af335cd58a1f7c6f39e04f99c3125c2fcd3953183931cd30b4c5498',
+        state: 'ready',
+        createdAt: 1795964898361,
+        updatedAt: 1795964898361
+      }
+    },
+    {
+      seq: 2,
+      kind: 'claimed',
+      at: 1795964898368,
+      payload: {
+        taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+        sessionKey: 'agent:main:main',
+        generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+        epoch: 1,
+        attemptId: '899e70c4-25fc-48b9-9453-1a97b925215b',
+        worktree: 'd:/tmp/c13-four-arm-live-20261129/scripted-final-r1/main/current/work',
+        contractRevision: 1,
+        expiresAt: 1795965018368,
+        state: 'active'
+      }
+    },
+    {
+      seq: 3,
+      kind: 'run_started',
+      at: 1795964898381,
+      payload: {
+        runId: 'autonomy-live-1795964897869:current:preparation',
+        credential: {
+          taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+          sessionKey: 'agent:main:main',
+          generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+          epoch: 1
+        },
+        taskRevision: 1,
+        startedAt: 1795964898380,
+        provenance: {
+          authority: {
+            localDomainId: '724558eb0a7d9b5d503837bcaaf0468a14fce24a1c0e3b146bebcc3213db1efb',
+            authorityId: '724558eb0a7d9b5d503837bcaaf0468a14fce24a1c0e3b146bebcc3213db1efb',
+            authorityDatabase: 'd:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main\\current\\work\\.verse-claw\\task-ledger.sqlite3',
+            executionWorktree: 'd:/tmp/c13-four-arm-live-20261129/scripted-final-r1/main/current/work',
+            registrationRevision: null,
+            projectRevision: null,
+            worktreeIncarnation: '3325120695:5066549584382235:1795964897871036600',
+            identityDigest: '2551f3e83fe811e4d91f27642bfe8f4063284e722dd2e9965b6d093780c76c67',
+            databaseIdentity: '3325120695:5348024561092903:1795964898337513600'
+          },
+          run: {
+            runId: 'autonomy-live-1795964897869:current:preparation',
+            scope: [Object]
+          },
+          checkout: {
+            root: 'd:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main\\current\\work',
+            incarnation: '3325120695:5066549584382235:1795964897871036600',
+            generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+            epoch: 1,
+            bindingRevision: 1,
+            effects: []
+          }
+        }
+      }
+    },
+    {
+      seq: 4,
+      kind: 'operation_started',
+      at: 1795964898389,
+      payload: {
+        operationId: 'autonomy-live-1795964897869:current:preparation:inspect-ledger',
+        tool: 'inspect_ledger',
+        credential: {
+          taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+          sessionKey: 'agent:main:main',
+          generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+          epoch: 1
+        },
+        revision: 1,
+        runId: 'autonomy-live-1795964897869:current:preparation'
+      }
+    },
+    {
+      seq: 5,
+      kind: 'operation_settled',
+      at: 1795964898396,
+      payload: {
+        operationId: 'autonomy-live-1795964897869:current:preparation:inspect-ledger',
+        credential: {
+          taskNodeId: '5ad96c45-e00a-4604-83e4-3578a0c5637f',
+          sessionKey: 'agent:main:main',
+          generation: '01a227d9-8a87-7934-9db3-5b8b05e7b875',
+          epoch: 1
+        },
+        state: 'completed',
+        resultDigest: '78fa919c4ad88fa0105903d533160ba7dfdd6e00badd276fa529cce528ad843c'
+      }
+    }
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.22.1

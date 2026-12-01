@@ -8,7 +8,11 @@ import {
   normalizeOptionalLowercaseString,
 } from "@openclaw/normalization-core/string-coerce";
 import { asRecord } from "./tool-display-record.js";
-import { isPlainReadOnlyShellCommand, isReadOnlyTaskTool, readShellCommand } from "../../../shared/task-system/tool-policy.js";
+import {
+  isPlainReadOnlyShellCommand,
+  isReadOnlyTaskTool,
+  readShellCommand,
+} from "../../../shared/task-system/tool-policy.js";
 
 const MUTATING_TOOL_NAMES = new Set([
   "write",
@@ -79,7 +83,6 @@ const MESSAGE_MUTATING_ACTIONS = new Set([
   "unpin",
 ]);
 
-
 // Structured file-target identity for cross-tool same-target recovery.
 // Carried alongside `actionFingerprint` so comparison does not have to
 // re-parse the joined fingerprint string. Re-parsing was unsafe because
@@ -108,7 +111,6 @@ function normalizeActionName(value: unknown): string | undefined {
   const normalized = normalizeOptionalLowercaseString(value)?.replace(/[\s-]+/g, "_");
   return normalized || undefined;
 }
-
 
 function normalizeFingerprintValue(value: unknown): string | undefined {
   if (typeof value === "string") {

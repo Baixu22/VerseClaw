@@ -734,7 +734,95 @@
     "allClear": "一切正常",
     "allClearHint": "未检测到治理问题。运行健康检查以确认。",
     "lintComplete": "代码检查完成",
-    "compileComplete": "编译完成"
+    "compileComplete": "编译完成",
+    "healthAudit": {
+      "scopeLabel": "检查范围",
+      "projectScope": "当前工作区",
+      "loadLatest": "读取上次报告",
+      "noPreviousReport": "当前工作区没有已保存的体检报告。",
+      "title": "知识健康体检",
+      "runAt": "检查时间：{{time}}",
+      "status": {
+        "completed": "已完成",
+        "partial": "部分完成",
+        "unavailable": "不可用"
+      },
+      "sourceMode": {
+        "fresh": "本次运行",
+        "cached": "已保存报告"
+      },
+      "reportNotSaved": "本次结果仍可查看，但未能保存供下次读取。",
+      "coverage": "已检查 {{documents}} 个页面、{{drafts}} 个草稿和 {{inbox}} 个收件箱项目，跳过 {{skipped}} 项。",
+      "limited": "覆盖范围受限。",
+      "criteriaTitle": "检查判据",
+      "criteria": {
+        "exactDuplicateDigest": "精确重复按归一化正文的 SHA-256 摘要分组。",
+        "conditionAwareNoAutoMerge": "适用条件不同的内容分别保留，不会自动合并。",
+        "nearDuplicateMethod": "近似重复候选使用归一化词元、中文双字组和三元组 Jaccard 相似度。",
+        "nearDuplicateThreshold": "相似度阈值 {{threshold}}。",
+        "staleDays": "超过 {{days}} 天未更新时标记为过期。",
+        "indexHealthRetrievalOnly": "索引健康仅表示检索可用性。",
+        "sha256-normalized-content": "归一化正文 SHA-256 摘要。",
+        "same-body-applicability-differs": "正文摘要相同，适用条件不同。",
+        "lexical-similarity-candidate": "词面相似候选，需人工复核。",
+        "no-source-identifiers": "未记录来源 ID。",
+        "stale-days": "最近更新时间超过 {{days}} 天。",
+        "expiry-timestamp": "已超过失效时间。",
+        "isolated-admitted-links": "已准入页面之间没有入链或出链。",
+        "wiki-compiler-claim-conflict": "Wiki 编译器发现声明值冲突。",
+        "wiki-compiler-freshness": "Wiki 编译器的新鲜度检查。",
+        "wiki-lint-broken-link": "Wiki 检查发现断链。",
+        "wiki-lint-missing-evidence": "Wiki 检查发现缺少依据或来源链。",
+        "wiki-lint-claim-conflict": "Wiki 检查发现声明冲突。"
+      },
+      "checkStatus": {
+        "completed": "已完成",
+        "failed": "失败",
+        "unavailable": "不可用",
+        "skipped": "已跳过"
+      },
+      "checks": {
+        "duplicates": "重复项",
+        "stale": "过期项",
+        "broken_references": "失效引用",
+        "missing_sources": "缺少来源",
+        "conflicts": "冲突",
+        "compile": "编译预览",
+        "lint": "Lint 预览",
+        "index_health": "检索索引"
+      },
+      "indexHealth": "检索索引状态",
+      "indexStatus": {
+        "ready": "就绪",
+        "degraded": "降级",
+        "unavailable": "不可用"
+      },
+      "indexNote": "此状态表示检索可用性，不代表知识治理健康度。",
+      "issueKinds": {
+        "exact_duplicate": "精确重复",
+        "same_body_different_conditions": "正文相同，条件不同",
+        "near_duplicate": "近似重复候选",
+        "broken_reference": "失效引用",
+        "isolated_page": "孤立页面",
+        "missing_source": "缺少来源",
+        "expired": "已过期项目",
+        "stale": "过期项目",
+        "real_conflict": "声明冲突"
+      },
+      "similarityScore": "相似度 {{score}}",
+      "reviewRequired": "需要复核",
+      "affectedItems": "个受影响项目",
+      "evidence": "依据",
+      "version": "版本",
+      "applicability": "适用条件",
+      "moreEvidence": "另有 {{count}} 项",
+      "handoff": {
+        "proposal": "准备提案",
+        "draft": "准备草稿",
+        "review_only": "打开复核"
+      },
+      "handoffReason": "因“{{kind}}”问题提交复核。"
+    }
   },
   "dialogs": {
     "pickFiles": "导入知识文件",
@@ -774,6 +862,16 @@
     "title": "来源",
     "typeHint": "筛选并浏览此类来源",
     "countLabel": "{{count}} 个页面"
+  },
+  "questionTarget": {
+    "label": "读取范围",
+    "choose": "选择本次要读的资料",
+    "page": "当前文档",
+    "selection": "本次选区",
+    "source-set": "来源集",
+    "project": "项目知识",
+    "excerpt": "本次选区摘录",
+    "unavailable": "所选资料已变更或无法读取。请重新打开资料，或选择其他读取范围。"
   },
   "sourceSet": {
     "title": "当前 Source Set",

@@ -79,7 +79,13 @@
       "detached": "Отсоединённый HEAD",
       "changes": "Изменений: {{count}}",
       "conflicts": "Конфликты",
-      "clean": "Чисто"
+      "clean": "Чисто",
+      "pullRequest": {
+        "label": "PR #{{number}}",
+        "open": "Открыт",
+        "draft": "Черновик",
+        "openAction": "Открыть PR #{{number}}: {{title}}"
+      }
     },
     "taskKinds": {
       "mission": "Миссия",
@@ -436,6 +442,17 @@
     "timeline": "Жизненный цикл Git",
     "timelineDescription": "Коммиты, переключения, сбросы, rebase и другие перемещения ссылок",
     "timelineEmpty": "Записей жизненного цикла Git пока нет",
+    "timelineAll": "Одобрения и активность Git",
+    "timelineAllDescription": "Решения по разрешениям и перемещения ссылок Git для этой рабочей области",
+    "timelineApprovals": "Одобрения разрешений",
+    "timelineApprovalsDescription": "Рискованные команды, запись файлов и операции Git в этой рабочей области",
+    "timelinePending": "Ожидающие одобрения",
+    "timelinePendingDescription": "Запросы, ожидающие явного решения для продолжения",
+    "approvalsEmpty": "Записей об одобрениях пока нет",
+    "pendingEmpty": "Нет ожидающих одобрений",
+    "approve": "Одобрить",
+    "deny": "Отклонить",
+    "decisionFailed": "Не удалось отправить решение по одобрению",
     "timelineUnavailable": "Жизненный цикл Git недоступен",
     "reflogUnavailable": "Жизненный цикл Git недоступен",
     "approvalsUnavailable": "Записи одобрений недоступны",
@@ -1425,6 +1442,14 @@
     "draftCopyValue": "Скопировать {{value}}",
     "draftKinds": {
       "session": "Чат",
+      "task": "Задача",
+      "agent": "Агент",
+      "knowledge": "Знания",
+      "mcp": "Сервис MCP",
+      "cron": "Запланированная задача",
+      "channel": "Канал",
+      "panel": "Панель рабочей области",
+      "route": "Страница приложения",
       "path": "Файл проекта",
       "npm": "Пакет npm",
       "pypi": "Пакет Python",
@@ -1442,6 +1467,41 @@
       "website": "Веб-страница",
       "color": "Цвет",
       "size": "Размеры"
+    },
+    "residentTargets": {
+      "knowledgeBot": "Помощник по знаниям"
+    },
+    "residentRoutes": {
+      "settings.general": "Общие настройки",
+      "settings.models": "Модели",
+      "settings.capabilities": "Возможности",
+      "knowledge": "База знаний",
+      "task-ledger": "Реестр задач",
+      "observability": "Наблюдаемость",
+      "cron": "Запланированные задачи",
+      "inbox": "Входящие"
+    },
+    "residentPanels": {
+      "review": "Проверка кода",
+      "browser": "Браузер",
+      "files": "Файлы",
+      "terminal": "Терминал",
+      "audit": "Аудит",
+      "agents": "Агенты",
+      "artifact": "Артефакты"
+    },
+    "residentMentions": {
+      "title": "Ссылки проекта",
+      "subtitle": "Источники знаний, агенты, задачи, сервисы и страницы приложения",
+      "menuLabel": "Ссылки проекта",
+      "groups": {
+        "agents": "Агенты",
+        "knowledge": "Знания",
+        "tasks": "Задачи",
+        "panels": "Панели",
+        "services": "Сервисы",
+        "routes": "Страницы"
+      }
     },
     "editSource": "Исходник",
     "showReference": "Показать ссылку",
@@ -2106,6 +2166,7 @@
     "workspaceActions": "Действия рабочей области",
     "workspaceActionFailed": "Действие рабочей области не выполнено: {{error}}",
     "permissionModeTitle": "Режим разрешений",
+    "permissionModeTriggerLabel": "Текущий режим разрешений: {{mode}}",
     "permissionMenuTitle": "Как Verse Claw должен подтверждать действия?",
     "permissionLearnMore": "Подробнее",
     "permissionMode": {
@@ -2433,6 +2494,8 @@
     "createFolder": "Новая папка",
     "untitledFolder": "Безымянная папка",
     "switchToProject": "Переключиться на {{name}}",
+    "openProjectGit": "Git-обзор и worktree",
+    "openProjectAudit": "Одобрения и аудит",
     "clearSearch": "Очистить поиск",
     "searchNoResults": "Диалоги не найдены",
     "empty": "Диалогов пока нет",
@@ -2978,9 +3041,10 @@
   },
   "sessionFamily": {
     "toggle": "Показать или скрыть потомков: {{count}}",
-    "navigation": "Связанные сеансы",
+    "navigation": "Связи бесед",
+    "description": "Здесь показано происхождение беседы. Ветки и worktree Git управляются отдельно.",
     "kind": {
-      "fork": "Ветка",
+      "fork": "Ветка беседы",
       "handoff": "Передача",
       "spawn": "Исполнитель",
       "unknown": "Источник недоступен"
@@ -3023,6 +3087,7 @@
     }
   },
   "delegationStages": {
+    "summaryTitle": "Этапы выполнения",
     "verification": {
       "unavailable": "Недоступно",
       "pending": "Ожидание квитанций проверки",
@@ -3198,5 +3263,38 @@
     "sourceShare": "Доля учтённых символов",
     "sourceTotal": "Учтённый состав: {{value}} символов",
     "detailedBreakdown": "Подробный список источников"
+  },
+  "sessionReference": {
+    "back": "Вернуться к исходному чату",
+    "backToChat": "Вернуться к чату",
+    "untitled": "Чат без названия",
+    "archived": "В архиве",
+    "missing": "Чат не найден",
+    "unavailable": "Чат временно недоступен",
+    "stale": "Ссылка на чат изменилась",
+    "ambiguous": "Невозможно определить чат",
+    "forbidden": "Нет доступа к чату",
+    "loading": "Открытие чата…",
+    "archiveHint": "Чат находится в архиве. Можно прочитать историю или восстановить чат, чтобы продолжить.",
+    "missingHint": "Чат удалён или ссылка недействительна.",
+    "readHint": "Статус проверяется по исходной записи. При ошибке чтения повторите попытку.",
+    "restoreFailed": "Не удалось восстановить чат. Повторите попытку.",
+    "restore": "Восстановить и продолжить",
+    "restoring": "Восстановление…",
+    "retry": "Повторить",
+    "history": "Последние сообщения",
+    "expandHistory": "Показать предыдущие сообщения",
+    "collapseHistory": "Скрыть предыдущие сообщения",
+    "historyRange": "Здесь показаны последние сообщения. Разархивируйте беседу, чтобы продолжить.",
+    "details": "Сведения о беседе",
+    "readOnly": "Только чтение",
+    "you": "Вы",
+    "assistant": "Ассистент",
+    "empty": "В этом чате пока нет сообщений.",
+    "read": "Прочитано",
+    "readFailed": "Не удалось прочитать",
+    "count": "{{count}} сообщ.",
+    "partial": "Часть истории",
+    "range": "Здесь указан диапазон, прочитанный при отправке. Более ранние сообщения можно запросить отдельно."
   }
 }

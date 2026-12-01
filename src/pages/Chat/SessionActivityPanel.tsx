@@ -5,7 +5,7 @@
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronRight, FilePlus2, FolderGit2, FolderOpen, GitBranch, GitCommitHorizontal, PanelRightOpen, Plug, RotateCcw, Target, TerminalSquare } from 'lucide-react';
+import { BookOpen, ChevronRight, ExternalLink, FilePlus2, FolderGit2, FolderOpen, GitBranch, GitCommitHorizontal, GitPullRequest, PanelRightOpen, Plug, RotateCcw, Target, TerminalSquare } from 'lucide-react';
 import { X } from '@/components/icons/codex-icons';
 import { AgentAvatar } from '@/components/agents/AgentAvatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -17,6 +17,7 @@ import { OrbStatus, type OrbStatusState } from '@/components/assistant-ui/orb-st
 import { hostApi } from '@/lib/host-api';
 import { isLinkedWorktreePath, pathEquals } from '@/lib/git-ui';
 import { subagentIdentity } from '@shared/subagent-identity';
+import type { GithubPrSummary, GitRepositoryStatus } from '@shared/types/git';
 import { backgroundReadFailed } from '@shared/types/session-activity';
 import type {
   SessionActivitySnapshot,
@@ -73,6 +74,12 @@ export type SessionContextUsage = {
 export type ActiveWorkspaceSubject =
   | { kind: 'process' | 'subagent'; subject: string }
   | { kind: 'review' };
+
+function matchesGitContext(status: GitRepositoryStatus, repoRoot: string, branch: string): boolean {
+  return status.isRepository
+    && pathEquals(status.repoRoot ?? status.workspaceRoot, repoRoot)
+    && status.branch === branch;
+}
 
 const PROCESS_PREVIEW_LINES = 8;
 
@@ -518,7 +525,14 @@ export function SessionActivityPanel({
 
   const git = showGit ? snapshot.git : null;
   const repoRoot = git?.isRepository ? git.repoRoot : undefined;
+  const branch = git?.branch ?? '';
   const [checkout, setCheckout] = useState<{ root: string; linked: boolean } | null>(null);
+  const [branchPullRequest, setBranchPullRequest] = useState<{
+    repoRoot: string;
+    branch: string;
+    snapshotAt: number;
+    pullRequest: GithubPrSummary;
+  } | null>(null);
   useEffect(() => {
     if (!repoRoot) return;
     let cancelled = false;
@@ -531,8 +545,54 @@ export function SessionActivityPanel({
     }).catch(() => undefined);
     return () => { cancelled = true; };
   }, [repoRoot]);
+  useEffect(() => {
+    if (!showGit || !repoRoot || !branch || git?.detached) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        // Git PR reads use the active host checkout. Verify its identity against
+        // the session snapshot before attaching a result to this branch.
+        const current = await hostApi.git.status();
+        if (!current.success || !matchesGitContext(current.status, repoRoot, branch)) {
+          if (!cancelled) setBranchPullRequest(null);
+          return;
+        }
+        const result = await hostApi.git.prList({ state: 'open', limit: 100 });
+        const pullRequest = result.success
+          ? result.pullRequests.find((entry) => entry.headRefName === branch)
+          : undefined;
+        if (!cancelled) {
+          setBranchPullRequest(pullRequest
+            ? { repoRoot, branch, snapshotAt: snapshot.capturedAt, pullRequest }
+            : null);
+        }
+      } catch {
+        if (!cancelled) setBranchPullRequest(null);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [branch, git?.detached, repoRoot, showGit, snapshot.capturedAt]);
+  const currentBranchPullRequest = branchPullRequest
+      && branchPullRequest.repoRoot === repoRoot
+      && branchPullRequest.branch === branch
+      && branchPullRequest.snapshotAt === snapshot.capturedAt
+      && !git?.detached
+    ? branchPullRequest.pullRequest
+    : null;
+  const openCurrentBranchPullRequest = async (number: number) => {
+    if (!repoRoot || !branch) return;
+    try {
+      const current = await hostApi.git.status();
+      if (current.success && matchesGitContext(current.status, repoRoot, branch)) {
+        await hostApi.git.openPr({ number });
+      }
+    } catch {
+      // The PR action is optional context; the session activity view stays usable.
+    }
+  };
   const linkedWorktree = checkout?.root === repoRoot && checkout?.linked;
-  const hasGit = Boolean(git?.isRepository && (!git.clean || git.hasConflicts));
+  const hasGitChanges = Boolean(git?.isRepository && (!git.clean || git.hasConflicts));
+  const hasGitActivity = hasGitChanges || Boolean(currentBranchPullRequest);
   const hasPlan = (plan?.todos.length ?? 0) > 0;
   const hasSubagents = snapshot.subagents.length > 0;
   const orderedSubagents = useMemo(() => {
@@ -704,7 +764,7 @@ export function SessionActivityPanel({
   const recentSnapshotProcesses = snapshotOnlyProcesses.filter((entry) => entry.status === 'completed' || entry.status === 'exited');
   const recentCount = recentProcesses.length + recentSnapshotProcesses.length;
 
-  if (!hasGit && !hasPlan && !hasSubagents && !hasProcesses && !policy && sources.length === 0
+  if (!hasGitActivity && !hasPlan && !hasSubagents && !hasProcesses && !policy && sources.length === 0
     && snapshot.goals.length === 0 && snapshot.lineage.length === 0 && !alert && !backgroundUnknown) return null;
 
   return (
@@ -924,47 +984,77 @@ export function SessionActivityPanel({
          * One line: the signed delta with branch and file count beneath it,
          * and the review action on the right edge (the reference client's
          * "Changes … Create PR" row). */}
-        {hasGit && gitStats ? (
+        {hasGitActivity && gitStats ? (
           <Section
-            title={t('sessionActivity.sections.environment')}
+            title={t('sessionActivity.sections.git')}
             testId="session-activity-environment"
             summary={git?.hasConflicts ? t('sessionActivity.git.conflicts') : undefined}
           >
-            <div
-              className={cn('codex-session-activity__change', reviewActive && 'is-active')}
-              data-testid="session-activity-git-delta"
-              data-state={git?.hasConflicts ? 'error' : undefined}
-            >
-              <span className="codex-session-activity__row-icon">
-                <GitCommitHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              </span>
-              <span className="codex-session-activity__row-stack">
-                <span className="codex-session-activity__delta">
-                  <span className="codex-session-activity__delta-add">+{formatCount(gitStats.additions)}</span>
-                  <span className="codex-session-activity__delta-remove">−{formatCount(gitStats.deletions)}</span>
+            {hasGitChanges ? (
+              <div
+                className={cn('codex-session-activity__change', reviewActive && 'is-active')}
+                data-testid="session-activity-git-delta"
+                data-state={git?.hasConflicts ? 'error' : undefined}
+              >
+                <span className="codex-session-activity__row-icon">
+                  <GitCommitHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                 </span>
-                <span
-                  className="codex-session-activity__row-sublabel"
-                  data-testid="session-activity-git-branch"
-                  title={git?.branch ?? t('sessionActivity.git.detached')}
-                >
-                  <span className="codex-session-activity__mono">{git?.branch ?? t('sessionActivity.git.detached')}</span>
-                  {' · '}
-                  {git?.hasConflicts ? t('sessionActivity.git.conflicts') : t('sessionActivity.git.changes', { count: gitStats.changes })}
+                <span className="codex-session-activity__row-stack">
+                  <span className="codex-session-activity__delta">
+                    <span className="codex-session-activity__delta-add">+{formatCount(gitStats.additions)}</span>
+                    <span className="codex-session-activity__delta-remove">−{formatCount(gitStats.deletions)}</span>
+                  </span>
+                  <span
+                    className="codex-session-activity__row-sublabel"
+                    data-testid="session-activity-git-branch"
+                    title={git?.branch ?? t('sessionActivity.git.detached')}
+                  >
+                    <span className="codex-session-activity__mono">{git?.branch ?? t('sessionActivity.git.detached')}</span>
+                    {' · '}
+                    {git?.hasConflicts ? t('sessionActivity.git.conflicts') : t('sessionActivity.git.changes', { count: gitStats.changes })}
+                  </span>
                 </span>
-              </span>
-              {onOpenEnvironment ? (
-                <button
-                  type="button"
-                  className="codex-session-activity__chip-button"
-                  onClick={onOpenEnvironment}
-                  aria-pressed={reviewActive}
-                  data-testid="session-activity-review"
-                >
-                  {t('sessionActivity.overview.review')}
-                </button>
-              ) : null}
-            </div>
+                {onOpenEnvironment ? (
+                  <button
+                    type="button"
+                    className="codex-session-activity__chip-button"
+                    onClick={onOpenEnvironment}
+                    aria-pressed={reviewActive}
+                    data-testid="session-activity-review"
+                  >
+                    {t('sessionActivity.overview.review')}
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {currentBranchPullRequest ? (
+              <button
+                type="button"
+                className="codex-session-activity__pull-request"
+                data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}
+                data-testid="session-activity-pull-request"
+                aria-label={t('sessionActivity.git.pullRequest.openAction', {
+                  number: currentBranchPullRequest.number,
+                  title: currentBranchPullRequest.title,
+                })}
+                title={currentBranchPullRequest.title}
+                onClick={() => void openCurrentBranchPullRequest(currentBranchPullRequest.number)}
+              >
+                <GitPullRequest className="codex-session-activity__pull-request-icon" aria-hidden="true" />
+                <span className="codex-session-activity__pull-request-copy">
+                  <span className="codex-session-activity__pull-request-meta">
+                    <span className="codex-session-activity__pull-request-number">
+                      {t('sessionActivity.git.pullRequest.label', { number: currentBranchPullRequest.number })}
+                    </span>
+                    <span className="codex-session-activity__pull-request-state" data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}>
+                      {t(`sessionActivity.git.pullRequest.${currentBranchPullRequest.isDraft ? 'draft' : 'open'}`)}
+                    </span>
+                  </span>
+                  <span className="codex-session-activity__pull-request-title">{currentBranchPullRequest.title}</span>
+                </span>
+                <ExternalLink className="codex-session-activity__pull-request-external" aria-hidden="true" />
+              </button>
+            ) : null}
           </Section>
         ) : null}
 

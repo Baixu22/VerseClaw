@@ -1,0 +1,43 @@
+{
+  "schema": "ExperienceCooldownMatrix/v1",
+  "driven_by": "agent",
+  "actor": "codex/tf1002-cooldown",
+  "sample": "frozen-opportunities.json",
+  "source": "sum-v1",
+  "policy": { "enabled": true, "minimumOpportunities": 3, "windowOpportunities": 3 },
+  "sequenceOrder": "monotonic-executor-sequence-bound-by-both-owner-receipts",
+  "expected": {
+    "absent": { "track": "consecutive-no-opportunity", "recovered": false, "selected": 1 },
+    "never": { "track": "never-offered", "recovered": false, "selected": 1 },
+    "insufficient": { "track": "offered-not-selected", "recovered": false, "selected": 1 },
+    "cooled": { "track": "cooled-after-sufficient-opportunities", "recovered": false, "selected": 0 },
+    "recovered": { "track": "recovered-on-reappearing-condition", "recovered": true, "selected": 1 },
+    "disabled": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "revoked": { "track": "owner-revoked", "recovered": false, "selected": 0 },
+    "fact": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "preference": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "permission": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "constraint": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "pinned": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "critical": { "track": "not-managed", "recovered": false, "selected": 1 },
+    "missing": { "track": "unknown-opportunity-history", "recovered": false, "selected": 0 },
+    "opposite": { "track": "cooled-after-sufficient-opportunities", "recovered": false, "selected": 0 }
+  },
+  "scenarios": [
+    { "id": "cooldown-no-opportunity", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "absent" },
+    { "id": "cooldown-never-offered", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "never" },
+    { "id": "cooldown-offered-unselected", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "insufficient" },
+    { "id": "cooldown-sufficient", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "cooled" },
+    { "id": "cooldown-recovered", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "recovered" },
+    { "id": "cooldown-disabled", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "disabled" },
+    { "id": "cooldown-revoked", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "revoked" },
+    { "id": "cooldown-fact", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "fact" },
+    { "id": "cooldown-preference", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "preference" },
+    { "id": "cooldown-permission", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "permission" },
+    { "id": "cooldown-constraint", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "constraint" },
+    { "id": "cooldown-pinned", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "pinned" },
+    { "id": "cooldown-critical", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "critical" },
+    { "id": "cooldown-missing-receipt", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "missing" },
+    { "id": "cooldown-opposite-condition", "checkpoint": "initial-import", "arm": "conditional", "behavior": "adopt", "cooldownMode": "opposite" }
+  ]
+}

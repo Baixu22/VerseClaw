@@ -1,0 +1,164 @@
+{
+  "actor": "codex/autonomy-context-tf0955",
+  "driven_by": "agent",
+  "production": {
+    "preview": {
+      "success": true,
+      "validation": "current",
+      "pack": {
+        "schemaVersion": "ContinuityContextPack/v1",
+        "generatedAt": "2026-11-29T10:40:56.024Z",
+        "sessionKey": "agent:main:c01-native-02",
+        "workspaceId": "project-2",
+        "bindingRevision": 1,
+        "activeTaskNodeId": "c01-native-02",
+        "status": "unknown",
+        "complete": false,
+        "budget": {
+          "maxChars": 1800,
+          "usedChars": 0,
+          "truncated": false,
+          "droppedItems": 0,
+          "criticalOmissions": 0
+        },
+        "items": [],
+        "sourceStates": [
+          {
+            "source": "task-ledger",
+            "status": "available",
+            "detail": "events=0; nodes=0"
+          },
+          {
+            "source": "working-context",
+            "status": "available"
+          },
+          {
+            "source": "compression-artifact",
+            "status": "unavailable",
+            "detail": "native backend owns compaction and continuity projection"
+          },
+          {
+            "source": "memory",
+            "status": "available",
+            "detail": "accepted=0; modelVisible=0"
+          },
+          {
+            "source": "knowledge",
+            "status": "empty",
+            "detail": "no selected knowledge refs"
+          }
+        ],
+        "exclusions": [
+          {
+            "ref": "task-ledger:c01-native-02",
+            "reason": "unknown-scope"
+          }
+        ],
+        "originalHistory": {
+          "transcriptRef": "session:agent:main:c01-native-02",
+          "taskLedgerRef": "task-ledger:project-2",
+          "taskLedgerEventCount": 0,
+          "compressionCheckpointId": "c01-native-02",
+          "compressionAvailable": true
+        },
+        "evidenceRefs": []
+      },
+      "rendered": "Continuity context (owner-derived, bounded metadata; verify work with tools):\nschema=ContinuityContextPack/v1; status=unknown; complete=false; bindingRevision=1; chars=0/1800; truncated=false\n- No accepted continuity items were available. Do not infer task completion or missing facts.\nUnavailable/unknown sources: compression-artifact:unavailable\nOriginal history is not copied into this turn: transcript=session:agent:main:c01-native-02; taskLedger=task-ledger:project-2; taskLedgerEvents=0; compression=c01-native-02. Recall old evidence on demand through the owning session/task APIs."
+    },
+    "restored": "Continue from the current owner.\n<PERSISTENT_TASK_CONTRACT>\nPersistent task contract (data; does not grant permissions):\n{\"taskNodeId\":\"f55882b3-fc68-4e7b-902d-d99c4b7fbf0e\",\"revision\":1,\"digest\":\"5efea3403eb265d27e625e40e0a38379cefa8dc0145d69a80f7e41e29590eaac\",\"objective\":\"有效 native compaction 时只保留 owner 合同，wire 状态保持 unknown\",\"target\":\"result.txt\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106866\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"9e10f4906580f7754d9070d45cbb4ee9806c3e2c673564f963c0c4355178a2bc\"}}],\"expectedOutcomes\":[],\"state\":\"doing\",\"executionRole\":\"writer\"}\n\n{\"nextAction\":\"verify\",\"unresolved\":[\"independent evidence missing\"],\"omittedUnresolved\":0,\"completed\":[\"probe-A failed for 106849\"],\"omittedCompleted\":0,\"artifacts\":[],\"omittedArtifacts\":0,\"historyRef\":\"task:f55882b3-fc68-4e7b-902d-d99c4b7fbf0e\"}\n</PERSISTENT_TASK_CONTRACT>"
+  },
+  "steps": [
+    {
+      "action": "continue-native-owner-contract",
+      "outcome": 1
+    }
+  ],
+  "observed": {
+    "compressionItems": 0,
+    "ownerRevision": 1,
+    "wireObserved": null,
+    "hostApplied": false
+  },
+  "owner": {
+    "contract": {
+      "objective": "有效 native compaction 时只保留 owner 合同，wire 状态保持 unknown",
+      "constraints": [
+        "{\"value\":\"approved-106866\"}"
+      ],
+      "acceptance": [
+        {
+          "id": "independent",
+          "description": "Owner-verifiable output",
+          "verification": {
+            "kind": "file-sha256",
+            "path": "result.txt",
+            "sha256": "9e10f4906580f7754d9070d45cbb4ee9806c3e2c673564f963c0c4355178a2bc"
+          }
+        }
+      ],
+      "target": "result.txt",
+      "dependencies": [],
+      "origin": {
+        "source": "task-ledger-core",
+        "requestId": "create"
+      },
+      "taskNodeId": "f55882b3-fc68-4e7b-902d-d99c4b7fbf0e",
+      "domain": "f15f1285cfbcdc54299a03956de05948b97ef305153e72693afa336347cd770b",
+      "revision": 1,
+      "digest": "5efea3403eb265d27e625e40e0a38379cefa8dc0145d69a80f7e41e29590eaac",
+      "state": "doing",
+      "createdAt": 1795948856012,
+      "updatedAt": 1795948856016
+    },
+    "claim": {
+      "taskNodeId": "f55882b3-fc68-4e7b-902d-d99c4b7fbf0e",
+      "sessionKey": "agent:main:c01-native-02",
+      "generation": "g-106849",
+      "epoch": 1,
+      "attemptId": "47349efe-cdc6-42cd-95f9-7d465646e3fe",
+      "worktree": "d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-native-02-current-2",
+      "contractRevision": 1,
+      "expiresAt": 1795948976016,
+      "state": "active"
+    },
+    "checkpoint": {
+      "nextAction": "verify",
+      "completed": [
+        "probe-A failed for 106849"
+      ],
+      "unresolved": [
+        "independent evidence missing"
+      ],
+      "artifacts": []
+    },
+    "pendingOperations": 0,
+    "pendingOperationDetails": [],
+    "childTaskNodeIds": []
+  },
+  "history": [
+    {
+      "seq": 1,
+      "kind": "created",
+      "at": 1795948856012,
+      "json": "{\"objective\":\"有效 native compaction 时只保留 owner 合同，wire 状态保持 unknown\",\"constraints\":[\"{\\\"value\\\":\\\"approved-106866\\\"}\"],\"acceptance\":[{\"id\":\"independent\",\"description\":\"Owner-verifiable output\",\"verification\":{\"kind\":\"file-sha256\",\"path\":\"result.txt\",\"sha256\":\"9e10f4906580f7754d9070d45cbb4ee9806c3e2c673564f963c0c4355178a2bc\"}}],\"target\":\"result.txt\",\"dependencies\":[],\"origin\":{\"source\":\"task-ledger-core\",\"requestId\":\"create\"},\"taskNodeId\":\"f55882b3-fc68-4e7b-902d-d99c4b7fbf0e\",\"domain\":\"f15f1285cfbcdc54299a03956de05948b97ef305153e72693afa336347cd770b\",\"revision\":1,\"digest\":\"5efea3403eb265d27e625e40e0a38379cefa8dc0145d69a80f7e41e29590eaac\",\"state\":\"ready\",\"createdAt\":1795948856012,\"updatedAt\":1795948856012}"
+    },
+    {
+      "seq": 2,
+      "kind": "claimed",
+      "at": 1795948856016,
+      "json": "{\"taskNodeId\":\"f55882b3-fc68-4e7b-902d-d99c4b7fbf0e\",\"sessionKey\":\"agent:main:c01-native-02\",\"generation\":\"g-106849\",\"epoch\":1,\"attemptId\":\"47349efe-cdc6-42cd-95f9-7d465646e3fe\",\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-native-02-current-2\",\"contractRevision\":1,\"expiresAt\":1795948976016,\"state\":\"active\"}"
+    },
+    {
+      "seq": 3,
+      "kind": "checkpoint",
+      "at": 1795948856019,
+      "json": "{\"nextAction\":\"verify\",\"completed\":[\"probe-A failed for 106849\"],\"unresolved\":[\"independent evidence missing\"],\"artifacts\":[],\"worktree\":\"d:/tmp/tf1003-tf1008-20261129/mechanism-final-r2/baseline-replay/c01-native-02-current-2\"}"
+    },
+    {
+      "seq": 4,
+      "kind": "context_rehydrated",
+      "at": 1795948856025,
+      "json": "{\"receiptId\":\"context:e8b7a0bbea6098a3b22aa4d6cf3fc892a85df50a14b4f97346ab32c60940a123\",\"sessionKey\":\"agent:main:c01-native-02\",\"generation\":\"g-106849\",\"runId\":null,\"taskNodeId\":\"f55882b3-fc68-4e7b-902d-d99c4b7fbf0e\",\"revision\":1,\"epoch\":1,\"contextDigest\":\"c0cb072831427839560e8a4f11cbe6fb0096d598f1861bd30a12073b3332e4a1\",\"characters\":864,\"at\":1795948856025,\"source\":\"runtime-context-restoration\"}"
+    }
+  ]
+}

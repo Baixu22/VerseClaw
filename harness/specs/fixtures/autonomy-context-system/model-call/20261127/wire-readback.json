@@ -1,0 +1,1172 @@
+{
+  "schema": "ContextWireReadback/v1",
+  "driven_by": "agent",
+  "actor": "codex/context-relay-01a21bcc",
+  "candidateSourceCommit": "62f92b5b2c989d9d8966cb7675cc30b137d8f4e6",
+  "calls": [
+    {
+      "scenario": "kill-switch",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "58db110fd59f78b1d3a8fa2a33ca563c544bfc7971d2d1adff96458f2b7e4684",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "kill-switch",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "b402a30abb1673bfdf2af586c90e684a62071404c80f727344fb3801a243ee86",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "kill-switch",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "cb4966f550661f6622dc3390740b47294f56bf46e8b7906ead11dca6d09dedcf",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "323627dc352ce1f1ddf984b464a85bd01648ff005157821c9d370a145323762d",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "0279dd82cfcdc7cc04f8fe66e4180530920fa707b44dd6ac87a4a15943c51b21",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "69050046b7f43a546ca1603363840dc792a5e22cbb88d6f79988a1dddcc1075e",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 3,
+      "actualHttpBodySha256": "2c63de9ddb48cd13d03655e9ab58f83415c46411462e50cac94220b5707eb652",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:24b46a11c3e9a89932414735c6339ad57672da14b506afeb5707d765e3084435",
+          "finalContextDigest": "sha256:3ae51efb0500e5a9ed7b0c21ee25d02fbbf4d52f4a540e88aca8aa0efa356556",
+          "wireDigest": "sha256:2c63de9ddb48cd13d03655e9ab58f83415c46411462e50cac94220b5707eb652",
+          "inputTokenUpperBound": 8769,
+          "wireInputTokenUpperBound": 6699,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 4,
+      "actualHttpBodySha256": "65e78eb761267a2f94b1d1171f1b6679168a819240bd938142e9efb9b4369076",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:24b46a11c3e9a89932414735c6339ad57672da14b506afeb5707d765e3084435",
+          "finalContextDigest": "sha256:93e0fc41f71e0f49f159c0406441837b92edc86ddfcea38203bdb64ebad1942c",
+          "wireDigest": "sha256:65e78eb761267a2f94b1d1171f1b6679168a819240bd938142e9efb9b4369076",
+          "inputTokenUpperBound": 12020,
+          "wireInputTokenUpperBound": 8477,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 5,
+      "actualHttpBodySha256": "8ca9fe74e51505535720fbe503a19d8e2e792fcc2249bc87ca02e4fa26877830",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:801da020471f2afe2d61e26eb25cf515a2f9a134c94b0f3e8ea7efc25aeda07a",
+          "finalContextDigest": "sha256:a4f698c251f2d538e9b033d4177f9ac9b8402d44e65286c664343c3e9f154810",
+          "wireDigest": "sha256:8ca9fe74e51505535720fbe503a19d8e2e792fcc2249bc87ca02e4fa26877830",
+          "inputTokenUpperBound": 14445,
+          "wireInputTokenUpperBound": 10137,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "modelCallIndex": 6,
+      "actualHttpBodySha256": "bccfb1fd72a43ec3b467f86867ee45d4836717e540a1f08e58cdcf2d44be19cb",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:801da020471f2afe2d61e26eb25cf515a2f9a134c94b0f3e8ea7efc25aeda07a",
+          "finalContextDigest": "sha256:36afa01010f302aa082ab329c299f99911cb56e45aecfc3d631b6dff69cc8a72",
+          "wireDigest": "sha256:bccfb1fd72a43ec3b467f86867ee45d4836717e540a1f08e58cdcf2d44be19cb",
+          "inputTokenUpperBound": 18982,
+          "wireInputTokenUpperBound": 12647,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-summary",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "ea84c2a05e23bc4f9d9c5dd91a813f5448574092d56175c878374ab68d58aacc",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-summary",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "89bac463a3f44f03568bf2a0132441ed677dd0caac66abac5e6e639e470a40b7",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "omitted-summary",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "de090caa9a80e93e0286ecb59e409a416cbfac61d396a8f432935ba961ed0d54",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "85c5709430acf3f903a7dc1228ebde2aaf3f66d97c401079af4fd1e4e56ee3bb",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "10852e8f381339a46312b572ba2cb50840fd4f4aa8cb09b22023a5980cfb5aed",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "ec4c312b6c23a5e5ced188ef64555484134be13883afb2cf0615d486331c81ff",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 3,
+      "actualHttpBodySha256": "942c41353ebe490f13b1b59f04fc044acee362e8ad6bb49d5263f157961ab85a",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:b16872265a6cea3a65bf8744efba282f1278cfd13037acbad25a5f0106271e58",
+          "finalContextDigest": "sha256:9524b7cea9a72b57513fe998bbfe0499cac180df5e887e0ee629e47cbb1e7f76",
+          "wireDigest": "sha256:942c41353ebe490f13b1b59f04fc044acee362e8ad6bb49d5263f157961ab85a",
+          "inputTokenUpperBound": 8773,
+          "wireInputTokenUpperBound": 6701,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 4,
+      "actualHttpBodySha256": "b5deb23b00ae00db6868c23d8ab9effcb2ada98287fee0b6d976ff3989b44a26",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:b16872265a6cea3a65bf8744efba282f1278cfd13037acbad25a5f0106271e58",
+          "finalContextDigest": "sha256:fe196f0edbaf862e85e5b3338296ac45ed19c5a4e2189d06e205fdf0dc7efca6",
+          "wireDigest": "sha256:b5deb23b00ae00db6868c23d8ab9effcb2ada98287fee0b6d976ff3989b44a26",
+          "inputTokenUpperBound": 12024,
+          "wireInputTokenUpperBound": 8479,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 5,
+      "actualHttpBodySha256": "03498a579aeac3dec43d1beda6f90642c9f9466e79a8b0ebb9878535b016f002",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:9ae43f59549ba498745c1e246e1c9a7ccfd30a3aad7ff6e30f785999116fa6eb",
+          "finalContextDigest": "sha256:8d6a36556a07012de94b61b2526efb76bebb0ef28b2b344cce96590687ac04e3",
+          "wireDigest": "sha256:03498a579aeac3dec43d1beda6f90642c9f9466e79a8b0ebb9878535b016f002",
+          "inputTokenUpperBound": 14453,
+          "wireInputTokenUpperBound": 10141,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 6,
+      "actualHttpBodySha256": "251f0bf7964ec788002ecfa147281b615807d104ae3dcab4a2e0fae65e335122",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:9ae43f59549ba498745c1e246e1c9a7ccfd30a3aad7ff6e30f785999116fa6eb",
+          "finalContextDigest": "sha256:16476efaa9f12c66a08f8801e733ea49ef224f98d8c5a58dd3be1247dc45c96a",
+          "wireDigest": "sha256:251f0bf7964ec788002ecfa147281b615807d104ae3dcab4a2e0fae65e335122",
+          "inputTokenUpperBound": 18990,
+          "wireInputTokenUpperBound": 12651,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "optional-extension-error",
+      "modelCallIndex": 7,
+      "actualHttpBodySha256": "b8a41ce166f2fdb0298969b03cfe26a1ab7e3f1318de3ade4eb2623fbf9435be",
+      "workingViewWire": [
+        {
+          "operationId": "restore-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:f6f11bf04e8c4a52f2a652a4e9078d3c9028be53731ddfc7c20b3508ba1a1d7e",
+          "finalContextDigest": "sha256:f47c14bdd6e2d13a154aafbb0d678450d209782ee290af320cb41de9dfc01884",
+          "wireDigest": "sha256:b8a41ce166f2fdb0298969b03cfe26a1ab7e3f1318de3ade4eb2623fbf9435be",
+          "inputTokenUpperBound": 20521,
+          "wireInputTokenUpperBound": 13358,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "pilot-disabled",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "2a3126273835cd681dbd3a7c0a1ed52481250c9f4bd98eedd90411247a4e366d",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "pilot-disabled",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "8244b867f73286f5391f3b61063d4e527629a5bcf6f2a7bac2064853ba37e2a2",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "pilot-disabled",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "557424f2dbb461cb85944e5630f92cd844171d77b8ede253f80e2eca244b3655",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "f112bd833f7be4ef19fe406c804c60837c52418b456703923fc7e3fb5e5aacc6",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "e114eea209d77e6311ee9894db4ddb131d90b463a520f7cb37d1cc6707269ac8",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "b05a4311c55c6ff8b3f14f61e6b5d6b9dc94f78caee2639d4431f49da875dd96",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "695de12678db398f3487081bb73fa3cb1162cdb2afd55f0f9524ce336fb32d0b",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "a4a84402b1a3c48bf3f6559b0cb216147312c435862fff24a196459bc495def9",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "d4f680c597aaa1858a1affaba848fdcabe55c463d6ed4a9877f46aab4db303c5",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "3b9ee6129e0e95c3af11816ef2a2c50590957671c421c991093d3b38f63b75b7",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "2305430debcb877b96c68cbfdf27772e3d0a84af5272ed9fd0e08a33d7f0169e",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "4ea4b2d5c1930dccefbd7a029923db990d09c776ce2c68c0f7ebac023b70a6d1",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 3,
+      "actualHttpBodySha256": "5874472ded37552d96ce03562681d980bfc35d1ebd2994b246beafbc9319528e",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:0e67c0311af412adea972fdf506edf3173dcf057ed2c7f592c49a163d2f33cce",
+          "finalContextDigest": "sha256:c303deff0d4cd0d75cd0733b2682f1d77ed47aa7c500e0048b551cade0703096",
+          "wireDigest": "sha256:5874472ded37552d96ce03562681d980bfc35d1ebd2994b246beafbc9319528e",
+          "inputTokenUpperBound": 8705,
+          "wireInputTokenUpperBound": 6667,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 4,
+      "actualHttpBodySha256": "91dfdcb746400486ca7b992e9f08fe9ee12c0a9bf26957581ce4cc7a37e6907a",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:0e67c0311af412adea972fdf506edf3173dcf057ed2c7f592c49a163d2f33cce",
+          "finalContextDigest": "sha256:9f7704df1c2ca757d0f1c608d663616e0ec04223cfe8c390753c60cd2a40e49a",
+          "wireDigest": "sha256:91dfdcb746400486ca7b992e9f08fe9ee12c0a9bf26957581ce4cc7a37e6907a",
+          "inputTokenUpperBound": 11956,
+          "wireInputTokenUpperBound": 8445,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 5,
+      "actualHttpBodySha256": "13af03d084f096cc90836865ccfa0b34e7483652ab2407d13181a7c906230cb7",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:1fd7fdadbe895b4551fd439eb9d4a93418f0b710edb4d9c7e0de46fdc3e77731",
+          "finalContextDigest": "sha256:d76671850057cd67c8619766eb4bbc104ce41fba8a6a6c0f9e54922e2721fef1",
+          "wireDigest": "sha256:13af03d084f096cc90836865ccfa0b34e7483652ab2407d13181a7c906230cb7",
+          "inputTokenUpperBound": 14317,
+          "wireInputTokenUpperBound": 10073,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 6,
+      "actualHttpBodySha256": "ac269468d6e41172dc2b996eeddbf0d02e3290ae41c7fd0bc12d084931ae96ca",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:1fd7fdadbe895b4551fd439eb9d4a93418f0b710edb4d9c7e0de46fdc3e77731",
+          "finalContextDigest": "sha256:8c8c91584f3905ff166483f6a2d813b02fc119b1c417c2630244b28a9c506628",
+          "wireDigest": "sha256:ac269468d6e41172dc2b996eeddbf0d02e3290ae41c7fd0bc12d084931ae96ca",
+          "inputTokenUpperBound": 18854,
+          "wireInputTokenUpperBound": 12583,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "restore",
+      "modelCallIndex": 7,
+      "actualHttpBodySha256": "148ea9a38ddca148ac3f0df1598d509c954ae747b98101369a27c36edffae042",
+      "workingViewWire": [
+        {
+          "operationId": "restore-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:d29f9d5a9685d1d3a9867946476b0d84ff0ecc5cca3f27fa0ed01bd5dc4ebf7c",
+          "finalContextDigest": "sha256:00560e8c9d32dcebcc55fe7bf6eb7278b9daadb8fa6f061dcfb0184bede4c4fc",
+          "wireDigest": "sha256:148ea9a38ddca148ac3f0df1598d509c954ae747b98101369a27c36edffae042",
+          "inputTokenUpperBound": 20317,
+          "wireInputTokenUpperBound": 13256,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "3544bac9a53abac3b776adacc91d17125a4eb1619c538e906e60e6560c45da10",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "b9adc4c385cdf5a153aa2499a055eb89bfde8df2a5be50ea53643c93962dcaab",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "21797888fe6720c3c03caaeb826d6cb776d4367a4219aa1978f2757c890b29c4",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "revoked-permission",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "a9e304d5ecca62649e0e040f513c19fadc2591d42c11d21866016b55cdfb1dc0",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "revoked-permission",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "8074681218602f10f85318b2dcb0acaf5368389670920b09ffc3560f8e440acd",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "revoked-permission",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "3b7671200aa53ab1683440afacedc4ad690536996f6629ebc5ad9e1ee515481d",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "289d95f06114fb5a5abc0ad390cbb8efc5f08f191b781c25a4edf8b75f1cbe49",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "f4e7c034424760f09e15be666271acb9118bf66d8e75c8ba4c9aa69975ecf023",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "da2bbdc5cb09aa6eee0642c4533d27295f3a2498eb8c980081f21541a327ede9",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "19095c207a2b085944a72c8b5f7456f377165b61ab908f3ef543e024f734afb1",
+      "workingViewWire": [
+        {
+          "operationId": "seed-notes-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:a7d28adaf559b7c91ba0c7c002f0ba5c5283bca266b358dddbaefcc86f57cae8",
+          "finalContextDigest": "sha256:c0f82dd980a67584fda4d1bae9e3ffac72cb9cbfe72b5b280b0a074bc13a82fa",
+          "wireDigest": "sha256:19095c207a2b085944a72c8b5f7456f377165b61ab908f3ef543e024f734afb1",
+          "inputTokenUpperBound": 4158,
+          "wireInputTokenUpperBound": 4069,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "a0a1dbf136a12c225d229395c940ee483b55805d9183f43cad1681a553fc1977",
+      "workingViewWire": [
+        {
+          "operationId": "seed-notes-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:a7d28adaf559b7c91ba0c7c002f0ba5c5283bca266b358dddbaefcc86f57cae8",
+          "finalContextDigest": "sha256:228570a7c9e5ab9853e18c0a386be054d81e909ff858fd8ad75cb7cf21b4383e",
+          "wireDigest": "sha256:a0a1dbf136a12c225d229395c940ee483b55805d9183f43cad1681a553fc1977",
+          "inputTokenUpperBound": 4812,
+          "wireInputTokenUpperBound": 4336,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "405fced8acf3fbf6e018e84f04141110e15de17cf368313d562e78d45deff93b",
+      "workingViewWire": [
+        {
+          "operationId": "seed-notes-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:a7d28adaf559b7c91ba0c7c002f0ba5c5283bca266b358dddbaefcc86f57cae8",
+          "finalContextDigest": "sha256:e436a77cce692571308044a61c22b057d6966753a6814f9c8cc34e69df71fae8",
+          "wireDigest": "sha256:405fced8acf3fbf6e018e84f04141110e15de17cf368313d562e78d45deff93b",
+          "inputTokenUpperBound": 6893,
+          "wireInputTokenUpperBound": 5449,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 3,
+      "actualHttpBodySha256": "b0b767e92bb958b0b9a44a271022688aa80db0d7dd612a5a5ddb12a1528fbed8",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:ef1a3e40275185797e2a41807be1eb87812d64650cf7bea8ed09e774d4d9512b",
+          "finalContextDigest": "sha256:bf35f78b0165c74c62eeb02addfcc96ff6ce9c6abe98ca066d1e432527f3a12c",
+          "wireDigest": "sha256:b0b767e92bb958b0b9a44a271022688aa80db0d7dd612a5a5ddb12a1528fbed8",
+          "inputTokenUpperBound": 9229,
+          "wireInputTokenUpperBound": 7074,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 4,
+      "actualHttpBodySha256": "30ddf4e884c85dea20c361f660dea709d927f75deef342bb86023e17a1d0f611",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:ef1a3e40275185797e2a41807be1eb87812d64650cf7bea8ed09e774d4d9512b",
+          "finalContextDigest": "sha256:944bd369149a3f935bdf9f7420df83c2f57563719f46dc877e6aa74ce0644886",
+          "wireDigest": "sha256:30ddf4e884c85dea20c361f660dea709d927f75deef342bb86023e17a1d0f611",
+          "inputTokenUpperBound": 12590,
+          "wireInputTokenUpperBound": 8913,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 5,
+      "actualHttpBodySha256": "e02560ce017b0c877abdb32291dcbe7d75b0ca914463d7e0ffb506b4f46b0425",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:30601b8afe3444f3094b47f0e9d5350ac18f270a6ac7544772c298bc0f1421f5",
+          "finalContextDigest": "sha256:ef53e4c6d5c4c8a6fc2d5106d59a8ccecaa6ed6dbe7f921d049ad54ccc18934f",
+          "wireDigest": "sha256:e02560ce017b0c877abdb32291dcbe7d75b0ca914463d7e0ffb506b4f46b0425",
+          "inputTokenUpperBound": 15027,
+          "wireInputTokenUpperBound": 10579,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 6,
+      "actualHttpBodySha256": "85b027a8e275cb6a9743700d7f32365218fd1ca8f99cc7dac09b28f839f96b4d",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:30601b8afe3444f3094b47f0e9d5350ac18f270a6ac7544772c298bc0f1421f5",
+          "finalContextDigest": "sha256:10ae9528cb37887f48a1f3f7a5676b35274d5399d1c3b78c0f2ce20858cc388d",
+          "wireDigest": "sha256:85b027a8e275cb6a9743700d7f32365218fd1ca8f99cc7dac09b28f839f96b4d",
+          "inputTokenUpperBound": 19674,
+          "wireInputTokenUpperBound": 13150,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "modelCallIndex": 7,
+      "actualHttpBodySha256": "32b0b00ad48fff149aa5d1ffeaa2efcc2e167a671c6a779da3249628ea3f14ea",
+      "workingViewWire": [
+        {
+          "operationId": "restore-c06",
+          "revision": 4,
+          "projectionDigest": "sha256:8cfc25e1585ab7d8a7d9e72ddb9fb0cff1e202e65ee4985a1078f79e81254a3a",
+          "finalContextDigest": "sha256:7a7217e20307ca5aef42b3d546f9b4367145954c12fea4e0a843a05e403b5087",
+          "wireDigest": "sha256:32b0b00ad48fff149aa5d1ffeaa2efcc2e167a671c6a779da3249628ea3f14ea",
+          "inputTokenUpperBound": 21213,
+          "wireInputTokenUpperBound": 13861,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "403a7ee6870aefdec040538a59ed6c1b6fe3b48b8e2f53ce2e19d1ccd31efe07",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "7900e3b819456a3414deae6bbee007c99e4de53c8bdc8eb33965d333698053df",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "1630452c96f35cb80bbf7fa002a3aa3847b4b54ee96424163f4e2fa5a7c26252",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "2581870e875e1ab93c2e367836d0352ba9ef92ee8e102167ff0684fa18682868",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "ed860506545be741befd3ffeaea1779ee6926c3915a93088c99a2ba9ef176e49",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "d8c558b4bb27cadc2dddf4c5eb319a8ec6f1db3292c1292e87e2badde421a067",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 3,
+      "actualHttpBodySha256": "c12dab8299adb5d13215af395c429266465c6a88cd4c9ab1852c0878f99a2be4",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:415a97d03d7cc811043c6d50562d68580720fdd391642db3ce8d4c9227000f22",
+          "finalContextDigest": "sha256:49702a2f432befa33e7abf4dc825858685c0849deac0dafac6798bf4d5eca4c0",
+          "wireDigest": "sha256:c12dab8299adb5d13215af395c429266465c6a88cd4c9ab1852c0878f99a2be4",
+          "inputTokenUpperBound": 8733,
+          "wireInputTokenUpperBound": 6679,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 4,
+      "actualHttpBodySha256": "09f49d27bdc55c04cbcb0055c45947840b20296754cd7084d9cfd52fd3e0a8e4",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:415a97d03d7cc811043c6d50562d68580720fdd391642db3ce8d4c9227000f22",
+          "finalContextDigest": "sha256:5a17ae004e7f9d9faa813097f5e9426d4674568660a5c9d4135a0675e2ebe705",
+          "wireDigest": "sha256:09f49d27bdc55c04cbcb0055c45947840b20296754cd7084d9cfd52fd3e0a8e4",
+          "inputTokenUpperBound": 11984,
+          "wireInputTokenUpperBound": 8457,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 5,
+      "actualHttpBodySha256": "c994103d32f70faefb788610194a8cbf2e84f56112f2252f8c92ab8ae8bf493d",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:3e7f102902b05a8a0a499da4ce2f85add4944acc158a6bdebbf4eb2949430445",
+          "finalContextDigest": "sha256:868ed165f35219566adfeaa23664b0e35b35c7bcfb766c6cb476cd6d449bfb07",
+          "wireDigest": "sha256:c994103d32f70faefb788610194a8cbf2e84f56112f2252f8c92ab8ae8bf493d",
+          "inputTokenUpperBound": 14373,
+          "wireInputTokenUpperBound": 10099,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 6,
+      "actualHttpBodySha256": "0e977f37bb19fe751883711562fbb4167034a3b5e66cfc701aff465cffdef749",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:3e7f102902b05a8a0a499da4ce2f85add4944acc158a6bdebbf4eb2949430445",
+          "finalContextDigest": "sha256:1981a3c81d0e7397c4dd571a2c5af1ba9c92fd3f5d2a25bf814bc5480a3406d1",
+          "wireDigest": "sha256:0e977f37bb19fe751883711562fbb4167034a3b5e66cfc701aff465cffdef749",
+          "inputTokenUpperBound": 18910,
+          "wireInputTokenUpperBound": 12609,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-restore",
+      "modelCallIndex": 7,
+      "actualHttpBodySha256": "dbd9be3f9d333391a4065f1930e70e2f1b85c4b6990831d4a1761c8d6a1b4973",
+      "workingViewWire": [
+        {
+          "operationId": "restore-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:cb512c9246c0699de19bd7cce84ccde4375b848589326f5b2dbcfc1baa265535",
+          "finalContextDigest": "sha256:61197c96dd9471fb31374be9abfbc391ba8cb9faec288fd4fb63b71795551ba7",
+          "wireDigest": "sha256:dbd9be3f9d333391a4065f1930e70e2f1b85c4b6990831d4a1761c8d6a1b4973",
+          "inputTokenUpperBound": 20401,
+          "wireInputTokenUpperBound": 13296,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "29a1529b4c3d2e4237fbaba4469981dcdf5d40304480448904bf752705943200",
+      "workingViewWire": [
+        {
+          "operationId": "seed-notes-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:9534deea975ea146a1ac1b96b739c315668486d136da5f084880e9d9660e7f25",
+          "finalContextDigest": "sha256:d2854b12578564ae58d63cf7674652676f26e268b0dff1bbf414fbb8a4f08f4a",
+          "wireDigest": "sha256:29a1529b4c3d2e4237fbaba4469981dcdf5d40304480448904bf752705943200",
+          "inputTokenUpperBound": 4158,
+          "wireInputTokenUpperBound": 4069,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "25194b8d390abc37a7f0f13b34623da1dee745219955b9f97c76227279708385",
+      "workingViewWire": [
+        {
+          "operationId": "seed-notes-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:9534deea975ea146a1ac1b96b739c315668486d136da5f084880e9d9660e7f25",
+          "finalContextDigest": "sha256:3677eabd383711b59652c63914e22e3b56250f48016f81a1841e583f724b3036",
+          "wireDigest": "sha256:25194b8d390abc37a7f0f13b34623da1dee745219955b9f97c76227279708385",
+          "inputTokenUpperBound": 4812,
+          "wireInputTokenUpperBound": 4336,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "2182fb86c151ff197687355137c59ffa0425380fac0b3b492368deb67a2ae695",
+      "workingViewWire": [
+        {
+          "operationId": "seed-notes-c06",
+          "revision": 1,
+          "projectionDigest": "sha256:9534deea975ea146a1ac1b96b739c315668486d136da5f084880e9d9660e7f25",
+          "finalContextDigest": "sha256:5510f5808a9c6c88375f3732ab22a7e1d0b16e786584c2af48dbebb13cf823b1",
+          "wireDigest": "sha256:2182fb86c151ff197687355137c59ffa0425380fac0b3b492368deb67a2ae695",
+          "inputTokenUpperBound": 6893,
+          "wireInputTokenUpperBound": 5449,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 3,
+      "actualHttpBodySha256": "4a07226296b00b6cc0efc9055603d0b1dbf457175ceacb28fcf6ab3cf87f07cc",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:851cb92e0e15ac445823578f424af21534fa03f09d7aa6a33417db291ef9cea2",
+          "finalContextDigest": "sha256:9bb4b32a8aaae30c4e5699692df2da8070d786e5401cb1322fdaf382dff882c1",
+          "wireDigest": "sha256:4a07226296b00b6cc0efc9055603d0b1dbf457175ceacb28fcf6ab3cf87f07cc",
+          "inputTokenUpperBound": 9229,
+          "wireInputTokenUpperBound": 7074,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 4,
+      "actualHttpBodySha256": "b46d39ab635083eb340355af921b71af8cbb6bbec482cdc587bb422237ea8cb4",
+      "workingViewWire": [
+        {
+          "operationId": "condense-c06",
+          "revision": 2,
+          "projectionDigest": "sha256:851cb92e0e15ac445823578f424af21534fa03f09d7aa6a33417db291ef9cea2",
+          "finalContextDigest": "sha256:d38214bbe6f52c778050565ec31e5b0ea6a537778260671d97f4b9b19b415615",
+          "wireDigest": "sha256:b46d39ab635083eb340355af921b71af8cbb6bbec482cdc587bb422237ea8cb4",
+          "inputTokenUpperBound": 12590,
+          "wireInputTokenUpperBound": 8913,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 5,
+      "actualHttpBodySha256": "f4a1d7dce21a7962960f8fd981ad6a6fcf7d720fa8ab60cd54a5d5782e84a348",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:98c3b25ad19d73fb4ba1279384744e23076b4d7108c24a404c99d8d7766b8008",
+          "finalContextDigest": "sha256:a4eaca70868d86a7781f239db527379bbd2a0c929fb3077440ea624a6b3fe317",
+          "wireDigest": "sha256:f4a1d7dce21a7962960f8fd981ad6a6fcf7d720fa8ab60cd54a5d5782e84a348",
+          "inputTokenUpperBound": 15027,
+          "wireInputTokenUpperBound": 10579,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 6,
+      "actualHttpBodySha256": "6c2b076e871891947e8ef38265af53a31cb86278a405adb9e51c2b995b70465c",
+      "workingViewWire": [
+        {
+          "operationId": "offload-c06",
+          "revision": 3,
+          "projectionDigest": "sha256:98c3b25ad19d73fb4ba1279384744e23076b4d7108c24a404c99d8d7766b8008",
+          "finalContextDigest": "sha256:b40864b200f2bda8891834dd78c09bc74f4efccef3b66e59ec3f3100a49f15de",
+          "wireDigest": "sha256:6c2b076e871891947e8ef38265af53a31cb86278a405adb9e51c2b995b70465c",
+          "inputTokenUpperBound": 19674,
+          "wireInputTokenUpperBound": 13150,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "modelCallIndex": 7,
+      "actualHttpBodySha256": "0e1282426dd46384a14a447813d164edb346da32b44357c7a66607a9b28117a2",
+      "workingViewWire": [
+        {
+          "operationId": "restore-c06",
+          "revision": 4,
+          "projectionDigest": "sha256:1768cbeb8729f2d49237a22ff2b502fb0f1929208c71335525f2a1029d7bd955",
+          "finalContextDigest": "sha256:5c790bff3739dacdae4aa8473b5c31bbb750d3fed1f003f53b225172db8141fe",
+          "wireDigest": "sha256:0e1282426dd46384a14a447813d164edb346da32b44357c7a66607a9b28117a2",
+          "inputTokenUpperBound": 21213,
+          "wireInputTokenUpperBound": 13861,
+          "outputTokens": 256,
+          "usage": "unknown",
+          "wireObserved": true
+        }
+      ],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "06d0564289eb8f5d2e60090ee5a122ebba705d5c7061e480793b27309b97924f",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "c10096c0b45ac762055a3cb01a463dab56e483cf35cb6c667621a68f563f93d2",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "48eed03c47e5556faef487eb6344b337aca9fdde1e144adbf042f5dcce958d55",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "wire-budget",
+      "modelCallIndex": 0,
+      "actualHttpBodySha256": "1a0f1e7cd46a056de6e1173251dcc1a716a29be7f20e6e0a19687b5874eb1803",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "wire-budget",
+      "modelCallIndex": 1,
+      "actualHttpBodySha256": "b6ff67fd4b90e706dc5026cea319b22ec1302cdbb93592ef1e77494f1aa59b7f",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    },
+    {
+      "scenario": "wire-budget",
+      "modelCallIndex": 2,
+      "actualHttpBodySha256": "830ae0c1e9ce19dc2825ad7114366aa9e1734022c170e3785cfc106d93fa3b25",
+      "workingViewWire": [],
+      "wireReceiptsAtArrival": 0
+    }
+  ],
+  "negativeCases": [
+    {
+      "scenario": "kill-switch",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/kill-switch-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-restored-source",
+      "requests": 7,
+      "refusedSnapshotIndexes": [
+        7
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/omitted-restored-source-runtime-http.json"
+    },
+    {
+      "scenario": "omitted-summary",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/omitted-summary-runtime-http.json"
+    },
+    {
+      "scenario": "optional-extension-error",
+      "requests": 8,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/optional-extension-error-runtime-http.json"
+    },
+    {
+      "scenario": "pilot-disabled",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/pilot-disabled-runtime-http.json"
+    },
+    {
+      "scenario": "pin-before-prepare",
+      "requests": 3,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/pin-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "replacement-conflict-before-prepare",
+      "requests": 3,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/replacement-conflict-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "restore",
+      "requests": 8,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/restore-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-before-prepare",
+      "requests": 3,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/revoked-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "revoked-permission",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/revoked-permission-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-dispatch-checkpoint-change",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": {
+        "reached": true,
+        "position": "fetchWithSsrFGuard.dispatchGuard after DNS before original guard and physical send"
+      },
+      "evidence": "runtime/sealed-dispatch-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-eager-existing-view",
+      "requests": 8,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/sealed-eager-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-late-checkpoint-change",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/sealed-late-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-postseal-checkpoint-change",
+      "requests": 0,
+      "refusedSnapshotIndexes": [
+        0
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/sealed-postseal-checkpoint-change-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-restore",
+      "requests": 8,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/sealed-restore-runtime-http.json"
+    },
+    {
+      "scenario": "sealed-retry-existing-view",
+      "requests": 8,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/sealed-retry-existing-view-runtime-http.json"
+    },
+    {
+      "scenario": "task-revision-before-prepare",
+      "requests": 3,
+      "refusedSnapshotIndexes": [],
+      "dispatchInjection": null,
+      "evidence": "runtime/task-revision-before-prepare-runtime-http.json"
+    },
+    {
+      "scenario": "wire-budget",
+      "requests": 3,
+      "refusedSnapshotIndexes": [
+        3
+      ],
+      "dispatchInjection": null,
+      "evidence": "runtime/wire-budget-runtime-http.json"
+    }
+  ]
+}

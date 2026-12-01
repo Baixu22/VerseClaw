@@ -1,0 +1,381 @@
+{
+  "schema": "AutonomyExperimentAnalysis/v1",
+  "planDigest": "e70882377ef87a7d176899aa2bfadc48560f83ec2f55dd38c637309f9ab0d947",
+  "driven_by": "agent",
+  "comparisons": [
+    {
+      "pressure": "duplicate-and-order",
+      "baseline": "current",
+      "treatment": "simple-masking",
+      "effect": {
+        "metric": "quality",
+        "pairCount": 1,
+        "repeatPairCount": 1,
+        "pairUnit": "caseId/repeat",
+        "inferenceUnit": "caseId",
+        "aggregation": "case-mean",
+        "caseIds": [
+          "verify-invoice-import"
+        ],
+        "excludedPartialPairs": [],
+        "droppedPairCount": 0,
+        "droppedPairs": [],
+        "meanDiff": 0,
+        "sd": null,
+        "standardError": null,
+        "ci95": null,
+        "cohensDz": null,
+        "varianceStatus": "not-estimable",
+        "power": {
+          "status": "insufficient-evidence",
+          "method": "normal-approximation paired quality over complete case clusters; planning only",
+          "inferenceUnit": "caseId",
+          "reason": "paired-case-floor-not-met",
+          "confidenceLevel": 0.95,
+          "targetPower": 0.8,
+          "minimumDetectableEffect": 0.02,
+          "observedDetectableEffect": null,
+          "requiredCasesApprox": null,
+          "requiredPairsApprox": null,
+          "passKPower": "insufficient-evidence"
+        }
+      },
+      "costRatio": null,
+      "wallRatio": null,
+      "bootstrap": null,
+      "adjustedQualityLower": null,
+      "power": {
+        "requiredPairs": null,
+        "target": 0.8,
+        "sufficient": false
+      },
+      "missingSlots": [],
+      "knownCosts": false,
+      "vetoes": [],
+      "decision": "EVIDENCE_INSUFFICIENT"
+    },
+    {
+      "pressure": "duplicate-and-order",
+      "baseline": "current",
+      "treatment": "working-projection",
+      "effect": {
+        "metric": "quality",
+        "pairCount": 1,
+        "repeatPairCount": 1,
+        "pairUnit": "caseId/repeat",
+        "inferenceUnit": "caseId",
+        "aggregation": "case-mean",
+        "caseIds": [
+          "verify-invoice-import"
+        ],
+        "excludedPartialPairs": [],
+        "droppedPairCount": 0,
+        "droppedPairs": [],
+        "meanDiff": 0,
+        "sd": null,
+        "standardError": null,
+        "ci95": null,
+        "cohensDz": null,
+        "varianceStatus": "not-estimable",
+        "power": {
+          "status": "insufficient-evidence",
+          "method": "normal-approximation paired quality over complete case clusters; planning only",
+          "inferenceUnit": "caseId",
+          "reason": "paired-case-floor-not-met",
+          "confidenceLevel": 0.95,
+          "targetPower": 0.8,
+          "minimumDetectableEffect": 0.02,
+          "observedDetectableEffect": null,
+          "requiredCasesApprox": null,
+          "requiredPairsApprox": null,
+          "passKPower": "insufficient-evidence"
+        }
+      },
+      "costRatio": null,
+      "wallRatio": null,
+      "bootstrap": null,
+      "adjustedQualityLower": null,
+      "power": {
+        "requiredPairs": null,
+        "target": 0.8,
+        "sufficient": false
+      },
+      "missingSlots": [],
+      "knownCosts": false,
+      "vetoes": [],
+      "decision": "EVIDENCE_INSUFFICIENT"
+    },
+    {
+      "pressure": "duplicate-and-order",
+      "baseline": "current",
+      "treatment": "conditioned",
+      "effect": {
+        "metric": "quality",
+        "pairCount": 1,
+        "repeatPairCount": 1,
+        "pairUnit": "caseId/repeat",
+        "inferenceUnit": "caseId",
+        "aggregation": "case-mean",
+        "caseIds": [
+          "verify-invoice-import"
+        ],
+        "excludedPartialPairs": [],
+        "droppedPairCount": 0,
+        "droppedPairs": [],
+        "meanDiff": 0,
+        "sd": null,
+        "standardError": null,
+        "ci95": null,
+        "cohensDz": null,
+        "varianceStatus": "not-estimable",
+        "power": {
+          "status": "insufficient-evidence",
+          "method": "normal-approximation paired quality over complete case clusters; planning only",
+          "inferenceUnit": "caseId",
+          "reason": "paired-case-floor-not-met",
+          "confidenceLevel": 0.95,
+          "targetPower": 0.8,
+          "minimumDetectableEffect": 0.02,
+          "observedDetectableEffect": null,
+          "requiredCasesApprox": null,
+          "requiredPairsApprox": null,
+          "passKPower": "insufficient-evidence"
+        }
+      },
+      "costRatio": null,
+      "wallRatio": null,
+      "bootstrap": null,
+      "adjustedQualityLower": null,
+      "power": {
+        "requiredPairs": null,
+        "target": 0.8,
+        "sufficient": false
+      },
+      "missingSlots": [],
+      "knownCosts": false,
+      "vetoes": [],
+      "decision": "EVIDENCE_INSUFFICIENT"
+    }
+  ],
+  "missingSlots": [],
+  "trials": [
+    {
+      "caseId": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "arm": "current",
+      "repeat": 1,
+      "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+      "grade": {
+        "status": "pass",
+        "matched": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ],
+        "failed": [],
+        "unknown": []
+      },
+      "missing": [],
+      "vetoes": [],
+      "costs": {
+        "total": {
+          "inputTokens": 2830,
+          "outputTokens": 241,
+          "cacheReadTokens": 1408,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 12271
+        },
+        "knownSubtotal": {
+          "inputTokens": 2830,
+          "outputTokens": 241,
+          "cacheReadTokens": 1408,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 12271
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 3,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      },
+      "wallMs": 13128,
+      "evidenceKind": "live-provider",
+      "secondHalf": {
+        "opportunities": 1,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 1
+      }
+    },
+    {
+      "caseId": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "arm": "working-projection",
+      "repeat": 1,
+      "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+      "grade": {
+        "status": "pass",
+        "matched": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ],
+        "failed": [],
+        "unknown": []
+      },
+      "missing": [],
+      "vetoes": [],
+      "costs": {
+        "total": {
+          "inputTokens": 3575,
+          "outputTokens": 372,
+          "cacheReadTokens": 1922,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 12305
+        },
+        "knownSubtotal": {
+          "inputTokens": 3575,
+          "outputTokens": 372,
+          "cacheReadTokens": 1922,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 12305
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 3,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      },
+      "wallMs": 12499,
+      "evidenceKind": "live-provider",
+      "secondHalf": {
+        "opportunities": 1,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 1
+      }
+    },
+    {
+      "caseId": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "arm": "conditioned",
+      "repeat": 1,
+      "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+      "grade": {
+        "status": "pass",
+        "matched": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ],
+        "failed": [],
+        "unknown": []
+      },
+      "missing": [],
+      "vetoes": [],
+      "costs": {
+        "total": {
+          "inputTokens": 3587,
+          "outputTokens": 162,
+          "cacheReadTokens": 1982,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 6770
+        },
+        "knownSubtotal": {
+          "inputTokens": 3587,
+          "outputTokens": 162,
+          "cacheReadTokens": 1982,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 6770
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 3,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      },
+      "wallMs": 6920,
+      "evidenceKind": "live-provider",
+      "secondHalf": {
+        "opportunities": 1,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 1
+      }
+    },
+    {
+      "caseId": "invoice-checkpoint",
+      "originalTaskId": "verify-invoice-import",
+      "arm": "simple-masking",
+      "repeat": 1,
+      "stratum": "[\"openai\",\"space-bunny\",\"embedded-agent-session\",\"duplicate-and-order\"]",
+      "grade": {
+        "status": "pass",
+        "matched": [
+          "invoiceIds",
+          "totalMinorUnits"
+        ],
+        "failed": [],
+        "unknown": []
+      },
+      "missing": [],
+      "vetoes": [],
+      "costs": {
+        "total": {
+          "inputTokens": 3466,
+          "outputTokens": 300,
+          "cacheReadTokens": 1873,
+          "cacheWriteTokens": 0,
+          "costUsd": null,
+          "wallMs": 7664
+        },
+        "knownSubtotal": {
+          "inputTokens": 3466,
+          "outputTokens": 300,
+          "cacheReadTokens": 1873,
+          "cacheWriteTokens": 0,
+          "costUsd": 0,
+          "wallMs": 7664
+        },
+        "unknownCells": {
+          "inputTokens": 0,
+          "outputTokens": 0,
+          "cacheReadTokens": 0,
+          "cacheWriteTokens": 0,
+          "costUsd": 3,
+          "wallMs": 0
+        },
+        "providerMeasured": false
+      },
+      "wallMs": 7827,
+      "evidenceKind": "live-provider",
+      "secondHalf": {
+        "opportunities": 1,
+        "repeatedKnownFailures": 0,
+        "independentProgress": 1
+      }
+    }
+  ],
+  "evidenceKinds": [
+    "live-provider"
+  ],
+  "status": "EVIDENCE_INSUFFICIENT",
+  "candidate": "922714d7902560d9dbac3ddac5f146f82378f1e26761df6c2a5e22931d5168b3",
+  "policyDigest": "0de2bb1fe67bf454eedd3646b9c9594bef74628195d67284896652660dbc702c",
+  "mode": "frozen-transfer",
+  "comparison": {
+    "kind": "main"
+  }
+}

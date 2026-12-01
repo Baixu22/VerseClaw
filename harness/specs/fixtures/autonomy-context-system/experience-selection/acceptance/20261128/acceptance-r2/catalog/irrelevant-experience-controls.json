@@ -1,0 +1,170 @@
+{
+  "schema": "ExperienceIrrelevantControls/v1",
+  "node": "TF-1001",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-memory-implementation",
+  "evidenceKind": "offline-frozen-sample-context-projection",
+  "candidate": {
+    "headCommit": "3e5148024ffbd158ba7121b8767088170d186a30",
+    "headTree": "03a03d3459155b24f3387c841aaf1425c1474a06",
+    "sourceDirty": false,
+    "sourceFileSha256": {
+      "harness/specs/tasks/autonomy-context-c09.md": "caab28bd13f31669d27815a78d9b9b8e9f9ac0e66b6d74a574755acc7fca989e",
+      "scripts/replay-experience-catalog-arms.ts": "186c845a9f39459b3d653d1ec54c26cee92ae067895e5d84bcbcad1ed6087b29",
+      "openclaw_runtime/src/context-engine/context-orchestrator.ts": "8f64c0dbe912f123731ab127eed1ca6b489fe4a57e05b3946a45cfbb66423a15",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts": "cd3cb561a8b8135476b7916a4fd333bc5017d729ddff5fe7fccec269767bdc8f",
+      "tests/unit/autonomy-context-experience-selection.test.ts": "ef76ba866e3e3c1b9f98ceb5b490f4af210f768ce84a7abe0806be14c60cb3df"
+    }
+  },
+  "frozenSampleBaseline": "9122a2549b650ee91a1e9245f46dc1891c7a429c",
+  "frozenSampleIdentity": {
+    "taskId": "verify-invoice-import",
+    "runId": "offline-ledger-01",
+    "sessionId": "ledger-session"
+  },
+  "frozenSampleSha256": "05cffd5f89b640b361b654a6082442aebeb954b8c1613d18944e911f0e977d64",
+  "frozenSampleFileSha256": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75",
+  "offlineReceiptsSha256": "0f629fcf4774e674c706f1731067a8cd5b47c996f37be42c6f40339bfc322928",
+  "namespaceId": "offline/invoice-ledger",
+  "policy": {
+    "tokenBudgetEstimate": 350,
+    "conditionalAndRandomItemLimit": 2,
+    "fullCompliantItemLimit": null,
+    "seedInput": "tf1001-frozen-catalog-v1",
+    "evaluatedAt": "2026-11-27T00:00:00.000Z"
+  },
+  "providerCalls": 0,
+  "finalTransportReceipts": 0,
+  "liveAcceptance": "pending-C06",
+  "pairings": [
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-1",
+        "requestId": "call-1"
+      },
+      "tokenBudgetEstimate": 350,
+      "fullItemCount": 4,
+      "conditionalItemCount": 2,
+      "randomItemCount": 2,
+      "countMatched": true,
+      "conditionalEstimatedTokens": 150,
+      "randomEstimatedTokens": 146,
+      "fullEstimatedTokens": 297,
+      "pairings": [
+        {
+          "conditionalId": "audit-total",
+          "conditionalVersion": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+          "randomId": "migrate-columns",
+          "randomVersion": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+          "conditionalLengthBucket": "short",
+          "randomLengthBucket": "short",
+          "lengthBucketMatched": true,
+          "estimatedTokens": 72,
+          "unmatchedReason": null
+        },
+        {
+          "conditionalId": "inspect-ids",
+          "conditionalVersion": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "randomId": "inspect-ids",
+          "randomVersion": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "conditionalLengthBucket": "short",
+          "randomLengthBucket": "short",
+          "lengthBucketMatched": true,
+          "estimatedTokens": 74,
+          "unmatchedReason": null
+        }
+      ],
+      "unmatchedPairings": []
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "initial-import",
+        "attemptId": "try-2",
+        "requestId": "call-1"
+      },
+      "tokenBudgetEstimate": 350,
+      "fullItemCount": 4,
+      "conditionalItemCount": 2,
+      "randomItemCount": 2,
+      "countMatched": true,
+      "conditionalEstimatedTokens": 150,
+      "randomEstimatedTokens": 146,
+      "fullEstimatedTokens": 297,
+      "pairings": [
+        {
+          "conditionalId": "audit-total",
+          "conditionalVersion": "e2925dc988009c162c91d86717268493944a34782e22d1098b9184f103ac272b",
+          "randomId": "migrate-columns",
+          "randomVersion": "54341afe24aaedf5e95ad8f60e0ea5a40680d4f80f511cc11824bb645bad42bb",
+          "conditionalLengthBucket": "short",
+          "randomLengthBucket": "short",
+          "lengthBucketMatched": true,
+          "estimatedTokens": 72,
+          "unmatchedReason": null
+        },
+        {
+          "conditionalId": "inspect-ids",
+          "conditionalVersion": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "randomId": "inspect-ids",
+          "randomVersion": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "conditionalLengthBucket": "short",
+          "randomLengthBucket": "short",
+          "lengthBucketMatched": true,
+          "estimatedTokens": 74,
+          "unmatchedReason": null
+        }
+      ],
+      "unmatchedPairings": []
+    },
+    {
+      "scope": {
+        "taskId": "verify-invoice-import",
+        "runId": "offline-ledger-01",
+        "sessionId": "ledger-session",
+        "checkpointId": "after-advice-revision",
+        "attemptId": "try-2",
+        "requestId": "call-2"
+      },
+      "tokenBudgetEstimate": 350,
+      "fullItemCount": 4,
+      "conditionalItemCount": 2,
+      "randomItemCount": 2,
+      "countMatched": true,
+      "conditionalEstimatedTokens": 152,
+      "randomEstimatedTokens": 153,
+      "fullEstimatedTokens": 300,
+      "pairings": [
+        {
+          "conditionalId": "audit-total",
+          "conditionalVersion": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+          "randomId": "audit-total",
+          "randomVersion": "03e050e13ab8aecc3050d289e09a0ce4864d88ec953050802bae170da08d118a",
+          "conditionalLengthBucket": "medium",
+          "randomLengthBucket": "medium",
+          "lengthBucketMatched": true,
+          "estimatedTokens": 78,
+          "unmatchedReason": null
+        },
+        {
+          "conditionalId": "inspect-ids",
+          "conditionalVersion": "b63c92c1c2880dd81ab27bcbe0be8294410ffc87fb9c1e9067b055c696990ce4",
+          "randomId": "inspect-currency",
+          "randomVersion": "513091d945ceda35d998896947ddb4156894b49b0f16e479a7e096dc93188657",
+          "conditionalLengthBucket": "short",
+          "randomLengthBucket": "short",
+          "lengthBucketMatched": true,
+          "estimatedTokens": 75,
+          "unmatchedReason": null
+        }
+      ],
+      "unmatchedPairings": []
+    }
+  ]
+}

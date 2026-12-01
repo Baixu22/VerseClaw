@@ -25,9 +25,12 @@ import { getProcessSupervisor } from "../../process/supervisor/index.js";
 import { getAgentRunContext } from "../../infra/agent-events.js";
 import { replyRunRegistry } from "../../auto-reply/reply/reply-run-registry.js";
 import { loadSessionEntry } from "../session-utils.js";
-import { getSubagentRunByRunId, getLatestSubagentRunByChildSessionKey } from "../../agents/subagent-registry-read.js";
+import {
+  getSubagentRunByRunId,
+  getLatestSubagentRunByChildSessionKey,
+} from "../../agents/subagent-registry-read.js";
 import type { GatewayClient, GatewayRequestContext, GatewayRequestHandlers } from "./types.js";
-import type { SessionExecutionMigrationRequest } from '../../../../shared/types/execution-migration.js';
+import type { SessionExecutionMigrationRequest } from "../../../../shared/types/execution-migration.js";
 
 type Pending = { request: SessionTaskEffectRequest } & (
   | { state: "waiting" }
@@ -75,8 +78,11 @@ function assertLiveRun(context: GatewayRequestContext, request: SessionTaskEffec
   const active = context.chatAbortControllers.get(request.runId);
   const registered = getAgentRunContext(request.runId);
   const { entry, canonicalKey } = loadSessionEntry(request.sessionKey);
-  if ((entry as { executionMigration?: { state?: string } } | undefined)?.executionMigration?.state === 'prepared')
-    throw new Error('TASK_EXECUTION_MIGRATION_PENDING');
+  if (
+    (entry as { executionMigration?: { state?: string } } | undefined)?.executionMigration
+      ?.state === "prepared"
+  )
+    throw new Error("TASK_EXECUTION_MIGRATION_PENDING");
   const scheduled = scheduledRunOwner(request.runId, request.sessionKey, request.sessionGeneration);
   const effect = getSessionTaskEffectRequest(request.requestId);
   const issuedHere =
@@ -89,6 +95,7 @@ function assertLiveRun(context: GatewayRequestContext, request: SessionTaskEffec
     effect.expectedTaskNodeId === request.expectedTaskNodeId &&
     effect.expectedTaskEpoch === request.expectedTaskEpoch &&
     effect.operationId === request.operationId &&
+    effect.contextWorkingView === request.contextWorkingView &&
     effect.checkoutAccess === request.checkoutAccess &&
     effect.expectedExecutionRevision === request.expectedExecutionRevision;
   const activeMatches = active
@@ -128,26 +135,80 @@ async function waitForBridgeConnection(
 }
 
 export const sessionTaskScopeHandlers: GatewayRequestHandlers = {
-  'taskScope.migration.prepare': async ({params,client,context,respond})=>{
-    if(!isBridge(client)){respond(false,undefined,errorShape(ErrorCodes.INVALID_REQUEST,'TASK_SCOPE_BACKEND_REQUIRED'));return;}
-    try{const {prepareSessionExecutionMigration}=await import('../session-execution-migration.js');
-      const result=await prepareSessionExecutionMigration(context.getRuntimeConfig(),params as SessionExecutionMigrationRequest);
-      respond(true,result,undefined);
-    }catch(error){respond(false,undefined,errorShape(ErrorCodes.UNAVAILABLE,error instanceof Error?error.message:String(error)));}
+  "taskScope.migration.prepare": async ({ params, client, context, respond }) => {
+    if (!isBridge(client)) {
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.INVALID_REQUEST, "TASK_SCOPE_BACKEND_REQUIRED"),
+      );
+      return;
+    }
+    try {
+      const { prepareSessionExecutionMigration } =
+        await import("../session-execution-migration.js");
+      const result = await prepareSessionExecutionMigration(
+        context.getRuntimeConfig(),
+        params as SessionExecutionMigrationRequest,
+      );
+      respond(true, result, undefined);
+    } catch (error) {
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.UNAVAILABLE, error instanceof Error ? error.message : String(error)),
+      );
+    }
   },
-  'taskScope.migration.confirm': async ({params,client,context,respond})=>{
-    if(!isBridge(client)){respond(false,undefined,errorShape(ErrorCodes.INVALID_REQUEST,'TASK_SCOPE_BACKEND_REQUIRED'));return;}
-    try{const {confirmSessionExecutionMigration}=await import('../session-execution-migration.js');
-      const result=await confirmSessionExecutionMigration(context.getRuntimeConfig(),params as SessionExecutionMigrationRequest);
-      respond(true,result,undefined);
-    }catch(error){respond(false,undefined,errorShape(ErrorCodes.UNAVAILABLE,error instanceof Error?error.message:String(error)));}
+  "taskScope.migration.confirm": async ({ params, client, context, respond }) => {
+    if (!isBridge(client)) {
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.INVALID_REQUEST, "TASK_SCOPE_BACKEND_REQUIRED"),
+      );
+      return;
+    }
+    try {
+      const { confirmSessionExecutionMigration } =
+        await import("../session-execution-migration.js");
+      const result = await confirmSessionExecutionMigration(
+        context.getRuntimeConfig(),
+        params as SessionExecutionMigrationRequest,
+      );
+      respond(true, result, undefined);
+    } catch (error) {
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.UNAVAILABLE, error instanceof Error ? error.message : String(error)),
+      );
+    }
   },
-  'taskScope.migration.read': async ({params,client,context,respond})=>{
-    if(!isBridge(client)){respond(false,undefined,errorShape(ErrorCodes.INVALID_REQUEST,'TASK_SCOPE_BACKEND_REQUIRED'));return;}
-    try{const {readSessionExecutionMigration}=await import('../session-execution-migration.js');
-      const result=await readSessionExecutionMigration(context.getRuntimeConfig(),normalizeStringifiedOptionalString(params.sessionKey)??'',normalizeStringifiedOptionalString(params.operationId)??'');
-      respond(true,result,undefined);
-    }catch(error){respond(false,undefined,errorShape(ErrorCodes.UNAVAILABLE,error instanceof Error?error.message:String(error)));}
+  "taskScope.migration.read": async ({ params, client, context, respond }) => {
+    if (!isBridge(client)) {
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.INVALID_REQUEST, "TASK_SCOPE_BACKEND_REQUIRED"),
+      );
+      return;
+    }
+    try {
+      const { readSessionExecutionMigration } = await import("../session-execution-migration.js");
+      const result = await readSessionExecutionMigration(
+        context.getRuntimeConfig(),
+        normalizeStringifiedOptionalString(params.sessionKey) ?? "",
+        normalizeStringifiedOptionalString(params.operationId) ?? "",
+      );
+      respond(true, result, undefined);
+    } catch (error) {
+      respond(
+        false,
+        undefined,
+        errorShape(ErrorCodes.UNAVAILABLE, error instanceof Error ? error.message : String(error)),
+      );
+    }
   },
   "taskScope.runState": async ({ params, client, context, respond }) => {
     if (!isBridge(client)) {
@@ -163,8 +224,12 @@ export const sessionTaskScopeHandlers: GatewayRequestHandlers = {
     const sessionGeneration =
       typeof params.sessionGeneration === "string" ? params.sessionGeneration : "";
     const processScope = params.processScope === undefined ? "run" : params.processScope;
-    if (!runId || !sessionKey || !sessionGeneration
-      || (processScope !== "run" && processScope !== "session")) {
+    if (
+      !runId ||
+      !sessionKey ||
+      !sessionGeneration ||
+      (processScope !== "run" && processScope !== "session")
+    ) {
       respond(
         false,
         undefined,
@@ -198,7 +263,8 @@ export const sessionTaskScopeHandlers: GatewayRequestHandlers = {
     const runningProcesses = listRunningSessions().filter(
       (process) =>
         (process.lifecycleCanonicalSessionKey ?? process.sessionKey) === sessionKey &&
-        (processScope === "session" || !process.lifecycleExpectedSessionId ||
+        (processScope === "session" ||
+          !process.lifecycleExpectedSessionId ||
           process.lifecycleExpectedSessionId === sessionGeneration),
     );
     const supervisedProcesses = getProcessSupervisor()
@@ -206,19 +272,27 @@ export const sessionTaskScopeHandlers: GatewayRequestHandlers = {
       .filter(
         (run) =>
           run.state !== "exited" &&
-          (processScope === "session" || !run.lifecycleExpectedSessionId || run.lifecycleExpectedSessionId === sessionGeneration),
+          (processScope === "session" ||
+            !run.lifecycleExpectedSessionId ||
+            run.lifecycleExpectedSessionId === sessionGeneration),
       );
     const durableProcessReservations = managedProcessReservations();
-    const hasCompleteReservationIdentity = (reservation: typeof durableProcessReservations[number]) =>
-      typeof reservation.sessionKey === "string" && Boolean(reservation.sessionKey.trim())
-      && typeof reservation.sessionGeneration === "string" && Boolean(reservation.sessionGeneration.trim())
-      && typeof reservation.runId === "string" && Boolean(reservation.runId.trim());
-    const matchingProcessReservations = durableProcessReservations.filter((reservation) =>
-      hasCompleteReservationIdentity(reservation)
-      && reservation.sessionKey === sessionKey
-      && (processScope === "session"
-        ? true
-        : reservation.sessionGeneration === sessionGeneration && reservation.runId === runId),
+    const hasCompleteReservationIdentity = (
+      reservation: (typeof durableProcessReservations)[number],
+    ) =>
+      typeof reservation.sessionKey === "string" &&
+      Boolean(reservation.sessionKey.trim()) &&
+      typeof reservation.sessionGeneration === "string" &&
+      Boolean(reservation.sessionGeneration.trim()) &&
+      typeof reservation.runId === "string" &&
+      Boolean(reservation.runId.trim());
+    const matchingProcessReservations = durableProcessReservations.filter(
+      (reservation) =>
+        hasCompleteReservationIdentity(reservation) &&
+        reservation.sessionKey === sessionKey &&
+        (processScope === "session"
+          ? true
+          : reservation.sessionGeneration === sessionGeneration && reservation.runId === runId),
     );
     // Identity-less and partially migrated rows cannot be attributed from the owner string.
     // They conservatively hold every run until the process owner settles or reconciles them.
@@ -334,7 +408,8 @@ export const sessionTaskScopeHandlers: GatewayRequestHandlers = {
         claim.run.scope.sessionKey !== entry.request.sessionKey ||
         claim.sessionGeneration !== entry.request.sessionGeneration ||
         (entry.request.expectedClaimId && claim.id !== entry.request.expectedClaimId) ||
-        (entry.request.expectedExecutionRevision !== undefined && claim.executionRevision !== entry.request.expectedExecutionRevision)
+        (entry.request.expectedExecutionRevision !== undefined &&
+          claim.executionRevision !== entry.request.expectedExecutionRevision)
       ) {
         entry.reject(new Error("TASK_SCOPE_ADMISSION_MISMATCH"));
       } else entry.resolve(admission);

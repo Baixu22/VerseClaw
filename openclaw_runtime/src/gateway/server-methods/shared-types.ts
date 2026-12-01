@@ -169,6 +169,8 @@ export type GatewayRequestHandlerOptions = {
   /** Internal continuation of a generation-checked sessions.steer after its original run was interrupted. */
   replacementForRunId?: string;
   replacementRunGuard?: ChatRunReplacementGuard;
+  /** Internal queue continuation only; never decoded from public RPC params. */
+  queuedReferenceReads?: import('../../agents/user-message-queue.js').QueuedSessionReferenceRead[];
   client: GatewayClient | null;
   isWebchatConnect: (params: ConnectParams | null | undefined) => boolean;
   respond: RespondFn;

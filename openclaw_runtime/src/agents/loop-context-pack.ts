@@ -6,6 +6,7 @@ import {
 } from "../context-engine/shadow-flags.js";
 import type { ContextPack } from "../memory/types.js";
 import type { RuntimeResumeCheckpoint } from "./long-task-control/store.js";
+import type { ContextMaintenanceDecision } from "../context-engine/context-maintenance-budget.js";
 
 export type LoopContextSectionId =
   | "systemAppRules"
@@ -52,6 +53,7 @@ export type LoopContextCurrentTask = {
 };
 
 export type LoopContextPackInput = {
+  maintenance?: ContextMaintenanceDecision;
   loopId?: string;
   sessionKey?: string;
   agentId?: string;
@@ -98,6 +100,7 @@ export type LoopContextPackSection = {
 };
 
 export type LoopContextPack = {
+  maintenance?: ContextMaintenanceDecision;
   schemaVersion: 1;
   loopId?: string;
   sessionKey?: string;
@@ -455,7 +458,12 @@ export function buildLoopContextPack(input: LoopContextPackInput): LoopContextPa
     overflowTokens: Math.max(0, total - budget.totalTokens),
     p0Preserved,
   };
-  const hashed = { ...pack, hash: digestPack(pack) };
+  // Diagnostic decisions must not invalidate an unchanged prompt prefix.
+  const hashed = {
+    ...pack,
+    hash: digestPack(pack),
+    ...(input.maintenance ? { maintenance: structuredClone(input.maintenance) } : {}),
+  };
   const includeShadow = contextProviderShadowFlagEnabled(input, "shadow")
     || contextProviderShadowFlagEnabled(input, "loopPackShadow");
   return {

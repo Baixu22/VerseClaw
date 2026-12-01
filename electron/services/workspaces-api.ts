@@ -5,6 +5,7 @@ import { normalizeSystemControl, type SystemControlChange, type SystemControlSta
 import { getExecutionWorkspaceProfile, getProjectExecutionScope } from './project-execution-scope';
 import type { ConfigurationOperation } from './project-configuration-operator';
 import { createHash } from 'node:crypto';
+import { withWorkspaceContextAuthority, workspaceContextPolicyKey } from '../../shared/task-system/context-authority';
 import { constants } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { homedir } from 'node:os';
@@ -496,6 +497,34 @@ async function readDocument(): Promise<WorkspaceStoreDocument> {
   };
 }
 
+/** Pilot consumers share the Workspace owner's mutation fence and persisted epoch. */
+async function commitWorkspaceContextFields(store: {
+  path: string; get(key: string): unknown; set(key: string | Record<string, unknown>, value?: unknown): void;
+}, fields: Record<string, unknown>): Promise<void> {
+  const hasEpoch = ((store.get('profiles') ?? []) as WorkspaceProfile[])
+    .some(profile => profile.contextPermissionRevision !== undefined);
+  const initializesEpoch = Array.isArray(fields.profiles) && (fields.profiles as WorkspaceProfile[])
+    .some(profile => profile.contextPermissionRevision !== undefined);
+  if (!hasEpoch && !initializesEpoch) {
+    for (const [key, value] of Object.entries(fields)) store.set(key, value);
+    return;
+  }
+  await withWorkspaceContextAuthority(store.path, async () => {
+    const current = (store.get('profiles') ?? []) as WorkspaceProfile[];
+    const profiles = Array.isArray(fields.profiles) ? (fields.profiles as WorkspaceProfile[]).map(profile => {
+      const previous = current.find(item => item.id === profile.id);
+      if (previous?.contextPermissionRevision === undefined && profile.contextPermissionRevision === undefined)
+        return profile;
+      const revision = previous?.contextPermissionRevision ?? 0;
+      if (!Number.isSafeInteger(revision) || revision < 0 || revision >= Number.MAX_SAFE_INTEGER)
+        throw new Error('CONTEXT_PERMISSION_REVISION_INVALID');
+      const changed = !previous || workspaceContextPolicyKey([previous]) !== workspaceContextPolicyKey([profile]);
+      return { ...profile, contextPermissionRevision: revision + (changed ? 1 : 0) };
+    }) : undefined;
+    store.set({ ...fields, ...(profiles ? { profiles } : {}) });
+  });
+}
+
 async function writeDocument(document: WorkspaceStoreDocument, coordinatorMutation = false,
   handoffTransfer?: { workspaceId?: string | null; agentId: string; sourceSessionKey: string; sessionKey: string }): Promise<void> {
   const store = await getWorkspaceStore();
@@ -508,7 +537,8 @@ async function writeDocument(document: WorkspaceStoreDocument, coordinatorMutati
     if (!updated) return profile;
     const priorAgent = handoffTransfer && (!handoffTransfer.workspaceId || handoffTransfer.workspaceId === profile.id)
       ? profile.agentBindings?.[handoffTransfer.agentId] : undefined;
-    return { ...profile, coordinatorBindings: updated.coordinatorBindings, handoffOperations: updated.handoffOperations, executionMigrations: updated.executionMigrations,
+    return { ...profile, ...(updated.contextPermissionRevision !== undefined ? { contextPermissionRevision: updated.contextPermissionRevision } : {}),
+      coordinatorBindings: updated.coordinatorBindings, handoffOperations: updated.handoffOperations, executionMigrations: updated.executionMigrations,
       projectCoordinatorSessionKey: handoffTransfer && profile.projectCoordinatorSessionKey === handoffTransfer.sourceSessionKey
         ? handoffTransfer.sessionKey : updated.projectCoordinatorSessionKey,
       ...(handoffTransfer && priorAgent?.sessionKey === handoffTransfer.sourceSessionKey ? { agentBindings: {
@@ -519,8 +549,8 @@ async function writeDocument(document: WorkspaceStoreDocument, coordinatorMutati
     return latest ? { ...profile, coordinatorBindings: latest.coordinatorBindings, handoffOperations: latest.handoffOperations, executionMigrations: latest.executionMigrations,
       projectCoordinatorSessionKey: latest.projectCoordinatorSessionKey } : profile;
   });
-  store.set('profiles', profiles);
-  if (!coordinatorMutation) store.set('activeWorkspaceId', document.activeWorkspaceId);
+  await commitWorkspaceContextFields(store, { profiles,
+    ...(!coordinatorMutation ? { activeWorkspaceId: document.activeWorkspaceId } : {}) });
   publishWorkspaceNavigation(current,profiles,previousActiveWorkspaceId!==store.get('activeWorkspaceId'));
 }
 
@@ -719,7 +749,7 @@ async function changeSystemControl(input: SystemControlChange): Promise<SystemCo
   const next: SystemControlState = { revision: current.revision + 1, paused: input.paused,
     inFlightPolicy: 'settle-admitted-effects', updatedAt: new Date().toISOString(),
     recentRequests: [...current.recentRequests, { requestId: input.requestId, paused: input.paused }].slice(-128) };
-  store.set('systemControl', next);
+  await commitWorkspaceContextFields(store, { systemControl: next });
   return next;
 }
 
@@ -883,8 +913,7 @@ async function migrateWorkspaceExecution(ctx: WorkspacesApiContext, input: Works
         destination.agentId=operation.agentId;destination.selectedAgentId=operation.agentId;destination.activeSessionKey=operation.sessionKey;
         destination.agentBindings={...destination.agentBindings,[operation.agentId]:{workspaceId:target.id,agentId:operation.agentId,sessionKey:operation.sessionKey}};
       }
-      store.set('profiles',profiles);
-      if(activate)store.set('activeWorkspaceId',target.id);
+      await commitWorkspaceContextFields(store, { profiles, ...(activate ? { activeWorkspaceId: target.id } : {}) });
       publishWorkspaceNavigation(latest,profiles,previousActiveWorkspaceId!==store.get('activeWorkspaceId'));
       return binding;
     },
@@ -1639,14 +1668,17 @@ async function admitSessionTaskEffect(ctx: WorkspacesApiContext, raw: SessionTas
       sessionGeneration: request.sessionGeneration, agentId, relation: 'related',
       createdAt: new Date(confirmedTask.contract.createdAt).toISOString() } },
   }], `execution-link:${linkId}`);
-  const binding = await persistCoordinatorBinding(profile.id, request.sessionKey, () => ({
+  const binding = await persistCoordinatorBinding(profile.id, request.sessionKey, (_prior, currentProfile) => {
+    if (request.contextWorkingView === true) currentProfile.contextPermissionRevision ??= 0;
+    return {
     schemaVersion: 1, workspaceId: profile.id, agentId, sessionKey: request.sessionKey,
     sessionGeneration: request.sessionGeneration, activeTaskNodeId: taskNodeId,
     taskLedgerReferences: [createTaskLedgerReference({ taskLedgerNodeId: taskNodeId, source: 'runtime' })],
     environment, writerClaim: claim, archiveRestorePolicy: existing?.archiveRestorePolicy ?? 'restore',
     state: admittedBeforePause ? 'paused' : 'active', bindingRevision: sameWriter ? existing!.bindingRevision : (existing?.bindingRevision ?? 0) + 1,
     invalidationReason: admittedBeforePause ? 'user-paused' : null, createdAt: existing?.createdAt ?? now, updatedAt: now,
-  }), !live.delegation && !live.scheduled);
+    };
+  }, !live.delegation && !live.scheduled);
   if (request.checkoutAccess === 'write') {
     const { admitExecutionCheckout } = await import('../../openclaw_runtime/src/agents/execution-checkout-admission');
     const granted = await admitExecutionCheckout({ workspaceRoot: root, authority: managedTask.authorityBasis,

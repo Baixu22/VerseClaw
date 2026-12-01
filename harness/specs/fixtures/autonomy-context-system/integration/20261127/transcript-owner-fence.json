@@ -1,0 +1,150 @@
+{
+  "driven_by": "agent",
+  "observations": [
+    {
+      "scenario": "pinless-owner-fence",
+      "result": {
+        "accepted": false,
+        "reason": "transcript_owner_changed"
+      }
+    },
+    {
+      "scenario": "pending-transcript-entry-preserved",
+      "pending": "0c313838",
+      "parent": "0c313838"
+    },
+    {
+      "scenario": "selected-branch",
+      "parentId": "8e2eb542"
+    },
+    {
+      "scenario": "selected-reset",
+      "parentId": null
+    },
+    {
+      "scenario": "persisted-new-branch",
+      "revision": 0
+    },
+    {
+      "scenario": "locked-publication",
+      "result": {
+        "accepted": true,
+        "operationId": "persisted-offload",
+        "appliedRevision": 1,
+        "projectionDigest": "sha256:8223ee622a3f16e6846b3329d7fc9794762d973254743e59eff0ed189929e87b",
+        "effectiveFromModelCall": {
+          "run": {
+            "runId": "run",
+            "scope": {
+              "workspaceId": "ws",
+              "projectId": "ws",
+              "sessionKey": "agent:main:c03",
+              "sessionGeneration": "g1"
+            }
+          },
+          "callId": "next",
+          "modelCallIndex": 1
+        },
+        "wireObserved": false
+      },
+      "view": {
+        "revision": 1,
+        "digest": "sha256:8223ee622a3f16e6846b3329d7fc9794762d973254743e59eff0ed189929e87b",
+        "projection": {
+          "notes": null,
+          "items": [
+            {
+              "item": {
+                "id": "ctx:01a21c4c-6739-743e-91e0-096fb394ba1c/observation/db23ee11",
+                "schemaVersion": 1,
+                "kind": "observation",
+                "lifecycleState": "active",
+                "source": {
+                  "type": "tool_call",
+                  "sessionId": "01a21c4c-6739-743e-91e0-096fb394ba1c",
+                  "entryId": "db23ee11",
+                  "ownerId": "db23ee11"
+                },
+                "projection": {
+                  "mode": "index_only"
+                },
+                "provenance": {
+                  "producer": "session-manager"
+                },
+                "contentHash": "sha256:a53b7764266d0790963b3888880d57831dc9dbb8681a41284514909acb56bc7b"
+              },
+              "pin": {
+                "itemId": "ctx:01a21c4c-6739-743e-91e0-096fb394ba1c/observation/db23ee11",
+                "revision": "db23ee11:sha256:01758a787b96a91426f89156a9b6ec5d922fe294824a1c6b65047e8808adc0c5",
+                "digest": "sha256:a53b7764266d0790963b3888880d57831dc9dbb8681a41284514909acb56bc7b",
+                "offset": 0,
+                "length": 482
+              },
+              "mode": "index_only",
+              "archiveHandle": {
+                "uri": "context-archive://01a21c4c-6739-743e-91e0-096fb394ba1c/951cc75d-4811-40fe-aae8-0e574f1c2e7c.context-archive.json",
+                "checksum": "sha256:451dafd0e115907ad17759d183ab1922af19e229d5b56f8b0b695702e98cc1ac",
+                "byteLength": 1317,
+                "source": {
+                  "type": "tool_call",
+                  "sessionId": "01a21c4c-6739-743e-91e0-096fb394ba1c",
+                  "entryId": "db23ee11",
+                  "ownerId": "db23ee11"
+                },
+                "createdAt": "1970-01-01T00:00:00.000Z"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "scenario": "corrupt-transcript-readonly",
+      "unchanged": true
+    },
+    {
+      "scenario": "replaced-transcript-readonly",
+      "unchanged": true
+    },
+    {
+      "scenario": "lost-transcript-lease",
+      "mode": "deadline",
+      "result": {
+        "accepted": false,
+        "reason": "session file changed while embedded prompt lock was released: D:\\tmp\\c03-transcript-c2fRTY\\sessions\\2026-11-27T09-18-24-858Z_01a21c4c-7e5a-7a9f-807c-59de906f8ef5.jsonl"
+      }
+    },
+    {
+      "scenario": "lost-transcript-lease",
+      "mode": "watchdog",
+      "result": {
+        "accepted": false,
+        "reason": "session file changed while embedded prompt lock was released: D:\\tmp\\c03-transcript-d05KCX\\sessions\\2026-11-27T09-18-26-722Z_01a21c4c-85a2-73a8-b148-fe29e9ec5c4b.jsonl"
+      }
+    },
+    {
+      "scenario": "lost-transcript-lease",
+      "mode": "sidecar",
+      "result": {
+        "accepted": false,
+        "reason": "session file changed while embedded prompt lock was released: D:\\tmp\\c03-transcript-gV88kx\\sessions\\2026-11-27T09-18-28-592Z_01a21c4c-8cf0-72e0-aa9f-615046f927d4.jsonl"
+      }
+    },
+    {
+      "scenario": "out-of-band-write",
+      "result": {
+        "accepted": false,
+        "reason": "transcript_owner_changed"
+      }
+    },
+    {
+      "scenario": "first-preparation-host-delete",
+      "result": {
+        "removed": [
+          "D:\\tmp\\c03-transcript-agUGbl\\archives\\01a21c4c-9bf3-710f-99da-1d239386bc13\\first.context-archive.json.pending"
+        ],
+        "errors": []
+      }
+    }
+  ]
+}

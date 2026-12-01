@@ -1,0 +1,315 @@
+{
+  "config": {
+    "configFile": "D:\\ClawX-work\\autonomy-context-c04-20261126\\playwright.config.ts",
+    "rootDir": "D:/ClawX-work/autonomy-context-c04-20261126/tests/e2e",
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "D:\\ClawX-work\\autonomy-context-c04-20261126\\tests\\e2e\\fixtures\\electron-process-cleanup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "D:/tmp/autonomy-context-c05-acceptance-20261127-01a21bcc/electron-r3-results",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "D:/ClawX-work/autonomy-context-c04-20261126/tests/e2e",
+        "testIgnore": [
+          "**/resource-lifecycle-soak.spec.ts",
+          "**/product-acceptance-space-bunny.spec.ts",
+          "**/product-acceptance-moyu.spec.ts"
+        ],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "line"
+      ],
+      [
+        "json"
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.59.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "long-session-lifecycle-faults.spec.ts",
+      "file": "long-session-lifecycle-faults.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "real Host deletion removes C03 projections without a legacy index",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 240000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 18606,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.446Z] [INFO] [webview-security] WebView attach/permission/navigation controls registered (P2-004)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.447Z] [INFO] [ResourceTracker] Started heartbeat interval\n[2026-11-27T09:28:31.447Z] [DEBUG] Runtime: platform=win32/x64, electron=40.8.4, node=24.14.0, packaged=false, pid=15392, ppid=33104\n[2026-11-27T09:28:31.447Z] [INFO] Running in E2E mode: startup side effects minimized\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:31.501Z] [WARN] [webview-security] deny permission-check: WebView permission \"media\" denied by default\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:31.502Z] [WARN] [webview-security] deny permission-check: WebView permission \"media\" denied by default\n[2026-11-27T09:28:31.502Z] [WARN] [webview-security] deny permission-check: WebView permission \"web-app-installation\" denied by default (fail-closed)\n[2026-11-27T09:28:31.502Z] [WARN] [webview-security] deny permission-check: WebView permission \"geolocation\" denied by default\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.544Z] [INFO] [extensions] Extension \"builtin/clawhub-marketplace\" initialized\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.544Z] [INFO] [extensions] Extension \"builtin/diagnostics\" initialized\n"
+                    },
+                    {
+                      "text": "[app:err] [15392:1127/172831.668:ERROR:gpu\\ipc\\service\\gpu_channel_manager.cc:915] ContextResult::kFatalFailure: Failed to create shared context for virtualization.\r\n[15392:1127/172831.668:ERROR:gpu\\ipc\\service\\gpu_channel_manager.cc:915] ContextResult::kFatalFailure: Failed to create shared context for virtualization.\r\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.909Z] [INFO] [efficiency] shed state changed {\"shedding\":false,\"reason\":null,\"activeReasons\":[],\"transitionCount\":2}\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.911Z] [INFO] Gateway auto-start skipped in E2E mode\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:31.912Z] [WARN] [webview-security] deny permission-check: WebView permission \"media\" denied by default (file:///)\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:31.912Z] [WARN] [webview-security] deny permission-check: WebView permission \"media\" denied by default (file:///)\n[2026-11-27T09:28:31.912Z] [WARN] [webview-security] deny permission-check: WebView permission denied for untrusted origin: file: WebView src is not allowed (file:///)\n[2026-11-27T09:28:31.912Z] [WARN] [webview-security] deny permission-check: WebView permission \"geolocation\" denied by default (file:///)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.926Z] [DEBUG] Gateway lifecycle epoch advanced to 1 (start)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.927Z] [INFO] Gateway start requested (port=18789)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.933Z] [DEBUG] Device identity loaded (deviceId=aca8c255f74968db611774bf8cbd1100f7c45fe7cba7494db6740dfb2a85eaa5)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:31.933Z] [DEBUG] Gateway state changed: stopped -> starting\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.046Z] [DEBUG] Checking for existing Gateway...\n"
+                    },
+                    {
+                      "text": "[app:err] (node:15392) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.119Z] [DEBUG] No existing Gateway found, starting new process...\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.162Z] [INFO] Region optimization enabled via locale/timezone (locale=en-US, tz=Asia/Shanghai)\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.227Z] [WARN] Source runtime Docker sandbox image is unavailable; sandbox.mode=off for the isolated source runtime config.\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.230Z] [INFO] [metric] gateway.prelaunch {\"settingsMs\":1,\"defaultProviderRuntimeSyncMs\":22,\"providerEnvMs\":5,\"channelStartupPolicyMs\":1,\"uvEnvMs\":7,\"mcpEnvMs\":45,\"runtimeConfigReadMs\":0,\"verseShellBundleMs\":0,\"totalMs\":105,\"maintenance\":{},\"configuredChannelCount\":0}\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.231Z] [INFO] Starting Gateway process (mode=dev, runtime=source, port=18789, entry=\"D:\\ClawX-work\\autonomy-context-c04-20261126\\openclaw_runtime\\dist\\entry.js\", args=\"gateway --port 18789 --allow-unconfigured\", execArgv=\"\", cwd=\"D:\\ClawX-work\\autonomy-context-c04-20261126\\openclaw_runtime\", bundledBin=no, providerKeys=0, channels=skipped(no configured channels), proxy=disabled)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.264Z] [INFO] Gateway process started (pid=35936)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:32.264Z] [DEBUG] Gateway manager now owns process pid=35936\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.459Z] [WARN] [Gateway stderr] (node:35936) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.460Z] [WARN] [Gateway stderr] (Use `electron --trace-warnings ...` to show where the warning was created)\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.633Z] [WARN] [task-ledger] snapshot cache write failed {\"workspaceId\":\"default\",\"error\":\"AtomicWriteError: Timed out acquiring write lock for D:\\\\ClawX-work\\\\autonomy-context-c04-20261126\\\\.tmp\\\\electron-r3-runs\\\\verse-claw-e2e-run-GeTpgo\\\\verse-claw-e2e-home-NtxsR0\\\\.openclaw\\\\task-ledgers\\\\workspaces\\\\default-7505d64a54\\\\snapshot.json\"}\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.634Z] [WARN] [task-ledger] snapshot cache write failed {\"workspaceId\":\"default\",\"error\":\"AtomicWriteError: Timed out acquiring write lock for D:\\\\ClawX-work\\\\autonomy-context-c04-20261126\\\\.tmp\\\\electron-r3-runs\\\\verse-claw-e2e-run-GeTpgo\\\\verse-claw-e2e-home-NtxsR0\\\\.openclaw\\\\task-ledgers\\\\workspaces\\\\default-7505d64a54\\\\snapshot.json\"}\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.634Z] [WARN] [task-ledger] snapshot cache write failed {\"workspaceId\":\"default\",\"error\":\"AtomicWriteError: Timed out acquiring write lock for D:\\\\ClawX-work\\\\autonomy-context-c04-20261126\\\\.tmp\\\\electron-r3-runs\\\\verse-claw-e2e-run-GeTpgo\\\\verse-claw-e2e-home-NtxsR0\\\\.openclaw\\\\task-ledgers\\\\workspaces\\\\default-7505d64a54\\\\snapshot.json\"}\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:32.636Z] [WARN] [task-ledger] snapshot cache write failed {\"workspaceId\":\"default\",\"error\":\"AtomicWriteError: Timed out acquiring write lock for D:\\\\ClawX-work\\\\autonomy-context-c04-20261126\\\\.tmp\\\\electron-r3-runs\\\\verse-claw-e2e-run-GeTpgo\\\\verse-claw-e2e-home-NtxsR0\\\\.openclaw\\\\task-ledgers\\\\workspaces\\\\default-7505d64a54\\\\snapshot.json\"}\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:34.334Z] [DEBUG] Still waiting for Gateway... (attempt 11/2400)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:35.385Z] [DEBUG] [Gateway stderr] (node:35936) ExperimentalWarning: SQLite is an experimental feature and might change at any time\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:35.385Z] [WARN] [Gateway stderr] Rename them by replacing the legacy prefix with OPENCLAW_; the old names are ignored.\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:35.385Z] [DEBUG] [Gateway stderr] (node:35936) [OPENCLAW_LEGACY_ENV_VARS] DeprecationWarning: Legacy CLAWDBOT_* environment variables were detected (1 total), but OpenClaw only reads OPENCLAW_* names now.\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:36.188Z] [DEBUG] Gateway ready after 18 attempt(s)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:36.189Z] [DEBUG] Connecting Gateway WebSocket (ws://127.0.0.1:18789/ws)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:36.858Z] [DEBUG] Gateway WebSocket opened, waiting for connect.challenge...\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:36.859Z] [DEBUG] Received connect.challenge, sending handshake\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:36.859Z] [DEBUG] Sending connect handshake with challenge nonce\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:36.862Z] [WARN] [Gateway stderr] \u001b[36m[ws]\u001b[39m \u001b[33mclosed before connect conn=20201473-a79d-40d6-b93b-65d1800f6bea peer=127.0.0.1:58247->127.0.0.1:18789 remote=127.0.0.1 fwd=n/a origin=n/a host=127.0.0.1:18789 ua=n/a code=1006 reason=n/a\u001b[39m\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:36.954Z] [DEBUG] Connecting Gateway WebSocket (ws://127.0.0.1:18789/ws)\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:36.956Z] [WARN] Gateway WebSocket closed (code=1006, reason=unknown, handshake=pending)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:38.021Z] [DEBUG] Gateway WebSocket opened, waiting for connect.challenge...\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:38.021Z] [DEBUG] Received connect.challenge, sending handshake\n[2026-11-27T09:28:38.021Z] [DEBUG] Sending connect handshake with challenge nonce\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:39.541Z] [DEBUG] Gateway connect handshake completed (protocol=4)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:39.542Z] [DEBUG] Gateway state changed: starting -> running\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:39.543Z] [INFO] Gateway core RPC surface ready (handshake capabilities verified)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:39.545Z] [INFO] [metric] gateway.startup {\"configSyncMs\":219,\"spawnToReadyMs\":3923,\"readyToConnectMs\":3357,\"totalMs\":7499}\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:39.600Z] [WARN] [task-ledger] snapshot cache write failed {\"workspaceId\":\"default\",\"error\":\"AtomicWriteError: Timed out acquiring write lock for D:\\\\ClawX-work\\\\autonomy-context-c04-20261126\\\\.tmp\\\\electron-r3-runs\\\\verse-claw-e2e-run-GeTpgo\\\\verse-claw-e2e-home-NtxsR0\\\\.openclaw\\\\task-ledgers\\\\workspaces\\\\default-7505d64a54\\\\snapshot.json\"}\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:40.291Z] [INFO] [efficiency] shed state changed {\"shedding\":true,\"reason\":\"power-saver\",\"activeReasons\":[\"power-saver\"],\"transitionCount\":3}\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:41.703Z] [INFO] [session-delete-gate] Persisted kind=delete operationId=ff4fcd6b-af56-4966-abdc-7b879573cad5 sessionKey=agent:main:dashboard:e140a94d-21e7-4ff0-9541-1df030b25fbe\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:41.816Z] [WARN] [observability-trajectory] history readFrom failed for session=agent:main:dashboard:e140a94d-21e7-4ff0-9541-1df030b25fbe: Invalid session key agent:main:dashboard:e140a94d-21e7-4ff0-9541-1df030b25fbe: Invalid session ID: dashboard:e140a94d-21e7-4ff0-9541-1df030b25fbe\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:42.279Z] [INFO] [session:delete] key=agent:main:dashboard:e140a94d-21e7-4ff0-9541-1df030b25fbe agentId=main\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:42.280Z] [INFO] [session:delete] sessionsJson=D:\\ClawX-work\\autonomy-context-c04-20261126\\.tmp\\electron-r3-runs\\verse-claw-e2e-run-GeTpgo\\verse-claw-e2e-home-NtxsR0\\.openclaw\\agents\\main\\sessions\\sessions.json\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:42.285Z] [WARN] [session:delete] Could not read sessions.json: Error: ENOENT: no such file or directory, open 'D:\\ClawX-work\\autonomy-context-c04-20261126\\.tmp\\electron-r3-runs\\verse-claw-e2e-run-GeTpgo\\verse-claw-e2e-home-NtxsR0\\.openclaw\\agents\\main\\sessions\\sessions.json'\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:42.331Z] [INFO] [session-delete-gate] Cleared operationId=ff4fcd6b-af56-4966-abdc-7b879573cad5\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:42.554Z] [INFO] Gateway stop requested\n[2026-11-27T09:28:42.555Z] [DEBUG] Gateway lifecycle epoch advanced to 2 (stop)\n[2026-11-27T09:28:42.555Z] [INFO] Sending kill to Gateway process (pid=35936)\n"
+                    },
+                    {
+                      "text": "[app:err] Debugger ending on ws://127.0.0.1:58209/f4d0f51e-12a9-4c05-a94e-684dc86f25ec\r\nFor help, see: https://nodejs.org/en/docs/inspector\r\n"
+                    },
+                    {
+                      "text": "[app:err] [2026-11-27T09:28:42.563Z] [WARN] Gateway WebSocket closed (code=1006, reason=unknown, handshake=ok)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:42.563Z] [DEBUG] Gateway state changed: running -> stopped\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:43.021Z] [INFO] Gateway process exited (code=1, expected=yes)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:43.022Z] [DEBUG] Gateway reconnect skipped (auto-reconnect disabled)\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:43.053Z] [INFO] [efficiency] shed state changed {\"shedding\":true,\"reason\":\"window-hidden\",\"activeReasons\":[\"window-hidden\",\"power-saver\"],\"transitionCount\":4}\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:43.053Z] [INFO] [ResourceTracker] Stopped\n"
+                    },
+                    {
+                      "text": "[app:out] [2026-11-27T09:28:43.053Z] [INFO] [ResourceTracker] Shutdown complete\n[2026-11-27T09:28:43.053Z] [INFO] [efficiency-sampler] stopped\n[2026-11-27T09:28:43.053Z] [INFO] [efficiency] runtime efficiency sampling stopped\n"
+                    }
+                  ],
+                  "retry": 0,
+                  "startTime": "2026-11-27T09:28:25.850Z",
+                  "annotations": [],
+                  "attachments": [
+                    {
+                      "name": "context-delete-receipt",
+                      "contentType": "application/json",
+                      "path": "D:\\tmp\\autonomy-context-c05-acceptance-20261127-01a21bcc\\electron-r3-results\\long-session-lifecycle-fau-a205f-ions-without-a-legacy-index\\attachments\\context-delete-receipt-9cb6474acb0c250af6ebd9025141d4a73dd2750a.json"
+                    }
+                  ]
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "84d6968766c4e326d759-fa22283d0abcbc392466",
+          "file": "long-session-lifecycle-faults.spec.ts",
+          "line": 182,
+          "column": 5
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-11-27T09:28:25.076Z",
+    "duration": 20419.442,
+    "expected": 1,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "AutonomyBackendDegradationCases/v1",
+  "driven_by": "agent",
+  "actor": "codex/autonomy-c11-01a22829",
+  "nodeId": "TF-1012",
+  "parentNodeId": "TF-0967",
+  "spec": "harness/specs/tasks/autonomy-context-c11.md",
+  "branch": "codex/autonomy-context-c11-20261130",
+  "baseCommit": "3e7683e200640b59a2804cf6d993d78d91e52096",
+  "generatedAt": "2026-11-30T00:00:00.000Z",
+  "dualCompactionPrevention": {
+    "maintenanceInvoked": false,
+    "outcome": {
+      "changed": false,
+      "bytesFreed": 0,
+      "rewrittenEntries": 0,
+      "reason": "native-backend-owns-compaction-no-dual-owner"
+    }
+  },
+  "brokenPluginQuarantine": {
+    "configuredId": "broken-c11-plugin",
+    "effectiveInfoId": "legacy",
+    "ownerPluginIdAfterQuarantine": null,
+    "preservedPreCallMessages": true,
+    "inspected": {
+      "configuredId": "broken-c11-plugin",
+      "effectiveId": "legacy",
+      "owner": "core",
+      "ownsCompaction": false,
+      "quarantined": true,
+      "quarantineReason": "Context engine \"broken-c11-plugin\" assemble() returned an invalid result without a messages array.",
+      "fallbackApplied": true,
+      "permissionExpanded": false
+    },
+    "sessionPolicyContextEngine": {
+      "configuredId": "broken-c11-plugin",
+      "effectiveId": "legacy",
+      "owner": "core",
+      "quarantined": true,
+      "quarantineReason": "Context engine \"broken-c11-plugin\" assemble() returned an invalid result without a messages array.",
+      "fallbackApplied": true,
+      "permissionExpanded": false
+    }
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "driven_by": "agent",
+  "actor": "playwright-runner",
+  "runRoot": "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\electron-profiles\\verse-claw-e2e-run-AF4Esl",
+  "ledgerEntries": 30,
+  "checks": [
+    {
+      "pid": 3972,
+      "creationTime": 1795872568950,
+      "status": "exited"
+    },
+    {
+      "pid": 14024,
+      "creationTime": 1795872577206,
+      "status": "exited"
+    },
+    {
+      "pid": 40252,
+      "creationTime": 1795872577661,
+      "status": "exited"
+    },
+    {
+      "pid": 40396,
+      "creationTime": 1795872609354,
+      "status": "exited"
+    },
+    {
+      "pid": 37620,
+      "creationTime": 1795872613657,
+      "status": "exited"
+    },
+    {
+      "pid": 19308,
+      "creationTime": 1795872613800,
+      "status": "exited"
+    },
+    {
+      "pid": 21380,
+      "creationTime": 1795872635800,
+      "status": "exited"
+    },
+    {
+      "pid": 18272,
+      "creationTime": 1795872640064,
+      "status": "exited"
+    },
+    {
+      "pid": 35236,
+      "creationTime": 1795872640221,
+      "status": "exited"
+    },
+    {
+      "pid": 3764,
+      "creationTime": 1795872661886,
+      "status": "exited"
+    },
+    {
+      "pid": 41404,
+      "creationTime": 1795872666137,
+      "status": "exited"
+    },
+    {
+      "pid": 14548,
+      "creationTime": 1795872666268,
+      "status": "exited"
+    },
+    {
+      "pid": 5848,
+      "creationTime": 1795872687952,
+      "status": "exited"
+    },
+    {
+      "pid": 38620,
+      "creationTime": 1795872692254,
+      "status": "exited"
+    },
+    {
+      "pid": 41332,
+      "creationTime": 1795872692376,
+      "status": "exited"
+    },
+    {
+      "pid": 34028,
+      "creationTime": 1795872715637,
+      "status": "exited"
+    },
+    {
+      "pid": 32456,
+      "creationTime": 1795872729625,
+      "status": "exited"
+    },
+    {
+      "pid": 2232,
+      "creationTime": 1795872730282,
+      "status": "exited"
+    }
+  ],
+  "processObservations": [
+    [
+      {
+        "pid": 3972,
+        "creationTime": 1795872568950,
+        "status": "exited"
+      },
+      {
+        "pid": 14024,
+        "creationTime": 1795872577206,
+        "status": "exited"
+      },
+      {
+        "pid": 40252,
+        "creationTime": 1795872577661,
+        "status": "exited"
+      },
+      {
+        "pid": 40396,
+        "creationTime": 1795872609354,
+        "status": "exited"
+      },
+      {
+        "pid": 37620,
+        "creationTime": 1795872613657,
+        "status": "exited"
+      },
+      {
+        "pid": 19308,
+        "creationTime": 1795872613800,
+        "status": "exited"
+      },
+      {
+        "pid": 21380,
+        "creationTime": 1795872635800,
+        "status": "exited"
+      },
+      {
+        "pid": 18272,
+        "creationTime": 1795872640064,
+        "status": "exited"
+      },
+      {
+        "pid": 35236,
+        "creationTime": 1795872640221,
+        "status": "exited"
+      },
+      {
+        "pid": 3764,
+        "creationTime": 1795872661886,
+        "status": "exited"
+      },
+      {
+        "pid": 41404,
+        "creationTime": 1795872666137,
+        "status": "exited"
+      },
+      {
+        "pid": 14548,
+        "creationTime": 1795872666268,
+        "status": "exited"
+      },
+      {
+        "pid": 5848,
+        "creationTime": 1795872687952,
+        "status": "exited"
+      },
+      {
+        "pid": 38620,
+        "creationTime": 1795872692254,
+        "status": "exited"
+      },
+      {
+        "pid": 41332,
+        "creationTime": 1795872692376,
+        "status": "exited"
+      },
+      {
+        "pid": 34028,
+        "creationTime": 1795872715637,
+        "status": "exited"
+      },
+      {
+        "pid": 32456,
+        "creationTime": 1795872729625,
+        "status": "exited"
+      },
+      {
+        "pid": 2232,
+        "creationTime": 1795872730282,
+        "status": "exited"
+      }
+    ]
+  ],
+  "owned": [],
+  "remaining": [],
+  "survivors": [],
+  "detectedPendingLaunches": 0,
+  "pendingLaunches": 0,
+  "status": "passed"
+}

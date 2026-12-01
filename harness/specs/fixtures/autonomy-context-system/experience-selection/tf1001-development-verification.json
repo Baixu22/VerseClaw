@@ -1,0 +1,887 @@
+{
+  "schema": "Tf1001OfflineDevelopmentVerification/v2",
+  "node": "TF-1001",
+  "driven_by": "agent",
+  "actor": "codex/tf1001-catalog-relay",
+  "status": "development-verified",
+  "candidate": {
+    "sourceCommit": "02201821b1bf751215c1661655585b7afdee5175",
+    "sourceTree": "2b55e133d2e6e2360041b6eb9ea317db0ea7cc32",
+    "sourceUnchanged": true,
+    "sourceBlobs": {
+      "scripts/replay-experience-catalog-arms.ts": "34c0474699ef81afc9e03554d2721d5ef297ebef",
+      "harness/specs/tasks/autonomy-context-c09.md": "b706f5aa9a5589325e60924aa66ac663c4a39049",
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "8f2537610269df0edb741ff40eddf4fb2fbb58e9",
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/offline-receipts.json": "bdaf618e78d34ba4016545aeb359a372b8a59abd",
+      "tests/unit/autonomy-context-experience-selection.test.ts": "31212dd13dc721b3e4addf0b0a79480edb82e5be",
+      "tests/unit/project-rag-sekb-attribution.test.ts": "ca837b4c59d12c1ae9fd14d74a86b9e3c9b2b139",
+      "tests/unit/rsi-adoption-attribution.test.ts": "c60b641cc059877bcd0e5571ab6161ba56895146",
+      "openclaw_runtime/src/context-engine/context-orchestrator.ts": "697196349e7662c2c4254f4bb62766de15395c01",
+      "openclaw_runtime/src/context-engine/context-orchestrator.test.ts": "42cd8e22807e29bc6657bed867b16ba18fa666b6",
+      "openclaw_runtime/src/context-engine/turn-injection-budget.ts": "0e3886e5543b5c96ab27a0145ccaf45d87d02da1",
+      "openclaw_runtime/src/context-engine/chat-turn-memory-injection.ts": "b4f2e26193a362d4df1e422da16e3a10b8407b35",
+      "openclaw_runtime/src/runtime-core/knowledge-owner-read.ts": "7772b34cac370ef7d1f68951f999c1b18cdc7291",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts": "6710a8ad45ec57da8977f8c823d75f50f1335bc8",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts": "eb95e5fb1bd3cdf724969488361986dbe729d371",
+      "openclaw_runtime/src/knowledge/sekb/types.ts": "43f3f19f79a2dc161bc260313a195d7c21254b37",
+      "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts": "fc5c473e1cbe3c30405dc81dd4b42882084270ec",
+      "package.json": "4cc0bbb626d4cfa77d9e0934d2ad8fe8f5683ae5",
+      "pnpm-lock.yaml": "9d12d14da0ebf42aef8690dab96cb2dcbec33a57",
+      "vitest.config.ts": "4ed53b9b9ec9361f2c2669da27e8d9f92e26f8a4",
+      "openclaw_runtime/package.json": "e263b631ec2be45b570709b07e4c056a58136b8e",
+      "openclaw_runtime/pnpm-lock.yaml": "8d111e06c1594b3a19cc244919edfafef4a7e054"
+    },
+    "sourceFileSha256": {
+      "scripts/replay-experience-catalog-arms.ts": "186c845a9f39459b3d653d1ec54c26cee92ae067895e5d84bcbcad1ed6087b29",
+      "harness/specs/tasks/autonomy-context-c09.md": "4a2d522a8ede6b88546ca455deebfc9b48e427b1c12ecdd6642a0a37bf28298f",
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75",
+      "harness/specs/fixtures/autonomy-context-system/experience-selection/offline-receipts.json": "0f629fcf4774e674c706f1731067a8cd5b47c996f37be42c6f40339bfc322928",
+      "tests/unit/autonomy-context-experience-selection.test.ts": "ef76ba866e3e3c1b9f98ceb5b490f4af210f768ce84a7abe0806be14c60cb3df",
+      "tests/unit/project-rag-sekb-attribution.test.ts": "be4cda317124703849f4530c688a2bad9619f82fe449dc311a678ae583159ccb",
+      "tests/unit/rsi-adoption-attribution.test.ts": "ab23e0c1f6308846b007726d60351f5a7b538fd3f82f823be4f74835be538a10",
+      "openclaw_runtime/src/context-engine/context-orchestrator.ts": "4fd22d125de66a69e0a7cb5a7fe42b80049ff280b71d15ddd23b1c32391d6184",
+      "openclaw_runtime/src/context-engine/context-orchestrator.test.ts": "40b9500b4a3b0f877121f2fda2963fb5873c7caee4f24f259ef6cb9858cfb549",
+      "openclaw_runtime/src/context-engine/turn-injection-budget.ts": "b79ba18738d90bebd67d1dfe9e3e4334256f9decfc73b948b77c40bf83c64808",
+      "openclaw_runtime/src/context-engine/chat-turn-memory-injection.ts": "355328824a96face54fb82b793c5902e7c6d72b1608b8aa7015f479e651fedd1",
+      "openclaw_runtime/src/runtime-core/knowledge-owner-read.ts": "faeaa718edb637020e1cd109c1b77cb8b662189a82307cbe0d4360356f18c06f",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts": "1d635eda594288cbe4deb4f84d2688571f12caed407a7c56ac07840b80070a4f",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts": "a918dfa1f008e0e56aaabea69ed13ac64b10736fd38e2ac52d458b24e19c4d1e",
+      "openclaw_runtime/src/knowledge/sekb/types.ts": "b7099855bace80cf24bcfb66843dd0aa3c8075aa019279c2e2bb0373a733e3e2",
+      "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts": "ba0d22fea3d953978eee4e6a7280befe0758f69ce0d3da97196e5ca079c06d32",
+      "package.json": "ab70f4c808e614b146d309980ba8649c11a79be609851c2ad04d8597ec7d20a6",
+      "pnpm-lock.yaml": "9a36ae57be4028d929b42b1461c67f3913fccdfb8e30c0bfe24b9379afab1ac4",
+      "vitest.config.ts": "fc7eff28afa43ff1020c17e894c08a2a375fbc72c25ed0df2c5fd123416f8e42",
+      "openclaw_runtime/package.json": "7684171303eb2dc9f826da0cbf2ef5b6bfb7e1522db271779a1cac80de571f11",
+      "openclaw_runtime/pnpm-lock.yaml": "9adaaafff48cdf051b718e6d1e5b8354f8c0e29859d33443e35b9367b7fbabf0"
+    }
+  },
+  "focusedTests": [
+    {
+      "name": "root",
+      "cwd": "D:/ClawX-work/autoresearch-catalog-20261127-01a21c8d",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\node_modules\\vitest\\vitest.mjs",
+        "run",
+        "tests/unit/autonomy-context-experience-selection.test.ts",
+        "tests/unit/project-rag-sekb-attribution.test.ts",
+        "tests/unit/rsi-adoption-attribution.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile.json=D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\final-root.json"
+      ],
+      "exitCode": 0,
+      "report": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\final-root.json",
+      "sha256": "262bb7dbff530e61a256bffda38c5f417cb3d97795a98f39089080a5e02f9708",
+      "tests": 50,
+      "cases": [
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities reads every frozen opportunity from SEKB before ranking and rejects the old owner pin after revision",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities recomputes frozen pins, opportunity labels and the task oracle independently of receipts",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities keeps all prelabelled opportunities in the denominator and grader output at request scope",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities keeps the original request identity on redelivery and rejects conflicting redeliveries",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects an unbound taskId",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects an unbound runId",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects an unbound sessionId",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects an unbound checkpointId",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects an unbound attemptId",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects an unbound requestId",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects relabelled samples and a capture whose bytes differ from the frozen source",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities requires a matching successful action even when a source and tool call were cited",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities keeps a claim unknown when its particular operation or its result is missing",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities rejects a superseded source in the captured request even if its historical bytes match",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities preserves unknown observations for partial captures and zero denominators",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities reproduces the independent file controls for the frozen opportunities",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1000 offline experience opportunities grades independent files by the original request identity, including retries that reuse a request ID",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection replays all four arms from the frozen owner inventory and projects the selected bytes",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection rejects CLI evidence when the final turn budget truncates a selected body",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection samples the complete compliant pool even when every entry is applicable",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection derives applicability from phase, symptoms and tags while keeping frozen labels in the grader",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection rejects unavailable, out-of-namespace, unauthorized and egress-denied owner reads in every arm",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection rejects snapshots whose content, source identity, policy or request identity drifted",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection deduplicates identical receipts and rejects conflicting versions, conditions or metadata",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection enforces the budget on the final joined text, including zero and uncapped budgets",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection throws for invalid evaluation dates and non-finite budget inputs",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection honors flag-off, kill switch, native capabilities, deferred projection and stage gates",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection requires the default main-session scope and matching session ID and key",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/autonomy-context-experience-selection.test.ts",
+          "name": "TF-1001 conditional vs size-matched random experience catalog selection shares the configured memory budget with ordinary providers and caps oversized request budgets",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane retrieves confirmed relevant content without promoting title, tags or ranking metadata",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane binds canonical ID, owner namespace and content version while counters leave pins valid",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects staging before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects archived before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects unconfirmed before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects secret before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects revoked before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects scope before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects disabled before experience enters context",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects an explicit experience prefix conflicting with wiki corpus",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane rejects an explicit experience prefix conflicting with memory corpus",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane records UI exposure separately and requires actual context exposure before adoption",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane removes session UI receipts while retaining a principle confirmed in another session",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane uses DCS retained pins for real hook adoption, retained=false",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane uses DCS retained pins for real hook adoption, retained=true",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane serves pinned confirmed candidates through the backend-only Gateway route",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/project-rag-sekb-attribution.test.ts",
+          "name": "Project RAG confirmed experience lane offers only the revision ranked for this lookup when the owner updates the same ID",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/rsi-adoption-attribution.test.ts",
+          "name": "versioned SEKB adoption attribution separates exposure, citation, adoption, operational completion and independent grading",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/rsi-adoption-attribution.test.ts",
+          "name": "versioned SEKB adoption attribution retains deduplication across more than twenty receipts and a database reopen",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/rsi-adoption-attribution.test.ts",
+          "name": "versioned SEKB adoption attribution rejects unexposed, cross-run, changed-version and conflicting outcome evidence",
+          "status": "passed"
+        },
+        {
+          "file": "tests/unit/rsi-adoption-attribution.test.ts",
+          "name": "versioned SEKB adoption attribution versions public advice rather than counters and removes receipt data with principle deletion",
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "runtime",
+      "cwd": "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\openclaw_runtime",
+      "command": [
+        "C:\\Program Files\\nodejs\\node.exe",
+        "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\openclaw_runtime\\node_modules\\vitest\\vitest.mjs",
+        "run",
+        "src/context-engine/context-orchestrator.test.ts",
+        "src/knowledge/sekb/experience-block-bridge.test.ts",
+        "src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile.json=D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\final-runtime.json"
+      ],
+      "exitCode": 0,
+      "report": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\final-runtime.json",
+      "sha256": "f0977cbaafa94686ac0d0eec714b41102b794e3a707d3b18ffeab0bb6b4e1721",
+      "tests": 48,
+      "cases": [
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbEnabled defaults to false when config and env are unset",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbEnabled enables from runtime.contextBlock.sekb.enabled",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbEnabled env overrides config (on and off)",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbShadowEvaluationEnabled defaults to false and requires the SEKB master gate",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbShadowEvaluationEnabled enables only from its nested config when SEKB is enabled",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbShadowEvaluationEnabled uses the dedicated environment variable as the final override",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbBatchDistillationAssistantEnabled defaults to false and cannot activate SEKB by itself",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "isSekbBatchDistillationAssistantEnabled uses its nested config and dedicated environment override after the master gate",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "resolveEmbeddedSekbRuntime + install returns undefined and does not install when disabled",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "resolveEmbeddedSekbRuntime + install constructs runtime and installs hooks when config enabled",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "resolveEmbeddedSekbRuntime + install wires the nested shadow flag into terminal trajectory capture only",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "production factory wiring enable: buildEmbeddedExtensionFactories installs SEKB hooks and sets trajectoryCapture",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "production factory wiring disable: no SEKB install and no trajectoryCapture leakage",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/agents/embedded-agent-runner/sekb-runtime.test.ts",
+          "name": "SEKB distillation write discipline ANTI-8: suggest_principles_from_trajectories does not write Blocks",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt flag-off matrix: zero injection, preserves base prompt bytes",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt memory-only canary injects Memory Context",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt keeps the selected runtime-memory provider in deferred lineage",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt does not scope memory to an ephemeral runId, but preserves an explicit stable taskId",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt vtoken-only stage no longer injects because VToken is retired",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt memory still composes while the retired vtoken stage stays silent",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt kill switch cuts both stages fail-closed",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt records lineage for diagnostics (session/run/sources/budget)",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt defers the remaining memory stage and projects it after finalize",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt does not query lazy VToken memory inputs while its flag is off",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt nativeMemory=true negotiates memory and vtoken flag-off before provider queries",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt nativeContextGating=true closes both channels and keeps the provenance receipt",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt reads native capability declarations from cfg.capabilities when input omits them",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt nativeContextGating=true gates BlockStore candidates at finalize and keeps the receipt",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt absent native capability declarations keep the retired VToken stage silent",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/context-engine/context-orchestrator.test.ts",
+          "name": "computeContextExtraSystemPrompt does not construct Memory providers or query VToken when the kill switch is on",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge buildExperienceBlock constructs an experience Block with spec-mandated fields",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge buildExperienceBlock presence follows the spec: always_on=false, on_demand expand_tool=context_search, background=true",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge buildExperienceBlock full_content is the principle's full_content",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge buildExperienceBlock entities are task_types + context_tags",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge buildExperienceBlock summary follows the spec format",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge buildExperienceBlock block_id is deterministic for session + principle",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge handleConfirmAndSave returns undefined when no sink is provided",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge handleConfirmAndSave writes an experience Block through the sink with confirmed=true and confidence",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge handleConfirmAndSave appends the experience shadow journal without changing the sink result",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge handleConfirmAndSave propagates accepted=false when BlockStore rejects",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge ANTI-8: suggest_principles_from_trajectories must NOT write Blocks advisory results never invoke ContextBlockSink",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge confirm_and_save integration with ContextBlockSink writes an experience Block through the sink when sink + sessionId are provided",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge confirm_and_save integration with ContextBlockSink does NOT invoke sink when sessionId is missing (defensive guard)",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge confirm_and_save integration with ContextBlockSink best-effort: returns principleId even when sink throws synchronously",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge confirm_and_save integration with ContextBlockSink best-effort: returns principleId even when sink rejects (accepted=false)",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge KS-02 confirm lineage truth and idempotency awaits exactly one projection commit and reports persisted for a blockstore sink",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge KS-02 confirm lineage truth and idempotency reports journaled_degraded for a journal sink",
+          "status": "passed"
+        },
+        {
+          "file": "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.test.ts",
+          "name": "DCS Stage 5 experience-block-bridge KS-02 confirm lineage truth and idempotency concurrent lineage confirms create one Principle row and one projection row",
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "types": {
+    "driven_by": "agent",
+    "check": "changed-file-semantic-diagnostics",
+    "files": [
+      "scripts/replay-experience-catalog-arms.ts",
+      "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts",
+      "openclaw_runtime/src/context-engine/context-orchestrator.ts",
+      "tests/unit/autonomy-context-experience-selection.test.ts"
+    ],
+    "diagnostics": [],
+    "exitCode": 0,
+    "reportSha256": "627c869c1bf258401eb40453d6b09cfd3db61db404206c2993428db9710cb1e8"
+  },
+  "lint": {
+    "exitCode": 0,
+    "files": [
+      {
+        "file": "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\openclaw_runtime\\src\\context-engine\\context-orchestrator.ts",
+        "errors": 0,
+        "warnings": 0
+      },
+      {
+        "file": "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\openclaw_runtime\\src\\knowledge\\sekb\\experience-block-bridge.ts",
+        "errors": 0,
+        "warnings": 0
+      },
+      {
+        "file": "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\scripts\\replay-experience-catalog-arms.ts",
+        "errors": 0,
+        "warnings": 0
+      },
+      {
+        "file": "D:\\ClawX-work\\autoresearch-catalog-20261127-01a21c8d\\tests\\unit\\autonomy-context-experience-selection.test.ts",
+        "errors": 0,
+        "warnings": 0
+      }
+    ],
+    "reportSha256": "167747ab63355f7e9b2dd1f48f67fcad03f719f8307f275070133f928e7d4681"
+  },
+  "review": {
+    "model": "ccs-ai/gpt-6.1-sol",
+    "engine": "codex",
+    "mode": "local",
+    "exitCode": 0,
+    "result": "patch is correct",
+    "confidence": 0.9,
+    "findings": [],
+    "path": "catalog-source-review.json",
+    "sha256": "cceeca503544b3d1eab25310f2f185c14cc70f9ee49a980e135005de12aee97e",
+    "rawSha256": "6e99b9f8b36a5e3c1570486bc549db7b18b44b41763c11ef84b47ee72e62997d"
+  },
+  "comms": {
+    "schema": "comms-compare-report/v1",
+    "generated_at": "2026-11-27T16:14:24.499Z",
+    "candidate": {
+      "commit": "02201821b1bf751215c1661655585b7afdee5175",
+      "tree": "2b55e133d2e6e2360041b6eb9ea317db0ea7cc32"
+    },
+    "replay_candidate": {
+      "commit": "02201821b1bf751215c1661655585b7afdee5175",
+      "tree": "2b55e133d2e6e2360041b6eb9ea317db0ea7cc32"
+    },
+    "result": "PASS",
+    "failures": [],
+    "rows": [
+      "| gateway-restart-during-run.duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| gateway-restart-during-run.event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| gateway-restart-during-run.history_inflight_max | 1.0000 | <= 1 | PASS |",
+      "| gateway-restart-during-run.rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| gateway-restart-during-run.message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| gateway-restart-during-run.message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| happy-path-chat.duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| happy-path-chat.event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| happy-path-chat.history_inflight_max | 1.0000 | <= 1 | PASS |",
+      "| happy-path-chat.rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| happy-path-chat.message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| happy-path-chat.message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| history-overlap-guard.duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| history-overlap-guard.event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| history-overlap-guard.history_inflight_max | 1.0000 | <= 1 | PASS |",
+      "| history-overlap-guard.rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| history-overlap-guard.message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| history-overlap-guard.message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| invalid-config-patch-recovered.duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| invalid-config-patch-recovered.event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| invalid-config-patch-recovered.history_inflight_max | 1.0000 | <= 1 | PASS |",
+      "| invalid-config-patch-recovered.rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| invalid-config-patch-recovered.message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| invalid-config-patch-recovered.message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| multi-agent-channel-switch.duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| multi-agent-channel-switch.event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| multi-agent-channel-switch.history_inflight_max | 0.0000 | <= 1 | PASS |",
+      "| multi-agent-channel-switch.rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| multi-agent-channel-switch.message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| multi-agent-channel-switch.message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| network-degraded.duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| network-degraded.event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| network-degraded.history_inflight_max | 1.0000 | <= 1 | PASS |",
+      "| network-degraded.rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| network-degraded.message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| network-degraded.message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| duplicate_event_rate | 0.0000 | <= 0.005 | PASS |",
+      "| event_fanout_ratio | 1.0000 | <= 1.2 | PASS |",
+      "| history_inflight_max | 1.0000 | <= 1 | PASS |",
+      "| rpc_timeout_rate | 0.0000 | <= 0.01 | PASS |",
+      "| message_loss_count | 0.0000 | <= 0 | PASS |",
+      "| message_order_violation_count | 0.0000 | <= 0 | PASS |",
+      "| history_load_qps | 0.4127 (baseline 0.4127) | delta <= 10.00% | PASS (0.00%) |",
+      "| rpc_p95_ms | 284.1667 (baseline 284.1667) | delta <= 15.00% | PASS (0.00%) |"
+    ],
+    "replaySha256": "6f30c6aea2bc760635c98cda09248e2aa3765f1f6850965118622d2202e2045e",
+    "compareSha256": "f01ea9c0dca8c67512e3b26d46271fa46c284d9b079dfbb506b74b76fc90b519"
+  },
+  "harness": {
+    "mode": "validate-and-dry-run",
+    "exitCode": 0,
+    "report": {
+      "specPath": "harness\\specs\\tasks\\autonomy-context-c09.md",
+      "scenario": "gateway-backend-communication",
+      "taskType": "runtime-bridge",
+      "startedAt": "2026-11-27T16:13:34.452Z",
+      "finishedAt": "2026-11-27T16:13:35.084Z",
+      "changedFiles": [
+        "harness/specs/tasks/autonomy-context-c09.md",
+        "openclaw_runtime/src/context-engine/context-orchestrator.ts",
+        "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts",
+        "scripts/replay-experience-catalog-arms.ts",
+        "tests/unit/autonomy-context-experience-selection.test.ts"
+      ],
+      "residualPaths": [],
+      "ownership": {
+        "checked": true,
+        "covered": [
+          "harness/specs/tasks/autonomy-context-c09.md",
+          "openclaw_runtime/src/context-engine/context-orchestrator.ts",
+          "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts",
+          "scripts/replay-experience-catalog-arms.ts",
+          "tests/unit/autonomy-context-experience-selection.test.ts"
+        ],
+        "residual": [],
+        "uncovered": []
+      },
+      "selectedProfiles": [
+        "fast",
+        "comms"
+      ],
+      "steps": [
+        {
+          "profile": "rules",
+          "name": "Backend communication boundary scan",
+          "status": "pass",
+          "exitCode": 0,
+          "durationMs": 0
+        },
+        {
+          "profile": "fast",
+          "name": "Generate extension bridge",
+          "command": "pnpm",
+          "args": [
+            "-w",
+            "run",
+            "ext:bridge"
+          ],
+          "status": "skipped",
+          "exitCode": 0,
+          "durationMs": 0
+        },
+        {
+          "profile": "fast",
+          "name": "Lint without autofix",
+          "command": "pnpm",
+          "args": [
+            "-w",
+            "run",
+            "lint:check"
+          ],
+          "status": "skipped",
+          "exitCode": 0,
+          "durationMs": 0
+        },
+        {
+          "profile": "fast",
+          "name": "Typecheck",
+          "command": "pnpm",
+          "args": [
+            "-w",
+            "run",
+            "typecheck"
+          ],
+          "status": "skipped",
+          "exitCode": 0,
+          "durationMs": 0
+        },
+        {
+          "profile": "fast",
+          "name": "Unit tests",
+          "command": "pnpm",
+          "args": [
+            "-w",
+            "test"
+          ],
+          "status": "skipped",
+          "exitCode": 0,
+          "durationMs": 0
+        },
+        {
+          "profile": "comms",
+          "name": "Comms replay",
+          "command": "pnpm",
+          "args": [
+            "-w",
+            "run",
+            "comms:replay"
+          ],
+          "status": "skipped",
+          "exitCode": 0,
+          "durationMs": 0
+        },
+        {
+          "profile": "comms",
+          "name": "Comms compare",
+          "command": "pnpm",
+          "args": [
+            "-w",
+            "run",
+            "comms:compare"
+          ],
+          "status": "skipped",
+          "exitCode": 0,
+          "durationMs": 0
+        }
+      ],
+      "failures": [],
+      "result": "pass"
+    },
+    "sha256": "2027b5b137fbed3babc8ca7bda5b2fec4789988639d936ad56791a71dfad894b"
+  },
+  "replays": [
+    {
+      "path": "experience-selection.json",
+      "sha256": "0b04f176c5c6042d930eea02d8156269011a89b246eed5c4debd47d1ddc0ca4b",
+      "byteIdenticalRepeat": true
+    },
+    {
+      "path": "irrelevant-experience-controls.json",
+      "sha256": "5f9dc3a50d47c1689bad3277daa287b42c2be81b01cdbfb28d28225d11897971",
+      "byteIdenticalRepeat": true
+    }
+  ],
+  "priorFailures": [
+    {
+      "path": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\replay-entry-r1.log",
+      "sha256": "9d3b2c72c24d535519c2abeb43e1c6766adf72542655370eaae4693eff4f8264",
+      "reason": "Top-level await in a CommonJS entry; moved execution into async main."
+    },
+    {
+      "path": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\replay-entry-r2.log",
+      "sha256": "7d739afbf0e7fe05bb9f442e4ce29f7f366ad982698805882c0522b089e5a560",
+      "reason": "Root cwd did not resolve Runtime package source aliases; documented Runtime cwd used."
+    },
+    {
+      "path": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\root-owner-r1.json",
+      "sha256": "3decf9d6b86c29bf629c57522c65f4bdfc70944e21c0b409ead54d02a69c8d5d",
+      "reason": "Two assertions read diagnostics after finalization; now verify admission and final projection separately."
+    },
+    {
+      "path": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\lint-final.json",
+      "sha256": "2c34129f0e02af977c5f91e210158188444abd823c15c54ba3687bc9779d65fa",
+      "reason": "Unused import after test rewrite; removed."
+    },
+    {
+      "path": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\autoreview-r1.json",
+      "sha256": "c568b3f8521ac66ed7b9aeeaac8ade361c764d8e0bb4aee1fb7635228f9f9618",
+      "reason": "Catalog skip target differed from message projection; both sibling branches corrected."
+    },
+    {
+      "path": "D:\\tmp\\autoresearch-tf1001-orchestrator-20261127-01a21c8d\\autoreview-r2.log",
+      "sha256": "c290df1c4789b0431c6be46c683d09b5e683135bf1c74d8c89fc7aba545e698b",
+      "reason": "Full-body projection check was incomplete; corrected. Review transport result rejected an absolute code_location path."
+    }
+  ],
+  "acceptance": {
+    "actualProviderCalls": 0,
+    "finalTransportReceipts": 0,
+    "actualTokens": null,
+    "state": "pending-C06-integration",
+    "remaining": [
+      "Supply the catalog through the integrated model-request caller.",
+      "Join final transmission and usage receipts to the same request and experience versions."
+    ]
+  }
+}

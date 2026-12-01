@@ -1,0 +1,30 @@
+{
+  "commit": "ff040ab4e01cfa85fb0a8d1bf67dbbc80ee50282",
+  "changedPaths": [],
+  "files": {
+    "harness/specs/fixtures/autonomy-context-system/baseline/v1/frozen-evaluation-policy.json": "9b492f7b7716f72edb525fff8ca9a79315f80743c62e80d70f03e7cf8504946b",
+    "harness/specs/fixtures/autonomy-context-system/experience-selection/frozen-opportunities.json": "1ab8a4f445808ce87603fe95b56988d4121cd1c193f1cdb3675a77d9f5a1fc75",
+    "openclaw_runtime/package.json": "2b5290a11cedf29305e29625aba32bee478b5fe76e770102cffa77495d3a3f57",
+    "openclaw_runtime/src/context-engine/context-final-snapshot.ts": "1dc29a0ecdbb2d301af208e12bf6203e19cdfa49d85ac375ff5bc55a3b30fd67",
+    "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "27658698432680cc830152a1f06246aa0fde63c44dfade99b10344ed8a5466aa",
+    "openclaw_runtime/src/knowledge/sekb/policy-learning-input.mjs": "74c7e8bcd0b189a64a20e400a61411771deeb47a2c220981d61fcb21e43c5b37",
+    "openclaw_runtime/src/runtime-core/knowledge-owner-read.ts": "faeaa718edb637020e1cd109c1b77cb8b662189a82307cbe0d4360356f18c06f",
+    "package.json": "530e698d34113a56d56ab1e664e85604fca6350bc51e5759858f27031ca35e16",
+    "pnpm-lock.yaml": "b21110b2298d264663635cd9f841117007fd82e07025f7c0bbbac5841ab8c572",
+    "scripts/autonomy-context-experiment.mts": "9a15c3873da1d04b6974b54cb77adc36f2c1d7951e6608a8996fcd4686b14995",
+    "scripts/lib/autonomy-live-adapter.mts": "5e979aa2ac1c802cccb18e5a954cb707ddd76fc92e2540bb6b452382dbca0d6f",
+    "scripts/lib/entrypoint.mjs": "c6d85bf1a39d6deba581152b62ff6438bca2b4a5e62411c0ffbd81ff7e9cab3b",
+    "scripts/lib/experience-live-evidence.mjs": "c3aa161c0f0389f2506ee404923b2e0e06c11f6f7bfa400068b1b1ce3d166779",
+    "scripts/lib/paired-ablation.mjs": "df61dddd780abe1945d5d204308077da1f290fc7b328722061cbd150e6884e32",
+    "scripts/lib/reliability-aggregation.mjs": "764b31e2244dc70945ba4a15a90c9be6b6b7b7b02e40236fd86c5b54adb37483",
+    "scripts/lib/rsi-candidate-evolution-policy.mjs": "ac3f1aef001c7a4ddddd6dd9c8a160092b12c7f60b1e913d048d520224ee85a6",
+    "scripts/run-autonomy-live-adapter.mts": "3f18134a4cb4693360957e75aaf122b551f0edc5b20a8ded26bfc6c187798b90",
+    "scripts/run-experience-request-matrix.mjs": "019f65433d0310bd9f22c41e146a810ac6b78f46ae6abf71c81ad3b5d4c93835",
+    "shared/autonomy-context-experiment.ts": "dacb043a010fd9ae8924d7e570b691f498ddf72cabe7a22c633026507afc3cf8",
+    "shared/long-session-paired-evaluation.ts": "6ed4ef78b4cebc195bf322ec950cbd7e357063265f2717f7dec329c648d348b7",
+    "shared/task-system/runtime.ts": "586d6ea7cadf79cbef610c34f59de7016cb3a2f842374dff260690c476eb7086",
+    "shared/task-system/store.ts": "8aa770a14c02474913341a9cca4fb2dc13804dff6e80ccfef5255ccef93b75dd",
+    "shared/task-system/trace.ts": "eb0a4f95bf738f18be5a9e4527c811713ef780c7e334751c232752bba12887b9"
+  },
+  "digest": "4b93c9afb39a962b573f186c3c11c08c1d02df5ce20d9375f5c5ec5f60091836"
+}

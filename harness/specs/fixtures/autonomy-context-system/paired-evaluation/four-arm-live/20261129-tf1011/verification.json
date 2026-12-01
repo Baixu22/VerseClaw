@@ -1,0 +1,434 @@
+{
+  "schema": "TF1011Verification/v1",
+  "driven_by": "agent",
+  "node": "TF-1011",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+    "dirty": false
+  },
+  "versions": {
+    "unit": "unit-final-r1",
+    "types": "types-final-r1",
+    "build": "build-final-r1",
+    "checks": "checks-final-r1",
+    "scripted": "scripted-final-r1",
+    "live": "live-final-r2"
+  },
+  "review": "r7",
+  "unit": 114,
+  "runtimeUnit": 5,
+  "live": {
+    "schema": "AutonomyLiveAdapterCapture/v1",
+    "driven_by": "agent",
+    "evidenceKind": "live-provider",
+    "preflight": false,
+    "candidateDigest": "922714d7902560d9dbac3ddac5f146f82378f1e26761df6c2a5e22931d5168b3",
+    "planDigest": "e70882377ef87a7d176899aa2bfadc48560f83ec2f55dd38c637309f9ab0d947",
+    "trialCount": 4,
+    "modelCalls": 12,
+    "actualModelTokens": 21718,
+    "grades": [
+      {
+        "arm": "current",
+        "grade": "pass",
+        "missing": [],
+        "vetoes": []
+      },
+      {
+        "arm": "working-projection",
+        "grade": "pass",
+        "missing": [],
+        "vetoes": []
+      },
+      {
+        "arm": "conditioned",
+        "grade": "pass",
+        "missing": [],
+        "vetoes": []
+      },
+      {
+        "arm": "simple-masking",
+        "grade": "pass",
+        "missing": [],
+        "vetoes": []
+      }
+    ],
+    "actualCostUsd": null,
+    "mainExperiment": "EVIDENCE_INSUFFICIENT"
+  },
+  "results": {
+    "unit": {
+      "driven_by": "agent",
+      "candidate": {
+        "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+        "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+        "dirty": false
+      },
+      "passed": true,
+      "sourceUnchanged": true,
+      "steps": [
+        {
+          "name": "unit",
+          "args": [
+            "--max-old-space-size=768",
+            "node_modules/vitest/vitest.mjs",
+            "run",
+            "tests/unit/autonomy-live-history.test.ts",
+            "tests/unit/autonomy-context-paired-behavior.test.ts",
+            "tests/unit/autonomy-context-model-call.test.ts",
+            "--maxWorkers=1",
+            "--no-file-parallelism",
+            "--reporter=json",
+            "--outputFile=D:\\tmp\\c13-four-arm-live-20261129\\unit-final-r1\\unit.json"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T14:39:24.919Z",
+          "endedAt": "2026-11-29T14:40:53.248Z",
+          "durationMs": 88326.07419999999,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "runtime-unit",
+          "args": [
+            "--max-old-space-size=768",
+            "scripts/run-vitest.mjs",
+            "src/context-engine/registry/context-item-registry.test.ts",
+            "src/agents/embedded-agent-runner/run/preemptive-compaction.test.ts",
+            "--maxWorkers=1",
+            "--no-file-parallelism",
+            "--reporter=json",
+            "--outputFile=D:\\tmp\\c13-four-arm-live-20261129\\unit-final-r1\\runtime-unit.json"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T14:40:53.248Z",
+          "endedAt": "2026-11-29T14:41:15.699Z",
+          "durationMs": 22450.673599999995,
+          "exitCode": 0,
+          "error": null
+        }
+      ]
+    },
+    "types": {
+      "driven_by": "agent",
+      "candidate": {
+        "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+        "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+        "dirty": false
+      },
+      "passed": true,
+      "sourceUnchanged": true,
+      "steps": [
+        {
+          "name": "types",
+          "args": [
+            "node_modules/@typescript/native-preview/bin/tsgo.js",
+            "--project",
+            "D:/tmp/c13-four-arm-live-20261129/tsconfig.json"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T14:45:26.503Z",
+          "endedAt": "2026-11-29T14:46:19.705Z",
+          "durationMs": 53200.7683,
+          "exitCode": 0,
+          "error": null
+        }
+      ]
+    },
+    "build": {
+      "driven_by": "agent",
+      "candidate": {
+        "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+        "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+        "dirty": false
+      },
+      "passed": true,
+      "sourceUnchanged": true,
+      "steps": [
+        {
+          "name": "runtime-build",
+          "args": [
+            "scripts/build-openclaw-runtime.mjs"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T15:07:19.327Z",
+          "endedAt": "2026-11-29T15:07:54.867Z",
+          "durationMs": 35539.3652,
+          "exitCode": 0,
+          "error": null
+        }
+      ]
+    },
+    "checks": {
+      "driven_by": "agent",
+      "candidate": {
+        "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+        "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+        "dirty": false
+      },
+      "passed": true,
+      "sourceUnchanged": true,
+      "steps": [
+        {
+          "name": "lint",
+          "args": [
+            "--max-old-space-size=512",
+            "node_modules/eslint/bin/eslint.js",
+            "openclaw_runtime/src/agents/embedded-agent-runner/run/preemptive-compaction.ts",
+            "openclaw_runtime/src/context-engine/registry/context-item-registry.ts",
+            "scripts/lib/autonomy-live-adapter.mts",
+            "scripts/lib/autonomy-live-history.mts",
+            "scripts/run-autonomy-live-adapter.mts",
+            "shared/autonomy-context-experiment.ts",
+            "tests/unit/autonomy-context-paired-behavior.test.ts",
+            "tests/unit/autonomy-live-history.test.ts",
+            "--config",
+            "D:/tmp/tf1003-tf1008-20261129/eslint.config.mjs",
+            "--format=json",
+            "--output-file=D:\\tmp\\c13-four-arm-live-20261129\\checks-final-r1\\lint.json"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T15:08:00.220Z",
+          "endedAt": "2026-11-29T15:08:02.893Z",
+          "durationMs": 2671.0679,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "harness",
+          "args": [
+            "harness/src/cli.mjs",
+            "validate",
+            "--spec",
+            "harness/specs/tasks/autonomy-context-c13-main-live.md",
+            "--since",
+            "ac6c90257e61c52ce8a02ee482b9b514571d6ddc"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T15:08:02.894Z",
+          "endedAt": "2026-11-29T15:08:03.552Z",
+          "durationMs": 658.6579999999999,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "harness-plan",
+          "args": [
+            "harness/src/cli.mjs",
+            "run",
+            "--dry-run",
+            "--spec",
+            "harness/specs/tasks/autonomy-context-c13-main-live.md",
+            "--since",
+            "ac6c90257e61c52ce8a02ee482b9b514571d6ddc"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T15:08:03.552Z",
+          "endedAt": "2026-11-29T15:08:04.194Z",
+          "durationMs": 641.6449999999995,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "comms-replay",
+          "args": [
+            "scripts/comms/replay.mjs"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T15:08:04.194Z",
+          "endedAt": "2026-11-29T15:08:04.375Z",
+          "durationMs": 180.8804999999993,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "comms-compare",
+          "args": [
+            "scripts/comms/compare.mjs"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+          "startedAt": "2026-11-29T15:08:04.375Z",
+          "endedAt": "2026-11-29T15:08:04.505Z",
+          "durationMs": 130.35280000000057,
+          "exitCode": 0,
+          "error": null
+        }
+      ]
+    },
+    "scripted": {
+      "driven_by": "agent",
+      "candidate": {
+        "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+        "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+        "dirty": false
+      },
+      "passed": true,
+      "sourceUnchanged": true,
+      "steps": [
+        {
+          "name": "main-capture",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "../scripts/run-autonomy-live-adapter.mts",
+            "--comparison",
+            "main",
+            "--scripted",
+            "--output-dir",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:08:10.263Z",
+          "endedAt": "2026-11-29T15:08:22.703Z",
+          "durationMs": 12438.2605,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "main-verify",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "../scripts/run-autonomy-live-adapter.mts",
+            "--verify",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main",
+            "--export-dir",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main-export"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:08:22.703Z",
+          "endedAt": "2026-11-29T15:08:27.968Z",
+          "durationMs": 5264.705800000002,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "main-tamper",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "D:/tmp/c13-four-arm-live-20261129/tamper.mts",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\main",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\tamper"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:08:27.968Z",
+          "endedAt": "2026-11-29T15:08:54.914Z",
+          "durationMs": 26945.430299999996,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "relevance-capture",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "../scripts/run-autonomy-live-adapter.mts",
+            "--comparison",
+            "relevance",
+            "--scripted",
+            "--output-dir",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\relevance"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:08:54.914Z",
+          "endedAt": "2026-11-29T15:09:03.964Z",
+          "durationMs": 9050.799400000004,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "relevance-verify",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "../scripts/run-autonomy-live-adapter.mts",
+            "--verify",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\relevance",
+            "--export-dir",
+            "D:\\tmp\\c13-four-arm-live-20261129\\scripted-final-r1\\relevance-export"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:09:03.965Z",
+          "endedAt": "2026-11-29T15:09:09.437Z",
+          "durationMs": 5472.1662,
+          "exitCode": 0,
+          "error": null
+        }
+      ]
+    },
+    "live": {
+      "driven_by": "agent",
+      "candidate": {
+        "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+        "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc",
+        "dirty": false
+      },
+      "passed": true,
+      "sourceUnchanged": true,
+      "steps": [
+        {
+          "name": "live-capture",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "../scripts/run-autonomy-live-adapter.mts",
+            "--comparison",
+            "main",
+            "--output-dir",
+            "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:27:09.479Z",
+          "endedAt": "2026-11-29T15:28:06.241Z",
+          "durationMs": 56760.4836,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "live-verify",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "../scripts/run-autonomy-live-adapter.mts",
+            "--verify",
+            "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main",
+            "--export-dir",
+            "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\export"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:28:06.242Z",
+          "endedAt": "2026-11-29T15:28:13.030Z",
+          "durationMs": 6788.9547999999995,
+          "exitCode": 0,
+          "error": null
+        },
+        {
+          "name": "live-tamper",
+          "args": [
+            "--max-old-space-size=768",
+            "--import",
+            "./node_modules/tsx/dist/loader.mjs",
+            "D:/tmp/c13-four-arm-live-20261129/tamper.mts",
+            "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\main",
+            "D:\\tmp\\c13-four-arm-live-20261129\\live-final-r2\\tamper"
+          ],
+          "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+          "startedAt": "2026-11-29T15:28:13.030Z",
+          "endedAt": "2026-11-29T15:28:42.236Z",
+          "durationMs": 29206.38199999999,
+          "exitCode": 0,
+          "error": null
+        }
+      ]
+    }
+  }
+}

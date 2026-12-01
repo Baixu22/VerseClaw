@@ -1,0 +1,26 @@
+{
+  "driven_by": "agent",
+  "candidate": {
+    "commit": "ac6c90257e61c52ce8a02ee482b9b514571d6ddc",
+    "tree": "c8577ada275eef59df49e52901d8e3495b1de13a",
+    "dirty": true
+  },
+  "passed": false,
+  "sourceUnchanged": true,
+  "steps": [
+    {
+      "name": "types",
+      "args": [
+        "node_modules/@typescript/native-preview/bin/tsgo.js",
+        "--project",
+        "D:/tmp/c13-four-arm-live-20261129/tsconfig.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "startedAt": "2026-11-29T14:18:25.891Z",
+      "endedAt": "2026-11-29T14:19:25.420Z",
+      "durationMs": 59527.6691,
+      "exitCode": 2,
+      "error": null
+    }
+  ]
+}

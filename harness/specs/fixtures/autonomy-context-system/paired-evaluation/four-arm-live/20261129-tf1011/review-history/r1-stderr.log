@@ -1,0 +1,13 @@
+2026-11-29T13:06:21.303751Z  WARN codex_skills::interface: ignoring interface.icon_small: icon path with '..' must resolve under plugin assets/
+2026-11-29T13:06:21.308536Z  WARN codex_skills::interface: ignoring interface.icon_large: icon path with '..' must resolve under plugin assets/
+2026-11-29T13:06:21.348837Z  WARN codex_core_plugins::loader: failed to load plugin: plugin is not installed plugin="browser-use@openai-bundled" path=C:\Users\27933\.codex\plugins\cache\openai-bundled\browser-use
+2026-11-29T13:06:21.676695Z  WARN codex_core::shell_snapshot: Failed to create shell snapshot for powershell: Shell snapshot not supported yet for PowerShell
+2026-11-29T13:06:22.108930Z  WARN codex_models_manager::model_info: Unknown model gpt-5.6-luna is used. This will use fallback model metadata.
+2026-11-29T13:06:22.171958Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="pencil" error=系统找不到指定的路径。 (os error 3)
+2026-11-29T13:06:22.180086Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="versebrowser" error=目录名称无效。 (os error 267)
+2026-11-29T13:06:52.191700Z  WARN codex_mcp::rmcp_client: MCP server startup failed server_name="chrome-devtools" error=timed out handshaking with MCP server after 29.9999996s: deadline has elapsed
+2026-11-29T13:09:20.832818Z  WARN codex_core::hook_runtime: after_agent hook failed; continuing turn_id=01a22769-e981-7943-841b-e9dbaa7bd3b4 hook_name=legacy_notify error=文件名或扩展名太长。 (os error 206)
+2026-11-29T13:09:20.845833Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: 目录名称无效。 (os error 267)
+2026-11-29T13:09:20.846040Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: timed out handshaking with MCP server after 29.9999996s: deadline has elapsed
+2026-11-29T13:09:20.846182Z  WARN codex_mcp::rmcp_client: failed to initialize MCP client during shutdown: MCP startup failed: 系统找不到指定的路径。 (os error 3)
+finding 0 uses invalid file path: C:\Users\27933\.codex\worktrees\tf1000-tf1001-main-20261128\ClawX\scripts\lib\autonomy-live-history.mts

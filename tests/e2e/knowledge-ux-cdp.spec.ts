@@ -460,11 +460,20 @@ test.describe('Knowledge Hub UX', () => {
     await expect(firstDraft).toContainText('RAG pipeline design');
   });
 
-  test('Governance remains available from the More menu', async ({ page }) => {
+  test('Governance remains available and fits supported widths from the More menu', async ({ page }, testInfo) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.getByTestId('knowledge-more-actions').click();
     await page.getByTestId('knowledge-tab-governance').click();
+    await expect(page.getByTestId('knowledge-tab-governance')).toBeHidden();
     const governance = page.getByTestId('knowledge-governance');
     await expect(governance).toBeVisible();
+    await expect(governance.locator('h2')).toHaveText('Governance');
+    const governanceWidth = await governance.evaluate((element) => element.getBoundingClientRect().width);
+    expect(governanceWidth).toBeLessThanOrEqual(1152);
+    await page.screenshot({ path: testInfo.outputPath('knowledge-governance-1280.png') });
+
+    await page.setViewportSize({ width: 960, height: 800 });
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1);
 
     await expect(page.getByTestId('knowledge-quality-metrics')).toContainText('Quality Metrics');
     await page.getByTestId('knowledge-governance-run').click();

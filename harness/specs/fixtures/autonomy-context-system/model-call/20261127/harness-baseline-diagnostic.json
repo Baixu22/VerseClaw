@@ -1,0 +1,11 @@
+{
+  "driven_by": "agent",
+  "command": [
+    "node",
+    "scripts/check-spec-lifecycle.mjs"
+  ],
+  "exitCode": 1,
+  "diagnostic": "harness/specs/tasks/observability-run-reading.md: missing required field \"lifecycleStatus\"",
+  "originalLog": "D:\\tmp\\autonomy-context-c06-20261127-01a21bcc\\spec-lifecycle-current-r1.log",
+  "originalLogSha256": "ea157f57ec69882f34358bd4b474cabdff7100ee2fed6193f4d6500adf0b9739"
+}

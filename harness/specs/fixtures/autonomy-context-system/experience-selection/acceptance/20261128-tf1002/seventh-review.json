@@ -1,0 +1,40 @@
+{
+  "findings": [
+    {
+      "title": "[P2] Recheck unknown-order history before automatic allocation",
+      "body": "The capture callback keeps the preparation-time `opportunities` and readiness decision. Prepare catalog A with empty history, then prepare catalog B for the same scope/source with retained history whose two order receipts are unreadable. B correctly suspends capture, but A's existing callback still allocates sequence 0: the allocator scans observations and high-water marks, not unresolved retained references. If the imported receipt is subsequently repaired to its original sequence 0, the two different requests collide and every later projection remains `unknown-opportunity-history`. Recheck current owner readiness when capturing, with the unresolved-order gate enforced atomically alongside sequence allocation.",
+      "priority": "P2",
+      "confidence": 0.97,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 201
+      }
+    },
+    {
+      "title": "[P2] Make conflict validation and reference retention atomic",
+      "body": "Conflict validation uses the history read before asynchronous receipt reopening and owner resolution, while this final retention call writes without checking for newly retained conflicts. Two concurrent preparations can therefore both read empty history and validate contradictory receipts for the same scope/source; the first stores `selected=false`, and the second then stores `selected=true` successfully. Both references remain immutable, and subsequent empty-history preparation throws `EXPERIENCE_OPPORTUNITY_CONFLICT`. Serialize preparation/retention per history key or perform the final conflict check and insertion against current retained history within one protected commit.",
+      "priority": "P2",
+      "confidence": 0.96,
+      "category": "bug",
+      "code_location": {
+        "file_path": "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts",
+        "line": 168
+      }
+    },
+    {
+      "title": "[P2] Bind each protection scenario to its expected owner metadata",
+      "body": "The collector derives `managed` from captured owner metadata without verifying that `experienceKind`, `pinned`, and `criticality` match `scenario.cooldownMode`. Consequently, a valid fact capture can replace the permission, constraint, pinned, or critical captures by changing `capture.mode` and regenerating the report/integrity hashes. All those cases still satisfy the same `not-managed`, zero-observation, selected-one expectations, so verification can pass without exercising the named protection mechanisms. Assert the exact kind and protection flags required by each frozen scenario before deriving management or accepting its results.",
+      "priority": "P2",
+      "confidence": 0.99,
+      "category": "bug",
+      "code_location": {
+        "file_path": "scripts/run-experience-cooldown.mts",
+        "line": 53
+      }
+    }
+  ],
+  "overall_correctness": "patch is incorrect",
+  "overall_explanation": "Two retained-history races remain: an older callback can allocate while newer history has unresolved order, and concurrent imports can persist conflicting receipts after both pass stale preflight checks. These can permanently suppress a source or make later preparation fail. The collector also accepts substituted unmanaged scenarios because their owner metadata is not bound to the named protection mode. Review used read-only inspection; no tests were run.",
+  "overall_confidence": 0.97
+}

@@ -1,0 +1,109 @@
+{
+  "schema": "TF1000TF1001Verification/v1",
+  "driven_by": "agent",
+  "actor": "codex/autoresearch-01a21c8d",
+  "candidate": {
+    "commit": "139808ace705c5b5299e5569c961926d42f4c618",
+    "tree": "7057e2057cb9d63dc30fb4f255169656abad49a4",
+    "dirty": false
+  },
+  "sourceUnchanged": true,
+  "passed": true,
+  "memoryControl": {
+    "GOMAXPROCS": "1",
+    "GOMEMLIMIT": "1800MiB",
+    "GOGC": "20"
+  },
+  "steps": [
+    {
+      "name": "unit",
+      "args": [
+        "--max-old-space-size=768",
+        "node_modules/vitest/vitest.mjs",
+        "run",
+        "tests/unit/experience-request-matrix.test.ts",
+        "tests/unit/autonomy-context-experience-selection.test.ts",
+        "tests/unit/autonomy-context-experience-catalog-runtime.test.ts",
+        "tests/unit/experience-live-evidence.test.ts",
+        "tests/unit/deepseek-prompt-cache-runtime.test.ts",
+        "tests/unit/rsi-adoption-attribution.test.ts",
+        "tests/unit/project-rag-sekb-attribution.test.ts",
+        "--maxWorkers=1",
+        "--no-file-parallelism",
+        "--reporter=json",
+        "--outputFile=D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\acceptance-r3\\unit.json"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "matrix",
+      "args": [
+        "--max-old-space-size=128",
+        "scripts/run-experience-request-matrix.mjs",
+        "--output-dir",
+        "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\acceptance-r3\\matrix"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "catalog",
+      "args": [
+        "--import",
+        "./node_modules/tsx/dist/loader.mjs",
+        "../scripts/replay-experience-catalog-arms.ts",
+        "--output-dir",
+        "D:\\tmp\\tf1000-tf1001-main-20261128-01a21c8d\\acceptance-r3\\catalog"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX\\openclaw_runtime",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness",
+      "args": [
+        "harness/src/cli.mjs",
+        "validate",
+        "--spec",
+        "harness/specs/tasks/autonomy-context-c09-main-integration.md"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "harness-plan",
+      "args": [
+        "harness/src/cli.mjs",
+        "run",
+        "--dry-run",
+        "--spec",
+        "harness/specs/tasks/autonomy-context-c09-main-integration.md"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-replay",
+      "args": [
+        "scripts/comms/replay.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    },
+    {
+      "name": "comms-compare",
+      "args": [
+        "scripts/comms/compare.mjs"
+      ],
+      "cwd": "C:\\Users\\27933\\.codex\\worktrees\\tf1000-tf1001-main-20261128\\ClawX",
+      "exitCode": 0,
+      "error": null
+    }
+  ]
+}

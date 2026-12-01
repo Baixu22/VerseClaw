@@ -1,0 +1,16 @@
+{
+  "verdict": "PASS",
+  "model": "ccs-ai/gpt-6.1-sol",
+  "candidate": {
+    "commit": "f23a9c77e81bf8e411615a0050601963573045fc",
+    "tree": "700297c4942fb1bf9d33469d7f83f3bb6541a3fc"
+  },
+  "node": "TF-1011",
+  "evidenceHashes": {
+    "verification-manifest.json": "e58112ee9db83a6450a6068e3cd1e2a70aa0c24f92a7b24a79e186725e36e2f6",
+    "verification.json": "34257b63b01a2067bd421a5ebeaad5078b21d2f02a24a8d596eff3e702a53c56",
+    "source-bindings.json": "a903d26e4aeeabf40ae19b2d03f6af26841728671faeeceda7e15d83d00afa5a",
+    "resource-jobs.json": "0215bd326452966dd60b72c7c853338e557a41780b4bdc8fd52ea718423e93de",
+    "resource-receipts.json": "75430e05f3f62c9e22d5513bc1aa5004436d94790866dfd5033533037272baf6"
+  }
+}

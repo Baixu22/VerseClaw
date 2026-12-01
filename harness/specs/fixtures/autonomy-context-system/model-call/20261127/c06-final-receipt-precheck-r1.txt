@@ -1,0 +1,55 @@
+C06 最终回执预核 r1
+reviewer: ccs-ai/gpt-6.1-sol
+driven_by: agent
+actor: codex-c06-final-independent-receipt
+日期: 2026-11-27 Asia/Shanghai
+结论: 已完成changed-r5/runtime-r3/review-r5三组同候选回执与原始HTTP/RC03产物复算，均满足本次预核。
+changed-r5: plan/log/source校验通过，41文件当前一致，exit=0，treeExited/sourceUnchanged=true，peakRSS=912.656MiB，resource flags均false。
+runtime-r3: plan/log/source校验通过，41文件当前一致，exit=0，treeExited/sourceUnchanged=true，peakRSS=1080.207MiB，resource flags均false。
+review-r5: plan/log/source校验通过，42文件当前一致，exit=0，treeExited/sourceUnchanged=true，peakRSS=845.543MiB，resource flags均false。
+changed-r5: Vitest JSON 183/183通过，逐assertion无失败。
+runtime-r3: Vitest JSON 60/60通过，逐assertion无失败。
+review-r5: 可解析结构化结果，findings=[]，patch is correct，confidence=0.89；指定模型ccs-ai/gpt-6.1-sol。
+18场景逐文件回读通过：80条server原始HTTP字节/payload一致；35条workingViewWire逐字节SHA256、UTF8预算、operation/revision、unknown计量与final context关联正确；33个真实sealed bundle按原seal算法重算digest；30组到达请求RC03 context/wire相关联且wire SHA与原HTTP相等。
+same-run attempt1首调用：seed operation revision1进入attempt1/call0，8条wire持续含既有notes；原attempt0/call6提交由已通过的真实owner fixture断言与源码r2绑定支持，最终HTTP产物保存的是当前revision4 receipt。
+DNS后拒绝：dispatchInjection.reached=true，实际server仅3条HTTP，第4sealed bundle/snapshot存在，CONTEXT_WORKING_VIEW_TASK_CONTEXT_CHANGED，workingViewWire为空，原transcript仍保留证据。RC03第4context/wire为发送前封签/序列化回执；不把它记作物理HTTP到达。
+sealed-source-review-r3、review-r3 stdout/stderr、loop-r3首败、review-r4发现均仍在磁盘，已记录SHA256。
+最终types-r8/static-r3/runtimebuild-r2/desktopbuild-r1尚待主agent通知完成后回读，当前不作完整C06验收结论。
+只读Python复算；未执行测试或构建；本报告为本轮唯一写入。
+
+产物SHA256:
+460f3736ceb9d21a4521ef7eec21672e1812a64a41e204a7bf51917cfed4709e  changed-r5-plan.json
+a6039a8f592388399c7950a57ef5bfcd938bf0d2e603514b98e549c431e9843e  changed-r5-commands.json
+0aa9ea7eef911a66f7dc5de472f741cf6e1b107596d5fa36ca9fa73e8629a5ad  changed-r5-plan.json.standalone-receipt.json
+35e0bf842af3fe06ca82ec3622e5e2cd6d23c247841d8535ba6503d246ce5623  runtime-r3-plan.json
+2aa332f4ca42d2c79a79f385bb3745e6ac206beeba769d7dc3677f40c9dbcf7e  runtime-r3-commands.json
+0b0d7055c66c74dd65cbe884a7b9774d777f4f67b5dcbc2e3c71165ca9f82ecc  runtime-r3-plan.json.standalone-receipt.json
+279f76f630d1c49d0a9677dfc319a48d89bbd51f31baa7fd7ed0f4b01701de96  review-r5-plan.json
+803b99939819cc91612e96ca5917c5e9fc0fd9c9efae3bf284fffa8354465f20  review-r5-commands.json
+884ca18887ea01521f437ad35b94a60824c5255b3492c874435cbe7563476e4e  review-r5-plan.json.standalone-receipt.json
+a0476ada3224a8030cb5fd0e0a4eb9510cb9a094a765e916a32bf1bccfcaef90  changed-r5-vitest.json
+acf08db1ccac566475875437aac4d626c4c15c8c7ca18bd002d59943f8e1b92c  runtime-r3-vitest.json
+d8f2a6a02748728fcfcbe1bd0bc933337589d183c37939b82a791902a3cb5492  changed-r5/kill-switch-runtime-http.json
+4d9be969d68a853d2deeb3b670ad9c082dbff61ec76ae8438546bcbfd151c0eb  changed-r5/omitted-restored-source-runtime-http.json
+58c3e04aab3b43338998f118f4a25e05a09588a16226b50b6d7f656c8f7e8d69  changed-r5/omitted-summary-runtime-http.json
+3fe40171296bb379af1e78edea27be4dd035be46d0cb61a3a63dd1c02f58580d  changed-r5/optional-extension-error-runtime-http.json
+8f6a2dbaa01faa064294ae9a8715d0e96a11223d29d56640ed5e00fe99f24ab0  changed-r5/pilot-disabled-runtime-http.json
+2dcd42c123f696a0914887e9577cca974393d90ae37af60747e6060f256170f3  changed-r5/pin-before-prepare-runtime-http.json
+2b259e11228266aa34a4940efba36bdb466e705773e67218f211d4962c837682  changed-r5/replacement-conflict-before-prepare-runtime-http.json
+bb06a0f57bea1544bb88c8ec2aaf08812350e2f4dfd68f3815ed86f96a5cc44e  changed-r5/restore-runtime-http.json
+c8c51b64d29148542b8004459fa1da06b11f7249b02c44b73822dba57156300c  changed-r5/revoked-before-prepare-runtime-http.json
+759c60a7e0c2b273bb092243d00ae5432d4791ab596a75ad912922aa7520fd86  changed-r5/revoked-permission-runtime-http.json
+6531ac80580b42def01de6deb729836da9858c9cb773ac5f9f7c4a768ab6f887  changed-r5/sealed-dispatch-checkpoint-change-runtime-http.json
+a5eb7acb3826e67a6cdec2b990ae848af02c74a343afb2339c4694e6a0319e76  changed-r5/sealed-eager-existing-view-runtime-http.json
+281132ff48ff8e2aaf201b0646dd077823f150687f22b74e08cfe833f02de0c9  changed-r5/sealed-late-checkpoint-change-runtime-http.json
+f3e8533c45cf1d7f3efeed316201ebb3aaa5ce6cb96583efabc840439593de50  changed-r5/sealed-postseal-checkpoint-change-runtime-http.json
+edece37a90a252ad97d602202ba1f7e0aa4203c3e10592f2c8be68988de97b9e  changed-r5/sealed-restore-runtime-http.json
+7e55ad336b61651252303201e9410585256e8636dd241354cb2ecaa01d5a2637  changed-r5/sealed-retry-existing-view-runtime-http.json
+6d6e1dbaaa24cd8f1e6393c84fa29a54e678f09f4011131b9ab637598c7c5e21  changed-r5/task-revision-before-prepare-runtime-http.json
+b0cc2bd2144aeaea2b6108a487a75971c3aff0d7b76f9f9f7299fdb74145d510  changed-r5/wire-budget-runtime-http.json
+f4b1894fca428aeb5344f514d64728524876f2ead54baec7836b087f542ce64f  sealed-source-review-r3.txt
+98220be8bde95ea361c602d271d4ec77cccb874f6907751c05463ff0b209ad5f  review-r3-commands.json.0.stdout.log
+2cfe732b4d5b317176c1c9eae303ca71a643d0c59bd4bc973d59d6e2a080285c  review-r3-commands.json.0.stderr.log
+ed02b5a3b4ab49e5efb9e70a290ca8a8c12c02a6aab8ef788bbabde2db5c3426  loop-r3-commands.json.0.stderr.log
+de9b6010857091957582b72a1125c8fd3ac0682b636218598dd7df8696242b6a  loop-r3-vitest.json
+841829ec73095372fe7b88a26d3a929a2dcc5e4d8ce2583b205ccfb92f3fe265  review-r4.json

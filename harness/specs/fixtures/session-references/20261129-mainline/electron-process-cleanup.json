@@ -1,0 +1,48 @@
+{
+  "driven_by": "agent",
+  "actor": "playwright-runner",
+  "runRoot": "D:\\ClawX-work\\session-references-mainline-20261129\\.tmp\\e2e-runs\\verse-claw-e2e-run-01k9mX",
+  "ledgerEntries": 5,
+  "checks": [
+    {
+      "pid": 27160,
+      "creationTime": 1795935639063,
+      "status": "exited"
+    },
+    {
+      "pid": 35804,
+      "creationTime": 1795935652457,
+      "status": "exited"
+    },
+    {
+      "pid": 34332,
+      "creationTime": 1795935652948,
+      "status": "exited"
+    }
+  ],
+  "processObservations": [
+    [
+      {
+        "pid": 27160,
+        "creationTime": 1795935639063,
+        "status": "exited"
+      },
+      {
+        "pid": 35804,
+        "creationTime": 1795935652457,
+        "status": "exited"
+      },
+      {
+        "pid": 34332,
+        "creationTime": 1795935652948,
+        "status": "exited"
+      }
+    ]
+  ],
+  "owned": [],
+  "remaining": [],
+  "survivors": [],
+  "detectedPendingLaunches": 0,
+  "pendingLaunches": 0,
+  "status": "passed"
+}
