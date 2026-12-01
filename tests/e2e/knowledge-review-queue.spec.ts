@@ -281,6 +281,12 @@ for (const theme of ['light', 'dark'] as const) {
       await page.getByTestId('knowledge-editor-mode-split').click();
       await expect(page.getByTestId('knowledge-markdown-editor')).toBeVisible();
       await expect(page.getByTestId('knowledge-markdown-preview')).toBeVisible();
+      const editorPaneWidth = await page.getByTestId('knowledge-markdown-editor').evaluate((element) => element.getBoundingClientRect().width);
+      const previewPaneWidth = await page.getByTestId('knowledge-markdown-preview').evaluate((element) => element.getBoundingClientRect().width);
+      const previewArticleWidth = await page.getByTestId('knowledge-markdown-preview').locator('article').evaluate((element) => element.getBoundingClientRect().width);
+      expect(editorPaneWidth).toBeGreaterThan(350);
+      expect(previewPaneWidth).toBeGreaterThan(350);
+      expect(previewArticleWidth).toBeGreaterThan(330);
       await page.screenshot({ path: testInfo.outputPath(`knowledge-${theme}-1280-split.png`) });
       await page.setViewportSize({ width: 960, height: 800 });
       await expect(page.getByTestId('knowledge-markdown-editor')).toHaveCount(0);
@@ -314,6 +320,14 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByTestId('knowledge-search-result')).toContainText('First decision');
       await expect(page.getByTestId('knowledge-search-input')).toHaveValue('decision');
       await expect(page).toHaveURL(libraryUrl);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.getByTestId('knowledge-tab-review-queue').click();
+      await page.getByTestId('knowledge-review-filter-draft').click();
+      await page.getByTestId('knowledge-review-item').first().click();
+      await expect(page.getByTestId('knowledge-review')).toBeVisible();
+      const reviewDetailWidth = await page.getByTestId('knowledge-review').evaluate((element) => element.getBoundingClientRect().width);
+      expect(reviewDetailWidth).toBeLessThanOrEqual(1152);
+      await page.screenshot({ path: testInfo.outputPath(`knowledge-${theme}-review-detail-1280.png`) });
       const legacyUrl = new URL(page.url());
       legacyUrl.searchParams.set('uiVersion', 'legacy');
       legacyUrl.hash = '/knowledge';

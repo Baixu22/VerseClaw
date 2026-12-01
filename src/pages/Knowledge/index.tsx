@@ -1711,7 +1711,7 @@ export function Knowledge() {
           <CardContent key={workbenchTab} className={cn('knowledge-enter min-h-0 flex-1', workbenchTab === 'library' || workbenchTab === 'review-queue' ? 'p-0' : 'overflow-y-auto p-4')}>
             {workbenchTab === 'review-queue' && <KnowledgeReviewQueue items={reviewQueueItems} filter={reviewQueueFilter} query={reviewQueueQuery} onFilterChange={setReviewQueueFilter} onQueryChange={setReviewQueueQuery} onSelect={openReviewItem} />}
             {['inbox', 'drafts', 'review'].includes(workbenchTab) && (
-              <Button variant="ghost" size="sm" className="mb-3 h-8" onClick={() => setWorkbenchTab('review-queue')} data-testid="knowledge-review-back">
+              <Button variant="ghost" size="sm" className="knowledge-review-detail-back mb-3 h-8" onClick={() => setWorkbenchTab('review-queue')} data-testid="knowledge-review-back">
                 {t('reviewQueue.back')}
               </Button>
             )}
@@ -1826,30 +1826,30 @@ export function Knowledge() {
                     </div>
                   </div>
                 </aside>
-                <section className="flex min-h-0 flex-col bg-background" data-testid="knowledge-markdown-workspace">
-                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/60 bg-background p-3">
-                    <div className="min-w-0 flex-1">
+                <section className="flex min-h-0 min-w-0 flex-col bg-material-canvas" data-testid="knowledge-markdown-workspace">
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border/60 bg-surface-sidebar px-5 py-3">
+                    <div className="min-w-0 flex-[1_1_11rem]">
                       {effectiveEditorMode === 'preview'
-                        ? <h2 className="truncate font-serif text-xl font-normal tracking-tight" data-testid="knowledge-editor-title">{editorTitle || t('workspace.untitled')}</h2>
-                        : <Input value={editorTitle} onChange={(event) => setEditorTitle(event.target.value)} className="h-8 border-transparent bg-transparent px-0 font-serif text-xl tracking-tight shadow-none focus-visible:ring-0" data-testid="knowledge-editor-title" />}
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-tiny text-muted-foreground">
-                        <span className="max-w-72 truncate font-mono">{editorSource || t('workspace.localDraft')}</span>
+                        ? <h2 className="truncate font-sans text-meta font-medium" data-testid="knowledge-editor-title">{editorTitle || t('workspace.untitled')}</h2>
+                        : <Input value={editorTitle} onChange={(event) => setEditorTitle(event.target.value)} aria-label={t('draft.titleLabel')} className="h-8 border-transparent bg-transparent px-2 font-sans text-meta shadow-none" data-testid="knowledge-editor-title" />}
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
+                        <span className="max-w-72 truncate font-mono text-foreground/70">{editorSource || t('workspace.localDraft')}</span>
                         {selectedProvenance ? <span>{t('provenance.references', { count: selectedProvenance.references.length })}</span> : null}
-                        <span>{editorBody.length} {t('workspace.characters')}</span>
+                        <span className="tabular-nums">{editorBody.length} {t('workspace.characters')}</span>
                       </div>
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <Button type="button" variant="ghost" className="h-8 rounded-lg px-2 text-xs lg:px-2.5" data-testid="knowledge-use-result-draft" onClick={useSelectedResultInDraft} disabled={!selectedRow || !selectedPageBody.trim()}>
+                      <Button type="button" variant="ghost" className="h-8 rounded-lg px-2 text-xs lg:px-2.5" aria-label={t('search.useInDraft')} data-testid="knowledge-use-result-draft" onClick={useSelectedResultInDraft} disabled={!selectedRow || !selectedPageBody.trim()}>
                         <Edit3 className="mr-0 h-3.5 w-3.5 lg:mr-1.5" /><span className="hidden lg:inline">{t('search.useInDraft')}</span>
                       </Button>
-                      <Button type="button" variant="ghost" className="h-8 rounded-lg px-2 text-xs lg:px-2.5" onClick={() => setUtilityPanel('sources')} data-testid="knowledge-source-tools">
+                      <Button type="button" variant="ghost" className="h-8 rounded-lg px-2 text-xs lg:px-2.5" aria-label={t('workspace.sourceTools')} onClick={() => setUtilityPanel('sources')} data-testid="knowledge-source-tools">
                         <Layers className="mr-0 h-3.5 w-3.5 lg:mr-1.5" /><span className="hidden lg:inline">{t('workspace.sourceTools')}</span>
                       </Button>
-                      <div className="flex items-center gap-0.5 rounded-lg bg-black/5 p-0.5 dark:bg-white/10">
+                      <div className="flex items-center gap-0.5 rounded-[var(--radius-lg)] bg-surface-input/70 p-1 shadow-[var(--shadow-hairline)]">
                         {((narrowEditor ? ['edit', 'preview'] : ['edit', 'preview', 'split']) as MarkdownEditorMode[]).map((mode) => {
                           const ModeIcon = mode === 'edit' ? Edit3 : mode === 'preview' ? Eye : Columns3;
                           return (
-                            <button key={mode} type="button" className={cn('flex h-7 w-8 items-center justify-center rounded-sm transition-colors', effectiveEditorMode === mode ? 'bg-surface-modal text-foreground shadow-none' : 'text-muted-foreground hover:text-foreground')} onClick={() => setEditorMode(mode)} title={t(`workspace.modes.${mode}`)} aria-label={t(`workspace.modes.${mode}`)} aria-pressed={effectiveEditorMode === mode} data-testid={`knowledge-editor-mode-${mode}`}>
+                            <button key={mode} type="button" className={cn('flex h-8 w-9 items-center justify-center rounded-[var(--radius-md)] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 motion-reduce:transition-none', effectiveEditorMode === mode ? 'bg-surface-modal text-foreground shadow-[var(--shadow-hairline)]' : 'text-muted-foreground hover:bg-foreground/[0.04] hover:text-foreground')} onClick={() => setEditorMode(mode)} title={t(`workspace.modes.${mode}`)} aria-label={t(`workspace.modes.${mode}`)} aria-pressed={effectiveEditorMode === mode} data-testid={`knowledge-editor-mode-${mode}`}>
                               <ModeIcon className="h-3.5 w-3.5" />
                             </button>
                           );
@@ -1857,27 +1857,29 @@ export function Knowledge() {
                       </div>
                     </div>
                   </div>
-                  {effectiveEditorMode !== 'preview' && <div className="grid shrink-0 gap-2 border-b border-border/40 p-2.5 md:grid-cols-[160px_minmax(0,1fr)_150px]">
-                    <select value={editorType} onChange={(event) => setEditorType(event.target.value as KnowledgeDraftType)} className="h-9 rounded-lg border border-border/60 bg-surface-input px-3 text-sm shadow-none" data-testid="knowledge-editor-type" aria-label={t('draft.typeLabel')}>
+                  {effectiveEditorMode !== 'preview' && <div className="knowledge-editor-controls flex shrink-0 flex-wrap gap-2 border-b border-border/60 bg-surface-sidebar px-5 py-3 [&>input]:min-w-36 [&>input]:flex-1">
+                    <select value={editorType} onChange={(event) => setEditorType(event.target.value as KnowledgeDraftType)} className="h-9 min-w-36 rounded-[var(--radius-md)] border border-border/60 bg-surface-input px-3 text-sm text-foreground shadow-[var(--shadow-hairline)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1" data-testid="knowledge-editor-type" aria-label={t('draft.typeLabel')}>
                       {KNOWLEDGE_TYPES.map((type) => <option key={type} value={type}>{t(`types.${type}`)}</option>)}
                     </select>
-                    <Input value={editorTags} onChange={(event) => setEditorTags(event.target.value)} placeholder={t('workspace.tagsPlaceholder')} className="h-9 rounded-lg border-border/60 bg-surface-input shadow-none" data-testid="knowledge-editor-tags" />
-                    <Button type="button" className="h-9 rounded-lg shadow-none" onClick={() => void sendEditorToReview()} disabled={busy || !editorBody.trim()} data-testid="knowledge-editor-save-draft">
+                    <Input value={editorTags} onChange={(event) => setEditorTags(event.target.value)} aria-label={t('draft.tagsLabel')} placeholder={t('workspace.tagsPlaceholder')} className="h-9 rounded-[var(--radius-md)] border-border/60 bg-surface-input shadow-[var(--shadow-hairline)]" data-testid="knowledge-editor-tags" />
+                    <Button type="button" className="h-9 shrink-0 rounded-[var(--radius-md)] shadow-none" onClick={() => void sendEditorToReview()} disabled={busy || !editorBody.trim()} data-testid="knowledge-editor-save-draft">
                       {running === 'editorDraft' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
                       {t('workspace.submitReview')}
                     </Button>
                   </div>}
-                  <div className={cn('grid min-h-0 flex-1 gap-0', effectiveEditorMode === 'split' ? 'grid-cols-2' : 'grid-cols-1')}>
+                  <div className={cn('grid min-h-0 flex-1', effectiveEditorMode === 'split' ? 'grid-cols-2 divide-x divide-border/60' : 'grid-cols-1')}>
                     {(effectiveEditorMode === 'edit' || effectiveEditorMode === 'split') && (
-                      <Textarea ref={editorElement} value={editorBody} onChange={(event) => setEditorBody(event.target.value)} className="h-full min-h-0 resize-none rounded-none border-0 bg-background p-5 font-mono text-sm leading-7 shadow-none focus-visible:ring-0" data-testid="knowledge-markdown-editor" />
+                      <Textarea ref={editorElement} value={editorBody} onChange={(event) => setEditorBody(event.target.value)} aria-label={t('workspace.modes.edit')} className="h-full min-h-0 min-w-0 resize-none rounded-none border-0 bg-material-canvas p-5 font-mono text-sm leading-7 shadow-none focus-visible:ring-inset" data-testid="knowledge-markdown-editor" />
                     )}
                     {(effectiveEditorMode === 'preview' || effectiveEditorMode === 'split') && (
-                      <div ref={previewElement} className="h-full min-h-0 overflow-auto border-border/60 bg-background p-5 text-sm leading-7 lg:border-l [&_a]:text-primary [&_blockquote]:border-l-2 [&_blockquote]:border-black/20 [&_blockquote]:pl-3 [&_blockquote]:text-muted-foreground [&_code]:rounded [&_code]:bg-black/5 [&_code]:px-1 [&_h1]:mb-4 [&_h1]:font-serif [&_h1]:text-3xl [&_h1]:font-normal [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-normal [&_li]:ml-5 [&_ol]:list-decimal [&_p]:mb-3 [&_pre]:overflow-auto [&_pre]:rounded-lg [&_pre]:bg-black/5 [&_pre]:p-3 [&_ul]:list-disc" data-testid="knowledge-markdown-preview">
+                      <div className={cn('knowledge-reading-pane min-h-0 min-w-0 overflow-auto', effectiveEditorMode === 'split' && 'knowledge-reading-pane-split')} ref={previewElement} data-testid="knowledge-markdown-preview">
+                        <article className="knowledge-prose prose mx-auto max-w-[66ch] break-words text-sm">
                         {(asRecord(selectedPage)?.sourceRef as import('@shared/knowledge/owner-read-contract').SourceRefV2 | undefined)?.locator && <p className="text-tiny text-muted-foreground" data-testid="knowledge-citation-range">
                           {t('librarian.evidence.rawRange', { from: (asRecord(selectedPage)?.sourceRef as import('@shared/knowledge/owner-read-contract').SourceRefV2).locator!.startLine,
                             to: (asRecord(selectedPage)?.sourceRef as import('@shared/knowledge/owner-read-contract').SourceRefV2).locator!.endLine })}
                         </p>}
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>{editorBody || t('workspace.emptyPreview')}</ReactMarkdown>
+                        </article>
                       </div>
                     )}
                   </div>
@@ -1886,7 +1888,7 @@ export function Knowledge() {
             )}
 
             {workbenchTab === 'inbox' && (
-              <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]" data-testid="knowledge-inbox">
+              <div className="knowledge-review-detail grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]" data-testid="knowledge-inbox">
                 <div className="space-y-3">
                   {keReviewQueueEnabled === false && (
                     <div className="flex items-start gap-2 rounded-xl bg-amber-500/10 px-3 py-2 text-xs leading-5 text-amber-700 dark:text-amber-400" data-testid="knowledge-inbox-ke-unavailable">
@@ -2157,7 +2159,7 @@ export function Knowledge() {
             )}
 
             {workbenchTab === 'drafts' && (
-              <div className="grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]" data-testid="knowledge-draft-inbox">
+              <div className="knowledge-review-detail grid gap-4 lg:grid-cols-[340px_minmax(0,1fr)]" data-testid="knowledge-draft-inbox">
                 <div className="space-y-3">
                   <div className="grid grid-cols-3 gap-2">
                     {(['draft', 'steward_reviewed', 'approved'] as const).map((statusKey) => (
@@ -2244,7 +2246,7 @@ export function Knowledge() {
 
             {workbenchTab === 'review' && (
               <>
-                <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" data-testid="knowledge-review">
+                <div className="knowledge-review-detail grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" data-testid="knowledge-review">
                 <div className="space-y-3">
                   <div className="flex items-center gap-3 rounded-lg bg-surface-input p-3">
                     <div className={cn('flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border', TYPE_COLOR[selectedDraft?.type ?? 'synthesis'])}>
@@ -2863,8 +2865,9 @@ export function Knowledge() {
 
             {workbenchTab === 'governance' && (
               <KnowledgeGovernance>
-                {/* Run buttons */}
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
+                  <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">{t('governance.title')}</h2>
+                  <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-2">
                     <Label htmlFor="knowledge-health-audit-scope" className="text-xs text-muted-foreground">
                       {t('governance.healthAudit.scopeLabel')}
@@ -2925,8 +2928,9 @@ export function Knowledge() {
                     {t('governance.runCompile')}
                   </Button>
                   {governanceRunning && (
-                    <span className="text-xs text-muted-foreground">{t('governance.checking')}</span>
+                    <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" />{t('governance.checking')}</span>
                   )}
+                  </div>
                 </div>
 
                 {governanceReportUnavailable && !governanceAuditReport && (
