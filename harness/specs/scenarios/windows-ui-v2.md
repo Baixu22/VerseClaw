@@ -56,10 +56,13 @@ and reduced-motion layouts; see `tasks/chat-effort-preview-slider-20261124.md`.
 
 Composer model, knowledge, permission and agent menus share the add control's
 blur-to-clear motion, neutral surface and selection marks. Opening one closes
-the previous menu; Escape and outside click dismiss it. Short and narrow windows
-constrain the menu to available space with internal scrolling. Verify normal and
-reduced motion with `tests/e2e/chat-composer-popovers.spec.ts` and agent-driven
-Electron captures.
+the previous menu; Escape and outside click dismiss it. The Knowledge menu keeps
+scope selection and runtime lessons at the first level, with reading mode,
+retrieval profile, per-message attachment and the Knowledge assistant as
+separate destinations. Back and Escape return to the first level; the add menu
+opens attachment search directly. Short and narrow windows constrain menus to
+available space with internal scrolling. Verify normal and reduced motion with
+`tests/e2e/chat-composer-popovers.spec.ts` and agent-driven Electron captures.
 
 Empty Chat uses an unboxed project picker below the composer, with worktree
 selection inside its menu. Observed file changes reveal a compact review bar

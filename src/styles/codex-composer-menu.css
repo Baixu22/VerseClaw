@@ -678,3 +678,135 @@
 .codex-composer-menu--knowledge [data-testid='chat-knowledge-runtime-lessons-toggle'] {
   grid-template-columns: 18px minmax(0, 1fr) auto;
 }
+/* Knowledge menu: one compact source segment, with secondary settings in subviews. */
+.codex-knowledge-scope-segment {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 2px;
+  margin: 2px 6px 0;
+  padding: 2px;
+  border-radius: 10px;
+  background: var(--color-background-row-hover);
+}
+.codex-knowledge-scope-segment button {
+  display: inline-flex;
+  min-width: 0;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  overflow: hidden;
+  padding: 0 3px;
+  border-radius: 8px;
+  color: var(--color-text-foreground-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16px;
+  white-space: nowrap;
+}
+.codex-knowledge-scope-segment button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.codex-knowledge-scope-segment button > svg { flex: none; opacity: 0; }
+.codex-knowledge-scope-segment button[aria-checked="true"] {
+  background: var(--codex-composer-popover-surface);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  color: var(--color-text-foreground);
+}
+.codex-knowledge-scope-segment button[aria-checked="true"] > svg { opacity: 1; }
+.codex-knowledge-scope-segment button:focus-visible,
+.codex-knowledge-back:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 1px;
+}
+.codex-knowledge-scope-hint {
+  min-height: 32px;
+  padding: 6px 8px 4px;
+  color: var(--color-text-foreground-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.codex-knowledge-menu-value {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  color: var(--color-text-foreground-secondary);
+  font-size: 12px;
+}
+.codex-knowledge-subview-header {
+  display: flex;
+  min-height: 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 6px;
+  border-bottom: 1px solid var(--codex-composer-popover-edge);
+}
+.codex-knowledge-back {
+  display: inline-grid;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--color-text-foreground-secondary);
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.codex-knowledge-back:hover { background: var(--color-background-row-hover); color: var(--color-text-foreground); }
+.codex-knowledge-choice-list { padding: 4px; }
+.codex-knowledge-choice-list .codex-composer-menu__option { min-height: 42px; }
+.codex-knowledge-choice-list .codex-composer-menu__option-text small {
+  color: var(--color-text-foreground-secondary);
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 15px;
+}
+.codex-knowledge-runtime-toggle { cursor: pointer; }
+.codex-knowledge-switch {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  flex: none;
+  margin-left: auto;
+  border-radius: 8px;
+  background: var(--color-background-row-hover);
+  transition: background-color 150ms ease;
+}
+.codex-knowledge-switch::after {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--codex-composer-popover-surface);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.14);
+  content: "";
+  transition: transform 170ms var(--ease-enter);
+}
+.codex-knowledge-switch[data-on="true"] { background: var(--color-text-foreground); }
+.codex-knowledge-switch[data-on="true"]::after { transform: translateX(12px); }
+@media (pointer: coarse) {
+  .codex-knowledge-scope-segment button { min-height: 44px; }
+  .codex-knowledge-back { width: 44px; height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .codex-knowledge-switch,
+  .codex-knowledge-switch::after { transition: none; }
+}
+
+/* Knowledge subview rows have no leading icon: keep the label in the wide
+   column so CJK titles stay on one line instead of collapsing to one glyph. */
+.codex-composer-menu--knowledge > button:is(
+  [data-testid='chat-knowledge-mode-open'],
+  [data-testid='chat-knowledge-profile-open'],
+  [data-testid='chat-knowledge-runtime-lessons-toggle']
+),
+.codex-knowledge-choice-list .codex-composer-menu__option {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.codex-composer-menu--knowledge > button[data-testid='chat-knowledge-attach-open'] {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+}

@@ -363,22 +363,43 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
     await page.evaluate(() => { window.location.hash = '#/settings/models'; });
     await expect(page.getByTestId(`provider-card-${account.id}`).getByText('Configured', { exact: true })).toBeVisible({ timeout: 30000 });
     await page.evaluate(() => { window.location.hash = '#/'; });
-    const composer = page.getByTestId('chat-composer-input'), profile = page.getByTestId('chat-knowledge-profile'), mode = page.getByTestId('chat-knowledge-interaction');
+    const composer = page.getByTestId('chat-composer-input');
     const openKnowledgeSettings = async () => {
       const trigger = page!.getByTestId('chat-knowledge-scope-button');
       if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
-      await expect(page!.getByTestId('chat-knowledge-scope-menu')).toHaveAttribute('data-state', 'open');
+      const menu = page!.getByTestId('chat-knowledge-scope-menu');
+      await expect(menu).toHaveAttribute('data-state', 'open');
+      if (await menu.getAttribute('data-view') !== 'main') {
+        await page!.keyboard.press('Escape');
+        await expect(menu).toHaveAttribute('data-view', 'main');
+      }
     };
-    const revealKnowledgeOptions = async () => {
+    const selectMode = async (value: string) => {
       await openKnowledgeSettings();
-      if (!(await mode.isVisible())) await page!.getByTestId('chat-knowledge-options-toggle').click();
+      if (value === 'off') {
+        await page!.getByTestId('chat-knowledge-scope-none').click();
+        return;
+      }
+      const none = page!.getByTestId('chat-knowledge-scope-none');
+      if (await none.getAttribute('aria-checked') === 'true') await page!.getByTestId('chat-knowledge-scope-wiki').click();
+      await page!.getByTestId('chat-knowledge-mode-open').click();
+      await page!.getByTestId('chat-knowledge-mode-option-' + value).click();
     };
-    const selectMode = async (value: string) => { await revealKnowledgeOptions(); await mode.selectOption(value); };
-    const selectProfile = async (value: string) => { await revealKnowledgeOptions(); await profile.selectOption(value); };
+    const selectProfile = async (value: string) => {
+      await openKnowledgeSettings();
+      const none = page!.getByTestId('chat-knowledge-scope-none');
+      if (await none.getAttribute('aria-checked') === 'true') await page!.getByTestId('chat-knowledge-scope-wiki').click();
+      await page!.getByTestId('chat-knowledge-profile-open').click();
+      await page!.getByTestId('chat-knowledge-profile-option-' + value).click();
+    };
+    const openKnowledgeAttach = async () => {
+      await openKnowledgeSettings();
+      if (await page!.getByTestId('chat-knowledge-search-input').count() === 0) await page!.getByTestId('chat-knowledge-attach-open').click();
+    };
 
     await expect(composer).toBeVisible({ timeout: 30000 });
     await composer.fill('RAG16 draft survives research'); await selectMode('manual'); await selectProfile('research');
-    await openKnowledgeSettings();
+    await openKnowledgeAttach();
     const queryInput = page.getByTestId('chat-knowledge-search-input');
     const entries = () => app.evaluate(() => (globalThis as unknown as { rag16Entries: Entry[] }).rag16Entries);
     const final = async (query: string) => {
@@ -647,7 +668,7 @@ test('Project RAG Research follows evidence gaps and shows bounded progress, can
     receipt.stale = stale; steps.ownerRevisionRecheckedOnDelivery = true;
 
     const callsBeforeLocal = (await entries()).filter(entry => entry.action === 'researchStart').length;
-    await selectProfile('local'); await expect(mode).toHaveValue('manual');
+    await selectProfile('local'); await expect(page!.getByTestId('chat-knowledge-mode-open')).toContainText('Manual');
     await queryInput.fill('concepts/archive.md'); await page.getByTestId('chat-knowledge-search-submit').click();
     const archiveRow = page.getByTestId('chat-knowledge-search-result').filter({ hasText: 'concepts/archive.md' }).first();
     await expect(archiveRow).toBeVisible({ timeout: 15000 }); await archiveRow.click(); await composer.press('Escape');

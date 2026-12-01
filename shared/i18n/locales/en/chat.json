@@ -1598,6 +1598,12 @@
       "wiki": "Wiki",
       "all": "All knowledge"
     },
+    "knowledgeScopeShort": {
+      "none": "Off",
+      "wiki": "Project",
+      "memory": "Memory",
+      "all": "All"
+    },
     "knowledgeScopeDescription": {
       "none": "Send without memory or wiki context.",
       "memory": "Use runtime memory cards when relevant.",
@@ -2424,6 +2430,18 @@
       "quality": "Quality",
       "research": "Research"
     },
+    "knowledgeInteractionDescription": {
+      "manual": "Use only pages attached to this message.",
+      "suggest": "Show relevant pages for you to choose.",
+      "auto-read": "Read the most relevant pages when sending."
+    },
+    "knowledgeProfileDescription": {
+      "local": "Search the local index.",
+      "quality": "Use deeper retrieval with an extra request.",
+      "research": "Use multi-step retrieval and reading; it takes longer and makes extra requests."
+    },
+    "knowledgeProfilePaid": "Extra calls",
+    "knowledgeMenuBack": "Back to knowledge settings",
     "knowledgeRead": {
       "cancel": "Cancel read",
       "cancelled": "Cancelled",

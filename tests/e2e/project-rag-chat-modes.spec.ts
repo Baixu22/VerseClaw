@@ -79,32 +79,52 @@ test('Project RAG chat modes retain real owner evidence and bound optional reads
       });
     });
     const composer = page.getByTestId('chat-composer-input');
-    const mode = page.getByTestId('chat-knowledge-interaction'), profile = page.getByTestId('chat-knowledge-profile');
     const openKnowledgeSettings = async () => {
       const trigger = page!.getByTestId('chat-knowledge-scope-button');
       if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
-      await expect(page!.getByTestId('chat-knowledge-scope-menu')).toHaveAttribute('data-state', 'open');
+      const menu = page!.getByTestId('chat-knowledge-scope-menu');
+      await expect(menu).toHaveAttribute('data-state', 'open');
+      if (await menu.getAttribute('data-view') !== 'main') {
+        await page!.keyboard.press('Escape');
+        await expect(menu).toHaveAttribute('data-view', 'main');
+      }
     };
-    const revealKnowledgeOptions = async () => {
+    const selectMode = async (value: string) => {
       await openKnowledgeSettings();
-      if (!(await mode.isVisible())) await page!.getByTestId('chat-knowledge-options-toggle').click();
+      if (value === 'off') {
+        await page!.getByTestId('chat-knowledge-scope-none').click();
+        return;
+      }
+      const none = page!.getByTestId('chat-knowledge-scope-none');
+      if (await none.getAttribute('aria-checked') === 'true') await page!.getByTestId('chat-knowledge-scope-wiki').click();
+      await page!.getByTestId('chat-knowledge-mode-open').click();
+      await page!.getByTestId('chat-knowledge-mode-option-' + value).click();
     };
-    const selectMode = async (value: string) => { await revealKnowledgeOptions(); await mode.selectOption(value); };
-    const selectProfile = async (value: string) => { await revealKnowledgeOptions(); await profile.selectOption(value); };
+    const selectProfile = async (value: string) => {
+      await openKnowledgeSettings();
+      const none = page!.getByTestId('chat-knowledge-scope-none');
+      if (await none.getAttribute('aria-checked') === 'true') await page!.getByTestId('chat-knowledge-scope-wiki').click();
+      await page!.getByTestId('chat-knowledge-profile-open').click();
+      await page!.getByTestId('chat-knowledge-profile-option-' + value).click();
+    };
+    const openKnowledgeAttach = async () => {
+      await openKnowledgeSettings();
+      if (await page!.getByTestId('chat-knowledge-search-input').count() === 0) await page!.getByTestId('chat-knowledge-attach-open').click();
+    };
 
     await expect(composer).toBeVisible({ timeout: 30000 });
     await openKnowledgeSettings();
-    await expect(mode).toHaveValue('off'); await expect(profile).toHaveValue('local');
+    await expect(page!.getByTestId('chat-knowledge-mode-open')).toContainText('Off'); await expect(page!.getByTestId('chat-knowledge-profile-open')).toContainText('Local');
     await page.keyboard.press('Escape');
     await composer.fill('RAG11 Off plain send'); await composer.press('Enter');
     await expect.poll(() => wire.some(text => text.includes('RAG11 Off plain send')), { timeout: 90000 }).toBe(true);
     await expect(page.getByTestId('chat-composer-send')).toHaveAttribute('data-send-state', 'idle', { timeout: 90000 });
     await expect(page.getByTestId('chat-used-knowledge')).toHaveCount(0);
     steps.offOrdinarySend = true;
-    await selectProfile('quality'); await expect(mode).toHaveValue('off');
-    await selectMode('manual'); await expect(mode).toHaveValue('manual'); await expect(profile).toHaveValue('quality');
-    await selectProfile('research'); await expect(mode).toHaveValue('manual');
-    await selectMode('suggest'); await expect(profile).toHaveValue('research'); await selectProfile('local');
+    await selectProfile('quality'); await expect(page!.getByTestId('chat-knowledge-mode-open')).toContainText('Suggest');
+    await selectMode('manual'); await expect(page!.getByTestId('chat-knowledge-mode-open')).toContainText('Manual'); await expect(page!.getByTestId('chat-knowledge-profile-open')).toContainText('Quality');
+    await selectProfile('research'); await expect(page!.getByTestId('chat-knowledge-mode-open')).toContainText('Manual');
+    await selectMode('suggest'); await expect(page!.getByTestId('chat-knowledge-profile-open')).toContainText('Research'); await selectProfile('local');
     await composer.fill(path);
     await expect(page.getByTestId('chat-knowledge-suggestion')).toBeVisible({ timeout: 30000 });
     await page.getByTestId('chat-knowledge-suggestion-open').click();
@@ -118,7 +138,7 @@ test('Project RAG chat modes retain real owner evidence and bound optional reads
     await expect(page.getByTestId('chat-knowledge-selected-item')).toHaveCount(1);
     await expect(composer).toHaveValue(path);
     await selectMode('off'); await expect(page.getByTestId('chat-knowledge-selected-item')).toHaveCount(0);
-    await expect(profile).toHaveValue('local');
+    await expect(page!.getByTestId('chat-knowledge-profile-open')).toContainText('Local');
     steps.orthogonalModesAndInspect = true;
     await selectMode('suggest'); await composer.fill('deployment guide port');
     await expect(page.getByTestId('chat-knowledge-suggestion')).toBeVisible({ timeout: 30000 });
@@ -133,7 +153,7 @@ test('Project RAG chat modes retain real owner evidence and bound optional reads
     expect(fallback.retrieval?.fallbackReasons.some(reason => /index|fallback/.test(reason))).toBe(true);
 
     const attach = async (lookup: string) => {
-      await openKnowledgeSettings();
+      await openKnowledgeAttach();
       await page!.getByTestId('chat-knowledge-search-input').fill(lookup);
       const row = page!.getByTestId('chat-knowledge-search-result').filter({ hasText: lookup }).first();
       let attempts = 0;
@@ -143,6 +163,7 @@ test('Project RAG chat modes retain real owner evidence and bound optional reads
       }
       ((receipt.manualSearchAttempts ??= []) as Json[]).push({ lookup, attempts: attempts + 1 });
       await row.click();
+      await composer.press('Escape');
       await composer.press('Escape');
     };
     const finishSend = async (used = true) => {

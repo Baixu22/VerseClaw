@@ -20,12 +20,14 @@ requiredProfiles:
   - comms
   - e2e
 touchedAreas:
+  - src/pages/Chat/ChatInput.tsx
   - src/components/chat/ChatContextIndicator.tsx
   - src/components/chat/ChatModelSettingsCard.tsx
   - src/components/chat/ChatModelPicker.tsx
   - src/styles/chat-model-settings.css
   - src/styles/codex-composer-material.css
   - src/styles/codex-composer-menu.css
+  - src/styles/codex-responsive.css
   - src/styles/codex-composer-shell.css
   - scripts/repository-artifacts.json
   - scripts/duplicate-assets-allowlist.json
@@ -38,6 +40,12 @@ touchedAreas:
   - tests/unit/chat-context-indicator.test.tsx
   - tests/e2e/chat-context-display.spec.ts
   - tests/e2e/chat-composer-popovers.spec.ts
+  - tests/e2e/chat-planning-composer-ux.spec.ts
+  - tests/unit/chat-input.test.tsx
+  - tests/e2e/knowledge-conversation-relay.spec.ts
+  - tests/e2e/knowledge-ux-cdp.spec.ts
+  - tests/e2e/project-rag-chat-modes.spec.ts
+  - tests/e2e/project-rag-research.spec.ts
   - tests/e2e/chat-model-settings-card.spec.ts
   - tests/e2e/chat-composer-model-context.spec.ts
   - tests/e2e/fixtures/composer-context-report.ts
@@ -45,6 +53,8 @@ touchedAreas:
   - harness/specs/tasks/chat-model-effort-picker-20261124.md
   - harness/specs/tasks/chat-composer-model-context-polish-20261125.md
   - harness/specs/scenarios/windows-ui-v2.md
+  - README.md
+  - README.zh-CN.md
   - harness/specs/rules/ui-motion-material-system.md
   - harness/specs/fixtures/chat-composer-model-context/**
   - docs/dev/chat-model-selection.md
@@ -54,6 +64,7 @@ expectedUserBehavior:
   - Composer toolbar controls have transparent resting surfaces, 28px height, 9px corners, and regular-weight labels; hover/open uses a subtle neutral wash without borders or shadows, while keyboard focus remains visible.
   - Permission, knowledge, model, and context popovers share an opaque neutral surface with a thin edge and soft outer elevation; nested inset borders and decorative gradients are absent.
   - Provider marks and context source composition use neutral grays; semantic color remains on risk and context threshold states.
+  - The Knowledge menu groups scope in a segmented control, keeps runtime lessons at the first level, and opens mode, profile, attachment, and assistant as separate destinations. Back and Escape return from subviews; the composer + menu opens the per-message attachment search directly.
   - 强度Tooltip显示在模型行上层；模型和滑块间距不超过16px，覆盖处模型仍可点击。
   - 模型列表覆盖强度卡片时滑块和Tooltip隐藏且不可交互，搜索输入在聚焦时没有内框。
   - 上下文入口仅有纯线条圆环，详情组成进度为2px细线，标题、用量和关闭入口固定。
@@ -62,7 +73,8 @@ expectedUserBehavior:
   - 模型卡片宽度最多304px、圆角18px，模型按钮最小高度28px且与滑块相距约10px；上下文详情使用384px宽度、16px圆角与右对齐数值。
   - 模型列表较长时底部保持在模型卡片边界内，上下文入口始终可直接点击。
 acceptance:
-  - Light/dark composer E2E verifies the 28px/9px ghost controls, shared opaque popover material, neutral typography, and visible focus behavior without changing test ids or interaction flow.
+  - Light/dark composer E2E verifies the 28px/9px ghost controls, shared opaque popover material, neutral typography, and visible focus behavior without changing existing interaction contracts.
+  - Knowledge composer E2E verifies scope selection, mode/profile subviews, Escape return, assistant history nesting, and direct attachment entry from the + menu.
   - 真实文件经运行时报告生成器、生产SQLite写入器、Main只读接口和Renderer显示；文件修改后计量变化有来源哈希与截图。
   - 当前SQLite元数据优先于陈旧JSON；数据库中缺少的会话不会由旧JSON复活，读取保持数据库字节不变。
   - 实际运行时中观测到的历史快照用于只读验收；计量与原生成日期保持一致，历史读数不改写成新运行。

@@ -514,6 +514,14 @@ function translate(key: string, vars?: Record<string, unknown>): string {
       return 'Choose agent';
     case 'composer.knowledgeScopeTitle':
       return 'Knowledge scope';
+    case 'composer.knowledgeScopeShort.none':
+      return 'Off';
+    case 'composer.knowledgeScopeShort.wiki':
+      return 'Project';
+    case 'composer.knowledgeScopeShort.memory':
+      return 'Memory';
+    case 'composer.knowledgeScopeShort.all':
+      return 'All';
     case 'composer.knowledgeScope.none':
       return 'No knowledge';
     case 'composer.knowledgeScope.memory':
@@ -530,6 +538,38 @@ function translate(key: string, vars?: Record<string, unknown>): string {
       return 'Use the Verse Claw-managed wiki for source-backed notes.';
     case 'composer.knowledgeScopeDescription.all':
       return 'Let memory and wiki both contribute context.';
+    case 'composer.knowledgeInteraction.label':
+      return 'Knowledge mode';
+    case 'composer.knowledgeInteraction.manual':
+      return 'Manual';
+    case 'composer.knowledgeInteraction.suggest':
+      return 'Suggest';
+    case 'composer.knowledgeInteraction.auto-read':
+      return 'Auto-read';
+    case 'composer.knowledgeProfile.label':
+      return 'Retrieval profile';
+    case 'composer.knowledgeProfile.local':
+      return 'Local';
+    case 'composer.knowledgeProfile.quality':
+      return 'Quality';
+    case 'composer.knowledgeProfile.research':
+      return 'Research';
+    case 'composer.knowledgeProfilePaid':
+      return 'Extra calls';
+    case 'composer.knowledgeInteractionDescription.manual':
+      return 'Use only pages attached to this message.';
+    case 'composer.knowledgeInteractionDescription.suggest':
+      return 'Show relevant pages for you to choose.';
+    case 'composer.knowledgeInteractionDescription.auto-read':
+      return 'Read the most relevant pages when sending.';
+    case 'composer.knowledgeProfileDescription.local':
+      return 'Search the local index.';
+    case 'composer.knowledgeProfileDescription.quality':
+      return 'Use deeper retrieval with an extra request.';
+    case 'composer.knowledgeProfileDescription.research':
+      return 'Use multi-step retrieval and reading; it takes longer and makes extra requests.';
+    case 'composer.knowledgeMenuBack':
+      return 'Back to knowledge settings';
     case 'composer.knowledgeModeTitle':
       return 'Invocation mode';
     case 'composer.knowledgeMode.manual':
@@ -1110,8 +1150,8 @@ describe('ChatInput draft persistence', () => {
       </TooltipProvider>,
     );
 
-    openKnowledgeMenuFromActions();
-    fireEvent.click(screen.getByText('Wiki'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-scope-button'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-scope-wiki'));
 
     expect(onKnowledgeScopeChange).toHaveBeenCalledWith('wiki');
 
@@ -1124,8 +1164,8 @@ describe('ChatInput draft persistence', () => {
         />
       </TooltipProvider>,
     );
-    openKnowledgeMenuFromActions();
-    fireEvent.click(screen.getByText('No knowledge'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-scope-button'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-scope-none'));
     expect(onKnowledgeScopeChange).toHaveBeenLastCalledWith('none');
 
     rerender(
@@ -1158,8 +1198,9 @@ describe('ChatInput draft persistence', () => {
       </TooltipProvider>,
     );
 
-    openKnowledgeMenuFromActions();
-    fireEvent.change(screen.getByTestId('chat-knowledge-interaction'), { target: { value: 'auto-read' } });
+    fireEvent.click(screen.getByTestId('chat-knowledge-scope-button'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-mode-open'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-mode-option-auto-read'));
 
     expect(onKnowledgeModeChange).toHaveBeenCalledWith('auto-read');
   });
@@ -3644,7 +3685,8 @@ describe('RAG-11 composer cancellation', () => {
     fireEvent.click(await screen.findByTestId('chat-knowledge-suggestion-open'));
     fireEvent.click(screen.getByTestId('chat-knowledge-inspect-source'));
     fireEvent.click(screen.getByTestId('chat-knowledge-scope-button'));
-    fireEvent.change(screen.getByTestId('chat-knowledge-profile'), { target: { value: 'quality' } });
+    fireEvent.click(screen.getByTestId('chat-knowledge-profile-open'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-profile-option-quality'));
     await act(async () => finish({ success: true, content: 'Late body' }));
     expect(screen.queryByTestId('chat-knowledge-source-inspector')).not.toBeInTheDocument();
     expect(screen.queryByTestId('chat-knowledge-search-result')).not.toBeInTheDocument();
@@ -3725,19 +3767,31 @@ describe('RAG-11 composer cancellation', () => {
 describe('compact composer context', () => {
   beforeEach(() => { setProviderReady(); hostApiFetchMock.mockResolvedValue({ success: true }); });
 
+  it('moves the segmented knowledge source with arrow keys', () => {
+    const onScope = vi.fn();
+    renderChatInput(vi.fn(), { knowledgeScope: 'none', onKnowledgeScopeChange: onScope });
+    fireEvent.click(screen.getByTestId('chat-knowledge-scope-button'));
+    const wiki = screen.getByTestId('chat-knowledge-scope-wiki');
+    screen.getByTestId('chat-knowledge-scope-none').focus();
+    fireEvent.keyDown(screen.getByTestId('chat-knowledge-scope-none'), { key: 'ArrowRight' });
+    expect(onScope).toHaveBeenCalledWith('wiki');
+    expect(wiki).toHaveFocus();
+  });
+
   it('keeps retrieval controls inside one menu and identifies an explicitly selected higher-cost profile', () => {
     const onScope = vi.fn(), onMode = vi.fn();
     renderChatInput(vi.fn(), { knowledgeScope: 'wiki', knowledgeMode: 'manual', onKnowledgeScopeChange: onScope, onKnowledgeModeChange: onMode });
-    expect(screen.queryByTestId('chat-knowledge-interaction')).toBeNull();
-    expect(screen.queryByTestId('chat-knowledge-profile')).toBeNull();
+    expect(screen.queryByTestId('chat-knowledge-mode-open')).toBeNull();
+    expect(screen.queryByTestId('chat-knowledge-profile-open')).toBeNull();
     expect(screen.getByTestId('chat-knowledge-scope-button')).toHaveAttribute('data-profile', 'local');
     expect(screen.queryByTestId('chat-knowledge-paid-profile')).toBeNull();
     fireEvent.click(screen.getByTestId('chat-knowledge-scope-button'));
-    expect(screen.getByTestId('chat-knowledge-interaction')).toHaveValue('manual');
-    expect(screen.getByTestId('chat-knowledge-profile')).toHaveValue('local');
-    fireEvent.change(screen.getByTestId('chat-knowledge-profile'), { target: { value: 'quality' } });
+    expect(screen.getByTestId('chat-knowledge-mode-open')).toHaveTextContent('Manual');
+    expect(screen.getByTestId('chat-knowledge-profile-open')).toHaveTextContent('Local');
+    fireEvent.click(screen.getByTestId('chat-knowledge-profile-open'));
+    fireEvent.click(screen.getByTestId('chat-knowledge-profile-option-quality'));
     expect(screen.getByTestId('chat-knowledge-scope-button')).toHaveAttribute('data-profile', 'quality');
-    expect(screen.getByTestId('chat-knowledge-paid-profile')).toBeVisible();
+    expect(screen.getByTestId('chat-knowledge-paid-profile')).toHaveTextContent('Quality');
     expect(onScope).not.toHaveBeenCalled(); expect(onMode).not.toHaveBeenCalled();
   });
 

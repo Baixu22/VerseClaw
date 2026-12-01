@@ -370,7 +370,11 @@ const PERMISSION_MODE_ICONS: Record<WorkspacePermissionMode, PermissionModeIcon>
   acceptEdits: ShieldCheck as unknown as PermissionModeIcon,
   fullAccess: CodexShieldAlert as unknown as PermissionModeIcon,
 };
-const KNOWLEDGE_SCOPES: WorkspaceKnowledgeScope[] = ['none', 'memory', 'wiki', 'all'];
+type KnowledgePickerView = 'main' | 'mode' | 'profile' | 'attach' | 'assistant';
+
+const KNOWLEDGE_SCOPES: WorkspaceKnowledgeScope[] = ['none', 'wiki', 'memory', 'all'];
+const KNOWLEDGE_MODES = ['manual', 'suggest', 'auto-read'] as const;
+const KNOWLEDGE_PROFILES = ['local', 'quality', 'research'] as const;
 
 const SLASH_COMMANDS = [
   { id: 'wiki', group: 'knowledge', kind: 'wikiSearch', aliases: ['knowledge', 'kb'] },
@@ -1109,7 +1113,9 @@ export function ChatInput({
   const [guideSubmitting, setGuideSubmitting] = useState(false);
   const [executionEffortPreview, setExecutionEffortPreview] = useState<AgentReasoningEffort>('auto');
   const [knowledgePickerOpen, setKnowledgePickerOpen] = useState(false);
+  const [knowledgePickerView, setKnowledgePickerView] = useState<KnowledgePickerView>('main');
   const [knowledgeQuery, setKnowledgeQuery] = useState('');
+  const knowledgeSearchInputRef = useRef<HTMLInputElement>(null);
   const [knowledgeSearchResult, setKnowledgeSearchResult] = useState<KnowledgeSearchResult | null>(null);
   const [knowledgeSearching, setKnowledgeSearching] = useState(false);
   const [knowledgeSearchError, setKnowledgeSearchError] = useState<string | null>(null);
@@ -1624,9 +1630,46 @@ export function ChatInput({
     setMorphOpen(false);
     setModelPickerOpen(false);
     setKnowledgePickerOpen(false);
+    setKnowledgePickerView('main');
     setWorkspaceMenuOpen(false);
     setDeliveryMenuOpen(false);
   }, []);
+
+  const showKnowledgePickerView = useCallback((view: KnowledgePickerView) => {
+    setKnowledgePickerView(view);
+    requestAnimationFrame(() => {
+      const target = view === 'attach'
+        ? knowledgeSearchInputRef.current
+        : view === 'main'
+          ? knowledgePickerRef.current?.querySelector<HTMLButtonElement>('[data-testid="chat-knowledge-scope-none"]')
+          : knowledgePickerRef.current?.querySelector<HTMLButtonElement>('[data-testid="chat-knowledge-menu-back"]');
+      target?.focus();
+    });
+  }, []);
+
+  const openKnowledgePicker = useCallback((view: KnowledgePickerView = 'main') => {
+    closeComposerPopovers();
+    setKnowledgePickerOpen(true);
+    showKnowledgePickerView(view);
+  }, [closeComposerPopovers, showKnowledgePickerView]);
+
+  const knowledgeSubviewHeader = (title: string) => (
+    <div className="codex-knowledge-subview-header">
+      <button
+        type="button"
+        className="codex-knowledge-back"
+        aria-label={t('composer.knowledgeMenuBack')}
+        title={t('composer.knowledgeMenuBack')}
+        data-testid="chat-knowledge-menu-back"
+        onClick={() => {
+          showKnowledgePickerView('main');
+        }}
+      >
+        <ChevronRight className="size-4 rotate-180" aria-hidden="true" />
+      </button>
+      <span className="min-w-0 flex-1 truncate font-medium">{title}</span>
+    </div>
+  );
 
   const compactionUsedTokens = compactionStatus?.usedTokens ?? liveUsage?.totalTokens ?? contextRange?.usedTokens ?? null;
   const compactionMaxTokens = compactionStatus?.maxTokens ?? contextRange?.maxTokens ?? null;
@@ -1651,7 +1694,6 @@ export function ChatInput({
     || interventionNeedsAttention
     || (longTaskControlStatus?.warnings?.length ?? 0) > 0;
   const knowledgeReadNeedsAttention = ['error', 'timeout', 'partial'].includes(knowledgeReadReason);
-  const quietKnowledgeOptions = knowledgeScope === 'none' && knowledgeProfile === 'local';
   const slashInput = useMemo(() => parseSlashInput(input), [input]);
   const slashItems = useMemo<SlashPaletteItem[]>(() => {
     if (!slashInput.active) return [];
@@ -2156,6 +2198,12 @@ export function ChatInput({
     if (!actionMenuOpen && !workspaceMenuOpen && !modelPickerOpen && !knowledgePickerOpen && !deliveryMenuOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
+      if (knowledgePickerOpen && knowledgePickerView !== 'main') {
+        event.preventDefault();
+        setKnowledgePickerView('main');
+        requestAnimationFrame(() => knowledgePickerRef.current?.querySelector<HTMLButtonElement>('[data-testid="chat-knowledge-scope-none"]')?.focus());
+        return;
+      }
       closeComposerPopovers();
       textareaRef.current?.focus();
     };
@@ -2163,7 +2211,7 @@ export function ChatInput({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [actionMenuOpen, closeComposerPopovers, deliveryMenuOpen, knowledgePickerOpen, modelPickerOpen, workspaceMenuOpen]);
+  }, [actionMenuOpen, closeComposerPopovers, deliveryMenuOpen, knowledgePickerOpen, knowledgePickerView, modelPickerOpen, workspaceMenuOpen]);
 
   useEffect(() => {
     setQuickSkills([]);
@@ -2886,7 +2934,7 @@ export function ChatInput({
       setKnowledgeQuery(trimmedArgs);
       setKnowledgeSearchResult(null);
       setKnowledgeSearchError(null);
-      setKnowledgePickerOpen(true);
+      openKnowledgePicker('attach');
       setModelPickerOpen(false);
       setWorkspaceMenuOpen(false);
       if (onKnowledgeScopeChange) {
@@ -2923,7 +2971,7 @@ export function ChatInput({
         return;
       }
       clearComposer();
-      setKnowledgePickerOpen(true);
+      openKnowledgePicker('main');
       setModelPickerOpen(false);
       setWorkspaceMenuOpen(false);
       toast.message(t('composer.slashCommands.toasts.scopeOpened'));
@@ -2940,6 +2988,7 @@ export function ChatInput({
           mode: t(`composer.knowledgeMode.${mode}`),
         }));
       } else {
+        openKnowledgePicker('mode');
         toast.message(t('composer.slashCommands.toasts.knowledgeModeOpened'));
       }
       requestAnimationFrame(() => textareaRef.current?.focus());
@@ -3234,6 +3283,7 @@ export function ChatInput({
     onNewSession,
     onKnowledgeModeChange,
     onKnowledgeScopeChange,
+    openKnowledgePicker,
     navigate,
     runKnowledgeSearch,
     selectedKnowledgeRefs,
@@ -3777,7 +3827,7 @@ export function ChatInput({
               )}
               {knowledgeReadNeedsAttention && (
                 <button type="button" className="min-w-0 rounded text-amber-700 hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring dark:text-amber-400"
-                  data-testid="chat-knowledge-read-attention" onClick={() => { closeComposerPopovers(); setKnowledgePickerOpen(true); }}>
+                  data-testid="chat-knowledge-read-attention" onClick={() => openKnowledgePicker('main')}>
                   {t(`composer.knowledgeRead.${knowledgeReadReason}`)} · {t('composer.knowledgeRoute.inspect')}
                 </button>
               )}
@@ -3974,8 +4024,8 @@ export function ChatInput({
                     type="button"
                     className="justify-self-start rounded-md px-2 py-1 text-[11px] font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-400"
                     onClick={() => {
-                      setKnowledgePickerOpen(true);
                       setKnowledgeSearchResult({ success: true, results: suggestedKnowledgeRefs } as KnowledgeSearchResult);
+                      openKnowledgePicker('attach');
                     }}
                     data-testid="chat-knowledge-preflight-open-picker"
                   >
@@ -4124,10 +4174,7 @@ export function ChatInput({
                     label: t('composer.actions.knowledge'),
                     icon: <BookOpen className="h-3.5 w-3.5" />,
                     testId: 'chat-composer-action-knowledge',
-                    onSelect: () => {
-                      setKnowledgePickerOpen(true);
-                      requestAnimationFrame(() => textareaRef.current?.focus());
-                    },
+                    onSelect: () => openKnowledgePicker('attach'),
                   },
                   ...(showModelPicker
                     ? [{
@@ -4169,11 +4216,7 @@ export function ChatInput({
                       icon={BookOpen}
                       label={t('composer.actions.knowledge')}
                       testId="chat-composer-action-knowledge"
-                      onClick={() => {
-                        setActionMenuOpen(false);
-                        setKnowledgePickerOpen(true);
-                        requestAnimationFrame(() => textareaRef.current?.focus());
-                      }}
+                      onClick={() => openKnowledgePicker('attach')}
                     />
                     {showModelPicker && (
                       <ComposerActionButton
@@ -4489,22 +4532,21 @@ export function ChatInput({
                 data-profile={knowledgeProfile}
                 disabled={inputDisabled}
                 onClick={() => {
-                  const nextOpen = !knowledgePickerOpen;
-                  closeComposerPopovers();
-                  setKnowledgePickerOpen(nextOpen);
+                  if (knowledgePickerOpen) closeComposerPopovers();
+                  else openKnowledgePicker('main');
                 }}
               >
                 {knowledgeRoutingBusy || knowledgeSearching
                   ? <Loader2 className="size-3.5 shrink-0 animate-spin motion-reduce:animate-none" aria-hidden="true" />
                   : <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />}
-                <span className="min-w-0 truncate leading-5">
-                  {t(`composer.knowledgeScope.${knowledgeScope}`)}
-                  {knowledgeScope !== 'none' && <span className="font-normal"> · {t(`composer.knowledgeInteraction.${knowledgeMode}`)}</span>}
-                </span>
+                {knowledgeScope !== 'none' && (
+                  <span className="min-w-0 truncate leading-5">
+                    {t('composer.knowledgeScope.' + knowledgeScope)}
+                  </span>
+                )}
                 {knowledgeScope !== 'none' && knowledgeProfile !== 'local' && (
                   <span className="shrink-0 text-amber-700 dark:text-amber-400" data-testid="chat-knowledge-paid-profile">{t(`composer.knowledgeProfile.${knowledgeProfile}`)}</span>
                 )}
-                <ChevronDown className={cn('codex-composer-chevron', knowledgePickerOpen && 'is-open')} />
               </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" collisionPadding={8}>
@@ -4514,171 +4556,301 @@ export function ChatInput({
                 <ComposerPopover open={knowledgePickerOpen} maxHeight={520}
                   className="codex-composer-menu--approval codex-composer-menu--knowledge"
                   data-testid="chat-knowledge-scope-menu"
+                  data-view={knowledgePickerView}
                   role="dialog" aria-label={t('composer.knowledgeScopeTitle')}
                 >
-                  <KnowledgeConversationMenu key={`history:${knowledgeWorkspaceId ?? ''}`} workspaceId={knowledgeWorkspaceId ?? null} onOpen={context => {
-                    const query = new URLSearchParams(chatLocation.search);
-                    query.set('knowledge', 'ask');
-                    navigate({ pathname: '/', search: query.toString() }, { state: { knowledgeContext: {
-                      ...context, homeSessionKey: currentSessionKey, initialQuestion: input,
-                    } } });
-                  }} />
-                  {KNOWLEDGE_SCOPES.map((scope) => {
-                    const isActive = scope === knowledgeScope;
-                    return (
-                    <button
-                      key={scope}
-                      type="button"
-                      className="codex-composer-menu__item codex-composer-menu__option"
-                      aria-pressed={isActive}
-                      data-selected={isActive}
-                      data-testid={`chat-knowledge-scope-${scope}`}
-                      onClick={() => {
-                        cancelKnowledgeRead();
-                        setSelectedKnowledgeRefs([]);
-                        void onKnowledgeScopeChange?.(scope);
-                      }}
-                    >
-                      <span className="codex-composer-menu__icon">
-                        {scope === 'none' ? <CircleSlash /> : scope === 'wiki' ? <BookOpen /> : scope === 'memory' ? <History /> : <Database />}
-                      </span>
-                      <span className="codex-composer-menu__option-text">
-                        <b>{t(`composer.knowledgeScope.${scope}`)}</b>
-                        <small>{t(`composer.knowledgeScopeDescription.${scope}`)}</small>
-                      </span>
-                      <span className="codex-composer-menu__check" data-hidden={isActive ? undefined : 'true'}><Check /></span>
-                    </button>
-                    );
-                  })}
-                  <details open={!quietKnowledgeOptions} className="group/kadv mt-1 border-t border-[var(--color-chat-tray-border)] pt-1" data-testid="chat-knowledge-options">
-                    <summary data-testid="chat-knowledge-options-toggle"
-                      className={cn('codex-composer-menu__item list-none text-xs text-muted-foreground [&::-webkit-details-marker]:hidden', !quietKnowledgeOptions && 'hidden')}>
-                      <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground/80 transition-transform duration-150 group-open/kadv:rotate-90" aria-hidden="true" />
-                      <span className="min-w-0 flex-1 truncate">{t('composer.knowledgeInteraction.label')} · {t('composer.knowledgeInteraction.off')} · {t('composer.knowledgeProfile.local')}</span>
-                    </summary>
-                    <div className="grid grid-cols-2 gap-2 px-2.5 py-2.5" data-testid="chat-knowledge-settings">
-                    <label className="block text-xs text-muted-foreground">
-                      {t('composer.knowledgeInteraction.label')}
-                      <select data-testid="chat-knowledge-interaction" aria-label={t('composer.knowledgeInteraction.label')}
-                value={knowledgeScope === 'none' ? 'off' : knowledgeMode} disabled={inputDisabled}
-                onChange={async event => {
-                  cancelKnowledgeRead();
-                  const mode = event.target.value;
-                  if (mode === 'off') { await onKnowledgeScopeChange?.('none'); setSelectedKnowledgeRefs([]); }
-                  else { if (knowledgeScope === 'none') await onKnowledgeScopeChange?.('wiki'); await onKnowledgeModeChange?.(mode as KnowledgeInvocationMode); }
-                }} className="mt-1 h-8 w-full rounded-md border border-border bg-surface-input px-2 text-xs leading-5 text-foreground">
-                {(['off','manual','suggest','auto-read'] as const).map(mode => <option key={mode} value={mode}>{t(`composer.knowledgeInteraction.${mode}`)}</option>)}
-              </select>
-                    </label>
-                    <label className="block text-xs text-muted-foreground">
-                      {t('composer.knowledgeProfile.label')}
-                      <select data-testid="chat-knowledge-profile" aria-label={t('composer.knowledgeProfile.label')} value={knowledgeProfile}
-                onChange={event => setKnowledgeProfile(event.target.value as RetrievalProfile)} disabled={inputDisabled}
-                className="mt-1 h-8 w-full rounded-md border border-border bg-surface-input px-2 text-xs leading-5 text-foreground">
-                {(['local','quality','research'] as const).map(profile => <option key={profile} value={profile}>{t(`composer.knowledgeProfile.${profile}`)}</option>)}
-              </select>
-                    </label>
-                    <div className="col-span-2 flex flex-wrap items-center gap-2 text-xs">
-                      {(knowledgeRoutingBusy || knowledgeSearching) && <button type="button" data-testid="chat-knowledge-menu-cancel" onClick={handleCancelKnowledgeRead} className="ml-1 text-tiny text-muted-foreground">{t('composer.knowledgeRead.cancel')}</button>}
-              {knowledgeReadReason && <span role="status" data-testid="chat-knowledge-read-status" className="ml-1 text-tiny text-muted-foreground">{t(`composer.knowledgeRead.${knowledgeReadReason}`)}</span>}
-                    </div>
-                    </div>
-                  </details>
-                  <div className="codex-composer-menu__divider" />
-                  <button
-                    type="button"
-                    className="codex-composer-menu__item codex-composer-menu__option"
-                    data-selected={runtimeLessonsSourceEnabled}
-                    data-testid="chat-knowledge-runtime-lessons-toggle"
-                    aria-pressed={runtimeLessonsSourceEnabled}
-                    onClick={() => {
-                      setRuntimeLessonsSourceEnabled((enabled) => !enabled);
-                      textareaRef.current?.focus();
-                    }}
-                  >
-                    <span className="codex-composer-menu__icon">
-                      <Sparkles />
-                    </span>
-                    <span className="codex-composer-menu__option-text">
-                      <b>{t('composer.knowledgeRuntimeLessons.title')}</b>
-                      <small>{t('composer.knowledgeRuntimeLessons.description')}</small>
-                    </span>
-                    <span className="inline-flex shrink-0 items-center text-xs text-muted-foreground" data-testid="chat-runtime-lessons-state">
-                      {runtimeLessonsSourceEnabled ? <Check className="size-4" aria-hidden="true" /> : t('composer.knowledgeInteraction.off')}
-                    </span>
-                  </button>
-                  <div className="codex-composer-menu__label codex-composer-menu__label--divider">
-                    <span>{t('composer.knowledgeAttach.title')}</span>
-                    {selectedKnowledgeRefs.length > 0 && (
-                      <span className="codex-composer-menu__count">{selectedKnowledgeRefs.length}</span>
-                    )}
-                  </div>
-                  <div className="px-1.5 pb-1.5">
-                    <div className="codex-composer-search">
-                      <Search className="h-3.5 w-3.5 text-muted-foreground/60" />
-                      <input
-                        value={knowledgeQuery}
-                        onChange={(event) => { cancelKnowledgeRead(); setKnowledgeQuery(event.target.value); }}
-                        onKeyDown={(event) => {
-                          if (event.key === 'Enter') {
-                            event.preventDefault();
-                            void searchKnowledge();
-                          }
+                  {knowledgePickerView === 'main' && (
+                    <>
+                      <div className="codex-composer-menu__label">{t('composer.knowledgeScopeTitle')}</div>
+                      <div
+                        className="codex-knowledge-scope-segment"
+                        role="radiogroup"
+                        aria-label={t('composer.knowledgeScopeTitle')}
+                        onKeyDown={event => {
+                          const offsets: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
+                          const offset = offsets[event.key];
+                          if (!offset) return;
+                          event.preventDefault();
+                          const current = KNOWLEDGE_SCOPES.indexOf(knowledgeScope);
+                          const next = (current + offset + KNOWLEDGE_SCOPES.length) % KNOWLEDGE_SCOPES.length;
+                          const scope = KNOWLEDGE_SCOPES[next];
+                          knowledgePickerRef.current?.querySelector<HTMLButtonElement>('[data-testid="chat-knowledge-scope-' + scope + '"]')?.focus();
+                          cancelKnowledgeRead();
+                          setSelectedKnowledgeRefs([]);
+                          void onKnowledgeScopeChange?.(scope);
                         }}
-                        placeholder={t('composer.knowledgeAttach.placeholder')}
-                        aria-label={t('composer.knowledgeAttach.placeholder')}
-                        className="w-full bg-transparent text-meta outline-none placeholder:text-muted-foreground/70"
-                        data-testid="chat-knowledge-search-input"
-                      />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="h-7 rounded-lg px-2 text-2xs"
-                        disabled={knowledgeSearching || !knowledgeQuery.trim()}
-                        onClick={() => void searchKnowledge()}
-                        data-testid="chat-knowledge-search-submit"
                       >
-                        {knowledgeSearching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('composer.knowledgeAttach.search')}
-                      </Button>
-                    </div>
-                  </div>
-                  <div className="max-h-64 overflow-y-auto px-1 pb-1">
-                    {knowledgeResearch && <KnowledgeResearchProgress result={knowledgeResearch} onCancel={() => knowledgeReadController.current?.abort()} />}
-                    {knowledgeSearchError ? (
-                      <div className="rounded-xl px-3 py-3 text-xs text-destructive">
-                        {knowledgeSearchError}
+                        {KNOWLEDGE_SCOPES.map(scope => {
+                          const selected = scope === knowledgeScope;
+                          return (
+                            <button
+                              key={scope}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              aria-label={t('composer.knowledgeScope.' + scope)}
+                              title={t('composer.knowledgeScope.' + scope)}
+                              data-selected={selected}
+                              data-testid={'chat-knowledge-scope-' + scope}
+                              onClick={() => {
+                                cancelKnowledgeRead();
+                                setSelectedKnowledgeRefs([]);
+                                void onKnowledgeScopeChange?.(scope);
+                              }}
+                            >
+                              <span>{t('composer.knowledgeScopeShort.' + scope)}</span>
+                              <Check className="size-3.5" aria-hidden="true" />
+                            </button>
+                          );
+                        })}
                       </div>
-                    ) : knowledgeRows.length === 0 ? (
-                      knowledgeSearchResult && <p className="px-3 py-2 text-xs leading-5 text-muted-foreground">{t('composer.knowledgeAttach.empty')}</p>
-                    ) : (
-                      knowledgeRows.map((row, index) => {
-                        const reference = knowledgeReferenceFromRow(row, knowledgeCorpus);
-                        if (!reference) return null;
-                        const selected = selectedKnowledgeIds.has(reference.id);
-                        return (
-                          <button
-                            key={`${reference.id}:${index}`}
+                      <p className="codex-knowledge-scope-hint">{t('composer.knowledgeScopeDescription.' + knowledgeScope)}</p>
+                      <div className="codex-composer-menu__divider" />
+                      <button
+                        type="button"
+                        className="codex-composer-menu__item codex-composer-menu__option"
+                        data-testid="chat-knowledge-mode-open"
+                        aria-haspopup="true"
+                        disabled={inputDisabled || knowledgeScope === 'none'}
+                        onClick={() => showKnowledgePickerView('mode')}
+                      >
+                        <span className="codex-composer-menu__option-text">
+                          <b>{t('composer.knowledgeInteraction.label')}</b>
+                        </span>
+                        <span className="codex-knowledge-menu-value">
+                          {knowledgeScope === 'none' ? t('composer.knowledgeInteraction.off') : t('composer.knowledgeInteraction.' + knowledgeMode)}
+                          <ChevronRight className="size-3.5" aria-hidden="true" />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="codex-composer-menu__item codex-composer-menu__option"
+                        data-testid="chat-knowledge-profile-open"
+                        aria-haspopup="true"
+                        disabled={inputDisabled || knowledgeScope === 'none'}
+                        onClick={() => showKnowledgePickerView('profile')}
+                      >
+                        <span className="codex-composer-menu__option-text">
+                          <b>{t('composer.knowledgeProfile.label')}</b>
+                        </span>
+                        <span className="codex-knowledge-menu-value">
+                          <span className={knowledgeProfile !== 'local' ? 'text-amber-700 dark:text-amber-400' : undefined}>{t('composer.knowledgeProfile.' + knowledgeProfile)}</span>
+                          {knowledgeScope !== 'none' && knowledgeProfile !== 'local' && <span className="text-amber-700 dark:text-amber-400">{t('composer.knowledgeProfilePaid')}</span>}
+                          <ChevronRight className="size-3.5" aria-hidden="true" />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={runtimeLessonsSourceEnabled}
+                        className="codex-composer-menu__item codex-composer-menu__option codex-knowledge-runtime-toggle"
+                        data-selected={runtimeLessonsSourceEnabled}
+                        data-testid="chat-knowledge-runtime-lessons-toggle"
+                        disabled={inputDisabled}
+                        onClick={() => setRuntimeLessonsSourceEnabled(enabled => !enabled)}
+                      >
+                        <span className="codex-composer-menu__option-text">
+                          <b>{t('composer.knowledgeRuntimeLessons.title')}</b>
+                          <small>{t('composer.knowledgeRuntimeLessons.description')}</small>
+                        </span>
+                        <span className="codex-knowledge-switch" data-on={runtimeLessonsSourceEnabled} aria-hidden="true" />
+                      </button>
+                      <div className="codex-composer-menu__divider" />
+                      <button
+                        type="button"
+                        className="codex-composer-menu__item codex-composer-menu__option"
+                        data-testid="chat-knowledge-attach-open"
+                        aria-haspopup="true"
+                        onClick={() => showKnowledgePickerView('attach')}
+                      >
+                        <span className="codex-composer-menu__icon"><FileText className="size-4" aria-hidden="true" /></span>
+                        <span className="codex-composer-menu__option-text"><b>{t('composer.knowledgeAttach.title')}</b></span>
+                        <span className="codex-knowledge-menu-value">
+                          {selectedKnowledgeRefs.length > 0 && <span className="codex-composer-menu__count">{selectedKnowledgeRefs.length}</span>}
+                          <ChevronRight className="size-3.5" aria-hidden="true" />
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="codex-composer-menu__item codex-composer-menu__option"
+                        data-testid="chat-knowledge-assistant-open"
+                        aria-haspopup="true"
+                        onClick={() => showKnowledgePickerView('assistant')}
+                      >
+                        <span className="codex-composer-menu__icon"><MessagesSquare className="size-4" aria-hidden="true" /></span>
+                        <span className="codex-composer-menu__option-text">
+                          <b>{t('mention.name', { ns: 'knowledge' })}</b>
+                          <small>{t('conversation.history', { ns: 'knowledge' })}</small>
+                        </span>
+                        <ChevronRight className="size-3.5" aria-hidden="true" />
+                      </button>
+                      {(knowledgeRoutingBusy || knowledgeSearching) && (
+                        <button type="button" className="codex-composer-menu__item" data-testid="chat-knowledge-menu-cancel" onClick={handleCancelKnowledgeRead}>
+                          {t('composer.knowledgeRead.cancel')}
+                        </button>
+                      )}
+                      {knowledgeReadReason && <span role="status" data-testid="chat-knowledge-read-status" className="px-3 py-1 text-tiny text-muted-foreground">{t('composer.knowledgeRead.' + knowledgeReadReason)}</span>}
+                    </>
+                  )}
+
+                  {knowledgePickerView === 'mode' && (
+                    <>
+                      {knowledgeSubviewHeader(t('composer.knowledgeInteraction.label'))}
+                      <div className="codex-knowledge-choice-list" role="radiogroup" aria-label={t('composer.knowledgeInteraction.label')}>
+                        {KNOWLEDGE_MODES.map(mode => {
+                          const selected = mode === knowledgeMode;
+                          return (
+                            <button
+                              key={mode}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              className="codex-composer-menu__item codex-composer-menu__option"
+                              data-selected={selected}
+                              data-testid={'chat-knowledge-mode-option-' + mode}
+                              onClick={() => {
+                                cancelKnowledgeRead();
+                                void onKnowledgeModeChange?.(mode);
+                                showKnowledgePickerView('main');
+                              }}
+                            >
+                              <span className="codex-composer-menu__option-text">
+                                <b>{t('composer.knowledgeInteraction.' + mode)}</b>
+                                <small>{t('composer.knowledgeInteractionDescription.' + mode)}</small>
+                              </span>
+                              <span className="codex-composer-menu__check" data-hidden={selected ? undefined : 'true'}><Check className="size-4" /></span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {knowledgePickerView === 'profile' && (
+                    <>
+                      {knowledgeSubviewHeader(t('composer.knowledgeProfile.label'))}
+                      <div className="codex-knowledge-choice-list" role="radiogroup" aria-label={t('composer.knowledgeProfile.label')}>
+                        {KNOWLEDGE_PROFILES.map(profile => {
+                          const selected = profile === knowledgeProfile;
+                          return (
+                            <button
+                              key={profile}
+                              type="button"
+                              role="radio"
+                              aria-checked={selected}
+                              className="codex-composer-menu__item codex-composer-menu__option"
+                              data-selected={selected}
+                              data-testid={'chat-knowledge-profile-option-' + profile}
+                              onClick={() => {
+                                setKnowledgeProfile(profile);
+                                showKnowledgePickerView('main');
+                              }}
+                            >
+                              <span className="codex-composer-menu__option-text">
+                                <b>{t('composer.knowledgeProfile.' + profile)}</b>
+                                <small>{t('composer.knowledgeProfileDescription.' + profile)}</small>
+                              </span>
+                              <span className="codex-knowledge-menu-value">
+                                {profile !== 'local' && <span className="text-amber-700 dark:text-amber-400">{t('composer.knowledgeProfilePaid')}</span>}
+                                <span className="codex-composer-menu__check" data-hidden={selected ? undefined : 'true'}><Check className="size-4" /></span>
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+
+                  {knowledgePickerView === 'attach' && (
+                    <>
+                      {knowledgeSubviewHeader(t('composer.knowledgeAttach.title'))}
+                      <div className="px-1.5 pb-1.5">
+                        <div className="codex-composer-search">
+                          <Search className="h-3.5 w-3.5 text-muted-foreground/60" />
+                          <input
+                            ref={knowledgeSearchInputRef}
+                            value={knowledgeQuery}
+                            onChange={(event) => { cancelKnowledgeRead(); setKnowledgeQuery(event.target.value); }}
+                            onKeyDown={(event) => {
+                              if (event.key === 'Enter') {
+                                event.preventDefault();
+                                void searchKnowledge();
+                              }
+                            }}
+                            placeholder={t('composer.knowledgeAttach.placeholder')}
+                            aria-label={t('composer.knowledgeAttach.placeholder')}
+                            className="w-full bg-transparent text-meta outline-none placeholder:text-muted-foreground/70"
+                            data-testid="chat-knowledge-search-input"
+                          />
+                          <Button
                             type="button"
-                            className={cn(
-                              'flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left transition-colors',
-                              selected ? 'bg-emerald-500/10 text-foreground' : 'hover:bg-black/5 dark:hover:bg-white/5',
-                            )}
-                            onClick={() => addKnowledgeReference(row)}
-                            data-testid="chat-knowledge-search-result"
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 rounded-lg px-2 text-2xs"
+                            disabled={knowledgeSearching || !knowledgeQuery.trim()}
+                            onClick={() => void searchKnowledge()}
+                            data-testid="chat-knowledge-search-submit"
                           >
-                            <FileText className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', selected ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground')} />
-                            <span className="min-w-0 flex-1">
-                              <span className="block truncate text-sm font-medium">{reference.title}</span>
-                              <span className="mt-0.5 block truncate font-mono text-tiny text-muted-foreground">{reference.pagePath || reference.lookup}</span>
-                              {reference.snippet && <span className="mt-1 line-clamp-2 block text-tiny leading-4 text-muted-foreground">{reference.snippet}</span>}
-                            </span>
-                            {selected ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" /> : null}
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
+                            {knowledgeSearching ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : t('composer.knowledgeAttach.search')}
+                          </Button>
+                        </div>
+                      </div>
+                      {(knowledgeSearching || knowledgeReadReason) && (
+                        <div className="flex items-center justify-between gap-2 px-3 pb-1 text-tiny text-muted-foreground">
+                          {knowledgeReadReason && <span role="status" data-testid="chat-knowledge-read-status">{t('composer.knowledgeRead.' + knowledgeReadReason)}</span>}
+                          {knowledgeSearching && <button type="button" data-testid="chat-knowledge-menu-cancel" onClick={handleCancelKnowledgeRead}>{t('composer.knowledgeRead.cancel')}</button>}
+                        </div>
+                      )}
+                      <div className="max-h-64 overflow-y-auto px-1 pb-1">
+                        {knowledgeResearch && <KnowledgeResearchProgress result={knowledgeResearch} onCancel={() => knowledgeReadController.current?.abort()} />}
+                        {knowledgeSearchError ? (
+                          <div className="rounded-xl px-3 py-3 text-xs text-destructive">{knowledgeSearchError}</div>
+                        ) : knowledgeRows.length === 0 ? (
+                          knowledgeSearchResult && <p className="px-3 py-2 text-xs leading-5 text-muted-foreground">{t('composer.knowledgeAttach.empty')}</p>
+                        ) : (
+                          knowledgeRows.map((row, index) => {
+                            const reference = knowledgeReferenceFromRow(row, knowledgeCorpus);
+                            if (!reference) return null;
+                            const selected = selectedKnowledgeIds.has(reference.id);
+                            return (
+                              <button
+                                key={reference.id + ':' + index}
+                                type="button"
+                                className={cn(
+                                  'flex w-full items-start gap-2 rounded-xl px-3 py-2 text-left transition-colors',
+                                  selected ? 'bg-emerald-500/10 text-foreground' : 'hover:bg-black/5 dark:hover:bg-white/5',
+                                )}
+                                onClick={() => addKnowledgeReference(row)}
+                                data-testid="chat-knowledge-search-result"
+                              >
+                                <FileText className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', selected ? 'text-emerald-700 dark:text-emerald-400' : 'text-muted-foreground')} />
+                                <span className="min-w-0 flex-1">
+                                  <span className="block truncate text-sm font-medium">{reference.title}</span>
+                                  <span className="mt-0.5 block truncate font-mono text-tiny text-muted-foreground">{reference.pagePath || reference.lookup}</span>
+                                  {reference.snippet && <span className="mt-1 line-clamp-2 block text-tiny leading-4 text-muted-foreground">{reference.snippet}</span>}
+                                </span>
+                                {selected ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" /> : null}
+                              </button>
+                            );
+                          })
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {knowledgePickerView === 'assistant' && (
+                    <>
+                      {knowledgeSubviewHeader(t('mention.name', { ns: 'knowledge' }))}
+                      <KnowledgeConversationMenu key={'history:' + (knowledgeWorkspaceId ?? '')} workspaceId={knowledgeWorkspaceId ?? null} onOpen={context => {
+                        const query = new URLSearchParams(chatLocation.search);
+                        query.set('knowledge', 'ask');
+                        closeComposerPopovers();
+                        navigate({ pathname: '/', search: query.toString() }, { state: { knowledgeContext: {
+                          ...context, homeSessionKey: currentSessionKey, initialQuestion: input,
+                        } } });
+                      }} />
+                    </>
+                  )}
                 </ComposerPopover>
             </div>
 

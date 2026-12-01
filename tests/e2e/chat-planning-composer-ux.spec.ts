@@ -123,14 +123,31 @@ test('conversation planning, settings and decisions share a compact input surfac
     const openKnowledge = async () => {
       const trigger = page.getByTestId('chat-knowledge-scope-button');
       if (await trigger.getAttribute('aria-expanded') !== 'true') await trigger.click();
-      await expect(page.getByTestId('chat-knowledge-scope-menu')).toHaveAttribute('data-state', 'open');
+      const menu = page.getByTestId('chat-knowledge-scope-menu');
+      await expect(menu).toHaveAttribute('data-state', 'open');
+      if (await menu.getAttribute('data-view') !== 'main') {
+        await page.keyboard.press('Escape');
+        await expect(menu).toHaveAttribute('data-view', 'main');
+      }
     };
-    const revealOptions = async () => {
+    const selectMode = async (value: string) => {
       await openKnowledge();
-      if (!(await page.getByTestId('chat-knowledge-interaction').isVisible())) await page.getByTestId('chat-knowledge-options-toggle').click();
+      if (value === 'off') {
+        await page.getByTestId('chat-knowledge-scope-none').click();
+        return;
+      }
+      const none = page.getByTestId('chat-knowledge-scope-none');
+      if (await none.getAttribute('aria-checked') === 'true') await page.getByTestId('chat-knowledge-scope-wiki').click();
+      await page.getByTestId('chat-knowledge-mode-open').click();
+      await page.getByTestId('chat-knowledge-mode-option-' + value).click();
     };
-    const selectMode = async (value: string) => { await revealOptions(); await page.getByTestId('chat-knowledge-interaction').selectOption(value); };
-    const selectProfile = async (value: string) => { await revealOptions(); await page.getByTestId('chat-knowledge-profile').selectOption(value); };
+    const selectProfile = async (value: string) => {
+      await openKnowledge();
+      const none = page.getByTestId('chat-knowledge-scope-none');
+      if (await none.getAttribute('aria-checked') === 'true') await page.getByTestId('chat-knowledge-scope-wiki').click();
+      await page.getByTestId('chat-knowledge-profile-open').click();
+      await page.getByTestId('chat-knowledge-profile-option-' + value).click();
+    };
 
     const input = page.getByTestId('chat-composer-input');
     await expect(page.getByTestId('composer-context-row')).toHaveCount(0);
@@ -146,8 +163,8 @@ test('conversation planning, settings and decisions share a compact input surfac
     await expect(page.getByTestId('session-task-panel')).toBeVisible();
     await expect(page.getByTestId('session-task-container')).toHaveAttribute('data-state', 'empty');
     await expect(page.getByTestId('session-tasks-toggle')).toHaveCount(0);
-    await expect(page.getByTestId('chat-knowledge-profile')).toHaveCount(0);
-    await expect(page.getByTestId('chat-knowledge-interaction')).toHaveCount(0);
+    await expect(page.getByTestId('chat-knowledge-profile-open')).toHaveCount(0);
+    await expect(page.getByTestId('chat-knowledge-mode-open')).toHaveCount(0);
     const anchors = await page.getByTestId('chat-composer-shell').locator('[data-testid="chat-composer-actions"], [data-testid="chat-composer-permission-mode"], [data-testid="chat-knowledge-scope-button"], [data-testid="chat-model-picker-button"], [data-testid="chat-composer-send"], [data-testid="chat-composer-stop"]').count();
     expect(anchors).toBeLessThanOrEqual(5);
     await capture('rest-light-1280');
@@ -157,8 +174,8 @@ test('conversation planning, settings and decisions share a compact input surfac
     await expect(page.getByTestId('chat-model-picker-button')).toHaveAttribute('title', 'anthropic/claude-sonnet-4-6');
     const permissionBefore = await page.getByTestId('chat-composer-permission-mode').textContent();
     await openKnowledge();
-    await expect(page.getByTestId('chat-knowledge-interaction')).toHaveValue('off');
-    await expect(page.getByTestId('chat-knowledge-profile')).toHaveValue('local');
+    await expect(page.getByTestId('chat-knowledge-mode-open')).toContainText('Off');
+    await expect(page.getByTestId('chat-knowledge-profile-open')).toContainText('Local');
     await capture('knowledge-light-1280');
     await page.keyboard.press('Escape');
     await expect(page.getByTestId('chat-model-picker-label')).toHaveText(modelBefore!);
@@ -166,7 +183,7 @@ test('conversation planning, settings and decisions share a compact input surfac
     const openingWrites = await app.evaluate(() => (globalThis as unknown as { __chatUxFixture: { parameterWrites: unknown[] } }).__chatUxFixture.parameterWrites);
     expect(openingWrites).toEqual([]);
     steps.settingsDoNotChangeParameters = true;
-    await revealOptions();
+    await openKnowledge();
     const menuBounds = await page.getByTestId('chat-knowledge-scope-menu').boundingBox();
     expect(menuBounds!.height).toBeLessThanOrEqual(520.1);
     await capture('knowledge-options-light-1280');
@@ -294,7 +311,7 @@ test('conversation planning, settings and decisions share a compact input surfac
       await page.getByRole('option', { name: label, exact: true }).click();
       await page.evaluate(() => { location.hash = '#/'; });
       await expect(input).toBeVisible();
-      await expect(page.getByTestId('chat-knowledge-profile')).toHaveCount(0);
+      await expect(page.getByTestId('chat-knowledge-profile-open')).toHaveCount(0);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       expect(overflow).toBe(false);
       await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10000 });

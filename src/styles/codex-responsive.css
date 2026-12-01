@@ -93,8 +93,7 @@
   }
 
   .codex-permission-control .codex-permission-trigger__label,
-  .codex-knowledge-trigger > span,
-  .codex-knowledge-trigger > svg:last-child {
+  .codex-knowledge-trigger > span {
     display: none;
   }
 }

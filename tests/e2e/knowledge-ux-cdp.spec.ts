@@ -600,7 +600,7 @@ test.describe('Chat Knowledge Attachment UX', () => {
     await expect(scopeBtn).toBeVisible();
 
     // Before click — should be in muted state
-    await expect(scopeBtn).toContainText('No knowledge');
+    await expect(scopeBtn).toHaveAttribute('aria-label', /No knowledge/);
 
     // Click to activate wiki knowledge
     await scopeBtn.click();
@@ -623,7 +623,7 @@ test.describe('Chat Knowledge Attachment UX', () => {
 
     await scopeBtn.click();
     await page.getByTestId('chat-knowledge-scope-none').click();
-    await expect(scopeBtn).toContainText('No knowledge');
+    await expect(scopeBtn).toHaveAttribute('aria-label', /No knowledge/);
   });
 
   test('knowledge preflight can inspect, dismiss, and attach suggestions', async ({ page }) => {
@@ -714,10 +714,10 @@ test.describe('Chat Knowledge Attachment UX', () => {
 
     const runtimeLessonsToggle = page.getByTestId('chat-knowledge-runtime-lessons-toggle');
     await expect(runtimeLessonsToggle).toBeVisible();
-    await expect(runtimeLessonsToggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(runtimeLessonsToggle).toHaveAttribute('aria-checked', 'false');
 
     await runtimeLessonsToggle.click();
-    await expect(runtimeLessonsToggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(runtimeLessonsToggle).toHaveAttribute('aria-checked', 'true');
 
     await runtimeLessonsToggle.click();
     await expect(runtimeLessonsToggle).toHaveAttribute('aria-pressed', 'false');
@@ -727,7 +727,9 @@ test.describe('Chat Knowledge Attachment UX', () => {
     const scopeBtn = page.getByTestId('chat-knowledge-scope-button');
     await scopeBtn.click();
 
-    // Search input and submit button visible in the scope menu
+    // Search lives one level below the knowledge settings.
+    await expect(page.getByTestId('chat-knowledge-search-input')).toHaveCount(0);
+    await page.getByTestId('chat-knowledge-attach-open').click();
     const searchInput = page.getByTestId('chat-knowledge-search-input');
     await expect(searchInput).toBeVisible();
 
@@ -759,7 +761,7 @@ test.describe('Chat Knowledge Attachment UX', () => {
     const scopeBtn = page.getByTestId('chat-knowledge-scope-button');
     await expect(scopeBtn).toBeVisible();
     // Default scope label is 'No knowledge' (i18n: 'none' scope)
-    await expect(scopeBtn).toContainText('No knowledge');
+    await expect(scopeBtn).toHaveAttribute('aria-label', /No knowledge/);
 
     await expect(scopeBtn.locator('svg.lucide-book-open')).toBeVisible();
   });

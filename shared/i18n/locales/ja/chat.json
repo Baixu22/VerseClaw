@@ -1598,6 +1598,12 @@
       "wiki": "Wiki",
       "all": "すべて"
     },
+    "knowledgeScopeShort": {
+      "none": "オフ",
+      "wiki": "プロジェクト",
+      "memory": "記憶",
+      "all": "すべて"
+    },
     "knowledgeScopeDescription": {
       "none": "メモリや wiki コンテキストなしで送信します。",
       "memory": "関連する場合にランタイムメモリカードを使います。",
@@ -2424,6 +2430,18 @@
       "quality": "品質",
       "research": "調査"
     },
+    "knowledgeInteractionDescription": {
+      "manual": "このメッセージに添付したページのみを使います。",
+      "suggest": "関連ページを表示し、添付するか選べます。",
+      "auto-read": "送信時に最も関連するページを自動で読み取ります。"
+    },
+    "knowledgeProfileDescription": {
+      "local": "ローカル索引のみを検索します。",
+      "quality": "より詳しく検索し、追加リクエストを行います。",
+      "research": "複数回の検索と読み取りを行います。時間と追加リクエストが必要です。"
+    },
+    "knowledgeProfilePaid": "追加リクエスト",
+    "knowledgeMenuBack": "知識設定に戻る",
     "knowledgeRead": {
       "cancel": "読み取りを取消",
       "cancelled": "取消済み",

@@ -59,6 +59,7 @@ test('resumes a Knowledge record from home and delivers a selected turn back to 
   await page.reload();
   await expect(delivered).toBeVisible();
   await page.getByTestId('chat-knowledge-scope-button').click();
+  await page.getByTestId('chat-knowledge-assistant-open').click();
   await page.getByTestId('chat-knowledge-history').click();
   await page.getByTestId('chat-knowledge-history-item').filter({ hasText: 'Check the release date.' }).click();
   await expect(page.getByTestId('knowledge-librarian-answer-section')).toContainText(answer);

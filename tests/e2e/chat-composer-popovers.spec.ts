@@ -41,6 +41,11 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByTestId('chat-composer-input')).toBeEnabled();
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       const permissionTrigger = page.getByTestId('chat-composer-permission-mode');
+      const knowledgeTrigger = page.getByTestId('chat-knowledge-scope-button');
+      await expect(knowledgeTrigger).toHaveCSS('height', '28px');
+      await expect(knowledgeTrigger).toHaveCSS('border-radius', '9px');
+      await expect(knowledgeTrigger).toHaveCSS('font-weight', '400');
+      await expect(knowledgeTrigger).toHaveCSS('box-shadow', 'none');
       await expect(permissionTrigger).toHaveCSS('height', '28px');
       await expect(permissionTrigger).toHaveCSS('border-radius', '9px');
       await expect(permissionTrigger).toHaveCSS('font-weight', '400');
@@ -72,8 +77,19 @@ for (const theme of ['light', 'dark'] as const) {
         if (size.width === 1280) {
           await page.screenshot({ path: testInfo.outputPath(`${theme}-add.png`) });
         }
-        await page.keyboard.press('Escape');
-        await expect(page.getByTestId('chat-composer-morph')).toHaveAttribute('data-open', 'false');
+        if (size.width === 1280) {
+          await page.getByTestId('chat-composer-action-knowledge').click();
+          const knowledgeMenu = page.getByTestId('chat-knowledge-scope-menu');
+          await expect(knowledgeMenu).toHaveAttribute('data-view', 'attach');
+          await expect(page.getByTestId('chat-knowledge-search-input')).toBeFocused();
+          await page.keyboard.press('Escape');
+          await expect(knowledgeMenu).toHaveAttribute('data-view', 'main');
+          await page.keyboard.press('Escape');
+          await expect(knowledgeMenu).toHaveCount(0);
+        } else {
+          await page.keyboard.press('Escape');
+          await expect(page.getByTestId('chat-composer-morph')).toHaveAttribute('data-open', 'false');
+        }
         for (const [triggerId, menuId] of menus) {
           const trigger = page.getByTestId(triggerId);
           await trigger.click();
@@ -116,12 +132,33 @@ for (const theme of ['light', 'dark'] as const) {
             expect(createHash('sha256').update(before).digest('hex')).toBe(createHash('sha256').update(after).digest('hex'));
           }
           if (menuId === 'chat-knowledge-scope-menu') {
+            await expect(menu).toHaveAttribute('data-view', 'main');
+            for (const scope of ['none', 'wiki', 'memory', 'all']) {
+              await expect(page.getByTestId('chat-knowledge-scope-' + scope)).toBeVisible();
+            }
+            await expect(page.getByTestId('chat-knowledge-mode-open')).toBeDisabled();
+            await expect(page.getByTestId('chat-knowledge-profile-open')).toBeDisabled();
+            await expect(page.getByTestId('chat-knowledge-search-input')).toHaveCount(0);
+            await page.getByTestId('chat-knowledge-attach-open').click();
             const search = page.getByTestId('chat-knowledge-search-input');
             await search.scrollIntoViewIfNeeded();
             await expect(search).toBeInViewport();
             await search.fill('design');
             await expect(page.getByTestId('chat-knowledge-search-submit')).toBeEnabled();
             await expect(menu).toHaveAttribute('data-side', 'top');
+            await page.keyboard.press('Escape');
+            await expect(menu).toHaveAttribute('data-view', 'main');
+            await page.getByTestId('chat-knowledge-scope-wiki').click();
+            await page.getByTestId('chat-knowledge-mode-open').click();
+            await expect(menu).toHaveAttribute('data-view', 'mode');
+            await expect(page.getByTestId('chat-knowledge-menu-back')).toBeFocused();
+            await expect(page.getByTestId('chat-knowledge-mode-option-auto-read')).toBeVisible();
+            await page.keyboard.press('Escape');
+            await expect(menu).toHaveAttribute('data-view', 'main');
+            await page.getByTestId('chat-knowledge-profile-open').click();
+            await expect(page.getByTestId('chat-knowledge-menu-back')).toBeFocused();
+            await page.getByTestId('chat-knowledge-profile-option-research').click();
+            await expect(page.getByTestId('chat-knowledge-paid-profile')).toHaveText('Research');
             await page.screenshot({ path: testInfo.outputPath(`${theme}-${size.width}-knowledge-search.png`) });
           }
           if (menuId === 'chat-model-picker-menu') {
@@ -286,6 +323,8 @@ test('touch composer targets fit at 375px and the closed add menu skips its acti
     await expect.poll(() => page.getByTestId('sidebar').evaluate(el => Math.round(el.getBoundingClientRect().width))).toBeLessThanOrEqual(64);
     const add = page.getByTestId('chat-composer-actions');
     const first = page.getByTestId('chat-composer-action-attach-files');
+    const knowledgeIcon = page.getByTestId('chat-knowledge-scope-button').locator('svg').first();
+    await expect(knowledgeIcon).toBeVisible();
     const buttons = ['chat-composer-actions', 'chat-composer-permission-mode', 'chat-knowledge-scope-button', 'chat-model-picker-button', 'chat-composer-send'];
     for (const id of buttons) {
       const control = page.getByTestId(id);

@@ -1598,6 +1598,12 @@
       "wiki": "Wiki",
       "all": "全部知识"
     },
+    "knowledgeScopeShort": {
+      "none": "关闭",
+      "wiki": "项目",
+      "memory": "记忆",
+      "all": "全部"
+    },
     "knowledgeScopeDescription": {
       "none": "发送时不附加记忆或 wiki 上下文。",
       "memory": "在相关时使用运行时记忆卡片。",
@@ -2424,6 +2430,18 @@
       "quality": "质量",
       "research": "研究"
     },
+    "knowledgeInteractionDescription": {
+      "manual": "只使用附加到本条消息的知识页。",
+      "suggest": "列出相关知识页，由你决定是否附加。",
+      "auto-read": "发送时自动读取最相关的知识页。"
+    },
+    "knowledgeProfileDescription": {
+      "local": "只检索本机索引。",
+      "quality": "检索更充分，会产生额外调用。",
+      "research": "多轮检索与阅读，耗时更长，会产生额外调用。"
+    },
+    "knowledgeProfilePaid": "额外调用",
+    "knowledgeMenuBack": "返回知识设置",
     "knowledgeRead": {
       "cancel": "取消读取",
       "cancelled": "已取消",
