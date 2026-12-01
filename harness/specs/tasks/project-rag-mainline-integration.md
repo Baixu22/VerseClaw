@@ -13,6 +13,7 @@ touchedAreas:
   - openclaw_runtime/tsdown.config.ts
   - openclaw_runtime/src/plugin-sdk/knowledge-retrieval.ts
   - openclaw_runtime/src/agents/provider-spend-budget.ts
+  - openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts
   - openclaw_runtime/src/context-engine/chat-knowledge-intent.ts
   - openclaw_runtime/src/context-engine/chat-knowledge-source-adapters.ts
   - openclaw_runtime/src/context-engine/project-rag-packing*.ts
