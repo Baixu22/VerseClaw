@@ -3595,7 +3595,7 @@ export function createKnowledgeApi({
       const sourceSet = await readSourceSet(id);
       return sourceSet?.id === id ? sourceSet : null;
     }
-    if (/[\/\\:]/u.test(id) || id === '.' || id === '..') return null;
+    if (/[/\\:]/u.test(id) || id === '.' || id === '..') return null;
     const recordKind = kind === 'inbox' ? 'inbox' : 'draft';
     const canonical = getGovernanceStore()?.getCandidate(id);
     if (canonical?.recordKind === recordKind) {

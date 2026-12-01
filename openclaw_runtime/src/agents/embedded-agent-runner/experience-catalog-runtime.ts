@@ -238,7 +238,7 @@ export async function prepareEmbeddedExperienceCatalog(input: {
     // Unreadable imported order cannot safely share the automatic executor sequence yet.
     opportunityCapture: historyOrderKnown ? "ready" : "unknown-history-order",
     recordOpportunity: cooldownEnabled && observedEntries.length && historyOrderKnown ? recordOpportunity : undefined,
-    assertCurrent(sources: readonly SourceRefV2[]) {
+    assertCurrent(this: void, sources: readonly SourceRefV2[]) {
       const selectedEntries = retainedEntries(sources);
       if (!selectedEntries.length) return;
       if (!enabled(getRuntimeConfig())) throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_CATALOG_DISABLED"));
@@ -252,7 +252,7 @@ export async function prepareEmbeddedExperienceCatalog(input: {
           throw new ContextWorkingViewRejectedError(new Error("EXPERIENCE_CATALOG_SOURCE_CHANGED"));
       }
     },
-    async validate(sources: readonly SourceRefV2[]) {
+    async validate(this: void, sources: readonly SourceRefV2[]) {
       const selectedEntries = retainedEntries(sources);
       if (!selectedEntries.length) return;
       const cfg = getRuntimeConfig();
