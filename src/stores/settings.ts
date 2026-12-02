@@ -19,6 +19,7 @@ type Theme = 'light' | 'dark' | 'system';
 export type UiDepthMode = 'basic' | 'advanced';
 export type SessionActivityAutoExpand = 'active' | 'attention' | 'never';
 export type SessionActivityRetentionMinutes = 0 | 5 | 15;
+export type WorktreeAutoCleanupAfterDays = 0 | 7 | 14 | 30 | 60;
 
 interface SettingsState {
   // General
@@ -70,6 +71,7 @@ interface SettingsState {
   sessionRecoveryNotificationsEnabled: boolean;
   desktopNotificationsEnabled: boolean;
   sessionActivityRetentionMinutes: SessionActivityRetentionMinutes;
+  worktreeAutoCleanupAfterDays: WorktreeAutoCleanupAfterDays;
 
   // Setup
   setupComplete: boolean;
@@ -111,6 +113,7 @@ interface SettingsState {
   setSessionRecoveryNotificationsEnabled: (value: boolean) => void;
   setDesktopNotificationsEnabled: (value: boolean) => void;
   setSessionActivityRetentionMinutes: (value: SessionActivityRetentionMinutes) => void;
+  setWorktreeAutoCleanupAfterDays: (value: WorktreeAutoCleanupAfterDays) => Promise<void>;
   markSetupComplete: () => void;
   setSetupProviderVerification: (verification: SetupProviderVerification) => void;
   resetSettings: () => void;
@@ -150,6 +153,7 @@ const defaultSettings = {
   sessionRecoveryNotificationsEnabled: true,
   desktopNotificationsEnabled: true,
   sessionActivityRetentionMinutes: 5 as SessionActivityRetentionMinutes,
+  worktreeAutoCleanupAfterDays: 0 as WorktreeAutoCleanupAfterDays,
   setupComplete: false,
   setupProviderVerification: DEFAULT_SETUP_PROVIDER_VERIFICATION,
 };
@@ -297,6 +301,10 @@ export const useSettingsStore = create<SettingsState>()(
       setSessionActivityRetentionMinutes: (value) => {
         set({ sessionActivityRetentionMinutes: value });
         void hostApi.settings.set('sessionActivityRetentionMinutes', value).catch(() => { });
+      },
+      setWorktreeAutoCleanupAfterDays: (value) => {
+        set({ worktreeAutoCleanupAfterDays: value });
+        return hostApi.settings.set('worktreeAutoCleanupAfterDays', value).then(() => undefined).catch(() => { });
       },
       markSetupComplete: () => set({ setupComplete: true }),
       setSetupProviderVerification: (verification) => {

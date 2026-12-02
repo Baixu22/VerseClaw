@@ -84,6 +84,9 @@
         "label": "PR #{{number}}",
         "open": "Открыт",
         "draft": "Черновик",
+        "closed": "Закрыт",
+        "merged": "Объединён",
+        "unknown": "Статус неизвестен",
         "openAction": "Открыть PR #{{number}}: {{title}}"
       }
     },
@@ -1322,6 +1325,15 @@
         "draftHelp": "Create the pull request as a draft.",
         "prRefs": "{{head}} -> {{base}}"
       },
+      "issues": {
+        "title": "Открытые issues",
+        "loading": "Загрузка issues…",
+        "loadFailed": "Не удалось загрузить issues",
+        "empty": "Открытых issues нет",
+        "open": "Открыт",
+        "closed": "Закрыт",
+        "openIssue": "Открыть issue #{{number}}: {{title}}"
+      },
       "toast": {
         "blocked": "Требуется подтверждение",
         "failed": "Операция Git не удалась",
@@ -2470,6 +2482,7 @@
       "mainCheckout": "Основная копия",
       "linkedWorktree": "Связанное рабочее дерево",
       "reviewChanges": "Посмотреть изменения",
+      "branchContext": "Ветка {{branch}}",
       "filesChanged": "Изменено файлов: {{count}}",
       "filesChanged_one": "Изменён {{count}} файл"
     },
@@ -2561,6 +2574,9 @@
     "markUnread": "Отметить как непрочитанное",
     "pinnedSession": "Закреплённый диалог",
     "unreadSession": "Непрочитанный диалог",
+    "pullRequestLabel": "PR #{{number}} · {{state}}",
+    "pullRequestNumber": "PR #{{number}}",
+    "pullRequestState": { "draft": "Черновик", "open": "Открыт", "closed": "Закрыт", "merged": "Объединён", "unknown": "Статус неизвестен" },
     "searchSessions": "Поиск диалогов",
     "addProject": "Добавить проект",
     "viewBy": "Вид",

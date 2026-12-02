@@ -4,7 +4,9 @@ import { join, resolve } from 'node:path';
 import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import type { WorkspaceProfile } from '@shared/types/workspace';
 import type { SessionStorageEntry, StorageSize, StorageWorktree } from '@shared/types/session-storage';
+import { observeWorktreeCleanupEligibility } from '@shared/session-storage-cleanup';
 import { getOpenClawConfigDir } from '../utils/paths';
+import { getSetting, getWorktreeCleanupEligibilityState, setWorktreeCleanupEligibilityState } from '../utils/store';
 import { resolveSessionTranscriptPath } from '../utils/session-files';
 import { getDefaultAgentBrowserService } from './agent-browser-api';
 import { getResourceTracker } from './resource-tracker';
@@ -12,6 +14,7 @@ import { enforcePermission, git, parseWorktrees } from './git-api';
 import type { TerminalSessionManager } from './terminal-session-manager';
 import { readProcessTreeSample } from '../../openclaw_runtime/src/process/process-tree-sampler';
 import { inspectUiWorktreeRemoval, removeUiWorktree } from './task-system-service';
+import { worktreeNativeIdentity } from '../../openclaw_runtime/src/agents/worktree-registry';
 
 function pathKey(path: string): string {
   const key = resolve(path);
@@ -86,6 +89,7 @@ export function createSessionStorageApi(context: {
     for (const profile of profiles) canonical.set(profile.id, pathKey(await realpath(profile.rootPath).catch(() => profile.rootPath)));
     const worktrees: StorageWorktree[] = [];
     const seen = new Set<string>();
+    const cleanupIdentityByPath = new Map<string, string>();
     for (const profile of profiles) {
       const result = await git(['worktree', 'list', '--porcelain', '-z'], profile.rootPath);
       if (result.exitCode !== 0) continue;
@@ -110,9 +114,29 @@ export function createSessionStorageApi(context: {
         worktrees.push({ ...tree, ...(ownership?.blocked ? { reason: ownership.reason } : {}), repositoryWorkspaceId: profile.id, repositoryName: profile.name,
           workspaceIds: owners.map((owner) => owner.id), protection,
           disk: measure ? await measureStorage(tree.path, 20_000, Math.min(diskDeadline, Date.now() + 2000)) : { bytes: 0, partial: false } });
+        if (protection === null && !tree.bare) {
+          try { cleanupIdentityByPath.set(pathKey(tree.path), worktreeNativeIdentity(tree.path, 'git')); } catch { /* Unknown identity is never cleanup-eligible. */ }
+        }
       }
     }
-    return { profiles, worktrees };
+    const cleanupDays = await getSetting('worktreeAutoCleanupAfterDays').catch(() => 0);
+    const previousEligibility = await getWorktreeCleanupEligibilityState().catch(() => ({}));
+    const cleanupObservation = observeWorktreeCleanupEligibility(worktrees.map((tree) => ({
+      identity: cleanupIdentityByPath.get(pathKey(tree.path)) ?? '',
+      branch: tree.branch,
+      head: tree.head,
+      bare: tree.bare,
+      protection: tree.protection,
+    })), previousEligibility, cleanupDays > 0, Date.now());
+    await setWorktreeCleanupEligibilityState(cleanupObservation.state).catch(() => {});
+    return {
+      profiles,
+      worktrees: worktrees.map((tree) => {
+        const identity = cleanupIdentityByPath.get(pathKey(tree.path));
+        const sinceAt = identity ? cleanupObservation.eligibleSinceByIdentity[identity] : undefined;
+        return sinceAt ? { ...tree, autoCleanupEligibleSinceAt: sinceAt } : tree;
+      }),
+    };
   };
   let snapshotPending: ReturnType<CompleteHostServiceRegistry['sessionStorage']['snapshot']> | null = null;
   const removalUnavailable = (error: unknown) => ({ success: false, blocked: true,

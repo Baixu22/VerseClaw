@@ -217,6 +217,18 @@ export interface WorkspaceSessionListState {
 export type WorkspaceKnowledgeScope = 'none' | 'memory' | 'wiki' | 'all';
 export type KnowledgeInvocationMode = 'manual' | 'suggest' | 'auto-read';
 
+export type WorkspaceSessionPullRequestState = 'draft' | 'open' | 'closed' | 'merged' | 'unknown';
+
+/** A repository pull request observed for one conversation's Git branch. */
+export interface WorkspaceSessionPullRequest {
+  number: number;
+  title: string;
+  url?: string;
+  headRefName: string;
+  state: WorkspaceSessionPullRequestState;
+  updatedAt?: string;
+}
+
 export interface WorkspaceArtifactPanelState {
   open?: boolean;
   /** Whether the panel occupies layout space instead of overlaying the chat. */
@@ -263,6 +275,8 @@ export interface WorkspaceUiState {
   webPreview?: WorkspaceWebPreviewState;
   chatFooter?: WorkspaceChatFooterState;
   sessionList?: WorkspaceSessionListState;
+  /** Pull requests associated with this conversation's branch. */
+  gitPullRequests?: WorkspaceSessionPullRequest[];
   graphExpanded?: Record<string, boolean>;
   turnSummaryExpanded?: Record<string, boolean>;
   turnSummaryStepDetailsExpanded?: Record<string, Record<string, boolean>>;

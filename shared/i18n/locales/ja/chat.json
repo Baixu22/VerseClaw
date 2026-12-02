@@ -84,6 +84,9 @@
         "label": "PR #{{number}}",
         "open": "オープン",
         "draft": "ドラフト",
+        "closed": "クローズ",
+        "merged": "マージ済み",
+        "unknown": "状態不明",
         "openAction": "PR #{{number}} を開く：{{title}}"
       }
     },
@@ -1322,6 +1325,15 @@
         "draftHelp": "Create the pull request as a draft.",
         "prRefs": "{{head}} -> {{base}}"
       },
+      "issues": {
+        "title": "Issues",
+        "loading": "Issue を読み込み中…",
+        "loadFailed": "Issue を読み込めません",
+        "empty": "オープン中の Issue はありません",
+        "open": "Open",
+        "closed": "Closed",
+        "openIssue": "Issue #{{number}} を開く：{{title}}"
+      },
       "toast": {
         "blocked": "承認が必要です",
         "failed": "Git 操作に失敗しました",
@@ -2470,6 +2482,7 @@
       "mainCheckout": "メインのチェックアウト",
       "linkedWorktree": "リンクされたワークツリー",
       "reviewChanges": "変更を確認",
+      "branchContext": "ブランチ {{branch}}",
       "filesChanged": "{{count}} ファイルを変更",
       "filesChanged_one": "{{count}} ファイルを変更"
     },
@@ -2561,6 +2574,9 @@
     "markUnread": "未読にする",
     "pinnedSession": "ピン留め済みの会話",
     "unreadSession": "未読の会話",
+    "pullRequestLabel": "PR #{{number}} · {{state}}",
+    "pullRequestNumber": "PR #{{number}}",
+    "pullRequestState": { "draft": "ドラフト", "open": "オープン", "closed": "クローズ", "merged": "マージ済み", "unknown": "状態不明" },
     "searchSessions": "会話を検索",
     "addProject": "プロジェクトを追加",
     "viewBy": "表示方法",

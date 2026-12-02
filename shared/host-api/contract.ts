@@ -126,6 +126,7 @@ import type {
   GitStashEntry,
   GitWorktree,
   GithubAuthStatus,
+  GithubIssueSummary,
   GithubPrCreateInput,
   GithubPrSummary,
   GithubRepository,
@@ -142,7 +143,7 @@ import type {
   RemoteForgePullRequestReadV1,
   RemoteForgeReadiness,
 } from '../types/remote-forge';
-export type { GitApplyPatchMode, GitApplyPatchPayload, GitApplyPatchResult, GitBaseResolution, GitCommitResult, GitDiffToBasePayload, GitDiffToBaseResult, GitOperationResult, GithubPrCreateInput } from '../types/git';
+export type { GitApplyPatchMode, GitApplyPatchPayload, GitApplyPatchResult, GitBaseResolution, GitCommitResult, GitDiffToBasePayload, GitDiffToBaseResult, GitOperationResult, GithubIssueSummary, GithubPrCreateInput } from '../types/git';
 import type {
   McpCallToolResult,
   McpExposureConfig,
@@ -540,6 +541,7 @@ export type SettingsSnapshot = Partial<{
   sessionRecoveryNotificationsEnabled: boolean;
   desktopNotificationsEnabled: boolean;
   sessionActivityRetentionMinutes: 0 | 5 | 15;
+  worktreeAutoCleanupAfterDays: 0 | 7 | 14 | 30 | 60;
 }>;
 export type SettingsKey = keyof SettingsSnapshot & string;
 export type SettingsValue = SettingsSnapshot[SettingsKey];
@@ -5394,6 +5396,7 @@ export type GitMergePayload = { ref: string; noFastForward?: boolean; approvalId
 export type GitRebasePayload = { ref: string; approvalId?: string };
 export type GitResetPayload = { ref?: string; mode?: 'soft' | 'mixed' | 'hard'; approvalId?: string };
 export type GithubPrListPayload = { state?: 'open' | 'closed' | 'merged' | 'all'; limit?: number };
+export type GithubIssueListPayload = { state?: 'open' | 'closed' | 'all'; limit?: number };
 export type GithubPrViewPayload = { number: number };
 export type GithubPrOpenPayload = { number: number };
 export type GitCapabilitiesResult = HostSuccess & GitCapabilities;
@@ -5424,6 +5427,7 @@ export type GitWorktreeListResult = HostSuccess & { worktrees: GitWorktree[] };
 export type GithubAuthStatusResult = HostSuccess & GithubAuthStatus;
 export type GithubRepoResult = HostSuccess & { repository: GithubRepository | null };
 export type GithubPrListResult = HostSuccess & { pullRequests: GithubPrSummary[] };
+export type GithubIssueListResult = HostSuccess & { issues: GithubIssueSummary[] };
 export type GithubPrViewResult = HostSuccess & { pullRequest: GithubPrSummary | null; body?: string };
 export type GithubPrCreateResult = GitOperationResult & { pullRequest?: GithubPrSummary; reused?: boolean };
 
@@ -6333,6 +6337,7 @@ export type HostApiContract = {
     reset: (payload?: GitResetPayload) => GitOperationResult;
     githubAuthStatus: () => GithubAuthStatusResult;
     githubRepo: () => GithubRepoResult;
+    issueList: (payload?: GithubIssueListPayload) => GithubIssueListResult;
     prList: (payload?: GithubPrListPayload) => GithubPrListResult;
     prView: (payload: GithubPrViewPayload) => GithubPrViewResult;
     prCreate: (payload: GithubPrCreateInput) => GithubPrCreateResult;

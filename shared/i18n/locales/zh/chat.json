@@ -84,6 +84,9 @@
         "label": "PR #{{number}}",
         "open": "开放",
         "draft": "草稿",
+        "closed": "已关闭",
+        "merged": "已合并",
+        "unknown": "状态未知",
         "openAction": "打开 PR #{{number}}：{{title}}"
       }
     },
@@ -1322,6 +1325,15 @@
         "draftHelp": "以草稿状态创建 Pull Request。",
         "prRefs": "{{head}} -> {{base}}"
       },
+      "issues": {
+        "title": "Issues",
+        "loading": "正在加载 Issues…",
+        "loadFailed": "无法读取 Issues",
+        "empty": "暂无打开的 Issues",
+        "open": "已开启",
+        "closed": "已关闭",
+        "openIssue": "打开 Issue #{{number}}：{{title}}"
+      },
       "toast": {
         "blocked": "需要审批",
         "failed": "Git 操作失败",
@@ -2470,6 +2482,7 @@
       "mainCheckout": "主检出",
       "linkedWorktree": "独立工作树",
       "reviewChanges": "审查变更",
+      "branchContext": "分支 {{branch}}",
       "filesChanged": "已修改 {{count}} 个文件",
       "filesChanged_one": "已修改 {{count}} 个文件"
     },
@@ -2561,6 +2574,9 @@
     "markUnread": "标为未读",
     "pinnedSession": "已置顶会话",
     "unreadSession": "未读会话",
+    "pullRequestLabel": "PR #{{number}} · {{state}}",
+    "pullRequestNumber": "PR #{{number}}",
+    "pullRequestState": { "draft": "草稿", "open": "开放", "closed": "已关闭", "merged": "已合并", "unknown": "状态未知" },
     "searchSessions": "搜索会话",
     "addProject": "引入新项目",
     "viewBy": "展示方式",

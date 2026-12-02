@@ -2,11 +2,13 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
-  AlertTriangle,
   Archive,
   CheckCircle2,
+  ChevronRight,
   ClipboardCopy,
+  CircleDot,
   Download,
+  ExternalLink,
   FolderOpen,
   GitBranch,
   GitCommitHorizontal,
@@ -25,7 +27,6 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -38,6 +39,7 @@ import { hostApi } from '@/lib/host-api';
 import { approvalDisplayDetails } from '@/lib/permission-approval-display';
 import { createRemoteForgeErrorV1 } from '@shared/remote-forge/error-envelope';
 import { basenameFromPath, compactCommit, defaultWorktreeTargetPath, formatRelativeTime, pathEquals } from '@/lib/git-ui';
+import { workspaceSessionPullRequestFromSummary } from '@/lib/session-pull-request';
 import { useWorkspacesStore } from '@/stores/workspaces';
 import type {
   GitBranch as GitBranchInfo,
@@ -51,6 +53,7 @@ import type {
   GitStashEntry,
   GitWorktree,
   GithubAuthStatus,
+  GithubIssueSummary,
   GithubRepository,
   GithubPrSummary,
 } from '@shared/types/git';
@@ -63,6 +66,7 @@ type WorkspaceGitPanelProps = {
   diffMode?: GitDiffMode;
   onSelectedPathChange?: (path: string | null) => void;
   onDiffModeChange?: (mode: GitDiffMode) => void;
+  onPullRequestObserved?: (pullRequest: GithubPrSummary, branch?: string) => void;
 };
 
 type ApprovalRetry = {
@@ -120,6 +124,7 @@ export function WorkspaceGitPanel({
   diffMode: controlledDiffMode,
   onSelectedPathChange,
   onDiffModeChange,
+  onPullRequestObserved,
 }: WorkspaceGitPanelProps) {
   const { t, i18n } = useTranslation('chat');
   const [status, setStatus] = useState<GitRepositoryStatus | null>(null);
@@ -129,6 +134,9 @@ export function WorkspaceGitPanel({
   const [githubAuth, setGithubAuth] = useState<GithubAuthStatus | null>(null);
   const [githubRepo, setGithubRepo] = useState<GithubRepository | null>(null);
   const [pullRequests, setPullRequests] = useState<GithubPrSummary[]>([]);
+  const [issues, setIssues] = useState<GithubIssueSummary[]>([]);
+  const [issuesLoading, setIssuesLoading] = useState(false);
+  const [issuesError, setIssuesError] = useState(false);
   const [diff, setDiff] = useState<GitDiffResult | null>(null);
   const [internalSelectedPath, setInternalSelectedPath] = useState<string | null>(null);
   const [internalDiffMode, setInternalDiffMode] = useState<GitDiffMode>('unstaged');
@@ -182,6 +190,7 @@ export function WorkspaceGitPanel({
 
   const refresh = useCallback(async () => {
     setLoading(true);
+    setIssuesLoading(true);
     setError(null);
     try {
       const [statusResult, branchesResult, worktreesResult, stashesResult, authResult] = await Promise.all([
@@ -198,21 +207,32 @@ export function WorkspaceGitPanel({
       setGithubAuth(authResult);
 
       if (authResult?.authenticated) {
-        const [repo, prs] = await Promise.all([
+        const [repo, prs, issueResult] = await Promise.all([
           hostApi.git.githubRepo().catch(() => ({ repository: null })),
           hostApi.git.prList({ state: 'open', limit: 8 }).catch(() => ({ pullRequests: [] })),
+          hostApi.git.issueList({ state: 'open', limit: 8 }).catch((err) => ({
+            success: false,
+            issues: [],
+            error: err instanceof Error ? err.message : String(err),
+          })),
         ]);
         setGithubRepo(repo.repository ?? null);
         setPullRequests(prs.pullRequests ?? []);
+        setIssues(issueResult.issues ?? []);
+        setIssuesError(issueResult.success === false);
       } else {
         setGithubRepo(null);
         setPullRequests([]);
+        setIssues([]);
+        setIssuesError(false);
       }
     } catch (err) {
       setStatus(null);
+      setIssuesError(true);
       setError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoading(false);
+      setIssuesLoading(false);
     }
   }, []);
 
@@ -665,6 +685,8 @@ export function WorkspaceGitPanel({
       (approvalId) => hostApi.git.prCreate({ ...payload, approvalId }),
     ).then((result) => {
       if (result.success) {
+        const pullRequest = (result as typeof result & { pullRequest?: GithubPrSummary }).pullRequest;
+        if (pullRequest) onPullRequestObserved?.(pullRequest, status?.branch ?? undefined);
         setPrTitle('');
         setPrBody('');
       }
@@ -755,23 +777,23 @@ export function WorkspaceGitPanel({
   ];
   return (
     <>
-    <div className="git-surface git-review flex h-full min-h-0 flex-col bg-background" data-testid="workspace-git-panel">
+    <div className="git-surface git-review flex h-full min-h-0 flex-col bg-transparent" data-testid="workspace-git-panel">
       {/* Repository context remains visible while changes scroll. */}
-      <div className="shrink-0 border-b border-black/5 bg-surface-modal px-3 py-2 dark:border-white/10">
-        <div className="flex items-center justify-between gap-3">
+      <div className="shrink-0 border-b border-border/60 px-3 py-1.5">
+        <div className="flex items-center justify-between gap-2">
           <div className="git-review-heading">
             <GitBranch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate text-sm font-medium text-foreground">
+            <span className="truncate font-mono text-xs font-medium text-foreground">
               {status?.detached ? t('workspace.git.detached') : status?.branch || t('workspace.git.loading')}
             </span>
             <span className="git-status shrink-0" data-tone={stateVariant === 'destructive' ? 'danger' : stateVariant === 'warning' ? 'warning' : undefined}>{stateLabel}</span>
             {totalChanges > 0 && (
-              <span className="shrink-0 text-2xs text-muted-foreground">
+              <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">
                 {totalChanges} {t('artifactPanel.tabs.changes')}
               </span>
             )}
             {hasKnownStats && (
-              <span className="shrink-0 font-mono text-2xs">
+              <span className="shrink-0 font-mono text-2xs tabular-nums">
                 <span className="text-green-700 dark:text-green-400">+{totalAdditions}</span>
                 <span className="ml-1 text-red-700 dark:text-red-400">-{totalDeletions}</span>
               </span>
@@ -797,11 +819,11 @@ export function WorkspaceGitPanel({
       </div>
 
       {pendingApproval ? (
-        <div className="mx-3 mt-3 rounded-md border border-amber-500/25 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300">
+        <div className="border-b border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p className="flex items-center gap-1.5 font-medium">
-                <ShieldAlert className="h-3.5 w-3.5" />
+                <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
                 {t('workspace.git.approval.title', { action: pendingApproval.action })}
               </p>
               <p className="mt-1 text-amber-900/80 dark:text-amber-200/80">
@@ -823,7 +845,7 @@ export function WorkspaceGitPanel({
           </div>
         </div>
       ) : notice ? (
-        <div className="mx-3 mt-3 rounded-md border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
+        <div className="border-b border-amber-500/25 bg-amber-500/10 px-3 py-1.5 text-xs text-amber-800 dark:text-amber-300">
           {notice}
         </div>
       ) : null}
@@ -831,35 +853,27 @@ export function WorkspaceGitPanel({
       <div className="git-review-layout">
         <section className="git-review-index">
           {/* Status — working tree changes */}
-          <div className="flex min-h-0 flex-[1.15] flex-col">
-            <div className="flex shrink-0 items-center justify-between border-b border-black/[0.07] px-3 py-1.5 dark:border-white/[0.09]">
-              <span className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{t('artifactPanel.tabs.changes')}</span>
-              <Badge variant="outline" className="px-1.5 py-0 text-2xs">{totalChanges}</Badge>
-            </div>
+          <div className="flex min-h-0 flex-1 flex-col">
             <div className="min-h-0 flex-1 overflow-y-auto">
               {loading && changes.length === 0 ? (
-                <div className="flex h-24 items-center justify-center text-xs text-muted-foreground">
+                <div className="flex h-16 items-center justify-center text-xs text-muted-foreground">
                   <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                   {t('workspace.git.loading')}
                 </div>
               ) : changes.length === 0 ? (
-                <div className="flex h-24 items-center justify-center px-4 text-center text-xs text-muted-foreground">
+                <div className="flex h-16 items-center justify-center px-4 text-center text-xs text-muted-foreground">
                   <CheckCircle2 className="mr-2 h-3.5 w-3.5 text-green-700 dark:text-green-400" />
                   {t('workspace.git.clean')}
                 </div>
               ) : (
-                <div className="divide-y divide-black/[0.07] dark:divide-white/[0.09]">
+                <div className="divide-y divide-border/50">
                   {groupedChanges.filter(group => group.changes.length > 0).map((group) => (
                     <div key={group.bucket}>
-                      <div className="sticky top-0 z-10 bg-surface-modal px-3 py-2 text-xs font-medium text-muted-foreground">
-                        {t(`workspace.git.groups.${group.bucket}`, { count: group.changes.length })}
+                      <div className="sticky top-0 z-10 flex items-center justify-between bg-background/95 px-3 py-1 text-[11px] font-medium text-muted-foreground backdrop-blur-[2px]">
+                        <span>{t(`workspace.git.groups.${group.bucket}`, { count: group.changes.length })}</span>
                       </div>
-                      <div className="space-y-0.5 px-1.5 pb-1.5">
-                        {group.changes.length === 0 ? (
-                          <p className="px-2 py-1.5 text-2xs text-muted-foreground">
-                            {t('workspace.git.groups.empty')}
-                          </p>
-                        ) : group.changes.map((change) => {
+                      <div className="px-1.5 pb-1">
+                        {group.changes.map((change) => {
                           const badge = changeBadge(change);
                           const changeStats = formatChangeStats(change);
                           return (
@@ -874,11 +888,11 @@ export function WorkspaceGitPanel({
                               aria-pressed={effectiveSelectedPath === change.path}
                               title={change.path}
                             >
-                              <span className="git-path min-w-0 flex-1 font-mono text-foreground">{change.path}</span>
+                              <span className="min-w-0 flex-1 truncate font-mono text-xs text-foreground">{change.path}</span>
                               {changeStats ? (
-                                <span className="shrink-0 font-mono text-2xs text-muted-foreground">{changeStats}</span>
+                                <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">{changeStats}</span>
                               ) : null}
-                              <span className="shrink-0 font-mono text-[11px] git-muted" data-tone={change.conflicted ? 'danger' : change.untracked ? 'warning' : undefined}>{badge.label}</span>
+                              <span className="git-change-code shrink-0 font-mono text-[10px] font-medium git-muted" data-tone={change.conflicted ? 'danger' : change.untracked ? 'warning' : undefined}>{badge.label}</span>
                             </button>
                           );
                         })}
@@ -890,15 +904,20 @@ export function WorkspaceGitPanel({
             </div>
           </div>
 
-          <details className="git-history" data-testid="workspace-git-history">
-            <summary><GitCommitHorizontal className="h-3.5 w-3.5" aria-hidden="true" />{t('gitSurface.history')}</summary>
+          <details className="git-history group/history shrink-0" data-testid="workspace-git-history">
+            <summary>
+              <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150 group-open/history:rotate-90" aria-hidden="true" />
+              <GitCommitHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="flex-1 truncate">{t('gitSurface.history')}</span>
+              {branches.length > 0 && <span className="font-mono text-2xs tabular-nums text-muted-foreground/80">{branches.length}</span>}
+            </summary>
           {/* Branches select the history being inspected. */}
-          <div className="flex min-h-0 flex-none flex-col border-t border-black/[0.07] dark:border-white/[0.09]" data-testid="workspace-git-branches">
-            <div className="flex shrink-0 items-center justify-between px-3 py-1.5">
-              <span className="text-2xs font-medium uppercase tracking-wide text-muted-foreground">{t('workspace.git.branches.title', 'Branches')}</span>
-              <Badge variant="outline" className="px-1.5 py-0 text-2xs">{branches.length}</Badge>
+          <div className="flex min-h-0 flex-none flex-col border-t border-border/60" data-testid="workspace-git-branches">
+            <div className="flex shrink-0 items-center justify-between px-3 py-1">
+              <span className="text-[11px] font-medium text-muted-foreground">{t('workspace.git.branches.title', 'Branches')}</span>
+              <span className="font-mono text-2xs tabular-nums text-muted-foreground">{branches.length}</span>
             </div>
-            <div className="max-h-[128px] min-h-0 overflow-y-auto px-1.5 pb-1.5">
+            <div className="max-h-[108px] min-h-0 overflow-y-auto px-1.5 pb-1.5">
               {branches.length === 0 ? (
                 <p className="px-2 py-1 text-2xs text-muted-foreground">{t('workspace.git.branches.empty', 'No local branches')}</p>
               ) : branches.map((branch) => {
@@ -909,7 +928,7 @@ export function WorkspaceGitPanel({
                     type="button"
                     data-testid="workspace-git-branch-row"
                     className={cn(
-                      'flex w-full items-center gap-2 rounded px-2 py-1 text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
+                      'flex w-full items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-black/[0.04] dark:hover:bg-white/[0.06]',
                       isSelected && 'bg-black/5 dark:bg-white/10',
                     )}
                     onClick={() => setSelectedLogBranch(branch.name)}
@@ -924,11 +943,11 @@ export function WorkspaceGitPanel({
                       )}
                       aria-hidden
                     />
-                    <span className={cn('min-w-0 flex-1 truncate text-[13px] leading-5 text-foreground', branch.current && 'font-medium')}>
+                    <span className={cn('min-w-0 flex-1 truncate font-mono text-xs text-foreground', branch.current && 'font-medium')}>
                       {branch.name}
                     </span>
                     {branch.commit ? (
-                      <span className="shrink-0 rounded border border-black/[0.07] bg-black/[0.03] px-1 font-mono text-2xs leading-4 text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.06]">
+                      <span className="shrink-0 font-mono text-2xs text-muted-foreground">
                         {compactCommit(branch.commit)}
                       </span>
                     ) : null}
@@ -942,42 +961,42 @@ export function WorkspaceGitPanel({
           </div>
 
           {/* Commits — history of the selected branch */}
-          <div className="flex h-[180px] min-h-[96px] shrink-0 flex-col border-t border-black/[0.07] dark:border-white/[0.09]" data-testid="workspace-git-commits">
-            <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-1.5">
-              <span className="min-w-0 truncate text-2xs font-medium uppercase tracking-wide text-muted-foreground">
+          <div className="flex max-h-[156px] min-h-[84px] shrink-0 flex-col border-t border-border/60" data-testid="workspace-git-commits">
+            <div className="flex shrink-0 items-center justify-between gap-2 px-3 py-1">
+              <span className="min-w-0 truncate text-[11px] font-medium text-muted-foreground">
                 {t('workspace.git.commits.title', 'Commits')}
-                {effectiveLogRef !== 'HEAD' ? <span className="ml-1.5 font-mono normal-case tracking-normal text-muted-foreground/80">{effectiveLogRef}</span> : null}
+                {effectiveLogRef !== 'HEAD' ? <span className="ml-1.5 font-mono text-muted-foreground/80">{effectiveLogRef}</span> : null}
               </span>
               {logMeta && logMeta.ref !== 'HEAD' && !isCurrentLogRef && (typeof logMeta.ahead === 'number' || typeof logMeta.behind === 'number') ? (
-                <span className="shrink-0 text-2xs tabular-nums text-muted-foreground" title={t('workspace.git.commits.aheadBehind', 'Ahead / behind current branch')}>
+                <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground" title={t('workspace.git.commits.aheadBehind', 'Ahead / behind current branch')}>
                   ↑{logMeta.ahead ?? 0} ↓{logMeta.behind ?? 0}
                 </span>
               ) : null}
             </div>
-            <div className="min-h-[96px] flex-1 overflow-y-auto px-1.5 pb-2">
+            <div className="min-h-[72px] flex-1 overflow-y-auto px-1.5 pb-1.5">
               {commitsLoading && branchCommits.length === 0 ? (
-                <div className="flex h-20 items-center justify-center text-xs text-muted-foreground">
+                <div className="flex h-16 items-center justify-center text-xs text-muted-foreground">
                   <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
                   {t('workspace.git.loading')}
                 </div>
               ) : commitsError ? (
-                <p className="px-2 py-1.5 text-2xs text-muted-foreground">{commitsError}</p>
+                <p className="px-2 py-1 text-2xs text-muted-foreground">{commitsError}</p>
               ) : branchCommits.length === 0 ? (
-                <p className="px-2 py-1.5 text-2xs text-muted-foreground">{t('workspace.git.commits.empty', 'No commits')}</p>
+                <p className="px-2 py-1 text-2xs text-muted-foreground">{t('workspace.git.commits.empty', 'No commits')}</p>
               ) : branchCommits.map((commit) => (
                 <div
                   key={commit.hash}
                   data-testid="workspace-git-commit-row"
-                  className="flex items-center gap-2 rounded px-2 py-1 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                  className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
                 >
-                  <span className="shrink-0 rounded border border-black/[0.07] bg-black/[0.03] px-1 font-mono text-2xs leading-4 text-muted-foreground dark:border-white/[0.09] dark:bg-white/[0.06]">
+                  <span className="shrink-0 font-mono text-2xs text-muted-foreground">
                     {commit.shortHash}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-[13px] leading-5 text-foreground" title={commit.subject}>
+                  <span className="min-w-0 flex-1 truncate text-xs text-foreground" title={commit.subject}>
                     {commit.subject}
                   </span>
                   {commit.author ? (
-                    <span className="max-w-[88px] shrink-0 truncate text-2xs text-muted-foreground">{commit.author}</span>
+                    <span className="max-w-[80px] shrink-0 truncate text-2xs text-muted-foreground">{commit.author}</span>
                   ) : null}
                   <span className="shrink-0 text-2xs tabular-nums text-muted-foreground">{formatRelativeTime(commit.date, i18n.language)}</span>
                 </div>
@@ -990,19 +1009,18 @@ export function WorkspaceGitPanel({
         <section className="git-review-diff" data-testid="workspace-git-diff">
           <div className="git-diff-heading">
             <div className="min-w-0">
-              <p className="git-path font-mono text-xs text-foreground">{effectiveSelectedPath || t('workspace.git.diff.empty')}</p>
-              <p className="mt-0.5 text-2xs text-muted-foreground">
-                {effectiveDiffMode === 'staged' ? t('workspace.git.diff.staged') : t('workspace.git.diff.unstaged')}
+              <p className="truncate font-mono text-xs font-medium text-foreground" title={effectiveSelectedPath || undefined}>
+                {effectiveSelectedPath || t('workspace.git.diff.empty')}
               </p>
             </div>
-            <div className="git-segments" aria-label={t('artifactPanel.tabs.changes')} role="group">
+            <div className="git-segments git-segments--compact" aria-label={t('artifactPanel.tabs.changes')} role="group">
               {(['unstaged', 'staged'] as const).map((mode) => (
                 <button
                   aria-pressed={effectiveDiffMode === mode}
                   key={mode}
                   type="button"
                   className={cn(
-                    'rounded px-2 py-1 text-xs text-muted-foreground',
+                    'rounded px-2 py-0.5 text-2xs text-muted-foreground',
                     effectiveDiffMode === mode && 'text-foreground',
                   )}
                   onClick={() => {
@@ -1042,18 +1060,18 @@ export function WorkspaceGitPanel({
             )}
           </div>
           <div className="git-diff-actions shrink-0">
-            <Button type="button" size="sm" className="h-7 text-2xs" onClick={stageSelected} disabled={!canStage || operationLoading === 'stage'}>
+            <Button type="button" size="sm" className="h-6 px-2.5 text-2xs" onClick={stageSelected} disabled={!canStage || operationLoading === 'stage'}>
               {operationLoading === 'stage' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Plus className="mr-1 h-3 w-3" />}
               {t('workspace.git.actions.stage')}
             </Button>
-            <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={unstageSelected} disabled={!canUnstage || operationLoading === 'unstage'}>
+            <Button type="button" variant="ghost" size="sm" className="h-6 border border-border/70 bg-background/60 px-2.5 text-2xs hover:bg-black/5 dark:bg-white/[0.04] dark:hover:bg-white/[0.08]" onClick={unstageSelected} disabled={!canUnstage || operationLoading === 'unstage'}>
               {t('workspace.git.actions.unstage')}
             </Button>
-            <Button type="button" variant="outline" size="sm" className="h-7 text-xs" onClick={() => void copyPatch()} disabled={!canCopyPatch}>
+            <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-2xs text-muted-foreground hover:text-foreground" onClick={() => void copyPatch()} disabled={!canCopyPatch}>
               <ClipboardCopy className="mr-1 h-3 w-3" />
               {t('workspace.git.actions.copyPatch')}
             </Button>
-            <Button type="button" variant="ghost" size="sm" className="git-danger h-7 text-xs" onClick={() => setRevertPath(effectiveSelectedPath)} disabled={!canRevert || operationLoading === 'revert'}>
+            <Button type="button" variant="ghost" size="sm" className="git-danger h-6 px-2 text-2xs" onClick={() => setRevertPath(effectiveSelectedPath)} disabled={!canRevert || operationLoading === 'revert'}>
               {operationLoading === 'revert' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <RotateCcw className="mr-1 h-3 w-3" />}
               {t('workspace.git.actions.revert')}
             </Button>
@@ -1062,71 +1080,87 @@ export function WorkspaceGitPanel({
       </div>
 
       {/* Collapsible tool drawer — collapsed by default to avoid clutter */}
-      <div className="shrink-0 border-t border-black/5 bg-surface-modal dark:border-white/10">
-        <details className="group" data-testid="workspace-git-tool-drawer">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2">
-            <div className="flex min-w-0 items-center gap-2">
-              <PanelRightOpen className="h-3.5 w-3.5 text-muted-foreground transition-transform group-open:rotate-90" />
+      <div className="shrink-0 border-t border-border/60 bg-background/40">
+        <details className="group/tools" data-testid="workspace-git-tool-drawer">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-1.5 hover:bg-black/[0.025] dark:hover:bg-white/[0.03]">
+            <div className="flex min-w-0 items-center gap-1.5">
+              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform duration-150 group-open/tools:rotate-90" />
               <span className="text-xs font-medium text-foreground">{t('gitSurface.tools')}</span>
             </div>
-            <div className="flex shrink-0 items-center gap-1.5">
-              {worktrees.length > 0 && <Badge variant="outline" className="px-1.5 py-0 text-2xs">{worktrees.length}</Badge>}
-              {stashes.length > 0 && <Badge variant="outline" className="px-1.5 py-0 text-2xs">{stashes.length}</Badge>}
-              {githubReady && <Badge variant="success" className="px-1.5 py-0 text-2xs">GH</Badge>}
+            <div className="flex shrink-0 items-center gap-1.5 text-2xs text-muted-foreground">
+              {worktrees.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded border border-border/60 px-1.5 py-0 font-mono tabular-nums">
+                  <FolderGit2 className="h-2.5 w-2.5" aria-hidden="true" />
+                  {worktrees.length}
+                </span>
+              )}
+              {stashes.length > 0 && (
+                <span className="inline-flex items-center gap-1 rounded border border-border/60 px-1.5 py-0 font-mono tabular-nums">
+                  <Archive className="h-2.5 w-2.5" aria-hidden="true" />
+                  {stashes.length}
+                </span>
+              )}
+              {githubReady && (
+                <span className="inline-flex items-center gap-1 rounded border border-border/60 px-1.5 py-0">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true" />
+                  GitHub
+                </span>
+              )}
             </div>
           </summary>
-          <div className="border-t border-border">
-            <div className="git-tool-tabs"><div className="git-segments" data-testid="workspace-git-tool-tabs" role="group" aria-label={t('gitSurface.tools')}>
-              {toolTabs.map((tab) => (
-                <button
-                  key={tab.id}
-                  aria-pressed={activeToolPanel === tab.id}
-                  type="button"
-                  className={cn(
-                    'h-6 shrink-0 rounded px-2.5 text-2xs text-muted-foreground',
-                    activeToolPanel === tab.id && 'bg-background text-foreground shadow-sm dark:bg-white/10',
-                  )}
-                  onClick={() => setActiveToolPanel(tab.id)}
-                >
-                  {tab.label}
-                </button>
-              ))}
+          <div className="border-t border-border/60">
+            <div className="git-tool-tabs">
+              <div className="git-segments git-segments--compact" data-testid="workspace-git-tool-tabs" role="group" aria-label={t('gitSurface.tools')}>
+                {toolTabs.map((tab) => (
+                  <button
+                    key={tab.id}
+                    aria-pressed={activeToolPanel === tab.id}
+                    type="button"
+                    className={cn(
+                      'h-6 shrink-0 rounded px-2.5 text-2xs text-muted-foreground',
+                      activeToolPanel === tab.id && 'text-foreground',
+                    )}
+                    onClick={() => setActiveToolPanel(tab.id)}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
             </div>
-            </div><div className="git-tool-body">
+            <div className="git-tool-body">
           {activeToolPanel === 'worktrees' ? (
             <section className="min-w-0">
               <div className="flex items-center justify-between gap-2">
                 <PanelTitle icon={<HardDrive className="h-3.5 w-3.5" />} title={t('workspace.git.worktrees.title')} />
-                <Button type="button" variant="ghost" size="sm" className="h-6 px-1.5 text-2xs" onClick={pruneWorktrees} disabled={operationLoading === 'prune'}>
+                <Button type="button" variant="ghost" size="sm" className="h-6 px-2 text-2xs text-muted-foreground hover:text-foreground" onClick={pruneWorktrees} disabled={operationLoading === 'prune'}>
                   {t('workspace.git.actions.pruneWorktrees')}
                 </Button>
               </div>
               <div className="git-worktree-list">
                 {worktrees.length === 0 ? (
-                  <p className="px-1 py-1 text-2xs text-muted-foreground">{t('workspace.git.worktrees.empty')}</p>
+                  <p className="px-2.5 py-2 text-2xs text-muted-foreground">{t('workspace.git.worktrees.empty')}</p>
                 ) : worktrees.map((worktree) => {
                   const current = pathEquals(worktree.path, currentWorktree?.path);
                   return (
                     <div key={worktree.path} className="git-worktree-row" data-current={current} data-testid="workspace-git-worktree-row">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="min-w-[120px] flex-1">
-                          <p className="git-path flex items-center gap-1.5 text-xs font-medium text-foreground"><FolderGit2 className="h-3.5 w-3.5 shrink-0" />{worktree.branch || compactCommit(worktree.head)}</p>
-                          <p className="git-path mt-1 font-mono text-[11px] text-muted-foreground">{worktree.path}</p>
-                        </div>
-                        <div className="flex shrink-0 flex-wrap items-center justify-end gap-1">
-                          {current ? <span className="git-status" data-tone="current">{t('workspace.git.worktrees.current')}</span> : null}
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                        <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                          <FolderGit2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <span className="truncate font-mono text-xs font-medium text-foreground">{worktree.branch || compactCommit(worktree.head)}</span>
+                          {current ? <span className="git-status shrink-0" data-tone="current">{t('workspace.git.worktrees.current')}</span> : null}
                           {worktree.locked ? (
-                            <span className="git-status" data-tone="warning">
-                              <AlertTriangle className="h-3 w-3" />
+                            <span className="git-status shrink-0" data-tone="warning">
                               {t('workspace.git.worktrees.locked')}
                             </span>
                           ) : null}
-                          {worktree.prunable ? <Badge variant="outline" className="px-1.5 py-0 text-2xs">{t('workspace.git.worktrees.prunable')}</Badge> : null}
+                          {worktree.prunable ? <span className="shrink-0 rounded border border-border/70 px-1.5 py-0 text-[10px] text-muted-foreground">{t('workspace.git.worktrees.prunable')}</span> : null}
+                        </div>
+                        <div className="flex shrink-0 items-center gap-0.5">
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
-                            className="h-6 px-1.5 text-2xs"
+                            className="h-6 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
                             onClick={() => void openWorktree(worktree)}
                           >
                             <FolderOpen className="mr-1 h-3 w-3" />
@@ -1137,7 +1171,7 @@ export function WorkspaceGitPanel({
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="h-6 px-1.5 text-2xs"
+                              className="h-6 px-1.5 text-2xs text-muted-foreground hover:text-foreground"
                               onClick={() => void switchWorktreeWorkspace(worktree)}
                               disabled={Boolean(operationLoading) || worktree.bare || worktree.prunable}
                             >
@@ -1154,7 +1188,7 @@ export function WorkspaceGitPanel({
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="h-6 px-1.5 text-2xs text-red-700 hover:text-red-700 dark:text-red-400"
+                              className="git-danger h-6 px-1.5 text-2xs"
                               onClick={() => removeWorktree(worktree)}
                               disabled={Boolean(operationLoading) || worktree.locked || worktree.bare || worktree === worktrees[0]}
                             >
@@ -1164,69 +1198,79 @@ export function WorkspaceGitPanel({
                           ) : null}
                         </div>
                       </div>
+                      <p className="git-path mt-0.5 pl-5 font-mono text-[11px] text-muted-foreground">{worktree.path}</p>
                     </div>
                   );
                 })}
               </div>
-              <details className="git-worktree-form" data-testid="workspace-git-create-worktree"><summary><Plus className="h-3.5 w-3.5" />{t('workspace.git.actions.addWorktree')}</summary>
-              <div className="git-segments mt-2">
-                {(['new', 'existing'] as const).map((mode) => (
-                  <button
-                    key={mode}
-                    type="button"
-                    className={cn(
-                      'rounded px-2 py-1 text-2xs text-muted-foreground',
-                      worktreeMode === mode && 'text-foreground',
-                    )}
-                    aria-pressed={worktreeMode === mode}
-                    onClick={() => setWorktreeMode(mode)}
-                  >
-                    {mode === 'new' ? t('workspace.git.worktrees.newBranch') : t('workspace.git.worktrees.existingBranch')}
-                  </button>
-                ))}
-              </div>
-              {worktreeMode === 'existing' ? (
-                <Select value={worktreeBranch} onValueChange={setWorktreeBranch}>
-                  <SelectTrigger size="sm" className="mt-2 bg-surface-input text-xs">
-                    <SelectValue placeholder={t('workspace.git.worktrees.selectBranch')} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {branches.map((branch) => (
-                      <SelectItem key={branch.name} value={branch.name}>{branch.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              ) : (
-                <>
-                  <Input
-                    value={worktreeBranch}
-                    onChange={(event) => setWorktreeBranch(event.target.value)}
-                    placeholder={t('workspace.git.branchWorktree.worktreePlaceholder')}
-                    className="mt-2 h-8 bg-surface-input text-xs"
-                  />
-                  <Input
-                    value={worktreeStartPoint}
-                    onChange={(event) => setWorktreeStartPoint(event.target.value)}
-                    placeholder={t('workspace.git.worktrees.startPointPlaceholder')}
-                    className="mt-1.5 h-8 bg-surface-input text-xs"
-                  />
-                </>
-              )}
-              <div className="mt-2 rounded-md border border-black/5 bg-surface-input px-2 py-1.5 text-2xs dark:border-white/10" data-testid="workspace-git-worktree-target">
-                <p className="font-medium text-muted-foreground">{t('workspace.git.worktrees.defaultPath')}</p>
-                <p className="git-path mt-0.5 font-mono text-foreground">
-                  {worktreeTargetPreview || t('workspace.git.worktrees.defaultPathUnavailable')}
-                </p>
-              </div>
-              {worktreeBlockedReason ? (
-                <p className="mt-2 rounded-md border border-amber-500/20 bg-amber-500/10 px-2 py-1.5 text-2xs text-amber-800 dark:text-amber-300">
-                  {worktreeBlockedReason}
-                </p>
-              ) : null}
-              <Button type="button" size="sm" className="mt-2 h-7 w-full text-xs" onClick={addWorktree} disabled={!canAddWorktree}>
-                {operationLoading === 'worktreeAdd' ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <GitCompareArrows className="mr-1.5 h-3 w-3" />}
-                {t('workspace.git.actions.addWorktree')}
-              </Button>
+              <details className="git-worktree-form group/wtform" data-testid="workspace-git-create-worktree">
+                <summary>
+                  <ChevronRight className="h-3 w-3 text-muted-foreground transition-transform duration-150 group-open/wtform:rotate-90" />
+                  <Plus className="h-3.5 w-3.5 text-muted-foreground" />
+                  <span className="font-medium">{t('workspace.git.actions.addWorktree')}</span>
+                </summary>
+                <div className="mt-2 space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="git-segments git-segments--compact">
+                      {(['new', 'existing'] as const).map((mode) => (
+                        <button
+                          key={mode}
+                          type="button"
+                          className={cn(
+                            'rounded px-2 py-0.5 text-2xs text-muted-foreground',
+                            worktreeMode === mode && 'text-foreground',
+                          )}
+                          aria-pressed={worktreeMode === mode}
+                          onClick={() => setWorktreeMode(mode)}
+                        >
+                          {mode === 'new' ? t('workspace.git.worktrees.newBranch') : t('workspace.git.worktrees.existingBranch')}
+                        </button>
+                      ))}
+                    </div>
+                    <Button type="button" size="sm" className="h-7 px-2.5 text-2xs" onClick={addWorktree} disabled={!canAddWorktree}>
+                      {operationLoading === 'worktreeAdd' ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <GitCompareArrows className="mr-1.5 h-3 w-3" />}
+                      {t('workspace.git.actions.addWorktree')}
+                    </Button>
+                  </div>
+                  {worktreeMode === 'existing' ? (
+                    <Select value={worktreeBranch} onValueChange={setWorktreeBranch}>
+                      <SelectTrigger size="sm" className="git-field h-7 text-xs">
+                        <SelectValue placeholder={t('workspace.git.worktrees.selectBranch')} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {branches.map((branch) => (
+                          <SelectItem key={branch.name} value={branch.name}>{branch.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  ) : (
+                    <div className="grid gap-1.5 sm:grid-cols-2">
+                      <Input
+                        value={worktreeBranch}
+                        onChange={(event) => setWorktreeBranch(event.target.value)}
+                        placeholder={t('workspace.git.branchWorktree.worktreePlaceholder')}
+                        className="git-field h-7 font-mono text-xs"
+                      />
+                      <Input
+                        value={worktreeStartPoint}
+                        onChange={(event) => setWorktreeStartPoint(event.target.value)}
+                        placeholder={t('workspace.git.worktrees.startPointPlaceholder')}
+                        className="git-field h-7 font-mono text-xs"
+                      />
+                    </div>
+                  )}
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 rounded-md border border-border/60 bg-black/[0.02] px-2.5 py-1.5 text-2xs dark:bg-white/[0.03]" data-testid="workspace-git-worktree-target">
+                    <span className="shrink-0 text-muted-foreground">{t('workspace.git.worktrees.defaultPath')}</span>
+                    <span className="git-path min-w-0 flex-1 font-mono text-foreground">
+                      {worktreeTargetPreview || t('workspace.git.worktrees.defaultPathUnavailable')}
+                    </span>
+                  </div>
+                  {worktreeBlockedReason ? (
+                    <p className="rounded-md border border-amber-500/20 bg-amber-500/10 px-2.5 py-1.5 text-2xs text-amber-800 dark:text-amber-300">
+                      {worktreeBlockedReason}
+                    </p>
+                  ) : null}
+                </div>
               </details>
             </section>
           ) : null}
@@ -1258,15 +1302,31 @@ export function WorkspaceGitPanel({
           ) : null}
 
           {activeToolPanel === 'branch' ? (
-            <section className="min-w-0 rounded-md border border-black/10 bg-background p-2 dark:border-white/10">
-              <PanelTitle icon={<GitBranch className="h-3.5 w-3.5" />} title={t('workspace.git.branch.title')} />
-              <div className="mt-2 rounded-md border border-black/5 bg-surface-input p-2 dark:border-white/10">
-                <p className="text-2xs font-medium uppercase tracking-normal text-muted-foreground">
+            <section className="min-w-0 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <PanelTitle icon={<GitBranch className="h-3.5 w-3.5" />} title={t('workspace.git.branch.title')} />
+                <div className="flex items-center gap-1">
+                  <Button type="button" variant="ghost" size="sm" className="h-6 border border-border/60 px-2 text-2xs" onClick={fetchRepository} disabled={operationLoading === 'fetch'}>
+                    {operationLoading === 'fetch' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <RefreshCw className="mr-1 h-3 w-3" />}
+                    {t('workspace.git.actions.fetch')}
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" className="h-6 border border-border/60 px-2 text-2xs" onClick={pullRepository} disabled={operationLoading === 'pull'}>
+                    {operationLoading === 'pull' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Download className="mr-1 h-3 w-3" />}
+                    {t('workspace.git.actions.pull')}
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" className="h-6 border border-border/60 px-2 text-2xs" onClick={pushRepository} disabled={operationLoading === 'push'}>
+                    {operationLoading === 'push' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Upload className="mr-1 h-3 w-3" />}
+                    {t('workspace.git.actions.push')}
+                  </Button>
+                </div>
+              </div>
+              <div className="space-y-1">
+                <p className="text-[11px] font-medium text-muted-foreground">
                   {t('workspace.git.branch.checkoutTitle')}
                 </p>
-                <div className="mt-1.5 flex min-w-0 gap-2">
+                <div className="flex min-w-0 gap-1.5">
                   <Select value={checkoutBranchName} onValueChange={setCheckoutBranchName}>
-                    <SelectTrigger size="sm" aria-label={t('workspace.git.branch.checkoutSelect')} className="min-w-0 flex-1 bg-background text-xs dark:bg-white/5">
+                    <SelectTrigger size="sm" aria-label={t('workspace.git.branch.checkoutSelect')} className="git-field h-7 min-w-0 flex-1 text-xs">
                       <SelectValue placeholder={t('workspace.git.branch.checkoutSelect')} />
                     </SelectTrigger>
                     <SelectContent>
@@ -1280,7 +1340,7 @@ export function WorkspaceGitPanel({
                   <Button
                     type="button"
                     size="sm"
-                    className="h-8 shrink-0 text-xs"
+                    className="h-7 shrink-0 px-2.5 text-xs"
                     onClick={checkoutSelectedBranch}
                     disabled={!checkoutBranchName.trim() || operationLoading === 'checkoutBranch'}
                   >
@@ -1289,65 +1349,55 @@ export function WorkspaceGitPanel({
                   </Button>
                 </div>
               </div>
-              <div className="mt-2 grid grid-cols-3 gap-1.5">
-                <Button type="button" variant="outline" size="sm" className="h-7 bg-surface-input text-xs" onClick={fetchRepository} disabled={operationLoading === 'fetch'}>
-                  {operationLoading === 'fetch' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <RefreshCw className="mr-1 h-3 w-3" />}
-                  {t('workspace.git.actions.fetch')}
-                </Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 bg-surface-input text-xs" onClick={pullRepository} disabled={operationLoading === 'pull'}>
-                  {operationLoading === 'pull' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Download className="mr-1 h-3 w-3" />}
-                  {t('workspace.git.actions.pull')}
-                </Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 bg-surface-input text-xs" onClick={pushRepository} disabled={operationLoading === 'push'}>
-                  {operationLoading === 'push' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <Upload className="mr-1 h-3 w-3" />}
-                  {t('workspace.git.actions.push')}
-                </Button>
-              </div>
-              <div className="mt-2 rounded-md border border-black/5 bg-surface-input p-2 dark:border-white/10">
-                <p className="text-2xs font-medium uppercase tracking-normal text-muted-foreground">
+              <div className="space-y-1 border-t border-border/60 pt-2">
+                <p className="text-[11px] font-medium text-muted-foreground">
                   {t('workspace.git.branch.createTitle')}
                 </p>
-              <Input
-                value={branchName}
-                onChange={(event) => setBranchName(event.target.value)}
-                placeholder={t('workspace.git.branchWorktree.branchPlaceholder')}
-                  className="mt-1.5 h-8 bg-background text-xs dark:bg-white/5"
-              />
-              <Button type="button" variant="outline" size="sm" className="mt-2 h-7 w-full bg-surface-input text-xs" onClick={createBranch} disabled={!branchName.trim() || operationLoading === 'branch'}>
-                {t('workspace.git.actions.createBranch')}
-              </Button>
+                <div className="flex min-w-0 gap-1.5">
+                  <Input
+                    value={branchName}
+                    onChange={(event) => setBranchName(event.target.value)}
+                    placeholder={t('workspace.git.branchWorktree.branchPlaceholder')}
+                    className="git-field h-7 min-w-0 flex-1 font-mono text-xs"
+                  />
+                  <Button type="button" variant="outline" size="sm" className="h-7 shrink-0 px-2.5 text-xs" onClick={createBranch} disabled={!branchName.trim() || operationLoading === 'branch'}>
+                    {t('workspace.git.actions.createBranch')}
+                  </Button>
+                </div>
               </div>
             </section>
           ) : null}
 
           {activeToolPanel === 'integrate' ? (
-            <section className="min-w-0 rounded-md border border-black/10 bg-background p-2 dark:border-white/10" data-testid="workspace-git-integrate-panel">
-              <PanelTitle icon={<GitMerge className="h-3.5 w-3.5" />} title={t('workspace.git.integrate.title')} />
-              <p className="mt-1 text-2xs text-muted-foreground">{t('workspace.git.integrate.help')}</p>
-              <Select value={integrationRef} onValueChange={setIntegrationRef}>
-                <SelectTrigger size="sm" aria-label={t('workspace.git.integrate.refLabel')} className="mt-2 bg-surface-input text-xs">
-                  <SelectValue placeholder={t('workspace.git.integrate.refPlaceholder')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {branches.filter((branch) => !branch.current).map((branch) => (
-                    <SelectItem key={branch.name} value={branch.name}>{branch.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <div className="mt-2 grid grid-cols-2 gap-1.5">
-                <Button type="button" variant="outline" size="sm" className="h-7 bg-surface-input text-xs" onClick={mergeBranch} disabled={!integrationRef || operationLoading === 'merge'}>
+            <section className="min-w-0 space-y-2" data-testid="workspace-git-integrate-panel">
+              <div>
+                <PanelTitle icon={<GitMerge className="h-3.5 w-3.5" />} title={t('workspace.git.integrate.title')} />
+                <p className="mt-0.5 text-2xs text-muted-foreground">{t('workspace.git.integrate.help')}</p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Select value={integrationRef} onValueChange={setIntegrationRef}>
+                  <SelectTrigger size="sm" aria-label={t('workspace.git.integrate.refLabel')} className="git-field h-7 min-w-[140px] flex-1 text-xs">
+                    <SelectValue placeholder={t('workspace.git.integrate.refPlaceholder')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {branches.filter((branch) => !branch.current).map((branch) => (
+                      <SelectItem key={branch.name} value={branch.name}>{branch.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={mergeBranch} disabled={!integrationRef || operationLoading === 'merge'}>
                   {operationLoading === 'merge' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <GitMerge className="mr-1 h-3 w-3" />}
                   {t('workspace.git.actions.merge')}
                 </Button>
-                <Button type="button" variant="outline" size="sm" className="h-7 bg-surface-input text-xs" onClick={rebaseBranch} disabled={!integrationRef || operationLoading === 'rebase'}>
+                <Button type="button" variant="outline" size="sm" className="h-7 px-2.5 text-xs" onClick={rebaseBranch} disabled={!integrationRef || operationLoading === 'rebase'}>
                   {operationLoading === 'rebase' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : <GitCompareArrows className="mr-1 h-3 w-3" />}
                   {t('workspace.git.actions.rebase')}
                 </Button>
               </div>
-              <div className="mt-2 border-t border-black/5 pt-2 dark:border-white/10">
+              <div className="border-t border-border/60 pt-2">
                 <div className="flex items-center gap-1.5">
                   <Select value={resetMode} onValueChange={(value) => setResetMode(value as typeof resetMode)}>
-                    <SelectTrigger size="sm" aria-label={t('workspace.git.integrate.resetMode')} className="bg-surface-input text-xs">
+                    <SelectTrigger size="sm" aria-label={t('workspace.git.integrate.resetMode')} className="git-field h-7 w-28 text-xs">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1356,35 +1406,37 @@ export function WorkspaceGitPanel({
                       <SelectItem value="hard">hard</SelectItem>
                     </SelectContent>
                   </Select>
-                  <Button type="button" variant="destructive" size="sm" className="h-7 flex-1 text-xs" onClick={resetBranch} disabled={operationLoading === 'reset'}>
+                  <Button type="button" variant="destructive" size="sm" className="h-7 px-3 text-xs" onClick={resetBranch} disabled={operationLoading === 'reset'}>
                     {operationLoading === 'reset' ? <Loader2 className="mr-1 h-3 w-3 animate-spin" /> : null}
                     {t('workspace.git.actions.reset')}
                   </Button>
+                  <span className="min-w-0 flex-1 truncate text-2xs text-muted-foreground" title={t('workspace.git.integrate.resetHelp')}>
+                    {t('workspace.git.integrate.resetHelp')}
+                  </span>
                 </div>
-                <p className="mt-1 text-2xs text-muted-foreground">{t('workspace.git.integrate.resetHelp')}</p>
               </div>
             </section>
           ) : null}
 
           {activeToolPanel === 'stash' ? (
-            <section className="min-w-0 rounded-md border border-black/10 bg-background p-2 dark:border-white/10" data-testid="workspace-git-stash-panel">
+            <section className="min-w-0 space-y-2" data-testid="workspace-git-stash-panel">
               <div className="flex items-center justify-between gap-2">
                 <PanelTitle icon={<Archive className="h-3.5 w-3.5" />} title={t('workspace.git.stash.title')} />
-                <Badge variant="outline" className="text-2xs">
+                <span className="font-mono text-2xs tabular-nums text-muted-foreground">
                   {t('workspace.git.stash.count', { count: stashes.length })}
-                </Badge>
+                </span>
               </div>
-              <div className="mt-2 max-h-24 space-y-1 overflow-y-auto rounded-md border border-black/5 bg-surface-input p-1 dark:border-white/10">
+              <div className="max-h-24 divide-y divide-border/50 overflow-y-auto rounded-lg border border-border/60 bg-black/[0.015] dark:bg-white/[0.025]">
                 {stashes.length === 0 ? (
-                  <p className="px-1 py-1 text-2xs text-muted-foreground">{t('workspace.git.stash.empty')}</p>
+                  <p className="px-2.5 py-2 text-2xs text-muted-foreground">{t('workspace.git.stash.empty')}</p>
                 ) : stashes.map((stash) => (
-                  <div key={stash.selector} className="rounded bg-background px-2 py-1 dark:bg-white/5">
+                  <div key={stash.selector} className="px-2.5 py-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="min-w-[140px] flex-1">
-                        <p className="truncate text-2xs font-medium text-foreground">{stash.message}</p>
+                        <p className="truncate text-xs font-medium text-foreground">{stash.message}</p>
                         <p className="truncate font-mono text-2xs text-muted-foreground">
                           {stash.selector}
-                          {stash.branch ? ` - ${stash.branch}` : ''}
+                          {stash.branch ? ` · ${stash.branch}` : ''}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
@@ -1417,104 +1469,178 @@ export function WorkspaceGitPanel({
                   </div>
                 ))}
               </div>
-              <div className="mt-2 rounded-md border border-black/5 bg-surface-input p-2 dark:border-white/10">
-                <Input
-                  value={stashMessage}
-                  onChange={(event) => setStashMessage(event.target.value)}
-                  placeholder={t('workspace.git.stash.messagePlaceholder')}
-                  className="h-8 bg-background text-xs dark:bg-white/5"
-                />
-                <div className="mt-2 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="text-2xs font-medium text-foreground">{t('workspace.git.stash.includeUntrackedLabel')}</p>
-                    <p className="truncate text-2xs text-muted-foreground">{t('workspace.git.stash.includeUntrackedHelp')}</p>
-                  </div>
+              <Input
+                value={stashMessage}
+                onChange={(event) => setStashMessage(event.target.value)}
+                placeholder={t('workspace.git.stash.messagePlaceholder')}
+                className="git-field h-7 text-xs"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <label className="inline-flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground" title={t('workspace.git.stash.includeUntrackedHelp')}>
                   <Switch
                     checked={stashIncludeUntracked}
                     onCheckedChange={setStashIncludeUntracked}
                     aria-label={t('workspace.git.stash.includeUntrackedLabel')}
                   />
-                </div>
+                  <span className="truncate text-foreground">{t('workspace.git.stash.includeUntrackedLabel')}</span>
+                </label>
+                <Button type="button" size="sm" className="h-7 px-3 text-xs" onClick={stashChanges} disabled={!canStashChanges}>
+                  {operationLoading === 'stashPush' ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <Archive className="mr-1.5 h-3 w-3" />}
+                  {t('workspace.git.actions.stashPush')}
+                </Button>
               </div>
-              <Button type="button" size="sm" className="mt-2 h-7 w-full text-xs" onClick={stashChanges} disabled={!canStashChanges}>
-                {operationLoading === 'stashPush' ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <Archive className="mr-1.5 h-3 w-3" />}
-                {t('workspace.git.actions.stashPush')}
-              </Button>
             </section>
           ) : null}
 
           {activeToolPanel === 'github' ? (
-            <section className="min-w-0 rounded-md border border-black/10 bg-background p-2 dark:border-white/10">
-              <PanelTitle icon={<GitPullRequest className="h-3.5 w-3.5" />} title={t('workspace.git.github.title')} />
+            <section className="min-w-0 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <PanelTitle icon={<GitPullRequest className="h-3.5 w-3.5" />} title={t('workspace.git.github.title')} />
+                {githubRepo ? (
+                  <span className="truncate font-mono text-2xs text-muted-foreground">
+                    {githubRepo.owner}/{githubRepo.name}
+                  </span>
+                ) : null}
+              </div>
               {!githubAuth?.authenticated ? (
-                <p className="mt-2 rounded-md bg-surface-input p-2 text-2xs text-muted-foreground">
+                <p className="rounded-lg border border-border/60 bg-black/[0.02] px-2.5 py-2 text-2xs text-muted-foreground dark:bg-white/[0.03]">
                   {t('workspace.git.github.notAuthenticated')}
                 </p>
               ) : (
-                <div className="mt-2 max-h-16 space-y-1 overflow-y-auto">
-                  {pullRequests.length === 0 ? (
-                    <p className="text-2xs text-muted-foreground">{t('workspace.git.github.noPrs')}</p>
-                  ) : pullRequests.map((pr) => (
-                    <div key={pr.number} className="rounded bg-surface-input px-2 py-1 text-2xs text-foreground">
-                      <p className="truncate">#{pr.number} {pr.title}</p>
-                      <p className="truncate text-muted-foreground">
-                        {t('workspace.git.github.prRefs', {
-                          head: pr.headRefName || t('workspace.git.metrics.unknown'),
-                          base: pr.baseRefName || t('workspace.git.metrics.unknown'),
-                        })}
-                      </p>
+                <div className="overflow-hidden rounded-lg border border-border/60 bg-black/[0.015] dark:bg-white/[0.025]">
+                  <div className="max-h-24 divide-y divide-border/50 overflow-y-auto">
+                    {pullRequests.length === 0 ? (
+                      <p className="px-2.5 py-2 text-2xs text-muted-foreground">{t('workspace.git.github.noPrs')}</p>
+                    ) : pullRequests.map((pr) => {
+                      const normalizedPr = workspaceSessionPullRequestFromSummary(pr);
+                      const prState = normalizedPr?.state ?? 'open';
+                      const prContent = (
+                        <>
+                          <GitPullRequest className="mt-0.5 h-3.5 w-3.5 shrink-0 git-pr-glyph" data-pr-state={prState} aria-hidden="true" />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <span className="shrink-0 font-mono text-2xs text-muted-foreground">#{pr.number}</span>
+                              <span className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">{pr.title}</span>
+                              <span className="git-pr-pill shrink-0" data-pr-state={prState}>
+                                {t(`sidebar.pullRequestState.${prState}`, prState)}
+                              </span>
+                            </div>
+                            <p className="mt-0.5 truncate font-mono text-[11px] text-muted-foreground">
+                              {t('workspace.git.github.prRefs', {
+                                head: pr.headRefName || t('workspace.git.metrics.unknown'),
+                                base: pr.baseRefName || t('workspace.git.metrics.unknown'),
+                              })}
+                            </p>
+                          </div>
+                          {pr.url ? <ExternalLink className="mt-0.5 h-3 w-3 shrink-0 text-muted-foreground/60" aria-hidden="true" /> : null}
+                        </>
+                      );
+                      return pr.url ? (
+                        <a
+                          key={pr.number}
+                          href={pr.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="flex items-start gap-2 px-2.5 py-1.5 transition-colors hover:bg-black/[0.035] dark:hover:bg-white/[0.05]"
+                        >
+                          {prContent}
+                        </a>
+                      ) : (
+                        <div key={pr.number} className="flex items-start gap-2 px-2.5 py-1.5">
+                          {prContent}
+                        </div>
+                      );
+                    })}
+                  </div>
+                  <details className="group/issues border-t border-border/60" data-testid="workspace-git-issues">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 text-xs font-medium text-foreground hover:bg-black/[0.03] dark:hover:bg-white/[0.04]">
+                      <span className="flex min-w-0 items-center gap-1.5">
+                        <ChevronRight className="h-3 w-3 shrink-0 text-muted-foreground transition-transform duration-150 group-open/issues:rotate-90" aria-hidden="true" />
+                        <CircleDot className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                        <span className="truncate">{t('workspace.git.issues.title')}</span>
+                      </span>
+                      <span className="font-mono text-2xs tabular-nums text-muted-foreground">{issues.length}</span>
+                    </summary>
+                    <div className="max-h-36 divide-y divide-border/40 overflow-y-auto border-t border-border/50">
+                      {issuesLoading ? <p className="px-2.5 py-2 text-2xs text-muted-foreground">{t('workspace.git.issues.loading')}</p> : null}
+                      {!issuesLoading && issuesError ? <p className="px-2.5 py-2 text-2xs text-muted-foreground">{t('workspace.git.issues.loadFailed')}</p> : null}
+                      {!issuesLoading && !issuesError && issues.length === 0 ? <p className="px-2.5 py-2 text-2xs text-muted-foreground">{t('workspace.git.issues.empty')}</p> : null}
+                      {!issuesLoading && !issuesError ? issues.map((issue) => (
+                        <a
+                          key={issue.number}
+                          data-testid="workspace-git-issue"
+                          href={issue.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={t('workspace.git.issues.openIssue', { number: issue.number, title: issue.title })}
+                          className="git-issue-link flex min-w-0 items-center gap-2 px-2.5 py-1.5 text-xs text-foreground hover:bg-black/[0.035] dark:hover:bg-white/[0.05]"
+                        >
+                          <span className="shrink-0 font-mono text-2xs tabular-nums text-muted-foreground">#{issue.number}</span>
+                          <span className="min-w-0 flex-1 truncate">{issue.title}</span>
+                          {issue.labels?.slice(0, 2).map((label) => (
+                            <span key={label} className="shrink-0 rounded border border-border/70 bg-background/70 px-1.5 py-0 text-[10px] leading-4 text-muted-foreground dark:bg-white/[0.04]">
+                              {label}
+                            </span>
+                          ))}
+                          <span className="shrink-0 text-2xs text-muted-foreground">{t(issue.state.toUpperCase() === 'CLOSED' ? 'workspace.git.issues.closed' : 'workspace.git.issues.open')}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+                        </a>
+                      )) : null}
                     </div>
-                  ))}
+                  </details>
                 </div>
               )}
-              <Input
-                value={prTitle}
-                onChange={(event) => setPrTitle(event.target.value)}
-                placeholder={t('workspace.git.github.titlePlaceholder')}
-                className="mt-2 h-8 bg-surface-input text-xs"
-                disabled={!githubAuth?.authenticated}
-              />
-              <Textarea
-                value={prBody}
-                onChange={(event) => setPrBody(event.target.value)}
-                placeholder={t('workspace.git.github.bodyPlaceholder')}
-                className="mt-1.5 h-12 resize-none bg-surface-input text-xs"
-                disabled={!githubAuth?.authenticated}
-              />
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
-                <Input
-                  value={prBase}
-                  onChange={(event) => setPrBase(event.target.value)}
-                  placeholder={t('workspace.git.github.basePlaceholder')}
-                  aria-label={t('workspace.git.github.baseLabel')}
-                  className="h-8 bg-surface-input text-xs"
-                  disabled={!githubAuth?.authenticated}
-                />
-                <Input
-                  value={prHead}
-                  onChange={(event) => setPrHead(event.target.value)}
-                  placeholder={t('workspace.git.github.headPlaceholder')}
-                  aria-label={t('workspace.git.github.headLabel')}
-                  className="h-8 bg-surface-input text-xs"
-                  disabled={!githubAuth?.authenticated}
-                />
-              </div>
-              <div className="mt-2 flex items-center justify-between gap-2 rounded-md border border-black/5 bg-surface-input px-2 py-1.5 dark:border-white/10">
-                <div className="min-w-0">
-                  <p className="text-2xs font-medium text-foreground">{t('workspace.git.github.draftLabel')}</p>
-                  <p className="truncate text-2xs text-muted-foreground">{t('workspace.git.github.draftHelp')}</p>
+
+              <div className="space-y-1.5 border-t border-border/60 pt-2">
+                <div className="grid grid-cols-[minmax(0,0.85fr)_auto_minmax(0,1.15fr)] items-center gap-1.5">
+                  <Input
+                    value={prBase}
+                    onChange={(event) => setPrBase(event.target.value)}
+                    placeholder={t('workspace.git.github.basePlaceholder')}
+                    aria-label={t('workspace.git.github.baseLabel')}
+                    className="git-field h-7 font-mono text-2xs"
+                    disabled={!githubAuth?.authenticated}
+                  />
+                  <span className="text-2xs text-muted-foreground" aria-hidden="true">←</span>
+                  <Input
+                    value={prHead}
+                    onChange={(event) => setPrHead(event.target.value)}
+                    placeholder={t('workspace.git.github.headPlaceholder')}
+                    aria-label={t('workspace.git.github.headLabel')}
+                    className="git-field h-7 font-mono text-2xs"
+                    disabled={!githubAuth?.authenticated}
+                  />
                 </div>
-                <Switch
-                  checked={prDraft}
-                  onCheckedChange={setPrDraft}
-                  aria-label={t('workspace.git.github.draftLabel')}
+                <Input
+                  value={prTitle}
+                  onChange={(event) => setPrTitle(event.target.value)}
+                  placeholder={t('workspace.git.github.titlePlaceholder')}
+                  className="git-field h-7 text-xs"
                   disabled={!githubAuth?.authenticated}
                 />
+                <Textarea
+                  value={prBody}
+                  onChange={(event) => setPrBody(event.target.value)}
+                  placeholder={t('workspace.git.github.bodyPlaceholder')}
+                  className="git-field min-h-[46px] h-12 resize-none py-1.5 text-xs"
+                  disabled={!githubAuth?.authenticated}
+                />
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <label className="inline-flex min-w-0 cursor-pointer items-center gap-2 text-xs text-muted-foreground" title={t('workspace.git.github.draftHelp')}>
+                    <Switch
+                      checked={prDraft}
+                      onCheckedChange={setPrDraft}
+                      aria-label={t('workspace.git.github.draftLabel')}
+                      disabled={!githubAuth?.authenticated}
+                    />
+                    <span className="truncate text-foreground">{t('workspace.git.github.draftLabel')}</span>
+                  </label>
+                  <Button type="button" size="sm" className="h-7 shrink-0 px-3 text-xs" onClick={createPr} disabled={!canCreatePr}>
+                    {operationLoading === 'prCreate' ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <GitPullRequestCreate className="mr-1.5 h-3 w-3" />}
+                    {t('workspace.git.actions.createPr')}
+                  </Button>
+                </div>
               </div>
-              <Button type="button" variant="outline" size="sm" className="mt-2 h-7 w-full bg-surface-input text-xs" onClick={createPr} disabled={!canCreatePr}>
-                {operationLoading === 'prCreate' ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <GitPullRequestCreate className="mr-1.5 h-3 w-3" />}
-                {t('workspace.git.actions.createPr')}
-              </Button>
             </section>
           ) : null}
             </div>

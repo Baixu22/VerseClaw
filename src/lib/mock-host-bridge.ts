@@ -25,11 +25,13 @@
 
 import type { HostRequest } from '@shared/host-api/types';
 import { OPENCLAW_GATEWAY_PORT } from '@shared/gateway-endpoint';
+import type { GithubPrSummary } from '@shared/types/git';
 import type { WorkspaceProfile } from '@shared/types/workspace';
 import type { TaskId, WorkspaceId } from '@shared/types/identity-scope';
 import { systemProjectOwnerKey, type SystemPortfolio, type SystemProjectSnapshot } from '@shared/types/system-portfolio';
 import type { SystemControlChange, SystemControlState } from '@shared/types/system-control';
 import { emitMockAbort, runMockScript, type MockScenario } from './mock-run-script';
+import { workspaceSessionPullRequestFromSummary } from './session-pull-request';
 
 /** Shape of the staged-file payload the composer sends. */
 type StageBufferPayload = {
@@ -142,6 +144,7 @@ const sessionFolderAssignments: Record<string, string> = {
  * thread; `idle-scratch` forked from `main` drives it in the unfiled area.
  */
 const SESSION_NOW = Date.now();
+let mockWorktreeAutoCleanupAfterDays: 0 | 7 | 14 | 30 | 60 = 0;
 const DEMO_SESSIONS = [
   { key: 'agent:main:main', displayName: '主会话', updatedAt: SESSION_NOW, status: 'active' },
   { key: 'agent:main:audit-regression', displayName: '审计回归验证', updatedAt: SESSION_NOW - 60_000, status: 'active' },
@@ -174,26 +177,86 @@ function richSessionsRequested(): boolean {
 
 /** Keys archived through the sidebar; `sessions.restore` brings them back. */
 const archivedSessionKeys = new Set<string>();
+const mockCreatedSessions: Array<{ key: string; displayName: string; updatedAt: number; status: string }> = [];
+const mockCreatedWorkspaces: Array<Record<string, unknown>> = [];
+let mockActiveWorkspaceId = 'ws-mock-demo';
+let mockPrimaryActiveSessionKey = 'agent:main:main';
+const mockExtraCoordinatorBindings: Record<string, Record<string, unknown>> = {};
 
 /** Every session this workspace owns, before archive filtering. */
 function workspaceSessions() {
-  return richSessionsRequested() ? [...DEMO_SESSIONS, ...RICH_SESSIONS] : DEMO_SESSIONS;
+  const base = richSessionsRequested() ? [...DEMO_SESSIONS, ...RICH_SESSIONS] : DEMO_SESSIONS;
+  return [...mockCreatedSessions, ...base];
 }
 
 /** The workspace snapshot is derived per call so folder mutations are visible. */
 function currentWorkspace() {
+  const worktreeMode = stickyMockParam('git') === 'worktree';
   return {
     id: 'ws-mock-demo',
     name: 'mock-workspace',
     rootPath: 'C:\\mock\\workspace',
     agentId: 'agent-mock',
-    activeSessionKey: 'agent:main:main',
+    activeSessionKey: mockPrimaryActiveSessionKey,
     permissionMode: 'fullAccess',
     createdAt: NOW,
     updatedAt: NOW,
     lastOpenedAt: NOW,
     state: 'active',
-    sessionStates: Object.fromEntries(workspaceSessions().map((session) => [session.key, {}])),
+    coordinatorBindings: {
+      'agent:main:main': {
+        schemaVersion: 1,
+        workspaceId: 'ws-mock-demo',
+        agentId: 'agent-mock',
+        sessionKey: 'agent:main:main',
+        sessionGeneration: null,
+        taskLedgerReferences: [],
+        environment: {
+          kind: 'managed-worktree',
+          canonicalRoot: 'C:\\mock\\workspace',
+          backend: 'git',
+          branch: 'codex/ui-polish',
+          detachedHead: false,
+          setupProfile: null,
+        },
+        archiveRestorePolicy: 'restore',
+        state: 'active',
+        bindingRevision: 1,
+        invalidationReason: null,
+        createdAt: new Date(NOW).toISOString(),
+        updatedAt: new Date(NOW).toISOString(),
+      },
+      ...(worktreeMode ? {
+        'agent:main:audit-regression': {
+          schemaVersion: 1,
+          workspaceId: 'ws-mock-demo',
+          agentId: 'agent-mock',
+          sessionKey: 'agent:main:audit-regression',
+          sessionGeneration: null,
+          taskLedgerReferences: [],
+          environment: {
+            kind: 'managed-worktree',
+            canonicalRoot: 'C:\\mock\\workspace',
+            backend: 'git',
+            branch: 'codex/ui-polish',
+            detachedHead: false,
+            setupProfile: null,
+          },
+          archiveRestorePolicy: 'restore',
+          state: 'active',
+          bindingRevision: 1,
+          invalidationReason: null,
+          createdAt: new Date(NOW).toISOString(),
+          updatedAt: new Date(NOW).toISOString(),
+        },
+      } : {}),
+      ...(mockExtraCoordinatorBindings['ws-mock-demo'] ?? {}),
+    },
+    sessionStates: Object.fromEntries(workspaceSessions().map((session) => {
+      const summary = session.key === 'agent:main:main' ? demoPullRequest() : null;
+      const pullRequest = summary ? workspaceSessionPullRequestFromSummary(summary) : null;
+      return [session.key, pullRequest ? { gitPullRequests: [pullRequest] } : {}];
+    })),
     sessionFolders: workspaceFolders.map((folder) => ({ ...folder })),
     sessionFolderAssignments: { ...sessionFolderAssignments },
   };
@@ -248,11 +311,23 @@ function listedSessions() {
 
 function workspaceSnapshot(extra?: Record<string, unknown>) {
   const workspace = currentWorkspace();
+  const baseProfiles = secondWorkspaceRequested() ? [workspace, secondWorkspace()] : [workspace];
+  const profiles = [
+    ...baseProfiles,
+    ...mockCreatedWorkspaces.map((entry) => ({
+      ...entry,
+      coordinatorBindings: {
+        ...((entry.coordinatorBindings as Record<string, unknown> | undefined) ?? {}),
+        ...(mockExtraCoordinatorBindings[String(entry.id)] ?? {}),
+      },
+    })),
+  ];
+  const activeWorkspace = profiles.find((entry) => entry.id === mockActiveWorkspaceId) ?? workspace;
   return {
     ok: true,
-    profiles: secondWorkspaceRequested() ? [workspace, secondWorkspace()] : [workspace],
-    activeWorkspaceId: workspace.id,
-    activeWorkspace: workspace,
+    profiles,
+    activeWorkspaceId: activeWorkspace.id,
+    activeWorkspace,
     ...(extra ?? {}),
   };
 }
@@ -520,13 +595,17 @@ const DEMO_GIT_CHANGES = [
 
 function demoGitStatus() {
   const conflict = stickyMockParam('incident') === 'conflict';
+  const activeWs = workspaceSnapshot().activeWorkspace as { rootPath?: string } | undefined;
+  const activeRoot = activeWs?.rootPath || DEMO_WORKSPACE.rootPath;
+  const matchedTree = demoWorktrees().find((tree) => tree.path.toLowerCase() === activeRoot.toLowerCase());
+  const branch = matchedTree?.branch || 'codex/ui-polish';
   return {
     isRepository: true,
-    workspaceRoot: DEMO_WORKSPACE.rootPath,
-    repoRoot: DEMO_WORKSPACE.rootPath,
-    branch: 'codex/ui-polish',
+    workspaceRoot: activeRoot,
+    repoRoot: activeRoot,
+    branch,
     detached: false,
-    upstream: 'origin/codex/ui-polish',
+    upstream: `origin/${branch}`,
     ahead: 2,
     behind: 0,
     clean: false,
@@ -905,6 +984,21 @@ function activeScenario(): MockScenario {
     : 'full';
 }
 
+function demoPullRequest(): GithubPrSummary | null {
+  const scenario = stickyMockParam('pr')?.trim().toLowerCase();
+  if (!scenario || !['draft', 'open', 'closed', 'merged'].includes(scenario)) return null;
+  return {
+    number: 42,
+    title: 'Track Git review through the session lifecycle',
+    state: scenario === 'draft' || scenario === 'open' ? 'OPEN' : scenario.toUpperCase(),
+    isDraft: scenario === 'draft',
+    headRefName: 'codex/ui-polish',
+    baseRefName: 'main',
+    url: 'https://github.com/example/clawx/pull/42',
+    updatedAt: '2026-12-02T09:00:00.000Z',
+  };
+}
+
 /**
  * `?slowStartup=<ms>` stalls the first `chat.history` RPC. Useful for holding
  * history-dependent loading states open long enough to inspect. Note that the
@@ -981,13 +1075,136 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
     devModeUnlocked: true,
     theme: 'dark',
     language: 'zh-CN',
+    worktreeAutoCleanupAfterDays: mockWorktreeAutoCleanupAfterDays,
   }),
   'settings.get': () => ({}),
-  'settings.set': () => ({ ok: true }),
+  'settings.set': (req) => {
+    const payload = (req.payload ?? {}) as { key?: string; value?: unknown };
+    if (payload.key === 'worktreeAutoCleanupAfterDays' && [0, 7, 14, 30, 60].includes(Number(payload.value)))
+      mockWorktreeAutoCleanupAfterDays = Number(payload.value) as typeof mockWorktreeAutoCleanupAfterDays;
+    return { ok: true, success: true };
+  },
 
   'workspaces.getActive': () => workspaceSnapshot(),
   'workspaces.list': () => workspaceSnapshot(),
-  'workspaces.switch': () => ({ success: true, ...workspaceSnapshot() }),
+  'workspaces.switch': (req) => {
+    const payload = (req.payload ?? {}) as { id?: string };
+    if (payload.id) mockActiveWorkspaceId = payload.id;
+    return { success: true, ...workspaceSnapshot() };
+  },
+  'workspaces.create': (req) => {
+    const payload = (req.payload ?? {}) as {
+      activate?: boolean;
+      name?: string;
+      rootPath?: string;
+      agentId?: string;
+      selectedAgentId?: string;
+      activeSessionKey?: string;
+    };
+    const id = `ws-mock-${mockCreatedWorkspaces.length + 2}`;
+    const sessionKey = payload.activeSessionKey || `agent:main:session-${Date.now()}`;
+    const rootPath = payload.rootPath || DEMO_WORKSPACE.rootPath;
+    const matchedTree = demoWorktrees().find((tree) => tree.path.toLowerCase() === rootPath.toLowerCase());
+    const created = {
+      id,
+      name: payload.name || matchedTree?.branch || 'worktree',
+      rootPath,
+      agentId: payload.agentId || 'agent-mock',
+      selectedAgentId: payload.selectedAgentId || payload.agentId || 'agent-mock',
+      activeSessionKey: sessionKey,
+      permissionMode: 'fullAccess',
+      createdAt: Date.now(),
+      updatedAt: Date.now(),
+      lastOpenedAt: Date.now(),
+      state: {},
+      sessionStates: { [sessionKey]: {} },
+      sessionFolders: [],
+      sessionFolderAssignments: {},
+      coordinatorBindings: {},
+    };
+    mockCreatedWorkspaces.push(created);
+    if (!mockCreatedSessions.some((entry) => entry.key === sessionKey)) {
+      mockCreatedSessions.unshift({
+        key: sessionKey,
+        displayName: `新会话 (${matchedTree?.branch || created.name})`,
+        updatedAt: Date.now(),
+        status: 'active',
+      });
+    }
+    if (payload.activate !== false) mockActiveWorkspaceId = id;
+    return { success: true, createdWorkspace: created, ...workspaceSnapshot() };
+  },
+  'workspaces.update': (req) => {
+    const payload = (req.payload ?? {}) as { id?: string; activeSessionKey?: string; sessionKey?: string };
+    const nextSessionKey = payload.activeSessionKey || payload.sessionKey;
+    if (payload.id === 'ws-mock-demo' && nextSessionKey) {
+      mockPrimaryActiveSessionKey = nextSessionKey;
+    } else if (payload.id) {
+      const target = mockCreatedWorkspaces.find((entry) => entry.id === payload.id);
+      if (target && nextSessionKey) {
+        target.activeSessionKey = nextSessionKey;
+        target.sessionStates = { ...((target.sessionStates as Record<string, unknown>) ?? {}), [nextSessionKey]: {} };
+      }
+    }
+    if (nextSessionKey && !workspaceSessions().some((entry) => entry.key === nextSessionKey)) {
+      mockCreatedSessions.unshift({
+        key: nextSessionKey,
+        displayName: '新工作树会话',
+        updatedAt: Date.now(),
+        status: 'active',
+      });
+    }
+    return { success: true, ...workspaceSnapshot() };
+  },
+  'workspaces.saveState': (req) => {
+    const payload = (req.payload ?? {}) as { id?: string; activeSessionKey?: string };
+    if (payload.id === 'ws-mock-demo' && payload.activeSessionKey) {
+      mockPrimaryActiveSessionKey = payload.activeSessionKey;
+    } else if (payload.id && payload.activeSessionKey) {
+      const target = mockCreatedWorkspaces.find((entry) => entry.id === payload.id);
+      if (target) target.activeSessionKey = payload.activeSessionKey;
+    }
+    return { success: true };
+  },
+  'workspaces.bindCoordinator': (req) => {
+    const payload = (req.payload ?? {}) as {
+      workspaceId?: string;
+      agentId?: string;
+      sessionKey?: string;
+      environment?: { kind?: 'local' | 'managed-worktree'; rootPath?: string; setupProfile?: string | null };
+    };
+    const workspaceId = payload.workspaceId || mockActiveWorkspaceId;
+    const sessionKey = payload.sessionKey || 'agent:main:main';
+    const rootPath = payload.environment?.rootPath || DEMO_WORKSPACE.rootPath;
+    const matchedTree = demoWorktrees().find((tree) => tree.path.toLowerCase() === rootPath.toLowerCase());
+    const binding = {
+      schemaVersion: 1 as const,
+      workspaceId,
+      agentId: payload.agentId || 'agent-mock',
+      sessionKey,
+      sessionGeneration: null,
+      taskLedgerReferences: [],
+      environment: {
+        kind: payload.environment?.kind || 'managed-worktree',
+        canonicalRoot: rootPath,
+        backend: 'git' as const,
+        branch: matchedTree?.branch ?? 'codex/ui-polish',
+        detachedHead: false,
+        setupProfile: payload.environment?.setupProfile ?? null,
+      },
+      archiveRestorePolicy: 'restore' as const,
+      state: 'active' as const,
+      bindingRevision: 1,
+      invalidationReason: null,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    mockExtraCoordinatorBindings[workspaceId] = {
+      ...(mockExtraCoordinatorBindings[workspaceId] ?? {}),
+      [sessionKey]: binding,
+    };
+    return { success: true, binding, recovery: { state: 'ready', reason: null } };
+  },
   'workspaces.portfolio': () => systemPortfolioPreviewEnabled()
     ? systemPortfolioPreview() : ({ scope: 'system', profiles: [] } satisfies SystemPortfolio),
   'workspaces.projectSummary': (req) => {
@@ -1363,6 +1580,62 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
     { accountId: account.id, hasKey: true, keyMasked: 'sk-••••mock' }
   )),
   'git.worktrees': () => ({ success: true, worktrees: demoWorktrees() }),
+  'git.githubAuthStatus': () => ({ success: true, available: true, authenticated: true, user: 'octocat', hosts: ['github.com'] }),
+  'git.githubRepo': () => ({ success: true, repository: { owner: 'example', name: 'clawx', url: 'https://github.com/example/clawx', defaultBranch: 'main' } }),
+  'git.prList': (req) => {
+    const pullRequest = demoPullRequest();
+    const state = (req.payload as { state?: string } | undefined)?.state ?? 'open';
+    const matchesState = state === 'all'
+      || state === 'open' && pullRequest?.state === 'OPEN'
+      || state === 'merged' && pullRequest?.state === 'MERGED'
+      || state === 'closed' && pullRequest?.state === 'CLOSED';
+    return { success: true, pullRequests: pullRequest && matchesState ? [pullRequest] : [] };
+  },
+  'git.issueList': () => ({ success: true, issues: [
+    { number: 17, title: 'Keep worktree review linked to its session', state: 'OPEN', author: 'octocat', url: 'https://github.com/example/clawx/issues/17', labels: ['enhancement'], updatedAt: new Date().toISOString() },
+    { number: 12, title: 'Expose repository setup status', state: 'OPEN', author: 'octocat', url: 'https://github.com/example/clawx/issues/12', labels: ['product'], updatedAt: new Date().toISOString() },
+  ] }),
+  'git.prCreate': (req) => {
+    const payload = (req.payload ?? {}) as { title?: string; head?: string; draft?: boolean };
+    return {
+      success: true,
+      pullRequest: {
+        number: 43,
+        title: payload.title?.trim() || 'Mock pull request',
+        state: 'OPEN',
+        isDraft: payload.draft === true,
+        headRefName: payload.head || 'codex/ui-polish',
+        baseRefName: 'main',
+        url: 'https://github.com/example/clawx/pull/43',
+        updatedAt: new Date().toISOString(),
+      },
+    };
+  },
+  'sessionStorage.snapshot': () => ({
+    success: true,
+    measuredAt: new Date().toISOString(),
+    applicationMemoryBytes: 356 * 1024 * 1024,
+    sessions: [{
+      workspaceId: DEMO_WORKSPACE.id,
+      workspaceName: DEMO_WORKSPACE.name,
+      sessionKey: 'agent:main:main',
+      label: '主会话',
+      disk: { bytes: 18 * 1024 * 1024, partial: false },
+      memoryBytes: 168 * 1024 * 1024,
+      terminals: 0,
+      browsers: 0,
+      servers: 0,
+    }],
+    worktrees: demoWorktrees().map((tree, index) => ({
+      ...tree,
+      repositoryWorkspaceId: DEMO_WORKSPACE.id,
+      repositoryName: DEMO_WORKSPACE.name,
+      workspaceIds: tree.path === DEMO_WORKSPACE.rootPath ? [DEMO_WORKSPACE.id] : [],
+      disk: { bytes: (index + 1) * 128 * 1024 * 1024, partial: false },
+      protection: tree.path === DEMO_WORKSPACE.rootPath ? 'active' : tree.branch === 'main' ? 'primary' : null,
+      ...(tree.branch === 'codex/session-rail' ? { autoCleanupEligibleSinceAt: Date.now() - 35 * 24 * 60 * 60 * 1000 } : {}),
+    })),
+  }),
   'providers.getAccount': () => DEMO_ACCOUNT,
   'providers.hasAccountApiKey': () => true,
 

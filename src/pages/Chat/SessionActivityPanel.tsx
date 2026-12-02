@@ -32,6 +32,7 @@ import { hostApi } from '@/lib/host-api';
 import { isLinkedWorktreePath, pathEquals } from '@/lib/git-ui';
 import { subagentIdentity } from '@shared/subagent-identity';
 import type { GithubPrSummary, GitRepositoryStatus } from '@shared/types/git';
+import { workspaceSessionPullRequestFromSummary } from '@/lib/session-pull-request';
 import { backgroundReadFailed } from '@shared/types/session-activity';
 import type {
   SessionActivitySnapshot,
@@ -599,9 +600,11 @@ export function SessionActivityPanel({
           if (!cancelled) setBranchPullRequest(null);
           return;
         }
-        const result = await hostApi.git.prList({ state: 'open', limit: 100 });
+        const result = await hostApi.git.prList({ state: 'all', limit: 100 });
         const pullRequest = result.success
-          ? result.pullRequests.find((entry) => entry.headRefName === branch)
+          ? result.pullRequests
+            .filter((entry) => entry.headRefName === branch)
+            .sort((left, right) => Date.parse(right.updatedAt ?? '') - Date.parse(left.updatedAt ?? ''))[0]
           : undefined;
         if (!cancelled) {
           setBranchPullRequest(pullRequest
@@ -621,6 +624,9 @@ export function SessionActivityPanel({
       && branchPullRequest.snapshotAt === snapshot.capturedAt
       && !git?.detached
     ? branchPullRequest.pullRequest
+    : null;
+  const currentBranchPullRequestState = currentBranchPullRequest
+    ? workspaceSessionPullRequestFromSummary(currentBranchPullRequest, branch)?.state ?? 'unknown'
     : null;
   const openCurrentBranchPullRequest = async (number: number) => {
     if (!repoRoot || !branch) return;
@@ -986,7 +992,7 @@ export function SessionActivityPanel({
                   <button
                     type="button"
                     className="codex-session-activity__pull-request"
-                    data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}
+                    data-state={currentBranchPullRequestState ?? 'unknown'}
                     data-testid="session-activity-pull-request"
                     aria-label={t('sessionActivity.git.pullRequest.openAction', {
                       number: currentBranchPullRequest.number,
@@ -1001,8 +1007,8 @@ export function SessionActivityPanel({
                         <span className="codex-session-activity__pull-request-number">
                           {t('sessionActivity.git.pullRequest.label', { number: currentBranchPullRequest.number })}
                         </span>
-                        <span className="codex-session-activity__pull-request-state" data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}>
-                          {t(`sessionActivity.git.pullRequest.${currentBranchPullRequest.isDraft ? 'draft' : 'open'}`)}
+                        <span className="codex-session-activity__pull-request-state" data-state={currentBranchPullRequestState ?? 'unknown'}>
+                          {t(`sessionActivity.git.pullRequest.${currentBranchPullRequestState ?? 'unknown'}`)}
                         </span>
                       </span>
                       <span className="codex-session-activity__pull-request-title">{currentBranchPullRequest.title}</span>

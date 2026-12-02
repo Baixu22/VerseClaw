@@ -18,6 +18,8 @@ export type StorageWorktree = GitWorktree & {
   workspaceIds: string[];
   disk: StorageSize;
   protection: 'primary' | 'active' | 'locked' | 'sessions' | 'resources' | 'dirty' | 'unavailable' | null;
+  /** Time this checkout was first observed continuously clean and unbound. */
+  autoCleanupEligibleSinceAt?: number;
 };
 export type SessionStorageSnapshot = {
   success: boolean;

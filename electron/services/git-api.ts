@@ -25,6 +25,7 @@ import type {
   GitStashEntry,
   GitWorktree,
   GithubPrSummary,
+  GithubIssueSummary,
 } from '@shared/types/git';
 import {
   GIT_PATCH_ARTIFACT_SCHEMA,
@@ -56,6 +57,7 @@ import type {
   GitWorktreeAddPayload,
   GithubPrCreateInput,
   GithubPrListPayload,
+  GithubIssueListPayload,
 } from '@shared/host-api/contract';
 import type { CompleteHostServiceRegistry } from '../main/ipc/host-contract';
 import { isRecord } from './payload-utils';
@@ -1218,6 +1220,22 @@ function prFromGh(value: Record<string, unknown>): GithubPrSummary {
   };
 }
 
+function issueFromGh(value: Record<string, unknown>): GithubIssueSummary {
+  const author = isRecord(value.author) ? normalizeString(value.author.login) : normalizeString(value.author);
+  const labels = Array.isArray(value.labels)
+    ? value.labels.map((label) => isRecord(label) ? normalizeString(label.name) : normalizeString(label)).filter((label): label is string => Boolean(label))
+    : undefined;
+  return {
+    number: typeof value.number === 'number' ? value.number : 0,
+    title: normalizeString(value.title) ?? '',
+    state: normalizeString(value.state) ?? 'unknown',
+    author,
+    url: normalizeString(value.url),
+    labels,
+    updatedAt: normalizeString(value.updatedAt),
+  };
+}
+
 async function getGhPrUrl(number: number, cwd: string): Promise<string | undefined> {
   const result = await gh(['pr', 'view', String(number), '--json', 'url'], cwd);
   if (result.exitCode !== 0) return undefined;
@@ -2027,6 +2045,26 @@ export function createGitApi(): CompleteHostServiceRegistry['git'] {
       return {
         success: result.exitCode === 0,
         pullRequests: parseJson<Array<Record<string, unknown>>>(result.stdout, []).map(prFromGh),
+        error: result.exitCode === 0 ? undefined : result.stderr || result.stdout,
+      };
+    },
+    issueList: async (payload) => {
+      const ctx = await requireRepoContext();
+      const body = (isRecord(payload) ? payload : {}) as GithubIssueListPayload;
+      const state = ['open', 'closed', 'all'].includes(String(body.state)) ? String(body.state) : 'open';
+      const result = await gh([
+        'issue',
+        'list',
+        '--state',
+        state,
+        '--limit',
+        String(normalizeLimit(body.limit)),
+        '--json',
+        'number,title,state,author,url,labels,updatedAt',
+      ], ctx.workspaceRoot);
+      return {
+        success: result.exitCode === 0,
+        issues: parseJson<Array<Record<string, unknown>>>(result.stdout, []).map(issueFromGh),
         error: result.exitCode === 0 ? undefined : result.stderr || result.stdout,
       };
     },
