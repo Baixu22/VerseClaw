@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { CheckCircle2, ExternalLink, Loader2, RefreshCw, XCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -32,6 +32,11 @@ type ManagedHistory = {
   revisions: Array<{ revisionId: string; sequence: number; sourceSha256: string; status: string; createdAt: number }>;
   outputs: Array<{ outputId: string; revisionId: string; format: string; path: string; validationStatus: string; journalRef?: string | null }>;
 };
+
+function isManagedArtifactsMethodUnavailable(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error);
+  return /(?:unknown method|method not found)\s*:?\s*verseconf\.artifacts\.(?:list|history)\b/i.test(message);
+}
 
 function artifactToFileTarget(artifact: WorkArtifact): FilePreviewTarget {
   return {
@@ -77,36 +82,95 @@ export function ArtifactView({ artifacts, selectedArtifactId, onSelect, onValida
   const selected = artifacts.find((a) => a.id === selectedArtifactId);
   const [managedArtifacts, setManagedArtifacts] = useState<ManagedArtifact[]>([]);
   const [managedHistory, setManagedHistory] = useState<ManagedHistory | null>(null);
+  const [managedWorkspaceRoot, setManagedWorkspaceRoot] = useState<string | null>(null);
+  const [managedWorkspaceGeneration, setManagedWorkspaceGeneration] = useState(-1);
+  const [managedArtifactsAvailable, setManagedArtifactsAvailable] = useState(false);
   const [managedLoading, setManagedLoading] = useState(false);
   const [managedError, setManagedError] = useState<string | null>(null);
+  const workspaceScope = useRef({ root: workspaceRoot, generation: 0 });
+  const managedWorkspaceScope = useRef<string | null>(null);
+  const listRequestId = useRef(0);
+  const historyRequestId = useRef(0);
+
+  useLayoutEffect(() => {
+    if (workspaceScope.current.root === workspaceRoot) return;
+    workspaceScope.current = { root: workspaceRoot, generation: workspaceScope.current.generation + 1 };
+    listRequestId.current += 1;
+    historyRequestId.current += 1;
+  }, [workspaceRoot]);
 
   const loadManagedArtifacts = useCallback(async () => {
+    const requestId = ++listRequestId.current;
+    const requestRoot = workspaceRoot;
+    const requestGeneration = workspaceScope.current.generation;
+    const isCurrent = () => listRequestId.current === requestId
+      && workspaceScope.current.root === requestRoot
+      && workspaceScope.current.generation === requestGeneration;
+
+    historyRequestId.current += 1;
+    setManagedWorkspaceRoot(requestRoot);
+    setManagedWorkspaceGeneration(requestGeneration);
+    setManagedHistory(null);
+    setManagedError(null);
     if (!workspaceRoot) {
       setManagedArtifacts([]);
-      setManagedHistory(null);
+      setManagedArtifactsAvailable(false);
+      setManagedLoading(false);
+      managedWorkspaceScope.current = null;
       return;
     }
+
+    if (managedWorkspaceScope.current !== workspaceRoot) {
+      managedWorkspaceScope.current = workspaceRoot;
+      setManagedArtifacts([]);
+      setManagedArtifactsAvailable(false);
+    }
     setManagedLoading(true);
-    setManagedError(null);
     try {
       const result = await hostApi.gateway.rpc<{ artifacts?: ManagedArtifact[] }>('verseconf.artifacts.list', { workspaceDir: workspaceRoot });
+      if (!isCurrent()) return;
       setManagedArtifacts(Array.isArray(result?.artifacts) ? result.artifacts : []);
+      setManagedArtifactsAvailable(true);
     } catch (error) {
+      if (!isCurrent()) return;
+      if (isManagedArtifactsMethodUnavailable(error)) {
+        setManagedArtifacts([]);
+        setManagedHistory(null);
+        setManagedArtifactsAvailable(false);
+        return;
+      }
+      setManagedArtifactsAvailable(true);
       setManagedError(error instanceof Error ? error.message : String(error));
     } finally {
-      setManagedLoading(false);
+      if (isCurrent()) setManagedLoading(false);
     }
   }, [workspaceRoot]);
 
-  useEffect(() => { void loadManagedArtifacts(); }, [loadManagedArtifacts]);
+  useEffect(() => {
+    void loadManagedArtifacts();
+    return () => {
+      listRequestId.current += 1;
+      historyRequestId.current += 1;
+    };
+  }, [loadManagedArtifacts]);
 
   const selectManagedArtifact = useCallback(async (artifact: ManagedArtifact) => {
     if (!workspaceRoot) return;
+    const requestId = ++historyRequestId.current;
+    const requestRoot = workspaceRoot;
+    const requestGeneration = workspaceScope.current.generation;
+    const isCurrent = () => historyRequestId.current === requestId
+      && workspaceScope.current.root === requestRoot
+      && workspaceScope.current.generation === requestGeneration;
+
+    setManagedHistory(null);
     setManagedError(null);
     try {
       const result = await hostApi.gateway.rpc<ManagedHistory>('verseconf.artifacts.history', { workspaceDir: workspaceRoot, artifactId: artifact.artifactId });
+      if (!isCurrent()) return;
       setManagedHistory(result);
     } catch (error) {
+      if (!isCurrent()) return;
       setManagedError(error instanceof Error ? error.message : String(error));
     }
   }, [workspaceRoot]);
@@ -169,7 +233,7 @@ export function ArtifactView({ artifacts, selectedArtifactId, onSelect, onValida
         <h3 className="text-xs font-medium text-foreground">{t('artifactView.title', 'Artifacts')}</h3>
         {generating && <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" />}
       </div>
-      {workspaceRoot && (
+      {workspaceRoot && managedWorkspaceRoot === workspaceRoot && managedWorkspaceGeneration === workspaceScope.current.generation && managedArtifactsAvailable && (
         <section className="shrink-0 border-b border-black/5 px-3 py-2 dark:border-white/10" data-testid="structured-artifacts-view">
           <div className="flex items-center justify-between gap-2">
             <h4 className="text-tiny font-medium uppercase tracking-wide text-muted-foreground">{t('artifactView.managedTitle', 'Managed structured artifacts')}</h4>

@@ -228,6 +228,20 @@ describe('workspace permission policy', () => {
     expect(classifyGatewayRpcRisk('memory.surface')).toBe('read');
     expect(classifyGatewayRpcRisk('chat.send')).toBe('read');
     expect(classifyGatewayRpcRisk('memory.surface')).toBe('read');
+    for (const method of ['verseconf.artifacts.list', 'verseconf.artifacts.history']) {
+      expect(classifyGatewayRpcRisk(method)).toBe('read');
+      expect(decideGatewayRpc(method, 'readOnly')).toMatchObject({ allowed: true, risk: 'read' });
+      expect(decideGatewayRpc(method, 'acceptEdits')).toMatchObject({ allowed: true, risk: 'read' });
+    }
+    expect(decideGatewayRpc('verseconf.artifacts.disable', 'readOnly')).toMatchObject({
+      allowed: false,
+      risk: 'destructive',
+    });
+    expect(decideGatewayRpc('verseconf.artifacts.disable', 'acceptEdits')).toMatchObject({
+      allowed: false,
+      requiresApproval: true,
+      risk: 'destructive',
+    });
     expect(classifyGatewayRpcRisk('memory.delete', { source: 'role-memory-card', id: 'card-1' })).toBe('destructive');
     expect(decideGatewayRpc('memory.delete', 'readOnly', { source: 'role-memory-card', id: 'card-1' })).toMatchObject({ allowed: false });
     expect(classifyGatewayRpcRisk('tools.exec', { command: 'git clean -fd' })).toBe('destructive');

@@ -133,6 +133,10 @@ const SAFE_GATEWAY_METHODS = new Set([
   'verification.status',
   'verification.results.list',
   'verification.results.get',
+  // VerseConf ArtifactView only reads workspace-scoped lists and history. Keep
+  // the separate disable mutation outside this set so it remains gated.
+  'verseconf.artifacts.list',
+  'verseconf.artifacts.history',
   // TF-0240: pending runtime exec approvals are a pure read. An operator in
   // readOnly must be able to see what the runtime is waiting on; the decision
   // itself is a separate method with its own rule below.
@@ -155,7 +159,7 @@ const DEV_ONLY_GATEWAY_METHODS = new Set<string>([]);
 
 const MUTATING_GATEWAY_PATTERNS = [
   /\b(exec|shell|command|terminal|run)\b/i,
-  /\b(write|patch|edit|apply|delete|remove|rename|move|create|mkdir)\b/i,
+  /\b(write|patch|edit|apply|delete|remove|rename|move|create|mkdir|enable|disable|toggle)\b/i,
   /\btool\.(call|run|execute)\b/i,
   /\bfiles?\.(write|delete|move|rename|patch)\b/i,
 ];

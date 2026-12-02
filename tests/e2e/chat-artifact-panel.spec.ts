@@ -1,6 +1,60 @@
+import { mkdir, writeFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
+import { join } from 'node:path';
+import type { Page } from '@playwright/test';
 import { closeElectronApp, expect, getStableWindow, installIpcMocks, test } from './fixtures/electron';
 
 const SESSION_KEY = 'agent:main:main';
+
+type HostResponse<T> = { ok: boolean; data?: T; error?: { code?: string; message?: string } };
+type GatewayStatus = { state?: string; gatewayReady?: boolean };
+
+async function allocatePort(): Promise<number> {
+  return await new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => {
+      const address = server.address();
+      if (!address || typeof address === 'string') {
+        server.close(() => reject(new Error('port allocation failed')));
+        return;
+      }
+      server.close((error) => error ? reject(error) : resolve(address.port));
+    });
+  });
+}
+
+async function hostInvoke<T>(page: Page, module: string, action: string, payload: Record<string, unknown> | null = null): Promise<T> {
+  const response = await page.evaluate(async (request) => {
+    if (!window.verseClaw) throw new Error('Host bridge unavailable');
+    return window.verseClaw.hostInvoke({ id: crypto.randomUUID(), ...request });
+  }, { module, action, payload }) as HostResponse<T>;
+  if (!response.ok) throw new Error(`[${response.error?.code ?? 'HOST'}] ${response.error?.message ?? 'failed'}`);
+  return response.data as T;
+}
+
+async function seedVerseConfConfig(homeDir: string, userDataDir: string, workspaceDir: string, enabled: boolean): Promise<void> {
+  const config = {
+    gateway: { mode: 'local', controlUi: { enabled: false } },
+    update: { checkOnStart: false },
+    hooks: { enabled: false },
+    agents: { defaults: { workspace: workspaceDir }, list: [{ id: 'main', default: true }] },
+    plugins: {
+      enabled: true,
+      ...(enabled ? { allow: ['verseconf-artifacts'] } : {}),
+      entries: { 'verseconf-artifacts': { enabled } },
+    },
+  };
+  const serialized = `${JSON.stringify(config, null, 2)}\n`;
+  const userConfigDir = join(homeDir, '.openclaw');
+  const sourceStateDir = join(userDataDir, 'openclaw-source-state');
+  await mkdir(workspaceDir, { recursive: true });
+  await Promise.all([userConfigDir, sourceStateDir].map((directory) => mkdir(directory, { recursive: true })));
+  await Promise.all([
+    writeFile(join(userConfigDir, 'openclaw.json'), serialized, 'utf8'),
+    writeFile(join(sourceStateDir, 'openclaw.json'), serialized, 'utf8'),
+  ]);
+}
 
 function stableStringify(value: unknown): string {
   if (value == null || typeof value !== 'object') return JSON.stringify(value);
@@ -173,6 +227,98 @@ test.describe('Chat artifact panel', () => {
       await expect(managed).toContainText('Revision 2');
       await expect(managed).toContainText('XLSX');
     } finally {
+      await closeElectronApp(app);
+    }
+  });
+
+  test('hides the optional managed-artifact section when VerseConf is not registered', async ({ launchElectronApp }) => {
+    const app = await launchElectronApp({ skipSetup: true });
+
+    try {
+      await installIpcMocks(app, {
+        gatewayStatus: { state: 'running', port: 18789, pid: 12345 },
+        gatewayRpc: {
+          [stableStringify(['sessions.list', {}])]: {
+            success: true,
+            result: { sessions: [{ key: SESSION_KEY, displayName: 'main' }] },
+          },
+          [stableStringify(['chat.history', { sessionKey: SESSION_KEY, limit: 200 }])]: {
+            success: true,
+            result: { messages: [], hasMore: false },
+          },
+          [stableStringify(['workspaces.getSessionState', { workspaceId: WORKSPACE.id, sessionKey: SESSION_KEY }])]: {
+            success: true,
+            result: { artifactPanel: { open: true, activeTab: 'artifact' } },
+          },
+          [stableStringify(['verseconf.artifacts.list', { workspaceDir: WORKSPACE.rootPath }])]: {
+            success: false,
+            error: 'unknown method: verseconf.artifacts.list',
+          },
+        },
+        hostApi: baseHostApiMocks(),
+      });
+
+      const page = await getStableWindow(app);
+      const artifactView = page.getByTestId('artifact-view');
+      await expect(artifactView).toBeVisible({ timeout: 5_000 });
+      await expect.poll(() => app.evaluate(() => {
+        const calls = (globalThis as unknown as {
+          __verseClawE2eHostCalls?: Array<{ module?: string; action?: string; payload?: { method?: string } }>;
+        }).__verseClawE2eHostCalls ?? [];
+        return calls.filter((call) => (
+          call.module === 'gateway'
+          && call.action === 'rpc'
+          && call.payload?.method === 'verseconf.artifacts.list'
+        )).length;
+      })).toBeGreaterThan(0);
+      await expect(page.getByTestId('structured-artifacts-view')).toHaveCount(0);
+      await expect(artifactView.getByText('Structured artifacts are unavailable')).toHaveCount(0);
+    } finally {
+      await closeElectronApp(app);
+    }
+  });
+
+  test('follows the real Gateway VerseConf plugin enable and disable settings', async ({ homeDir, userDataDir, launchElectronApp }) => {
+    test.setTimeout(360_000);
+    const workspaceDir = join(homeDir, '.openclaw', 'workspace');
+    await seedVerseConfConfig(homeDir, userDataDir, workspaceDir, true);
+    const app = await launchElectronApp({ skipSetup: true });
+    let page: Page | undefined;
+
+    try {
+      const currentPage = await getStableWindow(app);
+      page = currentPage;
+      await expect(currentPage.getByTestId('chat-page')).toBeVisible({ timeout: 60_000 });
+
+      const port = await allocatePort();
+      await hostInvoke(currentPage, 'settings', 'set', { key: 'gatewayPort', value: port });
+      await hostInvoke(currentPage, 'gateway', 'start');
+      await expect.poll(async () => {
+        const status = await hostInvoke<GatewayStatus>(currentPage, 'gateway', 'status');
+        return status.state === 'running' && status.gatewayReady === true;
+      }, { timeout: 120_000 }).toBe(true);
+
+      await expect(currentPage.getByTestId('chat-workspace-toggle')).toBeEnabled({ timeout: 30_000 });
+      await currentPage.getByTestId('chat-workspace-toggle').click();
+      await currentPage.getByTestId('artifact-panel-new-tab').click();
+      await currentPage.getByTestId('artifact-panel-new-tab-artifact').click();
+
+      const managed = currentPage.getByTestId('structured-artifacts-view');
+      await expect(managed).toBeVisible({ timeout: 30_000 });
+      await expect(managed).toContainText('No managed artifacts in this workspace');
+      await expect(managed.getByText('Structured artifacts are unavailable')).toHaveCount(0);
+
+      await seedVerseConfConfig(homeDir, userDataDir, workspaceDir, false);
+      await hostInvoke(currentPage, 'gateway', 'restart');
+      await expect.poll(async () => {
+        const status = await hostInvoke<GatewayStatus>(currentPage, 'gateway', 'status');
+        return status.state === 'running' && status.gatewayReady === true;
+      }, { timeout: 120_000 }).toBe(true);
+
+      await managed.getByRole('button', { name: 'Refresh' }).click();
+      await expect(managed).toHaveCount(0, { timeout: 30_000 });
+    } finally {
+      if (page) await hostInvoke(page, 'gateway', 'stop').catch(() => undefined);
       await closeElectronApp(app);
     }
   });

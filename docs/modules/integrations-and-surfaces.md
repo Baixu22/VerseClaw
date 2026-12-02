@@ -356,7 +356,7 @@ VerseConf 工具：
 - research table → CSV/XLSX；
 - slide outline → PPTX；
 - content → Markdown；
-- artifact panel 展示版本、历史和输出。
+- 插件启用且 Gateway 注册读方法时，artifact panel 展示版本、历史和输出；RPC 未注册时隐藏可选区块，已注册服务故障时保留可重试错误。
 
 硬限制：
 
