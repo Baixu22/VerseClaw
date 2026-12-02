@@ -1,0 +1,73 @@
+{
+  "node": "TF-1015",
+  "parent": "TF-0971",
+  "driven_by": "agent",
+  "actor": "01a234aa-232d-7b53-b7d5-8de9b7fdce86",
+  "reviewMethod": "primary agent code acceptance",
+  "developmentVerdict": "PASS",
+  "candidate": "1fce464cc6e6db03449bf23632bc549d51d5b98a",
+  "baseMain": "7b929abd35f474776f57f60b2c8e980687df1293",
+  "files": {
+    "scripts/verify-autonomy-context-long-run.mjs": "4ee295abb024f39028b4b3845c5accfa013019d30dfa5c0f5a74cd68bb5adbdb",
+    "tests/fixtures/autonomy-context-c14-worker.mts": "20518cd0885f4c04b08b1013249e52d3cde6ac3afc15a940d2ceaf6b2dcfae9d",
+    "harness/specs/tasks/autonomy-context-c14.md": "22f668768d7949904497ecfb149711f3b7670cd48e828672fbf4ca56a4815620",
+    "docs/modules/context-and-memory.md": "b19f51cad8168770268ef19ac1dfc188b9fbbaf0f386c9cca8e5f7f6cae2e17d"
+  },
+  "checks": [
+    {
+      "name": "context",
+      "exitCode": 0
+    },
+    {
+      "name": "mechanism",
+      "exitCode": 0
+    },
+    {
+      "name": "validate",
+      "exitCode": 0
+    },
+    {
+      "name": "harness-dry",
+      "exitCode": 0
+    },
+    {
+      "name": "contract",
+      "exitCode": 0
+    },
+    {
+      "name": "comms-replay",
+      "exitCode": 0
+    },
+    {
+      "name": "comms-compare",
+      "exitCode": 0
+    }
+  ],
+  "commsMetrics": 44,
+  "cycles": 12,
+  "processExitCodes": [
+    0,
+    0,
+    17,
+    0
+  ],
+  "distinctProcesses": 4,
+  "ownerState": "cancelling",
+  "revision": 13,
+  "eventCount": 129,
+  "interruptedOperation": "unknown",
+  "retainedFileDigests": {
+    "workspace\\original.txt": "c9d76de3e2cb47b9e0e8a8c610ce364bcee93f6fca08c7e880af2ef48b081f72",
+    "workspace\\interrupted.txt": "d9af1d30bb40da59fd65b28f8e0f5990bca09aa14724ee10648e638749459691",
+    "workspace\\.openclaw\\worktrees\\retained-worker\\uncommitted.txt": "ec48fea654189a86761bf67f70662c99474a2edf6e595d32c2f9ff450906f009"
+  },
+  "adoption": "hold",
+  "benefitEvidence": "not-executed",
+  "scope": {
+    "backend": "policy-resolution-control",
+    "reclamation": "inprocess-dirty-content-refusal",
+    "interruption": "explicit-child-process-exit",
+    "experienceRevocation": "pending-existing-SEKB-controls"
+  },
+  "mechanismReportSHA256": "208d1299182ce87cb143c433d3fd41901a7842b5733caefe7751fd20f0edcb95"
+}
