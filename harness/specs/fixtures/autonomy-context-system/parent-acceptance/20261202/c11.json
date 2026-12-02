@@ -1,0 +1,53 @@
+{
+  "node": "TF-0967",
+  "driven_by": "agent",
+  "actor": "01a234aa-232d-7b53-b7d5-8de9b7fdce86",
+  "reviewMethod": "primary agent code acceptance",
+  "verdict": "PASS",
+  "sourceCandidate": "3e7683e200640b59a2804cf6d993d78d91e52096",
+  "reviewedMain": "4252c5f40b9775d00e2143c7f8c76b5d4ea6c4f9",
+  "sourceHashes": {
+    "shared/types/session-effective-policy.ts": "19ea3bb3310ba05211d4d34cc167f5a7c802eefce23b1b58263c76db720a0b96",
+    "openclaw_runtime/src/context-engine/backend-capability-policy.ts": "4f40609a3bd5525957ab02ba19f275f32ff4b675bf6d7f7dbdf4981c65eb275d",
+    "openclaw_runtime/src/gateway/session-effective-policy.ts": "8e8737f711d14505ad9410b36a7adeb1d2b10d1f35d1bdbc8e812da96c6b1689",
+    "openclaw_runtime/src/agents/harness/context-engine-lifecycle.ts": "630c0c88176bb9347a1ec0c0c8c564a3508573652a4160d166adcea796ed843c",
+    "openclaw_runtime/src/context-engine/registry.ts": "09756cfff3b22f21f9194ad2e714a4259440847bb64fd3b621d22829c93040e2",
+    "openclaw_runtime/src/context-engine/context-orchestrator.ts": "50f748012df60f4404b3f5b73daa072ab7514f850997d93f530a5c4dd37d9763",
+    "tests/unit/autonomy-context-backend-capabilities.test.ts": "cb95c0f3a29dc35e6ea65c340f9b442cb2154c5472927d3ba1c0bf102b424506",
+    "scripts/generate-autonomy-c11-evidence.mts": "69d53c060f440c7fedba4e4857e7d7efdeced32cc5a1497a3ac3f9e049fa643e",
+    "harness/specs/tasks/autonomy-context-c11.md": "38ad23aea06118fe9af4f14dfa0d90c67bbf959a4cd05d21d783400a27a89a48",
+    "docs/modules/context-and-memory.md": "b50ad85e96cc977450ed23f351ffbd4194d7a70a1e67254177e629031417dd64"
+  },
+  "originalEvidenceDirectory": "harness/specs/fixtures/autonomy-context-system/backend-capabilities/20261130-c11/",
+  "criteria": [
+    {
+      "criterion": "按后端实际能力解析，原生接管时使用受支持的接口",
+      "result": "四种后端类别与七个能力案例重算一致，缺少 compact 的 harness 没有获得压缩权。"
+    },
+    {
+      "criterion": "模型、能力代次和多模态触发重算",
+      "result": "三种重算原因均保留，16000 预算扣除 2560 后为 13440。"
+    },
+    {
+      "criterion": "缺少 wire 和 usage 保留未知",
+      "result": "三张运行回执的 appliedOnWire、tokens 和 costUsd 均为 null。"
+    },
+    {
+      "criterion": "单一压缩 owner 与插件降级",
+      "result": "原生接管时 host maintenance 调用为零。损坏插件隔离并回落到 legacy，原消息保留且权限未扩大。"
+    }
+  ],
+  "replay": {
+    "executionCommit": "867075737085aec2078a73d7a9de7f98a94d5bdc",
+    "semanticMatch": true,
+    "cases": 7,
+    "receipts": 3,
+    "exitCode": 0,
+    "runtimeTsconfig": "openclaw_runtime/tsconfig.json"
+  },
+  "dependencyEdges": [
+    "TF-1012",
+    "TF-0961",
+    "TF-0950"
+  ]
+}
