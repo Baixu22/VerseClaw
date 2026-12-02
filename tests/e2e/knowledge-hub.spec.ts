@@ -1,5 +1,5 @@
 import { completeSetup, expect, installIpcMocks, test } from './fixtures/electron';
-import type { ElectronApplication } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 import type { KnowledgeSourceSetResult } from '../../shared/host-api/contract';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -24,6 +24,12 @@ function stableStringify(value: unknown): string {
 
 function typed(module: string, action: string, payload: unknown = null): string {
   return stableStringify([module, action, payload]);
+}
+
+async function openKnowledgeLibraryDrawer(page: Page): Promise<void> {
+  const toggle = page.getByTestId('knowledge-sidebar-toggle');
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 const readyProviderAccount = {
@@ -1167,11 +1173,12 @@ test.describe('Knowledge Hub MVP', () => {
     await page.getByTestId('knowledge-hub-vault-open').click();
     await page.getByTestId('knowledge-library-set').click();
     await page.getByTestId(`knowledge-library-set-option-${set.id}`).click();
+    await openKnowledgeLibraryDrawer(page);
     await page.getByTestId('knowledge-library-ask-set').click();
     await expect(page.getByTestId('knowledge-active-source-set')).toContainText(set.title);
     await page.getByTestId('knowledge-librarian-question').fill('How do we roll back?');
     await page.getByTestId('knowledge-librarian-ask').click();
-    await page.getByTestId('knowledge-claim-citation').click();
+    await page.getByTestId('knowledge-librarian-source').click();
     await expect(page.getByTestId('knowledge-markdown-preview')).toContainText(source.excerpt);
     await page.getByTestId('knowledge-citation-revision').locator('summary').click();
     await page.getByTestId('knowledge-citation-revision').getByRole('textbox').fill('Specify the release signature.');
@@ -1312,8 +1319,10 @@ test.describe('Knowledge Hub MVP', () => {
     await expectScope('page');
     await ask(pageCase.query);
     await expect(answer).toContainText('Retry count: 0');
-    await expect(page.getByTestId('knowledge-claim-citation')).toBeVisible();
+    await expect(page.getByTestId('knowledge-librarian-sources-section')).toContainText(current.title);
+    await expect(page.getByTestId('knowledge-librarian-source').first()).toBeVisible();
     await close.click();
+    await openKnowledgeLibraryDrawer(page);
     await page.getByTestId('knowledge-library-ask-set').click();
     await expectScope('source-set');
     await ask(pageCase.query);
@@ -1396,6 +1405,7 @@ test.describe('Knowledge Hub MVP', () => {
     await page.reload();
     await completeSetup(page);
     await page.evaluate(() => { window.location.hash = '/knowledge'; });
+    await openKnowledgeLibraryDrawer(page);
     const updates = page.getByTestId('knowledge-source-updates');
     await updates.locator('summary').click();
     await updates.getByRole('button', { name: /Rollback manual/ }).click();
@@ -1407,7 +1417,7 @@ test.describe('Knowledge Hub MVP', () => {
     await page.getByTestId('knowledge-librarian-ask').click();
     await expect(page.getByTestId('knowledge-answer-conflict')).toContainText('key A / key B');
     await expect(page.getByTestId('knowledge-answer-rejection')).toContainText('previous version has expired');
-    await expect(page.getByTestId('knowledge-claim-citation')).toHaveCount(0);
+    await expect(page.getByTestId('knowledge-librarian-source')).toHaveCount(0);
   });
 
   test('enables wiki knowledge from the chat composer scope picker', async ({ electronApp, page }) => {
