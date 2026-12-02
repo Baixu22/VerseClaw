@@ -172,11 +172,16 @@ const isBlocked = (
   ref: SourceRefV2,
   blocked: ReadonlySet<string>,
 ) => blocked.has(parentKey(ref)) || blocked.has(broadParentKey(ref));
-const sourceFilter = (ref: SourceRefV2, reason: string): RetrievalFilter => ({
+const sourceFilter = (
+  ref: SourceRefV2,
+  reason: string,
+  disposition: NonNullable<RetrievalFilter["disposition"]> = "deny-parent",
+): RetrievalFilter => ({
   namespaceId: ref.namespaceId,
   subjectId: ref.subjectId,
   sourceIdentity: { schema: ref.schema, domain: ref.domain, authorityId: ref.authorityId },
   reason,
+  disposition,
 });
 const pinKey = (ref: SourceRefV2) =>
   JSON.stringify([
@@ -293,6 +298,22 @@ export function fuseRetrievalLanes<T>(
   };
 }
 
+/** Optional provider work leaves part of the remaining plan budget for owner reads. */
+function providerDeadline(planDeadline: number, parent: AbortSignal, stage: "lane" | "rerank") {
+  const now = Date.now();
+  const duration = Math.max(0, Math.floor((planDeadline - now) * 0.7));
+  const controller = new AbortController();
+  const expire = () => controller.abort(new DOMException(`Retrieval ${stage} deadline exceeded`, "TimeoutError"));
+  const timer = duration > 0 ? setTimeout(expire, duration) : undefined;
+  if (timer) timer.unref();
+  else expire();
+  return {
+    signal: AbortSignal.any([parent, controller.signal]),
+    deadlineAtMs: now + duration,
+    close: () => clearTimeout(timer),
+  };
+}
+
 export async function runRetrievalPlan<T>(options: {
   plan: RetrievalPlanV2;
   signal?: AbortSignal;
@@ -328,36 +349,19 @@ export async function runRetrievalPlan<T>(options: {
     ? AbortSignal.any([options.signal, deadline.signal])
     : deadline.signal;
   const remaining = plan.budget.deadlineAtMs - Date.now();
-  if (remaining <= 0)
-    deadline.abort(new DOMException("Retrieval deadline exceeded", "TimeoutError"));
-  const timer =
-    remaining > 0
-      ? setTimeout(
-          () => deadline.abort(new DOMException("Retrieval deadline exceeded", "TimeoutError")),
-          remaining,
-        )
-      : undefined;
+  const expire = () => deadline.abort(new DOMException("Retrieval deadline exceeded", "TimeoutError"));
+  if (remaining <= 0) expire();
+  const timer = remaining > 0 ? setTimeout(expire, remaining) : undefined;
   timer?.unref();
-  // Lane waits leave time for a current owner read; fallback never starts a new deadline.
-  const laneDeadline = new AbortController();
-  const laneSignal = AbortSignal.any([signal, laneDeadline.signal]);
-  const laneTimer =
-    remaining > 0
-      ? setTimeout(
-          () =>
-            laneDeadline.abort(
-              new DOMException("Retrieval lane deadline exceeded", "TimeoutError"),
-            ),
-          Math.floor(remaining * 0.7),
-        )
-      : undefined;
-  laneTimer?.unref();
+  const laneDeadline = providerDeadline(plan.budget.deadlineAtMs, signal, "lane");
+  const laneSignal = laneDeadline.signal;
   setMaxListeners(
     Math.max(10, plan.namespaceIds.length * plan.queries.length * plan.lanes.length + 1),
     signal,
     laneSignal,
   );
   const bounded = async <R>(work: () => Promise<R>, waitSignal = signal): Promise<R> => {
+    if (Date.now() >= plan.budget.deadlineAtMs) expire();
     waitSignal.throwIfAborted();
     let onAbort!: () => void;
     const aborted = new Promise<never>((_, reject) => {
@@ -365,7 +369,10 @@ export async function runRetrievalPlan<T>(options: {
       waitSignal.addEventListener("abort", onAbort, { once: true });
     });
     try {
-      return await Promise.race([work(), aborted]);
+      const value = await Promise.race([work(), aborted]);
+      if (Date.now() >= plan.budget.deadlineAtMs) expire();
+      waitSignal.throwIfAborted();
+      return value;
     } finally {
       waitSignal.removeEventListener("abort", onAbort);
     }
@@ -396,7 +403,8 @@ export async function runRetrievalPlan<T>(options: {
                 return false;
               })
               .slice(0, plan.budget.candidateK);
-            result.filters.push(...(response.denied ?? []));
+            for (const filter of response.denied ?? [])
+              result.filters.push({ ...filter, disposition: "deny-parent" });
             result.lanes.push({
               lane,
               namespaceId,
@@ -411,7 +419,7 @@ export async function runRetrievalPlan<T>(options: {
         ),
       ),
     );
-    if (laneTimer) clearTimeout(laneTimer);
+    laneDeadline.close();
     result.lanes.sort(
       (a, b) =>
         a.namespaceId.localeCompare(b.namespaceId) ||
@@ -425,20 +433,23 @@ export async function runRetrievalPlan<T>(options: {
     result.stages!.push({ stage: "fusion", elapsedMs: performance.now() - fusionStart, status: "complete", candidateCount: pool.length });
     const ownerStart = performance.now();
     let ranked: typeof pool | undefined;
-    const verified: typeof pool = [];
+    const checked: typeof pool = [];
     for (const hit of pool) {
       if (signal.aborted) break;
       try {
         const reason = await bounded(() => options.verify(hit, signal));
         if (reason)
           result.filters.push(sourceFilter(hit.sourceRef, reason));
-        else verified.push(hit);
+        else checked.push(hit);
       } catch (error) {
+        if (signal.aborted) break;
         result.filters.push(
           sourceFilter(hit.sourceRef, error instanceof Error ? error.message : String(error)),
         );
       }
     }
+    const deniedBeforeRerank = new Set(result.filters.map(filterKey));
+    const verified = checked.filter((hit) => !isBlocked(hit.sourceRef, deniedBeforeRerank));
     result.stages!.push({ stage: "owner-verification", elapsedMs: performance.now() - ownerStart,
       status: verified.length === pool.length ? "complete" : "partial", candidateCount: verified.length });
     const rerankStart = performance.now();
@@ -447,19 +458,23 @@ export async function runRetrievalPlan<T>(options: {
       if (!options.rerank) result.fallbackReasons.push("rerank-unavailable");
       else {
         const candidates = verified.slice(0, plan.budget.rerankK);
+        const rerankDeadline = providerDeadline(plan.budget.deadlineAtMs, signal, "rerank");
         try {
-          const receipt = await bounded(() =>
-            options.rerank!.provider.rerank(
+          const receipt = await bounded(
+            () => options.rerank!.provider.rerank(
               plan.queries[0].text,
               candidates.map((hit) => options.rerank!.candidates(hit)),
               {
-                signal,
-                deadlineAtMs: plan.budget.deadlineAtMs,
+                signal: rerankDeadline.signal,
+                deadlineAtMs: rerankDeadline.deadlineAtMs,
                 batchSize: 16,
                 batchChars: 16000,
               },
             ),
+            rerankDeadline.signal,
           );
+          if (Date.now() >= rerankDeadline.deadlineAtMs)
+            throw new DOMException("Retrieval rerank deadline exceeded", "TimeoutError");
           result.rerank = receipt;
           if (receipt.status !== "complete") throw new Error(`rerank-${receipt.status}`);
           const byId = new Map(candidates.map((hit) => [hit.id, hit]));
@@ -477,6 +492,8 @@ export async function runRetrievalPlan<T>(options: {
           result.fallbackReasons.push(
             `rerank-failed:${error instanceof Error ? error.message : String(error)}`.slice(0, 240),
           );
+        } finally {
+          rerankDeadline.close();
         }
       }
     }
@@ -486,7 +503,10 @@ export async function runRetrievalPlan<T>(options: {
       for (const hit of ranked ?? verified) {
         let reason: string | undefined;
         try { reason = await bounded(() => options.verify(hit, signal)); }
-        catch (error) { reason = error instanceof Error ? error.message : String(error); }
+        catch (error) {
+          if (signal.aborted) break;
+          reason = error instanceof Error ? error.message : String(error);
+        }
         if (reason) {
           changed = true;
           result.filters.push(sourceFilter(hit.sourceRef, reason));
@@ -497,17 +517,20 @@ export async function runRetrievalPlan<T>(options: {
         result.fallbackReasons.push("rerank-failed:owner-evidence-changed");
       }
     }
+    if (Date.now() >= plan.budget.deadlineAtMs) expire();
+    if (signal.aborted) ranked = undefined;
     result.stages!.push({ stage: "rerank", elapsedMs: performance.now() - rerankStart,
       status: !needsRerank ? "skipped" : ranked ? "complete" : "unavailable", candidateCount: ranked?.length ?? verified.length });
     const selectionStart = performance.now();
     const denied = new Set(result.filters.map(filterKey)),
       counts = new Map<string, number>();
     for (const hit of ranked ?? verified) {
+      if (signal.aborted) break;
       const parent = parentKey(hit.sourceRef),
         count = counts.get(parent) ?? 0;
       if (isBlocked(hit.sourceRef, denied)) continue;
       if (count >= plan.budget.maxPerParent) {
-        result.filters.push(sourceFilter(hit.sourceRef, "parent-quota"));
+        result.filters.push(sourceFilter(hit.sourceRef, "parent-quota", "trim-candidate"));
         continue;
       }
       result.results.push({ ...hit, rank: result.results.length + 1 });
@@ -558,12 +581,11 @@ export async function runRetrievalPlan<T>(options: {
         : result.fallbackReasons.length
           ? "partial"
           : "complete";
-    if (result.status === "cancelled") result.results = [];
     if (result.effectiveProfile === "none" && result.status !== "cancelled")
       result.status = "unavailable";
     return result;
   } finally {
     if (timer) clearTimeout(timer);
-    if (laneTimer) clearTimeout(laneTimer);
+    laneDeadline.close();
   }
 }

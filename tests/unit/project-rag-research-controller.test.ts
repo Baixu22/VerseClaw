@@ -559,6 +559,22 @@ describe('Research Main owner and Host contract', () => {
       usage: { rounds: 1, queries: 1, planningModelCalls: 2 }, gaps: [] });
     expect(result.steps[0].trace?.retrieval).toMatchObject({ status: 'partial', effectiveProfile: 'lexical', fallbackReasons });
   });
+  it.each([undefined, 'trim-candidate'] as const)('keeps supported evidence after a parent quota trim (%s)', async disposition => {
+    const fixture = setup({ retrieval: { filters: [{ namespaceId: 'wiki-owner', subjectId: 'port.md',
+      reason: 'parent-quota', disposition, sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'memory-wiki' } }] } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result).toMatchObject({ status: 'complete', stopReason: 'covered', gaps: [] });
+    expect(result.evidence.map(source => source.sourceRef.subjectId)).toEqual(['port.md']);
+  });
+  it('honors an explicit parent denial even when the reason resembles a quota trim', async () => {
+    const fixture = setup({ retrieval: { filters: [{ namespaceId: 'wiki-owner', subjectId: 'port.md',
+      reason: 'parent-quota', disposition: 'deny-parent' }] } });
+    await fixture.api.researchStart(fixture.request);
+    const result = (await fixture.terminal()).research!;
+    expect(result.evidence).toEqual([]);
+    expect(result.coverage).toEqual([]);
+  });
   it('preserves authority-scoped retrieval filters through the Main Research adapter', async () => {
     const fixture = setup({ retrieval: { filters: [{ namespaceId: 'wiki-owner', subjectId: 'port.md', reason: 'owner-scope-mismatch',
       sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'another-wiki-owner' } }] } });

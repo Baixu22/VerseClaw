@@ -67,6 +67,8 @@ export type RetrievalFilter = {
   namespaceId: string;
   subjectId: string;
   reason: string;
+  /** Older v2 receipts identify candidate trimming by the reserved parent-quota reason. */
+  disposition?: 'deny-parent' | 'trim-candidate';
   sourceIdentity?: Pick<SourceRefV2, 'schema' | 'domain' | 'authorityId'>;
 };
 export type RetrievalSpendUsage = { calls: number; reservedTokens: number; reservedCostUsd: number | null;

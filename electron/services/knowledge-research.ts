@@ -174,8 +174,11 @@ export function createKnowledgeResearchApi(options: {
               const ref = value as {
                 namespaceId?: unknown;
                 subjectId?: unknown;
+                reason?: unknown;
+                disposition?: unknown;
                 sourceIdentity?: { schema?: unknown; domain?: unknown; authorityId?: unknown };
               };
+              if (ref.reason === 'parent-quota' && (ref.disposition === 'trim-candidate' || ref.disposition === undefined)) return [];
               const identity = ref.sourceIdentity;
               const sourceIdentity = identity?.schema === 'SourceRef/v2'
                 && typeof identity.domain === 'string'

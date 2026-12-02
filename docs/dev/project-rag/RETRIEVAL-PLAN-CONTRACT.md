@@ -20,11 +20,11 @@ Chat Preflight 通过 `knowledge.retrieve` / `wiki.retrieve` 使用统一检索�
 
 `RankSignals/v2` 返回各 lane 的名次、原始分数、`scoreKind` 和贡献。BM25、cosine distance、RRF 分数分别保留其含义。Preflight 显示候选与来源，排序分数不再换算成百分比 confidence。
 
-Source owner 在返回 quote 前复验当前 pin、权限、workspace 和物理会话。任一 lane 或最后复读拒绝的 parent 在本轮保持拒绝，其他 lane 或 fallback 不能恢复它；候选生成的拒绝收据保留 schema/domain/authority，避免同 namespace 和 subject 的其他 owner 被误屏蔽。SourceSet 继续执行准入与冲突检查，并保留可信 producer 提供的顺序。
+Source owner 在返回 quote 前复验当前 pin、权限、workspace 和物理会话。任一 lane 或最后复读拒绝的 parent 在本轮保持拒绝，其他 lane 或 fallback 不能恢复它；候选生成的拒绝收据保留 schema/domain/authority，避免同 namespace 和 subject 的其他 owner 被误屏蔽。SourceSet 继续执行准入与冲突检查，并保留可信 producer 提供的顺序。 超出每父配额的片段在 filters 中记作 `trim-candidate`，同一父页其余已获准的片段和此前的引用继续有效。来源拒绝记作 `deny-parent`，按完整来源身份生效。旧 v2 回执以 `parent-quota` 表示配额裁剪。
 
 `RetrievalResult/v2` 包含计划、有效路径、lane 收据、过滤与退化原因。未启用索引时，已有 owner page reader 提供有界兼容召回并记录 `page-lexical-fallback`。现有原生 memory 搜索保留 owner 的只读入口；独立的多来源 planner adapter 按 RAG-13 接入。
 
-quality / research 在未配置重排时返回 `partial` 与 `rerank-unavailable`；配置后按 `RerankProvider/v1` 重排已复核候选，失败保留 RRF 次序。Research controller 仍在后续工作包。重排原始分数不作为置信度。自动附加要求 owner 确认、已知 freshness、无披露冲突且唯一 exact 命中；普通 RRF 候选等待有效相关性校准。
+quality / research 在未配置重排时返回 `partial` 与 `rerank-unavailable`；配置后按 `RerankProvider/v1` 重排已复核候选。可选重排最多使用当时剩余时间的 70%，让 owner 能用同一总期限再次复验。重排阶段超时后，当前获准的候选沿 RRF 次序返回。整项到期且最终复验未能完成时，返回明确的期限原因，不交付未完成复验的引用。Research controller 仍在后续工作包。重排原始分数不作为置信度。自动附加要求 owner 确认、已知 freshness、无披露冲突且唯一 exact 命中；普通 RRF 候选等待有效相关性校准。
 
 重排服务合同与固定池消融入口见 [RERANK-PROVIDER-CONTRACT.md](./RERANK-PROVIDER-CONTRACT.md)。
 
