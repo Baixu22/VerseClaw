@@ -349,14 +349,8 @@ button.chat-resident-reference:focus-visible { outline: 2px solid var(--color-bo
   padding-inline-start: calc(var(--conversation-gutter) + 30px);
 }
 
-@media (min-width: 1181px) {
-  [data-testid='chat-conversation-column']:has([data-testid='chat-scroll-container'][data-rail='expanded'])
-    .codex-composer-host:not(.codex-composer-host--hero) {
-    width: calc(100% - 316px);
-    margin-inline-start: 0;
-    margin-inline-end: 316px;
-  }
-}
+/* Inline status-rail offset is owned by `.chat-conversation-stage[data-rail='expanded']`
+ * in `codex-session-activity.css` so messages, incident shelf, git strip, and composer shift as one unit. */
 
 /* Tool operation strips stay grouped beneath their progress explanation. */
 .tool-activity-group {

@@ -233,22 +233,25 @@ describe('Chat session status rail', () => {
     seedSnapshotWithGitRepo();
   });
 
-  it('keeps the sidebar closed when a plan arrives and leaves transcript width unchanged', async () => {
+  it('auto-expands in co-planar inline mode on wide viewports when environment changes occur', async () => {
     render(<Chat />);
 
     await screen.findByTestId('stub-activity-toggle');
-    expect(railElement()).not.toBeInTheDocument();
-    expect(screen.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
+    const rail = screen.getByTestId('chat-session-status-rail');
+    expect(rail).toHaveAttribute('data-layer', 'inline');
+    expect(screen.getByTestId('chat-conversation-stage')).toHaveAttribute('data-rail', 'expanded');
+    expect(screen.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'expanded');
     // The toggle reflects the effective state, not just an override.
-    expect(screen.getByTestId('stub-activity-toggle')).toHaveAttribute('data-open', 'false');
+    expect(screen.getByTestId('stub-activity-toggle')).toHaveAttribute('data-open', 'true');
   });
 
-  it('keeps changed environments quiet until the user opens status', async () => {
+  it('auto-expands in co-planar inline mode for git environment changes even without a plan', async () => {
     planState.hasPlan = false;
     render(<Chat />);
     await screen.findByTestId('stub-activity-toggle');
-    expect(railElement()).not.toBeInTheDocument();
-    expect(screen.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
+    expect(screen.getByTestId('chat-session-status-rail')).toHaveAttribute('data-layer', 'inline');
+    expect(screen.getByTestId('chat-conversation-stage')).toHaveAttribute('data-rail', 'expanded');
+    expect(screen.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'expanded');
   });
 
   it('keeps a clean environment hidden even while a reply is running', async () => {
@@ -293,18 +296,28 @@ describe('Chat session status rail', () => {
 
 
 
-  it('opens and closes the requested overlay without creating a passive sidebar', async () => {
+  it('closes the inline sidebar when dismissed, then reopens floating in the upper overlay layer', async () => {
     render(<Chat />);
 
     await screen.findByTestId('stub-activity-toggle');
-    fireEvent.click(screen.getByTestId('stub-activity-toggle'));
-    expect(screen.getByTestId('chat-session-status-rail')).toHaveAttribute('data-layer', 'overlay');
-    fireEvent.click(screen.getByTestId('stub-activity-toggle'));
+    expect(screen.getByTestId('chat-session-status-rail')).toHaveAttribute('data-layer', 'inline');
+    expect(screen.getByTestId('chat-conversation-stage')).toHaveAttribute('data-rail', 'expanded');
+
+    // Close State 1 (co-planar inline) via the panel close button: stage returns to full width.
+    fireEvent.click(screen.getByTestId('session-activity-close'));
     expect(railElement()).not.toBeInTheDocument();
+    expect(screen.getByTestId('chat-conversation-stage')).toHaveAttribute('data-rail', 'collapsed');
+    expect(screen.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
+    expect(screen.getByTestId('chat-session-status-pill')).toBeInTheDocument();
+
+    // Clicking again enters State 2 (floating overlay) without shifting the stage.
+    fireEvent.click(screen.getByTestId('chat-session-status-pill'));
+    expect(screen.getByTestId('chat-session-status-rail')).toHaveAttribute('data-layer', 'overlay');
+    expect(screen.getByTestId('chat-conversation-stage')).toHaveAttribute('data-rail', 'collapsed');
     expect(screen.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
 
     fireEvent.click(screen.getByTestId('stub-activity-toggle'));
-    expect(screen.getByTestId('chat-session-status-rail')).toHaveAttribute('data-layer', 'overlay');
+    expect(railElement()).not.toBeInTheDocument();
   });
 
   it('never insets the transcript for the workspace panel and the rail at once', async () => {

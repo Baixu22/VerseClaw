@@ -312,6 +312,55 @@
       "review": "レビュー",
       "background": "バックグラウンドタスク",
       "backgroundIdle": "実行中なし"
+    },
+    "cabins": {
+      "live": "ライブ状態",
+      "governance": "ポリシー・系統"
+    },
+    "progressive": {
+      "pill": {
+        "openLabel": "セッション環境の詳細を開く",
+        "agentsCount": "{{count}} 件のエージェント"
+      },
+      "focus": {
+        "title": "ライブ実行状況",
+        "settled": "完了",
+        "fold": "ステータスピルに折りたたむ",
+        "expand": "環境シート全体を開く"
+      },
+      "incident": {
+        "titles": {
+          "session-error": "セッション実行の中断",
+          "continuity-blocked": "継続性ゲートの確認待ち",
+          "git-conflict": "ワークスペースのマージ競合",
+          "context-pressure": "コンテキスト容量の逼迫",
+          "status-unavailable": "環境プローブ未同期"
+        },
+        "badges": {
+          "queued": "待機 {{count}}",
+          "checkpoint": "チェックポイント準備完了",
+          "conflicts": "競合 {{count}} 件",
+          "staleSnapshot": "前回スナップショット保持",
+          "probeOffline": "一部未応答"
+        },
+        "hints": {
+          "sessionError": "セッション復旧を開いて中断状態を確認・再開できます",
+          "continuityBlocked": "チェックポイントの確認または引き継ぎ要約の作成を推奨します"
+        },
+        "blocked": "継続性ゲートにより待機中です。チェックポイント確認または引き継ぎを作成してください。",
+        "gitConflict": "{{count}} 件の未解決 Git マージ競合があります。変更パネルで解消してください。",
+        "contextPercent": "コンテキスト使用率が {{percent}}% に達しています。推論品質維持のため引き継ぎを推奨します。",
+        "contextHigh": "コンテキスト上限に近づいています。推論品質維持のため引き継ぎを推奨します。",
+        "statusUnavailable": "一部のバックグラウンド状態を取得できませんでした。再同期できます。",
+        "dismiss": "通知を閉じる",
+        "actions": {
+          "retry": "再同期",
+          "handoff": "引き継ぎ準備",
+          "recovery": "復旧を開く",
+          "review": "競合を確認",
+          "inspect": "詳細を見る"
+        }
+      }
     }
   },
   "noLogs": "（ログはまだありません）",

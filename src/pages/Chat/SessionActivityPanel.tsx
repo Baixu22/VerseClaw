@@ -1,19 +1,33 @@
 /**
- * Session environment: changes, observed sources, plan, workers and processes.
- * Runtime calls and the host snapshot supply the same facts used by the chat.
- * Compact previews disclose detail on demand; policy and lineage stay secondary.
+ * Session environment inspector: 3-plane matte architecture (Z-1 Tray & Carved Wells,
+ * Z0 Stage Sheet, Z+1 Raised Actions) with dual cabins (Live Telemetry vs Governance).
  */
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BookOpen, ChevronRight, ExternalLink, FilePlus2, FolderGit2, FolderOpen, GitBranch, GitCommitHorizontal, GitPullRequest, PanelRightOpen, Plug, RotateCcw, Target, TerminalSquare } from 'lucide-react';
+import {
+  AlertTriangle,
+  BookOpen,
+  ChevronRight,
+  ExternalLink,
+  FilePlus2,
+  FolderGit2,
+  GitBranch,
+  GitPullRequest,
+  PanelRightOpen,
+  Plug,
+  Radar,
+  RotateCcw,
+  Target,
+  TerminalSquare,
+} from 'lucide-react';
 import { X } from '@/components/icons/codex-icons';
 import { AgentAvatar } from '@/components/agents/AgentAvatar';
+import { OrbStatus, type OrbStatusState } from '@/components/assistant-ui/orb-status';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { ToolUiPlanView } from '@/components/tool-ui/plan-view';
 import type { RunProcessSurface } from '@/components/tool-ui/run-surfaces';
 import type { RunPlanSurface } from '@/pages/Chat/run-surface-promotion';
 import { cn } from '@/lib/utils';
-import { OrbStatus, type OrbStatusState } from '@/components/assistant-ui/orb-status';
 import { hostApi } from '@/lib/host-api';
 import { isLinkedWorktreePath, pathEquals } from '@/lib/git-ui';
 import { subagentIdentity } from '@shared/subagent-identity';
@@ -22,6 +36,7 @@ import { backgroundReadFailed } from '@shared/types/session-activity';
 import type {
   SessionActivitySnapshot,
   SessionActivitySubagent,
+  SessionActivitySubagentStatus,
 } from '@shared/types/session-activity';
 import type { SessionPolicyFactStatus } from '@shared/types/session-effective-policy';
 import type { SessionEnvironmentSource } from './session-environment';
@@ -75,6 +90,8 @@ export type ActiveWorkspaceSubject =
   | { kind: 'process' | 'subagent'; subject: string }
   | { kind: 'review' };
 
+type CabinMode = 'live' | 'governance';
+
 function matchesGitContext(status: GitRepositoryStatus, repoRoot: string, branch: string): boolean {
   return status.isRepository
     && pathEquals(status.repoRoot ?? status.workspaceRoot, repoRoot)
@@ -104,20 +121,7 @@ function formatElapsed(ms: number): string {
   return minutes % 60 ? `${hours}h ${minutes % 60}m` : `${hours}h`;
 }
 
-/**
- * Five visual states, one attribute. The stylesheet owns the colours, so a new
- * runtime status cannot arrive with a hand-picked hue attached.
- */
 type RowState = 'idle' | 'running' | 'ok' | 'warn' | 'error';
-
-/** Row states drawn with the session list's own status glyph. */
-const ROW_ORB: Record<RowState, OrbStatusState> = {
-  running: 'streaming',
-  ok: 'success',
-  warn: 'waiting',
-  error: 'error',
-  idle: 'idle',
-};
 
 function rowState(status: string): RowState {
   if (status === 'running' || status === 'started' || status === 'starting') return 'running';
@@ -131,13 +135,10 @@ function formatCount(value: number): string {
   return value.toLocaleString();
 }
 
-/**
- * One titled group. The title sits in the gutter; actions hug the right edge.
- *
- * `title` is optional: the plan section's content is a card that already carries
- * its own header (progress ring, `n/total`, collapse chevron), and stacking the
- * panel's head on top of it produced the count twice.
- */
+function StatusDot({ state, className }: { state: RowState; className?: string }) {
+  return <span className={cn('codex-session-activity__dot', className)} data-state={state} aria-hidden="true" />;
+}
+
 function Section({
   title,
   summary,
@@ -168,15 +169,7 @@ function Section({
   );
 }
 
-/**
- * A section whose body is secondary detail — policy facts, lifecycle notes.
- *
- * Native `<details>` so the content stays in the DOM (and in the accessibility
- * tree once expanded) without the card spending a dozen rows on it by default.
- * The summary reuses the section head so a collapsed section still reads as a
- * peer of the others rather than as a footnote.
- */
-function CollapsibleSection({
+function CollapsibleActivitySection({
   title,
   summary,
   summaryState,
@@ -185,7 +178,7 @@ function CollapsibleSection({
   children,
 }: {
   title: string;
-  summary?: React.ReactNode;
+  summary: React.ReactNode;
   summaryState?: RowState;
   testId: string;
   defaultOpen?: boolean;
@@ -194,6 +187,44 @@ function CollapsibleSection({
   return (
     <details
       className="codex-session-activity__section codex-session-activity__collapsible"
+      data-testid={testId}
+      open={defaultOpen || undefined}
+    >
+      <summary className="codex-session-activity__section-head is-toggle" data-testid={`${testId}-toggle`}>
+        <span className="codex-session-activity__section-title">{title}</span>
+        <ChevronRight className="codex-session-activity__collapse-icon h-3 w-3" aria-hidden="true" />
+        {summary != null ? (
+          <span className="codex-session-activity__section-summary" data-state={summaryState}>{summary}</span>
+        ) : null}
+      </summary>
+      <div className="codex-session-activity__section-body">{children}</div>
+    </details>
+  );
+}
+
+function CollapsibleSection({
+  title,
+  summary,
+  summaryState,
+  testId,
+  defaultOpen = false,
+  governance = false,
+  children,
+}: {
+  title: string;
+  summary?: React.ReactNode;
+  summaryState?: RowState;
+  testId: string;
+  defaultOpen?: boolean;
+  governance?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <details
+      className={cn(
+        'codex-session-activity__section codex-session-activity__collapsible',
+        governance && 'is-governance',
+      )}
       data-testid={testId}
       open={defaultOpen || undefined}
     >
@@ -209,10 +240,6 @@ function CollapsibleSection({
   );
 }
 
-/**
- * One row. `onOpen` makes it a button; the trailing chevron column exists either
- * way so values keep a single right edge across sections.
- */
 function Row({
   icon,
   label,
@@ -272,10 +299,6 @@ function Row({
   );
 }
 
-/**
- * A process as a small console: the head row toggles a live tail of its output
- * in place, and a separate action opens the full page in the workspace.
- */
 /** A one-second clock that ticks only while `active`; render stays pure. */
 function useRunningClock(active: boolean): number {
   const [now, setNow] = useState(() => Date.now());
@@ -324,8 +347,7 @@ function ProcessItem({
           title={expanded ? t('sessionActivity.processes.hideOutput') : t('sessionActivity.processes.showOutput')}
           data-testid={`session-activity-process-toggle-${safeId}`}
         >
-          <OrbStatus state={ROW_ORB[state]} label={t(`processPanel.status.${entry.status}`, { defaultValue: entry.status })}
-            className="codex-session-activity__process-dot size-3.5" />
+          <StatusDot state={state} className="codex-session-activity__process-dot" />
           <span className="codex-session-activity__process-command" title={entry.command}>
             {commandDigest(entry.command)}
           </span>
@@ -420,6 +442,31 @@ function subagentTestId(agent: SessionActivitySubagent): string {
   return `session-activity-subagent-${agent.id.replace(/[^a-zA-Z0-9_-]/g, '-')}`;
 }
 
+/**
+ * Reuse the exact `OrbStatus` + `sessionStatus.*` vocabulary from the left
+ * session sidebar (`Sidebar.tsx`) and `CompletionActivityMenu.tsx` rather than
+ * maintaining a parallel subagent status glyph/text system.
+ */
+function resolveSubagentSessionOrb(status: SessionActivitySubagentStatus): {
+  kind: 'running' | 'waiting' | 'completed' | 'error' | 'aborted';
+  orbState: OrbStatusState;
+  labelKey: string;
+} {
+  switch (status) {
+    case 'started':
+      return { kind: 'running', orbState: 'streaming', labelKey: 'sessionStatus.running' };
+    case 'yielded':
+      return { kind: 'waiting', orbState: 'waiting', labelKey: 'sessionStatus.waiting' };
+    case 'completed':
+    case 'verified':
+      return { kind: 'completed', orbState: 'success', labelKey: 'sessionStatus.completed' };
+    case 'error':
+      return { kind: 'error', orbState: 'error', labelKey: 'sessionStatus.error' };
+    case 'aborted':
+      return { kind: 'aborted', orbState: 'stopped', labelKey: 'sessionStatus.aborted' };
+  }
+}
+
 /** Keep the first three rows readable; the remaining rows stay keyboard-accessible. */
 function PreviewRows({ children, testId }: { children: React.ReactNode[]; testId: string }) {
   const { t } = useTranslation('chat');
@@ -437,7 +484,6 @@ function PreviewRows({ children, testId }: { children: React.ReactNode[]; testId
   </>;
 }
 
-/** The command's leading word or two — a chip label, not the whole invocation. */
 function commandDigest(command: string): string {
   const compact = command.replace(/\s+/g, ' ').trim();
   return compact.length <= 42 ? compact : `${compact.slice(0, 41)}…`;
@@ -517,8 +563,8 @@ export function SessionActivityPanel({
   context = null,
 }: SessionActivityPanelProps) {
   const { t } = useTranslation('chat');
-  /* `undefined` = the user has not chosen yet, so the newest running process is open. */
   const [expandedProcessId, setExpandedProcessId] = useState<string | null | undefined>(undefined);
+  const [cabin, setCabin] = useState<CabinMode>('live');
   const isActiveSubject = (kind: 'process' | 'subagent', subject: string) =>
     activeWorkspaceSubject?.kind === kind && activeWorkspaceSubject.subject === subject;
   const reviewActive = activeWorkspaceSubject?.kind === 'review';
@@ -537,8 +583,6 @@ export function SessionActivityPanel({
     if (!repoRoot) return;
     let cancelled = false;
     void hostApi.git.worktrees().then((result) => {
-      // The route follows the active workspace. Bind its answer to this
-      // snapshot's root so a workspace switch cannot relabel an older card.
       if (!cancelled && result.success && result.worktrees.some((tree) => pathEquals(tree.path, repoRoot))) {
         setCheckout({ root: repoRoot, linked: isLinkedWorktreePath(result.worktrees, repoRoot) });
       }
@@ -550,8 +594,6 @@ export function SessionActivityPanel({
     let cancelled = false;
     void (async () => {
       try {
-        // Git PR reads use the active host checkout. Verify its identity against
-        // the session snapshot before attaching a result to this branch.
         const current = await hostApi.git.status();
         if (!current.success || !matchesGitContext(current.status, repoRoot, branch)) {
           if (!cancelled) setBranchPullRequest(null);
@@ -572,6 +614,7 @@ export function SessionActivityPanel({
     })();
     return () => { cancelled = true; };
   }, [branch, git?.detached, repoRoot, showGit, snapshot.capturedAt]);
+
   const currentBranchPullRequest = branchPullRequest
       && branchPullRequest.repoRoot === repoRoot
       && branchPullRequest.branch === branch
@@ -587,7 +630,7 @@ export function SessionActivityPanel({
         await hostApi.git.openPr({ number });
       }
     } catch {
-      // The PR action is optional context; the session activity view stays usable.
+      // Optional context; keep panel usable.
     }
   };
   const linkedWorktree = checkout?.root === repoRoot && checkout?.linked;
@@ -603,13 +646,6 @@ export function SessionActivityPanel({
     () => (showCommands ? processes : []),
     [processes, showCommands],
   );
-  /**
-   * Host-projected processes with no runtime counterpart.
-   *
-   * When both sources describe the same process the runtime row wins: it carries
-   * the real command and can open its output, where the snapshot row is redacted
-   * by contract. Keyed by id, which both sides derive from the launching call.
-   */
   const snapshotOnlyProcesses = useMemo(() => {
     if (!showCommands) return [];
     const runtimeIds = new Set(visibleProcesses.map((entry) => entry.id));
@@ -678,9 +714,6 @@ export function SessionActivityPanel({
     { label: t('sessionActivity.policy.schedule'), reason: policy.schedule.effective.reason },
   ].filter((fact) => Boolean(fact.reason)) : [];
 
-  /* The recovery affordance is not a section — it is an action on the card. It
-   * appears only when there is something to recover, which is the same signal
-   * that used to gate a Continuity section nobody asked for. */
   const hasContinuity = snapshot.continuity.queueCount > 0
     || Boolean(snapshot.continuity.contextPressure && snapshot.continuity.contextPressure !== 'low')
     || Boolean(snapshot.continuity.checkpoint)
@@ -689,25 +722,11 @@ export function SessionActivityPanel({
     !statusPending && showGit && !snapshot.availability.git ? t('sessionRail.git.unavailable') : null,
     !statusPending && showCommands && !snapshot.availability.terminals ? t('sessionRail.terminal.unavailable') : null,
   ].filter(Boolean);
-  /**
-   * "The background read failed" is not "there is no background activity".
-   *
-   * Without an alert for it, a failed first read renders as an empty card —
-   * and because an empty card has no content the panel would not even mount,
-   * so the user never learns that the status is unknown rather than idle. The
-   * warning deliberately comes from `backgroundReadFailed`, not from
-   * `state === 'unknown'`: a snapshot that has not been read yet is unknown
-   * too, and warning about it would fire on every first paint.
-   */
   const backgroundUnknown = backgroundReadFailed(snapshot.backgroundRead);
-  /* A failed read after a good one keeps its rows; say that they are old. */
   const backgroundStale = backgroundUnknown && snapshot.backgroundRead.readAt != null;
   const alert = [snapshot.session.error, snapshot.continuity.blockedReason, ...availabilityErrors]
     .filter(Boolean)
     .join(' · ') || null;
-  /* A failed run or a blocked continuation is a fact about the session and
-   * leads the card in error ink. A status query that is merely unavailable
-   * right now is a fact about the panel: it stays a quiet line with a retry. */
   const hardAlert = Boolean(snapshot.session.error || snapshot.continuity.blockedReason);
 
   const gitStats = useMemo(() => {
@@ -722,12 +741,9 @@ export function SessionActivityPanel({
   const runningSubagents = snapshot.subagents.filter((agent) => agent.status === 'started').length;
   const runningProcesses = visibleProcesses.filter((entry) => entry.status === 'running').length;
   const runningTotal = runningSubagents + runningProcesses;
-  /* Context: a percentage only when both the used count and the window are
-   * known; otherwise the used count alone, and no row at all when neither is. */
   const contextPercent = context?.utilisation != null && Number.isFinite(context.utilisation)
     ? Math.min(100, Math.max(0, Math.round(context.utilisation * 100)))
     : null;
-  /* A zero count with no known window is "not measured yet", not a reading. */
   const showContext = Boolean(context && (contextPercent != null || (context.usedTokens ?? 0) > 0));
   const contextPressure = snapshot.continuity.contextPressure;
   const contextState: RowState = contextPressure === 'high' || (contextPercent ?? 0) >= 90
@@ -764,6 +780,18 @@ export function SessionActivityPanel({
   const recentSnapshotProcesses = snapshotOnlyProcesses.filter((entry) => entry.status === 'completed' || entry.status === 'exited');
   const recentCount = recentProcesses.length + recentSnapshotProcesses.length;
 
+  const hasHeroTelemetry = Boolean((hasGitActivity && gitStats) || showContext || sources.length > 0);
+  const hasLiveSections = hasHeroTelemetry || hasPlan || hasSubagents || hasProcesses;
+  const hasGovernanceSections = Boolean(policy || snapshot.goals.length > 0 || snapshot.lineage.length > 0);
+  const showCabinSwitcher = compact && hasLiveSections && hasGovernanceSections;
+  const effectiveCabin: CabinMode = showCabinSwitcher
+    ? cabin
+    : hasLiveSections
+      ? 'live'
+      : 'governance';
+  const showLiveCabin = !showCabinSwitcher || effectiveCabin === 'live';
+  const showGovernanceCabin = !showCabinSwitcher || effectiveCabin === 'governance';
+
   if (!hasGitActivity && !hasPlan && !hasSubagents && !hasProcesses && !policy && sources.length === 0
     && snapshot.goals.length === 0 && snapshot.lineage.length === 0 && !alert && !backgroundUnknown) return null;
 
@@ -773,75 +801,22 @@ export function SessionActivityPanel({
       data-testid="session-activity-panel"
       aria-label={t('sessionActivity.title')}
     >
-      <div className={cn('codex-session-activity__body', compact && 'is-scrollable')}>
-        {/* ── Head ───────────────────────────────────────────────────────
-         * Title, a live "n running" pill, and the card-level actions. The
-         * actions used to live on the Git section head, so a session outside a
-         * repository could never reach recovery or the memory draft. */}
-        <header className="codex-session-activity__head">
-          <span className="codex-session-activity__head-icon" aria-hidden="true">
-            <FolderOpen className="h-3.5 w-3.5" />
+      {/* Detached 3-Plane Incident Card — floats with real canvas air above the Tray-Cradled Stage */}
+      {alert || backgroundUnknown ? (
+        <div className="codex-session-activity__alerts" data-state={hardAlert ? 'error' : 'quiet'} role="status">
+          <span className="codex-session-activity__alert-medallion" aria-hidden="true">
+            {hardAlert ? (
+              <AlertTriangle className="h-3.5 w-3.5" strokeWidth={1.85} />
+            ) : (
+              <Radar className="h-3.5 w-3.5" strokeWidth={1.85} />
+            )}
           </span>
-          <span className="codex-session-activity__head-text">
-            <span className="codex-session-activity__head-title" title={workspaceName}>{workspaceName || t('sessionActivity.title')}</span>
-            {git?.isRepository ? (
-              <span className="codex-session-activity__head-meta" data-testid="session-activity-head-branch" data-git-kind={linkedWorktree ? 'worktree' : 'branch'} title={git.repoRoot}>
-                {linkedWorktree ? <FolderGit2 className="h-3 w-3 shrink-0" aria-hidden="true" /> : <GitBranch className="h-3 w-3 shrink-0" aria-hidden="true" />}
-                {linkedWorktree && <span className="shrink-0" data-testid="session-activity-worktree-kind">{t('composer.git.kindWorktree')}</span>}
-                <span className="codex-session-activity__mono" title={git.branch}>{git.detached ? t('sessionActivity.git.detached') : git.branch ?? t('composer.git.unknownBranch')}</span>
-              </span>
-            ) : null}
-          </span>
-          {runningTotal > 0 ? (
-            /* A dot and a figure, not a sentence: the Background group below
-             * spells the count out, and the workspace name needs the width. */
-            <span
-              className="codex-session-activity__pill"
-              data-state="running"
-              data-testid="session-activity-running"
-              title={t('sessionActivity.runningCount', { count: runningTotal })}
-              aria-label={t('sessionActivity.runningCount', { count: runningTotal })}
-            >
-              <OrbStatus state="streaming" label={t('sessionActivity.runningCount', { count: runningTotal })} className="codex-session-activity__pulse size-3.5" />
-              <span aria-hidden="true">{runningTotal}</span>
+          <div className="codex-session-activity__alert-stack">
+            <span className="codex-session-activity__alert-title">
+              {hardAlert
+                ? t('sessionActivity.progressive.incident.titles.continuity-blocked')
+                : t('sessionActivity.progressive.incident.titles.status-unavailable')}
             </span>
-          ) : null}
-          <span className="codex-session-activity__section-actions">
-            {onCreateMemoryDraft ? (
-              <HeaderAction
-                label={t('sessionActivity.createMemoryDraft')}
-                icon={<FilePlus2 className="h-3.5 w-3.5" />}
-                onClick={onCreateMemoryDraft}
-                testId="session-activity-create-memory-draft"
-              />
-            ) : null}
-            {onOpenRecovery && hasContinuity ? (
-              <HeaderAction
-                label={t('sessionActivity.openRecovery')}
-                icon={<RotateCcw className="h-3.5 w-3.5" />}
-                onClick={onOpenRecovery}
-                testId="session-activity-open-recovery"
-              />
-            ) : null}
-            {onClose ? (
-              <HeaderAction
-                label={t('sessionActivity.close')}
-                icon={<X className="h-3.5 w-3.5" />}
-                onClick={() => {
-                  onClose();
-                  document.querySelector<HTMLButtonElement>('[data-testid="chat-session-activity-toggle"]')?.focus();
-                }}
-                testId="session-activity-close"
-              />
-            ) : null}
-          </span>
-        </header>
-
-        {alert || backgroundUnknown ? (
-          <div className="codex-session-activity__alerts" data-state={hardAlert ? 'error' : 'quiet'} role="status">
-            {/* A failure must not be silently dropped just because it has no section
-             * of its own. It leads the card — a scrolled-away error is a hidden one —
-             * and it only renders when present, so a healthy run has no empty slot. */}
             {alert ? (
               <p className="codex-session-activity__empty" data-state="error" data-testid="session-activity-alert">
                 {alert}
@@ -865,290 +840,366 @@ export function SessionActivityPanel({
                 {t('sessionActivity.background.stale')}
               </p>
             ) : null}
-            {(availabilityErrors.length > 0 || backgroundUnknown) && onRetryStatus ? (
-              <button
-                type="button"
-                className="codex-session-activity__retry"
-                onClick={onRetryStatus}
-                data-testid="session-activity-retry"
-              >
-                {t('retry')}
-              </button>
+          </div>
+          {(availabilityErrors.length > 0 || backgroundUnknown) && onRetryStatus ? (
+            <button
+              type="button"
+              className="codex-session-activity__retry"
+              onClick={onRetryStatus}
+              data-testid="session-activity-retry"
+            >
+              <RotateCcw className="h-3 w-3 opacity-75" aria-hidden="true" />
+              <span>{t('retry')}</span>
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {/* Plane Z-1 · Recessed Top Identity Tray (tucked -10px behind the Z0 Stage Sheet) */}
+      <header className="codex-session-activity__head">
+        <span className="codex-session-activity__head-text">
+          <span className="codex-session-activity__head-title" title={workspaceName}>{workspaceName || t('sessionActivity.title')}</span>
+          {git?.isRepository ? (
+            <span className="codex-session-activity__head-meta" data-testid="session-activity-head-branch" data-git-kind={linkedWorktree ? 'worktree' : 'branch'} title={git.repoRoot}>
+              {linkedWorktree ? <FolderGit2 className="h-3 w-3 shrink-0" aria-hidden="true" /> : <GitBranch className="h-3 w-3 shrink-0" aria-hidden="true" />}
+              {linkedWorktree && <span className="shrink-0" data-testid="session-activity-worktree-kind">{t('composer.git.kindWorktree')}</span>}
+              <span className="codex-session-activity__mono" title={git.branch}>{git.detached ? t('sessionActivity.git.detached') : git.branch ?? t('composer.git.unknownBranch')}</span>
+            </span>
+          ) : null}
+        </span>
+        {runningTotal > 0 ? (
+          <span
+            className="codex-session-activity__pill"
+            data-state="running"
+            data-testid="session-activity-running"
+            title={t('sessionActivity.runningCount', { count: runningTotal })}
+            aria-label={t('sessionActivity.runningCount', { count: runningTotal })}
+          >
+            <span className="codex-session-activity__pulse" aria-hidden="true" />
+            <span aria-hidden="true">{runningTotal}</span>
+          </span>
+        ) : null}
+        <span className="codex-session-activity__section-actions">
+          {onCreateMemoryDraft ? (
+            <HeaderAction
+              label={t('sessionActivity.createMemoryDraft')}
+              icon={<FilePlus2 className="h-3.5 w-3.5" />}
+              onClick={onCreateMemoryDraft}
+              testId="session-activity-create-memory-draft"
+            />
+          ) : null}
+          {onOpenRecovery && hasContinuity ? (
+            <HeaderAction
+              label={t('sessionActivity.openRecovery')}
+              icon={<RotateCcw className="h-3.5 w-3.5" />}
+              onClick={onOpenRecovery}
+              testId="session-activity-open-recovery"
+            />
+          ) : null}
+          {onClose ? (
+            <HeaderAction
+              label={t('sessionActivity.close')}
+              icon={<X className="h-3.5 w-3.5" />}
+              onClick={() => {
+                onClose();
+                document.querySelector<HTMLButtonElement>('[data-testid="chat-session-activity-toggle"]')?.focus();
+              }}
+              testId="session-activity-close"
+            />
+          ) : null}
+        </span>
+      </header>
+
+      {/* Plane Z0 · Primary Matte Stage Sheet */}
+      <div className={cn('codex-session-activity__body', compact && 'is-scrollable')}>
+        {showCabinSwitcher ? (
+          <div className="codex-session-activity__cabins" role="tablist" aria-label={t('sessionActivity.title')} data-testid="session-activity-cabins">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveCabin === 'live'}
+              className="codex-session-activity__cabin-tab"
+              data-testid="session-activity-cabin-live"
+              onClick={() => setCabin('live')}
+            >
+              {t('sessionActivity.cabins.live')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={effectiveCabin === 'governance'}
+              className="codex-session-activity__cabin-tab"
+              data-testid="session-activity-cabin-governance"
+              onClick={() => setCabin('governance')}
+            >
+              {t('sessionActivity.cabins.governance')}
+            </button>
+          </div>
+        ) : null}
+
+        {/* ── Tier 1 · Hero Telemetry Wells (Plane Z-1 Carved Pockets) ──────
+         * DOM order keeps `session-activity-environment` ahead of `plan`,
+         * `subagents` and `processes` while pairing Git and Context/Connectors
+         * side-by-side in sculpted borderless wells. */}
+        {showLiveCabin && hasHeroTelemetry ? (
+          <div className="codex-session-activity__hero-grid">
+            {hasGitActivity && gitStats ? (
+              <section className="codex-session-activity__well" data-testid="session-activity-environment">
+                <div className="codex-session-activity__well-head">
+                  <span className="codex-session-activity__well-kicker">
+                    {git?.hasConflicts ? t('sessionActivity.git.conflicts') : t('sessionActivity.sections.git')}
+                  </span>
+                  {hasGitChanges && onOpenEnvironment ? (
+                    <button
+                      type="button"
+                      className="codex-session-activity__chip-button"
+                      onClick={onOpenEnvironment}
+                      aria-pressed={reviewActive}
+                      data-testid="session-activity-review"
+                    >
+                      {t('sessionActivity.overview.review')}
+                    </button>
+                  ) : null}
+                </div>
+                {hasGitChanges ? (
+                  <div
+                    className={cn('codex-session-activity__change', reviewActive && 'is-active')}
+                    data-testid="session-activity-git-delta"
+                    data-state={git?.hasConflicts ? 'error' : undefined}
+                  >
+                    <span className="codex-session-activity__delta">
+                      <span className="codex-session-activity__delta-add">+{formatCount(gitStats.additions)}</span>
+                      <span className="codex-session-activity__delta-remove">−{formatCount(gitStats.deletions)}</span>
+                    </span>
+                    <span
+                      className="codex-session-activity__row-sublabel"
+                      data-testid="session-activity-git-branch"
+                      title={git?.branch ?? t('sessionActivity.git.detached')}
+                    >
+                      <span className="codex-session-activity__mono">{git?.branch ?? t('sessionActivity.git.detached')}</span>
+                      {' · '}
+                      {git?.hasConflicts ? t('sessionActivity.git.conflicts') : t('sessionActivity.git.changes', { count: gitStats.changes })}
+                    </span>
+                  </div>
+                ) : null}
+                {currentBranchPullRequest ? (
+                  <button
+                    type="button"
+                    className="codex-session-activity__pull-request"
+                    data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}
+                    data-testid="session-activity-pull-request"
+                    aria-label={t('sessionActivity.git.pullRequest.openAction', {
+                      number: currentBranchPullRequest.number,
+                      title: currentBranchPullRequest.title,
+                    })}
+                    title={currentBranchPullRequest.title}
+                    onClick={() => void openCurrentBranchPullRequest(currentBranchPullRequest.number)}
+                  >
+                    <GitPullRequest className="codex-session-activity__pull-request-icon" aria-hidden="true" />
+                    <span className="codex-session-activity__pull-request-copy">
+                      <span className="codex-session-activity__pull-request-meta">
+                        <span className="codex-session-activity__pull-request-number">
+                          {t('sessionActivity.git.pullRequest.label', { number: currentBranchPullRequest.number })}
+                        </span>
+                        <span className="codex-session-activity__pull-request-state" data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}>
+                          {t(`sessionActivity.git.pullRequest.${currentBranchPullRequest.isDraft ? 'draft' : 'open'}`)}
+                        </span>
+                      </span>
+                      <span className="codex-session-activity__pull-request-title">{currentBranchPullRequest.title}</span>
+                    </span>
+                    <ExternalLink className="codex-session-activity__pull-request-external" aria-hidden="true" />
+                  </button>
+                ) : null}
+              </section>
+            ) : null}
+
+            {showContext || sources.length > 0 ? (
+              <section className="codex-session-activity__well codex-session-activity__overview" data-testid="session-activity-overview">
+                {showContext && context ? (
+                  <details className="codex-session-activity__kv" data-testid="session-activity-context" data-state={contextState}>
+                    <summary className="codex-session-activity__kv-head" data-testid="session-activity-context-toggle">
+                      <span className="codex-session-activity__kv-top">
+                        <span className="codex-session-activity__kv-label">{t('sessionActivity.overview.context')}</span>
+                        <ChevronRight className="codex-session-activity__collapse-icon h-3 w-3" aria-hidden="true" />
+                      </span>
+                      <span className="codex-session-activity__kv-value" data-state={contextState}>
+                        <span className="codex-session-activity__hero-figure">
+                          {contextPercent != null ? `${contextPercent}%` : formatTokens(context.usedTokens ?? 0)}
+                        </span>
+                        {contextPercent != null ? (
+                          <span
+                            className="codex-session-activity__meter"
+                            role="meter"
+                            aria-label={t('sessionActivity.overview.context')}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={contextPercent}
+                            data-state={contextState}
+                          >
+                            <span style={{ width: `${Math.max(contextPercent, 2)}%` }} />
+                          </span>
+                        ) : null}
+                      </span>
+                    </summary>
+                    <div className="codex-session-activity__kv-body">
+                      <div className="codex-session-activity__kv-line">
+                        <span>{t('sessionActivity.overview.contextUsed')}</span>
+                        <span className="codex-session-activity__mono">
+                          {context.usedTokens != null
+                            ? context.maxTokens != null
+                              ? `${formatTokens(context.usedTokens)} / ${formatTokens(context.maxTokens)}`
+                              : formatTokens(context.usedTokens)
+                            : '—'}
+                        </span>
+                      </div>
+                      {context.cacheReadTokens != null ? (
+                        <div className="codex-session-activity__kv-line">
+                          <span>{t('sessionActivity.overview.cacheRead')}</span>
+                          <span className="codex-session-activity__mono">{formatTokens(context.cacheReadTokens)}</span>
+                        </div>
+                      ) : null}
+                      {context.warmTurnHitRate != null ? (
+                        <div className="codex-session-activity__kv-line">
+                          <span>{t('sessionActivity.overview.cacheHitRate')}</span>
+                          <span className="codex-session-activity__mono">{Math.round(context.warmTurnHitRate * 100)}%</span>
+                        </div>
+                      ) : null}
+                      {contextPressure ? (
+                        <div className="codex-session-activity__kv-line">
+                          <span>{t('sessionActivity.overview.pressure')}</span>
+                          <span data-state={contextState}>{t(`sessionActivity.continuity.pressure.${contextPressure}`)}</span>
+                        </div>
+                      ) : null}
+                    </div>
+                  </details>
+                ) : null}
+                {sources.length > 0 ? (
+                  <details className="codex-session-activity__kv" data-testid="session-activity-sources">
+                    <summary className="codex-session-activity__kv-head is-inline" data-testid="session-activity-sources-toggle">
+                      <span className="codex-session-activity__kv-label">{t('sessionActivity.overview.connectors')}</span>
+                      <ChevronRight className="codex-session-activity__collapse-icon h-3 w-3" aria-hidden="true" />
+                      <span className="codex-session-activity__kv-value">
+                        {[
+                          connectorSources > 0 ? t('sessionActivity.overview.connectorsValue', { count: connectorSources }) : null,
+                          skillSources > 0 ? t('sessionActivity.overview.skillsValue', { count: skillSources }) : null,
+                        ].filter(Boolean).join(' · ')}
+                      </span>
+                    </summary>
+                    <div className="codex-session-activity__kv-body is-list">
+                      <PreviewRows testId="session-activity-more-sources">
+                        {sources.map((source) => source.kind === 'skill' ? (
+                          <Row
+                            key={source.id}
+                            icon={<BookOpen className="h-3.5 w-3.5" aria-hidden="true" />}
+                            label={source.name}
+                            title={source.name}
+                            value={t('sessionActivity.sourceKinds.skill')}
+                          />
+                        ) : (
+                          <details className="codex-session-activity__source" key={source.id}>
+                            <summary className="codex-session-activity__row is-interactive">
+                              <Plug className="h-3.5 w-3.5 codex-session-activity__row-icon" aria-hidden="true" />
+                              <span className="codex-session-activity__row-label" title={source.name}>{source.name}</span>
+                              <span className="codex-session-activity__row-value">{t('sessionActivity.sourceKinds.mcp')}</span>
+                              <ChevronRight className="h-3.5 w-3.5 codex-session-activity__collapse-icon" aria-hidden="true" />
+                            </summary>
+                            <div className="codex-session-activity__source-tools">
+                              {source.tools.map((tool) => <code key={tool}>{tool}</code>)}
+                            </div>
+                          </details>
+                        ))}
+                      </PreviewRows>
+                    </div>
+                  </details>
+                ) : null}
+              </section>
             ) : null}
           </div>
         ) : null}
 
-        {/* ── Overview: 上下文 / 连接器 ───────────────────────────────────
-         * Key–value rows in the reference client's shape: the label leads,
-         * the reading sits on the right edge, and the detail folds open under
-         * the row. Each row exists only when it has a real reading. */}
-        {showContext || sources.length > 0 ? (
-          <section className="codex-session-activity__section codex-session-activity__overview" data-testid="session-activity-overview">
-            {showContext && context ? (
-              <details className="codex-session-activity__kv" data-testid="session-activity-context" data-state={contextState}>
-                <summary className="codex-session-activity__kv-head" data-testid="session-activity-context-toggle">
-                  <span className="codex-session-activity__kv-label">{t('sessionActivity.overview.context')}</span>
-                  <ChevronRight className="codex-session-activity__collapse-icon h-3 w-3" aria-hidden="true" />
-                  <span className="codex-session-activity__kv-value" data-state={contextState}>
-                    {contextPercent != null ? `${contextPercent}%` : formatTokens(context.usedTokens ?? 0)}
-                    {contextPercent != null ? (
-                      <span
-                        className="codex-session-activity__meter"
-                        role="meter"
-                        aria-label={t('sessionActivity.overview.context')}
-                        aria-valuemin={0}
-                        aria-valuemax={100}
-                        aria-valuenow={contextPercent}
-                        data-state={contextState}
-                      >
-                        <span style={{ width: `${Math.max(contextPercent, 2)}%` }} />
-                      </span>
-                    ) : null}
-                  </span>
-                </summary>
-                <div className="codex-session-activity__kv-body">
-                  <div className="codex-session-activity__kv-line">
-                    <span>{t('sessionActivity.overview.contextUsed')}</span>
-                    <span className="codex-session-activity__mono">
-                      {context.usedTokens != null
-                        ? context.maxTokens != null
-                          ? `${formatTokens(context.usedTokens)} / ${formatTokens(context.maxTokens)}`
-                          : formatTokens(context.usedTokens)
-                        : '—'}
-                    </span>
-                  </div>
-                  {context.cacheReadTokens != null ? (
-                    <div className="codex-session-activity__kv-line">
-                      <span>{t('sessionActivity.overview.cacheRead')}</span>
-                      <span className="codex-session-activity__mono">{formatTokens(context.cacheReadTokens)}</span>
-                    </div>
-                  ) : null}
-                  {context.warmTurnHitRate != null ? (
-                    <div className="codex-session-activity__kv-line">
-                      <span>{t('sessionActivity.overview.cacheHitRate')}</span>
-                      <span className="codex-session-activity__mono">{Math.round(context.warmTurnHitRate * 100)}%</span>
-                    </div>
-                  ) : null}
-                  {contextPressure ? (
-                    <div className="codex-session-activity__kv-line">
-                      <span>{t('sessionActivity.overview.pressure')}</span>
-                      <span data-state={contextState}>{t(`sessionActivity.continuity.pressure.${contextPressure}`)}</span>
-                    </div>
-                  ) : null}
-                </div>
-              </details>
-            ) : null}
-            {sources.length > 0 ? (
-              <details className="codex-session-activity__kv" data-testid="session-activity-sources">
-                <summary className="codex-session-activity__kv-head" data-testid="session-activity-sources-toggle">
-                  <span className="codex-session-activity__kv-label">{t('sessionActivity.overview.connectors')}</span>
-                  <ChevronRight className="codex-session-activity__collapse-icon h-3 w-3" aria-hidden="true" />
-                  <span className="codex-session-activity__kv-value">
-                    {[
-                      connectorSources > 0 ? t('sessionActivity.overview.connectorsValue', { count: connectorSources }) : null,
-                      skillSources > 0 ? t('sessionActivity.overview.skillsValue', { count: skillSources }) : null,
-                    ].filter(Boolean).join(' · ')}
-                  </span>
-                </summary>
-                <div className="codex-session-activity__kv-body is-list">
-                  <PreviewRows testId="session-activity-more-sources">
-                    {sources.map((source) => source.kind === 'skill' ? (
-                      <Row
-                        key={source.id}
-                        icon={<BookOpen className="h-3.5 w-3.5" aria-hidden="true" />}
-                        label={source.name}
-                        title={source.name}
-                        value={t('sessionActivity.sourceKinds.skill')}
-                      />
-                    ) : (
-                      <details className="codex-session-activity__source" key={source.id}>
-                        <summary className="codex-session-activity__row is-interactive">
-                          <Plug className="h-3.5 w-3.5 codex-session-activity__row-icon" aria-hidden="true" />
-                          <span className="codex-session-activity__row-label" title={source.name}>{source.name}</span>
-                          <span className="codex-session-activity__row-value">{t('sessionActivity.sourceKinds.mcp')}</span>
-                          <ChevronRight className="h-3.5 w-3.5 codex-session-activity__collapse-icon" aria-hidden="true" />
-                        </summary>
-                        <div className="codex-session-activity__source-tools">
-                          {source.tools.map((tool) => <code key={tool}>{tool}</code>)}
-                        </div>
-                      </details>
-                    ))}
-                  </PreviewRows>
-                </div>
-              </details>
-            ) : null}
-          </section>
-        ) : null}
-
-        {/* ── 变更 ─────────────────────────────────────────────────────────
-         * One line: the signed delta with branch and file count beneath it,
-         * and the review action on the right edge (the reference client's
-         * "Changes … Create PR" row). */}
-        {hasGitActivity && gitStats ? (
-          <Section
-            title={t('sessionActivity.sections.git')}
-            testId="session-activity-environment"
-            summary={git?.hasConflicts ? t('sessionActivity.git.conflicts') : undefined}
-          >
-            {hasGitChanges ? (
-              <div
-                className={cn('codex-session-activity__change', reviewActive && 'is-active')}
-                data-testid="session-activity-git-delta"
-                data-state={git?.hasConflicts ? 'error' : undefined}
-              >
-                <span className="codex-session-activity__row-icon">
-                  <GitCommitHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                </span>
-                <span className="codex-session-activity__row-stack">
-                  <span className="codex-session-activity__delta">
-                    <span className="codex-session-activity__delta-add">+{formatCount(gitStats.additions)}</span>
-                    <span className="codex-session-activity__delta-remove">−{formatCount(gitStats.deletions)}</span>
-                  </span>
-                  <span
-                    className="codex-session-activity__row-sublabel"
-                    data-testid="session-activity-git-branch"
-                    title={git?.branch ?? t('sessionActivity.git.detached')}
-                  >
-                    <span className="codex-session-activity__mono">{git?.branch ?? t('sessionActivity.git.detached')}</span>
-                    {' · '}
-                    {git?.hasConflicts ? t('sessionActivity.git.conflicts') : t('sessionActivity.git.changes', { count: gitStats.changes })}
-                  </span>
-                </span>
-                {onOpenEnvironment ? (
-                  <button
-                    type="button"
-                    className="codex-session-activity__chip-button"
-                    onClick={onOpenEnvironment}
-                    aria-pressed={reviewActive}
-                    data-testid="session-activity-review"
-                  >
-                    {t('sessionActivity.overview.review')}
-                  </button>
-                ) : null}
-              </div>
-            ) : null}
-            {currentBranchPullRequest ? (
-              <button
-                type="button"
-                className="codex-session-activity__pull-request"
-                data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}
-                data-testid="session-activity-pull-request"
-                aria-label={t('sessionActivity.git.pullRequest.openAction', {
-                  number: currentBranchPullRequest.number,
-                  title: currentBranchPullRequest.title,
-                })}
-                title={currentBranchPullRequest.title}
-                onClick={() => void openCurrentBranchPullRequest(currentBranchPullRequest.number)}
-              >
-                <GitPullRequest className="codex-session-activity__pull-request-icon" aria-hidden="true" />
-                <span className="codex-session-activity__pull-request-copy">
-                  <span className="codex-session-activity__pull-request-meta">
-                    <span className="codex-session-activity__pull-request-number">
-                      {t('sessionActivity.git.pullRequest.label', { number: currentBranchPullRequest.number })}
-                    </span>
-                    <span className="codex-session-activity__pull-request-state" data-state={currentBranchPullRequest.isDraft ? 'draft' : 'open'}>
-                      {t(`sessionActivity.git.pullRequest.${currentBranchPullRequest.isDraft ? 'draft' : 'open'}`)}
-                    </span>
-                  </span>
-                  <span className="codex-session-activity__pull-request-title">{currentBranchPullRequest.title}</span>
-                </span>
-                <ExternalLink className="codex-session-activity__pull-request-external" aria-hidden="true" />
-              </button>
-            ) : null}
-          </Section>
-        ) : null}
-
-        {/* ── 开发任务 ─────────────────────────────────────────────────── */}
-        {hasPlan && plan ? (
+        {/* ── Tier 2 · Midground Live Activity (Plane Z0 Stage) ──────────── */}
+        {showLiveCabin && hasPlan && plan ? (
           <Section testId="session-activity-plan">
             <div className="codex-session-activity__plan">
-              {/* The shared task list, not a second copy of it: the transcript
-               * renders the same component from the same projection. It brings
-               * its own header — progress ring, `n/total`, collapse chevron —
-               * which is why this section supplies no head of its own. */}
               <ToolUiPlanView
                 title={t('sessionActivity.sections.plan')}
                 todos={plan.todos}
                 maxVisibleTodos={3}
                 compact
                 showTitle
+                defaultCollapsed
                 testId="session-activity-plan-view"
               />
             </div>
           </Section>
         ) : null}
 
-        {/* ── 后台任务 ─────────────────────────────────────────────────────
-         * Workers and the commands this run launched, under one heading the
-         * way the reference client lists background tasks; each keeps its
-         * own sub-list, its open action and its "finished" disclosure. */}
-        {hasSubagents || hasProcesses ? (
-          <div className="codex-session-activity__group" data-testid="session-activity-background">
-            <div className="codex-session-activity__section-head codex-session-activity__group-head">
-              <span className="codex-session-activity__section-title">{t('sessionActivity.overview.background')}</span>
-              <span className="codex-session-activity__section-summary" data-state={runningTotal > 0 ? 'running' : undefined}>
-                {runningTotal > 0
-                  ? t('sessionActivity.runningCount', { count: runningTotal })
-                  : t('sessionActivity.overview.backgroundIdle')}
-              </span>
-            </div>
-
-        {/* ── 子 Agent ─────────────────────────────────────────────────── */}
-        {hasSubagents ? (
-          <Section
+        {showLiveCabin && hasSubagents ? (
+          <CollapsibleActivitySection
             title={t('sessionActivity.sections.subagents')}
             summary={runningSubagents > 0
               ? t('sessionActivity.runningCount', { count: runningSubagents })
               : formatCount(snapshot.subagents.length)}
+            summaryState={runningSubagents > 0 ? 'running' : undefined}
+            defaultOpen={compact}
             testId="session-activity-subagents"
           >
             <PreviewRows testId="session-activity-more-subagents">
-            {orderedSubagents.map((agent) => {
-              const childSessionKey = agent.childSessionKey;
-              const identity = subagentIdentity(childSessionKey ?? agent.agentId ?? agent.id);
-              const state = rowState(agent.status);
-              return (
-                <Row
-                  key={agent.id}
-                  tall
-                  testId={subagentTestId(agent)}
-                  icon={(
-                    <AgentAvatar
-                      agentId={identity.avatarId}
-                      name={identity.name}
-                      avatar={identity.avatar}
-                      size={24}
-                    />
-                  )}
-                  label={identity.name}
-                  sublabel={[agent.role ?? t('sessionActivity.subagents.unknown'), agent.task]
-                    .filter(Boolean)
-                    .join(' · ')}
-                  value={agent.status === 'started'
-                    ? <OrbStatus state="streaming" label={t('sessionActivity.subagentStatus.started', { defaultValue: agent.status })} className="size-3.5" />
-                    : t(`sessionActivity.subagentStatus.${agent.status}`, { defaultValue: agent.status })}
-                  state={state}
-                  active={Boolean(childSessionKey && isActiveSubject('subagent', childSessionKey))}
-                  title={childSessionKey
-                    ? t('sessionActivity.subagents.openTranscript', { role: identity.name })
-                    : agent.task || identity.name}
-                  onOpen={childSessionKey && onOpenSubagent
-                    ? () => onOpenSubagent(childSessionKey)
-                    : undefined}
-                />
-              );
-            })}
+              {orderedSubagents.map((agent) => {
+                const childSessionKey = agent.childSessionKey;
+                const identity = subagentIdentity(childSessionKey ?? agent.agentId ?? agent.id);
+                const statusOrb = resolveSubagentSessionOrb(agent.status);
+                const statusLabel = t(statusOrb.labelKey);
+                const testId = subagentTestId(agent);
+                return (
+                  <Row
+                    key={agent.id}
+                    tall
+                    testId={testId}
+                    icon={(
+                      <AgentAvatar
+                        agentId={identity.avatarId}
+                        name={identity.name}
+                        avatar={identity.avatar}
+                        size={20}
+                      />
+                    )}
+                    label={identity.name}
+                    sublabel={[agent.role ?? t('sessionActivity.subagents.unknown'), agent.task]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    value={(
+                      <span
+                        className="codex-session-activity__orb-slot"
+                        data-testid={`${testId}-status`}
+                        data-state={statusOrb.kind}
+                        title={statusLabel}
+                      >
+                        <OrbStatus state={statusOrb.orbState} label={statusLabel} className="size-3.5" />
+                      </span>
+                    )}
+                    active={Boolean(childSessionKey && isActiveSubject('subagent', childSessionKey))}
+                    title={childSessionKey
+                      ? t('sessionActivity.subagents.openTranscript', { role: identity.name })
+                      : agent.task || identity.name}
+                    onOpen={childSessionKey && onOpenSubagent
+                      ? () => onOpenSubagent(childSessionKey)
+                      : undefined}
+                  />
+                );
+              })}
             </PreviewRows>
-          </Section>
+          </CollapsibleActivitySection>
         ) : null}
 
-        {/* ── 进程 ─────────────────────────────────────────────────────── */}
-        {hasProcesses ? (
-          <Section
+        {showLiveCabin && hasProcesses ? (
+          <CollapsibleActivitySection
             title={t('sessionActivity.sections.processes')}
             summary={runningProcesses > 0
               ? t('sessionActivity.runningCount', { count: runningProcesses })
               : formatCount(visibleProcesses.length + snapshotOnlyProcesses.length)}
+            summaryState={runningProcesses > 0 ? 'running' : undefined}
+            defaultOpen={compact}
             testId="session-activity-processes"
           >
             <PreviewRows testId="session-activity-more-processes">
@@ -1169,23 +1220,16 @@ export function SessionActivityPanel({
                 </div>
               </details>
             )}
-          </Section>
-        ) : null}
-          </div>
+          </CollapsibleActivitySection>
         ) : null}
 
-        {/* ── Host-projected read models ────────────────────────────────────
-         *
-         * Goals and lineage come from the host's own session projection and have
-         * no runtime counterpart to open, so both are read-only like the
-         * snapshot processes above. They appear only when the host supplies
-         * them, which is why they are below the four sections the card is
-         * organised around rather than interleaved with them. */}
-        {snapshot.goals.length > 0 ? (
+        {/* ── Tier 3 · Governance & Lineage Cabin (Plane Z-1 Carved Wells) ─ */}
+        {showGovernanceCabin && snapshot.goals.length > 0 ? (
           <CollapsibleSection
             title={t('sessionActivity.sections.goals')}
             summary={formatCount(snapshot.goals.length)}
             testId="session-activity-goals"
+            governance
           >
             {snapshot.goals.slice(-6).map((goal) => (
               <Row
@@ -1201,11 +1245,12 @@ export function SessionActivityPanel({
           </CollapsibleSection>
         ) : null}
 
-        {snapshot.lineage.length > 0 ? (
+        {showGovernanceCabin && snapshot.lineage.length > 0 ? (
           <CollapsibleSection
             title={t('sessionActivity.sections.lineage')}
             summary={formatCount(snapshot.lineage.length)}
             testId="session-activity-lineage"
+            governance
           >
             {snapshot.lineage.slice(-6).map((entry) => (
               <Row
@@ -1222,10 +1267,7 @@ export function SessionActivityPanel({
           </CollapsibleSection>
         ) : null}
 
-        {/* ── 运行策略 / 生命周期边界 ─────────────────────────────────────
-         * Reference detail, not live state: collapsed by default and last, so
-         * it can no longer push the processes section below the fold. */}
-        {policy ? (
+        {showGovernanceCabin && policy ? (
           <CollapsibleSection
             title={t('sessionActivity.sections.policy')}
             testId="session-activity-policy"
@@ -1233,6 +1275,7 @@ export function SessionActivityPanel({
               defaultValue: policy.generation.state,
             })}
             summaryState={policy.generation.state === 'effective' ? 'ok' : 'warn'}
+            governance
           >
             <Row
               testId="session-activity-policy-backend"
@@ -1388,10 +1431,11 @@ export function SessionActivityPanel({
           </CollapsibleSection>
         ) : null}
 
-        {policy ? (
+        {showGovernanceCabin && policy ? (
           <CollapsibleSection
             title={t('sessionActivity.policy.boundaries.title')}
             testId="session-activity-policy-boundaries"
+            governance
           >
             <PolicyNote
               title={t('sessionActivity.policy.boundaries.abort.title')}
@@ -1415,7 +1459,6 @@ export function SessionActivityPanel({
             />
           </CollapsibleSection>
         ) : null}
-
       </div>
     </aside>
   );

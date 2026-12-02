@@ -312,6 +312,55 @@
       "review": "审阅",
       "background": "后台任务",
       "backgroundIdle": "暂无运行"
+    },
+    "cabins": {
+      "live": "实时态势",
+      "governance": "策略·谱系"
+    },
+    "progressive": {
+      "pill": {
+        "openLabel": "打开会话空间态势详情",
+        "agentsCount": "{{count}} 个子 Agent"
+      },
+      "focus": {
+        "title": "实时运行态势",
+        "settled": "已就绪",
+        "fold": "收起为状态胶囊",
+        "expand": "展开完整态势面板"
+      },
+      "incident": {
+        "titles": {
+          "session-error": "会话执行中断",
+          "continuity-blocked": "连续性门禁待确认",
+          "git-conflict": "工作区合并冲突",
+          "context-pressure": "上下文窗口趋紧",
+          "status-unavailable": "环境探针待同步"
+        },
+        "badges": {
+          "queued": "队列 {{count}}",
+          "checkpoint": "检查点就绪",
+          "conflicts": "{{count}} 处冲突",
+          "staleSnapshot": "已保留上次快照",
+          "probeOffline": "局部未响应"
+        },
+        "hints": {
+          "sessionError": "可打开会话恢复核对中断现场或继续执行",
+          "continuityBlocked": "建议复核检查点或创建摘要接力以继续会话"
+        },
+        "blocked": "当前会话连续性门禁已触发，建议复核检查点或发起摘要接力。",
+        "gitConflict": "检测到 {{count}} 处未解决的合并冲突，请先在变更面板核对并消解后再提交。",
+        "contextPercent": "当前上下文窗口已占用 {{percent}}%，建议提前创建摘要接力以保持推理质量。",
+        "contextHigh": "当前会话上下文预算接近上限，建议提前创建摘要接力以保持推理质量。",
+        "statusUnavailable": "部分后台或终端探针暂未返回最新快照，可重新同步状态。",
+        "dismiss": "关闭提示",
+        "actions": {
+          "retry": "重新同步",
+          "handoff": "准备接力",
+          "recovery": "打开恢复",
+          "review": "审阅冲突",
+          "inspect": "查看态势"
+        }
+      }
     }
   },
   "noLogs": "（暂无日志）",

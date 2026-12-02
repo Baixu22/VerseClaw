@@ -77,6 +77,7 @@ import { MessageNavRail, type MessageNavRailItem } from './MessageNavRail';
 import { buildCompletionActivity } from '@/components/rareui/completion-activity';
 import { useCompletionActivityStore } from '@/components/rareui/completion-activity-store';
 import { SessionActivityPanel, type ActiveWorkspaceSubject } from './SessionActivityPanel';
+import { SessionStatusSurfaces } from './SessionStatusSurfaces';
 import { collectSessionEnvironmentSources, hasSessionEnvironmentActivity } from './session-environment';
 import { useSessionActivityStore, selectSessionActivitySnapshot } from '@/stores/session-activity';
 import {
@@ -801,6 +802,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
   const sessionActivitySnapshot = useSessionActivityStore((state) => selectSessionActivitySnapshot(state, activeWorkspaceId, currentSessionKey, sessionActivityGeneration));
   const loadSessionActivity = useSessionActivityStore((state) => state.load);
   const sessionActivityPanelEnabled = useSettingsStore((state) => state.sessionActivityPanelEnabled);
+  const sessionActivityAutoExpand = useSettingsStore((state) => state.sessionActivityAutoExpand);
   const sessionActivityShowGit = useSettingsStore((state) => state.sessionActivityShowGit);
   const sessionActivityShowCommands = useSettingsStore((state) => state.sessionActivityShowCommands);
   const sessionActivityRetentionMinutes = useSettingsStore((state) => state.sessionActivityRetentionMinutes);
@@ -886,6 +888,16 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
   const knowledgeAdvisorySourceRef = useRef<KnowledgeAdvisorySource | null>(null);
   const [childTranscripts, setChildTranscripts] = useState<Record<string, RawMessage[]>>({});
   const [sessionActivityOpenOverrides, setSessionActivityOpenOverrides] = useState<Record<string, boolean>>({});
+  const [viewportWidth, setViewportWidth] = useState(
+    () => (typeof window === 'undefined' ? 1280 : window.innerWidth),
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const handleViewportResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', handleViewportResize);
+    handleViewportResize();
+    return () => window.removeEventListener('resize', handleViewportResize);
+  }, []);
   const [sessionActivityRetentionClock, setSessionActivityRetentionClock] = useState(() => Date.now());
   const [contextRange, setContextRange] = useState<WorkspaceContextRange | null>(null);
   const [liveUsage, setLiveUsage] = useState<LiveTokenUsage | null>(null);
@@ -3015,12 +3027,24 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
     && !isEmpty
     && sessionActivityHasContent;
 
-  // Task progress stays above the composer; the status sidebar opens on request.
-  const sessionActivityPassive = false;
+  // Two-state session status disclosure:
+  // 1) Co-planar inline auto-expand (`data-layer="inline"`): once a conversation starts and
+  //    environment changes exist, auto-expand on wide viewports when the right workspace panel
+  //    is closed, shifting `.chat-conversation-stage` left so nothing overlaps.
+  // 2) Manual floating reopen (`data-layer="overlay"`): once dismissed (or on narrow viewports /
+  //    open workspace panel / `never` mode), clicking the toolbar pill or toggle opens it in the
+  //    upper layer without shifting the conversation rendering stage.
+  const canInlineSessionActivity = viewportWidth >= 980 && !panelOpen;
+  const sessionActivityAutoAllowed = sessionActivityAutoExpand === 'active'
+    || (sessionActivityAutoExpand === 'attention' && sessionActivityLevel === 'attention');
+  const sessionActivityPassive = canInlineSessionActivity && sessionActivityAutoAllowed;
   const sessionActivityOverride = sessionActivityOpenOverrides[currentSessionKey];
   const sessionActivityRailOpen = (sessionActivityOverride ?? sessionActivityPassive)
     && hasSessionActivityEntry;
-  const sessionActivityRailLayer = sessionActivityOverride === true ? 'overlay' : 'inline';
+  const sessionActivityRailLayer = sessionActivityOverride === true || !canInlineSessionActivity
+    ? 'overlay'
+    : 'inline';
+  const sessionActivityInlineExpanded = sessionActivityRailOpen && sessionActivityRailLayer === 'inline';
   // Explicit status requests leave the transcript width unchanged.
   const handleToggleSessionActivity = useCallback(() => {
     const opening = !(sessionActivityOpenOverrides[currentSessionKey] ?? sessionActivityPassive);
@@ -3047,12 +3071,12 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
     if (!sessionActivityRailOpen || sessionActivityRailLayer !== 'overlay') return;
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Element && !event.target.closest(
-        '[data-testid="chat-session-status-rail"], [data-testid="chat-session-activity-control"]',
+        '[data-testid="chat-session-status-rail"], [data-testid="chat-session-activity-control"], [data-testid="chat-session-status-toolbar-slot"]',
       )) handleCloseSessionActivity();
     };
     const onKeyDown = (event: KeyboardEvent) => {
       const withinEnvironment = event.target instanceof Element && event.target.closest(
-        '[data-testid="chat-session-status-rail"], [data-testid="chat-session-activity-control"]',
+        '[data-testid="chat-session-status-rail"], [data-testid="chat-session-activity-control"], [data-testid="chat-session-status-toolbar-slot"]',
       );
       // A tooltip on this surface may already have consumed Escape.
       if (event.key !== 'Escape' || (event.defaultPrevented && !withinEnvironment)) return;
@@ -3590,6 +3614,25 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
             * because the card listing the workers vanished as soon as one of them
             * was on screen. Only the PASSIVE layer yields to the panel, because
             * only that layer takes width from the transcript. */}
+          {visibleSessionActivitySnapshot && (
+            <SessionStatusSurfaces
+              slot="toolbar"
+              sessionKey={currentSessionKey}
+              available={hasSessionActivityEntry}
+              inspectorOpen={sessionActivityRailOpen}
+              workspacePanelOpen={panelOpen}
+              autoExpand={sessionActivityAutoExpand}
+              snapshot={visibleSessionActivitySnapshot}
+              statusPending={sessionActivitySnapshotPending}
+              processes={sessionActivityProcesses}
+              sources={sessionEnvironmentSources}
+              context={sessionContextUsage}
+              workspaceName={activeWorkspace?.name}
+              showGit={sessionActivityShowGit}
+              showCommands={sessionActivityShowCommands}
+              onOpenInspector={handleToggleSessionActivity}
+            />
+          )}
           <ChatToolbar
             key={`${activeWorkspaceId ?? ''}:${currentSessionKey}`}
             workspaceId={activeWorkspace?.id}
@@ -3616,39 +3659,14 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
         </div>
       </div>
 
-      {projectWorkspaceId && <div data-testid="project-coordinator-entry" className="relative px-4 pt-1 text-xs text-muted-foreground">
-        {t('projectEntry.coordinator', { name: activeWorkspace?.name ?? '' })}
-      </div>}
-      {(forkBusy || handoffBusy) && <div className="chat-continuity-progress" role="status" data-testid="chat-continuity-progress">
-        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-        {t(forkBusy ? 'composer.continuity.forkPreparing' : 'composer.continuity.handoffPreparing')}
-      </div>}
-      {handoffOperation && !handoffBusy && handoffOperation.phase !== 'sent' && <section data-testid="handoff-recovery" data-phase={handoffOperation.phase}
-        className="chat-continuity-recovery">
-        <span role="status">{t(`handoffRecovery.phase.${handoffOperation.phase}`)}</span>
-        {['creating', 'ready', 'failed'].includes(handoffOperation.phase) && <button type="button" data-testid="handoff-recovery-resume"
-          onClick={() => { handoffIntentIdRef.current = handoffOperation.id; setHandoffDraft(handoffOperation.draftInput); setHandoffDialogOpen(true); }}>
-          {t('handoffRecovery.resume')}
-        </button>}
-        <button type="button" data-testid="handoff-recovery-check" onClick={() => {
-          const visit = useChatStore.getState().viewRevision;
-          if (activeWorkspace?.id) void hostApi.sessions.handoffOperation({ workspaceId: activeWorkspace.id, sessionKey: currentSessionKey,
-            operationId: handoffOperation.id, reconcile: true }).then((result) => {
-              if (isCurrentControlScope() && useChatStore.getState().viewRevision === visit) setHandoffOperation(result.operation);
-            });
-        }}>{t('handoffRecovery.check')}</button>
-        {handoffOperation.sessionKey !== currentSessionKey && handoffOperation.sessionGeneration && <button type="button"
-          onClick={() => { void openFamilySession(handoffOperation.sessionKey); }}>{t('handoffRecovery.openChild')}</button>}
-      </section>}
-
       {/*
-        * Session status rail — the surface the recovery panel used to occupy.
-        *
-        * Absolutely positioned against the conversation column so its width
-        * never participates in the transcript's flex layout; which layer it is
-        * drawn in, and whether the transcript makes room for it, is decided by
-        * `data-layer` plus the scroll column's `data-rail` (see
-        * styles/codex-session-activity.css).
+        * Session status rail — anchored to `chat-conversation-column` so its
+        * `top: 52px; right: 16px` coordinates stay fixed below the toolbar.
+        * In `data-layer="inline"`, `.chat-conversation-stage[data-rail="expanded"]`
+        * shifts the entire conversation rendering stage (incident shelf, message
+        * area, git strip, and composer) left by 332px so both surfaces sit in
+        * the same plane without overlap. After closing, reopening switches to
+        * `data-layer="overlay"`, floating above the un-shifted stage.
         */}
       {sessionActivityRailOpen && visibleSessionActivitySnapshot && (
         <aside
@@ -3682,6 +3700,60 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
         </aside>
       )}
 
+      <div
+        className="chat-conversation-stage flex min-h-0 min-w-0 flex-1 flex-col"
+        data-rail={sessionActivityInlineExpanded ? 'expanded' : 'collapsed'}
+        data-testid="chat-conversation-stage"
+      >
+      {projectWorkspaceId && <div data-testid="project-coordinator-entry" className="relative px-4 pt-1 text-xs text-muted-foreground">
+        {t('projectEntry.coordinator', { name: activeWorkspace?.name ?? '' })}
+      </div>}
+      {(forkBusy || handoffBusy) && <div className="chat-continuity-progress" role="status" data-testid="chat-continuity-progress">
+        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+        {t(forkBusy ? 'composer.continuity.forkPreparing' : 'composer.continuity.handoffPreparing')}
+      </div>}
+      {handoffOperation && !handoffBusy && handoffOperation.phase !== 'sent' && <section data-testid="handoff-recovery" data-phase={handoffOperation.phase}
+        className="chat-continuity-recovery">
+        <span role="status">{t(`handoffRecovery.phase.${handoffOperation.phase}`)}</span>
+        {['creating', 'ready', 'failed'].includes(handoffOperation.phase) && <button type="button" data-testid="handoff-recovery-resume"
+          onClick={() => { handoffIntentIdRef.current = handoffOperation.id; setHandoffDraft(handoffOperation.draftInput); setHandoffDialogOpen(true); }}>
+          {t('handoffRecovery.resume')}
+        </button>}
+        <button type="button" data-testid="handoff-recovery-check" onClick={() => {
+          const visit = useChatStore.getState().viewRevision;
+          if (activeWorkspace?.id) void hostApi.sessions.handoffOperation({ workspaceId: activeWorkspace.id, sessionKey: currentSessionKey,
+            operationId: handoffOperation.id, reconcile: true }).then((result) => {
+              if (isCurrentControlScope() && useChatStore.getState().viewRevision === visit) setHandoffOperation(result.operation);
+            });
+        }}>{t('handoffRecovery.check')}</button>
+        {handoffOperation.sessionKey !== currentSessionKey && handoffOperation.sessionGeneration && <button type="button"
+          onClick={() => { void openFamilySession(handoffOperation.sessionKey); }}>{t('handoffRecovery.openChild')}</button>}
+      </section>}
+
+      {visibleSessionActivitySnapshot && (
+        <SessionStatusSurfaces
+          slot="body"
+          sessionKey={currentSessionKey}
+          available={hasSessionActivityEntry}
+          inspectorOpen={sessionActivityRailOpen}
+          workspacePanelOpen={panelOpen}
+          autoExpand={sessionActivityAutoExpand}
+          snapshot={visibleSessionActivitySnapshot}
+          statusPending={sessionActivitySnapshotPending}
+          processes={sessionActivityProcesses}
+          sources={sessionEnvironmentSources}
+          context={sessionContextUsage}
+          workspaceName={activeWorkspace?.name}
+          showGit={sessionActivityShowGit}
+          showCommands={sessionActivityShowCommands}
+          onOpenInspector={handleToggleSessionActivity}
+          onOpenEnvironment={handleOpenChangesReview}
+          onOpenRecovery={() => navigate(`/settings/recovery?sessionKey=${encodeURIComponent(currentSessionKey)}`)}
+          onPrepareHandoff={!handoffDisabled ? () => { void handlePrepareHandoff(); } : undefined}
+          onRetryStatus={() => void loadSessionActivity({ workspaceId: activeWorkspaceId, sessionKey: currentSessionKey })}
+        />
+      )}
+
       {/* Messages Area */}
       <div ref={messageAreaRef} className="relative min-h-0 flex-1 overflow-hidden py-3">
         <SelectionQuoteToolbar containerRef={messageAreaRef} onQuote={handleQuoteSelection} />
@@ -3694,8 +3766,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
             into a row when the recovery rail appeared, so the transcript was
             re-centred AND re-wrapped in the same frame. The status rail is
             absolutely positioned instead: the passive layer takes its width from
-            the scroll column's padding (`codex-conversation-inset`) and the
-            overlay layer takes none at all. */}
+            `.chat-conversation-stage` padding and the overlay layer takes none. */}
         <div
           className="relative mx-auto flex h-full min-h-0 w-full flex-col gap-4 xl:items-stretch"
           data-testid="chat-message-layout"
@@ -3704,7 +3775,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
             ref={attachScrollElement}
             className={cn('codex-conversation-inset min-h-0 min-w-0 flex-1 overflow-y-auto', messageNavItems.length > 3 && 'rareui-has-turn-rail')}
             /* Passive only: an overlay the user opened must not move the text. */
-            data-rail={sessionActivityRailOpen && sessionActivityRailLayer === 'inline' ? 'expanded' : 'collapsed'}
+            data-rail={sessionActivityInlineExpanded ? 'expanded' : 'collapsed'}
             data-testid="chat-scroll-container"
           >
             <div
@@ -4153,6 +4224,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
           <div className="codex-welcome-tail-spacer" aria-hidden="true" />
         </>
       )}
+      </div>
       <Suspense fallback={null}>
         {checkpointsOpen && <CheckpointsDialog open onOpenChange={setCheckpointsOpen} sessionKey={currentSessionKey} agentId={currentAgentId} generation={currentSession.sessionId} />}
         {compressionEvidence && <CompactionArtifactViewer

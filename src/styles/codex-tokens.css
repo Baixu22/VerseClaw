@@ -441,6 +441,12 @@
   --color-chat-message-text: #181816;
   --shadow-chat-composer: 0 2px 10px rgb(0 0 0 / 0.04);
   --shadow-chat-message: 0 1px 2px rgb(24 24 22 / 0.04);
+  --color-chat-status-tray: #ecece8;
+  --color-chat-status-well: #f2f2ee;
+  --color-chat-status-stage: #ffffff;
+  --color-chat-status-raised: #ffffff;
+  --shadow-chat-status-stage: 0 8px 24px -6px rgb(24 24 22 / 0.10), 0 2px 6px rgb(24 24 22 / 0.04);
+  --shadow-chat-status-raised: 0 1px 2px rgb(24 24 22 / 0.08);
   --radius-chat-composer: 22px;
   --radius-chat-message: 12px;
 }
@@ -487,6 +493,12 @@
   --color-chat-message-text: #ededeb;
   --shadow-chat-composer: 0 2px 10px rgb(0 0 0 / 0.18);
   --shadow-chat-message: 0 1px 2px rgb(0 0 0 / 0.26);
+  --color-chat-status-tray: #262624;
+  --color-chat-status-well: #242422;
+  --color-chat-status-stage: #353533;
+  --color-chat-status-raised: #434340;
+  --shadow-chat-status-stage: 0 14px 32px -8px rgb(0 0 0 / 0.44), 0 2px 8px rgb(0 0 0 / 0.28);
+  --shadow-chat-status-raised: 0 1px 2px rgb(0 0 0 / 0.36);
 }
 
 /* ──────────────────────────────────────────────────────────────────────────

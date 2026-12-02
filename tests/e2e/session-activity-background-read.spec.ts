@@ -290,6 +290,9 @@ test.describe('Session activity background read state', () => {
       await expect(unknown).toContainText(/unknown/i);
       /* The unknown state reuses the card's existing retry affordance. */
       await expect(page.getByTestId('session-activity-retry')).toBeVisible();
+      // Closing the inspector hands off to the in-flow 3-plane incident card.
+      await page.getByTestId('session-activity-close').click();
+      await expect(page.getByTestId('chat-session-status-incident')).toBeVisible();
     } finally {
       await closeElectronApp(app);
     }
@@ -347,7 +350,11 @@ test('opens an environment only after observed sources and respects a manual dis
     await expect(page.getByText('Keep the background read honest')).toBeVisible();
     const toggle = page.getByTestId('chat-session-activity-toggle');
     const rail = page.getByTestId('chat-session-status-rail');
+    const stage = page.getByTestId('chat-conversation-stage');
+    const scroll = page.getByTestId('chat-scroll-container');
     await expect(toggle).toHaveCount(0);
+    await expect(stage).toHaveAttribute('data-rail', 'collapsed');
+    const unshiftedWidth = (await scroll.boundingBox())?.width;
     await app.evaluate(({ BrowserWindow }, sessionKey) => {
       for (const win of BrowserWindow.getAllWindows()) {
         const identity = { runId: 'source-run', sessionKey, ts: Date.now() };
@@ -355,33 +362,36 @@ test('opens an environment only after observed sources and respects a manual dis
         win.webContents.send('chat:runtime-event', { ...identity, type: 'tool.started', toolCallId: 'source-docs', name: 'mcp__docs__search', args: { query: 'environment card', token: 'never-show-in-environment' } });
       }
     }, SESSION_KEY);
-    // Observed sources make the environment available, but it opens only on
-    // request: no passive sidebar and no inset transcript.
-    const scroll = page.getByTestId('chat-scroll-container');
+    // State 1: observed sources on a wide viewport auto-expand in co-planar inline mode,
+    // shifting the conversation stage left so nothing overlaps.
     await expect(toggle).toBeVisible();
-    await expect(rail).toHaveCount(0);
-    await expect(scroll).toHaveAttribute('data-rail', 'collapsed');
-    const transcriptWidth = (await scroll.boundingBox())?.width;
-    await toggle.click();
-    await expect(rail).toHaveAttribute('data-layer', 'overlay');
-    await expect(scroll).toHaveAttribute('data-rail', 'collapsed');
-    expect((await scroll.boundingBox())?.width).toBe(transcriptWidth);
+    await expect(rail).toHaveAttribute('data-layer', 'inline');
+    await expect(stage).toHaveAttribute('data-rail', 'expanded');
+    await expect(scroll).toHaveAttribute('data-rail', 'expanded');
+    await expect.poll(async () => (await scroll.boundingBox())?.width ?? 0).toBeLessThan(unshiftedWidth!);
     await expect(page.getByTestId('session-activity-sources')).toContainText('docs');
     await expect(rail).not.toContainText('never-show-in-environment');
-    await page.screenshot({ path: testInfo.outputPath('environment-requested-light.png'), animations: 'disabled' });
+    await page.screenshot({ path: testInfo.outputPath('environment-inline-light.png'), animations: 'disabled' });
     await page.getByTestId('session-activity-close').click();
     await expect(rail).toHaveCount(0);
+    await expect(stage).toHaveAttribute('data-rail', 'collapsed');
+    await expect.poll(async () => (await scroll.boundingBox())?.width).toBe(unshiftedWidth);
     await app.evaluate(({ BrowserWindow }, sessionKey) => {
       for (const win of BrowserWindow.getAllWindows()) win.webContents.send('chat:runtime-event', {
         type: 'tool.started', runId: 'source-run', sessionKey, ts: Date.now(),
         toolCallId: 'source-skill', name: 'read', args: { path: 'C:/skills/review/SKILL.md' },
       });
     }, SESSION_KEY);
+    // Explicit dismissal survives subsequent activity updates.
     await expect(rail).toHaveCount(0);
+    // State 2: clicking again reopens floating in the upper overlay layer without shifting text.
     await toggle.click();
     await expect(rail).toHaveAttribute('data-layer', 'overlay');
+    await expect(stage).toHaveAttribute('data-rail', 'collapsed');
+    await expect(scroll).toHaveAttribute('data-rail', 'collapsed');
+    expect((await scroll.boundingBox())?.width).toBe(unshiftedWidth);
     await expect(page.getByTestId('session-activity-sources')).toContainText('review');
-    await expect(page.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
+    await page.screenshot({ path: testInfo.outputPath('environment-requested-light.png'), animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(rail).toHaveCount(0);
     await expect(toggle).toBeFocused();
@@ -459,11 +469,22 @@ test('keeps environment summaries bounded and opens a worker only on demand', as
     }, SESSION_KEY);
     const rail = page.getByTestId('chat-session-status-rail');
     const toggle = page.getByTestId('chat-session-activity-toggle');
-    // Changes, workers and sources stay behind the toggle until asked for.
+    const stage = page.getByTestId('chat-conversation-stage');
+    // State 1: wide viewport auto-expands in co-planar inline mode; closing folds to the
+    // toolbar ambient pill, and clicking the pill reopens floating in State 2 (`overlay`).
     await expect(toggle).toBeVisible();
+    await expect(rail).toHaveAttribute('data-layer', 'inline');
+    await expect(stage).toHaveAttribute('data-rail', 'expanded');
+    await rail.screenshot({ path: testInfo.outputPath('progressive-inline-light.png'), animations: 'disabled' });
+    await page.getByTestId('session-activity-close').click();
     await expect(rail).toHaveCount(0);
-    await toggle.click();
+    await expect(stage).toHaveAttribute('data-rail', 'collapsed');
+    const ambientPill = page.getByTestId('chat-session-status-pill');
+    await expect(ambientPill).toBeVisible();
+    await ambientPill.screenshot({ path: testInfo.outputPath('progressive-pill-light.png'), animations: 'disabled' });
+    await ambientPill.click();
     await expect(rail).toHaveAttribute('data-layer', 'overlay');
+    await expect(stage).toHaveAttribute('data-rail', 'collapsed');
     await expect(page.getByTestId('chat-scroll-container')).toHaveAttribute('data-rail', 'collapsed');
     await page.setViewportSize({ width: 320, height: 720 });
     const railBounds = await rail.boundingBox();

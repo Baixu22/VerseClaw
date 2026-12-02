@@ -1,7 +1,7 @@
 // The status card's contract: the four requested sections in a fixed order,
 // sub-agent and runtime-process rows openable, host-projected rows inert.
 import { describe, expect, it, vi } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { SessionActivityPanel } from '@/pages/Chat/SessionActivityPanel';
 import { createEmptySessionActivitySnapshot } from '@shared/types/session-activity';
 import type { SessionActivitySnapshot } from '@shared/types/session-activity';
@@ -9,12 +9,24 @@ import type { RunProcessSurface } from '@/components/tool-ui/run-surfaces';
 import type { RunPlanSurface } from '@/pages/Chat/run-surface-promotion';
 
 const worktreesMock = vi.hoisted(() => vi.fn().mockResolvedValue({ success: true, worktrees: [] }));
-vi.mock('@/lib/host-api', () => ({ hostApi: { git: { worktrees: worktreesMock } } }));
+const gitStatusMock = vi.hoisted(() => vi.fn().mockResolvedValue({
+  success: true,
+  status: { isRepository: false, workspaceRoot: '', branch: undefined },
+}));
+const prListMock = vi.hoisted(() => vi.fn().mockResolvedValue({ success: true, pullRequests: [] }));
+const openPrMock = vi.hoisted(() => vi.fn().mockResolvedValue({ success: true }));
+vi.mock('@/lib/host-api', () => ({ hostApi: { git: {
+  worktrees: worktreesMock,
+  status: gitStatusMock,
+  prList: prListMock,
+  openPr: openPrMock,
+} } }));
 
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string, opts?: Record<string, unknown>) => {
     if (opts && typeof opts.count === 'number') return `${key}:${opts.count}`;
     if (opts && typeof opts.code === 'number') return `${key}:${opts.code}`;
+    if (opts && typeof opts.number === 'number') return `${key}:${opts.number}:${opts.title ?? ''}`;
     return key;
   } }),
 }));
@@ -28,11 +40,15 @@ function snapshotWith(patch: Partial<SessionActivitySnapshot>): SessionActivityS
   return { ...createEmptySessionActivitySnapshot('session-a'), ...patch };
 }
 
+function openSection(testId: string) {
+  fireEvent.click(screen.getByTestId(`${testId}-toggle`));
+}
+
 const PLAN: RunPlanSurface = {
   id: 'plan-1',
   todos: [
-    { id: 't1', content: 'first', status: 'completed' } as never,
-    { id: 't2', content: 'second', status: 'in_progress' } as never,
+    { id: 't1', label: 'first', status: 'completed' } as never,
+    { id: 't2', label: 'second', status: 'in_progress' } as never,
   ],
 };
 
@@ -122,10 +138,43 @@ describe('SessionActivityPanel', () => {
       updatedAt: index, source: 'event' as const,
     })) });
     render(<SessionActivityPanel snapshot={snapshot} />);
+    openSection('session-activity-subagents');
     expect(screen.getByTestId('session-activity-subagent-worker-0')).toBeVisible();
     expect(screen.getByTestId('session-activity-subagent-worker-1')).not.toBeVisible();
     fireEvent.click(screen.getByTestId('session-activity-more-subagents').querySelector('summary')!);
     expect(screen.getByTestId('session-activity-subagent-worker-1')).toBeVisible();
+  });
+
+  it('reuses the session sidebar OrbStatus indicator for sub-agent lifecycle states', () => {
+    render(
+      <SessionActivityPanel
+        snapshot={snapshotWith({
+          subagents: [
+            { id: 'w-live', role: 'explorer', status: 'started', childSessionKey: 'agent:explorer:c1', updatedAt: 4, source: 'event' },
+            { id: 'w-done', role: 'reviewer', status: 'completed', childSessionKey: 'agent:reviewer:c2', updatedAt: 3, source: 'event' },
+            { id: 'w-err', role: 'verifier', status: 'error', childSessionKey: 'agent:verifier:c3', updatedAt: 2, source: 'event' },
+            { id: 'w-stop', role: 'builder', status: 'aborted', childSessionKey: 'agent:builder:c4', updatedAt: 1, source: 'event' },
+          ],
+        })}
+      />,
+    );
+
+    openSection('session-activity-subagents');
+    fireEvent.click(screen.getByTestId('session-activity-more-subagents').querySelector('summary')!);
+
+    const liveStatus = screen.getByTestId('session-activity-subagent-w-live-status');
+    const doneStatus = screen.getByTestId('session-activity-subagent-w-done-status');
+    const errStatus = screen.getByTestId('session-activity-subagent-w-err-status');
+    const stopStatus = screen.getByTestId('session-activity-subagent-w-stop-status');
+
+    expect(liveStatus).toHaveAttribute('title', 'sessionStatus.running');
+    expect(liveStatus.firstElementChild).toHaveAttribute('data-state', 'streaming');
+    expect(doneStatus).toHaveAttribute('title', 'sessionStatus.completed');
+    expect(doneStatus.firstElementChild).toHaveAttribute('data-state', 'success');
+    expect(errStatus).toHaveAttribute('title', 'sessionStatus.error');
+    expect(errStatus.firstElementChild).toHaveAttribute('data-state', 'error');
+    expect(stopStatus).toHaveAttribute('title', 'sessionStatus.aborted');
+    expect(stopStatus.firstElementChild).toHaveAttribute('data-state', 'stopped');
   });
 
   it('renders configured policy without dressing it up as effective', () => {
@@ -285,6 +334,21 @@ describe('SessionActivityPanel', () => {
     ]);
   });
 
+  it('keeps sub-agent and process cards independently collapsed', () => {
+    render(<SessionActivityPanel snapshot={snapshotWith({
+      subagents: [{ id: 'n1', role: 'explorer', status: 'started', childSessionKey: 'agent:explorer:c1', updatedAt: 1, source: 'event' }],
+    })} processes={[RUNTIME_PROCESS]} />);
+    const subagents = screen.getByTestId('session-activity-subagents') as HTMLDetailsElement;
+    const processes = screen.getByTestId('session-activity-processes') as HTMLDetailsElement;
+    expect(subagents.open).toBe(false);
+    expect(processes.open).toBe(false);
+    expect(screen.getByTestId('session-activity-subagent-n1')).not.toBeVisible();
+    openSection('session-activity-subagents');
+    expect(subagents.open).toBe(true);
+    expect(processes.open).toBe(false);
+    expect(screen.getByTestId('session-activity-subagent-n1')).toBeVisible();
+  });
+
   it('reports changed lines as a signed delta', () => {
     render(
       <SessionActivityPanel
@@ -324,15 +388,85 @@ describe('SessionActivityPanel', () => {
     expect(screen.getByTestId('session-activity-git-delta')).toHaveClass('is-active');
   });
 
-  it('groups workers and commands under Background tasks with the running total', () => {
+  it('shows and opens only the open PR for the session snapshot branch', async () => {
+    const git = {
+      isRepository: true,
+      workspaceRoot: 'C:/w',
+      repoRoot: 'C:/w',
+      branch: 'feature/session-status',
+      detached: false,
+      ahead: 0,
+      behind: 0,
+      clean: true,
+      hasConflicts: false,
+      stagedCount: 0,
+      unstagedCount: 0,
+      untrackedCount: 0,
+      conflictedCount: 0,
+      changes: [],
+    };
+    const pullRequest = {
+      number: 42,
+      title: 'Show session branch status',
+      state: 'OPEN',
+      headRefName: git.branch,
+      baseRefName: 'main',
+      isDraft: true,
+    };
+    gitStatusMock.mockClear();
+    prListMock.mockClear();
+    openPrMock.mockClear();
+    gitStatusMock.mockResolvedValue({ success: true, status: git });
+    prListMock.mockResolvedValue({ success: true, pullRequests: [pullRequest] });
+
+    render(<SessionActivityPanel snapshot={snapshotWith({ git })} />);
+
+    const row = await screen.findByTestId('session-activity-pull-request');
+    expect(row).toHaveAttribute('data-state', 'draft');
+    expect(row).toHaveTextContent('sessionActivity.git.pullRequest.label:42');
+    expect(row).toHaveTextContent('sessionActivity.git.pullRequest.draft');
+    expect(row).toHaveTextContent(pullRequest.title);
+    fireEvent.click(row);
+
+    await waitFor(() => expect(openPrMock).toHaveBeenCalledWith({ number: 42 }));
+  });
+
+  it('does not associate a PR when the active host branch differs from the session snapshot', async () => {
+    const git = {
+      isRepository: true,
+      workspaceRoot: 'C:/w',
+      repoRoot: 'C:/w',
+      branch: 'feature/session-status',
+      ahead: 0,
+      behind: 0,
+      clean: true,
+      hasConflicts: false,
+      stagedCount: 0,
+      unstagedCount: 0,
+      untrackedCount: 0,
+      conflictedCount: 0,
+      changes: [],
+    };
+    gitStatusMock.mockClear();
+    prListMock.mockClear();
+    gitStatusMock.mockResolvedValue({ success: true, status: { ...git, branch: 'feature/other-session' } });
+
+    render(<SessionActivityPanel snapshot={snapshotWith({ git })} />);
+
+    await waitFor(() => expect(gitStatusMock).toHaveBeenCalled());
+    expect(prListMock).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('session-activity-pull-request')).toBeNull();
+  });
+
+  it('shows separate worker and process cards with independent running counts', () => {
     render(<SessionActivityPanel
       snapshot={snapshotWith({ subagents: [{ id: 'n1', role: 'explorer', status: 'started', updatedAt: 1, source: 'event' }] })}
       processes={[{ ...RUNTIME_PROCESS, id: 'call-live', status: 'running', startedAt: Date.now() - 65_000 }]}
     />);
-    const group = screen.getByTestId('session-activity-background');
-    expect(group).toContainElement(screen.getByTestId('session-activity-subagents'));
-    expect(group).toContainElement(screen.getByTestId('session-activity-processes'));
-    expect(group).toHaveTextContent('sessionActivity.runningCount:2');
+    const workers = screen.getByTestId('session-activity-subagents');
+    const commands = screen.getByTestId('session-activity-processes');
+    expect(workers).toHaveTextContent('sessionActivity.runningCount:1');
+    expect(commands).toHaveTextContent('sessionActivity.runningCount:1');
     expect(screen.getByTestId('session-activity-process-elapsed-call-live')).toHaveTextContent('1m');
   });
 
@@ -350,6 +484,7 @@ describe('SessionActivityPanel', () => {
       />,
     );
 
+    openSection('session-activity-subagents');
     fireEvent.click(screen.getByTestId('session-activity-subagent-n1'));
     expect(onOpenSubagent).toHaveBeenCalledWith('agent:explorer:c1');
 
@@ -368,6 +503,7 @@ describe('SessionActivityPanel', () => {
       />,
     );
 
+    openSection('session-activity-processes');
     expect(screen.getByTestId('session-activity-process-call-1')).not.toBeVisible();
     fireEvent.click(screen.getByTestId('session-activity-recent-processes').querySelector('summary')!);
     fireEvent.click(screen.getByTestId('session-activity-process-open-call-1'));
@@ -383,6 +519,7 @@ describe('SessionActivityPanel', () => {
       />,
     );
 
+    openSection('session-activity-processes');
     fireEvent.click(screen.getByTestId('session-activity-recent-processes').querySelector('summary')!);
     expect(screen.queryByTestId('session-activity-process-output-call-1')).toBeNull();
     fireEvent.click(screen.getByTestId('session-activity-process-toggle-call-1'));
@@ -399,6 +536,7 @@ describe('SessionActivityPanel', () => {
       />,
     );
 
+    openSection('session-activity-processes');
     expect(screen.getByTestId('session-activity-process-call-1')).toHaveClass('is-active');
     // The newest running process opens its console without a click.
     expect(screen.getByTestId('session-activity-process-output-call-1')).toBeInTheDocument();
@@ -425,6 +563,7 @@ describe('SessionActivityPanel', () => {
       { ...RUNTIME_PROCESS, id: 'failed', status: 'failed', exitCode: 1 },
       ...Array.from({ length: 10 }, (_, index) => ({ ...RUNTIME_PROCESS, id: `done-${index}` })),
     ]} />);
+    openSection('session-activity-processes');
     expect(screen.getByTestId('session-activity-process-active')).toBeVisible();
     expect(screen.getByTestId('session-activity-process-failed')).toBeVisible();
     expect(screen.getByTestId('session-activity-process-done-0')).not.toBeVisible();

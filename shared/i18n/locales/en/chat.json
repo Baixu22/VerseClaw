@@ -312,6 +312,55 @@
       "review": "Review",
       "background": "Background tasks",
       "backgroundIdle": "Nothing running"
+    },
+    "cabins": {
+      "live": "Live posture",
+      "governance": "Policy & lineage"
+    },
+    "progressive": {
+      "pill": {
+        "openLabel": "Open session environment details",
+        "agentsCount": "{{count}} agents"
+      },
+      "focus": {
+        "title": "Live execution",
+        "settled": "Settled",
+        "fold": "Fold into status pill",
+        "expand": "Open full environment sheet"
+      },
+      "incident": {
+        "titles": {
+          "session-error": "Session run interrupted",
+          "continuity-blocked": "Continuity gate pending",
+          "git-conflict": "Workspace merge conflict",
+          "context-pressure": "Context window nearing limit",
+          "status-unavailable": "Environment probe out of sync"
+        },
+        "badges": {
+          "queued": "{{count}} queued",
+          "checkpoint": "checkpoint ready",
+          "conflicts": "{{count}} conflicts",
+          "staleSnapshot": "last snapshot retained",
+          "probeOffline": "probe offline"
+        },
+        "hints": {
+          "sessionError": "Open session recovery to inspect the interruption and resume",
+          "continuityBlocked": "Review the checkpoint or prepare a handoff summary to continue"
+        },
+        "blocked": "A continuity gate is holding this session — review the checkpoint or prepare a handoff.",
+        "gitConflict": "{{count}} unresolved Git merge conflicts — review and resolve changes before committing.",
+        "contextPercent": "Context window is at {{percent}}% capacity — prepare a handoff to preserve reasoning quality.",
+        "contextHigh": "Context budget is running tight — prepare a handoff to preserve reasoning quality.",
+        "statusUnavailable": "Part of the background or terminal probe did not respond — resync status.",
+        "dismiss": "Dismiss alert",
+        "actions": {
+          "retry": "Resync",
+          "handoff": "Prepare handoff",
+          "recovery": "Open recovery",
+          "review": "Review conflicts",
+          "inspect": "Inspect"
+        }
+      }
     }
   },
   "noLogs": "(No logs available yet)",

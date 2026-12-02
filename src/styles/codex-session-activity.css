@@ -1,120 +1,55 @@
 /*
- * codex-session-activity.css — the chat's 会话状态 (session status) rail.
+ * codex-session-activity.css — Session status 3-plane matte architecture
+ * and progressive status forms (Ambient Pill, Focus Card, Incident Bar, Inspector Sheet).
  *
- * It was a toolbar dropdown; it is now a two-layer rail hanging off the
- * conversation column's top-right corner (see "The rail, and its two layers"
- * below for why the layer depends on who opened it).
+ * MATERIAL CONTRACT (aligned with codex-composer-shell.css & codex-tokens.css):
+ *   Plane Z-1  --csa-surface-tray / --csa-surface-well  Recessed tray & carved pockets (borderless)
+ *   Plane Z0   --csa-surface-stage                      Crisp primary reading sheet
+ *   Plane Z+1  --csa-surface-raised                     Tactile active thumb & action pills
  *
- * WHY THIS FILE EXISTS. The panel was styled entirely with inline Tailwind
- * utilities (`text-emerald-700 dark:text-emerald-400`, `bg-foreground/[0.05]`,
- * arbitrary `text-[13px]`), which is why it read as foreign next to the
- * composer menus, the sidebar and the workspace panel: those all resolve their
- * colour through the semantic roles in codex-tokens.css, and this one resolved
- * through Tailwind's palette. Every colour below aliases a role. There are no
- * literals and no theme block — codex-tokens.css already carries both themes.
- *
- * PROVENANCE OF THE GEOMETRY. Lifted from styles/codex-session-rail.css, which
- * is the same panel shape ported from the Codex capture and is no longer
- * @imported anywhere. The numbers are
- * the ones that file already established: a 10px gutter, 32px section heads and
- * rows, 38px rows once a 24px avatar has to sit in them, tabular delta figures,
- * and — now that the card is a rail again — its 300px width, 52px/16px offsets
- * and 316px conversation inset.
- *
- * LAYOUT CONTRACT. Two left edges, one right edge:
- *
- *   ├─ 10px ─┤ section title .................................. actions ─┤
- *   ├─ 10px ─┤ 18px icon ├─ 8px ─┤ row label ......... value ├─ 8px ─┤ ▸ ─┤
- *
- * Section titles sit in the gutter next to the row icons; row labels indent one
- * icon column past them. The trailing disclosure column is reserved on every
- * row (`__row-trail`) whether or not it holds a chevron, so one section growing
- * an affordance cannot push its own values off the edge the other sections use.
+ * Every plane is opaque warm matte (--color-chat-*). There are no specular top
+ * highlights, no 0.5px fuzzy spread-halos, and no nested bordered boxes.
  */
 
-.codex-session-activity {
-  /* Surface roles. The dropdown wrapper owns the outer border/shadow, so the
-   * card itself only needs its own text and row washes. */
-  --csa-text-strong: var(--color-text-foreground);
-  --csa-text-secondary: var(--color-text-foreground-secondary);
-  --csa-text-tertiary: var(--color-text-foreground-tertiary);
-  --csa-icon: var(--color-icon-tertiary);
-  --csa-row-hover: var(--color-background-row-hover);
-  --csa-border: var(--color-border);
-  --csa-success: var(--color-text-success);
-  --csa-error: var(--color-text-error);
-  --csa-warning: var(--color-text-warning);
-  --csa-accent: var(--color-text-accent);
-  /* One gutter for the whole card. Changing it moves both left edges together. */
+.codex-session-activity,
+.chat-session-status-stack,
+.chat-session-status-toolbar-slot,
+.chat-session-status-incident-shelf {
+  --csa-surface-tray: var(--color-chat-status-tray);
+  --csa-surface-well: var(--color-chat-status-well);
+  --csa-surface-stage: var(--color-chat-status-stage);
+  --csa-surface-raised: var(--color-chat-status-raised);
+  --csa-rim: var(--color-chat-composer-border);
+  --csa-divider: var(--color-chat-tray-border);
+  --csa-row-hover: var(--color-chat-menu-hover);
+  --csa-text-strong: var(--color-chat-foreground);
+  --csa-text-secondary: var(--color-chat-secondary);
+  --csa-text-tertiary: var(--color-chat-placeholder);
+  --csa-icon: var(--color-chat-secondary);
+  --csa-running: var(--color-chat-running);
+  --csa-accent: var(--color-chat-running);
+  --csa-success: var(--color-chat-complete);
+  --csa-warning: var(--color-chat-paused);
+  --csa-error: var(--color-chat-error);
+  --csa-shadow-stage: var(--shadow-chat-status-stage);
+  --csa-shadow-raised: var(--shadow-chat-status-raised);
+
   --csa-gutter: 10px;
   --csa-icon-size: 18px;
   --csa-icon-gap: 8px;
   --csa-trail-size: 14px;
 
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  box-sizing: border-box;
   color: var(--csa-text-strong);
   font-size: 13px;
   line-height: 18px;
+  box-sizing: border-box;
 }
 
-/* ── The rail, and its two layers ───────────────────────────────────────────
- *
- * The card is not a dropdown any more. It hangs off the conversation column's
- * top-right corner — the slot the recovery-assist panel used to occupy — in one
- * of two layers, and which layer it is in is decided by WHO OPENED IT:
- *
- *   [data-layer='inline']  — it appeared on its own, because the run has a plan.
- *     It belongs to the page: one step raised, no shadow, at the conversation's
- *     own stacking level, and the transcript gives up the width for it
- *     (`.codex-conversation-inset[data-rail='expanded']`) instead of being
- *     covered by it.
- *   [data-layer='overlay'] — the user opened it from the toolbar toggle. It
- *     becomes a dropdown off that control: two steps raised, opaque, shadowed,
- *     at dropdown z-index, drawn OVER the transcript, which keeps its width. A
- *     panel the reader asked for must not reflow what they were reading.
- *
- * Geometry (300px wide, 52px below the top, 16px in) and the 316px inset are the
- * numbers styles/codex-session-rail.css established for this same shape; both
- * surfaces come from the elevation ramp, so the layers are one visible step
- * apart and neither invents a colour.
- */
-.codex-session-activity-rail {
-  position: absolute;
-  /* Clears the toolbar strip: 32px controls + 8px padding top and bottom. */
-  top: 52px;
-  right: 16px;
-  z-index: 1;
+.codex-session-activity {
   display: flex;
   flex-direction: column;
-  box-sizing: border-box;
-  width: 300px;
-  /* Height follows content — one Git section must not stretch to the window
-   * floor. The card scrolls once its sections outgrow the space. */
-  max-height: calc(100% - 68px);
-  /* One scroller: the card body. The rail used to scroll too, so a long card
-   * showed two nested scrollbars and the head scrolled away with the rows. */
-  overflow: hidden;
-  padding: 4px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  animation: codex-session-activity-rail-in 160ms var(--ease-enter);
-  box-shadow: inset 0 1px 0 color-mix(in oklab, var(--color-text-foreground) 5%, transparent);
-}
-
-.codex-session-activity-rail[data-layer='inline'] {
-  z-index: 1;
-  background: var(--color-background-control-panel);
-  border-color: var(--color-border);
-  box-shadow: none;
-}
-
-.codex-session-activity-rail[data-layer='overlay'] {
-  z-index: var(--z-dropdown);
-  background: var(--color-background-control-panel);
-  box-shadow: var(--shadow-xl-spread);
+  min-width: 0;
+  min-height: 0;
 }
 
 @keyframes codex-session-activity-rail-in {
@@ -122,83 +57,1117 @@
   to { opacity: 1; transform: none; }
 }
 
-/* Conversation offset, on the scroll column.
- *
- * The passive layer means the transcript GIVES UP the width — at the layout's
- * 1024px cap, 316px of inset leaves 708px, so the 820px measure does narrow.
- * That is the trade the reference makes for a panel that appeared on its own,
- * and it is why the OVERLAY layer does not get this rule: a panel the reader
- * asked for is drawn on top and the measure they were reading is left alone. */
-.codex-conversation-inset {
+/* ── Progressive Status Stack (Pill / Focus Card / Detached Incident) ─────── */
+
+.chat-session-status-stack {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  z-index: var(--z-raised);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+
+.chat-session-status-stack > * {
+  pointer-events: auto;
+}
+
+/* Toolbar-docked Ambient Pill slot (never covers conversation bubbles) */
+.chat-session-status-toolbar-slot {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  margin-right: 2px;
+}
+
+.chat-session-status-toolbar-slot .codex-session-status-pill {
+  height: 28px;
+  padding: 2px 10px 2px 3px;
+  box-shadow: var(--csa-shadow-raised);
+}
+
+.chat-session-status-toolbar-slot .codex-session-status-pill__well {
+  height: 22px;
+}
+
+@media (max-width: 720px) {
+  .chat-session-status-toolbar-slot {
+    display: none;
+  }
+}
+
+/* In-flow Detached Incident Shelf below toolbar — aligned to the Chat 56rem reading column */
+.chat-session-status-incident-shelf {
+  width: 100%;
+  max-width: 56rem;
+  margin-inline: auto;
+  flex: none;
+  padding: 8px 16px 2px;
+  box-sizing: border-box;
+}
+
+.chat-session-status-incident-shelf .codex-session-status-incident {
+  width: 100%;
+}
+
+/* Form ③ · 3-Plane Matte Architectural Incident Card */
+.codex-session-status-incident {
+  --csa-incident-tone: var(--csa-warning);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(360px, 100%);
+  min-height: 48px;
+  padding: 8px 8px 8px 9px;
+  border: 1px solid color-mix(in oklab, var(--csa-rim) 74%, var(--csa-incident-tone) 26%);
+  border-radius: 14px;
+  background: color-mix(in oklab, var(--csa-surface-stage) 97%, var(--csa-incident-tone) 3%);
+  box-shadow: var(--csa-shadow-raised);
+  box-sizing: border-box;
+  animation: codex-session-activity-rail-in 150ms var(--ease-enter);
+}
+
+.codex-session-status-incident[data-severity='error'] {
+  --csa-incident-tone: var(--csa-error);
+}
+
+/* Plane Z-1 · Carved Semantic Icon Medallion */
+.codex-session-status-incident__medallion {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--csa-surface-well) 88%, var(--csa-incident-tone) 12%);
+  color: var(--csa-incident-tone);
+}
+
+.codex-session-status-incident__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.codex-session-status-incident__head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.codex-session-status-incident__title {
+  flex: none;
+  color: var(--csa-text-strong);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+/* Plane Z-1 · Inline Monospace Telemetry Fact Badge */
+.codex-session-status-incident__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 220px;
+  height: 18px;
+  padding: 0 6.5px;
+  border-radius: 5.5px;
+  background: var(--csa-surface-tray);
+  color: var(--csa-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codex-session-status-incident__meter {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 24px;
+  height: 2.5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--csa-text-strong) 14%, transparent);
+}
+
+.codex-session-status-incident__meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--csa-incident-tone);
+}
+
+.codex-session-status-incident__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+.codex-session-status-incident__controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  margin-left: 4px;
+}
+
+/* Plane Z+1 · Tactile Action Button */
+.codex-session-status-incident__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 28px;
+  padding: 0 9px 0 11px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 8px;
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-text-strong);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.codex-session-status-incident__action:hover {
+  background: var(--csa-row-hover);
+}
+
+.codex-session-status-incident__sep {
+  width: 1px;
+  height: 14px;
+  flex: none;
+  background: var(--csa-divider);
+}
+
+.codex-session-status-incident__dismiss {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--csa-text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.codex-session-status-incident__dismiss:hover {
+  background: var(--csa-row-hover);
+  color: var(--csa-text-strong);
+}
+
+@media (max-width: 520px) {
+  .codex-session-status-incident__badge {
+    display: none;
+  }
+}
+
+/* Form ① · Stepped Two-Plane Ambient Pill */
+.codex-session-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(312px, 100%);
+  height: 30px;
+  padding: 3px 11px 3px 4px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 999px;
+  background: var(--csa-surface-stage);
+  box-shadow: var(--csa-shadow-stage);
+  color: var(--csa-text-strong);
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+  animation: codex-session-activity-rail-in 150ms var(--ease-enter);
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.codex-session-status-pill:hover {
+  background: color-mix(in oklab, var(--csa-surface-stage) 92%, var(--csa-row-hover));
+}
+
+.codex-session-status-pill:focus-visible,
+.codex-session-status-incident__action:focus-visible,
+.codex-session-status-incident__dismiss:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+.codex-session-status-pill__well {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 136px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: var(--csa-surface-tray);
+  color: var(--csa-text-strong);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.codex-session-status-pill__well > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codex-session-status-pill__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--csa-text-secondary);
+}
+
+.codex-session-status-pill__dot[data-tone='running'] {
+  background: var(--csa-running);
+}
+
+.codex-session-status-pill__dot[data-tone='warn'] {
+  background: var(--csa-warning);
+}
+
+.codex-session-status-pill__dot[data-tone='error'] {
+  background: var(--csa-error);
+}
+
+.codex-session-status-pill__metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.codex-session-status-pill__delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.codex-session-status-pill__add {
+  color: var(--csa-success);
+}
+
+.codex-session-status-pill__del {
+  color: var(--csa-error);
+}
+
+.codex-session-status-pill__metric {
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.codex-session-status-pill__metric[data-tone='warn'] {
+  color: var(--csa-warning);
+}
+
+.codex-session-status-pill__metric[data-tone='error'] {
+  color: var(--csa-error);
+}
+
+.codex-session-status-pill__sep {
+  width: 1px;
+  height: 10px;
+  flex: none;
+  background: var(--csa-divider);
+}
+
+/* Form ② · Tray-Cradled Live Focus Card */
+.codex-session-status-focus {
+  display: flex;
+  flex-direction: column;
+  width: min(292px, 100%);
+  animation: codex-session-activity-rail-in 160ms var(--ease-enter);
+}
+
+.codex-session-status-focus__tray {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 8px -10px;
+  padding: 6px 6px 16px 11px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 13px 13px 0 0;
+  background: var(--csa-surface-tray);
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+}
+
+.codex-session-status-focus__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--csa-text-strong);
+  font-weight: 600;
+}
+
+.codex-session-status-focus__count {
+  margin-left: auto;
+  flex: none;
+  height: 19px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-running);
+  font-size: 10.5px;
+  line-height: 19px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.codex-session-status-focus__count[data-settled='true'] {
+  color: var(--csa-success);
+}
+
+.codex-session-status-focus__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+}
+
+.codex-session-status-focus__icon-btn {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--csa-text-secondary);
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.codex-session-status-focus__icon-btn:hover {
+  background: var(--csa-row-hover);
+  color: var(--csa-text-strong);
+}
+
+.codex-session-status-focus__icon-btn:focus-visible,
+.codex-session-status-focus__row.is-interactive:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -1px;
+}
+
+.codex-session-status-focus__stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 7px 8px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 15px;
+  background: var(--csa-surface-stage);
+  box-shadow: var(--csa-shadow-stage);
+}
+
+.codex-session-status-focus__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 28px;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--csa-text-strong);
+  text-align: left;
+  font-size: 12.5px;
+  line-height: 17px;
+  box-sizing: border-box;
+}
+
+.codex-session-status-focus__row.is-interactive {
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.codex-session-status-focus__row.is-interactive:hover {
+  background: var(--csa-row-hover);
+}
+
+.codex-session-status-focus__row-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--csa-icon);
+}
+
+.codex-session-status-focus__row-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.codex-session-status-focus__row-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+  color: var(--csa-text-strong);
+}
+
+.codex-session-status-focus__row-sub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--csa-text-secondary);
+}
+
+.codex-session-status-focus__row-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  color: var(--csa-text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.codex-session-status-focus__dot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--csa-text-secondary);
+}
+
+.codex-session-status-focus__dot[data-state='running'] {
+  background: var(--csa-running);
+}
+
+.codex-session-status-focus__dot[data-state='ok'] {
+  background: var(--csa-success);
+}
+
+.codex-session-status-focus__dot[data-state='error'] {
+  background: var(--csa-error);
+}
+
+.codex-session-status-focus__well {
+  margin: 2px 2px 0;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: var(--csa-surface-well);
+  color: var(--csa-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10.5px;
+  line-height: 15px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 48px;
+  overflow: hidden;
+}
+
+/* ── Form ④ · Full Inspector Rail & 3-Plane Architecture ─────────────────── */
+
+.codex-session-activity-rail {
+  position: absolute;
+  top: 52px;
+  right: 16px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 312px;
+  max-height: calc(100% - 68px);
+  overflow-x: hidden;
+  overflow-y: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  animation: codex-session-activity-rail-in 160ms var(--ease-enter);
+}
+
+@keyframes codex-session-activity-inline-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.codex-session-activity-rail[data-layer='inline'] {
+  z-index: 1;
+  animation: codex-session-activity-inline-in 150ms var(--ease-enter);
+}
+
+.codex-session-activity-rail[data-layer='overlay'] {
+  z-index: var(--z-dropdown);
+}
+
+/* ── State 1 · Quiet Co-planar Paper Sheet (`data-layer='inline'`) ──────────
+ * When auto-expanded in the same plane as the conversation, the card drops its
+ * 3-plane stepped cap, pure-white stage glare, drop-shadows, and carved inner
+ * boxes—settling into a single, low-contrast warm-paper companion sheet.
+ * State 2 (`data-layer='overlay'`) keeps the full 3-plane floating card intact.
+ */
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity {
+  --csa-inline-paper: color-mix(in oklab, var(--color-transcript-paper) 74%, var(--color-chat-status-tray) 26%);
+  --csa-inline-border: color-mix(in oklab, var(--csa-rim) 58%, transparent);
+  --csa-inline-tint: color-mix(in oklab, var(--csa-text-strong) 3.4%, transparent);
+  --csa-row-hover: color-mix(in oklab, var(--csa-text-strong) 4.8%, transparent);
+}
+
+.dark .codex-session-activity-rail[data-layer='inline'] .codex-session-activity {
+  --csa-inline-paper: color-mix(in oklab, var(--color-transcript-paper) 76%, var(--color-chat-status-tray) 24%);
+  --csa-inline-border: color-mix(in oklab, var(--csa-rim) 64%, transparent);
+  --csa-inline-tint: color-mix(in oklab, var(--csa-text-strong) 4.2%, transparent);
+  --csa-row-hover: color-mix(in oklab, var(--csa-text-strong) 5.6%, transparent);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__alerts {
+  border-color: color-mix(in oklab, var(--csa-inline-border) 70%, var(--csa-incident-tone) 30%);
+  background: color-mix(in oklab, var(--csa-inline-paper) 96%, var(--csa-incident-tone) 4%);
+  box-shadow: none;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__head {
+  margin: 0;
+  padding: 9px 9px 8px 12px;
+  border: 1px solid var(--csa-inline-border);
+  border-bottom: 1px solid var(--csa-divider);
+  border-radius: 14px 14px 0 0;
+  background: var(--csa-inline-paper);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__pill {
+  background: color-mix(in oklab, var(--csa-running) 10%, transparent);
+  box-shadow: none;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__body {
+  padding: 10px 12px 11px;
+  border: 1px solid var(--csa-inline-border);
+  border-top: 0;
+  border-radius: 0 0 14px 14px;
+  background: var(--csa-inline-paper);
+  box-shadow: none;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__cabins {
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--csa-inline-tint);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__cabin-tab[aria-selected='true'] {
+  background: color-mix(in oklab, var(--csa-text-strong) 6.2%, var(--csa-inline-paper));
+  box-shadow: none;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__hero-grid {
+  gap: 0;
+  padding: 2px 0 9px;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__hero-grid:not(:last-child) {
+  border-bottom: 1px solid var(--csa-divider);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__well {
+  padding: 2px 10px 2px 2px;
+  border-radius: 0;
+  background: transparent;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__well + .codex-session-activity__well {
+  padding: 2px 2px 2px 12px;
+  border-left: 1px solid var(--csa-divider);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__hero-grid:is(
+  :has(> :only-child),
+  :has(details[open]),
+  :has(.codex-session-activity__pull-request),
+  :not(:has([data-testid='session-activity-context']))
+) .codex-session-activity__well {
+  padding: 2px;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__hero-grid:is(
+  :has(> :only-child),
+  :has(details[open]),
+  :has(.codex-session-activity__pull-request),
+  :not(:has([data-testid='session-activity-context']))
+) .codex-session-activity__well + .codex-session-activity__well {
+  margin-top: 7px;
+  padding: 8px 2px 2px;
+  border-left: 0;
+  border-top: 1px solid var(--csa-divider);
+}
+
+@media (max-width: 380px) {
+  .codex-session-activity-rail[data-layer='inline'] .codex-session-activity__well {
+    padding: 2px;
+  }
+  .codex-session-activity-rail[data-layer='inline'] .codex-session-activity__well + .codex-session-activity__well {
+    margin-top: 7px;
+    padding: 8px 2px 2px;
+    border-left: 0;
+    border-top: 1px solid var(--csa-divider);
+  }
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__chip-button,
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__retry {
+  border-color: color-mix(in oklab, var(--csa-rim) 72%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__chip-button:hover,
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__chip-button:focus-visible,
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__retry:hover {
+  background: var(--csa-row-hover);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__section.is-governance {
+  padding: 3px 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__section.is-governance + .codex-session-activity__section.is-governance {
+  padding-top: 7px;
+  border-top: 1px solid var(--csa-divider);
+}
+
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__console-output,
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__source-tools,
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__policy-details,
+.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__pull-request-state {
+  background: var(--csa-inline-tint);
+  box-shadow: none;
+}
+
+/* Entire conversation rendering stage (incident shelf + messages + composer)
+ * shifts left together when the status box auto-expands in co-planar inline mode. */
+.chat-conversation-stage {
   transition: padding-right 200ms var(--ease-enter);
 }
 
-.codex-conversation-inset[data-rail='expanded'] {
-  /* 300px card + 16px gutter. */
-  padding-right: 316px;
+.chat-conversation-stage[data-rail='expanded'] {
+  padding-right: 332px;
 }
 
-/* Too narrow to give up 316px: the rail keeps its slot but stops pushing, and
- * the transcript is allowed to run under it rather than be squeezed to a
- * column of wrapped fragments. */
-@media (max-width: 1180px) {
-  .codex-conversation-inset[data-rail='expanded'] { padding-right: 0; }
-  .codex-session-activity-rail[data-layer='inline'] {
-    background: var(--color-background-control-panel);
-    border-color: var(--color-border);
-    box-shadow: var(--shadow-xl-spread);
+@media (max-width: 979px) {
+  .chat-conversation-stage[data-rail='expanded'] {
+    padding-right: 0;
   }
 }
 
 @media (max-width: 560px) {
-  .codex-session-activity-rail {
+  .codex-session-activity-rail,
+  .chat-session-status-stack {
     right: 8px;
-    width: min(300px, calc(100% - 16px));
+    width: min(312px, calc(100% - 16px));
+    max-width: calc(100% - 16px);
     max-height: calc(100% - 60px);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .codex-session-activity-rail { animation: none; }
-  .codex-conversation-inset { transition: none; }
+  .codex-session-activity-rail,
+  .codex-session-activity-rail[data-layer='inline'],
+  .codex-session-status-pill,
+  .codex-session-status-focus,
+  .codex-session-status-incident {
+    animation: none;
+  }
+  .chat-conversation-stage { transition: none; }
 }
 
+.codex-session-activity-rail > .codex-session-activity {
+  flex: 1 1 auto;
+  min-height: 0;
+}
 
-/* ── Sections ───────────────────────────────────────────────────────────────
- *
- * Separated by space, not rules. Six rules in a 350px card read as a ledger;
- * the reference panel this follows uses whitespace and so does the composer
- * menu's group spacing.
- */
+/* Detached Alert Card above the Tray-Cradled Inspector Stage */
+.codex-session-activity .codex-session-activity__alerts {
+  --csa-incident-tone: var(--csa-warning);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0 0 8px;
+  padding: 8px 9px;
+  border: 1px solid color-mix(in oklab, var(--csa-rim) 74%, var(--csa-incident-tone) 26%);
+  border-radius: 13px;
+  background: color-mix(in oklab, var(--csa-surface-stage) 97%, var(--csa-incident-tone) 3%);
+  box-shadow: var(--csa-shadow-stage);
+}
 
-/* One surface with quiet section boundaries, matching the transcript details. */
+.codex-session-activity .codex-session-activity__alerts[data-state='error'] {
+  --csa-incident-tone: var(--csa-error);
+}
+
+.codex-session-activity .codex-session-activity__alert-medallion {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--csa-surface-well) 88%, var(--csa-incident-tone) 12%);
+  color: var(--csa-incident-tone);
+}
+
+.codex-session-activity .codex-session-activity__alert-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.codex-session-activity .codex-session-activity__alert-title {
+  color: var(--csa-text-strong);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+}
+
+.codex-session-activity .codex-session-activity__alerts .codex-session-activity__empty {
+  margin: 0;
+  padding: 0;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  line-height: 16px;
+}
+
+.codex-session-activity .codex-session-activity__alerts .codex-session-activity__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  flex: none;
+  height: 26px;
+  margin: 0 0 0 auto;
+  padding: 0 9px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 7px;
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-text-strong);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.codex-session-activity .codex-session-activity__alerts .codex-session-activity__retry:hover {
+  background: var(--csa-row-hover);
+}
+
+/* Plane Z-1 · Top Identity Tray (tucked -10px behind the Z0 Stage Sheet) */
+.codex-session-activity .codex-session-activity__head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: none;
+  min-height: 36px;
+  margin: 0 8px -10px;
+  padding: 7px 8px 17px 12px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 14px 14px 0 0;
+  background: var(--csa-surface-tray);
+}
+
+.codex-session-activity .codex-session-activity__head-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 6px;
+  row-gap: 1px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.codex-session-activity .codex-session-activity__head-title {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--csa-text-strong);
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 600;
+}
+
+.codex-session-activity .codex-session-activity__head-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--csa-text-secondary);
+  font-size: 11px;
+  line-height: 15px;
+}
+
+.codex-session-activity .codex-session-activity__head-meta > span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Status pill in Top Tray */
+.codex-session-activity .codex-session-activity__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-running);
+  font-size: 11px;
+  line-height: 20px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.codex-session-activity .codex-session-activity__pulse {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--csa-running);
+}
+
+/* Plane Z0 · Main Stage Sheet */
+.codex-session-activity .codex-session-activity__body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  padding: 11px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 16px;
+  background: var(--csa-surface-stage);
+  box-shadow: var(--csa-shadow-stage);
+}
+
+.codex-session-activity .codex-session-activity__body.is-scrollable {
+  max-height: min(62vh, 520px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.codex-session-activity-rail .codex-session-activity__body.is-scrollable {
+  max-height: none;
+  flex: 1 1 auto;
+}
+
+/* Cabin Segmented Switcher (Z-1 track + Z+1 raised thumb) */
+.codex-session-activity .codex-session-activity__cabins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 2.5px;
+  border-radius: 9px;
+  background: var(--csa-surface-tray);
+}
+
+.codex-session-activity .codex-session-activity__cabin-tab {
+  height: 25px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: background-color 120ms ease, color 120ms ease, box-shadow 120ms ease;
+}
+
+.codex-session-activity .codex-session-activity__cabin-tab:hover {
+  color: var(--csa-text-strong);
+}
+
+.codex-session-activity .codex-session-activity__cabin-tab[aria-selected='true'] {
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-text-strong);
+}
+
+.codex-session-activity .codex-session-activity__cabin-tab:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -1px;
+}
+
+/* ── Tier 1 · Hero Telemetry Wells (Plane Z-1 Carved Pockets, borderless) ── */
+
+.codex-session-activity .codex-session-activity__hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 8px;
+  min-width: 0;
+}
+
+.codex-session-activity .codex-session-activity__hero-grid:has(> :only-child),
+.codex-session-activity .codex-session-activity__hero-grid:has(details[open]),
+.codex-session-activity .codex-session-activity__hero-grid:has(.codex-session-activity__pull-request),
+.codex-session-activity .codex-session-activity__hero-grid:not(:has([data-testid='session-activity-context'])) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 380px) {
+  .codex-session-activity .codex-session-activity__hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.codex-session-activity .codex-session-activity__well {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--csa-surface-well);
+}
+
+.codex-session-activity .codex-session-activity__well-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+.codex-session-activity .codex-session-activity__well-kicker {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--csa-text-secondary);
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 500;
+}
+
+.codex-session-activity .codex-session-activity__hero-figure {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* ── Tier 2 · Midground Live Sections (Plane Z0 Stage, zero nested borders) ─ */
+
 .codex-session-activity .codex-session-activity__section {
   display: flex;
   flex-direction: column;
   min-width: 0;
-  margin: 0 6px;
-  padding: 6px 0;
+  margin: 0;
+  padding: 2px 0 0;
   border: 0;
   border-radius: 0;
   background: transparent;
 }
+
 .codex-session-activity .codex-session-activity__section + .codex-session-activity__section {
-  margin-top: 4px;
-  border-top: 1px solid var(--csa-border);
+  padding-top: 8px;
+  border-top: 1px solid var(--csa-divider);
 }
-/* A collapsed card is just its head. */
+
+/* Governance sections (Policy, Boundaries, Goals, Lineage) sit in Z-1 Carved Wells */
+.codex-session-activity .codex-session-activity__section.is-governance {
+  padding: 6px 4px;
+  border-top: 0;
+  border-radius: 11px;
+  background: var(--csa-surface-well);
+}
+
+.codex-session-activity .codex-session-activity__section.is-governance + .codex-session-activity__section.is-governance {
+  margin-top: 0;
+}
+
 .codex-session-activity .codex-session-activity__collapsible:not([open]) {
+  padding-bottom: 2px;
+}
+
+.codex-session-activity .codex-session-activity__section.is-governance.codex-session-activity__collapsible:not([open]) {
   padding-block: 4px;
 }
 
-/* Section head. Title in the gutter, actions hugging the right edge. */
 .codex-session-activity .codex-session-activity__section-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   min-width: 0;
-  min-height: 26px;
-  padding: 0 var(--csa-gutter);
+  min-height: 24px;
+  padding: 0 6px;
 }
 
 .codex-session-activity .codex-session-activity__section-title {
@@ -206,18 +1175,22 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--csa-text-strong);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 600;
 }
 
-/* Right-aligned summary on the head — a count, a progress figure, a state. */
+.codex-session-activity .codex-session-activity__section.is-governance .codex-session-activity__section-title {
+  color: var(--csa-text-strong);
+  font-size: 12px;
+}
+
 .codex-session-activity .codex-session-activity__section-summary {
   margin-left: auto;
   flex: none;
-  color: var(--csa-text-tertiary);
-  font-size: 12px;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
 }
@@ -234,14 +1207,14 @@
   display: grid;
   place-items: center;
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: 7px;
   background: transparent;
   color: var(--csa-icon);
   cursor: pointer;
-  transition: background-color 100ms ease, color 100ms ease;
+  transition: background-color 120ms ease, color 120ms ease;
 }
 
 .codex-session-activity .codex-session-activity__action:hover,
@@ -270,36 +1243,32 @@
 .codex-session-activity__source-tools {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
   max-height: 128px;
   overflow: auto;
-  padding: 4px 10px 8px 36px;
+  margin: 2px 6px 4px 28px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--csa-surface-stage);
   color: var(--csa-text-secondary);
-  font-size: 12px;
+  font-size: 11.5px;
   overflow-wrap: anywhere;
 }
 
-/* ── Rows ───────────────────────────────────────────────────────────────────
- *
- * One grid, every row. The three-column template is what keeps the label edge
- * and the value edge identical across sections regardless of which glyphs a
- * given row happens to carry.
- */
+/* ── Rows ─────────────────────────────────────────────────────────────────── */
 
 .codex-session-activity .codex-session-activity__row {
   display: grid;
   grid-template-columns: var(--csa-icon-size) minmax(0, 1fr) auto var(--csa-trail-size);
   align-items: center;
   column-gap: var(--csa-icon-gap);
-  row-gap: 4px;
+  row-gap: 3px;
   width: 100%;
   min-width: 0;
   min-height: 30px;
-  padding: 2px var(--csa-gutter);
+  padding: 3px 6px;
   border: 0;
-  /* Rounded so the hover wash nests inside the card's radius instead of
-   * cutting square corners against it. */
-  border-radius: var(--radius-md);
+  border-radius: 8px;
   background: transparent;
   color: var(--csa-text-strong);
   font: inherit;
@@ -308,7 +1277,7 @@
 
 .codex-session-activity .codex-session-activity__row.is-interactive {
   cursor: pointer;
-  transition: background-color 100ms ease;
+  transition: background-color 120ms ease;
 }
 
 .codex-session-activity .codex-session-activity__row.is-interactive:hover,
@@ -317,16 +1286,12 @@
   outline: none;
 }
 
-/* Policy facts stack their value under the label so long source and model
- * identifiers never collapse the label to an unreadable ellipsis. */
-/* Stacked rows carry no icon, so they drop the icon column too — otherwise the
- * label sits one empty column in from the section title above it. */
 .codex-session-activity .codex-session-activity__row.is-stacked {
   grid-template-columns: minmax(42%, 1fr) fit-content(58%);
   align-items: start;
-  column-gap: 12px;
+  column-gap: 10px;
   row-gap: 2px;
-  padding-block: 4px;
+  padding: 5px 8px;
 }
 
 .codex-session-activity .codex-session-activity__row.is-stacked > .codex-session-activity__row-stack,
@@ -335,12 +1300,14 @@
   grid-row: 1;
 }
 
-.codex-session-activity .codex-session-activity__row.is-stacked > .codex-session-activity__row-icon {
+.codex-session-activity .codex-session-activity__row.is-stacked > .codex-session-activity__row-icon,
+.codex-session-activity .codex-session-activity__row.is-stacked > .codex-session-activity__row-trail {
   display: none;
 }
 
 .codex-session-activity .codex-session-activity__row.is-stacked .codex-session-activity__row-label {
   color: var(--csa-text-secondary);
+  font-size: 12px;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -349,21 +1316,17 @@
   grid-column: 2;
   grid-row: 1;
   min-width: 0;
+  color: var(--csa-text-strong);
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: right;
-  line-height: 18px;
+  line-height: 17px;
 }
 
-.codex-session-activity .codex-session-activity__row.is-stacked > .codex-session-activity__row-trail {
-  display: none;
-}
-
-/* Taller variant: a 24px avatar cannot breathe in a 30px row. */
 .codex-session-activity .codex-session-activity__row.is-tall {
-  min-height: 40px;
+  min-height: 36px;
   padding-block: 4px;
-  --csa-icon-size: 24px;
+  --csa-icon-size: 20px;
 }
 
 .codex-session-activity .codex-session-activity__row-icon {
@@ -381,11 +1344,11 @@
   white-space: nowrap;
   text-overflow: ellipsis;
   color: var(--csa-text-strong);
-  font-size: 13px;
-  line-height: 18px;
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 500;
 }
 
-/* Stacked label: a name over its role/task. Used by the sub-agent rows. */
 .codex-session-activity .codex-session-activity__row-stack {
   display: flex;
   flex-direction: column;
@@ -398,21 +1361,20 @@
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  color: var(--csa-text-tertiary);
+  color: var(--csa-text-secondary);
   font-size: 11px;
   line-height: 15px;
 }
 
 .codex-session-activity .codex-session-activity__row-value {
   flex: none;
-  color: var(--csa-text-tertiary);
-  font-size: 12px;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
   line-height: 16px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-/* Reserved disclosure column. Present on every row so values keep one edge. */
 .codex-session-activity .codex-session-activity__row-trail {
   display: grid;
   place-items: center;
@@ -428,80 +1390,148 @@
   transform: translateX(1px);
 }
 
-/* A row's second line (a progress bar, a mono digest) shares the label column
- * rather than bleeding back to the gutter. */
-.codex-session-activity .codex-session-activity__row-second {
-  grid-column: 2 / -1;
-  min-width: 0;
-}
-
 .codex-session-activity .codex-session-activity__mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* ── State colour ───────────────────────────────────────────────────────────
- *
- * One data attribute drives every status label in the card, so a new status
- * cannot arrive with its own hand-picked hue.
- */
+.codex-session-activity .codex-session-activity__row:not(.is-stacked) > .codex-session-activity__row-value {
+  display: inline-flex;
+  align-items: center;
+}
 
-.codex-session-activity [data-state='running'] { color: var(--csa-accent); }
-.codex-session-activity [data-state='ok'] { color: var(--csa-text-tertiary); }
-.codex-session-activity [data-state='warn'] { color: var(--csa-warning); }
-.codex-session-activity [data-state='error'] { color: var(--csa-error); }
-.codex-session-activity [data-state='idle'] { color: var(--csa-text-tertiary); }
+.codex-session-activity .codex-session-activity__orb-slot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
 
-/* ── Git delta ──────────────────────────────────────────────────────────────
- *
- * Monospaced and tabular so the two figures keep their columns as the diff
- * grows. Green/red come from the success/error text roles, not literal hues.
- */
+/* ── Semantic State Ink ───────────────────────────────────────────────────── */
+
+.codex-session-activity [data-state='running']:not([role='img']):not(.codex-session-activity__orb-slot) { color: var(--csa-running); }
+.codex-session-activity [data-state='ok']:not([role='img']):not(.codex-session-activity__orb-slot) { color: var(--csa-text-secondary); }
+.codex-session-activity [data-state='warn']:not([role='img']):not(.codex-session-activity__orb-slot) { color: var(--csa-warning); }
+.codex-session-activity [data-state='error']:not([role='img']):not(.codex-session-activity__orb-slot) { color: var(--csa-error); }
+.codex-session-activity [data-state='idle']:not([role='img']):not(.codex-session-activity__orb-slot) { color: var(--csa-text-secondary); }
+
+.codex-session-activity .codex-session-activity__dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--csa-text-tertiary);
+}
+
+.codex-session-activity .codex-session-activity__dot[data-state='running'] { background: var(--csa-running); }
+.codex-session-activity .codex-session-activity__dot[data-state='ok'] { background: var(--csa-success); }
+.codex-session-activity .codex-session-activity__dot[data-state='warn'] { background: var(--csa-warning); }
+.codex-session-activity .codex-session-activity__dot[data-state='error'] { background: var(--csa-error); }
+
+/* ── Git Hero Well & PR Row ───────────────────────────────────────────────── */
 
 .codex-session-activity .codex-session-activity__delta {
   display: inline-flex;
+  align-items: baseline;
   gap: 6px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-  line-height: 16px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 20px;
   font-variant-numeric: tabular-nums;
 }
 
 .codex-session-activity .codex-session-activity__delta-add { color: var(--csa-success); }
 .codex-session-activity .codex-session-activity__delta-remove { color: var(--csa-error); }
 
+.codex-session-activity .codex-session-activity__change {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  border-radius: 8px;
+}
+
+.codex-session-activity .codex-session-activity__change.is-active {
+  box-shadow: inset 2px 0 0 var(--csa-accent);
+  padding-left: 6px;
+}
+
+.codex-session-activity .codex-session-activity__change-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+/* Plane Z+1 · Raised Action Chip */
+.codex-session-activity .codex-session-activity__chip-button {
+  flex: none;
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 999px;
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-text-strong);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 20px;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.codex-session-activity .codex-session-activity__chip-button:hover,
+.codex-session-activity .codex-session-activity__chip-button:focus-visible {
+  background: var(--csa-row-hover);
+  outline: none;
+}
+
+.codex-session-activity .codex-session-activity__chip-button[aria-pressed='true'] {
+  background: var(--color-chat-primary);
+  border-color: var(--color-chat-primary);
+  color: var(--color-chat-primary-text);
+}
+
+/* PR row inside the Git Well — zero nested border box */
 .codex-session-activity .codex-session-activity__pull-request {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   width: 100%;
   min-width: 0;
-  min-height: 40px;
-  margin: 3px 0;
-  padding: 5px var(--csa-gutter);
-  border: 1px solid var(--csa-border);
-  border-radius: var(--radius-md);
+  margin-top: 3px;
+  padding: 6px 6px 3px;
+  border: 0;
+  border-top: 1px solid var(--csa-divider);
+  border-radius: 0 0 8px 8px;
   background: transparent;
   color: var(--csa-text-strong);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: opacity 120ms ease;
 }
+
 .codex-session-activity .codex-session-activity__pull-request:hover {
-  border-color: color-mix(in srgb, var(--csa-accent) 36%, var(--csa-border));
-  background: var(--csa-row-hover);
+  opacity: 0.85;
 }
+
 .codex-session-activity .codex-session-activity__pull-request:focus-visible {
-  outline: 2px solid var(--csa-accent);
+  outline: 2px solid var(--color-border-focus);
   outline-offset: 1px;
+  border-radius: 6px;
 }
+
 .codex-session-activity .codex-session-activity__pull-request-icon {
-  width: 15px;
-  height: 15px;
+  width: 14px;
+  height: 14px;
   flex: none;
   color: var(--csa-accent);
 }
+
 .codex-session-activity .codex-session-activity__pull-request-copy {
   display: flex;
   flex: 1;
@@ -509,112 +1539,378 @@
   gap: 1px;
   min-width: 0;
 }
+
 .codex-session-activity .codex-session-activity__pull-request-meta {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
 }
+
 .codex-session-activity .codex-session-activity__pull-request-number {
   color: var(--csa-text-secondary);
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
+
 .codex-session-activity .codex-session-activity__pull-request-state {
   flex: none;
   padding: 0 5px;
   border-radius: 4px;
-  background: var(--csa-row-hover);
+  background: var(--csa-surface-stage);
   color: var(--csa-text-secondary);
   font-size: 10px;
-  line-height: 16px;
+  line-height: 15px;
 }
+
 .codex-session-activity .codex-session-activity__pull-request-state[data-state='open'] {
-  background: color-mix(in srgb, var(--csa-success) 12%, transparent);
   color: var(--csa-success);
 }
+
 .codex-session-activity .codex-session-activity__pull-request-title {
   overflow: hidden;
   color: var(--csa-text-strong);
-  font-size: 12px;
+  font-size: 11.5px;
   line-height: 16px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .codex-session-activity .codex-session-activity__pull-request-external {
   width: 12px;
   height: 12px;
   flex: none;
-  color: var(--csa-text-tertiary);
+  color: var(--csa-text-secondary);
 }
 
-/* ── Plan ───────────────────────────────────────────────────────────────────
- *
- * The task list is the shared ToolUiPlanView, so the panel supplies only the
- * gutter. Restyling the component here would fork it from the transcript's copy.
- */
+/* ── Context & Connectors Hero Well ───────────────────────────────────────── */
+
+.codex-session-activity .codex-session-activity__kv > summary { list-style: none; }
+.codex-session-activity .codex-session-activity__kv > summary::-webkit-details-marker { display: none; }
+
+.codex-session-activity .codex-session-activity__kv-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 2px;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.codex-session-activity .codex-session-activity__kv-head.is-inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 22px;
+  padding: 1px 0;
+}
+
+.codex-session-activity .codex-session-activity__kv-top {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.codex-session-activity .codex-session-activity__kv-head.is-inline .codex-session-activity__kv-top {
+  flex: none;
+}
+
+.codex-session-activity .codex-session-activity__kv-label {
+  color: var(--csa-text-secondary);
+  font-size: 11px;
+  line-height: 15px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.codex-session-activity .codex-session-activity__kv-head.is-inline .codex-session-activity__kv-label {
+  color: var(--csa-text-strong);
+  font-size: 12px;
+}
+
+.codex-session-activity .codex-session-activity__kv[open] > .codex-session-activity__kv-head .codex-session-activity__collapse-icon {
+  transform: rotate(90deg);
+}
+
+.codex-session-activity .codex-session-activity__kv-value {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  color: var(--csa-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.codex-session-activity .codex-session-activity__kv-head.is-inline .codex-session-activity__kv-value {
+  flex-direction: row;
+  align-items: center;
+  margin-left: auto;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.codex-session-activity .codex-session-activity__kv + .codex-session-activity__kv {
+  margin-top: 4px;
+  padding-top: 5px;
+  border-top: 1px solid var(--csa-divider);
+}
+
+.codex-session-activity .codex-session-activity__kv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 6px 2px 2px;
+  border-top: 1px solid var(--csa-divider);
+  margin-top: 4px;
+}
+
+.codex-session-activity .codex-session-activity__kv-body.is-list {
+  padding-inline: 0;
+}
+
+.codex-session-activity .codex-session-activity__kv-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
+  line-height: 17px;
+}
+
+.codex-session-activity .codex-session-activity__kv-line > span:last-child {
+  color: var(--csa-text-strong);
+  text-align: right;
+}
+
+/* Crisp 2.5px meter matching ChatContextIndicator */
+.codex-session-activity .codex-session-activity__meter {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--csa-text-strong) 12%, transparent);
+}
+
+.codex-session-activity .codex-session-activity__meter > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--csa-text-strong);
+  transition: width 220ms var(--ease-enter);
+}
+
+.codex-session-activity .codex-session-activity__meter[data-state='warn'] > span { background: var(--csa-warning); }
+.codex-session-activity .codex-session-activity__meter[data-state='error'] > span { background: var(--csa-error); }
+
+/* ── Plan & Overflow Disclosures ──────────────────────────────────────────── */
 
 .codex-session-activity .codex-session-activity__plan {
-  padding: 0 var(--csa-gutter);
+  padding: 2px 6px;
 }
 
 .codex-session-activity__recent > summary {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 28px;
-  padding: 2px var(--csa-gutter);
-  color: var(--csa-text-tertiary);
-  font-size: 12px;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 6px;
+  color: var(--csa-text-secondary);
+  font-size: 11.5px;
   list-style: none;
   cursor: pointer;
-  border-radius: var(--radius-md);
+  border-radius: 7px;
 }
 .codex-session-activity__recent > summary::-webkit-details-marker { display: none; }
-.codex-session-activity__recent > summary:hover { background: var(--csa-row-hover); }
-.codex-session-activity__recent > summary:focus-visible {
-  outline: 1px solid var(--csa-accent);
-  outline-offset: -1px;
-}
+.codex-session-activity__recent > summary:hover { background: var(--csa-row-hover); color: var(--csa-text-strong); }
 .codex-session-activity__recent[open] > summary svg { transform: rotate(90deg); }
 
-/* ── Empty / footer ─────────────────────────────────────────────────────── */
-
 .codex-session-activity .codex-session-activity__empty {
-  padding: 2px var(--csa-gutter) 4px;
-  color: var(--csa-text-tertiary);
+  padding: 2px 6px 4px;
+  color: var(--csa-text-secondary);
   font-size: 12px;
   line-height: 17px;
 }
 
 .codex-session-activity .codex-session-activity__retry {
   align-self: flex-start;
-  margin: 2px var(--csa-gutter) 4px;
-  height: 22px;
-  padding: 0 8px;
-  border: 0.5px solid var(--csa-border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--csa-text-secondary);
-  font-size: 12px;
+  height: 23px;
+  padding: 0 10px;
+  border: 1px solid var(--csa-rim);
+  border-radius: 999px;
+  background: var(--csa-surface-raised);
+  box-shadow: var(--csa-shadow-raised);
+  color: var(--csa-text-strong);
+  font-size: 11.5px;
+  font-weight: 500;
   line-height: 21px;
   cursor: pointer;
-  transition: background-color 100ms ease, color 100ms ease;
+  transition: background-color 100ms ease;
 }
 
 .codex-session-activity .codex-session-activity__retry:hover {
   background: var(--csa-row-hover);
-  color: var(--csa-text-strong);
 }
 
-/* ── Policy provenance and lifecycle boundaries ─────────────────────────── */
+/* ── Collapsible Headers ──────────────────────────────────────────────────── */
+
+.codex-session-activity .codex-session-activity__collapsible > summary {
+  list-style: none;
+  margin: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 100ms ease;
+}
+.codex-session-activity .codex-session-activity__collapsible > summary::-webkit-details-marker { display: none; }
+.codex-session-activity .codex-session-activity__collapsible > summary:hover,
+.codex-session-activity .codex-session-activity__collapsible > summary:focus-visible {
+  background: var(--csa-row-hover);
+  outline: none;
+}
+.codex-session-activity .codex-session-activity__section-head.is-toggle {
+  gap: 5px;
+}
+.codex-session-activity .codex-session-activity__section-head.is-toggle > .codex-session-activity__collapse-icon {
+  order: 1;
+}
+.codex-session-activity .codex-session-activity__section-head.is-toggle > .codex-session-activity__section-summary {
+  order: 2;
+}
+.codex-session-activity .codex-session-activity__collapse-icon {
+  flex: none;
+  color: var(--csa-icon);
+  transition: transform 140ms var(--ease-enter);
+}
+.codex-session-activity .codex-session-activity__collapsible[open] > summary .codex-session-activity__collapse-icon {
+  transform: rotate(90deg);
+}
+
+/* ── Workspace Linkage & Process Carved Console Pocket ────────────────────── */
+
+.codex-session-activity .codex-session-activity__row.is-active {
+  background: var(--csa-row-hover);
+  box-shadow: inset 2px 0 0 var(--csa-accent);
+}
+
+.codex-session-activity .codex-session-activity__process {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 1px 0;
+  border-radius: 9px;
+}
+
+.codex-session-activity .codex-session-activity__process.is-active > .codex-session-activity__process-head {
+  background: var(--csa-row-hover);
+  border-radius: 8px;
+  box-shadow: inset 2px 0 0 var(--csa-accent);
+}
+
+.codex-session-activity .codex-session-activity__process-head {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding-right: 2px;
+}
+
+.codex-session-activity .codex-session-activity__process-toggle {
+  display: grid;
+  grid-template-columns: var(--csa-icon-size) minmax(0, 1fr) auto var(--csa-trail-size);
+  align-items: center;
+  column-gap: var(--csa-icon-gap);
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 30px;
+  padding: 2px 4px 2px 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--csa-text-strong);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.codex-session-activity .codex-session-activity__process-toggle:hover,
+.codex-session-activity .codex-session-activity__process-toggle:focus-visible {
+  background: var(--csa-row-hover);
+  outline: none;
+}
+
+.codex-session-activity .codex-session-activity__process-toggle[aria-expanded='true'] .codex-session-activity__collapse-icon {
+  transform: rotate(90deg);
+}
+
+.codex-session-activity .codex-session-activity__process-dot { justify-self: center; }
+
+.codex-session-activity .codex-session-activity__process-command {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+/* Plane Z-1 · Carved Console Well (borderless, recessed into the Z0 Stage) */
+.codex-session-activity .codex-session-activity__console {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 3px 4px 6px;
+  animation: codex-session-activity-rail-in 140ms var(--ease-enter);
+}
+
+.codex-session-activity .codex-session-activity__console-output {
+  max-height: 144px;
+  margin: 0;
+  padding: 8px 10px;
+  overflow: auto;
+  border: 0;
+  border-radius: 10px;
+  background: var(--csa-surface-well);
+  color: var(--csa-text-secondary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  scrollbar-width: thin;
+}
+
+.codex-session-activity .codex-session-activity__console-empty {
+  color: var(--csa-text-tertiary);
+}
+
+.codex-session-activity .codex-session-activity__console-meta {
+  padding: 0 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--csa-text-tertiary);
+  font-size: 10.5px;
+  line-height: 14px;
+}
+
+/* ── Policy & Lifecycle Provenance ────────────────────────────────────────── */
 
 .codex-session-activity .codex-session-activity__policy-details {
-  margin: 2px var(--csa-gutter) 4px;
+  margin: 2px 6px 4px;
   border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
+  border-radius: 8px;
+  background: var(--csa-surface-stage);
   overflow: hidden;
 }
 
@@ -632,7 +1928,6 @@
 
 .codex-session-activity .codex-session-activity__policy-details > summary::-webkit-details-marker { display: none; }
 
-/* Same chevron language as the collapsible section heads, drawn in CSS. */
 .codex-session-activity .codex-session-activity__policy-details > summary::before {
   content: '';
   flex: none;
@@ -653,19 +1948,14 @@
   color: var(--csa-text-strong);
 }
 
-.codex-session-activity .codex-session-activity__policy-details > summary:focus-visible {
-  outline: 1px solid var(--csa-accent);
-  outline-offset: -2px;
-}
-
 .codex-session-activity .codex-session-activity__policy-detail-body {
   display: flex;
   flex-direction: column;
   gap: 4px;
   max-height: 220px;
   overflow-y: auto;
-  padding: 4px 8px 8px;
-  border-top: 0.5px solid var(--csa-border);
+  padding: 5px 8px 8px;
+  border-top: 1px solid var(--csa-divider);
 }
 
 .codex-session-activity .codex-session-activity__policy-detail-heading {
@@ -693,8 +1983,6 @@
 
 .codex-session-activity .codex-session-activity__policy-detail-row {
   display: grid;
-  /* The value is capped: an `auto` track let a long reason sentence squeeze
-   * the label down to one character per line. */
   grid-template-columns: minmax(0, 1fr) fit-content(62%);
   gap: 8px;
   align-items: baseline;
@@ -712,10 +2000,6 @@
   text-align: right;
 }
 
-.codex-session-activity .codex-session-activity__policy-detail-row.is-multiline {
-  grid-template-columns: minmax(0, 1fr) fit-content(62%);
-}
-
 .codex-session-activity .codex-session-activity__policy-detail-row.is-multiline > p {
   grid-column: 1 / -1;
   margin: 0;
@@ -729,7 +2013,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: 4px var(--csa-gutter);
+  padding: 4px 8px;
   color: var(--csa-text-secondary);
 }
 
@@ -741,607 +2025,39 @@
 }
 
 .codex-session-activity .codex-session-activity__policy-note-body {
-  color: var(--csa-text-tertiary);
+  color: var(--csa-text-secondary);
   font-size: 11px;
   line-height: 16px;
   overflow-wrap: anywhere;
-}
-
-/* ── Scroll body ────────────────────────────────────────────────────────── */
-
-.codex-session-activity .codex-session-activity__body {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: 2px 0 4px;
-}
-
-.codex-session-activity .codex-session-activity__body.is-scrollable {
-  max-height: min(62vh, 520px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-gutter: stable;
-}
-
-/* Inside the rail the rail's own max-height is the bound; the body just fills
- * it, so the card is never capped shorter than the space it was given. */
-.codex-session-activity-rail > .codex-session-activity {
-  flex: 1 1 auto;
-  min-height: 0;
-}
-.codex-session-activity-rail .codex-session-activity__body.is-scrollable {
-  max-height: none;
-  flex: 1 1 auto;
-}
-
-/* ── Card head ─────────────────────────────────────────────────────────────
- * Sticky so the title and the card actions stay put while rows scroll. */
-.codex-session-activity .codex-session-activity__head {
-  position: sticky;
-  top: -2px;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 32px;
-  margin-top: -2px;
-  /* An edge for rows scrolling under it, in the border role. */
-  box-shadow: 0 0.5px 0 var(--csa-border);
-  margin-bottom: 6px;
-  padding: 2px 16px;
-  background-color: var(--color-background-control-panel);
-}
-.codex-session-activity-rail[data-layer='inline'] .codex-session-activity__head {
-  background-color: var(--color-background-elevated-secondary-opaque);
-}
-.codex-session-activity .codex-session-activity__head-title {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--csa-text-strong);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 500;
-}
-
-/* Status pill: the head's live count and any running/attention value. */
-.codex-session-activity .codex-session-activity__pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 18px;
-  padding: 0;
-  background: transparent;
-  font-size: 11px;
-  line-height: 18px;
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.codex-session-activity .codex-session-activity__pulse { flex: none; }
-
-/* Text states share the command header's quiet treatment. Errors retain color. */
-.codex-session-activity .codex-session-activity__row:not(.is-stacked) > .codex-session-activity__row-value:is([data-state='ok'], [data-state='warn'], [data-state='error']):not(:empty) {
-  padding: 0;
-  background: transparent;
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 400;
-}
-
-/* ── Collapsible sections (policy, lifecycle boundaries) ─────────────────── */
-.codex-session-activity .codex-session-activity__collapsible > summary {
-  list-style: none;
-  margin: 0 0 0;
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 100ms ease;
-}
-.codex-session-activity .codex-session-activity__collapsible > summary::-webkit-details-marker { display: none; }
-.codex-session-activity .codex-session-activity__collapsible > summary:hover,
-.codex-session-activity .codex-session-activity__collapsible > summary:focus-visible {
-  background: var(--csa-row-hover);
-  outline: none;
-}
-.codex-session-activity .codex-session-activity__section-head.is-toggle {
-  gap: 4px;
-}
-.codex-session-activity .codex-session-activity__section-head.is-toggle > .codex-session-activity__collapse-icon {
-  order: 1;
-}
-.codex-session-activity .codex-session-activity__section-head.is-toggle > .codex-session-activity__section-summary {
-  order: 2;
-}
-.codex-session-activity .codex-session-activity__collapse-icon {
-  flex: none;
-  color: var(--csa-icon);
-  transition: transform 140ms var(--ease-enter);
-}
-.codex-session-activity .codex-session-activity__collapsible[open] > summary .codex-session-activity__collapse-icon {
-  transform: rotate(90deg);
-}
-
-/* ── Alerts ────────────────────────────────────────────────────────────────
- * Leads the card when present; a tinted block so it cannot be mistaken for a
- * row. */
-.codex-session-activity .codex-session-activity__alerts {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin: 0 6px 8px;
-  padding: 8px 2px 6px;
-  border-left: 2px solid var(--csa-warning);
-  border-radius: 0;
-  background: transparent;
-}
-.codex-session-activity .codex-session-activity__alerts[data-state='error'] {
-  border-left-color: var(--csa-error);
-}
-/* A status query that is only unavailable right now is not an incident: no
- * coloured bar, tertiary ink, and the retry sits inline with the sentence. */
-.codex-session-activity .codex-session-activity__alerts[data-state='quiet'] {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 8px;
-  padding: 2px 2px 6px;
-  border-left: 0;
-}
-.codex-session-activity .codex-session-activity__alerts[data-state='quiet'] .codex-session-activity__empty {
-  color: var(--csa-text-tertiary);
-}
-.codex-session-activity .codex-session-activity__alerts[data-state='quiet'] .codex-session-activity__retry {
-  margin: 0;
-}
-.codex-session-activity .codex-session-activity__alerts .codex-session-activity__empty {
-  padding: 0 8px;
-}
-.codex-session-activity .codex-session-activity__alerts .codex-session-activity__retry {
-  margin: 4px 8px 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .codex-session-activity .codex-session-activity__collapse-icon { transition: none; }
-}
-
-/* ── Session policy projection ─────────────────────────────────────────────
- * Read-only explanation of the current backend, model, authorization and limits.
- * It is embedded in the existing activity rail and Recovery section; it is not a
- * second settings page. */
-.codex-session-policy {
-  --csp-text: var(--color-text-foreground);
-  --csp-secondary: var(--color-text-foreground-secondary);
-  --csp-tertiary: var(--color-text-foreground-tertiary);
-  --csp-border: var(--color-border);
-  --csp-surface: var(--color-background-elevated-secondary);
-  --csp-ok: var(--color-text-success);
-  --csp-warn: var(--color-text-warning);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 2px 10px 8px;
-  padding: 10px;
-  border: 1px solid var(--csp-border);
-  border-radius: var(--radius-lg);
-  background: var(--csp-surface);
-  color: var(--csp-text);
-  font-size: 12px;
-  line-height: 17px;
-}
-.codex-session-policy__head {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-weight: 550;
-}
-.codex-session-policy__head svg { color: var(--csp-tertiary); }
-.codex-session-policy__badge {
-  margin-left: auto;
-  padding: 1px 7px;
-  border: 1px solid var(--csp-border);
-  border-radius: 999px;
-  color: var(--csp-tertiary);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.01em;
-}
-.codex-session-policy__badge[data-state='ok'] { color: var(--csp-ok); }
-.codex-session-policy__badge[data-state='warn'] { color: var(--csp-warn); }
-.codex-session-policy__rows { display: grid; gap: 8px; }
-.codex-session-policy__row { display: grid; gap: 1px; }
-.codex-session-policy__row-head { display: flex; align-items: center; gap: 8px; }
-.codex-session-policy__label { color: var(--csp-secondary); font-weight: 520; }
-.codex-session-policy__row-head .codex-session-policy__badge { margin-left: 0; }
-.codex-session-policy__value { color: var(--csp-text); font-variant-numeric: tabular-nums; }
-.codex-session-policy__source,
-.codex-session-policy__reason {
-  color: var(--csp-tertiary);
-  font-size: 11px;
-  line-height: 15px;
-  overflow-wrap: anywhere;
-}
-.codex-session-policy__reason { white-space: pre-line; }
-.codex-session-policy__empty { margin: 0; color: var(--csp-warn); }
-.codex-session-policy__diagnostics { display: grid; gap: 4px; color: var(--csp-warn); }
-.codex-session-policy__diagnostics p { margin: 0; }
-.codex-session-policy__diagnostics p[data-state='error'] { color: var(--color-text-error); }
-.codex-session-policy__help { border-top: 1px solid var(--csp-border); padding-top: 7px; color: var(--csp-secondary); }
-.codex-session-policy__help summary { cursor: pointer; color: var(--csp-text); font-weight: 520; }
-.codex-session-policy__help ul { display: grid; gap: 4px; margin: 6px 0 0; padding-left: 16px; }
-@media (prefers-reduced-motion: reduce) {
-  .codex-session-policy__help summary { scroll-behavior: auto; }
-}
-
-/* ── Head identity ─────────────────────────────────────────────────────────
- * Workspace name over its branch, beside a quiet tile — the card's anchor. */
-.codex-session-activity .codex-session-activity__head {
-  min-height: 44px;
-  padding: 6px 10px 6px 12px;
-}
-.codex-session-activity .codex-session-activity__head-icon {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  border: 0.5px solid var(--csa-border);
-  border-radius: var(--radius-md);
-  background: var(--color-background-elevated-secondary);
-  color: var(--csa-text-secondary);
-}
-.codex-session-activity .codex-session-activity__head-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  flex: 0 1 auto;
-}
-.codex-session-activity .codex-session-activity__head-meta {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  color: var(--csa-text-tertiary);
-  font-size: 11px;
-  line-height: 15px;
-}
-.codex-session-activity .codex-session-activity__head-meta > span {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* ── Workspace linkage ─────────────────────────────────────────────────────
- * The row whose page is the workspace's active tab carries the selected wash
- * and an accent tick, so the card and the panel read as one surface. */
-.codex-session-activity .codex-session-activity__row.is-active {
-  background: var(--csa-row-hover);
-  box-shadow: inset 2px 0 0 var(--csa-accent);
-}
-
-/* ── Process console ───────────────────────────────────────────────────────
- * A process is a toggle row over a live tail of its output. */
-.codex-session-activity .codex-session-activity__process {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 1px 0;
-  border-radius: var(--radius-md);
-  transition: background-color 120ms ease;
-}
-.codex-session-activity .codex-session-activity__process.is-expanded {
-  background: var(--color-background-elevated-secondary);
-  margin-block: 4px;
-}
-.codex-session-activity .codex-session-activity__process.is-active {
-  box-shadow: inset 2px 0 0 var(--csa-accent);
-}
-.codex-session-activity .codex-session-activity__process-head {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  padding-right: 4px;
-}
-.codex-session-activity .codex-session-activity__process-toggle {
-  display: grid;
-  grid-template-columns: var(--csa-icon-size) minmax(0, 1fr) auto var(--csa-trail-size);
-  align-items: center;
-  column-gap: var(--csa-icon-gap);
-  flex: 1 1 auto;
-  min-width: 0;
-  min-height: 30px;
-  padding: 2px 0 2px var(--csa-gutter);
-  border: 0;
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--csa-text-strong);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-.codex-session-activity .codex-session-activity__process-toggle:hover,
-.codex-session-activity .codex-session-activity__process-toggle:focus-visible {
-  background: var(--csa-row-hover);
-  outline: none;
-}
-.codex-session-activity .codex-session-activity__process.is-expanded .codex-session-activity__process-toggle:hover {
-  background: transparent;
-}
-.codex-session-activity .codex-session-activity__process-toggle[aria-expanded='true'] .codex-session-activity__collapse-icon {
-  transform: rotate(90deg);
-}
-/* Process state uses the session rows' status orb (OrbStatus), sized like it. */
-.codex-session-activity .codex-session-activity__process-dot { justify-self: center; }
-.codex-session-activity .codex-session-activity__process-command {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 12px;
-}
-.codex-session-activity .codex-session-activity__console {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin: 0 8px 8px;
-  animation: codex-session-activity-rail-in 140ms var(--ease-enter);
-}
-.codex-session-activity .codex-session-activity__console-output {
-  max-height: 148px;
-  margin: 0;
-  padding: 8px 10px;
-  overflow: auto;
-  border: 0.5px solid var(--csa-border);
-  border-radius: var(--radius-md);
-  background: var(--color-background-control-panel);
-  color: var(--csa-text-secondary);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
-  line-height: 16px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  scrollbar-width: thin;
-}
-.codex-session-activity .codex-session-activity__console-empty {
-  color: var(--csa-text-tertiary);
-  font-style: italic;
-}
-.codex-session-activity .codex-session-activity__console-meta {
-  padding: 0 2px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  color: var(--csa-text-tertiary);
-  font-size: 11px;
-  line-height: 15px;
-}
-@media (prefers-reduced-motion: reduce) {
-  .codex-session-activity .codex-session-activity__console { animation: none; }
-}
-
-/* ── Overview rows (上下文 / 连接器) ─────────────────────────────────────────
- * The reference client's key–value list: the label leads with a disclosure
- * chevron beside it, the reading sits on the right edge, and the detail folds
- * open beneath. Native <details>, so the content stays in the DOM and in the
- * accessibility tree once open. */
-.codex-session-activity .codex-session-activity__overview {
-  padding-block: 2px;
-}
-.codex-session-activity .codex-session-activity__kv > summary { list-style: none; }
-.codex-session-activity .codex-session-activity__kv > summary::-webkit-details-marker { display: none; }
-.codex-session-activity .codex-session-activity__kv-head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  min-height: 30px;
-  padding: 0 var(--csa-gutter);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  user-select: none;
-  transition: background-color 100ms ease;
-}
-.codex-session-activity .codex-session-activity__kv-head:hover,
-.codex-session-activity .codex-session-activity__kv-head:focus-visible {
-  background: var(--csa-row-hover);
-  outline: none;
-}
-.codex-session-activity .codex-session-activity__kv[open] > .codex-session-activity__kv-head .codex-session-activity__collapse-icon {
-  transform: rotate(90deg);
-}
-.codex-session-activity .codex-session-activity__kv-label {
-  flex: none;
-  color: var(--csa-text-strong);
-  font-size: 13px;
-  line-height: 18px;
-}
-.codex-session-activity .codex-session-activity__kv-value {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  margin-left: auto;
-  overflow: hidden;
-  color: var(--csa-text-tertiary);
-  font-size: 12px;
-  line-height: 16px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.codex-session-activity .codex-session-activity__kv-body {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 2px var(--csa-gutter) 6px calc(var(--csa-gutter) + 8px);
-  animation: codex-session-activity-rail-in 140ms var(--ease-enter);
-}
-.codex-session-activity .codex-session-activity__kv-body.is-list {
-  padding-left: 0;
-  padding-right: 0;
-}
-.codex-session-activity .codex-session-activity__kv-line {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  min-width: 0;
-  color: var(--csa-text-secondary);
-  font-size: 12px;
-  line-height: 18px;
-}
-.codex-session-activity .codex-session-activity__kv-line > span:last-child {
-  color: var(--csa-text-strong);
-  text-align: right;
-}
-
-/* Context meter: a short neutral track; only pressure tints it. */
-.codex-session-activity .codex-session-activity__meter {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  width: 44px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--csa-text-strong) 10%, transparent);
-}
-.codex-session-activity .codex-session-activity__meter > span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: color-mix(in oklab, var(--csa-text-strong) 55%, transparent);
-  transition: width 240ms var(--ease-enter);
-}
-.codex-session-activity .codex-session-activity__meter[data-state='warn'] > span { background: var(--csa-warning); }
-.codex-session-activity .codex-session-activity__meter[data-state='error'] > span { background: var(--csa-error); }
-/* The value text stays neutral; the meter carries the warning colour. */
-.codex-session-activity .codex-session-activity__kv-value[data-state='warn'],
-.codex-session-activity .codex-session-activity__kv-value[data-state='idle'] { color: var(--csa-text-tertiary); }
-
-/* ── Changes row ─────────────────────────────────────────────────────────── */
-.codex-session-activity .codex-session-activity__change {
-  display: grid;
-  grid-template-columns: var(--csa-icon-size) minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: var(--csa-icon-gap);
-  min-width: 0;
-  min-height: 40px;
-  padding: 4px var(--csa-gutter);
-  border-radius: var(--radius-md);
-}
-.codex-session-activity .codex-session-activity__change.is-active {
-  background: var(--csa-row-hover);
-  box-shadow: inset 2px 0 0 var(--csa-accent);
-}
-.codex-session-activity .codex-session-activity__change .codex-session-activity__delta {
-  font-size: 13px;
-  line-height: 18px;
-}
-.codex-session-activity .codex-session-activity__chip-button {
-  flex: none;
-  height: 24px;
-  padding: 0 10px;
-  border: 0.5px solid var(--csa-border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--csa-text-strong);
-  font-size: 12px;
-  line-height: 22px;
-  cursor: pointer;
-  transition: background-color 100ms ease, border-color 100ms ease;
-}
-.codex-session-activity .codex-session-activity__chip-button:hover,
-.codex-session-activity .codex-session-activity__chip-button:focus-visible {
-  background: var(--csa-row-hover);
-  outline: none;
-}
-.codex-session-activity .codex-session-activity__chip-button[aria-pressed='true'] {
-  background: var(--csa-row-hover);
-  border-color: transparent;
-}
-
-/* ── Background tasks group ──────────────────────────────────────────────
- * One heading over the worker and process sub-lists; the sub-lists keep
- * their own (smaller) titles so each still names what it holds. */
-.codex-session-activity .codex-session-activity__group {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  margin: 4px 6px 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--csa-border);
-}
-.codex-session-activity .codex-session-activity__group-head .codex-session-activity__section-summary[data-state='running'] {
-  color: var(--csa-accent);
-}
-.codex-session-activity .codex-session-activity__group > .codex-session-activity__section {
-  margin: 0;
-  padding-block: 2px;
-}
-.codex-session-activity .codex-session-activity__group > .codex-session-activity__section + .codex-session-activity__section {
-  margin-top: 0;
-  border-top: 0;
-}
-.codex-session-activity .codex-session-activity__group > .codex-session-activity__section > .codex-session-activity__section-head {
-  min-height: 22px;
-}
-.codex-session-activity .codex-session-activity__group > .codex-session-activity__section .codex-session-activity__section-title {
-  color: var(--csa-text-tertiary);
-  font-size: 11px;
-  line-height: 15px;
-  font-weight: 500;
-}
-.codex-session-activity .codex-session-activity__group + .codex-session-activity__section {
-  margin-top: 4px;
-  border-top: 1px solid var(--csa-border);
 }
 
 .codex-session-activity .codex-session-activity__elapsed {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .codex-session-activity .codex-session-activity__kv-body { animation: none; }
-  .codex-session-activity .codex-session-activity__meter > span { transition: none; }
-  .codex-session-activity .codex-session-activity__pull-request { transition: none; }
+  .codex-session-activity .codex-session-activity__collapse-icon,
+  .codex-session-activity .codex-session-activity__meter > span,
+  .codex-session-activity .codex-session-activity__pull-request,
+  .codex-session-activity .codex-session-activity__console {
+    transition: none;
+    animation: none;
+  }
 }
 
 @media (max-width: 360px) {
-  .codex-session-activity .codex-session-activity__change {
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 3px;
-    align-items: start;
-    padding-inline: 6px;
+  .codex-session-activity .codex-session-activity__delta {
+    gap: 4px;
+    font-size: 13px;
+    line-height: 17px;
   }
-  .codex-session-activity .codex-session-activity__change .codex-session-activity__row-icon {
-    display: none;
-  }
-  .codex-session-activity .codex-session-activity__change .codex-session-activity__row-stack {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .codex-session-activity .codex-session-activity__change .codex-session-activity__delta {
-    gap: 3px;
-    font-size: 10px;
-    line-height: 14px;
-  }
-  .codex-session-activity .codex-session-activity__change .codex-session-activity__chip-button {
-    grid-column: 1;
-    grid-row: 2;
-    justify-self: start;
-    height: 22px;
-    padding-inline: 6px;
-    font-size: 10px;
-    line-height: 20px;
+  .codex-session-activity .codex-session-activity__chip-button {
+    height: 21px;
+    padding-inline: 7px;
+    font-size: 10.5px;
   }
 }
 
@@ -1355,29 +2071,11 @@
   .codex-session-activity .codex-session-activity__pull-request-external {
     display: none;
   }
-  .codex-session-activity .codex-session-activity__pull-request-copy {
-    flex-direction: column;
-    gap: 0;
-  }
-  .codex-session-activity .codex-session-activity__pull-request-meta {
-    flex-wrap: wrap;
-    gap: 2px;
-  }
-  .codex-session-activity .codex-session-activity__pull-request-number,
-  .codex-session-activity .codex-session-activity__pull-request-state {
-    font-size: 9px;
-  }
-  .codex-session-activity .codex-session-activity__pull-request-state {
-    padding-inline: 2px;
-  }
 }
 
-/* ── "本轮注入了什么" card ────────────────────────────────────────────────
- * A modal, but the same floating material as the environment card above: one
- * raised surface, a 20px corner, hairline + depth, 28px header actions, rows
- * instead of boxes-in-boxes. Colour is reserved for budget trimming. */
+/* ── Memory Injection Modal Surface ───────────────────────────────────────── */
 .memory-injection-card {
-  box-shadow: 0 0 0 0.5px var(--color-border), var(--shadow-2xl);
+  box-shadow: 0 0 0 1px var(--color-chat-composer-border), var(--shadow-chat-menu);
 }
 .memory-injection-card__action {
   display: inline-grid;
@@ -1401,7 +2099,7 @@
 .memory-injection-card__pill {
   height: 26px;
   padding: 0 12px;
-  border: 0.5px solid var(--color-border-heavy);
+  border: 1px solid var(--color-border-heavy);
   border-radius: 999px;
   color: var(--color-text-foreground);
   font-size: 12px;

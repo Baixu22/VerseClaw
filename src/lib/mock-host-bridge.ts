@@ -519,6 +519,7 @@ const DEMO_GIT_CHANGES = [
 }));
 
 function demoGitStatus() {
+  const conflict = stickyMockParam('incident') === 'conflict';
   return {
     isRepository: true,
     workspaceRoot: DEMO_WORKSPACE.rootPath,
@@ -529,12 +530,12 @@ function demoGitStatus() {
     ahead: 2,
     behind: 0,
     clean: false,
-    hasConflicts: false,
+    hasConflicts: conflict,
     changes: DEMO_GIT_CHANGES,
     stagedCount: DEMO_GIT_CHANGES.filter((change) => change.bucket === 'staged').length,
     unstagedCount: DEMO_GIT_CHANGES.filter((change) => change.bucket === 'unstaged').length,
     untrackedCount: DEMO_GIT_CHANGES.filter((change) => change.bucket === 'untracked').length,
-    conflictedCount: 0,
+    conflictedCount: conflict ? 2 : 0,
   };
 }
 
@@ -1389,30 +1390,37 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
   'sessions.patchRuntimeModel': () => ({ success: true }),
   /* Context readings for the composer pressure readout and the status card's
    * Context row (~23% of a 200k window, warm cache). */
-  'usage.live': (req) => ({
-    usage: {
-      sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
-      inputTokens: 41_800,
-      outputTokens: 4_400,
-      cacheReadTokens: 31_200,
-      cacheWriteTokens: 2_100,
-      warmTurnHitRate: 0.82,
-      totalTokens: 46_200,
-      updatedAt: NOW,
-      status: 'final',
-    },
-  }),
+  'usage.live': (req) => {
+    const mode = stickyMockParam('context');
+    const usedTokens = mode === 'critical' ? 182_000 : mode === 'high' ? 148_000 : 46_200;
+    return {
+      usage: {
+        sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
+        inputTokens: mode === 'critical' ? 172_000 : mode === 'high' ? 140_000 : 41_800,
+        outputTokens: mode === 'critical' ? 10_000 : mode === 'high' ? 8_000 : 4_400,
+        cacheReadTokens: 31_200,
+        cacheWriteTokens: 2_100,
+        warmTurnHitRate: 0.82,
+        totalTokens: usedTokens,
+        updatedAt: NOW,
+        status: 'final',
+      },
+    };
+  },
   'usage.contextRange': (req) => {
     const payload = req.payload as { sessionKey?: string; expectedSessionId?: string; modelRef?: string } | undefined;
     const sessionId = payload?.expectedSessionId ?? 'mock-context-generation';
     const modelRef = payload?.modelRef ?? 'test/model';
+    const mode = stickyMockParam('context');
+    const maxTokens = mode === 'critical' || mode === 'high' ? 200_000 : 128_000;
+    const usedTokens = mode === 'critical' ? 182_000 : mode === 'high' ? 148_000 : 40_000;
     return {
       range: {
         sessionKey: payload?.sessionKey ?? ACTIVE_SESSION_KEY,
         sessionId,
         modelRef,
-        maxTokens: 128_000,
-        usedTokens: 40_000,
+        maxTokens,
+        usedTokens,
         usageSource: 'runtime',
         status: 'bestEffort',
         composition: mockContextComposition(sessionId, modelRef),

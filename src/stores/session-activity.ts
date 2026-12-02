@@ -348,7 +348,15 @@ function mockRunView(sessionKey: string, runId: string, status: 'running' | 'com
 
 function mockSnapshot(sessionKey: string, scenario: SessionActivityMockScenario): SessionActivitySnapshot {
   const snapshot = createEmptySessionActivitySnapshot(sessionKey);
-  const now = MOCK_TIME;
+  const now = Date.now();
+  snapshot.availability = {
+    git: true,
+    tasks: true,
+    subagents: true,
+    terminals: true,
+    continuity: true,
+  };
+  snapshot.backgroundRead = { state: 'known', readAt: now, failedAt: null };
   if (scenario === 'git-dirty' || scenario === 'blocked-recovery') {
     snapshot.git = {
       isRepository: true, workspaceRoot: 'C:\\workspace', branch: 'feat/session-activity', ahead: 1, behind: 0,
@@ -374,7 +382,15 @@ function mockSnapshot(sessionKey: string, scenario: SessionActivityMockScenario)
       { id: 'rail-node-1', role: 'explorer', task: '检索 rail 相关渲染路径与既有组件', status: 'started', childSessionKey: 'agent:explorer:rail-scout', agentId: 'explorer', updatedAt: now - 5_000, source: 'snapshot' },
       { id: 'rail-node-2', role: 'reviewer', task: '核对 rail 与 composer 下拉的样式一致性', status: 'started', childSessionKey: 'agent:reviewer:rail-review', agentId: 'reviewer', updatedAt: now, source: 'snapshot' },
     ];
+    snapshot.goals = [
+      { id: 'mock-goal-1', kind: 'mission', label: '收敛会话空间三层哑光纸阶与多形态状态展示', status: 'running', progress: 0.75, phase: 'verify', updatedAt: now },
+    ];
+    snapshot.lineage = [
+      { id: 'mock-lineage-parent', kind: 'parent', sessionKey: 'agent:main:mock-catalogue', role: 'lead', status: 'completed', updatedAt: now - 60_000 },
+      { id: 'mock-lineage-child', kind: 'child', sessionKey: 'agent:reviewer:rail-review', role: 'reviewer', status: 'started', updatedAt: now },
+    ];
     snapshot.availability.subagents = true;
+    snapshot.backgroundRead = { state: 'known', readAt: now, failedAt: null };
   }
   if (scenario === 'terminal-active') {
     snapshot.terminals = [{ id: 'mock-terminal', kind: 'interactive', cwd: 'C:\\workspace', status: 'running', updatedAt: now }];
@@ -382,6 +398,14 @@ function mockSnapshot(sessionKey: string, scenario: SessionActivityMockScenario)
   }
   if (scenario === 'blocked-recovery') {
     snapshot.continuity = { queueCount: 2, contextPressure: 'high', checkpoint: true, blockedReason: 'Checkpoint review required' };
+  }
+  const mockIncident = typeof window !== 'undefined'
+    ? new URLSearchParams(window.location.search).get('incident')
+    : null;
+  if (mockIncident === 'conflict' && snapshot.git) {
+    snapshot.git = { ...snapshot.git, hasConflicts: true, conflictedCount: 2 };
+  } else if (mockIncident === 'probe') {
+    snapshot.backgroundRead = { state: 'unknown', readAt: now - 30_000, failedAt: now };
   }
   if (scenario === 'completed-recently') {
     snapshot.tasks = [{ id: 'mock-task', kind: 'taskLoop', title: 'Verified task loop', status: 'completed', progress: 1, phase: 'complete', updatedAt: now - 4_000, source: 'snapshot' }];
@@ -409,8 +433,8 @@ function scheduleMock(
     timers.push(setTimeout(() => apply({ channel: 'subagent', payload: {
       runId: 'mock-child', taskNodeId: 'rail-node-1', sessionKey, roleName: 'explorer',
       childSessionKey: 'agent:explorer:rail-scout', agentId: 'explorer', status: 'completed',
-      summary: '已定位 3 处可复用组件', ts: MOCK_TIME + 3_200,
-    } }), 3_200));
+      summary: '已定位 3 处可复用组件', ts: Date.now(),
+    } }), 1_200));
   }
   mockTimers.set(sessionKey, timers);
 }
