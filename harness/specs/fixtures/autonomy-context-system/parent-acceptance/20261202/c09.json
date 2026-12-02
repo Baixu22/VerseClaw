@@ -1,0 +1,101 @@
+{
+  "node": "TF-0965",
+  "verdict": "PASS",
+  "driven_by": "agent",
+  "actor": "01a234aa-232d-7b53-b7d5-8de9b7fdce86",
+  "reviewMethod": "primary agent code acceptance",
+  "reviewedMain": "4252c5f40b9775d00e2143c7f8c76b5d4ea6c4f9",
+  "reviewedSources": {
+    "openclaw_runtime/src/agents/embedded-agent-runner/experience-catalog-runtime.ts": "4b3e79c8705637fcf6c7396abda806e5f2d0dd2d718106b3b9dcf33998fdb776",
+    "openclaw_runtime/src/context-engine/experience-request.ts": "d008dd92a0cba60b831330e177ff1da4b70500176411f669d07d22a96fb0ad2e",
+    "openclaw_runtime/src/knowledge/sekb/experience-block-bridge.ts": "cd3cb561a8b8135476b7916a4fd333bc5017d729ddff5fe7fccec269767bdc8f",
+    "openclaw_runtime/src/knowledge/sekb/experience-cooldown.ts": "27658698432680cc830152a1f06246aa0fde63c44dfade99b10344ed8a5466aa",
+    "openclaw_runtime/src/knowledge/sekb/harness-integration.ts": "00c36590246b67eb296e3c669169006a6717647ed0a094d0e01263c9534c0d25",
+    "openclaw_runtime/src/knowledge/sekb/knowledge-store.ts": "8af3cb007b68991d720787cd502f368f63a0be124aeb693841963a9acb600cfa",
+    "openclaw_runtime/src/knowledge/sekb/types.ts": "752a4e8d747f35e8d7ff9c9e483b14c0d12a471893ed4c23086d2c0a229c0b13",
+    "scripts/experience-live-case.mts": "c7afb5e7be9e137b7f785d3a01827a38a2c9715b70ae92ce95f6c8e952601961",
+    "scripts/lib/experience-live-evidence.mjs": "c3aa161c0f0389f2506ee404923b2e0e06c11f6f7bfa400068b1b1ce3d166779",
+    "scripts/replay-experience-catalog-arms.ts": "186c845a9f39459b3d653d1ec54c26cee92ae067895e5d84bcbcad1ed6087b29",
+    "scripts/replay-experience-selection.mjs": "9b1b70103d4d4cfa904bd6c24f4d4ff796def803e3bb2aa2402e96b69a9805fd",
+    "scripts/run-experience-live-matrix.mjs": "9c359002bd7d957d5a4c15196348a73e81ca380dd6db4fb8537ca6a60e96df04",
+    "scripts/run-experience-request-matrix.mjs": "019f65433d0310bd9f22c41e146a810ac6b78f46ae6abf71c81ad3b5d4c93835",
+    "shared/knowledge/experience.ts": "85acafd63823302871d84ea38ace18a37aa6ce3905bff228209822a07a5be7b3",
+    "tests/unit/autonomy-context-experience-catalog-runtime.test.ts": "23b88abc4b1581696150c967c02991dd457767285577fa6a5cbe89effcecbc55",
+    "tests/unit/autonomy-context-experience-request.test.ts": "905c9633f2b9b3a5c5982d9beb903215fa94fd356bc16af6ace77fac0f087d57",
+    "tests/unit/autonomy-context-experience-selection.test.ts": "ef76ba866e3e3c1b9f98ceb5b490f4af210f768ce84a7abe0806be14c60cb3df",
+    "tests/unit/experience-live-evidence.test.ts": "0193da91408b2bfdb29fd76a37e0bffa675a8e638b2065a86dc7c350ba5cd2fb",
+    "tests/unit/experience-request-matrix.test.ts": "9198d090971ae88dbc82ea7b7f098f0e46160834dd7cb0e1920167cdbef9f80d",
+    "scripts/run-experience-cooldown.mts": "a1a89ef222dde391cfdfbcfea13aded85168e945f1f0dc396de7873cec03de66",
+    "tests/unit/autonomy-context-cooldown.test.ts": "eb64447563a32ff7297844d23c4df91d2b4562084d5114d030015cadf09d1b93"
+  },
+  "evidence": [
+    {
+      "source": "139808ace705c5b5299e5569c961926d42f4c618",
+      "evidence": "harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-final",
+      "verifiedSourceBindings": 168,
+      "verifiedEvidenceFiles": 95
+    },
+    {
+      "source": "542d298f10c2dbfc21950a972f80f8c4bca075bd",
+      "evidence": "harness/specs/fixtures/autonomy-context-system/experience-selection/acceptance/20261128-tf1002",
+      "verifiedSourceBindings": 23,
+      "verifiedEvidenceFiles": 158
+    }
+  ],
+  "contractChecks": [
+    "按原 SEKB 的范围、版本、条件和有效期筛选，复算 9 个适用机会，其中提供 8 个。",
+    "三个冻结请求均可重建无注入、完整合规、条件及固定种子随机目录。",
+    "发送前撤销的两项均未暴露，引用并无操作的场景采用数为零。",
+    "复用原 SEKB 读写和任务评分入口，目录选择、引用与采用分别归因。",
+    "当前回放公布适用未提供、提供未选及选中未进入请求的分母；缺失 wire 的两个输入保持 unknown。",
+    "按检查点复核种子、抽中 ID、排序、长度与预算。实际 token 来自原始传输记录；离线投影保留 null。",
+    "五类核心冷却轨迹可区分，恢复保留原摘要，撤销不恢复。"
+  ],
+  "currentReplay": {
+    "scriptedRequestScenarios": 12,
+    "scriptedRequests": 29,
+    "cooldownScenarios": 15,
+    "cooldownRequests": 41,
+    "selectionMetrics": {
+      "applicable": 9,
+      "offeredRecall": {
+        "numerator": 8,
+        "denominator": 9,
+        "unknown": 0,
+        "rate": 0.8888888888888888
+      },
+      "applicableNotOffered": {
+        "numerator": 1,
+        "denominator": 9,
+        "unknown": 0,
+        "rate": 0.1111111111111111
+      },
+      "offeredNotSelected": {
+        "numerator": 3,
+        "denominator": 8,
+        "unknown": 0,
+        "rate": 0.375
+      },
+      "selectedNotInRequest": {
+        "numerator": 1,
+        "denominator": 5,
+        "unknown": 1,
+        "rate": null
+      },
+      "adoptedGivenExposure": {
+        "numerator": 1,
+        "denominator": 3,
+        "unknown": 0,
+        "rate": 0.3333333333333333
+      }
+    }
+  },
+  "historicalUsage": {
+    "candidateDigest": "b44a0f5029afd4d622b7f48b754e28eedd79cc03df967a875b8796cc02d3eaac",
+    "requests": 25,
+    "checkpointArmCases": 8,
+    "actualModelTokens": 33226
+  },
+  "benefitEvaluation": "C13",
+  "runtimeChangeSinceCooldownAcceptance": "assertCurrent 与 validate 的 this: void 属于类型声明，剔除该注解后运行时源码逐字节相同。"
+}
