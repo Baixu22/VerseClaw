@@ -4,7 +4,7 @@ id: knowledge-bot-material-drafts
 title: Save selected material as a traceable candidate or draft
 scenario: gateway-backend-communication
 taskType: runtime-bridge
-diffBase: 8f85066ec4f0a9a2406019303ca55db86673eee2
+diffBase: 35b53b3a15d32388ef147b7c2c266887177d5b1e
 intent: Preview one selected attachment, capture or field table and persist the explicitly requested artifact through the governance owner.
 touchedAreas:
   - electron/services/knowledge-api.ts
@@ -16,6 +16,8 @@ touchedAreas:
   - src/lib/host-api/knowledge/source-set.ts
   - src/lib/knowledge-librarian.ts
   - src/pages/Knowledge/KnowledgeMaterialStudio.tsx
+  - src/pages/Knowledge/KnowledgeReviewDetail.tsx
+  - src/pages/Knowledge/KnowledgeUtilityPanel.tsx
   - src/pages/Knowledge/index.tsx
   - src/pages/Knowledge/knowledge-bot-run.ts
   - src/pages/Chat/KnowledgeChat.tsx
