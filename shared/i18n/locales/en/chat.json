@@ -3078,12 +3078,22 @@
       "unknown": "Source unavailable"
     },
     "children": "Derived sessions ({{count}})",
+    "sourceFrom": "From {{session}}",
+    "spawnRole": "Role: {{role}}",
+    "spawnTask": "Task: {{task}}",
     "missing": "Source unavailable",
     "unloaded": "Load source session",
     "conflict": "Conflicting source fields",
     "cycle": "Source cycle",
     "bound-exceeded": "Source chain truncated",
-    "relations": "Relations"
+    "relations": "Relations",
+    "toggleExpand": "Expand {{count}} derived sessions",
+    "toggleCollapse": "Collapse {{count}} derived sessions",
+    "statusCount": {
+      "waiting": "{{count}} waiting",
+      "error": "{{count}} failed",
+      "running": "{{count}} running"
+    }
   },
   "projectEntry": {
     "toggle": "Expand or collapse {{name}}",
@@ -3223,6 +3233,54 @@
     "pending": "Awaiting final knowledge receipt",
     "dropped": "{{count}} selected sources not retained",
     "selectionUnavailable": "Selection comparison unavailable"
+  },
+  "sessionInterMessage": {
+    "title": "Inter-session message",
+    "detailsLabel": "Show inter-session message details",
+    "trustNote": "Treated as inter-session data, not your own instruction.",
+    "messageId": "Message ID: {{id}}",
+    "replyTo": "Reply to: {{id}}",
+    "sentTo": "Sent message to {{target}}",
+    "sentPurpose": {
+      "finding": "Reported finding to {{target}}",
+      "status": "Shared status with {{target}}",
+      "request": "Sent request to {{target}}",
+      "handoff": "Sent handoff to {{target}}",
+      "result": "Returned result to {{target}}"
+    },
+    "fields": {
+      "purpose": "Purpose",
+      "source": "Source",
+      "sourceRun": "Source run",
+      "delivery": "Delivery",
+      "messageId": "Message ID",
+      "replyTo": "Reply to",
+      "replyPreview": "Reply preview"
+    },
+    "purpose": {
+      "message": "sent a message",
+      "finding": "reported a finding",
+      "status": "shared a status update",
+      "request": "sent a request",
+      "handoff": "sent a handoff",
+      "result": "returned a result"
+    },
+    "purposeLabel": {
+      "finding": "Finding",
+      "status": "Status",
+      "request": "Request",
+      "handoff": "Handoff",
+      "result": "Result"
+    },
+    "delivery": {
+      "accepted": "Accepted",
+      "queued": "Queued",
+      "delivered": "Delivered",
+      "replied": "Replied",
+      "rejected": "Rejected",
+      "expired": "Expired",
+      "unknown": "Delivery unknown"
+    }
   },
   "toolActivity": {
     "failedTarget": "Failed: {{target}}",

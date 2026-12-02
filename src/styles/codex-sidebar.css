@@ -453,12 +453,12 @@
 .codex-sidebar .ws-family-toggle:focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: -2px; border-radius: 4px; }
 .codex-sidebar .ws-family-row { position: relative; min-width: 0; }
 .codex-sidebar .ws-family-toggle,
-.codex-sidebar .ws-family-kind { position: absolute; z-index: 4; left: 9px; top: 3px; height: 24px; display: flex; align-items: center; gap: 1px; color: var(--cdx-text-3); }
+.codex-sidebar .ws-family-kind { position: absolute; z-index: 4; left: calc(var(--family-parent-indent, 35px) - 24px); top: 6px; height: 18px; display: grid; place-items: center; color: var(--color-icon-tertiary); }
 .codex-sidebar .ws-family-toggle { font-size: 9px; }
-.codex-sidebar .ws-family-row:has(> .session-family__toggle) .task-select { --task-indent: 36px; --task-title-gutter: 4px; }
+.codex-sidebar .ws-family-row:has(> .session-family__toggle) .task-select { --task-indent: var(--family-parent-indent, 35px); --task-title-gutter: 4px; }
 .codex-sidebar .ws-family-toggle svg { width: 11px; height: 11px; flex-shrink: 0; }
-.codex-sidebar .ws-family-kind { width: 16px; pointer-events: none; }
-.codex-sidebar .ws-family-kind svg { width: 13px; height: 13px; }
+.codex-sidebar .ws-family-kind { width: 18px; pointer-events: none; }
+.codex-sidebar .ws-family-kind svg { width: 12px; height: 12px; }
 
 /* Session title: three boxes, one job each.
  *
@@ -596,7 +596,7 @@
  * the unread mark is positioned from it (see `.task-unread-dot`); every depth
  * variant sets the variable instead of `padding-left`, so the two can never
  * drift apart. */
-.codex-sidebar .project-tasks { padding: 4px 0 0; overflow-x: clip; }
+.codex-sidebar .project-tasks { --family-parent-indent: 35px; padding: 4px 0 0; overflow-x: clip; }
 .codex-sidebar .task-select {
   --task-indent: 8px;
   position: relative;
@@ -617,10 +617,12 @@
    * arrive, instead of jumping (see --task-actions-w). One row, 160ms. */
   transition: padding-right 160ms var(--ease-out);
 }
-.codex-sidebar .project-tasks .task-select { --task-indent: 35px; }
+.codex-sidebar .project-tasks .task-select { --task-indent: var(--family-parent-indent, 35px); }
 /* Time view: rows are direct children of the list with no project column to
-   step in from, so they carry just enough indent to host the unread mark. */
-.codex-sidebar .task-collection-list > .task-row .task-select { --task-indent: 22px; }
+   step in from, so they share one leading slot for unread / relation markers. */
+.codex-sidebar .task-collection-list > .task-row .task-select,
+.codex-sidebar .task-collection-list > .ws-family-row--time .task-select { --task-indent: 26px; }
+.codex-sidebar .task-collection-list > .ws-family-row--time > .ws-family-kind { left: 4px; width: 18px; }
 .codex-sidebar .task-select svg { color: var(--cdx-text-3); }
 
 /* ClawX-only workgroup tree. The reference has no nested folders, so depth is
@@ -645,8 +647,7 @@
 .codex-sidebar .task-row { height: 30px; margin-bottom: 1px; }
 .codex-sidebar .task-row--summary { height: 44px; }
 .codex-sidebar .task-preview { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--cdx-text-3); font-size: 11px; line-height: 15px; font-weight: 400; }
-.codex-sidebar .session-family__child:has(.task-row--summary)::before { top: 22px; }
-.codex-sidebar .ws-family-row:has(> .task-row--summary) > :is(.ws-family-toggle, .session-family__count) { top: 50%; transform: translateY(-50%); }
+.codex-sidebar .ws-family-row:has(> .task-row--summary) > :is(.session-family__toggle, .ws-family-toggle, .ws-family-kind, .session-family__count) { top: 50%; transform: translateY(-50%); }
 .codex-sidebar .project-tasks > .space-y-0\.5 > :not([hidden]) ~ :not([hidden]),
 .codex-sidebar .project-tasks .space-y-0\.5 > :not([hidden]) ~ :not([hidden]) {
   --tw-space-y-reverse: 0;
@@ -1281,26 +1282,31 @@
 .codex-sidebar .project-tasks:not([data-flat='true']) .ws-label-select { padding-left: 34px; }
 .codex-sidebar .project-tasks:not([data-flat='true']) .ws-unfiled-label,
 .codex-sidebar .project-tasks:not([data-flat='true']) .ws-time-slice { padding-left: 34px; }
-.codex-sidebar .project-tasks:not([data-flat='true']) .ws-tree[data-has-groups='true'] .task-select { --task-indent: 50px; }
+.codex-sidebar .project-tasks:not([data-flat='true']) .ws-tree[data-has-groups='true'] { --family-parent-indent: 50px; }
+.codex-sidebar .project-tasks:not([data-flat='true']) .ws-tree[data-has-groups='true'] .task-select { --task-indent: var(--family-parent-indent); }
 
 /* Related conversations share the normal row rhythm. The disclosure belongs to
- * the parent; its count sits at the trailing edge. Descendants use one quiet
- * marker rather than a stack of implementation-shaped badges. */
+ * the parent; its count sits at the trailing edge. Descendants indent to the
+ * parent's title edge with one neutral 12px relation glyph and no tree lines. */
 .session-family__parent, .session-family__child { position: relative; min-width: 0; }
-.session-family__toggle { position: absolute; inset: 3px auto 3px 6px; z-index: 2; display: grid; place-items: center; width: 24px; padding: 0; border-radius: 5px; color: var(--color-text-foreground-tertiary); transition: background-color 120ms ease, color 120ms ease; }
-.session-family__toggle svg { width: 13px; height: 13px; }
+.session-family__toggle { position: absolute; left: calc(var(--family-parent-indent, 35px) - 24px); top: 6px; z-index: 2; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border-radius: 5px; color: var(--color-icon-tertiary); transition: background-color 120ms ease, color 120ms ease; }
+.session-family__toggle svg { width: 12px; height: 12px; }
 .session-family__toggle[aria-expanded='true'] { background: var(--color-background-row-hover); color: var(--color-text-foreground); }
 .session-family__toggle:hover { background: var(--color-background-row-hover); color: var(--color-text-foreground); }
 .session-family__toggle:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 1px; }
-.session-family__count { position: absolute; top: 5px; right: 9px; z-index: 3; min-width: 18px; color: var(--color-text-foreground-tertiary); font-size: 11px; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; pointer-events: none; }
+.session-family__count { position: absolute; top: 5px; right: 9px; z-index: 3; min-width: 18px; color: hsl(var(--muted-foreground)); font-size: 11px; line-height: 20px; font-variant-numeric: tabular-nums; text-align: right; pointer-events: none; }
 .codex-sidebar .session-family__parent:has(> .session-family__count) .task-select { padding-right: 36px; }
 .codex-sidebar .session-family__parent:has(.task-row:hover, .task-row :focus-visible, .task-row[data-force-actions='true']) > .session-family__count { opacity: 0; }
 .codex-sidebar .session-family__parent .task-row:is(:hover, :has(:focus-visible), [data-force-actions='true']) .task-select { padding-right: var(--task-actions-w); }
-.session-family__children { position: relative; margin-left: 16px; }
-.session-family__children::before { content: ''; position: absolute; top: 2px; bottom: 8px; left: 7px; width: 1px; background: color-mix(in srgb, var(--color-text-foreground) 18%, transparent); pointer-events: none; }
-.session-family-nav__hint { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 2px 8px 4px; padding: 2px 0 2px 8px; border-left: 2px solid var(--color-border-heavy); color: var(--color-text-foreground-secondary); font-size: 10px; line-height: 14px; }
-.session-family-nav__hint svg { width: 12px; height: 12px; flex: none; margin-top: 1px; color: var(--color-text-foreground-tertiary); }
-.codex-sidebar .session-family__child::before { content: ''; position: absolute; top: 15px; left: 0; width: 8px; border-top: 1px solid color-mix(in srgb, var(--color-text-foreground) 18%, transparent); pointer-events: none; }
-.codex-sidebar .session-family__child .task-select { --task-indent: 30px; --task-title-gutter: 4px; }
+.session-family__children { position: relative; margin-left: 0; }
+.session-family__activity-dot { position: absolute; top: -1px; right: -1px; width: 5px; height: 5px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--color-background-surface-under); background: var(--color-icon-tertiary); pointer-events: none; transition: opacity 160ms var(--ease-out); }
+.session-family__activity-dot[data-state='waiting'] { background: var(--color-icon-warning); }
+.session-family__activity-dot[data-state='error'] { background: var(--color-chat-error); }
+.session-family__activity-dot[data-state='running'] { background: var(--color-chat-running); }
+.session-family-nav__hint { display: flex; align-items: flex-start; gap: 6px; min-width: 0; margin: 2px 8px 4px; padding: 2px 0 2px 8px; border-left: 2px solid var(--color-border-heavy); color: hsl(var(--muted-foreground)); font-size: 10px; line-height: 14px; }
+.session-family-nav__hint svg { width: 12px; height: 12px; flex: none; margin-top: 1px; color: var(--color-icon-tertiary); }
+.codex-sidebar .session-family__child > .ws-family-kind { left: var(--family-parent-indent, 35px); width: 12px; }
+.codex-sidebar .session-family__child .task-select,
+.codex-sidebar .project-tasks:not([data-flat='true']) .ws-tree[data-has-groups='true'] .session-family__child .task-select { --task-indent: calc(var(--family-parent-indent, 35px) + 20px); --task-title-gutter: 4px; }
 .codex-sidebar .session-family__child .task-row:not(.selected) .task-title:not(.task-title--unread) { color: var(--cdx-text-2); font-weight: 400; }
-@media (prefers-reduced-motion: reduce) { .session-family__toggle { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .session-family__toggle, .session-family__activity-dot { transition: none; } }

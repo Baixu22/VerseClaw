@@ -10,7 +10,16 @@ import type { TaskStep } from './task-visualization';
 import { CallChip, inferCallChipIcon } from '@/components/tool-ui/shared/call-chip';
 import { RunTerminalSurfaces } from '@/components/tool-ui/RunTerminalSurfaces';
 import type { RunTerminalSurface } from '@/components/tool-ui/run-surfaces';
-import { toolActivityIconId, toolActivityKind, toolActivityTarget, type ToolActivityKind, type ToolActivityIconId } from './tool-activity-groups';
+import {
+  extractSessionSendReceipt,
+  readSessionsSendInputBody,
+  resolveSessionsSendTarget,
+  toolActivityIconId,
+  toolActivityKind,
+  toolActivityTarget,
+  type ToolActivityKind,
+  type ToolActivityIconId,
+} from './tool-activity-groups';
 
 interface ExecutionGraphCardProps {
   agentLabel: string;
@@ -110,6 +119,15 @@ function StepDetailRow({
     : step.status === 'running'
       ? 'running' as const
       : 'done' as const;
+  const sendReceipt = isTool ? extractSessionSendReceipt(step, result) : null;
+  const sendTarget = resolveSessionsSendTarget({ ...step, inputDetail: inputDetail ?? step.inputDetail }, sendReceipt) ?? '@session';
+  const sendReceiptLabel = sendReceipt ? t(`sessionInterMessage.delivery.${sendReceipt.phase}`) : '';
+  const sendEventTitle = sendReceipt
+    ? (sendReceipt.purpose
+      ? t(`sessionInterMessage.sentPurpose.${sendReceipt.purpose}`, { target: sendTarget })
+      : t('sessionInterMessage.sentTo', { target: sendTarget }))
+    : '';
+  const sendBody = sendReceipt ? (sendReceipt.body ?? readSessionsSendInputBody({ ...step, inputDetail: inputDetail ?? step.inputDetail })) : undefined;
 
   const detail = hasDetail && expanded ? (
     <div
@@ -160,6 +178,61 @@ function StepDetailRow({
   ) : null;
 
   if (isTool) {
+    if (sendReceipt) {
+      const sendDetail = hasDetail && expanded ? (
+        <div
+          id={detailId}
+          role="region"
+          aria-label={sendEventTitle}
+          tabIndex={0}
+          className="mt-1 max-h-72 space-y-2 overflow-auto rounded-r-md border-l-2 border-border/70 bg-surface-input px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          data-testid="chat-sessions-send-event-detail"
+        >
+          {sendBody && (
+            <p className="whitespace-pre-wrap break-words leading-5 text-foreground" data-testid="chat-sessions-send-event-body">
+              {sendBody}
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-muted-foreground">
+            <span>{t('sessionInterMessage.fields.delivery')}: {sendReceiptLabel}</span>
+            {sendReceipt.id && <span className="font-mono">{t('sessionInterMessage.messageId', { id: sendReceipt.id })}</span>}
+            {sendReceipt.reason && <span className="break-words">{sendReceipt.reason}</span>}
+          </div>
+          {sendReceipt.replyPreview && (
+            <div className="border-t border-border/60 pt-2" data-testid="chat-sessions-send-event-reply">
+              <p className="mb-1 text-muted-foreground">{t('sessionInterMessage.fields.replyPreview')}</p>
+              <p className="whitespace-pre-wrap break-words leading-5 text-foreground">{sendReceipt.replyPreview}</p>
+            </div>
+          )}
+        </div>
+      ) : null;
+      const chipSendStatus = sendReceipt.phase === 'rejected' || sendReceipt.phase === 'expired'
+        ? 'error'
+        : sendReceipt.phase === 'queued' || sendReceipt.phase === 'accepted'
+          ? 'idle'
+          : 'done';
+      return (
+        <div className="group/execution-step tool-activity-step" data-testid="chat-sessions-send-event"
+          data-delivery-phase={sendReceipt.phase}
+          data-purpose={sendReceipt.purpose ?? 'unknown'}>
+          <div className="tool-activity-step-line">
+            <button type="button" className="tool-activity-step-toggle tool-activity-strip-toggle"
+              data-testid="chat-sessions-send-event-toggle" onClick={toggleExpanded}
+              aria-expanded={hasDetail ? expanded : undefined}
+              aria-controls={hasDetail && expanded ? detailId : undefined}
+              aria-label={`${sendEventTitle}, ${sendReceiptLabel}`}>
+              <CallChip name={sendEventTitle} argument={undefined}
+                status={chipSendStatus}
+                icon={renderToolIcon?.('other', false, 'network') ?? inferCallChipIcon('sessions_send')}
+                statusLabel={sendReceiptLabel}
+                className="tool-activity-call-chip"
+                trailing={hasDetail ? <ChevronRight className={cn('tool-activity-chevron', expanded && 'rotate-90')} /> : undefined} />
+            </button>
+          </div>
+          {sendDetail}
+        </div>
+      );
+    }
     if (appearance === 'activity') {
       const kind = toolActivityKind(step);
       const target = toolActivityTarget({ ...step, inputDetail: inputDetail ?? step.inputDetail }) ?? displayLabel;

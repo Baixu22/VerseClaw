@@ -244,7 +244,7 @@ interface SessionFolderTreeMemoProps {
   onDeleteFolder: (workspaceId: string, folderId: string) => Promise<void>;
   /** Drop a dragged session after another session to auto-group them. */
   onDropSession: (workspaceId: string, sourceSessionKey: string, targetSessionKey: string, autoGroupName: string) => Promise<void>;
-  renderSessionRow: (entry: SidebarSessionEntry) => React.ReactNode;
+  renderSessionRow: (entry: SidebarSessionEntry, afterNavigate?: () => void, lineage?: LineageRow) => React.ReactNode;
 }
 
 function SessionFolderTreeInner({
@@ -318,6 +318,18 @@ function SessionFolderTreeInner({
       if (row.originKey) counts.set(row.originKey, (counts.get(row.originKey) ?? 0) + 1);
     return counts;
   }, [liveRowGroups]);
+  const familyStatusCounts = useMemo(() => {
+    const counts = new Map<string, { waiting: number; error: number; running: number }>();
+    for (const { rows } of liveRowGroups) for (const row of rows) {
+      if (!row.originKey) continue;
+      const kind = sessionStatusKinds[row.entry.session.key];
+      if (kind !== 'waiting' && kind !== 'error' && kind !== 'running') continue;
+      const value = counts.get(row.originKey) ?? { waiting: 0, error: 0, running: 0 };
+      value[kind] += 1;
+      counts.set(row.originKey, value);
+    }
+    return counts;
+  }, [liveRowGroups, sessionStatusKinds]);
   const holdOrder = () => {
     const keys = rowGroups.flatMap(group => group.rows.map(row => row.entry.session.key));
     if (keys.length) setInteractionOrder(current => current ?? keys);
@@ -420,7 +432,7 @@ function SessionFolderTreeInner({
    * menu is the row's own ⋯ menu (see the header comment), so the wrapper adds
    * no controls to the row.
    */
-  const renderDraggableSession = useCallback((entry: SidebarSessionEntry) => {
+  const renderDraggableSession = useCallback((entry: SidebarSessionEntry, lineage?: LineageRow) => {
     const sessionKey = entry.session.key;
     const isDragging = draggedSessionKey === sessionKey;
     const isDropTarget = dropTargetKey === sessionKey;
@@ -506,7 +518,7 @@ function SessionFolderTreeInner({
             aria-hidden="true"
           />
         )}
-        {renderSessionRow(entry)}
+        {renderSessionRow(entry, undefined, lineage)}
       </div>
     );
   }, [
@@ -532,6 +544,19 @@ function SessionFolderTreeInner({
       if (!visibleKeys.has(key)) return null;
       const count = familyCounts.get(key) ?? 0;
       const expanded = expandedFamilies[key] === true;
+      const statusCounts = familyStatusCounts.get(key) ?? { waiting: 0, error: 0, running: 0 };
+      const familyStatus = statusCounts.waiting > 0 ? 'waiting'
+        : statusCounts.error > 0 ? 'error'
+          : statusCounts.running > 0 ? 'running' : undefined;
+      const statusSummaryParts = [
+        statusCounts.waiting > 0 ? t('chat:sessionFamily.statusCount.waiting', { count: statusCounts.waiting }) : null,
+        statusCounts.error > 0 ? t('chat:sessionFamily.statusCount.error', { count: statusCounts.error }) : null,
+        statusCounts.running > 0 ? t('chat:sessionFamily.statusCount.running', { count: statusCounts.running }) : null,
+      ].filter((part): part is string => Boolean(part));
+      const toggleAriaLabel = [
+        t(expanded ? 'chat:sessionFamily.toggleCollapse' : 'chat:sessionFamily.toggleExpand', { count }),
+        ...statusSummaryParts,
+      ].join(', ');
       const Icon = relation?.kind === 'fork' ? GitFork : relation?.kind === 'spawn' ? Bot : CornerDownRight;
       const toggle = (open = !expanded) => {
         if (open) setInteractionOrder(current => {
@@ -551,26 +576,29 @@ function SessionFolderTreeInner({
       return (
         <div key={key} className={cn('ws-family-row', count > 0 && 'session-family__parent', row.originKey && 'session-family__child')}
           data-lineage-depth={row.lineageDepth} data-source-status={row.sourceStatus}
+          data-relation-kind={relation?.kind}
           data-parent-session={row.originKey ? relation?.parentSessionKey : undefined}>
           {count > 0 ? (
             <button type="button" className="session-family__toggle" data-testid={`session-family-toggle-${key}`}
-              aria-expanded={expanded} aria-label={t('chat:sessionFamily.toggle', { count })}
+              aria-expanded={expanded} aria-label={toggleAriaLabel}
               onClick={() => toggle()} onKeyDown={(event) => {
                 if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); toggle(event.key === 'ArrowRight'); }
               }}>
               {expanded
                 ? <Minus className="h-3 w-3" aria-hidden="true" />
                 : <Plus className="h-3 w-3" aria-hidden="true" />}
+              {familyStatus && !expanded && <span className="session-family__activity-dot" data-state={familyStatus}
+                data-testid={'session-family-status-' + key} aria-hidden="true" />}
             </button>
           ) : row.originKey && row.sourceStatus !== 'resolved' ? (
             <span className="ws-family-kind" title={t(`chat:sessionFamily.${row.sourceStatus === 'parent-missing' || row.sourceStatus === 'parent-unloaded' ? 'missing' : row.sourceStatus === 'bound-exceeded' ? 'bound-exceeded' : row.sourceStatus === 'cycle' ? 'cycle' : 'conflict'}`)}>
-              <AlertTriangle />
+              <AlertTriangle aria-hidden="true" />
             </span>
-          ) : !row.originKey && (relation?.kind && relation.kind !== 'unknown' || row.sourceStatus === 'source-unavailable') ? (
-            <span className="ws-family-kind" title={t(`chat:sessionFamily.kind.${relation?.kind ?? 'unknown'}`)}><Icon /></span>
+          ) : (relation?.kind && relation.kind !== 'unknown' || row.sourceStatus === 'source-unavailable') ? (
+            <span className="ws-family-kind" title={t(`chat:sessionFamily.kind.${relation?.kind ?? 'unknown'}`)}><Icon aria-hidden="true" /></span>
           ) : null}
           {count > 0 && <span className="session-family__count" aria-hidden="true">{count}</span>}
-          {renderDraggableSession(entry)}
+          {renderDraggableSession(entry, row)}
         </div>
       );
     };
@@ -591,7 +619,7 @@ function SessionFolderTreeInner({
         </div>
       ) };
     });
-  }, [expandedFamilies, renderDraggableSession, visibleKeys, t, familyCounts, liveRowGroups]);
+  }, [expandedFamilies, renderDraggableSession, visibleKeys, t, familyCounts, familyStatusCounts, liveRowGroups]);
 
   return (
     /* Not `space-y-0.5`: the base sidebar rule neutralizes that utility by

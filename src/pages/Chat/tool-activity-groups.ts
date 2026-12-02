@@ -262,3 +262,111 @@ export function attachToolActivityArtifacts(groups: ToolActivityGroupModel[], fi
   for (const diff of diffs) fileOwner(diff.filePath)?.diffs.push(diff);
   return result;
 }
+
+export type SessionSendPhase = 'accepted' | 'queued' | 'delivered' | 'replied' | 'rejected' | 'expired' | 'unknown';
+export type SessionSendPurpose = 'finding' | 'status' | 'request' | 'handoff' | 'result';
+export type SessionSendReceipt = {
+  phase: SessionSendPhase;
+  id?: string;
+  purpose?: SessionSendPurpose;
+  targetSessionKey?: string;
+  body?: string;
+  replyPreview?: string;
+  reason?: string;
+};
+
+const SESSION_SEND_PHASES = new Set<string>(['accepted', 'queued', 'delivered', 'replied', 'rejected', 'expired', 'unknown']);
+const SESSION_SEND_PURPOSES = new Set<string>(['finding', 'status', 'request', 'handoff', 'result']);
+
+function readTargetKeyFromObject(value: unknown): string | undefined {
+  if (typeof value === 'string' && value.trim()) return value.trim();
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const key = record.sessionKey ?? record.key;
+  return typeof key === 'string' && key.trim() ? key.trim() : undefined;
+}
+
+export function extractSessionSendReceipt(step: TaskStep, result?: TaskStep): SessionSendReceipt | null {
+  if (step.label.trim().toLowerCase() !== 'sessions_send') return null;
+  const findReceipt = (value: unknown, depth = 0): SessionSendReceipt | null => {
+    if (depth > 5 || !value) return null;
+    if (typeof value === 'string') {
+      if (!value.includes('SessionCollaborationReceipt/v1')) return null;
+      try {
+        return findReceipt(JSON.parse(value), depth + 1);
+      } catch {
+        return null;
+      }
+    }
+    if (typeof value !== 'object') return null;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = findReceipt(item, depth + 1);
+        if (found) return found;
+      }
+      return null;
+    }
+    const record = value as Record<string, unknown>;
+    if (record.schemaVersion === 'SessionCollaborationReceipt/v1'
+      && typeof record.phase === 'string' && SESSION_SEND_PHASES.has(record.phase)) {
+      const message = record.message && typeof record.message === 'object' ? record.message as Record<string, unknown> : undefined;
+      const reply = record.reply && typeof record.reply === 'object' ? record.reply as Record<string, unknown> : undefined;
+      const targetSessionKey = readTargetKeyFromObject(message?.target);
+      const rawPurpose = typeof message?.purpose === 'string' && SESSION_SEND_PURPOSES.has(message.purpose)
+        ? (message.purpose as SessionSendPurpose)
+        : undefined;
+      const body = typeof message?.message === 'string' && message.message.trim() ? message.message.trim() : undefined;
+      const replyPreview = typeof reply?.text === 'string' && reply.text.trim() ? reply.text.trim() : undefined;
+      const reason = typeof record.reason === 'string' && record.reason.trim() ? record.reason.trim() : undefined;
+      return {
+        phase: record.phase as SessionSendPhase,
+        ...(typeof message?.id === 'string' && message.id.trim() ? { id: message.id.trim() } : {}),
+        ...(rawPurpose ? { purpose: rawPurpose } : {}),
+        ...(targetSessionKey ? { targetSessionKey } : {}),
+        ...(body ? { body } : {}),
+        ...(replyPreview ? { replyPreview } : {}),
+        ...(reason ? { reason } : {}),
+      };
+    }
+    for (const nested of Object.values(record)) {
+      const found = findReceipt(nested, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  };
+  for (const value of [result?.detail, result?.outputDetail, step.outputDetail]) {
+    if (typeof value !== 'string') continue;
+    try {
+      const receipt = findReceipt(JSON.parse(value));
+      if (receipt) return receipt;
+    } catch { /* A call without a structured delivery receipt keeps its generic tool row. */ }
+  }
+  return null;
+}
+
+export function resolveSessionsSendTarget(step: TaskStep, receipt?: SessionSendReceipt | null): string | undefined {
+  const formatTarget = (raw: string): string => {
+    const agent = raw.match(/^agent:([^:]+):/);
+    return agent ? `@${agent[1]}` : raw;
+  };
+  if (receipt?.targetSessionKey) return formatTarget(receipt.targetSessionKey);
+  try {
+    const input = JSON.parse(step.inputDetail ?? step.detail ?? '{}') as Record<string, unknown>;
+    const raw = [input.to, input.sessionKey, input.target, input.key]
+      .map((candidate) => readTargetKeyFromObject(candidate))
+      .find((value): value is string => Boolean(value));
+    return raw ? formatTarget(raw) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+export function readSessionsSendInputBody(step: TaskStep): string | undefined {
+  try {
+    const input = JSON.parse(step.inputDetail ?? step.detail ?? '{}') as Record<string, unknown>;
+    const body = [input.message, input.content, input.text].find((value): value is string => typeof value === 'string' && value.trim().length > 0);
+    return body?.trim();
+  } catch {
+    return undefined;
+  }
+}

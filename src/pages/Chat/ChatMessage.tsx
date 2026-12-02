@@ -13,7 +13,7 @@ import { UsedKnowledge } from './UsedKnowledge';
  * surfaced via ExecutionGraphCard, not inside message bubbles.
  */
 import { useState, useCallback, useEffect, memo, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { Copy, Check, X, ZoomIn, AlertCircle, Pencil, Send, GitFork, Quote, ArrowUpToLine, ArrowDownToLine } from 'lucide-react';
+import { Copy, Check, X, ZoomIn, AlertCircle, Pencil, Send, GitFork, Quote, ArrowUpToLine, ArrowDownToLine, Inbox } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ActionBarPrimitive, MessageProvider, type ThreadMessage } from '@assistant-ui/react';
 import { toast } from 'sonner';
@@ -24,7 +24,12 @@ import { getTranscriptEntryId } from '@/lib/session-read-model';
 import { useTickingNow } from '@/hooks/use-ticking-now';
 import { statFile } from '@/lib/file-preview-client';
 import { hostApi } from '@/lib/host-api';
-import type { RawMessage, AttachedFileMeta } from '@/stores/chat';
+import { useChatStore, type RawMessage, type AttachedFileMeta } from '@/stores/chat';
+import {
+  isIncomingSessionsSendMessage,
+  resolveIncomingSessionsSendMeta,
+  stripInterSessionPromptPrefix,
+} from '@/stores/chat/helpers';
 import { AgentInteractionRenderer } from '@/components/tool-ui/agent-interactions';
 import { CallChip, inferCallChipIcon } from '@/components/tool-ui/shared/call-chip';
 import { ThinkingReasoning } from '@/components/assistant-render/ThinkingReasoning';
@@ -258,6 +263,19 @@ export const ChatMessage = memo(function ChatMessage({
   const { t } = useTranslation('chat');
   const transcriptEntryId = getTranscriptEntryId(message);
   const isUser = message.role === 'user';
+  const isInterSessionMessage = isIncomingSessionsSendMessage(message);
+  const interSessionMeta = isInterSessionMessage ? resolveIncomingSessionsSendMeta(message) : null;
+  const interSessionSourceKey = interSessionMeta?.sourceSessionKey;
+  const knownInterSessionTitle = useChatStore((state) => {
+    if (!interSessionSourceKey) return undefined;
+    const labeled = state.sessionLabels[interSessionSourceKey];
+    if (labeled) return labeled;
+    const match = state.sessions.find((session) => session.key === interSessionSourceKey);
+    return match?.label ?? match?.displayName ?? match?.derivedTitle;
+  });
+  const interSessionSource = knownInterSessionTitle
+    ? (knownInterSessionTitle.startsWith('@') ? knownInterSessionTitle : `@${knownInterSessionTitle}`)
+    : (interSessionMeta?.sourceLabel ?? '@agent');
   const role = typeof message.role === 'string' ? message.role.toLowerCase() : '';
   const isToolResult = role === 'toolresult' || role === 'tool_result';
   // One projection, shared with Chat/index.tsx's row-visibility decision. See
@@ -274,10 +292,12 @@ export const ChatMessage = memo(function ChatMessage({
     }),
     [isUser, isStreaming, message, suppressAssistantText, suppressReasoning, suppressToolCards, suppressComposerInteractions, textOverride],
   );
-  const text = projection.displayText;
+  const text = isInterSessionMessage && !message.display
+    ? stripInterSessionPromptPrefix(projection.displayText)
+    : projection.displayText;
   const actionText = useMemo(() => maskChatSecrets(text), [text]);
   const reasoning = suppressReasoning ? EMPTY_REASONING : reasoningOverride ?? projection.reasoning;
-  const hasText = projection.hasText;
+  const hasText = isInterSessionMessage ? text.trim().length > 0 : projection.hasText;
   const resolvableContentImages = projection.contentImages;
   const visibleTools = projection.visibleTools;
   const toolUiInteractions = projection.toolUiInteractions;
@@ -402,7 +422,7 @@ export const ChatMessage = memo(function ChatMessage({
     void hostApi.shell.openPath(filePath);
   }, [onOpenFile]);
   const showAssistantHoverBar = showActions && !isUser && (hasText || imageCopyTarget != null);
-  const showUserHoverBar = isUser && hasText;
+  const showUserHoverBar = isUser && !isInterSessionMessage && hasText;
   const [isEditingUserMessage, setIsEditingUserMessage] = useState(false);
   const [userEditDraft, setUserEditDraft] = useState(text);
   const [lightboxImg, setLightboxImg] = useState<{ src: string; fileName: string; filePath?: string; base64?: string; mimeType?: string } | null>(null);
@@ -414,10 +434,10 @@ export const ChatMessage = memo(function ChatMessage({
     setIsEditingUserMessage(true);
   }, [onResendUserMessage, text]);
   useEffect(() => {
-    if (!isUser || !canResendUserMessage || !onResendUserMessage || !requestUserEdit) return;
+    if (!isUser || isInterSessionMessage || !canResendUserMessage || !onResendUserMessage || !requestUserEdit) return;
     const timer = setTimeout(() => { if (requestUserEdit()) handleStartUserMessageEdit(); }, 0);
     return () => clearTimeout(timer);
-  }, [canResendUserMessage, handleStartUserMessageEdit, isUser, onResendUserMessage, requestUserEdit]);
+  }, [canResendUserMessage, handleStartUserMessageEdit, isInterSessionMessage, isUser, onResendUserMessage, requestUserEdit]);
 
   const handleCancelUserMessageEdit = useCallback(() => {
     setUserEditDraft(text);
@@ -470,15 +490,15 @@ export const ChatMessage = memo(function ChatMessage({
     <div
       className={cn(
         'flex min-w-0 group',
-        isUser ? 'flex-row-reverse' : 'flex-row',
+        isInterSessionMessage ? 'flex-row' : isUser ? 'flex-row-reverse' : 'flex-row',
       )}
     >
       {/* Content */}
       <div
         className={cn(
           'flex flex-col w-full min-w-0 space-y-1.5',
-          isUser && isEditingUserMessage ? 'max-w-full' : isUser ? 'max-w-[77%]' : 'max-w-full',
-          isUser ? 'items-end' : 'items-start',
+          isInterSessionMessage ? 'max-w-full' : isUser && isEditingUserMessage ? 'max-w-full' : isUser ? 'max-w-[77%]' : 'max-w-full',
+          isInterSessionMessage ? 'items-start' : isUser ? 'items-end' : 'items-start',
         )}
       >
         {isStreaming && !isUser && streamingTools.length > 0 && (
@@ -545,25 +565,98 @@ export const ChatMessage = memo(function ChatMessage({
 
         {isUser && <ConversationResourceList resources={projection.resources} />}
 
-        {isUser && knowledgeRefs.length > 0 && (
+        {isUser && !isInterSessionMessage && knowledgeRefs.length > 0 && (
           <div className="flex flex-wrap justify-end gap-1.5" data-testid="chat-message-knowledge-refs">
             {knowledgeRefs.map((reference) => (
                 <KnowledgeDirectiveChip key={reference.id} reference={reference} />
               ))}
           </div>
         )}
-        {isUser && <UsedKnowledge runId={message._knowledgeRunId} references={knowledgeRefs} requestedCount={message._knowledgeRequestedCount} />}
+        {isUser && !isInterSessionMessage && <UsedKnowledge runId={message._knowledgeRunId} references={knowledgeRefs} requestedCount={message._knowledgeRequestedCount} />}
 
         {/* Main text */}
         {hasText && (
           isUser ? (
-            isEditingUserMessage ? (
+            isInterSessionMessage ? (
+              <section
+                className="w-full min-w-0 text-sm"
+                data-testid="chat-inter-session-message"
+                data-purpose={interSessionMeta?.purpose ?? 'unknown'}
+                data-source-session={interSessionMeta?.sourceSessionKey ?? undefined}
+              >
+                <header className="mb-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                  <Inbox className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <span className="truncate text-foreground" data-testid="chat-inter-session-source">{interSessionSource}</span>
+                  <span>{t(interSessionMeta?.purpose ? `sessionInterMessage.purpose.${interSessionMeta.purpose}` : 'sessionInterMessage.purpose.message')}</span>
+                  <span className="ml-auto inline-flex items-center gap-1.5">
+                    {message.timestamp ? <time className="tabular-nums">{formatTimestamp(message.timestamp)}</time> : null}
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <button
+                          type="button"
+                          className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                          aria-label={t('sessionInterMessage.detailsLabel')}
+                          data-testid="chat-inter-session-details-trigger"
+                        >
+                          <AlertCircle className="size-3.5" aria-hidden="true" />
+                        </button>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="top"
+                        className="flex max-w-72 flex-col items-stretch rounded-xl border border-border/80 bg-elevated p-3 text-left text-xs text-foreground shadow-xl"
+                        data-testid="chat-inter-session-details-card"
+                      >
+                        <p className="text-foreground">{t('sessionInterMessage.title')}</p>
+                        <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-1 border-t border-border/60 pt-2 text-muted-foreground">
+                          {interSessionMeta?.purpose && (
+                            <>
+                              <dt>{t('sessionInterMessage.fields.purpose')}</dt>
+                              <dd className="text-foreground">{t(`sessionInterMessage.purposeLabel.${interSessionMeta.purpose}`)}</dd>
+                            </>
+                          )}
+                          {interSessionMeta?.sourceSessionKey && (
+                            <>
+                              <dt>{t('sessionInterMessage.fields.source')}</dt>
+                              <dd className="break-all font-mono text-foreground">{interSessionMeta.sourceSessionKey}</dd>
+                            </>
+                          )}
+                          {interSessionMeta?.originSessionId && (
+                            <>
+                              <dt>{t('sessionInterMessage.fields.sourceRun')}</dt>
+                              <dd className="break-all font-mono text-foreground">{interSessionMeta.originSessionId}</dd>
+                            </>
+                          )}
+                          {interSessionMeta?.collaborationId && (
+                            <>
+                              <dt>{t('sessionInterMessage.fields.messageId')}</dt>
+                              <dd className="break-all font-mono text-foreground">{interSessionMeta.collaborationId}</dd>
+                            </>
+                          )}
+                          {interSessionMeta?.replyTo && (
+                            <>
+                              <dt>{t('sessionInterMessage.fields.replyTo')}</dt>
+                              <dd className="break-all font-mono text-foreground">{interSessionMeta.replyTo}</dd>
+                            </>
+                          )}
+                        </dl>
+                        <p className="mt-2 border-t border-border/60 pt-2 text-muted-foreground" data-testid="chat-inter-session-trust-note">
+                          {t('sessionInterMessage.trustNote')}
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </span>
+                </header>
+                <div className="ml-1.5 min-w-0 border-l-2 border-border/70 pl-3 text-foreground" data-testid="chat-inter-session-body">
+                  <AssistantMarkdown text={text} isStreaming={false} allowSidePreview />
+                </div>
+              </section>
+            ) : isEditingUserMessage ? (
               <UserMessageEditor
                 value={userEditDraft}
                 onChange={setUserEditDraft}
                 onCancel={handleCancelUserMessageEdit}
                 onSubmit={handleSubmitUserMessageEdit}
-                canSubmit={canResendUserMessage && userEditDraft.trim().length > 0}
+                canSubmit={canResendUserMessage && !isInterSessionMessage && userEditDraft.trim().length > 0}
                 inputLabel={t('messageActions.editInputLabel')}
                 cancelLabel={t('messageActions.cancelEdit')}
                 sendLabel={t('messageActions.sendEdit')}

@@ -5,7 +5,13 @@ import { useTranslation } from 'react-i18next';
 import { Shimmer } from '@/components/ai-elements/shimmer';
 import { ExecutionGraphCard } from '@/pages/Chat/ExecutionGraphCard';
 import { cn } from '@/lib/utils';
-import type { ToolActivityGroupModel, ToolActivityKind, ToolActivityIconId } from '@/pages/Chat/tool-activity-groups';
+import {
+  extractSessionSendReceipt,
+  resolveSessionsSendTarget,
+  type ToolActivityGroupModel,
+  type ToolActivityKind,
+  type ToolActivityIconId,
+} from '@/pages/Chat/tool-activity-groups';
 
 const ICONS = { read: FileText, write: FilePlus2, edit: FilePenLine, search: Search, web: Globe, command: Terminal, other: Wrench,
   folder: FolderOpen, code: FileCode2, image: Image, pdf: FileType2, table: Table2, config: FileCog,
@@ -44,10 +50,31 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
   const failedTarget = group.failedEntry?.target ?? group.failedEntry?.name;
   const target = active ? current?.target ?? current?.name : undefined;
   const failureLabel = failedTarget ? t('toolActivity.failedTarget', { target: failedTarget }) : undefined;
-  const label = group.status === 'error' ? failureLabel ?? t('toolActivity.failed', { action: group.pendingResult ? t('toolActivity.pendingResult') : completed })
-    : group.status === 'aborted' ? t('toolActivity.stopped') : group.pendingResult ? t('toolActivity.pendingResult') : action;
+  const toolSteps = group.steps.filter((step) => step.kind === 'tool');
+  const soleSendStep = !active && toolSteps.length === 1 && group.terminals.length === 0
+    && toolSteps[0].label.trim().toLowerCase() === 'sessions_send'
+    ? toolSteps[0]
+    : undefined;
+  const soleSendResult = soleSendStep
+    ? group.steps.find((step) => step.id === `tool-result-${soleSendStep.id}`)
+    : undefined;
+  const soleSendReceipt = soleSendStep ? extractSessionSendReceipt(soleSendStep, soleSendResult) : null;
+  const soleSendTarget = soleSendStep && soleSendReceipt
+    ? resolveSessionsSendTarget(soleSendStep, soleSendReceipt) ?? '@session'
+    : undefined;
+  const soleSendHeadline = soleSendReceipt && soleSendTarget
+    ? (soleSendReceipt.purpose
+      ? t(`sessionInterMessage.sentPurpose.${soleSendReceipt.purpose}`, { target: soleSendTarget })
+      : t('sessionInterMessage.sentTo', { target: soleSendTarget }))
+    : undefined;
+  const soleSendStatus = soleSendReceipt ? t(`sessionInterMessage.delivery.${soleSendReceipt.phase}`) : undefined;
+  const label = soleSendHeadline
+    ? soleSendHeadline
+    : group.status === 'error' ? failureLabel ?? t('toolActivity.failed', { action: group.pendingResult ? t('toolActivity.pendingResult') : completed })
+      : group.status === 'aborted' ? t('toolActivity.stopped') : group.pendingResult ? t('toolActivity.pendingResult') : action;
   const summaryText = target ? `${label} ${target}` : label;
   const summaryEntry = active ? current : group.failedEntry ?? group.entries[0];
+  const isSendFailed = soleSendReceipt?.phase === 'rejected' || soleSendReceipt?.phase === 'expired';
 
   return (
     <section
@@ -57,22 +84,36 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
       data-status={group.status}
       data-expanded={expanded ? 'true' : 'false'}
       data-running={isRunning ? 'true' : 'false'}
+      data-sessions-send-phase={soleSendReceipt?.phase}
     >
       <button
         type="button"
-        className={cn('tool-activity-toggle', group.status === 'error' && 'text-destructive')}
+        className={cn('tool-activity-toggle', (group.status === 'error' || isSendFailed) && 'text-destructive')}
         data-testid="chat-tool-activity-toggle"
         aria-expanded={expanded}
         aria-controls={expanded ? contentId : undefined}
         onClick={() => onExpandedChange(!expanded)}
         title={target ?? label}
       >
-        <ToolActivityIcon key={isRunning && !expanded ? current?.id : 'idle'} kind={summaryEntry?.kind ?? 'other'} iconId={summaryEntry?.iconId} animated={isRunning && !expanded} />
+        <ToolActivityIcon
+          key={isRunning && !expanded ? current?.id : 'idle'}
+          kind={summaryEntry?.kind ?? 'other'}
+          iconId={soleSendReceipt ? 'network' : summaryEntry?.iconId}
+          animated={isRunning && !expanded}
+        />
         <span className="tool-activity-label" data-testid="chat-tool-activity-label">
           {isRunning && !expanded ? <span key={current?.id} className="tool-activity-text-enter" data-testid="chat-tool-activity-text-enter" data-tool-id={current?.id}>
             <Shimmer className="tool-activity-shimmer">{summaryText}</Shimmer>
           </span> : <span>{summaryText}</span>}
         </span>
+        {soleSendStatus && (
+          <span
+            className={cn('ml-auto shrink-0 text-xs tabular-nums', isSendFailed ? 'text-destructive' : 'text-muted-foreground')}
+            data-testid="chat-tool-activity-send-status"
+          >
+            {soleSendStatus}
+          </span>
+        )}
         {active && failureLabel && (
           <span className="tool-activity-failure" title={failureLabel}>{failureLabel}</span>
         )}
