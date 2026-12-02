@@ -288,6 +288,8 @@ describe('knowledge host API', () => {
       expect(saved).toMatchObject({ success: true, revision: 1 });
       const userDraft = (await api.createDraft({ title: 'Operator notes', body: 'Original manual edit', createdBy: 'user', workspaceId })).draft!;
       const target = { draftId: userDraft.id, revision: 1, principalId: 'librarian', delegationId: 'missing' };
+      const missingPreview = await api.previewSelectedMaterial({ ...request, target });
+      expect(missingPreview).toMatchObject({ success: false, error: expect.stringContaining('delegation_not_found') });
       const denied = await api.saveSelectedMaterial({ ...request, target, previewDigest: preview.preview!.digest });
       expect(denied.success).toBe(false);
       expect((await api.getDraft({ id: userDraft.id })).draft?.body).toBe('Original manual edit');
@@ -311,7 +313,7 @@ describe('knowledge host API', () => {
       expect((await api.previewSelectedMaterial({ ...request, workspaceId: 'another-workspace' })).success).toBe(false);
       await api.updateInboxItem({ id: captured.id, body: 'New capture revision' });
       expect((await api.saveSelectedMaterial({ ...request, previewDigest: preview.preview!.digest })).success).toBe(false);
-      evidence('capture', { captured, preview, saved, denied, modified, persisted, stale, revoked });
+      evidence('capture', { missingPreview, captured, preview, saved, denied, modified, persisted, stale, revoked });
     });
 
     it('rechecks every field-table source pin and quote on preview, save and replay', async () => {

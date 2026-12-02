@@ -3,6 +3,7 @@ import type { ElectronApplication } from '@playwright/test';
 import type { KnowledgeSourceSetResult } from '../../shared/host-api/contract';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
+import enChat from '../../shared/i18n/locales/en/chat.json';
 import enKnowledge from '../../shared/i18n/locales/en/knowledge.json';
 import zhKnowledge from '../../shared/i18n/locales/zh/knowledge.json';
 import jaKnowledge from '../../shared/i18n/locales/ja/knowledge.json';
@@ -1133,7 +1134,9 @@ test.describe('Knowledge Hub MVP', () => {
 
     await page.getByTestId('chat-knowledge-scope-button').click();
     await page.getByTestId('chat-knowledge-scope-wiki').click();
-    await expect(page.getByTestId('chat-knowledge-scope-button')).toContainText('Wiki');
+    await expect(page.getByTestId('chat-knowledge-scope-wiki')).toBeChecked();
+    await expect(page.getByTestId('chat-knowledge-scope-button')).toContainText(enChat.composer.knowledgeScopeTrigger.wiki);
+    await page.keyboard.press('Escape');
 
     await page.getByTestId('chat-composer-input').fill('Use my project notes for this answer');
     await page.getByTestId('chat-composer-send').click();
