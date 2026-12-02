@@ -1591,7 +1591,7 @@
         "default": "次のリクエストは現在のキャッシュを外す可能性があります。"
       }
     },
-    "knowledgeScopeTitle": "ナレッジ範囲",
+    "knowledgeScopeTitle": "ナレッジソース",
     "knowledgeScope": {
       "none": "ナレッジなし",
       "memory": "メモリ",
@@ -1601,6 +1601,12 @@
     "knowledgeScopeShort": {
       "none": "オフ",
       "wiki": "プロジェクト",
+      "memory": "記憶",
+      "all": "すべて"
+    },
+    "knowledgeScopeTrigger": {
+      "none": "ナレッジなし",
+      "wiki": "プロジェクト知識",
       "memory": "記憶",
       "all": "すべて"
     },
@@ -1627,8 +1633,12 @@
       "enable": "wiki ナレッジを使う",
       "disable": "wiki ナレッジを無効化"
     },
+    "knowledgeAssistant": {
+      "title": "ナレッジアシスタント",
+      "summary": "履歴 · ソース"
+    },
     "knowledgeAttach": {
-      "title": "ナレッジを添付",
+      "title": "ナレッジページを添付…",
       "placeholder": "Wiki ページを検索",
       "search": "検索",
       "empty": "検索して、このメッセージに使うナレッジページを添付します。",
@@ -2418,7 +2428,7 @@
       "description": "確認済みの SEKB プリンシップを可視的な知識ソースとして利用します。"
     },
     "knowledgeInteraction": {
-      "label": "知識モード",
+      "label": "読み取り方式",
       "off": "オフ",
       "manual": "手動",
       "suggest": "提案",

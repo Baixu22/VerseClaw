@@ -4527,7 +4527,7 @@ export function ChatInput({
                     && 'is-active',
                 )}
                 data-testid="chat-knowledge-scope-button"
-                aria-label={`${t('composer.knowledgeScopeTitle')}: ${t(`composer.knowledgeScope.${knowledgeScope}`)} · ${t(`composer.knowledgeInteraction.${knowledgeScope === 'none' ? 'off' : knowledgeMode}`)} · ${t(`composer.knowledgeProfile.${knowledgeProfile}`)}`}
+                aria-label={`${t('composer.knowledgeScopeTitle')}: ${t(`composer.knowledgeScopeTrigger.${knowledgeScope}`)} · ${t(`composer.knowledgeInteraction.${knowledgeScope === 'none' ? 'off' : knowledgeMode}`)} · ${t(`composer.knowledgeProfile.${knowledgeProfile}`)}`}
                 aria-expanded={knowledgePickerOpen}
                 data-profile={knowledgeProfile}
                 disabled={inputDisabled}
@@ -4541,7 +4541,7 @@ export function ChatInput({
                   : <BookOpen className="size-3.5 shrink-0" aria-hidden="true" />}
                 {knowledgeScope !== 'none' && (
                   <span className="min-w-0 truncate leading-5">
-                    {t('composer.knowledgeScope.' + knowledgeScope)}
+                    {t('composer.knowledgeScopeTrigger.' + knowledgeScope)}
                   </span>
                 )}
                 {knowledgeScope !== 'none' && knowledgeProfile !== 'local' && (
@@ -4550,7 +4550,7 @@ export function ChatInput({
               </button>
                 </TooltipTrigger>
                 <TooltipContent side="top" collisionPadding={8}>
-                  {t('composer.knowledgeScopeTitle')} · {t(`composer.knowledgeScope.${knowledgeScope}`)} · {t(`composer.knowledgeProfile.${knowledgeProfile}`)}
+                  {t('composer.knowledgeScopeTitle')} · {t(`composer.knowledgeScopeTrigger.${knowledgeScope}`)} · {t(`composer.knowledgeProfile.${knowledgeProfile}`)}
                 </TooltipContent>
               </Tooltip>
                 <ComposerPopover open={knowledgePickerOpen} maxHeight={520}
@@ -4599,7 +4599,6 @@ export function ChatInput({
                               }}
                             >
                               <span>{t('composer.knowledgeScopeShort.' + scope)}</span>
-                              <Check className="size-3.5" aria-hidden="true" />
                             </button>
                           );
                         })}
@@ -4651,7 +4650,7 @@ export function ChatInput({
                       >
                         <span className="codex-composer-menu__option-text">
                           <b>{t('composer.knowledgeRuntimeLessons.title')}</b>
-                          <small>{t('composer.knowledgeRuntimeLessons.description')}</small>
+                          <small className="sr-only">{t('composer.knowledgeRuntimeLessons.description')}</small>
                         </span>
                         <span className="codex-knowledge-switch" data-on={runtimeLessonsSourceEnabled} aria-hidden="true" />
                       </button>
@@ -4679,10 +4678,12 @@ export function ChatInput({
                       >
                         <span className="codex-composer-menu__icon"><MessagesSquare className="size-4" aria-hidden="true" /></span>
                         <span className="codex-composer-menu__option-text">
-                          <b>{t('mention.name', { ns: 'knowledge' })}</b>
-                          <small>{t('conversation.history', { ns: 'knowledge' })}</small>
+                          <b>{t('composer.knowledgeAssistant.title')}</b>
                         </span>
-                        <ChevronRight className="size-3.5" aria-hidden="true" />
+                        <span className="codex-knowledge-menu-value">
+                          {t('composer.knowledgeAssistant.summary')}
+                          <ChevronRight className="size-3.5" aria-hidden="true" />
+                        </span>
                       </button>
                       {(knowledgeRoutingBusy || knowledgeSearching) && (
                         <button type="button" className="codex-composer-menu__item" data-testid="chat-knowledge-menu-cancel" onClick={handleCancelKnowledgeRead}>
@@ -4840,7 +4841,7 @@ export function ChatInput({
 
                   {knowledgePickerView === 'assistant' && (
                     <>
-                      {knowledgeSubviewHeader(t('mention.name', { ns: 'knowledge' }))}
+                      {knowledgeSubviewHeader(t('composer.knowledgeAssistant.title'))}
                       <KnowledgeConversationMenu key={'history:' + (knowledgeWorkspaceId ?? '')} workspaceId={knowledgeWorkspaceId ?? null} onOpen={context => {
                         const query = new URLSearchParams(chatLocation.search);
                         query.set('knowledge', 'ask');

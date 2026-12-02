@@ -1591,7 +1591,7 @@
         "default": "The next request may miss the current cache."
       }
     },
-    "knowledgeScopeTitle": "Knowledge scope",
+    "knowledgeScopeTitle": "Knowledge sources",
     "knowledgeScope": {
       "none": "No knowledge",
       "memory": "Memory",
@@ -1603,6 +1603,12 @@
       "wiki": "Project",
       "memory": "Memory",
       "all": "All"
+    },
+    "knowledgeScopeTrigger": {
+      "none": "No knowledge",
+      "wiki": "Project knowledge",
+      "memory": "Memory",
+      "all": "All knowledge"
     },
     "knowledgeScopeDescription": {
       "none": "Send without memory or wiki context.",
@@ -1641,8 +1647,12 @@
       "enable": "Use wiki knowledge",
       "disable": "Disable wiki knowledge"
     },
+    "knowledgeAssistant": {
+      "title": "Knowledge assistant",
+      "summary": "History · sources"
+    },
     "knowledgeAttach": {
-      "title": "Attach knowledge",
+      "title": "Attach knowledge pages…",
       "placeholder": "Search wiki pages",
       "search": "Search",
       "empty": "Search and attach specific knowledge pages to this message.",
@@ -2418,7 +2428,7 @@
       "description": "Opt in to reviewed SEKB principles as a visible knowledge source."
     },
     "knowledgeInteraction": {
-      "label": "Knowledge mode",
+      "label": "Reading mode",
       "off": "Off",
       "manual": "Manual",
       "suggest": "Suggest",
