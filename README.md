@@ -96,6 +96,10 @@ This repository is more than a renderer wrapper. It contains the React UI, Elect
 Session reads recheck access before returning results and discard collected details when access is withdrawn during a read.
 
 
+Source Set cataloging previews member additions, removals and order changes, records a revision and content digest on save, deduplicates retries with the same `idempotencyKey`, and reports member diffs on concurrent `expectedRevision` conflicts without altering underlying sources.
+
+Updates with an idempotency key require the original revision. Replay receipts and conflict details are checked against current owner read permissions, including references removed by earlier operations.
+
 ## What is in the product
 
 | Area | Current product shape | Deep dive |

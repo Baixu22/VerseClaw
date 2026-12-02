@@ -1,4 +1,5 @@
 import type { RawMessage } from '../chat/types';
+import type { CatalogPage, KnowledgeCatalogEntry, KnowledgeCatalogPayload, KnowledgeCatalogReadPayload, KnowledgeCatalogReadResult } from '../knowledge/catalog';
 import type { SystemPortfolio, SystemProjectRead, SystemProjectSnapshot } from '../types/system-portfolio';
 import type { SystemControlChange, SystemControlState } from '../types/system-control';
 import type { ProjectConfigurationApply, ProjectConfigurationInput, ProjectConfigurationPreview, ProjectConfigurationRecovery, ProjectConfigurationResult } from '../project-configuration';
@@ -4339,6 +4340,7 @@ export type KnowledgeSourceRef = {
   kind?: 'chat' | 'file' | 'wiki' | 'task_ledger' | 'trace' | 'task_loop' | 'manual' | 'search_result' | 'other';
   path?: string;
   url?: string;
+  workspaceId?: string | null;
   /** Optional owner version and digest pins; selection never overrides these. */
   revision?: string;
   contentDigest?: string;
@@ -4700,26 +4702,156 @@ export type KnowledgeCreateDraftPayload = {
   createdBy?: KnowledgeDraftActor;
   confidence?: number;
   metadata?: Record<string, unknown>;
+  /** Optional delegated authority for this draft write. */
+  delegationId?: string;
+  principalId?: string;
 };
 export type KnowledgeDraftResult = HostSuccess & { draft?: KnowledgeDraft };
 export type KnowledgeSourceSet = {
   id: string;
   title: string;
   sourceRefs: KnowledgeSourceRef[];
+  workspaceId?: string;
+  createdByPrincipalId?: string;
+  revision?: string;
+  contentDigest?: string;
+  lastIdempotencyKey?: string;
+  lastOperation?: {
+    idempotencyKey: string;
+    action: 'create' | 'update';
+    payloadDigest: string;
+    previousRevision: string | null;
+    revision: string;
+    savedAt: string;
+    memberDiff: KnowledgeSourceSetMemberDiff;
+  };
   createdAt: string;
   updatedAt: string;
   lastUsedAt?: string;
   metadata?: Record<string, unknown>;
 };
+export type KnowledgeSourceSetMemberDiff = {
+  added: KnowledgeSourceRef[];
+  removed: KnowledgeSourceRef[];
+  reordered: boolean;
+  titleChanged: boolean;
+  previousTitle?: string;
+  nextTitle: string;
+  previousOrder: string[];
+  nextOrder: string[];
+};
+export type KnowledgeSourceSetUnderlyingSource = {
+  id: string;
+  kind?: KnowledgeSourceRef['kind'];
+  path?: string;
+  label?: string;
+  revision?: string;
+  contentDigest?: string;
+  referenceOnly: true;
+};
+export type KnowledgeSourceSetSaveReceipt = {
+  status: 'created' | 'updated' | 'replayed';
+  replayed: boolean;
+  sourceSetId: string;
+  workspaceId?: string;
+  idempotencyKey?: string;
+  previousRevision: string | null;
+  revision: string;
+  contentDigest: string;
+  savedAt: string;
+  memberDiff: KnowledgeSourceSetMemberDiff;
+  underlyingSources: KnowledgeSourceSetUnderlyingSource[];
+};
+export type KnowledgeSourceSetConflict = {
+  kind: 'idempotency_mismatch' | 'revision_conflict';
+  sourceSetId?: string;
+  idempotencyKey?: string;
+  expectedRevision?: string;
+  currentRevision?: string;
+  existingContentDigest?: string;
+  requestedContentDigest?: string;
+  currentSourceSet?: KnowledgeSourceSet;
+  diff?: KnowledgeSourceSetMemberDiff;
+};
 export type KnowledgeSaveSourceSetPayload = {
   id?: string;
   title: string;
   sourceRefs: KnowledgeSourceRef[];
+  delegationId?: string;
+  principalId?: string;
+  expectedRevision?: string;
+  idempotencyKey?: string;
   metadata?: Record<string, unknown>;
 };
-export type KnowledgeSourceSetResult = HostSuccess & { sourceSet?: KnowledgeSourceSet };
+export type KnowledgeSourceSetResult = HostSuccess & {
+  sourceSet?: KnowledgeSourceSet;
+  receipt?: KnowledgeSourceSetSaveReceipt;
+  conflict?: KnowledgeSourceSetConflict;
+};
 export type KnowledgeListSourceSetsResult = HostSuccess & { sourceSets: KnowledgeSourceSet[] };
-export type KnowledgeDeleteSourceSetPayload = { id: string };
+export type KnowledgeDeleteSourceSetPayload = { id: string; delegationId?: string; principalId?: string };
+export type KnowledgeDelegationAction =
+  | 'source-set.create'
+  | 'source-set.update'
+  | 'source-set.delete'
+  | 'draft.create'
+  | 'draft.update'
+  | 'draft.review'
+  | 'proposal.create'
+  | 'proposal.apply';
+export type KnowledgeDelegation = {
+  id: string;
+  workspaceId: string;
+  objectId: string;
+  action: KnowledgeDelegationAction;
+  principalId?: string;
+  issuedAt: string;
+  expiresAt: string;
+  revokedAt?: string;
+};
+export type KnowledgeListDelegationsPayload = {
+  workspaceId?: string;
+  includeRevoked?: boolean;
+};
+export type KnowledgeListDelegationsResult = HostSuccess & {
+  delegations: KnowledgeDelegation[];
+};
+export type KnowledgeCreateDelegationPayload = {
+  workspaceId: string;
+  objectId: string;
+  action: KnowledgeDelegationAction;
+  principalId: string;
+  expiresAt: string;
+};
+export type KnowledgeDelegationResult = HostSuccess & {
+  delegation?: KnowledgeDelegation;
+};
+export type KnowledgeRevokeDelegationPayload = {
+  workspaceId: string;
+  id: string;
+};
+export type KnowledgeDelegationToolEffect = {
+  action: KnowledgeDelegationAction | 'inbox.promote';
+  hostRoute: string;
+  effect: 'knowledge-write';
+  requiresDelegation: boolean;
+  delegatable: boolean;
+  sideEffects: ReadonlyArray<
+    | 'source-set-record'
+    | 'draft-record'
+    | 'proposal-record'
+    | 'inbox-state'
+    | 'draft-provenance'
+    | 'wiki-effect'
+    | 'wiki-provenance'
+    | 'operation-journal'
+    | 'receipt-result'
+    | 'audit-event'
+  >;
+};
+export type KnowledgeDelegationToolMatrixResult = HostSuccess & {
+  toolEffects: KnowledgeDelegationToolEffect[];
+};
 export type KnowledgeSourceSetCitation = {
   refId: string;
   owner: string;
@@ -4819,6 +4951,8 @@ export type KnowledgeReviewDraftPayload = {
   action: 'approve' | 'reject' | 'request_changes';
   stewardNotes?: string;
   warnings?: string[];
+  delegationId?: string;
+  principalId?: string;
 };
 export type KnowledgeProposeChangePayload = {
   operation: KnowledgeChangeOperation;
@@ -4828,6 +4962,8 @@ export type KnowledgeProposeChangePayload = {
   reason: string;
   sources?: KnowledgeSourceRef[];
   idempotencyKey?: string;
+  delegationId?: string;
+  principalId?: string;
 };
 export type KnowledgeProposalResult = HostSuccess & { proposal?: KnowledgeChangeProposal };
 export type KnowledgeListProposalsPayload = {
@@ -4846,6 +4982,8 @@ export type KnowledgeApplyReviewedChangePayload = {
   reviewBundleId?: string;
   /** Legacy read compatibility. Do not use for new mutations. */
   id?: string;
+  delegationId?: string;
+  principalId?: string;
 };
 export type KnowledgeReviewApplyConflict = {
   code:
@@ -6545,6 +6683,8 @@ export type HostApiContract = {
     retrievalFeedback: (payload: KnowledgeRetrievalFeedbackPayload) => KnowledgeObservabilityResult;
     policyPromote: (payload: KnowledgePolicyImportPayload) => KnowledgeObservabilityResult;
     policyRollback: (payload: KnowledgePolicyRollbackPayload) => KnowledgeObservabilityResult;
+    catalog: (payload: KnowledgeCatalogPayload) => CatalogPage<KnowledgeCatalogEntry> & HostSuccess;
+    catalogRead: (payload: KnowledgeCatalogReadPayload) => KnowledgeCatalogReadResult;
     operationsStatus: () => KnowledgeOperationsResult;
     operationsConfigure: (payload: ProjectRagConfigInput) => KnowledgeOperationsConfigureResult;
     indexEnable: () => KnowledgeIndexResult;
@@ -6594,6 +6734,10 @@ export type HostApiContract = {
     listSourceSets: () => KnowledgeListSourceSetsResult;
     saveSourceSet: (payload: KnowledgeSaveSourceSetPayload) => KnowledgeSourceSetResult;
     deleteSourceSet: (payload: KnowledgeDeleteSourceSetPayload) => HostSuccess;
+    listDelegations: (payload?: KnowledgeListDelegationsPayload) => KnowledgeListDelegationsResult;
+    createDelegation: (payload: KnowledgeCreateDelegationPayload) => KnowledgeDelegationResult;
+    revokeDelegation: (payload: KnowledgeRevokeDelegationPayload) => KnowledgeDelegationResult;
+    delegationToolEffects: () => KnowledgeDelegationToolMatrixResult;
     answerFromSourceSet: (payload: KnowledgeAnswerFromSourceSetPayload) => KnowledgeAnswerFromSourceSetResult;
     createArtifactDraft: (payload: KnowledgeCreateArtifactDraftPayload) => KnowledgeDraftResult;
     listDrafts: (payload?: KnowledgeListDraftsPayload) => KnowledgeListDraftsResult;

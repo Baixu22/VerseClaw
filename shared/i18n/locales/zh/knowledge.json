@@ -822,6 +822,38 @@
         "review_only": "打开复核"
       },
       "handoffReason": "因“{{kind}}”问题提交复核。"
+    },
+    "delegations": {
+      "title": "受托知识动作",
+      "required": "必须委托",
+      "optional": "可不委托",
+      "explicitOnly": "仅限显式 Host 操作",
+      "activeCount": "{{count}} 条有效委托",
+      "workspaceRequired": "应用已审阅的变更前，请先选择工作区。",
+      "sideEffectsLabel": "副作用",
+      "actions": {
+        "source-set.create": "新建来源集",
+        "source-set.update": "更新来源集",
+        "source-set.delete": "删除来源集",
+        "draft.create": "创建草稿",
+        "draft.update": "编辑草稿",
+        "draft.review": "审查草稿",
+        "proposal.create": "创建提案",
+        "proposal.apply": "应用提案",
+        "inbox.promote": "提升 Inbox 条目"
+      },
+      "sideEffects": {
+        "source-set-record": "保存或删除来源集记录",
+        "draft-record": "创建或更新草稿记录",
+        "proposal-record": "创建或更新提案记录",
+        "inbox-state": "将 Inbox 条目标记为已提升",
+        "draft-provenance": "写入草稿来源记录",
+        "wiki-effect": "应用正式 Wiki 变更",
+        "wiki-provenance": "更新 Wiki 页面来源记录",
+        "operation-journal": "写入操作日志",
+        "receipt-result": "返回 apply 回执",
+        "audit-event": "写入治理审计事件"
+      }
     }
   },
   "dialogs": {
@@ -885,7 +917,28 @@
     "addResult": "加入 Source Set",
     "saved": "Source Set 已保存",
     "answerBoundary": "回答优先使用已选来源；持久写入仍需要草稿审查和明确确认。",
-    "semanticToggle": "使用语义检索"
+    "semanticToggle": "使用语义检索",
+    "moveUp": "上移来源",
+    "moveDown": "下移来源",
+    "removeRef": "移出引用",
+    "revisionLabel": "v{{revision}}",
+    "previewHeading": "待保存编目变更",
+    "previewAdded": "+{{count}} 新增",
+    "previewRemoved": "-{{count}} 移出",
+    "previewReordered": "顺序调整",
+    "previewTitleChanged": "标题变更",
+    "receiptCreated": "已新建 v{{revision}}",
+    "receiptUpdated": "已更新至 v{{revision}}",
+    "receiptReplayed": "幂等重放 v{{revision}}",
+    "receiptDigest": "摘要 {{digest}}",
+    "conflictRevisionTitle": "检测到并发更新（预期 v{{expected}}，当前 v{{current}}）",
+    "conflictIdempotencyTitle": "幂等标识与已有保存内容冲突",
+    "conflictAdded": "本次拟新增：{{items}}",
+    "conflictRemoved": "本次拟移出：{{items}}",
+    "conflictTitleChanged": "标题从 {{previous}} 改为 {{next}}",
+    "conflictReordered": "成员顺序从 {{previous}} 调整为 {{next}}",
+    "conflictAdopt": "加载 v{{current}}",
+    "conflictResubmit": "基于 v{{current}} 重新提交"
   },
   "studio": {
     "title": "Studio 助手",

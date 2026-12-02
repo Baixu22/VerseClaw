@@ -1,5 +1,13 @@
 import { completeSetup, expect, installIpcMocks, test } from './fixtures/electron';
 import type { ElectronApplication } from '@playwright/test';
+import type { KnowledgeSourceSetResult } from '../../shared/host-api/contract';
+import { createHash } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import enKnowledge from '../../shared/i18n/locales/en/knowledge.json';
+import zhKnowledge from '../../shared/i18n/locales/zh/knowledge.json';
+import jaKnowledge from '../../shared/i18n/locales/ja/knowledge.json';
+import ruKnowledge from '../../shared/i18n/locales/ru/knowledge.json';
+
 
 function stableStringify(value: unknown): string {
   if (value == null || typeof value !== 'object') return JSON.stringify(value);
@@ -28,6 +36,7 @@ const readyProviderAccount = {
 
 const readyProviderHostApi = {
   [typed('providers', 'accounts')]: [readyProviderAccount],
+  [typed('sessions', 'patchRuntimeModel')]: { success: true },
   [typed('providers', 'accountKeyInfo')]: [],
   [typed('providers', 'vendors')]: [],
   [typed('providers', 'getDefaultAccount')]: { accountId: readyProviderAccount.id },
@@ -85,7 +94,7 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
                 sourceIds: Array.isArray(payload?.sourceIds) ? payload.sourceIds : ['notes/decision.md'],
                 sourceRefs: [],
                 tags: Array.isArray(payload?.tags) ? payload.tags : [],
-                workspaceId: null,
+                workspaceId: 'default',
                 agentId: null,
                 createdBy: 'user',
                 createdAt: '2026-06-19T00:00:00.000Z',
@@ -117,6 +126,28 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
         if (request.action === 'reviewDraft') {
           return { id: request.id as string | undefined, ok: true, data: { success: true, draft: { id: 'draft-1', status: 'approved' } } };
         }
+        if (request.action === 'createDelegation') {
+          const payload = request.payload as Record<string, unknown>;
+          return {
+            id: request.id as string | undefined,
+            ok: true,
+            data: {
+              success: true,
+              delegation: {
+                id: 'delegation-e2e',
+                workspaceId: payload.workspaceId,
+                objectId: payload.objectId,
+                action: payload.action,
+                principalId: payload.principalId,
+                issuedAt: '2026-06-19T00:00:00.000Z',
+                expiresAt: payload.expiresAt,
+              },
+            },
+          };
+        }
+        if (request.action === 'revokeDelegation') {
+          return { id: request.id as string | undefined, ok: true, data: { success: true } };
+        }
         if (request.action === 'listReviewBundles') {
           return {
             id: request.id as string | undefined,
@@ -127,6 +158,7 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
                 id: 'kb_proposal-1_draft-1',
                 draftId: 'draft-1',
                 proposalId: 'proposal-1',
+                workspaceId: 'default',
                 operation: 'create',
                 status: 'proposed',
                 draftStatus: 'draft',
@@ -139,7 +171,7 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
                   sourceIds: ['notes/decision.md'],
                   sourceRefs: [],
                   tags: [],
-                  workspaceId: null,
+                  workspaceId: 'default',
                   agentId: null,
                   createdBy: 'user',
                   createdAt: '2026-06-19T00:00:00.000Z',
@@ -161,6 +193,9 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
           };
         }
         if (request.action === 'applyReviewedChange') {
+          const failure = (globalThis as unknown as { __clawxKnowledgeApplyFailure?: string }).__clawxKnowledgeApplyFailure;
+          if (failure === 'throw') throw new Error('simulated apply transport failure');
+          if (failure === 'reject') return { id: request.id as string | undefined, ok: true, data: { success: false, error: 'simulated rejected apply' } };
           return { id: request.id as string | undefined, ok: true, data: { success: true } };
         }
       }
@@ -310,6 +345,8 @@ test.describe('Knowledge Hub MVP', () => {
           taskType: 'knowledge-ui',
           contextTags: ['knowledge', 'review'],
           topK: 5,
+          sessionKey: 'agent:main:main',
+          workspaceId: 'default',
         })]: {
           success: true,
           available: true,
@@ -446,7 +483,7 @@ test.describe('Knowledge Hub MVP', () => {
           success: true,
           results: [{ pagePath: 'notes/decision.md', title: 'Decision', snippet: 'Use native wiki.' }],
         },
-        [typed('knowledge', 'get', { lookup: 'notes/decision.md', lineCount: 120, corpus: 'wiki' })]: {
+        [typed('knowledge', 'get', { lookup: 'notes/decision.md', lineCount: 120, corpus: 'wiki', sourceRef: undefined, sessionKey: 'agent:main:main', workspaceId: 'default' })]: {
           success: true,
           content: '# Decision\nUse native wiki.',
         },
@@ -482,7 +519,7 @@ test.describe('Knowledge Hub MVP', () => {
             sourceIds: ['notes/decision.md'],
             sourceRefs: [],
             tags: [],
-            workspaceId: null,
+            workspaceId: 'default',
             agentId: null,
             createdBy: 'user',
             createdAt: '2026-06-19T00:00:00.000Z',
@@ -496,6 +533,7 @@ test.describe('Knowledge Hub MVP', () => {
             operation: 'create',
             status: 'proposed',
             draftId: 'draft-1',
+            workspaceId: 'default',
             reason: 'User-created knowledge draft awaiting explicit review and apply.',
             sources: [{ id: 'notes/decision.md', kind: 'manual' }],
             requiresUserConfirmation: true,
@@ -506,6 +544,50 @@ test.describe('Knowledge Hub MVP', () => {
         [typed('knowledge', 'listSourceSets')]: {
           success: true,
           sourceSets: [],
+        },
+        [typed('knowledge', 'listDelegations')]: { success: true, delegations: [] },
+        [typed('knowledge', 'delegationToolEffects')]: {
+          success: true,
+          toolEffects: [
+            {
+              action: 'source-set.create', hostRoute: 'knowledge.saveSourceSet', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['source-set-record', 'audit-event'],
+            },
+            {
+              action: 'source-set.update', hostRoute: 'knowledge.saveSourceSet', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['source-set-record', 'audit-event'],
+            },
+            {
+              action: 'source-set.delete', hostRoute: 'knowledge.deleteSourceSet', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['source-set-record', 'audit-event'],
+            },
+            {
+              action: 'draft.create', hostRoute: 'knowledge.createDraft', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['draft-record', 'audit-event'],
+            },
+            {
+              action: 'draft.update', hostRoute: 'knowledge.updateDraft', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['draft-record', 'audit-event'],
+            },
+            {
+              action: 'draft.review', hostRoute: 'knowledge.reviewDraft', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['draft-record', 'proposal-record', 'audit-event'],
+            },
+            {
+              action: 'proposal.create', hostRoute: 'knowledge.proposeChange', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: true, sideEffects: ['proposal-record', 'audit-event'],
+            },
+            {
+              action: 'proposal.apply', hostRoute: 'knowledge.applyReviewedChange', effect: 'knowledge-write',
+              requiresDelegation: true, delegatable: true,
+              sideEffects: ['wiki-effect', 'draft-record', 'proposal-record', 'wiki-provenance', 'operation-journal', 'receipt-result', 'audit-event'],
+            },
+            {
+              action: 'inbox.promote', hostRoute: 'knowledge.promoteInboxItemToDraft', effect: 'knowledge-write',
+              requiresDelegation: false, delegatable: false,
+              sideEffects: ['inbox-state', 'draft-record', 'proposal-record', 'draft-provenance', 'audit-event'],
+            },
+          ],
         },
         [typed('knowledge', 'createDraft', {
           title: 'Knowledge Hub decision',
@@ -674,6 +756,11 @@ test.describe('Knowledge Hub MVP', () => {
 
     await page.getByTestId('knowledge-more-actions').click();
     await page.getByTestId('knowledge-tab-governance').click();
+    await expect(page.getByTestId('knowledge-delegation-matrix')).toBeVisible();
+    await expect(page.getByTestId('knowledge-delegation-action-proposal.apply')).toContainText('Delegation required');
+    await expect(page.getByTestId('knowledge-delegation-action-proposal.apply')).toContainText('Operation journal is written');
+    await expect(page.getByTestId('knowledge-delegation-action-inbox.promote')).toContainText('Explicit Host action');
+    await expect(page.getByTestId('knowledge-delegation-count')).toContainText('0 active');
     await page.getByRole('button', { name: /Compile/ }).click();
     await expect(page.getByText(/Compile complete/)).toBeVisible();
     await page.getByRole('button', { name: /Lint/ }).click();
@@ -699,7 +786,68 @@ test.describe('Knowledge Hub MVP', () => {
     await expect(page.getByTestId('knowledge-review')).toContainText('Knowledge Hub decision');
     await page.getByTestId('knowledge-review-apply').click();
     await expect(page.getByTestId('knowledge-error')).not.toBeVisible();
+    const delegationRequests = await electronApp.evaluate(() => (
+      (globalThis as unknown as { __clawxKnowledgeRequests?: Array<{ action?: string; payload?: unknown }> }).__clawxKnowledgeRequests ?? []
+    ).filter((request) => ['createDelegation', 'applyReviewedChange', 'revokeDelegation'].includes(request.action ?? '')));
+    expect(delegationRequests.map((request) => request.action)).toEqual([
+      'createDelegation', 'applyReviewedChange', 'revokeDelegation',
+    ]);
+    expect(delegationRequests[0]?.payload).toMatchObject({
+      workspaceId: 'default', objectId: 'proposal:proposal-1', action: 'proposal.apply', principalId: 'operator',
+    });
+    expect(delegationRequests[1]?.payload).toMatchObject({
+      reviewBundleId: 'kb_proposal-1_draft-1', delegationId: 'delegation-e2e', principalId: 'operator',
+    });
+    for (const failure of ['reject', 'throw']) {
+      await electronApp.evaluate((_electron, mode) => {
+        (globalThis as unknown as { __clawxKnowledgeApplyFailure?: string }).__clawxKnowledgeApplyFailure = mode;
+      }, failure);
+      await page.getByTestId('knowledge-review-apply').click();
+      await expect(page.getByTestId('knowledge-error')).toBeVisible();
+      const actions = await electronApp.evaluate(() => (
+        (globalThis as unknown as { __clawxKnowledgeRequests?: Array<{ action?: string }> }).__clawxKnowledgeRequests ?? []
+      ).filter(request => ['createDelegation', 'applyReviewedChange', 'revokeDelegation'].includes(request.action ?? '')).map(request => request.action));
+      expect(actions.slice(-3)).toEqual(['createDelegation', 'applyReviewedChange', 'revokeDelegation']);
+    }
+    const attempts = await electronApp.evaluate(() => (
+      (globalThis as unknown as { __clawxKnowledgeRequests?: Array<{ action?: string; payload?: unknown }> }).__clawxKnowledgeRequests ?? []
+    ).filter(request => ['createDelegation', 'applyReviewedChange', 'revokeDelegation'].includes(request.action ?? '')));
+    expect(attempts).toHaveLength(9);
+    await writeFile(testInfo.outputPath('review-delegation-attempts.json'), JSON.stringify({
+      driven_by: 'agent', actor: 'codex-tf0991', outcomes: ['accepted', 'rejected', 'transport-failure'], attempts,
+    }, null, 2));
   });
+
+  for (const [language, labels] of [
+    ['en', enKnowledge.governance.delegations], ['zh', zhKnowledge.governance.delegations],
+    ['ja', jaKnowledge.governance.delegations], ['ru', ruKnowledge.governance.delegations],
+  ] as const) {
+    test(`shows delegated Knowledge effects in ${language} without narrow-layout overflow`, async ({ electronApp, page }, testInfo) => {
+      await completeSetup(page);
+      await installIpcMocks(electronApp, { hostApi: {
+        [typed('settings', 'getAll')]: { setupComplete: true, language },
+      } });
+      await page.reload();
+      await page.setViewportSize({ width: 760, height: 900 });
+      await page.getByTestId('sidebar-nav-knowledge').click();
+      await page.getByTestId('knowledge-more-actions').click();
+      await page.getByTestId('knowledge-tab-governance').click();
+      const matrix = page.getByTestId('knowledge-delegation-matrix');
+      await expect(matrix).toContainText(labels.title);
+      for (const [action, label] of Object.entries(labels.actions)) {
+        const row = page.getByTestId(`knowledge-delegation-action-${action}`);
+        await expect(row).toContainText(label);
+        await expect(row).toContainText(action === 'proposal.apply' ? labels.required : action === 'inbox.promote' ? labels.explicitOnly : labels.optional);
+      }
+      await expect(matrix).not.toContainText('governance.delegations.');
+      const dimensions = await matrix.evaluate(element => ({ width: element.clientWidth, contentWidth: element.scrollWidth }));
+      expect(dimensions.contentWidth).toBeLessThanOrEqual(dimensions.width + 1);
+      await matrix.screenshot({ path: testInfo.outputPath(`delegated-authority-${language}.png`) });
+      await writeFile(testInfo.outputPath(`delegated-authority-${language}.json`), JSON.stringify({
+        driven_by: 'agent', actor: 'codex-tf0991', language, dimensions, displayed: await matrix.innerText(),
+      }, null, 2));
+    });
+  }
 
   test('creates a Source Set, displays partial excerpt evidence, and generates a review-only Studio draft', async ({ electronApp, page }, testInfo) => {
     await installIpcMocks(electronApp, {
@@ -762,10 +910,7 @@ test.describe('Knowledge Hub MVP', () => {
             snippet: 'Use source-backed drafts before durable Knowledge writes.',
           }],
         },
-        [typed('knowledge', 'saveSourceSet', {
-          title: 'Decision sources',
-          sourceRefs: [{ id: 'notes/decision.md', kind: 'wiki', path: 'notes/decision.md', label: 'Decision' }],
-        })]: {
+        [typed('knowledge', 'saveSourceSet')]: {
           success: true,
           sourceSet: {
             id: 'ks-e2e',
@@ -775,13 +920,7 @@ test.describe('Knowledge Hub MVP', () => {
             updatedAt: '2026-07-05T00:00:00.000Z',
           },
         },
-        [typed('knowledge', 'answerFromSourceSet', {
-          question: 'Which decision is supported?',
-          sourceRefs: [{ id: 'notes/decision.md', kind: 'wiki', path: 'notes/decision.md', label: 'Decision' }],
-          sourceSetId: 'ks-e2e',
-          synthesis: true,
-          history: [],
-        })]: {
+        [typed('knowledge', 'answerFromSourceSet')]: {
           success: true, question: 'Which decision is supported?', answer: 'Selected source excerpts (partial response). Review before durable writes.',
           groundingStatus: 'partial', synthesisMode: 'source-excerpts',
           sources: [{
@@ -866,10 +1005,18 @@ test.describe('Knowledge Hub MVP', () => {
     await page.screenshot({ path: screenshot });
     await testInfo.attach('source-set-partial-evidence', { path: screenshot, contentType: 'image/png' });
 
-    const knowledgeActions = await electronApp.evaluate(() => (
-      (globalThis as unknown as { __verseClawE2eHostCalls?: Array<{ module?: string; action?: string }> }).__verseClawE2eHostCalls ?? []
-    ).filter((request) => request.module === 'knowledge').map((request) => request.action));
-    expect(knowledgeActions).toContain('saveSourceSet');
+    const knowledgeCalls = await electronApp.evaluate(() => (
+      (globalThis as unknown as { __verseClawE2eHostCalls?: Array<{ module?: string; action?: string; payload?: unknown }> }).__verseClawE2eHostCalls ?? []
+    ).filter((request) => request.module === 'knowledge'));
+    expect(knowledgeCalls.find((request) => request.action === 'saveSourceSet')?.payload).toMatchObject({
+      title: 'Decision sources', sourceRefs: [{ id: 'notes/decision.md' }],
+      idempotencyKey: expect.stringMatching(/^ksop_/u), metadata: { workspaceId: 'default' },
+    });
+    expect(knowledgeCalls.find((request) => request.action === 'answerFromSourceSet')?.payload).toMatchObject({
+      question: 'Which decision is supported?', sourceSetId: 'ks-e2e', workspaceId: 'default',
+      sourceRefs: [{ id: 'notes/decision.md' }], requestId: expect.any(String), synthesis: true, history: [],
+    });
+    const knowledgeActions = knowledgeCalls.map((request) => request.action);
     expect(knowledgeActions).toContain('createArtifactDraft');
     expect(knowledgeActions).toContain('answerFromSourceSet');
     expect(knowledgeActions).not.toContain('applyDraft');
@@ -918,7 +1065,10 @@ test.describe('Knowledge Hub MVP', () => {
       },
       hostApi: {
         ...readyProviderHostApi,
-        [typed('knowledge', 'search', { query: 'context palette', maxResults: 8, corpus: 'wiki' })]: {
+        [typed('knowledge', 'search', {
+          query: 'context palette', maxResults: 8, corpus: 'wiki', profile: 'local',
+          sessionKey: 'agent:main:main', workspaceId: 'default',
+        })]: {
           success: true,
           results: [{
             id: 'context-palette-page',
@@ -993,4 +1143,265 @@ test.describe('Knowledge Hub MVP', () => {
     await page.getByTestId('knowledge-question-scope-option-project').click();
     await expect(scope).toContainText('Project knowledge');
   });
+  for (const [language, labels] of [
+    ['en', enKnowledge.sourceSet], ['zh', zhKnowledge.sourceSet],
+    ['ja', jaKnowledge.sourceSet], ['ru', ruKnowledge.sourceSet],
+  ] as const) {
+  test(`catalogs three manuals with retry deduplication, conflict recovery, and reference retention in ${language}`, async ({ electronApp, page }, testInfo) => {
+    const manuals = [
+      { id: 'manuals/install.md', title: 'Install Manual', body: '# Install Manual\nRun pnpm install.\n' },
+      { id: 'manuals/upgrade.md', title: 'Upgrade Manual', body: '# Upgrade Manual\nBackup before upgrading.\n' },
+      { id: 'manuals/rollback.md', title: 'Rollback Manual', body: '# Rollback Manual\nRestore verified build.\n' },
+      { id: 'manuals/security.md', title: 'Security Manual', body: '# Security Manual\nRotate keys quarterly.\n' },
+    ];
+    const rollbackDigestBefore = createHash('sha256').update(manuals[2].body).digest('hex');
+    await installIpcMocks(electronApp, {
+      gatewayStatus: { state: 'running', port: 18789, gatewayReady: true },
+      hostApi: {
+        ...readyProviderHostApi,
+        [typed('settings', 'getAll')]: { setupComplete: true, language },
+        [typed('knowledge', 'status')]: { success: true, status: { vaultExists: true, warnings: [] } },
+        [typed('knowledge', 'search')]: {
+          success: true,
+          results: manuals.slice(0, 3).map((item) => ({
+            pagePath: item.id,
+            title: item.title,
+            snippet: item.body,
+          })),
+        },
+      },
+    });
+
+    await electronApp.evaluate(async ({ ipcMain }, seed) => {
+      const require = process.mainModule!.require.bind(process.mainModule);
+      const path = require('node:path') as typeof import('node:path');
+      const from = path.join(seed.root, 'openclaw_runtime', 'package.json');
+      const projectRequire = (require('node:module') as typeof import('node:module')).createRequire(from);
+      process.env.TSX_TSCONFIG_PATH = path.join(seed.root, 'tsconfig.node.json');
+      projectRequire('tsx/cjs');
+      const { createKnowledgeApi } = projectRequire('../electron/services/knowledge-api.ts') as typeof import('../../electron/services/knowledge-api');
+      const { createHostInvokeDispatcher } = projectRequire('../electron/main/ipc/host-invoke.ts') as typeof import('../../electron/main/ipc/host-invoke');
+      const { getOpenClawConfigDir } = projectRequire('../electron/utils/paths.ts') as typeof import('../../electron/utils/paths');
+      const { createOwnerReadSnapshot, deriveReadAdmissionContext, digestOwnerReadContent } = projectRequire('../openclaw_runtime/src/runtime-core/knowledge-owner-read.ts') as typeof import('../../openclaw_runtime/src/runtime-core/knowledge-owner-read');
+      const fs = require('node:fs') as typeof import('node:fs');
+      const { getActiveWorkspaceProfile } = projectRequire('../electron/services/workspaces-api.ts') as typeof import('../../electron/services/workspaces-api');
+      const workspace = await getActiveWorkspaceProfile();
+      if (!workspace) throw new Error('K08 fixture requires an active workspace');
+      fs.mkdirSync(workspace.rootPath, { recursive: true });
+      const sourceRoot = path.join(getOpenClawConfigDir(), 'k08-source-fixtures');
+      fs.mkdirSync(path.join(sourceRoot, 'manuals'), { recursive: true });
+      for (const manual of seed.manuals) fs.writeFileSync(path.join(sourceRoot, manual.id), manual.body, 'utf8');
+      const manualMap = new Map(seed.manuals.map((item) => [item.id, item]));
+      const gateway = {
+        rpc: async (method: string, params: Record<string, unknown> = {}) => {
+          if (method === 'sessions.describe') {
+            return { session: { key: params.key, sessionId: 'k08-e2e-session', status: 'active' } };
+          }
+          if (method === 'wiki.get') {
+            const lookup = String(params.lookup ?? '');
+            const found = manualMap.get(lookup);
+            if (found) {
+              const content = fs.readFileSync(path.join(sourceRoot, found.id), 'utf8');
+              const identity = params.readIdentity as { workspaceId: string; sessionId: string; agentSessionKey: string };
+              const context = deriveReadAdmissionContext({ principalId: 'operator', sessionId: identity.sessionId,
+                sessionKey: identity.agentSessionKey, workspaceId: identity.workspaceId, ownerNamespaces: ['k08-wiki'],
+                policyDigest: digestOwnerReadContent('k08-policy'), egressProviderRefs: [], expiresAt: new Date(Date.now() + 30_000).toISOString() });
+              const ownerSnapshot = createOwnerReadSnapshot({ raw: content, startChar: 0, endChar: content.length, title: found.title, context,
+                source: { domain: 'wiki', authorityId: 'memory-wiki', namespaceId: 'k08-wiki', subjectId: found.id, revision: '9' },
+                policy: { status: 'active', trust: 'confirmed', sensitivity: 'workspace', acl: { read: ['operator'] }, retention: { policy: 'source-coupled' } } });
+              return {
+                title: found.title,
+                pagePath: found.id,
+                content,
+                ownerSnapshot,
+                updatedAt: '2026-11-30T00:00:00.000Z',
+                revision: '9',
+              };
+            }
+          }
+          return {};
+        },
+      };
+      const api = createKnowledgeApi({ gatewayManager: gateway as never });
+      const dispatch = createHostInvokeDispatcher({ knowledge: api }, { requireSender: true });
+      const saveTrace: Array<{ payload: unknown; result: unknown }> = [];
+      Object.assign(globalThis, {
+        __k08Api: api,
+        __k08SaveTrace: saveTrace,
+        __k08ReadDisk: () => {
+          const knowledgeDir = path.join(getOpenClawConfigDir(), 'knowledge');
+          const setsDir = path.join(knowledgeDir, 'source-sets');
+          return {
+            sets: fs.readdirSync(setsDir).filter(name => name.endsWith('.json'))
+              .map(name => JSON.parse(fs.readFileSync(path.join(setsDir, name), 'utf8'))),
+            receiptIndex: JSON.parse(fs.readFileSync(path.join(knowledgeDir, 'source-set-idempotency.json'), 'utf8')),
+            sourceBodies: Object.fromEntries(seed.manuals.map(manual => [manual.id, fs.readFileSync(path.join(sourceRoot, manual.id), 'utf8')])),
+          };
+        },
+      });
+      type Request = { id: string; module: string; action: string; payload: unknown };
+      const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, (event: unknown, request: Request) => Promise<unknown>> })._invokeHandlers;
+      const original = handlers.get('host:invoke')!;
+      ipcMain.removeHandler('host:invoke');
+      ipcMain.handle('host:invoke', async (event, req: Request) => {
+        if (req.module === 'knowledge' && (req.action === 'listSourceSets' || req.action === 'saveSourceSet' || req.action === 'get')) {
+          const result = await dispatch(req as never, event as Parameters<typeof dispatch>[1]);
+          if (req.action === 'saveSourceSet') {
+            saveTrace.push({ payload: req.payload, result: result.ok ? result.data : result });
+            const saved = result.ok ? result.data as KnowledgeSourceSetResult : null;
+            if (saved?.receipt?.status === 'updated' && saved.receipt.revision === '3') {
+              throw new Error('K08 save reply lost');
+            }
+          }
+          return result;
+        }
+        return original(event, req);
+      });
+    }, { root: process.cwd(), manuals });
+
+    await page.reload();
+    await completeSetup(page);
+    await page.getByTestId('sidebar-nav-knowledge').click();
+    await expect(page.getByTestId('knowledge-page')).toBeVisible();
+
+    // Search and add the three manuals to the Source Set
+    await page.getByTestId('knowledge-search-input').fill('manual');
+    await page.getByTestId('knowledge-search-submit').click();
+    const addButtons = page.getByTestId('knowledge-source-set-add-result');
+    await expect(addButtons).toHaveCount(3);
+    for (let index = 0; index < 3; index += 1) {
+      await addButtons.nth(index).click();
+    }
+
+    await page.getByTestId('knowledge-source-tools').click();
+    await expect(page.getByTestId('knowledge-source-set-ref')).toHaveCount(3);
+    await expect(page.getByTestId('knowledge-source-set-save')).toHaveText(labels.save);
+    await expect(page.getByTestId('knowledge-source-set-move-up').first()).toHaveAttribute('aria-label', labels.moveUp);
+    await expect(page.getByTestId('knowledge-source-set-remove').first()).toHaveAttribute('aria-label', labels.removeRef);
+    await page.getByTestId('knowledge-source-set-title').fill('Three Manuals');
+    await page.getByTestId('knowledge-source-set-save').click();
+    await expect(page.getByTestId('knowledge-source-set-receipt')).toContainText('v1');
+    await expect(page.getByTestId('knowledge-source-set-saved')).toHaveCount(1);
+
+    // Retry identical save with the same idempotencyKey via Main API and confirm replay + mismatch conflict
+    const backendChecks = await electronApp.evaluate(async () => {
+      const api = (globalThis as unknown as { __k08Api: ReturnType<typeof import('../../electron/services/knowledge-api').createKnowledgeApi> }).__k08Api;
+      const trace = (globalThis as unknown as { __k08SaveTrace: Array<{ payload: Record<string, unknown>; result: { sourceSet?: { id: string; revision?: string; sourceRefs: unknown[] }; receipt?: unknown } }> }).__k08SaveTrace;
+      const firstCall = trace[0];
+      const firstId = firstCall.result.sourceSet!.id;
+      const replay = await api.saveSourceSet(firstCall.payload as never);
+      const mismatch = await api.saveSourceSet({
+        ...(firstCall.payload as Record<string, unknown>),
+        sourceRefs: (firstCall.payload.sourceRefs as unknown[]).slice(0, 2),
+      } as never);
+      // Simulate concurrent writer advancing the set from v1 to v2 with a fourth manual
+      const concurrent = await api.saveSourceSet({
+        id: firstId,
+        title: 'Three Manuals',
+        sourceRefs: [
+          ...(firstCall.payload.sourceRefs as Array<Record<string, unknown>>),
+          { id: 'manuals/security.md', path: 'manuals/security.md', kind: 'wiki', label: 'Security Manual' },
+        ],
+        expectedRevision: '1',
+        idempotencyKey: 'k08-concurrent-writer-v2',
+      } as never);
+      return { first: firstCall.result, replay, mismatch, concurrent };
+    });
+    await writeFile(testInfo.outputPath('k08-backend-checks.json'), JSON.stringify(backendChecks, null, 2));
+    expect(backendChecks.replay.success).toBe(true);
+    expect(backendChecks.replay.receipt?.status).toBe('replayed');
+    expect(backendChecks.replay.sourceSet?.id).toBe(backendChecks.first.sourceSet?.id);
+    expect(backendChecks.mismatch.success).toBe(false);
+    expect(backendChecks.mismatch.conflict?.kind).toBe('idempotency_mismatch');
+    expect(backendChecks.concurrent.success).toBe(true);
+    expect(backendChecks.concurrent.sourceSet?.revision).toBe('2');
+
+    // In UI (still on v1), reorder second manual up and remove Rollback Manual -> preview -> conflict -> resubmit onto v2
+    await page.getByTestId('knowledge-source-set-move-up').nth(1).click();
+    await page.getByTestId('knowledge-source-set-remove').nth(2).click();
+    await expect(page.getByTestId('knowledge-source-set-preview')).toBeVisible();
+    await expect(page.getByTestId('knowledge-source-set-preview')).toContainText(labels.previewReordered);
+    await page.getByTestId('knowledge-source-set-save').click();
+    await expect(page.getByTestId('knowledge-source-set-conflict')).toBeVisible();
+    await expect(page.getByTestId('knowledge-source-set-conflict')).toContainText(
+      labels.conflictRevisionTitle.replace('{{expected}}', '1').replace('{{current}}', '2'));
+    await expect(page.getByTestId('knowledge-source-set-conflict-diff')).toContainText('Security Manual');
+    await expect(page.getByTestId('knowledge-source-set-conflict-diff')).toContainText('manuals/install.md → manuals/upgrade.md → manuals/rollback.md → manuals/security.md');
+    await expect(page.getByTestId('knowledge-source-set-conflict-diff')).toContainText('manuals/upgrade.md → manuals/install.md');
+
+    const conflictShot = testInfo.outputPath('k08-source-set-conflict.png');
+    await page.screenshot({ path: conflictShot });
+    await testInfo.attach('k08-source-set-conflict', { path: conflictShot, contentType: 'image/png' });
+
+    await page.getByTestId('knowledge-source-set-conflict-resubmit').click();
+    await expect(page.getByTestId('knowledge-error')).toContainText('K08 save reply lost');
+    await page.getByTestId('knowledge-source-set-conflict-resubmit').click();
+    await expect(page.getByTestId('knowledge-source-set-conflict')).toHaveCount(0);
+    await expect(page.getByTestId('knowledge-source-set-receipt')).toContainText(labels.receiptReplayed.replace('{{revision}}', '3'));
+
+    const resolvedShot = testInfo.outputPath('k08-source-set-resolved.png');
+    await page.screenshot({ path: resolvedShot });
+    await testInfo.attach('k08-source-set-resolved', { path: resolvedShot, contentType: 'image/png' });
+
+    // Verify final persisted set and that removed Rollback Manual remains readable with identical digest
+    const postState = await electronApp.evaluate(async () => {
+      const api = (globalThis as unknown as { __k08Api: ReturnType<typeof import('../../electron/services/knowledge-api').createKnowledgeApi> }).__k08Api;
+      const listed = await api.listSourceSets();
+      const rollbackRead = await api.get({ lookup: 'manuals/rollback.md' });
+      const trace = (globalThis as unknown as { __k08SaveTrace: Array<{ payload: unknown; result: unknown }> }).__k08SaveTrace;
+      const disk = (globalThis as unknown as { __k08ReadDisk: () => {
+        sets: typeof listed.sourceSets; receiptIndex: { entries: Record<string, unknown> }; sourceBodies: Record<string, string>;
+      } }).__k08ReadDisk();
+      return { sourceSets: listed.sourceSets, rollbackRead, trace, disk };
+    });
+    expect(postState.trace).toMatchObject([
+      { result: { receipt: { status: 'created' } } },
+      { result: { conflict: { kind: 'revision_conflict' } } },
+      { result: { receipt: { status: 'updated', revision: '3' } } },
+      { result: { receipt: { status: 'replayed', revision: '3' } } },
+    ]);
+    expect(postState.trace[3].payload).toEqual(postState.trace[2].payload);
+    expect(postState.sourceSets).toHaveLength(1);
+    expect(postState.sourceSets[0].revision).toBe('3');
+    expect(postState.sourceSets[0].sourceRefs.map((ref) => ref.id)).toEqual(['manuals/upgrade.md', 'manuals/install.md']);
+    expect(postState.rollbackRead.success).toBe(true);
+    const rollbackDigestAfter = createHash('sha256').update(String(postState.rollbackRead.content ?? '')).digest('hex');
+    expect(rollbackDigestAfter).toBe(rollbackDigestBefore);
+    expect(postState.disk.sets).toHaveLength(1);
+    expect(postState.disk.sets[0]).toMatchObject(postState.sourceSets[0]);
+    expect(postState.sourceSets[0].lastOperation).toBeUndefined();
+    expect(postState.sourceSets[0].lastIdempotencyKey).toBeUndefined();
+    expect(postState.disk.sets[0].lastOperation?.revision).toBe('3');
+    expect(Object.keys(postState.disk.receiptIndex.entries)).toHaveLength(3);
+    expect(postState.disk.sourceBodies).toEqual(Object.fromEntries(manuals.map(manual => [manual.id, manual.body])));
+
+    const evidenceDir = process.env.KNOWLEDGE_SOURCE_SET_CATALOG_EVIDENCE_DIR;
+    if (evidenceDir) {
+      await mkdir(evidenceDir, { recursive: true });
+      await writeFile(`${evidenceDir}/k08-e2e-receipts-${language}.json`, `${JSON.stringify({
+        schema: 'clawx.tf0992.e2e-receipts/v1',
+        driven_by: 'agent',
+        actor: 'playwright-k08-catalog',
+        language,
+        owner: 'production Knowledge API with file-backed source fixture',
+        disk: postState.disk,
+        first: backendChecks.first,
+        replay: backendChecks.replay,
+        mismatch: backendChecks.mismatch,
+        concurrentWinner: backendChecks.concurrent,
+        uiTrace: postState.trace,
+        finalSourceSets: postState.sourceSets,
+        removedUnderlyingSource: {
+          id: 'manuals/rollback.md',
+          readableAfterRemoval: postState.rollbackRead.success,
+          digestBefore: `sha256:${rollbackDigestBefore}`,
+          digestAfter: `sha256:${rollbackDigestAfter}`,
+          digestPreserved: rollbackDigestBefore === rollbackDigestAfter,
+        },
+      }, null, 2)}\n`, 'utf8');
+    }
+  });
+  }
+
+
 });

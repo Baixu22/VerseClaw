@@ -487,7 +487,7 @@ type PromptCacheStatusFn = HostApiContract['usage']['promptCacheStatus'];
 type PromptCacheRiskEventFn = HostApiContract['usage']['recordPromptCacheRiskEvent'];
 type UsageAggregateSummaryFn = HostApiContract['usage']['aggregateSummary'];
 
-export type { ChatKnowledgeReference, KnowledgeSekbDistillationSuggestion } from '@shared/host-api/contract';
+export type { ChatKnowledgeReference, KnowledgeSekbDistillationSuggestion, KnowledgeDelegation, KnowledgeDelegationToolEffect } from '@shared/host-api/contract';
 
 export type {
   ChannelAccountsResult,
@@ -623,6 +623,10 @@ export type {
   KnowledgeSourceSet,
   KnowledgeSourceSetAnswerSource,
   KnowledgeSourceSetResult,
+  KnowledgeSourceSetConflict,
+  KnowledgeSourceSetMemberDiff,
+  KnowledgeSourceSetSaveReceipt,
+  KnowledgeSourceSetUnderlyingSource,
   KnowledgeStewardTriage,
   KnowledgeStewardTriageAction,
   KnowledgeStewardConfig,

@@ -1,11 +1,20 @@
 import { invokeHost } from '../../host-api-client';
 import type {
+  KnowledgeCreateDelegationPayload,
   KnowledgeAnswerFromSourceSetPayload,
+  KnowledgeCreateDraftPayload,
   KnowledgeAnswerFromSourceSetResult,
   KnowledgeCreateArtifactDraftPayload,
   KnowledgeDeleteSourceSetPayload,
   KnowledgeDraftResult,
   KnowledgeListSourceSetsResult,
+  KnowledgeListDelegationsPayload,
+  KnowledgeListDelegationsResult,
+  KnowledgeDelegationResult,
+  KnowledgeDelegationToolMatrixResult,
+  KnowledgeRevokeDelegationPayload,
+  KnowledgeUpdateDraftPayload,
+  KnowledgeReviewDraftPayload,
   KnowledgeSaveSourceSetPayload,
   KnowledgeSourceSetResult,
   HostSuccess,
@@ -19,6 +28,18 @@ export const knowledgeSourceSetApi = {
   deleteSourceSet: (input: KnowledgeDeleteSourceSetPayload): Promise<HostSuccess> => (
     invokeHost('knowledge', 'deleteSourceSet', input)
   ),
+  listDelegations: (input?: KnowledgeListDelegationsPayload): Promise<KnowledgeListDelegationsResult> => (
+    invokeHost('knowledge', 'listDelegations', input ?? {})
+  ),
+  createDelegation: (input: KnowledgeCreateDelegationPayload): Promise<KnowledgeDelegationResult> => (
+    invokeHost('knowledge', 'createDelegation', input)
+  ),
+  revokeDelegation: (input: KnowledgeRevokeDelegationPayload): Promise<KnowledgeDelegationResult> => (
+    invokeHost('knowledge', 'revokeDelegation', input)
+  ),
+  delegationToolEffects: (): Promise<KnowledgeDelegationToolMatrixResult> => (
+    invokeHost('knowledge', 'delegationToolEffects')
+  ),
   answerFromSourceSet: (
     input: KnowledgeAnswerFromSourceSetPayload,
   ): Promise<KnowledgeAnswerFromSourceSetResult> => (
@@ -26,5 +47,14 @@ export const knowledgeSourceSetApi = {
   ),
   createArtifactDraft: (input: KnowledgeCreateArtifactDraftPayload): Promise<KnowledgeDraftResult> => (
     invokeHost('knowledge', 'createArtifactDraft', input)
+  ),
+  createDraft: (input: KnowledgeCreateDraftPayload): Promise<KnowledgeDraftResult> => (
+    invokeHost('knowledge', 'createDraft', input)
+  ),
+  updateDraft: (input: KnowledgeUpdateDraftPayload): Promise<KnowledgeDraftResult> => (
+    invokeHost('knowledge', 'updateDraft', input)
+  ),
+  reviewDraft: (input: KnowledgeReviewDraftPayload): Promise<KnowledgeDraftResult> => (
+    invokeHost('knowledge', 'reviewDraft', input)
   ),
 } as const;
