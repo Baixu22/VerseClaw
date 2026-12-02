@@ -497,6 +497,16 @@
   overscroll-behavior: contain;
 }
 
+.codex-composer-menu--knowledge.codex-composer-popover {
+  width: 300px;
+}
+
+.codex-composer-popover.codex-composer-menu--knowledge > .codex-composer-menu__option {
+  min-height: 32px;
+  gap: 9px;
+  padding: 6px 8px;
+}
+
 .codex-composer-menu__option {
   display: grid;
   grid-template-columns: 20px minmax(0, 1fr) 16px;
@@ -691,15 +701,14 @@
 .codex-knowledge-scope-segment button {
   display: inline-flex;
   min-width: 0;
-  min-height: 28px;
+  min-height: 26px;
   align-items: center;
   justify-content: center;
-  gap: 3px;
   overflow: hidden;
-  padding: 0 3px;
+  padding: 0 4px;
   border-radius: 8px;
   color: var(--color-text-foreground-secondary);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   line-height: 16px;
   white-space: nowrap;
@@ -708,16 +717,19 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.codex-knowledge-scope-segment button > svg { flex: none; opacity: 0; }
 .codex-knowledge-scope-segment button[aria-checked="true"] {
   background: var(--codex-composer-popover-surface);
   box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
   color: var(--color-text-foreground);
 }
-.codex-knowledge-scope-segment button[aria-checked="true"] > svg { opacity: 1; }
+.dark .codex-knowledge-scope-segment button[aria-checked="true"] {
+  background: color-mix(in oklab, var(--color-text-foreground) 14%, transparent);
+  box-shadow: none;
+}
 .codex-knowledge-scope-segment button:focus-visible,
-.codex-knowledge-back:focus-visible {
-  outline: 2px solid var(--color-border-focus);
+.codex-knowledge-back:focus-visible,
+.codex-knowledge-trigger:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--color-text-foreground) 40%, transparent);
   outline-offset: 1px;
 }
 .codex-knowledge-scope-hint {
@@ -764,6 +776,34 @@
   line-height: 15px;
 }
 .codex-knowledge-runtime-toggle { cursor: pointer; }
+
+.codex-composer-menu--knowledge .codex-composer-search {
+  min-height: 32px;
+  padding: 0 9px;
+  border: 0;
+  border-radius: 9px;
+  background: color-mix(in oklab, var(--color-text-foreground) 5.5%, transparent);
+  transition: background-color 140ms ease;
+}
+
+.codex-composer-menu--knowledge .codex-composer-search input {
+  outline: 0;
+}
+
+.dark .codex-composer-menu--knowledge .codex-composer-search {
+  background: color-mix(in oklab, var(--color-text-foreground) 7.5%, transparent);
+}
+
+.codex-composer-popover.codex-composer-menu--knowledge .codex-composer-search:focus-within {
+  background: color-mix(in oklab, var(--color-text-foreground) 8.5%, transparent);
+  outline: 0;
+  outline-offset: 0;
+  box-shadow: none;
+}
+
+.dark .codex-composer-popover.codex-composer-menu--knowledge .codex-composer-search:focus-within {
+  background: color-mix(in oklab, var(--color-text-foreground) 11%, transparent);
+}
 .codex-knowledge-switch {
   position: relative;
   width: 28px;
@@ -807,6 +847,9 @@
 .codex-knowledge-choice-list .codex-composer-menu__option {
   grid-template-columns: minmax(0, 1fr) auto;
 }
-.codex-composer-menu--knowledge > button[data-testid='chat-knowledge-attach-open'] {
+.codex-composer-menu--knowledge > button:is(
+  [data-testid='chat-knowledge-attach-open'],
+  [data-testid='chat-knowledge-assistant-open']
+) {
   grid-template-columns: 20px minmax(0, 1fr) auto;
 }

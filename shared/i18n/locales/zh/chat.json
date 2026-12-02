@@ -1591,7 +1591,7 @@
         "default": "下一次请求可能无法命中当前缓存。"
       }
     },
-    "knowledgeScopeTitle": "知识范围",
+    "knowledgeScopeTitle": "知识来源",
     "knowledgeScope": {
       "none": "不使用知识",
       "memory": "记忆",
@@ -1603,6 +1603,12 @@
       "wiki": "项目",
       "memory": "记忆",
       "all": "全部"
+    },
+    "knowledgeScopeTrigger": {
+      "none": "不使用知识",
+      "wiki": "项目知识",
+      "memory": "记忆",
+      "all": "全部知识"
     },
     "knowledgeScopeDescription": {
       "none": "发送时不附加记忆或 wiki 上下文。",
@@ -1627,8 +1633,12 @@
       "enable": "使用 wiki 知识",
       "disable": "关闭 wiki 知识"
     },
+    "knowledgeAssistant": {
+      "title": "知识助手",
+      "summary": "历史 · 来源集"
+    },
     "knowledgeAttach": {
-      "title": "附加知识",
+      "title": "附加知识页…",
       "placeholder": "搜索 Wiki 页面",
       "search": "搜索",
       "empty": "搜索并把具体知识页附加到这条消息。",
@@ -2418,7 +2428,7 @@
       "description": "将已确认的 SEKB 原则作为可见知识来源。"
     },
     "knowledgeInteraction": {
-      "label": "知识模式",
+      "label": "读取方式",
       "off": "关闭",
       "manual": "手动",
       "suggest": "建议",

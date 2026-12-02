@@ -81,11 +81,50 @@ for (const theme of ['light', 'dark'] as const) {
           await page.getByTestId('chat-composer-action-knowledge').click();
           const knowledgeMenu = page.getByTestId('chat-knowledge-scope-menu');
           await expect(knowledgeMenu).toHaveAttribute('data-view', 'attach');
+          await expect(knowledgeMenu).toHaveCSS('width', '300px');
           await expect(page.getByTestId('chat-knowledge-search-input')).toBeFocused();
+          const searchSurface = knowledgeMenu.locator('.codex-composer-search');
+          await expect(searchSurface).toHaveCSS('border-top-width', '0px');
+          const searchFocus = await searchSurface.evaluate((element) => {
+            const field = element.querySelector('input')!;
+            const background = getComputedStyle(element).backgroundColor;
+            field.blur();
+            const idleBackground = getComputedStyle(element).backgroundColor;
+            field.focus();
+            const surfaceStyle = getComputedStyle(element);
+            const fieldStyle = getComputedStyle(field);
+            return {
+              background,
+              idleBackground,
+              boxShadow: surfaceStyle.boxShadow,
+              surfaceOutline: surfaceStyle.outlineStyle,
+              surfaceOutlineWidth: surfaceStyle.outlineWidth,
+              fieldOutline: fieldStyle.outlineStyle,
+            };
+          });
+          expect(searchFocus.background).not.toBe('rgba(0, 0, 0, 0)');
+          expect(searchFocus.background).not.toBe(searchFocus.idleBackground);
+          expect(searchFocus).toMatchObject({
+            boxShadow: 'none',
+            surfaceOutline: 'none',
+            surfaceOutlineWidth: '0px',
+            fieldOutline: 'none',
+          });
           await page.keyboard.press('Escape');
           await expect(knowledgeMenu).toHaveAttribute('data-view', 'main');
           await page.keyboard.press('Escape');
           await expect(knowledgeMenu).toHaveCount(0);
+          await knowledgeTrigger.click();
+          const knowledgeMainMenu = page.getByTestId('chat-knowledge-scope-menu');
+          await expect(knowledgeMainMenu).toHaveCSS('width', '300px');
+          const knowledgeRows = await knowledgeMainMenu.locator(':scope > button.codex-composer-menu__option')
+            .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().height));
+          expect(Math.max(...knowledgeRows)).toBeLessThanOrEqual(36);
+          const assistantSummary = knowledgeMainMenu.getByTestId('chat-knowledge-assistant-open')
+            .locator('.codex-knowledge-menu-value');
+          await expect(assistantSummary).toBeVisible();
+          expect((await assistantSummary.innerText()).trim().length).toBeGreaterThan(0);
+          await page.keyboard.press('Escape');
         } else {
           await page.keyboard.press('Escape');
           await expect(page.getByTestId('chat-composer-morph')).toHaveAttribute('data-open', 'false');
@@ -109,9 +148,19 @@ for (const theme of ['light', 'dark'] as const) {
           await expect(menu).toHaveCSS('backdrop-filter', 'none');
           const surface = await menu.evaluate((element) => {
             const css = getComputedStyle(element);
-            return { border: css.borderTopWidth, backgroundImage: css.backgroundImage, boxShadow: css.boxShadow };
+            return {
+              border: css.borderTopWidth,
+              backgroundImage: css.backgroundImage,
+              backgroundColor: css.backgroundColor,
+              boxShadow: css.boxShadow,
+            };
           });
           expect(surface).toMatchObject({ border: '1px', backgroundImage: 'none' });
+          if (theme === 'light') {
+            expect(surface.backgroundColor).toBe('rgb(255, 255, 255)');
+          } else {
+            expect(surface.backgroundColor).not.toBe('rgb(255, 255, 255)');
+          }
           expect(surface.boxShadow).not.toContain('inset');
           expect(surface.boxShadow.split(/,(?![^()]*\))/)).toHaveLength(2);
           await page.screenshot({ path: testInfo.outputPath(`${theme}-${size.width}-${menuId}.png`) });
@@ -260,7 +309,7 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(page.getByTestId('chat-model-picker-menu')).toHaveCSS('filter', 'none');
       await page.screenshot({ path: testInfo.outputPath(`${theme}-reasoning-reduced-motion.png`) });
       await page.keyboard.press('Escape');
-      for (const size of [{ width: 1280, height: 800 }, { width: 760, height: 560 }]) {
+      for (const size of [{ width: 1280, height: 800 }, { width: 760, height: 560 }, { width: 375, height: 812 }]) {
         await page.setViewportSize(size);
         await expect(page.getByTestId('welcome-branch-trigger')).toHaveCount(0);
         await page.getByTestId('welcome-project-trigger').click();

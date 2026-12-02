@@ -513,7 +513,7 @@ function translate(key: string, vars?: Record<string, unknown>): string {
     case 'composer.pickAgent':
       return 'Choose agent';
     case 'composer.knowledgeScopeTitle':
-      return 'Knowledge scope';
+      return 'Knowledge sources';
     case 'composer.knowledgeScopeShort.none':
       return 'Off';
     case 'composer.knowledgeScopeShort.wiki':
@@ -522,6 +522,14 @@ function translate(key: string, vars?: Record<string, unknown>): string {
       return 'Memory';
     case 'composer.knowledgeScopeShort.all':
       return 'All';
+    case 'composer.knowledgeScopeTrigger.none':
+      return 'No knowledge';
+    case 'composer.knowledgeScopeTrigger.wiki':
+      return 'Project knowledge';
+    case 'composer.knowledgeScopeTrigger.memory':
+      return 'Memory';
+    case 'composer.knowledgeScopeTrigger.all':
+      return 'All knowledge';
     case 'composer.knowledgeScope.none':
       return 'No knowledge';
     case 'composer.knowledgeScope.memory':
@@ -539,7 +547,7 @@ function translate(key: string, vars?: Record<string, unknown>): string {
     case 'composer.knowledgeScopeDescription.all':
       return 'Let memory and wiki both contribute context.';
     case 'composer.knowledgeInteraction.label':
-      return 'Knowledge mode';
+      return 'Reading mode';
     case 'composer.knowledgeInteraction.manual':
       return 'Manual';
     case 'composer.knowledgeInteraction.suggest':
@@ -613,7 +621,11 @@ function translate(key: string, vars?: Record<string, unknown>): string {
     case 'composer.knowledgeQuick.disable':
       return 'Disable wiki knowledge';
     case 'composer.knowledgeAttach.title':
-      return 'Attach knowledge';
+      return 'Attach knowledge pages…';
+    case 'composer.knowledgeAssistant.title':
+      return 'Knowledge assistant';
+    case 'composer.knowledgeAssistant.summary':
+      return 'History · sources';
     case 'composer.knowledgeAttach.placeholder':
       return 'Search wiki pages';
     case 'composer.knowledgeAttach.search':
