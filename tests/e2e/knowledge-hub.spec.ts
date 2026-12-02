@@ -1328,9 +1328,10 @@ test.describe('Knowledge Hub MVP', () => {
     await open.click();
     await chooseScope('page');
     await expectScope('page');
+    const answerCountBeforeRevokedRequest = await page.getByTestId('knowledge-librarian-answer-section').count();
     await ask(pageCase.query);
     await expect(page.getByTestId('knowledge-librarian-error')).toContainText('Reopen it or choose another reading scope');
-    await expect(answer).toHaveCount(0);
+    await expect(page.getByTestId('knowledge-librarian-answer-section')).toHaveCount(answerCountBeforeRevokedRequest);
     await close.click();
 
     await openKnowledgeLibraryDrawer(page);
