@@ -21,9 +21,11 @@ touchedAreas:
   - src/pages/Knowledge/index.tsx
   - src/pages/Knowledge/knowledge-bot-run.ts
   - src/pages/Chat/KnowledgeChat.tsx
+  - src/pages/Knowledge/KnowledgeAssistant.tsx
   - shared/i18n/locales/*/knowledge.json
   - tests/unit/knowledge-api.test.ts
   - tests/unit/knowledge-page.test.tsx
+  - tests/unit/knowledge-librarian.test.ts
   - tests/e2e/knowledge-hub.spec.ts
   - harness/specs/tasks/knowledge-bot-material-drafts.md
   - harness/specs/fixtures/knowledge-bot-material-drafts/**
@@ -41,6 +43,7 @@ requiredRules:
   - disk-temp-policy
 requiredTests:
   - pnpm exec vitest run tests/unit/knowledge-api.test.ts tests/unit/knowledge-page.test.tsx --maxWorkers=1 --no-file-parallelism
+  - pnpm exec vitest run tests/unit/knowledge-librarian.test.ts --maxWorkers=1 --no-file-parallelism
   - pnpm run contract:check
   - pnpm run i18n:lint
   - pnpm run comms:replay
@@ -49,10 +52,12 @@ requiredTests:
 expectedUserBehavior:
   - Users preview the selected material, choose Inbox or a draft format, and receive the persisted object identity after saving.
   - Users can inspect the source version and coverage, retry an interrupted response and recover both objects created by an Inbox promotion.
+  - Librarian answers show known conflicts and readable rejection reasons; saved drafts preserve those details with admitted-source lineage.
 acceptance:
   - One file selection reads only that file. Preview creates zero business records. Explicit saves of attachments, captures and field tables preserve their source, version, coverage and creator.
   - Retrying a save or promotion after a lost result returns the same objects. Editing an existing draft requires its delegated authority and matching base revision.
   - Drafts can be checked against original evidence. Promotion returns both the draft and proposal identities and preserves formal knowledge pages.
+  - Known conflict stances and rejected-source visible reasons stay in the answer and are retained when the answer is saved as a draft.
 docs:
   required: true
   readmeTranslations: required
