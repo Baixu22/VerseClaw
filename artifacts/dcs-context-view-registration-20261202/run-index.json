@@ -1,0 +1,154 @@
+{
+  "schemaVersion": "clawx/tf1026-acceptance-runs@1",
+  "driven_by": "agent",
+  "actor": "codex-tf1026",
+  "recordedAt": "2026-12-02T12:04:08.2462606Z",
+  "candidate": {
+    "branch": "codex/tf1026-dcs-views-20261202",
+    "sourceCommit": "8e63d4715e802df462f3b2fb354ccf5e1fbb6e99",
+    "sourceTree": "efd7c545dc6e78df72bac10e17850a565b3c060d",
+    "codeCommit": "862eaa1d02e31a6e569ac6c4cf37a822137589a2",
+    "diffBase": "836f6136d393e892f00eafef0f299ee7d5e7330c",
+    "sourceCleanAtValidation": true
+  },
+  "independentReview": {
+    "actor": "/root/tf1026_review",
+    "provider": "ccs-ai",
+    "model": "gpt-6.1-sol",
+    "result": "PASS",
+    "boundCommit": "8e63d4715e802df462f3b2fb354ccf5e1fbb6e99"
+  },
+  "verificationCheckout": {
+    "path": "D:/tmp/tf1026-verification-20261202",
+    "commit": "8e63d4715e802df462f3b2fb354ccf5e1fbb6e99",
+    "status": "clean",
+    "dependencyTargetsReadOnly": true,
+    "root": "D:/ClawX-work/g3-recovery-relay-20261124-r32/node_modules",
+    "versebrowser": "D:/ClawX-work/g3-recovery-relay-20261124-r32/packages/versebrowser/node_modules",
+    "runtime": "D:/ClawX-work/g3-recovery-relay-20261124-r32/openclaw_runtime/node_modules",
+    "typeSupportOverlay": "D:/ClawX/node_modules",
+    "runtimeTokenizerOverlay": "D:/ClawX-work/composer-ghost-20261201/openclaw_runtime/node_modules"
+  },
+  "gates": [
+    {
+      "id": "focused-unit",
+      "command": "pnpm exec vitest run tests/unit/context-view-tool-surface.test.ts tests/unit/dcs-prod-flags-control.test.ts tests/unit/dcs-flag-ack.test.ts --maxWorkers=1",
+      "exitCode": 0,
+      "result": "52 passed, 3 files",
+      "rawLog": "D:/tmp/tf1026-unit-final.log",
+      "rawLogBytes": 237,
+      "rawLogSha256": "48ab0519911c09c4c05ac56ee7ee4ad9c0e13ccea3cc529bdbb1f386802c2a42"
+    },
+    {
+      "id": "electron-e2e",
+      "command": "pnpm run test:e2e:run tests/e2e/context-view-tool-surface.spec.ts tests/e2e/dcs-prod-p0-settings.spec.ts --workers=1",
+      "exitCode": 0,
+      "result": "5 passed; process exit 0",
+      "rawLog": "D:/tmp/tf1026-final-e2e.log",
+      "rawLogBytes": 1357,
+      "rawLogSha256": "365178bf91d32d39bf1fc018d05c64cf88666e7c4d5a551d5ccd4803831d905f"
+    },
+    {
+      "id": "typecheck",
+      "command": "pnpm run typecheck",
+      "exitCode": 0,
+      "result": "node/web/test exit 0; 0 TypeScript diagnostics",
+      "rawLog": "D:/tmp/tf1026-verified-typecheck-r2.log",
+      "rawLogBytes": 2173,
+      "rawLogSha256": "edb7958de29607aa13042dd0fd885cb60a17db341e2c808a3af70679dd3e85d0"
+    },
+    {
+      "id": "build-vite",
+      "command": "pnpm run build:vite",
+      "exitCode": 0,
+      "result": "exit 0; provenance bound 2320 compiled outputs",
+      "rawLog": "D:/tmp/tf1026-verified-build-vite.log",
+      "rawLogBytes": 60658,
+      "rawLogSha256": "d071870258a3cb81517845fcd64cb603e1567cad5c16790c3773cc079e1252aa"
+    },
+    {
+      "id": "lint-check",
+      "command": "pnpm run lint:check",
+      "exitCode": 0,
+      "result": "exit 0; 0 errors, 92 warnings under 120; DCS and artifact-completion lint passed",
+      "rawLog": "D:/tmp/tf1026-lint-check.log",
+      "rawLogBytes": 23862,
+      "rawLogSha256": "674f41e8a9ce6945126ba832e151c66287222098bb7533762ac50b3d76575b12"
+    },
+    {
+      "id": "contract-check",
+      "command": "pnpm run contract:check",
+      "exitCode": 0,
+      "result": "passed",
+      "rawLog": "D:/tmp/tf1026-contract-final.log",
+      "rawLogBytes": 59,
+      "rawLogSha256": "c77b5191ba37c52bbb7bcebd7fc78f999e4beef0c56275413515407a8123c6b0"
+    },
+    {
+      "id": "i18n-lint",
+      "command": "pnpm run i18n:lint",
+      "exitCode": 0,
+      "result": "passed",
+      "rawLog": "D:/tmp/tf1026-i18n-final.log",
+      "rawLogBytes": 49,
+      "rawLogSha256": "8f12258799e49eb025317039203ca2617155a8b26bece4b745ccad498a70b306"
+    },
+    {
+      "id": "comms-replay",
+      "command": "pnpm run comms:replay",
+      "exitCode": 0,
+      "result": "passed",
+      "rawLog": "D:/tmp/tf1026-comms-replay-final.log",
+      "rawLogBytes": 137,
+      "rawLogSha256": "b8328661880da9726929c4be326bc5fa32cb08b27146bb3a214b6a0a9c60c393"
+    },
+    {
+      "id": "comms-compare",
+      "command": "pnpm run comms:compare",
+      "exitCode": 0,
+      "result": "passed",
+      "rawLog": "D:/tmp/tf1026-comms-compare-final.log",
+      "rawLogBytes": 3517,
+      "rawLogSha256": "f89ec23f827f60cf613bbc5758c25558b4e79b18717cf91436f3b05ca4e95648"
+    },
+    {
+      "id": "harness-validate",
+      "command": "pnpm harness validate --spec harness/specs/tasks/dcs-context-view-registration.md",
+      "exitCode": 0,
+      "result": "passed",
+      "rawLog": "D:/tmp/tf1026-harness-validate-final.log",
+      "rawLogBytes": 290,
+      "rawLogSha256": "1317def0ca2f1c4619c7db444205848b9e872b93a6ccebf3fcf4343e906fb642"
+    },
+    {
+      "id": "harness-dry-run",
+      "command": "pnpm harness run --spec harness/specs/tasks/dcs-context-view-registration.md --dry-run",
+      "exitCode": 0,
+      "result": "passed",
+      "rawLog": "D:/tmp/tf1026-harness-dry-run-final.log",
+      "rawLogBytes": 342,
+      "rawLogSha256": "17b80e1cf43d82be11b676a603de312d41a8156b4dfd5a24ea2748b791126083"
+    },
+    {
+      "id": "diff-check",
+      "command": "git diff --cached --check && git diff --check",
+      "exitCode": 0,
+      "result": "both passed",
+      "rawLog": "D:/tmp/tf1026-diff-check.json",
+      "rawLogBytes": 101,
+      "rawLogSha256": "912a8cd942d2383b861cdf8bfe2f532bc58edf62af86fe3e8c0a9dbca810c5dd"
+    }
+  ],
+  "repositoryArtifactCheck": {
+    "command": "pnpm repo:artifacts:check",
+    "status": "pending-full-tree-integration-check",
+    "preIntegrationSparseAttempt": {
+      "status": "not-accepted-as-full-check",
+      "exitCode": 1,
+      "checkout": "D:/ClawX-work/tf1026-dcs-views-20261202",
+      "reason": "This candidate checkout is sparse and omits unrelated retained repository inputs; the checker reported no TF-1026 evidence paths.",
+      "rawLog": "D:/tmp/tf1026-repo-artifacts-final.log",
+      "rawLogSha256": "f7bfee631ece1e057d1f32ccf96f4a00f2d4be52f6d2eb29f2670b4c1e7a4ec7"
+    }
+  }
+}

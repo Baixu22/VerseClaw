@@ -31,6 +31,11 @@ requiredRules:
   - repository-artifact-retention
   - disk-temp-policy
 ownedPaths:
+  - .gitignore
+  - artifacts/dcs-context-view-registration-20261202/REPORT.md
+  - artifacts/dcs-context-view-registration-20261202/SHA256SUMS
+  - artifacts/dcs-context-view-registration-20261202/credential-scan.json
+  - artifacts/dcs-context-view-registration-20261202/run-index.json
   - docs/dev/default-config-matrix.md
   - electron/services/dcs-prod-flags-api.ts
   - electron/utils/dcs-prod-flags-env.ts
@@ -45,6 +50,7 @@ ownedPaths:
   - openclaw_runtime/src/context-engine/dcs-context-tools-flags.ts
   - openclaw_runtime/src/context-engine/runtime-flag-ack.test.ts
   - openclaw_runtime/src/context-engine/runtime-flag-ack.ts
+  - scripts/repository-artifacts.json
   - shared/dcs/context-view-tools.ts
   - shared/dcs/prod-flags-control.ts
   - shared/i18n/locales/en/settings.json
@@ -56,6 +62,11 @@ ownedPaths:
   - tests/unit/context-view-tool-surface.test.ts
   - tests/unit/dcs-prod-flags-control.test.ts
 touchedAreas:
+  - .gitignore
+  - artifacts/dcs-context-view-registration-20261202/REPORT.md
+  - artifacts/dcs-context-view-registration-20261202/SHA256SUMS
+  - artifacts/dcs-context-view-registration-20261202/credential-scan.json
+  - artifacts/dcs-context-view-registration-20261202/run-index.json
   - docs/dev/default-config-matrix.md
   - electron/services/dcs-prod-flags-api.ts
   - electron/utils/dcs-prod-flags-env.ts
@@ -70,6 +81,7 @@ touchedAreas:
   - openclaw_runtime/src/context-engine/dcs-context-tools-flags.ts
   - openclaw_runtime/src/context-engine/runtime-flag-ack.test.ts
   - openclaw_runtime/src/context-engine/runtime-flag-ack.ts
+  - scripts/repository-artifacts.json
   - shared/dcs/context-view-tools.ts
   - shared/dcs/prod-flags-control.ts
   - shared/i18n/locales/**
@@ -82,12 +94,14 @@ requiredTests:
   - pnpm run test:e2e:run tests/e2e/context-view-tool-surface.spec.ts tests/e2e/dcs-prod-p0-settings.spec.ts --workers=1
   - pnpm run typecheck
   - pnpm run build:vite
+  - pnpm run lint:check
   - pnpm run contract:check
   - pnpm run i18n:lint
   - pnpm run comms:replay
   - pnpm run comms:compare
   - pnpm harness validate --spec harness/specs/tasks/dcs-context-view-registration.md
   - pnpm harness run --spec harness/specs/tasks/dcs-context-view-registration.md --dry-run
+  - pnpm repo:artifacts:check
   - git diff --check
 acceptance:
   - The persisted setting, launch environment, runtime effective mode, and source attribution agree for unset, primary, alias, conflicting, and explicit override configurations.
@@ -101,6 +115,7 @@ docs:
   files:
     - docs/dev/default-config-matrix.md
     - harness/specs/tasks/context-orchestrator-authority-closure.md
+    - artifacts/dcs-context-view-registration-20261202/REPORT.md
 ---
 
 This leaf isolates TF-1026 from the broader context-orchestrator closure. The older umbrella spec keeps its original baseline and remains the authority for TF-0493; this spec binds the DCS registration change to the commit immediately before the TF-1026 candidate.

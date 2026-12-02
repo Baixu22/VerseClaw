@@ -543,6 +543,10 @@ openclaw_runtime/_tmp_*
 !/artifacts/cvk-real-runtime-evidence-20261009/SHA256SUMS
 !/artifacts/dcs-canary/c1/ab-metrics.json
 !/artifacts/dcs-canary/c1/decision.json
+!/artifacts/dcs-context-view-registration-20261202/REPORT.md
+!/artifacts/dcs-context-view-registration-20261202/SHA256SUMS
+!/artifacts/dcs-context-view-registration-20261202/credential-scan.json
+!/artifacts/dcs-context-view-registration-20261202/run-index.json
 !/artifacts/dcs-corpus/synthetic-agent/corpus.json
 !/artifacts/dcs-corpus/synthetic-agent/manifest.json
 !/artifacts/dcs-deep-test-week1/day1-gates.json
