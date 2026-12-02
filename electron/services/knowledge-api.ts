@@ -60,6 +60,24 @@ import { createKnowledgeGithubConnector, validateGithubConnector } from './knowl
 import { applyKnowledgeSupportReview, bindKnowledgeQaClaims, boundedKnowledgeHistory, buildKnowledgeQaPrompt, buildKnowledgeSupportPrompt, runKnowledgeModel, selectKnowledgeModelSources, validateKnowledgeQaOutput, validateKnowledgeSupportOutput, type KnowledgeConversationTurn, type KnowledgeQaEvidence } from './knowledge-evidence-qa';
 import type { KnowledgeAnswerMode } from '../../shared/knowledge/answer';
 import { createKnowledgeResearchApi } from './knowledge-research';
+import { checkKnowledgeDelegation, type DelegationCheckInput } from './knowledge-delegations';
+import { createKnowledgeDelegationsApi } from './knowledge-delegations';
+import { __resetKnowledgeWriteLockForTests, withKnowledgeWriteLock } from './knowledge-write-lock';
+import {
+  computeSourceSetContentDigest,
+  computeSourceSetMemberDiff,
+  enrichReadSourceSet,
+  hasSourceSetIdempotencyStoreShape,
+  nextSourceSetRevision,
+  resolveSourceSetRevision,
+  resolveSourceSetWorkspaceId,
+  sourceSetIdForIdempotentCreate,
+  sourceSetIdempotencyScopeKey,
+  summarizeUnderlyingSources,
+  type SourceSetIdempotencyRecord,
+  type SourceSetIdempotencyStore,
+} from './knowledge-source-set-catalog';
+
 
 const knowledgeSourceWatchDisposers = new Map<string, () => void>();
 export function stopAllKnowledgeSourceWatches(): void {
@@ -131,6 +149,7 @@ import type {
   KnowledgeReferenceKind,
   KnowledgeSourceRef,
   KnowledgeSourceSet,
+  KnowledgeSourceSetMemberDiff,
   KnowledgeStewardConfig,
   KnowledgeRolePlayerConfig,
   KnowledgeRoleRegistryFile,
@@ -943,15 +962,12 @@ function withFirstRevision<T extends { revision?: number }>(record: T): T {
 }
 
 /** KS-01 single in-process writer queue. All governance mutation critical sections pass here. */
-let governanceWriterQueue: Promise<unknown> = Promise.resolve();
 function withGovernanceWriteLock<T>(operation: () => Promise<T>): Promise<T> {
-  const next = governanceWriterQueue.then(operation, operation);
-  governanceWriterQueue = next.catch(() => undefined);
-  return next;
+  return withKnowledgeWriteLock(operation);
 }
 
 export function __resetGovernanceWriterQueueForTests(): void {
-  governanceWriterQueue = Promise.resolve();
+  __resetKnowledgeWriteLockForTests();
 }
 
 /** Non-throwing existence check used to distinguish "absent" from "corrupt". */
@@ -1128,6 +1144,10 @@ function getSourceSetPath(id: string): string {
   return join(getSourceSetsDir(), `${encodeURIComponent(id)}.json`);
 }
 
+function getSourceSetIdempotencyPath(): string {
+  return join(getKnowledgeDir(), 'source-set-idempotency.json');
+}
+
 function getOkfBundleMappingPath(bundleId: string): string {
   return join(getOkfBundlesDir(), `${bundleId}.json`);
 }
@@ -1170,6 +1190,7 @@ function normalizeSourceRefs(value: unknown): KnowledgeSourceRef[] {
       ...(kind ? { kind } : {}),
       ...(getString(entry.path) ? { path: getString(entry.path) } : {}),
       ...(getString(entry.url) ? { url: getString(entry.url) } : {}),
+      ...(typeof entry.workspaceId === 'string' || entry.workspaceId === null ? { workspaceId: entry.workspaceId } : {}),
       ...(entry.revision === undefined ? {} : { revision: getString(entry.revision) ?? 'invalid-revision-pin' }),
       ...(entry.contentDigest === undefined ? {} : { contentDigest: getString(entry.contentDigest) ?? 'invalid-digest-pin' }),
       ...(normalizeSourceRefV2(entry.sourceRef) ? { sourceRef: normalizeSourceRefV2(entry.sourceRef) } : {}),
@@ -1647,7 +1668,26 @@ async function readInboxItem(id: string): Promise<KnowledgeInboxItem | null> {
 
 async function readSourceSet(id: string): Promise<KnowledgeSourceSet | null> {
   if (!id.trim()) return null;
-  return readJsonFile(getSourceSetPath(id.trim()), hasSourceSetShape);
+  const record = await readJsonFile(getSourceSetPath(id.trim()), hasSourceSetShape);
+  return record ? enrichReadSourceSet(record) : null;
+}
+
+async function readSourceSetIdempotencyStore(): Promise<SourceSetIdempotencyStore> {
+  let serialized: string;
+  try {
+    serialized = await readFile(getSourceSetIdempotencyPath(), 'utf8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { schemaVersion: 1, entries: {} };
+    throw error;
+  }
+  const parsed: unknown = JSON.parse(serialized);
+  if (!hasSourceSetIdempotencyStoreShape(parsed)) throw new Error('Invalid Source Set idempotency store');
+  return parsed;
+}
+
+async function writeSourceSetIdempotencyStore(store: SourceSetIdempotencyStore): Promise<void> {
+  await ensureKnowledgeDirs();
+  await writeJsonFile(getSourceSetIdempotencyPath(), store);
 }
 
 async function writeDraft(draft: KnowledgeDraft): Promise<void> {
@@ -1699,6 +1739,7 @@ async function listSourceSetRecords(): Promise<KnowledgeSourceSet[]> {
     .map((name) => readJsonFile(join(getSourceSetsDir(), name), hasSourceSetShape)));
   return sourceSets
     .filter((sourceSet): sourceSet is KnowledgeSourceSet => Boolean(sourceSet))
+    .map(enrichReadSourceSet)
     .sort((left, right) => Date.parse(right.lastUsedAt ?? right.updatedAt) - Date.parse(left.lastUsedAt ?? left.updatedAt));
 }
 
@@ -2393,23 +2434,19 @@ function defaultArtifactTitle(artifactType: KnowledgeArtifactType): string {
   }
 }
 
-async function normalizeSourceSetPayload(payload: unknown): Promise<KnowledgeSourceSet | null> {
-  const body: Record<string, unknown> = isRecord(payload) ? payload : {};
-  const title = getString(body.title);
-  if (!title) return null;
-  const sourceRefs = normalizeSourceRefs(body.sourceRefs);
-  const id = getString(body.id) ?? `ks_${randomUUID()}`;
-  const existing = await readSourceSet(id);
-  const timestamp = nowIso();
-  return {
-    id,
-    title,
-    sourceRefs,
-    createdAt: existing?.createdAt ?? timestamp,
-    updatedAt: timestamp,
-    ...(existing?.lastUsedAt ? { lastUsedAt: existing.lastUsedAt } : {}),
-    ...(isRecord(body.metadata) ? { metadata: body.metadata } : existing?.metadata ? { metadata: existing.metadata } : {}),
-  };
+function deduplicateSourceRefs(sourceRefs: KnowledgeSourceRef[]): KnowledgeSourceRef[] {
+  const seen = new Map<string, number>();
+  const ordered: KnowledgeSourceRef[] = [];
+  for (const ref of sourceRefs) {
+    const existingIndex = seen.get(ref.id);
+    if (existingIndex === undefined) {
+      seen.set(ref.id, ordered.length);
+      ordered.push(ref);
+    } else {
+      ordered[existingIndex] = { ...ordered[existingIndex], ...ref };
+    }
+  }
+  return ordered;
 }
 
 function sourceIdsFromRefs(sourceRefs: KnowledgeSourceRef[]): string[] {
@@ -3486,6 +3523,7 @@ export function createKnowledgeApi({
   onAnswerProgress?: (event: import('@shared/host-events/contract').KnowledgeAnswerProgress) => void;
   runtimeLessonsReporter?: RuntimeLessonsReporter;
 }): CompleteHostServiceRegistry['knowledge'] {
+  const delegationsApi = createKnowledgeDelegationsApi();
   const rpc = <T>(method: string, params: unknown = {}, timeoutMs = 30_000) =>
     gatewayManager.rpc(method, params, timeoutMs) as Promise<T>;
 
@@ -4390,6 +4428,11 @@ export function createKnowledgeApi({
   };
 
   return {
+    catalog: async payload => catalogApi.list(payload, await catalogScope(payload)),
+    catalogRead: async payload => {
+      try { return await catalogApi.read(payload, await catalogScope(payload)); }
+      catch { return { success: false, status: 'skipped' }; }
+    },
     ...researchApi,
     observabilityStatus: () => observabilityOperation('status'),
     retrievalFeedback: payload => observabilityOperation('feedback', payload),
@@ -4985,31 +5028,458 @@ export function createKnowledgeApi({
       return { success: true, item: promoted, draft, proposal };
     },
 
-    createDraft: async (payload) => {
-      const draft = createDraftFromPayload(payload);
+    createDraft: async (payload) => withGovernanceWriteLock(async () => {
+      const body: Record<string, unknown> = isRecord(payload) ? payload : {};
+      const workspaceId = typeof body.workspaceId === 'string' ? body.workspaceId.trim() : '';
+      if (body.delegationId !== undefined) {
+        if (!getString(body.delegationId)) return { success: false, error: 'delegation denied: delegation_not_found' };
+        if (!workspaceId) return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+        const check = await checkKnowledgeDelegation({
+          delegationId: getString(body.delegationId)!,
+          workspaceId,
+          objectId: `draft:${getString(body.title) ?? ''}`,
+          action: 'draft.create',
+          principalId: getString(body.principalId),
+        });
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
+      const draft = createDraftFromPayload(body.delegationId !== undefined ? { ...payload, workspaceId } : payload);
       if (!draft) return { success: false, error: 'title and body are required' };
       await writeDraft(draft);
       await appendAudit({ type: 'draft_created', draftId: draft.id, createdBy: draft.createdBy });
       return { success: true, draft };
-    },
+    }),
 
     listSourceSets: async () => {
-      const sourceSets = await listSourceSetRecords();
+      const scope = await catalogScope({});
+      const sourceSets: KnowledgeSourceSet[] = [];
+      for (const record of await listSourceSetRecords()) {
+        if (!await catalogApi.admit(record, scope)) continue;
+        // Recovery history stays on disk; a current-member list cannot disclose removed sources.
+        const { lastOperation: _lastOperation, lastIdempotencyKey: _lastIdempotencyKey, ...sourceSet } = record;
+        sourceSets.push(sourceSet);
+      }
+      await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
       return { success: true, sourceSets };
     },
 
-    saveSourceSet: async (payload) => {
-      const sourceSet = await normalizeSourceSetPayload(payload);
-      if (!sourceSet) return { success: false, error: 'title is required' };
-      await writeSourceSet(sourceSet);
-      await appendAudit({ type: 'source_set_saved', sourceSetId: sourceSet.id, sourceCount: sourceSet.sourceRefs.length });
-      return { success: true, sourceSet };
-    },
+    saveSourceSet: async (payload) => withGovernanceWriteLock(async () => {
+      const body: Record<string, unknown> = isRecord(payload) ? payload : {};
+      const hasDelegationId = body.delegationId !== undefined;
+      const delegationId = getString(body.delegationId);
+      const sourceSetId = getString(body.id);
+      const hasIdempotencyKey = body.idempotencyKey !== undefined;
+      const idempotencyKey = getString(body.idempotencyKey);
+      const hasExpectedRevision = body.expectedRevision !== undefined;
+      const expectedRevision = getString(body.expectedRevision);
+      const existing = sourceSetId ? await readSourceSet(sourceSetId) : null;
+      let delegatedAuthority: DelegationCheckInput | undefined;
+      let resolvedWorkspaceId = resolveSourceSetWorkspaceId(existing)
+        ?? (isRecord(body.metadata) ? getString(body.metadata.workspaceId) : undefined);
 
-    deleteSourceSet: async (payload) => {
+      if (hasDelegationId) {
+        if (!delegationId) return { success: false, error: 'delegation denied: delegation_not_found' };
+        if (sourceSetId && !existing) return { success: false, error: 'source set not found' };
+        const existingWorkspaceId = resolveSourceSetWorkspaceId(existing) ?? '';
+        const requestedWorkspaceId = isRecord(body.metadata) && typeof body.metadata.workspaceId === 'string'
+          ? body.metadata.workspaceId.trim()
+          : '';
+        const workspaceId = sourceSetId ? existingWorkspaceId : requestedWorkspaceId;
+        if (!workspaceId || (sourceSetId && requestedWorkspaceId && requestedWorkspaceId !== workspaceId)) {
+          return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+        }
+        delegatedAuthority = {
+          delegationId,
+          workspaceId,
+          objectId: sourceSetId ?? `title:${getString(body.title) ?? ''}`,
+          action: sourceSetId ? 'source-set.update' : 'source-set.create',
+          principalId: getString(body.principalId),
+        };
+        const check = await checkKnowledgeDelegation(delegatedAuthority);
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+        resolvedWorkspaceId = workspaceId;
+      }
+
+      if (hasIdempotencyKey && !idempotencyKey) {
+        return { success: false, error: 'invalid idempotencyKey' };
+      }
+      if (hasExpectedRevision && !expectedRevision) {
+        return { success: false, error: 'invalid expectedRevision' };
+      }
+      if (hasExpectedRevision && !existing) {
+        return { success: false, error: 'source set not found' };
+      }
+      if (existing && idempotencyKey && !expectedRevision) {
+        return { success: false, error: 'expectedRevision is required for idempotent updates' };
+      }
+      if (delegatedAuthority && isRecord(body.metadata) && Object.entries(body.metadata).some(([key, value]) => (
+        key !== 'workspaceId' && JSON.stringify(value) !== JSON.stringify(existing?.metadata?.[key])
+      ))) {
+        return { success: false, error: 'delegation denied: source_set_metadata_immutable' };
+      }
+
+      let disclosureScope: Awaited<ReturnType<typeof catalogScope>> | undefined;
+      const checkReturnedSourceSet = async (target: KnowledgeSourceSet | null, receiptDiff?: KnowledgeSourceSetMemberDiff) => {
+        if (delegatedAuthority) {
+          const check = await checkKnowledgeDelegation(delegatedAuthority);
+          if (!check.allowed) return `delegation denied: ${check.reason}`;
+          if (!target || resolveSourceSetWorkspaceId(target) !== delegatedAuthority.workspaceId) {
+            return 'delegation denied: delegation_workspace_mismatch';
+          }
+          if (delegatedAuthority.action === 'source-set.create') {
+            // A title grant cannot read another creator's collection through a shared retry key.
+            if (target.createdByPrincipalId !== delegatedAuthority.principalId
+              || `title:${target.title}` !== delegatedAuthority.objectId) {
+              return 'delegation denied: delegation_object_mismatch';
+            }
+          } else if (target.id !== delegatedAuthority.objectId) {
+            return 'delegation denied: delegation_object_mismatch';
+          }
+        }
+        if (!target) return 'source_set_read_denied';
+        try {
+          disclosureScope ??= await catalogScope({ workspaceId: resolvedWorkspaceId });
+          // Receipts carry removed members too; their old pins need the same owner admission.
+          const diffs = [target.lastOperation?.memberDiff, receiptDiff];
+          const history = diffs.flatMap(diff => diff ? [...diff.added, ...diff.removed] : []);
+          const knownIds = new Set([...target.sourceRefs, ...history].map(ref => ref.id));
+          for (const id of diffs.flatMap(diff => diff ? [...diff.previousOrder, ...diff.nextOrder] : [])) {
+            // Old order-only receipts cannot reconstruct an absent member's owner and version pin.
+            if (!knownIds.has(id)) return 'source_set_read_denied';
+          }
+          if (!await catalogApi.admit({ ...target, sourceRefs: [...target.sourceRefs, ...history] }, disclosureScope)) {
+            return 'source_set_read_denied';
+          }
+        } catch { return 'source_set_read_denied'; }
+        if (delegatedAuthority) {
+          const check = await checkKnowledgeDelegation(delegatedAuthority);
+          if (!check.allowed) return `delegation denied: ${check.reason}`;
+        }
+        return undefined;
+      };
+
+      if (existing && (hasDelegationId || hasIdempotencyKey || hasExpectedRevision)) {
+        const readDenial = await checkReturnedSourceSet(existing);
+        if (readDenial) return { success: false, error: readDenial };
+      }
+
+      const title = getString(body.title);
+      if (!title) return { success: false, error: 'title is required' };
+      const sourceRefs = deduplicateSourceRefs(normalizeSourceRefs(body.sourceRefs));
+      const action: 'create' | 'update' = existing ? 'update' : 'create';
+      const payloadDigest = computeSourceSetContentDigest({
+        title,
+        workspaceId: resolvedWorkspaceId,
+        sourceRefs,
+      });
+
+      const idempotencyStore = idempotencyKey ? await readSourceSetIdempotencyStore() : null;
+      const scopeKey = idempotencyKey ? sourceSetIdempotencyScopeKey(resolvedWorkspaceId, idempotencyKey) : null;
+      const priorIdempotency = idempotencyStore && scopeKey ? idempotencyStore.entries[scopeKey] : undefined;
+
+      if (priorIdempotency && idempotencyKey) {
+        const priorTarget = await readSourceSet(priorIdempotency.sourceSetId);
+        const readDenial = await checkReturnedSourceSet(priorTarget, priorIdempotency.memberDiff);
+        if (readDenial) return { success: false, error: readDenial };
+        const matchesTarget = priorIdempotency.action === action
+          && priorIdempotency.payloadDigest === payloadDigest
+          && (action === 'create' || priorIdempotency.sourceSetId === sourceSetId)
+          && (!expectedRevision || priorIdempotency.previousRevision === expectedRevision);
+        if (!matchesTarget) {
+          const conflictTarget = priorTarget;
+          if (delegatedAuthority) {
+            const check = await checkKnowledgeDelegation(delegatedAuthority);
+            if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+          }
+          return {
+            success: false,
+            error: 'source_set_idempotency_conflict',
+            conflict: {
+              kind: 'idempotency_mismatch',
+              sourceSetId: priorIdempotency.sourceSetId,
+              idempotencyKey,
+              existingContentDigest: priorIdempotency.payloadDigest,
+              requestedContentDigest: payloadDigest,
+              ...(conflictTarget ? { currentSourceSet: conflictTarget } : {}),
+            },
+          };
+        }
+        const replayedSet = priorTarget;
+        if (!replayedSet) {
+          if (delegatedAuthority) {
+            const check = await checkKnowledgeDelegation(delegatedAuthority);
+            if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+          }
+          return {
+            success: false,
+            error: 'source_set_idempotency_conflict',
+            conflict: {
+              kind: 'idempotency_mismatch',
+              sourceSetId: priorIdempotency.sourceSetId,
+              idempotencyKey,
+              existingContentDigest: priorIdempotency.payloadDigest,
+              requestedContentDigest: payloadDigest,
+            },
+          };
+        }
+        if (delegatedAuthority) {
+          const check = await checkKnowledgeDelegation(delegatedAuthority);
+          if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+        }
+        return {
+          success: true,
+          sourceSet: replayedSet,
+          receipt: {
+            status: 'replayed',
+            replayed: true,
+            sourceSetId: replayedSet.id,
+            ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+            idempotencyKey,
+            previousRevision: priorIdempotency.previousRevision,
+            revision: priorIdempotency.revision,
+            contentDigest: priorIdempotency.payloadDigest,
+            savedAt: priorIdempotency.savedAt,
+            memberDiff: priorIdempotency.memberDiff,
+            underlyingSources: summarizeUnderlyingSources(replayedSet.sourceRefs),
+          },
+        };
+      }
+
+      if (!priorIdempotency && idempotencyStore && scopeKey && idempotencyKey) {
+        const interruptedWrite = sourceSetId
+          ? existing
+          : await readSourceSet(sourceSetIdForIdempotentCreate(scopeKey));
+        if (interruptedWrite) {
+          const readDenial = await checkReturnedSourceSet(interruptedWrite);
+          if (readDenial) return { success: false, error: readDenial };
+        }
+        const lastOperation = interruptedWrite?.lastOperation;
+        if (interruptedWrite && lastOperation?.idempotencyKey === idempotencyKey) {
+          const matchesTarget = lastOperation.action === action
+            && lastOperation.payloadDigest === payloadDigest
+            && (action === 'create' || interruptedWrite.id === sourceSetId)
+            && (!expectedRevision || lastOperation.previousRevision === expectedRevision)
+            && resolveSourceSetWorkspaceId(interruptedWrite) === resolvedWorkspaceId;
+          if (delegatedAuthority) {
+            const check = await checkKnowledgeDelegation(delegatedAuthority);
+            if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+          }
+          if (!matchesTarget) {
+            return {
+              success: false,
+              error: 'source_set_idempotency_conflict',
+              conflict: {
+                kind: 'idempotency_mismatch',
+                sourceSetId: interruptedWrite.id,
+                idempotencyKey,
+                existingContentDigest: lastOperation.payloadDigest,
+                requestedContentDigest: payloadDigest,
+                currentSourceSet: interruptedWrite,
+              },
+            };
+          }
+
+          const recoveredRecord: SourceSetIdempotencyRecord = {
+            idempotencyKey,
+            scopeKey,
+            ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+            sourceSetId: interruptedWrite.id,
+            action,
+            payloadDigest,
+            previousRevision: lastOperation.previousRevision,
+            revision: lastOperation.revision,
+            savedAt: lastOperation.savedAt,
+            memberDiff: lastOperation.memberDiff,
+          };
+          idempotencyStore.entries[scopeKey] = recoveredRecord;
+          await writeSourceSetIdempotencyStore(idempotencyStore);
+          return {
+            success: true,
+            sourceSet: interruptedWrite,
+            receipt: {
+              status: 'replayed',
+              replayed: true,
+              sourceSetId: interruptedWrite.id,
+              ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+              idempotencyKey,
+              previousRevision: lastOperation.previousRevision,
+              revision: lastOperation.revision,
+              contentDigest: payloadDigest,
+              savedAt: lastOperation.savedAt,
+              memberDiff: lastOperation.memberDiff,
+              underlyingSources: summarizeUnderlyingSources(interruptedWrite.sourceRefs),
+            },
+          };
+        }
+
+        if (interruptedWrite && action === 'create') {
+          if (delegatedAuthority) {
+            const check = await checkKnowledgeDelegation(delegatedAuthority);
+            if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+          }
+          return {
+            success: false,
+            error: 'source_set_idempotency_conflict',
+            conflict: {
+              kind: 'idempotency_mismatch',
+              sourceSetId: interruptedWrite.id,
+              idempotencyKey,
+              existingContentDigest: interruptedWrite.contentDigest ?? computeSourceSetContentDigest({
+                title: interruptedWrite.title,
+                workspaceId: resolveSourceSetWorkspaceId(interruptedWrite),
+                sourceRefs: interruptedWrite.sourceRefs,
+              }),
+              requestedContentDigest: payloadDigest,
+              currentSourceSet: interruptedWrite,
+            },
+          };
+        }
+      }
+
+      if (existing && expectedRevision) {
+        const currentRevision = resolveSourceSetRevision(existing);
+        if (currentRevision !== expectedRevision) {
+          if (delegatedAuthority) {
+            const check = await checkKnowledgeDelegation(delegatedAuthority);
+            if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+          }
+          return {
+            success: false,
+            error: 'source_set_revision_conflict',
+            conflict: {
+              kind: 'revision_conflict',
+              sourceSetId: existing.id,
+              expectedRevision,
+              currentRevision,
+              existingContentDigest: existing.contentDigest ?? computeSourceSetContentDigest({
+                title: existing.title,
+                workspaceId: resolveSourceSetWorkspaceId(existing),
+                sourceRefs: existing.sourceRefs,
+              }),
+              requestedContentDigest: payloadDigest,
+              currentSourceSet: existing,
+              diff: computeSourceSetMemberDiff(existing, { title, sourceRefs }),
+            },
+          };
+        }
+      }
+
+      if (delegatedAuthority) {
+        const check = await checkKnowledgeDelegation(delegatedAuthority);
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
+
+      if (delegatedAuthority || disclosureScope) {
+        try {
+          disclosureScope ??= await catalogScope({ workspaceId: resolvedWorkspaceId });
+          await assertKnowledgeReadScopeCurrent(gatewayManager, disclosureScope);
+        } catch { return { success: false, error: 'source_set_read_denied' }; }
+        if (delegatedAuthority) {
+          const check = await checkKnowledgeDelegation(delegatedAuthority);
+          if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+        }
+      }
+
+      const timestamp = nowIso();
+      const id = existing?.id ?? sourceSetId ?? (scopeKey ? sourceSetIdForIdempotentCreate(scopeKey) : `ks_${randomUUID()}`);
+      const previousRevision = existing ? resolveSourceSetRevision(existing) : null;
+      const revision = nextSourceSetRevision(existing);
+      const memberDiff = computeSourceSetMemberDiff(existing, { title, sourceRefs });
+      const lastOperation = idempotencyKey ? {
+        idempotencyKey,
+        action,
+        payloadDigest,
+        previousRevision,
+        revision,
+        savedAt: timestamp,
+        memberDiff,
+      } : undefined;
+      const mergedMetadata = isRecord(body.metadata) || isRecord(existing?.metadata) || resolvedWorkspaceId
+        ? {
+            ...(isRecord(existing?.metadata) ? existing.metadata : {}),
+            ...(isRecord(body.metadata) ? body.metadata : {}),
+            ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+          }
+        : undefined;
+      const createdByPrincipalId = existing?.createdByPrincipalId ?? (!existing ? delegatedAuthority?.principalId : undefined);
+      const sourceSet: KnowledgeSourceSet = {
+        id,
+        title,
+        sourceRefs,
+        ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+        ...(createdByPrincipalId ? { createdByPrincipalId } : {}),
+        revision,
+        contentDigest: payloadDigest,
+        ...(idempotencyKey ? { lastIdempotencyKey: idempotencyKey } : {}),
+        ...(lastOperation ? { lastOperation } : {}),
+        createdAt: existing?.createdAt ?? timestamp,
+        updatedAt: timestamp,
+        ...(existing?.lastUsedAt ? { lastUsedAt: existing.lastUsedAt } : {}),
+        ...(mergedMetadata ? { metadata: mergedMetadata } : {}),
+      };
+      await writeSourceSet(sourceSet);
+      if (idempotencyStore && scopeKey && idempotencyKey) {
+        idempotencyStore.entries[scopeKey] = {
+          idempotencyKey,
+          scopeKey,
+          ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+          sourceSetId: sourceSet.id,
+          action,
+          payloadDigest,
+          previousRevision,
+          revision,
+          savedAt: timestamp,
+          memberDiff,
+        };
+        await writeSourceSetIdempotencyStore(idempotencyStore);
+      }
+      await appendAudit({
+        type: 'source_set_saved',
+        sourceSetId: sourceSet.id,
+        sourceCount: sourceSet.sourceRefs.length,
+        revision,
+        contentDigest: payloadDigest,
+        ...(idempotencyKey ? { idempotencyKey } : {}),
+        action,
+      });
+      return {
+        success: true,
+        sourceSet,
+        receipt: {
+          status: action === 'create' ? 'created' : 'updated',
+          replayed: false,
+          sourceSetId: sourceSet.id,
+          ...(resolvedWorkspaceId ? { workspaceId: resolvedWorkspaceId } : {}),
+          ...(idempotencyKey ? { idempotencyKey } : {}),
+          previousRevision,
+          revision,
+          contentDigest: payloadDigest,
+          savedAt: timestamp,
+          memberDiff,
+          underlyingSources: summarizeUnderlyingSources(sourceRefs),
+        },
+      };
+    }),
+
+    deleteSourceSet: async (payload) => withGovernanceWriteLock(async () => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
       const id = getString(body.id);
       if (!id) return { success: false, error: 'id is required' };
+      if (body.delegationId !== undefined) {
+        const existing = await readSourceSet(id);
+        if (!existing) return { success: false, error: 'source set not found' };
+        const workspaceId = resolveSourceSetWorkspaceId(existing) ?? '';
+        if (!workspaceId) return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+        if (!getString(body.delegationId)) return { success: false, error: 'delegation denied: delegation_not_found' };
+        const check = await checkKnowledgeDelegation({
+          delegationId: getString(body.delegationId)!,
+          workspaceId,
+          objectId: id,
+          action: 'source-set.delete',
+          principalId: getString(body.principalId),
+        });
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
       try {
         await unlink(getSourceSetPath(id));
         await appendAudit({ type: 'source_set_deleted', sourceSetId: id });
@@ -5017,7 +5487,7 @@ export function createKnowledgeApi({
       } catch {
         return { success: false, error: 'source set not found' };
       }
-    },
+    }),
 
     answerFromSourceSet: async (payload) => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
@@ -5140,6 +5610,20 @@ export function createKnowledgeApi({
       const id = getString(body.id);
       const draft = id ? await readDraft(id) : null;
       if (!draft) return { success: false, error: 'draft not found' };
+      if (body.delegationId !== undefined) {
+        const targetWorkspaceId = typeof body.workspaceId === 'string' ? body.workspaceId.trim() : (draft.workspaceId ?? '');
+        if (!draft.workspaceId || targetWorkspaceId !== draft.workspaceId) {
+          return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+        }
+        const check = await checkKnowledgeDelegation({
+          delegationId: getString(body.delegationId) ?? '',
+          workspaceId: draft.workspaceId,
+          objectId: `draft:${draft.id}`,
+          action: 'draft.update',
+          principalId: getString(body.principalId),
+        });
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
       if (draft.status === 'applied') return { success: false, error: 'applied drafts cannot be edited' };
       const roleTagsUpdate = Array.isArray(body.roleTags)
         ? normalizeStringList(body.roleTags)
@@ -5155,7 +5639,8 @@ export function createKnowledgeApi({
         ...(Array.isArray(body.tags) ? { tags: normalizeStringList(body.tags) } : {}),
         ...(normalizeConfidence(body.confidence) != null ? { confidence: normalizeConfidence(body.confidence) } : {}),
         ...(isRecord(body.metadata) ? { metadata: body.metadata } : {}),
-        workspaceId: typeof body.workspaceId === 'string' ? body.workspaceId : draft.workspaceId,
+        workspaceId: body.delegationId !== undefined ? draft.workspaceId
+          : typeof body.workspaceId === 'string' ? body.workspaceId : draft.workspaceId,
         agentId: typeof body.agentId === 'string' ? body.agentId : draft.agentId,
         ...(roleTagsUpdate !== undefined
           ? (roleTagsUpdate.length > 0 ? { roleTags: roleTagsUpdate } : { roleTags: undefined })
@@ -5178,6 +5663,17 @@ export function createKnowledgeApi({
       const id = getString(body.id);
       const draft = id ? await readDraft(id) : null;
       if (!draft) return { success: false, error: 'draft not found' };
+      if (body.delegationId !== undefined) {
+        if (!draft.workspaceId) return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+        const check = await checkKnowledgeDelegation({
+          delegationId: getString(body.delegationId) ?? '',
+          workspaceId: draft.workspaceId,
+          objectId: `draft:${draft.id}`,
+          action: 'draft.review',
+          principalId: getString(body.principalId),
+        });
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
       if (draft.status === 'applied') return { success: false, error: 'applied drafts cannot be reviewed' };
       const action = body.action;
       const nextStatus: KnowledgeDraftStatus | null = action === 'approve'
@@ -5240,6 +5736,19 @@ export function createKnowledgeApi({
       const draftId = getString(body.draftId);
       const draft = draftId ? await readDraft(draftId) : null;
       if (draftId && !draft) return { success: false, error: 'draft not found' };
+      let delegatedAuthority: DelegationCheckInput | undefined;
+      if (body.delegationId !== undefined) {
+        if (!draft?.workspaceId) return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+        delegatedAuthority = {
+          delegationId: getString(body.delegationId) ?? '',
+          workspaceId: draft.workspaceId,
+          objectId: `draft:${draft.id}`,
+          action: 'proposal.create',
+          principalId: getString(body.principalId),
+        };
+        const check = await checkKnowledgeDelegation(delegatedAuthority);
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
       let expectedWikiRevision: number | undefined;
       if (operation !== 'create') {
         const targetLookup = targetPageIds[0]!;
@@ -5282,12 +5791,16 @@ export function createKnowledgeApi({
           ? { idempotencyKey: getString(body.idempotencyKey) ?? proposalIdempotencyKey(base, draft!) }
           : {}),
       };
-      if (proposal.idempotencyKey) {
-        const existing = (await listProposalRecords()).find((candidate) => candidate.idempotencyKey === proposal.idempotencyKey);
-        if (existing) {
-          if (existing.contentDigest === proposal.contentDigest) return { success: true, proposal: existing };
-          return { success: false, error: 'idempotency conflict: same key with different digest', proposal: existing };
-        }
+      const existing = proposal.idempotencyKey
+        ? (await listProposalRecords()).find((candidate) => candidate.idempotencyKey === proposal.idempotencyKey)
+        : undefined;
+      if (delegatedAuthority) {
+        const check = await checkKnowledgeDelegation(delegatedAuthority);
+        if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
+      }
+      if (existing) {
+        if (existing.contentDigest === proposal.contentDigest) return { success: true, proposal: existing };
+        return { success: false, error: 'idempotency conflict: same key with different digest', proposal: existing };
       }
       await writeProposal(proposal);
       await appendAudit({ type: 'proposal_created', proposalId: proposal.id, operation });
@@ -5337,6 +5850,18 @@ export function createKnowledgeApi({
       }
       const proposal = resolvedBundle.proposal;
       const draft = resolvedBundle.draft;
+      const delegationId = getString(body.delegationId);
+      if (!delegationId) return { success: false, error: 'delegation denied: delegation_required' };
+      if (!draft.workspaceId) return { success: false, error: 'delegation denied: delegation_workspace_mismatch' };
+      const delegationAuthority: DelegationCheckInput = {
+        delegationId,
+        workspaceId: draft.workspaceId,
+        objectId: `proposal:${proposal.id}`,
+        action: 'proposal.apply',
+        principalId: getString(body.principalId),
+      };
+      const check = await checkKnowledgeDelegation(delegationAuthority);
+      if (!check.allowed) return { success: false, error: `delegation denied: ${check.reason}` };
       if (proposal.draftId !== draft.id) {
         return applyConflict('draft_proposal_mismatch', 'proposal.draftId does not match the selected draft', resolvedBundle);
       }
@@ -5500,6 +6025,8 @@ export function createKnowledgeApi({
         wikiResult = journal?.ownerResult ?? (targetWikiRevision ? { revision: targetWikiRevision } : {});
       } else {
         try {
+          const finalCheck = await checkKnowledgeDelegation(delegationAuthority);
+          if (!finalCheck.allowed) throw new Error(`delegation denied: ${finalCheck.reason}`);
           if (proposal.operation === 'create') {
             wikiResult = await rpc<Record<string, unknown>>('wiki.apply', {
               op: 'create_synthesis',
@@ -5572,6 +6099,49 @@ export function createKnowledgeApi({
       };
       if (draft.status !== 'applied') await writeDraft(appliedDraft);
       if (proposal.status !== 'applied') await writeProposal(appliedProposal);
+      const appliedTargetId = getString(wikiResult.pagePath) ?? getString(wikiResult.pageId) ?? proposal.targetPageIds?.[0];
+      if (appliedTargetId) {
+        const existingWikiProvenance = await readProvenance('wiki-page', appliedTargetId);
+        const sourceRefMap = new Map<string, KnowledgeSourceRef>();
+        for (const ref of existingWikiProvenance?.sourceRefs ?? []) sourceRefMap.set(ref.id, ref);
+        for (const ref of appliedDraft.sourceRefs) {
+          sourceRefMap.set(ref.id, {
+            ...sourceRefMap.get(ref.id),
+            ...ref,
+            ...(appliedDraft.workspaceId !== undefined ? { workspaceId: appliedDraft.workspaceId } : {}),
+          });
+        }
+        await writeProvenance({
+          id: existingWikiProvenance?.id ?? provenanceRecordId('wiki-page', appliedTargetId),
+          targetId: appliedTargetId,
+          targetKind: 'wiki-page',
+          title: appliedDraft.title,
+          sourceRefs: Array.from(sourceRefMap.values()),
+          references: [...(existingWikiProvenance?.references ?? []), {
+            id: `kr_${randomUUID()}`,
+            kind: 'draft' as const,
+            timestamp,
+            ...(appliedDraft.workspaceId !== undefined ? { workspaceId: appliedDraft.workspaceId } : {}),
+            lookup: appliedTargetId,
+            note: `Applied draft ${appliedDraft.id} via proposal ${appliedProposal.id}`,
+          }].slice(-100),
+          metadata: {
+            ...(existingWikiProvenance?.metadata ?? {}),
+            draftId: appliedDraft.id,
+            proposalId: appliedProposal.id,
+            ...(typeof wikiResult.pageId === 'string' ? { pageId: wikiResult.pageId } : {}),
+            ...(typeof wikiResult.pagePath === 'string' ? { pagePath: wikiResult.pagePath } : {}),
+            ...(typeof appliedDraft.metadata?.artifactType === 'string'
+              && KNOWLEDGE_ARTIFACT_TYPES.has(appliedDraft.metadata.artifactType as KnowledgeArtifactType)
+              ? { artifactType: appliedDraft.metadata.artifactType }
+              : {}),
+            ...(appliedDraft.workspaceId !== undefined ? { workspaceId: appliedDraft.workspaceId } : {}),
+            appliedAt: timestamp,
+          },
+          createdAt: existingWikiProvenance?.createdAt ?? timestamp,
+          updatedAt: timestamp,
+        });
+      }
       await writeOperationJournal(finalEntry);
       await appendAudit({
         type: 'reviewed_change_applied',
@@ -6890,6 +7460,11 @@ export function createKnowledgeApi({
       await startConnector(config);
       return { success: true };
     }),
+
+    listDelegations: delegationsApi.listDelegations,
+    createDelegation: delegationsApi.createDelegation,
+    revokeDelegation: delegationsApi.revokeDelegation,
+    delegationToolEffects: delegationsApi.delegationToolEffects,
     syncSourceConnector: async ({ id }) => {
       await connectorInitialization;
       const connector = connectorSyncs.get(id);

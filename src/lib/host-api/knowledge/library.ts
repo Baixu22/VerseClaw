@@ -1,5 +1,6 @@
 import { invokeHost } from '../../host-api-client';
 import type { KnowledgeObservabilityResult, KnowledgePolicyImportPayload, KnowledgePolicyRollbackPayload, KnowledgeRetrievalFeedbackPayload } from '@shared/knowledge/observability';
+import type { KnowledgeCatalogPayload, KnowledgeCatalogReadPayload } from '@shared/knowledge/catalog';
 import type { ProjectRagConfigInput, KnowledgeOperationsResult, KnowledgeOperationsConfigureResult, KnowledgeIndexResult } from '@shared/knowledge/operations';
 import type {
   KnowledgeApplyDraftPayload,
@@ -27,6 +28,8 @@ export const knowledgeLibraryApi = {
   retrievalFeedback: (input: KnowledgeRetrievalFeedbackPayload): Promise<KnowledgeObservabilityResult> => invokeHost('knowledge', 'retrievalFeedback', input),
   policyPromote: (input: KnowledgePolicyImportPayload): Promise<KnowledgeObservabilityResult> => invokeHost('knowledge', 'policyPromote', input),
   policyRollback: (input: KnowledgePolicyRollbackPayload): Promise<KnowledgeObservabilityResult> => invokeHost('knowledge', 'policyRollback', input),
+  catalog: (input: KnowledgeCatalogPayload) => invokeHost('knowledge', 'catalog', input),
+  catalogRead: (input: KnowledgeCatalogReadPayload) => invokeHost('knowledge', 'catalogRead', input),
   operationsStatus: (): Promise<KnowledgeOperationsResult> => invokeHost('knowledge', 'operationsStatus'),
   operationsConfigure: (input: ProjectRagConfigInput): Promise<KnowledgeOperationsConfigureResult> => invokeHost('knowledge', 'operationsConfigure', input),
   indexEnable: (): Promise<KnowledgeIndexResult> => invokeHost('knowledge', 'indexEnable'),

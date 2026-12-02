@@ -822,6 +822,38 @@
         "review_only": "Открыть проверку"
       },
       "handoffReason": "Запрошена проверка: {{kind}}."
+    },
+    "delegations": {
+      "title": "Делегированные действия",
+      "required": "Требуется делегирование",
+      "optional": "Делегирование необязательно",
+      "explicitOnly": "Только явное действие Host",
+      "activeCount": "Активных делегирований: {{count}}",
+      "workspaceRequired": "Перед применением проверенного изменения выберите рабочую область.",
+      "sideEffectsLabel": "Побочные эффекты",
+      "actions": {
+        "source-set.create": "Создать набор источников",
+        "source-set.update": "Обновить набор источников",
+        "source-set.delete": "Удалить набор источников",
+        "draft.create": "Создать черновик",
+        "draft.update": "Изменить черновик",
+        "draft.review": "Проверить черновик",
+        "proposal.create": "Создать предложение",
+        "proposal.apply": "Применить предложение",
+        "inbox.promote": "Повысить элемент Inbox"
+      },
+      "sideEffects": {
+        "source-set-record": "Набор источников сохраняется или удаляется",
+        "draft-record": "Черновик создается или обновляется",
+        "proposal-record": "Предложение создается или обновляется",
+        "inbox-state": "Элемент Inbox помечается как повышенный",
+        "draft-provenance": "Записывается происхождение черновика",
+        "wiki-effect": "Применяется официальное изменение Wiki",
+        "wiki-provenance": "Обновляется происхождение страницы Wiki",
+        "operation-journal": "Записывается журнал операции",
+        "receipt-result": "Возвращается квитанция применения",
+        "audit-event": "Записывается событие аудита управления"
+      }
     }
   },
   "dialogs": {
@@ -885,7 +917,28 @@
     "addResult": "В Source Set",
     "saved": "Source Set сохранен",
     "answerBoundary": "Ответы сначала используют выбранные источники; долговременная запись требует ревью черновика и явного подтверждения.",
-    "semanticToggle": "Использовать семантический поиск"
+    "semanticToggle": "Использовать семантический поиск",
+    "moveUp": "Переместить источник вверх",
+    "moveDown": "Переместить источник вниз",
+    "removeRef": "Убрать ссылку",
+    "revisionLabel": "v{{revision}}",
+    "previewHeading": "Предпросмотр изменений набора",
+    "previewAdded": "+{{count}} добавлено",
+    "previewRemoved": "-{{count}} убрано",
+    "previewReordered": "Порядок изменен",
+    "previewTitleChanged": "Название изменено",
+    "receiptCreated": "Создано v{{revision}}",
+    "receiptUpdated": "Обновлено до v{{revision}}",
+    "receiptReplayed": "Повтор v{{revision}}",
+    "receiptDigest": "Хеш {{digest}}",
+    "conflictRevisionTitle": "Конфликт версий (ожидалась v{{expected}}, текущая v{{current}})",
+    "conflictIdempotencyTitle": "Ключ идемпотентности конфликтует с сохраненным содержимым",
+    "conflictAdded": "Будет добавлено: {{items}}",
+    "conflictRemoved": "Будет убрано: {{items}}",
+    "conflictTitleChanged": "Название изменено с {{previous}} на {{next}}",
+    "conflictReordered": "Порядок элементов изменён с {{previous}} на {{next}}",
+    "conflictAdopt": "Загрузить v{{current}}",
+    "conflictResubmit": "Отправить поверх v{{current}}"
   },
   "studio": {
     "title": "Studio Assistant",

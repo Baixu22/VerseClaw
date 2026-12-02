@@ -822,6 +822,38 @@
         "review_only": "レビューを開く"
       },
       "handoffReason": "{{kind}} の確認依頼。"
+    },
+    "delegations": {
+      "title": "委任された知識アクション",
+      "required": "委任必須",
+      "optional": "委任任意",
+      "explicitOnly": "明示的な Host 操作のみ",
+      "activeCount": "有効な委任 {{count}} 件",
+      "workspaceRequired": "レビュー済みの変更を適用する前に、ワークスペースを選択してください。",
+      "sideEffectsLabel": "副作用",
+      "actions": {
+        "source-set.create": "ソースセット作成",
+        "source-set.update": "ソースセット更新",
+        "source-set.delete": "ソースセット削除",
+        "draft.create": "ドラフト作成",
+        "draft.update": "ドラフト編集",
+        "draft.review": "ドラフト審査",
+        "proposal.create": "提案作成",
+        "proposal.apply": "提案適用",
+        "inbox.promote": "Inbox 項目を昇格"
+      },
+      "sideEffects": {
+        "source-set-record": "ソースセット記録を保存または削除",
+        "draft-record": "ドラフト記録を作成または更新",
+        "proposal-record": "提案記録を作成または更新",
+        "inbox-state": "Inbox 項目を昇格済みに変更",
+        "draft-provenance": "ドラフトの出典記録を保存",
+        "wiki-effect": "正式な Wiki 変更を適用",
+        "wiki-provenance": "Wiki ページの出典記録を更新",
+        "operation-journal": "操作ジャーナルを保存",
+        "receipt-result": "適用レシートを返却",
+        "audit-event": "ガバナンス監査イベントを保存"
+      }
     }
   },
   "dialogs": {
@@ -885,7 +917,28 @@
     "addResult": "Source Set に追加",
     "saved": "Source Set を保存しました",
     "answerBoundary": "回答は選択したソースを優先します。永続的な書き込みには草稿レビューと明示的な確認が必要です。",
-    "semanticToggle": "セマンティック検索を使用"
+    "semanticToggle": "セマンティック検索を使用",
+    "moveUp": "ソースを上へ移動",
+    "moveDown": "ソースを下へ移動",
+    "removeRef": "参照を外す",
+    "revisionLabel": "v{{revision}}",
+    "previewHeading": "保存前の変更プレビュー",
+    "previewAdded": "+{{count}} 追加",
+    "previewRemoved": "-{{count}} 除外",
+    "previewReordered": "順序変更",
+    "previewTitleChanged": "タイトル変更",
+    "receiptCreated": "作成済み v{{revision}}",
+    "receiptUpdated": "v{{revision}} に更新",
+    "receiptReplayed": "冪等リプレイ v{{revision}}",
+    "receiptDigest": "ダイジェスト {{digest}}",
+    "conflictRevisionTitle": "同時更新を検出（想定 v{{expected}}、現在 v{{current}}）",
+    "conflictIdempotencyTitle": "べき等キーが既存の保存内容と競合しています",
+    "conflictAdded": "追加予定: {{items}}",
+    "conflictRemoved": "除外予定: {{items}}",
+    "conflictTitleChanged": "タイトルが {{previous}} から {{next}} に変更されました",
+    "conflictReordered": "メンバー順が {{previous}} から {{next}} に変更されました",
+    "conflictAdopt": "v{{current}} を読み込む",
+    "conflictResubmit": "v{{current}} へ再送信"
   },
   "studio": {
     "title": "Studio アシスタント",

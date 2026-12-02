@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { closeOpenClawStateDatabaseForTest } from '../../openclaw_runtime/src/state/openclaw-state-db';
 import { createOwnerReadSnapshot, deriveReadAdmissionContext, digestOwnerReadContent } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
@@ -14,6 +15,56 @@ vi.mock('electron', () => ({
 }));
 
 const root = join(tmpdir(), `clawx-knowledge-api-${Date.now()}`);
+
+function recordDelegationEvidence(name: string, observations: Record<string, unknown>) {
+  const directory = process.env.CLAWX_KNOWLEDGE_DELEGATION_EVIDENCE_DIR;
+  if (!directory) return;
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(join(directory, `${name}.json`), JSON.stringify({
+    schema: 'KnowledgeDelegationEvidence/v1', driven_by: 'agent', actor: 'codex-tf0991',
+    case: name, observations,
+  }, null, 2) + '\n', 'utf8');
+}
+
+function recordCatalogEvidence(name: string, observations: Record<string, unknown>) {
+  const directory = process.env.KNOWLEDGE_SOURCE_SET_CATALOG_EVIDENCE_DIR;
+  if (!directory) return;
+  mkdirSync(directory, { recursive: true });
+  const setsDir = join(root, 'knowledge', 'source-sets');
+  const records = existsSync(setsDir) ? Object.fromEntries(readdirSync(setsDir)
+    .filter(name => name.endsWith('.json')).map(name => [name, JSON.parse(readFileSync(join(setsDir, name), 'utf8'))])) : {};
+  const indexPath = join(root, 'knowledge', 'source-set-idempotency.json');
+  writeFileSync(join(directory, `${name}.json`), JSON.stringify({
+    schema: 'KnowledgeSourceSetCatalogEvidence/v1', driven_by: 'agent', actor: 'codex-tf0992',
+    observations, persisted: { records, receiptIndex: existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : null },
+  }, null, 2) + '\n', 'utf8');
+}
+
+function catalogOwnerSnapshot(lookup: string, raw: string, revision: string, params: Record<string, unknown>) {
+  const identity = params.readIdentity as { workspaceId: string; sessionId?: string; agentSessionKey: string };
+  const context = deriveReadAdmissionContext({ principalId: 'operator', sessionId: identity.sessionId ?? 'k08-owner',
+    sessionKey: identity.agentSessionKey, workspaceId: identity.workspaceId, ownerNamespaces: ['k08-wiki'],
+    policyDigest: digestOwnerReadContent('k08-policy'), egressProviderRefs: [], expiresAt: new Date(Date.now() + 30_000).toISOString() });
+  return createOwnerReadSnapshot({ raw, startChar: 0, endChar: raw.length, title: lookup, context,
+    source: { domain: 'wiki', authorityId: 'memory-wiki', namespaceId: 'k08-wiki', subjectId: lookup, revision },
+    policy: { status: 'active', trust: 'confirmed', sensitivity: 'workspace', acl: { read: ['operator'] }, retention: { policy: 'source-coupled' } } });
+}
+
+async function createCatalogApiFixture() {
+  const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+  const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+  const workspaceId = (await getActiveWorkspaceProfile())!.id;
+  const denied = new Set<string>();
+  const rpc = vi.fn(async (method: string, params: Record<string, unknown> = {}) => {
+    if (method === 'sessions.describe') return { session: { key: params.key, sessionId: 'k08-owner', status: 'active' } };
+    if (method !== 'wiki.get') return {};
+    const lookup = String(params.lookup);
+    if (denied.has(lookup)) return { status: 'denied', reason: 'revoked' };
+    const content = `# ${lookup}\n`;
+    return { content, ownerSnapshot: catalogOwnerSnapshot(lookup, content, '1', params) };
+  });
+  return { api: createKnowledgeApi({ gatewayManager: { rpc } as never }), workspaceId, denied, rpc };
+}
 
 function retrievalFixture(rows: Array<Record<string, unknown>>) {
   return {
@@ -1126,6 +1177,7 @@ describe('knowledge host API', () => {
       body: 'Use an isolated native wiki by default, with Obsidian only as an optional renderer.',
       type: 'synthesis',
       sourceIds: ['notes/decision.md'],
+      workspaceId: 'workspace-reviewed',
       createdBy: 'user',
     });
     const proposal = await api.proposeChange({
@@ -1137,12 +1189,23 @@ describe('knowledge host API', () => {
 
     await expect(api.applyReviewedChange({ id: proposal.proposal!.id })).resolves.toMatchObject({
       success: false,
-      error: 'proposal must be approved by the user before apply',
+      error: 'delegation denied: delegation_required',
     });
     expect(gatewayManager.rpc).not.toHaveBeenCalled();
 
     await api.reviewDraft({ id: draft.draft!.id, action: 'approve' });
-    const applied = await api.applyReviewedChange({ id: proposal.proposal!.id });
+    await expect(api.applyReviewedChange({ id: proposal.proposal!.id })).resolves.toMatchObject({
+      success: false,
+      error: 'delegation denied: delegation_required',
+    });
+    const grant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-reviewed',
+      objectId: `proposal:${proposal.proposal!.id}`,
+      action: 'proposal.apply',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const applied = await api.applyReviewedChange({ id: proposal.proposal!.id, delegationId: grant.delegation!.id, principalId: 'agent:knowledge' });
 
     expect(applied.success).toBe(true);
     expect(applied.draft?.status).toBe('applied');
@@ -1152,6 +1215,7 @@ describe('knowledge host API', () => {
       title: 'Reviewed synthesis',
       sourceIds: ['notes/decision.md'],
     }), 120000);
+    await api.revokeDelegation({ workspaceId: 'workspace-reviewed', id: grant.delegation!.id });
   });
 
   it('converts legacy applyDraft calls into review-gated drafts without direct wiki apply', async () => {
@@ -2293,11 +2357,16 @@ describe('knowledge host API', () => {
   });
 
   it('persists source sets and answers from their selected sources without applying durable wiki changes', async () => {
+    const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+    const workspaceId = (await getActiveWorkspaceProfile())!.id;
     const gatewayManager = {
       rpc: vi.fn(async (method: string, params: Record<string, unknown>) => {
         if (method === 'sessions.describe') return { session: { sessionId: '10000000-0000-4000-8000-000000000001' } };
         if (method === 'wiki.get') {
           return {
+            ownerSnapshot: catalogOwnerSnapshot(String(params.lookup), params.lookup === 'notes/decision.md'
+              ? 'Use source-backed drafts before durable Knowledge writes.'
+              : 'Review generated artifacts before applying them.', '1', params),
             lookup: params.lookup,
             title: params.lookup === 'notes/decision.md' ? 'Decision note' : 'Procedure note',
             pagePath: params.lookup,
@@ -2319,7 +2388,7 @@ describe('knowledge host API', () => {
         { id: 'notes/decision.md', kind: 'wiki', path: 'notes/decision.md', label: 'Decision note' },
         { id: 'notes/procedure.md', kind: 'wiki', path: 'notes/procedure.md', label: 'Procedure note' },
       ],
-      metadata: { workspaceId: 'workspace-a' },
+      metadata: { workspaceId },
     });
 
     expect(saved.success).toBe(true);
@@ -2329,7 +2398,7 @@ describe('knowledge host API', () => {
         expect.objectContaining({ id: 'notes/decision.md', kind: 'wiki' }),
         expect.objectContaining({ id: 'notes/procedure.md', kind: 'wiki' }),
       ],
-      metadata: { workspaceId: 'workspace-a' },
+      metadata: { workspaceId },
     });
 
     await expect(api.listSourceSets()).resolves.toMatchObject({
@@ -2415,6 +2484,492 @@ describe('knowledge host API', () => {
     expect(calls[0][1].deadlineAt).toBe(calls[1][1].deadlineAt);
     expect(gatewayManager.rpc).not.toHaveBeenCalledWith('wiki.apply', expect.anything(), expect.anything());
     } finally { now.mockRestore(); vi.unstubAllEnvs(); }
+  });
+
+  it('binds delegated source-set writes to workspace, object, action and validity', async () => {
+    const { api, workspaceId } = await createCatalogApiFixture();
+    const objectId = 'title:Release manuals';
+    const created = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId, objectId, action: 'source-set.create', expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    expect(created.success).toBe(true);
+    expect(created.delegation).toMatchObject({ workspaceId, objectId, action: 'source-set.create' });
+
+    const delegatedSave = await api.saveSourceSet({
+      title: 'Release manuals',
+      sourceRefs: [{ id: 'release/manual.md', kind: 'wiki' }],
+      delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+      metadata: { workspaceId },
+    });
+    expect(delegatedSave.success).toBe(true);
+
+    const invalid = await api.saveSourceSet({
+      title: 'Foreign collection',
+      sourceRefs: [{ id: 'other.md', kind: 'wiki' }],
+      delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+      metadata: { workspaceId: 'workspace-b' },
+    });
+    expect(invalid.success).toBe(false);
+    expect(invalid.error).toContain('delegation_workspace_mismatch');
+
+    const [revoked] = await Promise.all([
+      api.revokeDelegation({ workspaceId, id: created.delegation!.id }),
+      api.createDelegation({
+        principalId: 'agent:knowledge',
+        workspaceId,
+        objectId: 'title:Concurrent collection',
+        action: 'source-set.create',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      }),
+    ]);
+    expect(revoked.success).toBe(true);
+    const denied = await api.saveSourceSet({
+      title: 'Release manuals',
+      sourceRefs: [{ id: 'release/manual.md', kind: 'wiki' }],
+      delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+      metadata: { workspaceId },
+    });
+    expect(denied.success).toBe(false);
+    expect(denied.error).toContain('delegation_revoked');
+
+    const unassigned = await api.saveSourceSet({ title: 'Unassigned collection', sourceRefs: [{ id: 'legacy.md' }] });
+    const unassignedUpdateGrant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId,
+      objectId: unassigned.sourceSet!.id,
+      action: 'source-set.update',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const unassignedUpdate = await api.saveSourceSet({
+      id: unassigned.sourceSet!.id,
+      title: 'Unassigned collection',
+      sourceRefs: [{ id: 'legacy.md' }],
+      delegationId: unassignedUpdateGrant.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(unassignedUpdate.success).toBe(false);
+    expect(unassignedUpdate.error).toContain('delegation_workspace_mismatch');
+
+    const foreign = await api.saveSourceSet({
+      title: 'Workspace B collection', sourceRefs: [{ id: 'private.md' }], metadata: { workspaceId: 'workspace-b' },
+    });
+    const crossWorkspaceGrant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId,
+      objectId: foreign.sourceSet!.id,
+      action: 'source-set.update',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const crossWorkspaceUpdate = await api.saveSourceSet({
+      id: foreign.sourceSet!.id,
+      title: 'Workspace B collection',
+      sourceRefs: [{ id: 'changed.md' }],
+      metadata: { workspaceId },
+      delegationId: crossWorkspaceGrant.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(crossWorkspaceUpdate.success).toBe(false);
+    expect(crossWorkspaceUpdate.error).toContain('delegation_workspace_mismatch');
+    expect((await api.listSourceSets()).sourceSets).not.toContainEqual(expect.objectContaining({
+      id: foreign.sourceSet!.id,
+      metadata: expect.objectContaining({ workspaceId: 'workspace-b' }),
+    }));
+  });
+
+  it('binds delegated draft creation to the delegated draft identity', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+    const created = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-draft', objectId: 'draft:Deployment notes', action: 'draft.create',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    expect(created.success).toBe(true);
+    const delegated = await api.createDraft({
+      title: 'Deployment notes', body: 'Draft body from delegated authority',
+      workspaceId: 'workspace-draft', delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(delegated.success).toBe(true);
+    expect(delegated.draft?.workspaceId).toBe('workspace-draft');
+
+    const wrongObject = await api.createDraft({
+      title: 'Another draft', body: 'Should not be written', workspaceId: 'workspace-draft',
+      delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(wrongObject.success).toBe(false);
+    expect(wrongObject.error).toContain('delegation_object_mismatch');
+
+    const missingWorkspace = await api.createDraft({
+      title: 'Deployment notes', body: 'No workspace cannot bypass check',
+      delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(missingWorkspace.success).toBe(false);
+    expect(missingWorkspace.error).toContain('delegation_workspace_mismatch');
+
+    const draftId = delegated.draft!.id;
+    const wrongAction = await api.updateDraft({
+      id: draftId, body: 'Cannot update with create grant', delegationId: created.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(wrongAction.success).toBe(false);
+    expect(wrongAction.error).toContain('delegation_action_mismatch');
+
+    const editGrant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-draft', objectId: `draft:${draftId}`, action: 'draft.update',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const updated = await api.updateDraft({
+      id: draftId, body: 'Updated under matching draft grant', delegationId: editGrant.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(updated.success).toBe(true);
+    const crossWorkspaceMove = await api.updateDraft({
+      id: draftId, body: 'Move workspace', workspaceId: 'workspace-other', delegationId: editGrant.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(crossWorkspaceMove.success).toBe(false);
+    expect(crossWorkspaceMove.error).toContain('delegation_workspace_mismatch');
+
+    const proposeGrant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-draft', objectId: `draft:${draftId}`, action: 'proposal.create',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const proposed = await api.proposeChange({
+      operation: 'create', draftId, reason: 'Submit for review',
+      sources: [{ id: 'release/manual.md', kind: 'wiki' }], delegationId: proposeGrant.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(proposed.success).toBe(true);
+
+    const reviewGrant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-draft', objectId: `draft:${draftId}`, action: 'draft.review',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    await api.revokeDelegation({ workspaceId: 'workspace-draft', id: reviewGrant.delegation!.id });
+    const revokedReview = await api.reviewDraft({
+      id: draftId, action: 'approve', delegationId: reviewGrant.delegation!.id, principalId: 'agent:knowledge',
+    });
+    expect(revokedReview.success).toBe(false);
+    expect(revokedReview.error).toContain('delegation_revoked');
+  });
+
+  it('orders revocation before a queued apply and prevents the wiki effect', async () => {
+    const gatewayManager = { rpc: vi.fn() };
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: gatewayManager as never });
+    const draft = await api.createDraft({
+      title: 'Revocation race',
+      body: 'A revoked apply grant must not reach the wiki.',
+      sourceIds: ['notes/revoke.md'],
+      workspaceId: 'workspace-revoke',
+    });
+    const proposal = await api.proposeChange({
+      operation: 'create', draftId: draft.draft!.id, reason: 'Review the revoke boundary',
+      sources: [{ id: 'notes/revoke.md', kind: 'wiki' }],
+    });
+    await api.reviewDraft({ id: draft.draft!.id, action: 'approve' });
+    const grant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-revoke',
+      objectId: `proposal:${proposal.proposal!.id}`,
+      action: 'proposal.apply',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+
+    const [revoked, apply] = await Promise.all([
+      api.revokeDelegation({ workspaceId: 'workspace-revoke', id: grant.delegation!.id }),
+      api.applyReviewedChange({ id: proposal.proposal!.id, delegationId: grant.delegation!.id, principalId: 'agent:knowledge' }),
+    ]);
+    expect(revoked.success).toBe(true);
+    expect(apply.success).toBe(false);
+    expect(apply.error).toContain('delegation_revoked');
+    expect(gatewayManager.rpc).not.toHaveBeenCalledWith('wiki.apply', expect.anything(), expect.anything());
+  });
+
+  it('exposes the delegated Knowledge tool-effect matrix without hidden host routes', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+    const matrix = await api.delegationToolEffects();
+    expect(matrix.success).toBe(true);
+    expect(new Set(matrix.toolEffects.map(entry => entry.action))).toEqual(new Set([
+      'source-set.create', 'source-set.update', 'source-set.delete',
+      'draft.create', 'draft.update', 'draft.review', 'proposal.create', 'proposal.apply',
+      'inbox.promote',
+    ]));
+    expect(matrix.toolEffects.every(entry => entry.effect === 'knowledge-write')).toBe(true);
+    expect(matrix.toolEffects.filter(entry => entry.requiresDelegation).map(entry => entry.action))
+      .toEqual(['proposal.apply']);
+    expect(matrix.toolEffects.find(entry => entry.action === 'draft.review')?.sideEffects).toContain('proposal-record');
+    expect(matrix.toolEffects.find(entry => entry.action === 'proposal.apply')?.sideEffects).toEqual(expect.arrayContaining([
+      'wiki-effect', 'wiki-provenance', 'operation-journal', 'receipt-result',
+    ]));
+    expect(matrix.toolEffects.find(entry => entry.action === 'inbox.promote')).toMatchObject({
+      hostRoute: 'knowledge.promoteInboxItemToDraft', delegatable: false,
+      sideEffects: ['inbox-state', 'draft-record', 'proposal-record', 'draft-provenance', 'audit-event'],
+    });
+    expect(new Set(matrix.toolEffects.map(entry => entry.hostRoute)).size).toBe(8);
+  });
+
+  it('rejects expired and unknown delegations before the Knowledge business write', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+    const expired = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-expired', objectId: 'draft:Expired notes', action: 'draft.create',
+      expiresAt: new Date(Date.now() + 30_000).toISOString(),
+    });
+    const clock = vi.spyOn(Date, 'now').mockImplementation(() => 4102444800000);
+    try {
+      const expiredWrite = await api.createDraft({
+        title: 'Expired notes', body: 'must fail after expiry', workspaceId: 'workspace-expired',
+        delegationId: expired.delegation!.id, principalId: 'agent:knowledge',
+      });
+      expect(expiredWrite.success).toBe(false);
+      expect(expiredWrite.error).toContain('delegation_expired');
+    } finally {
+      clock.mockRestore();
+    }
+
+    const unknown = await api.createDraft({
+      title: 'Unknown grant', body: 'must fail without a delegation', workspaceId: 'workspace-expired',
+      delegationId: 'kdel_missing', principalId: 'agent:knowledge',
+    });
+    expect(unknown.success).toBe(false);
+    expect(unknown.error).toContain('delegation_not_found');
+    expect((await api.listDrafts({ status: 'all', workspaceId: 'workspace-expired' })).drafts).toEqual([]);
+  });
+
+  it('fails closed for invalid periods and missing delegation principals', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+    const invalidPeriod = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-a',
+      objectId: 'draft:Invalid period',
+      action: 'draft.create',
+      expiresAt: 'not-a-date',
+    });
+    expect(invalidPeriod.success).toBe(false);
+    const readGrant = await api.createDelegation({
+      principalId: 'agent:knowledge',
+      workspaceId: 'workspace-a',
+      objectId: 'knowledge:read',
+      action: 'knowledge.read' as never,
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    expect(readGrant.success).toBe(false);
+
+    const principalGrant = await api.createDelegation({
+      workspaceId: 'workspace-a',
+      objectId: 'draft:Principal-bound',
+      action: 'draft.create',
+      principalId: 'agent:knowledge',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const missingPrincipal = await api.createDraft({
+      title: 'Principal-bound',
+      body: 'Must require the bound principal.',
+      workspaceId: 'workspace-a',
+      delegationId: principalGrant.delegation!.id,
+    });
+    expect(missingPrincipal.success).toBe(false);
+    expect(missingPrincipal.error).toContain('delegation_principal_required');
+    expect((await api.listDrafts({ status: 'all', workspaceId: 'workspace-a' })).drafts).toEqual([]);
+  });
+
+  it('rejects missing and malformed principals at the explicit delegation grant path', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+    const before = await api.listDelegations({ includeRevoked: true });
+    const attempts = [];
+    for (const principalId of [undefined, null, '', '   ', 42]) {
+      const result = await api.createDelegation({
+        workspaceId: 'workspace-principal', objectId: 'draft:Explicit grant', action: 'draft.create',
+        principalId, expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      } as never);
+      expect(result).toMatchObject({ success: false, error: 'delegation_principal_required' });
+      attempts.push({ principalId: principalId ?? null, result });
+    }
+    const after = await api.listDelegations({ includeRevoked: true });
+    expect(after).toEqual(before);
+    recordDelegationEvidence('grant-principal-required', { before, attempts, after });
+  });
+
+  it('retains legacy unbound grants for inspection and denies their execution', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+    const grant = await api.createDelegation({
+      workspaceId: 'workspace-legacy', objectId: 'draft:Legacy grant', action: 'draft.create',
+      principalId: 'agent:knowledge', expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    const Store = (await import('electron-store')).default;
+    const store = new Store<{ delegations: Array<Record<string, unknown>> }>({ name: 'knowledge-delegations' });
+    const attempts = [];
+    for (const principalId of [undefined, '   ']) {
+      store.set('delegations', store.get('delegations').map(record => record.id === grant.delegation!.id
+        ? { ...record, principalId } : record));
+      const listed = await api.listDelegations({ workspaceId: 'workspace-legacy' });
+      expect(listed.delegations).toEqual([]);
+      const result = await api.createDraft({
+        title: 'Legacy grant', body: 'Must not inherit unbound authority.', workspaceId: 'workspace-legacy',
+        delegationId: grant.delegation!.id, principalId: 'agent:knowledge',
+      });
+      expect(result).toMatchObject({ success: false, error: 'delegation denied: delegation_principal_required' });
+      attempts.push({ storedPrincipal: principalId ?? null, listed, result });
+    }
+    const retained = await api.listDelegations({ workspaceId: 'workspace-legacy', includeRevoked: true });
+    expect(retained.delegations).toHaveLength(1);
+    expect((await api.listDrafts({ status: 'all', workspaceId: 'workspace-legacy' })).drafts).toEqual([]);
+    recordDelegationEvidence('legacy-principal-required', { grant, attempts, retained });
+  });
+
+  it.each([
+    'source-set.create', 'source-set.update', 'source-set.delete', 'draft.create',
+    'draft.update', 'draft.review', 'proposal.create', 'proposal.apply',
+  ] as const)('enforces principal and delegation identity before %s effects', async (action) => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const rpc = vi.fn(async (_method: string) => ({ pagePath: 'synthesis/principal.md', revision: 1 }));
+    const api = createKnowledgeApi({ gatewayManager: { rpc } as never });
+    const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+    const workspaceId = (await getActiveWorkspaceProfile())!.id;
+    const sourceSet = await api.saveSourceSet({ title: 'Existing collection', sourceRefs: [], metadata: { workspaceId } });
+    const draft = await api.createDraft({
+      title: 'Existing draft', body: 'Original body', sourceIds: ['notes/principal.md'], workspaceId,
+    });
+    const proposal = await api.proposeChange({ operation: 'create', draftId: draft.draft!.id, reason: 'Baseline proposal' });
+    await api.reviewDraft({ id: draft.draft!.id, action: 'approve' });
+    const objectId = action === 'source-set.create' ? 'title:Delegated collection'
+      : action.startsWith('source-set.') ? sourceSet.sourceSet!.id
+        : action === 'draft.create' ? 'draft:Delegated draft'
+          : action === 'proposal.apply' ? `proposal:${proposal.proposal!.id}` : `draft:${draft.draft!.id}`;
+    const grant = await api.createDelegation({
+      workspaceId, objectId, action, principalId: 'agent:knowledge',
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+    });
+    expect(grant.success).toBe(true);
+    const calls = {
+      'source-set.create': (authority: object) => api.saveSourceSet({ title: 'Delegated collection', sourceRefs: [], metadata: { workspaceId }, ...authority }),
+      'source-set.update': (authority: object) => api.saveSourceSet({ id: sourceSet.sourceSet!.id, title: 'Revised collection', sourceRefs: [], ...authority }),
+      'source-set.delete': (authority: object) => api.deleteSourceSet({ id: sourceSet.sourceSet!.id, ...authority }),
+      'draft.create': (authority: object) => api.createDraft({ title: 'Delegated draft', body: 'Delegated body', workspaceId, ...authority }),
+      'draft.update': (authority: object) => api.updateDraft({ id: draft.draft!.id, body: 'Revised body', ...authority }),
+      'draft.review': (authority: object) => api.reviewDraft({ id: draft.draft!.id, action: 'approve', ...authority }),
+      'proposal.create': (authority: object) => api.proposeChange({ operation: 'create', draftId: draft.draft!.id, reason: 'Delegated submission', ...authority }),
+      'proposal.apply': (authority: object) => api.applyReviewedChange({ id: proposal.proposal!.id, ...authority }),
+    };
+    const snapshot = async () => ({
+      sourceSets: (await api.listSourceSets()).sourceSets,
+      drafts: (await api.listDrafts({ status: 'all', workspaceId })).drafts,
+      proposals: (await api.listProposals({ status: 'all' })).proposals,
+    });
+    const before = await snapshot();
+    const attempts = [];
+    for (const principalId of [undefined, '   ', 'agent:foreign']) {
+      const result = await calls[action]({ delegationId: grant.delegation!.id, principalId });
+      expect(result.success).toBe(false);
+      expect(result.error).toContain(principalId?.trim() ? 'delegation_principal_mismatch' : 'delegation_principal_required');
+      attempts.push({ principalId: principalId ?? null, result });
+    }
+    for (const delegationId of [null, {}, 42]) {
+      const result = await calls[action]({ delegationId, principalId: 'agent:knowledge' });
+      expect(result.success).toBe(false);
+      expect(result.error).toContain(action === 'proposal.apply' ? 'delegation_required' : 'delegation_not_found');
+      attempts.push({ delegationId, result });
+    }
+    const afterDenials = await snapshot();
+    expect(afterDenials).toEqual(before);
+    expect(rpc.mock.calls.filter(([method]) => method !== 'sessions.describe')).toEqual([]);
+    const accepted = await calls[action]({ delegationId: grant.delegation!.id, principalId: 'agent:knowledge' });
+    expect(accepted.success).toBe(true);
+    const revoked = await api.revokeDelegation({ workspaceId, id: grant.delegation!.id });
+    expect(revoked.success).toBe(true);
+    recordDelegationEvidence(action, { grant, before, attempts, afterDenials, accepted, revoked, after: await snapshot(), rpcMethods: rpc.mock.calls.map(call => call[0]) });
+  });
+
+  it('rejects attempts to delegate reads, model egress, chat delivery or operations', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const rpc = vi.fn();
+    const api = createKnowledgeApi({ gatewayManager: { rpc } as never });
+    const attempts = [];
+    const before = await api.listDelegations({ includeRevoked: true });
+    for (const action of ['knowledge.read', 'model.generate', 'chat.send', 'knowledge.compile', 'connector.configure']) {
+      const result = await api.createDelegation({
+        workspaceId: 'workspace-boundary', objectId: 'unrelated-effect', action: action as never,
+        principalId: 'agent:knowledge', expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      expect(result.success).toBe(false);
+      attempts.push({ action, result });
+    }
+    const after = await api.listDelegations({ includeRevoked: true });
+    expect(after).toEqual(before);
+    expect(rpc).not.toHaveBeenCalled();
+    recordDelegationEvidence('independent-effect-owners', { before, attempts, after, matrix: await api.delegationToolEffects() });
+  });
+
+  it.each(['source-set.create', 'proposal.apply'] as const)('rechecks expiry before the final %s write', async (action) => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const rpc = vi.fn(async (_method: string) => ({ pagePath: 'synthesis/expiry.md', revision: 1 }));
+    const api = createKnowledgeApi({ gatewayManager: { rpc } as never });
+    const workspaceId = 'workspace-expiry';
+    const draft = await api.createDraft({ title: 'Expiry boundary', body: 'Reviewed body', sourceIds: ['notes/expiry.md'], workspaceId });
+    const proposal = await api.proposeChange({ operation: 'create', draftId: draft.draft!.id, reason: 'Expiry boundary' });
+    await api.reviewDraft({ id: draft.draft!.id, action: 'approve' });
+    const nowMs = Date.now();
+    const grant = await api.createDelegation({
+      workspaceId, objectId: action === 'proposal.apply' ? `proposal:${proposal.proposal!.id}` : 'title:Expiring collection',
+      action, principalId: 'agent:knowledge', expiresAt: new Date(nowMs + 60_000).toISOString(),
+    });
+    const issuedAtMs = Date.parse(grant.delegation!.issuedAt);
+    const expiresAtMs = Date.parse(grant.delegation!.expiresAt);
+    const clock = vi.spyOn(Date, 'now').mockReturnValueOnce(issuedAtMs).mockReturnValue(expiresAtMs);
+    let result;
+    try {
+      result = action === 'proposal.apply'
+        ? await api.applyReviewedChange({ id: proposal.proposal!.id, delegationId: grant.delegation!.id, principalId: 'agent:knowledge' })
+        : await api.saveSourceSet({ title: 'Expiring collection', sourceRefs: [], metadata: { workspaceId }, delegationId: grant.delegation!.id, principalId: 'agent:knowledge' });
+      expect(result).toMatchObject({ success: false, error: 'delegation denied: delegation_expired' });
+      expect(rpc).not.toHaveBeenCalled();
+    } finally {
+      clock.mockRestore();
+    }
+    const sourceSets = await api.listSourceSets();
+    const persistedDraft = await api.getDraft({ id: draft.draft!.id });
+    expect(sourceSets.sourceSets).toEqual([]);
+    expect(persistedDraft.draft?.status).toBe('approved');
+    recordDelegationEvidence(`final-expiry-${action}`, {
+      grant, simulatedClock: { admittedAtMs: issuedAtMs, expiredAtMs: expiresAtMs }, result, sourceSets, persistedDraft,
+    });
+  });
+
+  it('rejects a delegated proposal if the grant expires during the Wiki revision lookup', async () => {
+    const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+    const workspaceId = 'workspace-proposal-expiry';
+    const rpc = vi.fn(async (_method: string) => ({ revision: 3 }));
+    const api = createKnowledgeApi({ gatewayManager: { rpc } as never });
+    const draft = await api.createDraft({ title: 'Expiry boundary', body: 'Draft body', workspaceId });
+    const expiresAt = Date.now() + 60_000;
+    const grant = await api.createDelegation({
+      workspaceId, objectId: `draft:${draft.draft!.id}`, action: 'proposal.create',
+      principalId: 'agent:knowledge', expiresAt: new Date(expiresAt).toISOString(),
+    });
+    expect(grant.success).toBe(true);
+    const before = await api.listProposals({ status: 'all' });
+    const clock = vi.spyOn(Date, 'now');
+    rpc.mockImplementationOnce(async () => {
+      clock.mockReturnValue(expiresAt);
+      return { revision: 3 };
+    });
+    try {
+      const result = await api.proposeChange({
+        operation: 'update', draftId: draft.draft!.id, reason: 'Reviewed change', diff: 'Revised body',
+        targetPageIds: ['synthesis/expiry.md'], delegationId: grant.delegation!.id, principalId: 'agent:knowledge',
+      });
+      const after = await api.listProposals({ status: 'all' });
+      expect(result).toMatchObject({ success: false, error: 'delegation denied: delegation_expired' });
+      expect(rpc).toHaveBeenCalledExactlyOnceWith('wiki.lifecycleMetadata', { lookup: 'synthesis/expiry.md' }, 10_000);
+      expect(after).toEqual(before);
+      recordDelegationEvidence('final-expiry-proposal.create', { grant, result, before, after, rpcMethods: rpc.mock.calls.map(([method]) => method) });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('normalizes provider whitespace before deriving owner egress and sending configure', async () => {
@@ -2534,6 +3089,7 @@ describe('knowledge host API', () => {
         body: 'Approved content must not apply after a later edit changes the digest.',
         type: 'synthesis',
         sourceIds: ['notes/stale.md'],
+        workspaceId: 'workspace-stale',
         createdBy: 'user',
       });
       const proposal = await api.proposeChange({
@@ -2544,9 +3100,17 @@ describe('knowledge host API', () => {
       });
       const reviewed = await api.reviewDraft({ id: draft.draft!.id, action: 'approve' });
       expect(reviewed.success).toBe(true);
+      const grant = await api.createDelegation({
+        principalId: 'agent:knowledge',
+        workspaceId: 'workspace-stale',
+        objectId: `proposal:${proposal.proposal!.id}`,
+        action: 'proposal.apply',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
       await api.updateDraft({ id: draft.draft!.id, body: 'Edited after approval must invalidate the reviewed digest.' });
       const applied = await api.applyReviewedChange({
         reviewBundleId: `kb_${proposal.proposal!.id}_${draft.draft!.id}`,
+        delegationId: grant.delegation!.id, principalId: 'agent:knowledge',
       });
       expect(applied.success).toBe(false);
       expect(applied.conflict?.code === 'stale_revision' || applied.conflict?.code === 'stale_digest').toBe(true);
@@ -2588,7 +3152,10 @@ describe('knowledge host API', () => {
         body: 'The same effect key and digest must never call wiki.apply twice.',
         type: 'synthesis',
         sourceIds: ['notes/idempotent.md'],
+        sourceRefs: [{ id: 'notes/idempotent.md', kind: 'wiki' }],
+        workspaceId: 'workspace-idempotent',
         createdBy: 'user',
+        metadata: { artifactType: 'decision-memo' },
       });
       const proposal = await api.proposeChange({
         operation: 'create',
@@ -2598,13 +3165,27 @@ describe('knowledge host API', () => {
       });
       const bundleId = `kb_${proposal.proposal!.id}_${draft.draft!.id}`;
       await api.reviewDraft({ id: draft.draft!.id, action: 'approve' });
-      const first = await api.applyReviewedChange({ reviewBundleId: bundleId });
-      const second = await api.applyReviewedChange({ reviewBundleId: bundleId });
+      const grant = await api.createDelegation({
+        principalId: 'agent:knowledge',
+        workspaceId: 'workspace-idempotent',
+        objectId: `proposal:${proposal.proposal!.id}`,
+        action: 'proposal.apply',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      const first = await api.applyReviewedChange({ reviewBundleId: bundleId, delegationId: grant.delegation!.id, principalId: 'agent:knowledge' });
+      const second = await api.applyReviewedChange({ reviewBundleId: bundleId, delegationId: grant.delegation!.id, principalId: 'agent:knowledge' });
       expect(first.success).toBe(true);
       expect(second).toMatchObject({ success: true, changed: false, operation: 'duplicate' });
       expect(gatewayManager.rpc).toHaveBeenCalledTimes(1);
+      const provenance = await api.getProvenance({ targetId: 'idempotent-page', targetKind: 'wiki-page' });
+      expect(provenance.record).toMatchObject({
+        sourceRefs: [expect.objectContaining({ id: 'notes/idempotent.md' })],
+        references: [expect.objectContaining({ kind: 'draft', lookup: 'idempotent-page' })],
+        metadata: { artifactType: 'decision-memo' },
+      });
       const operationsDir = join(root, 'knowledge', 'operations');
       expect(readdirSync(operationsDir).filter((name) => name.endsWith('.json'))).toHaveLength(1);
+      await api.revokeDelegation({ workspaceId: 'workspace-idempotent', id: grant.delegation!.id });
       const journal = JSON.parse(readFileSync(join(operationsDir, readdirSync(operationsDir)[0]), 'utf8'));
       expect(journal.state).toBe('json_committed');
       expect(journal.idempotencyKey).toBeTruthy();
@@ -2744,6 +3325,643 @@ describe('knowledge host API', () => {
       const projection = createHostExperienceProjectionSink(statePath);
       expect(projection.kind).toBe('journal');
       expect(projection.verifyBlock).toBeUndefined();
+    });
+  });
+
+  describe('TF-0992 retryable Source Set cataloging and optimistic concurrency', () => {
+    it('readmits unchanged historical order members before replaying an old reorder receipt', async () => {
+      const { api, workspaceId, denied } = await createCatalogApiFixture();
+      const created = await api.saveSourceSet({ title: 'Order', sourceRefs: [{ id: 'a.md' }, { id: 'b.md' }], metadata: { workspaceId } });
+      const reorder = { id: created.sourceSet!.id, title: 'Order', sourceRefs: [{ id: 'b.md' }, { id: 'a.md' }],
+        expectedRevision: '1', idempotencyKey: 'reorder' };
+      const first = await api.saveSourceSet(reorder);
+      const removed = await api.saveSourceSet({ ...reorder, sourceRefs: [{ id: 'a.md' }], expectedRevision: '2', idempotencyKey: 'remove' });
+      const later = await api.saveSourceSet({ ...reorder, title: 'Current', sourceRefs: [{ id: 'a.md' }], expectedRevision: '3', idempotencyKey: 'rename' });
+      expect(first.success && removed.success && later.success).toBe(true);
+      expect(first.receipt?.memberDiff.added).toEqual([]);
+      expect(first.receipt?.memberDiff.removed).toEqual([]);
+      denied.add('b.md');
+      const file = join(root, 'knowledge', 'source-sets', `${created.sourceSet!.id}.json`);
+      const before = readFileSync(file, 'utf8');
+      const replay = await api.saveSourceSet(reorder);
+      expect(replay).toEqual({ success: false, error: 'source_set_read_denied' });
+      expect(readFileSync(file, 'utf8')).toBe(before);
+      const listed = await api.listSourceSets();
+      expect(listed.sourceSets).toHaveLength(1);
+      expect(JSON.stringify(listed)).not.toContain('b.md');
+      expect(readFileSync(file, 'utf8')).toBe(before);
+      recordCatalogEvidence('historical-order-denied', { created, first, removed, later, replay, listed, before });
+    });
+
+    it('rejects owner-denied replay, conflict and historical member disclosure while grants remain active', async () => {
+      const { api, workspaceId, denied } = await createCatalogApiFixture();
+      const createGrant = await api.createDelegation({ principalId: 'agent:knowledge', workspaceId,
+        objectId: 'title:Owner protected', action: 'source-set.create', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      const create = { title: 'Owner protected', sourceRefs: [{ id: 'current.md' }, { id: 'removed.md' }],
+        metadata: { workspaceId }, idempotencyKey: 'owner-create', delegationId: createGrant.delegation!.id, principalId: 'agent:knowledge' };
+      const saved = await api.saveSourceSet(create);
+      expect(saved.success).toBe(true);
+      const updateGrant = await api.createDelegation({ principalId: 'agent:knowledge', workspaceId,
+        objectId: saved.sourceSet!.id, action: 'source-set.update', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      const update = { ...create, id: saved.sourceSet!.id, sourceRefs: [{ id: 'current.md' }], expectedRevision: '1',
+        idempotencyKey: 'owner-update', delegationId: updateGrant.delegation!.id };
+      const updated = await api.saveSourceSet(update);
+      expect(updated.success).toBe(true);
+      const file = join(root, 'knowledge', 'source-sets', `${saved.sourceSet!.id}.json`);
+      const before = readFileSync(file, 'utf8');
+      const observations = [];
+      for (const metadata of [{ ownerStatus: 'revoked' }, { acl: { read: [] } }]) {
+        writeFileSync(file, JSON.stringify({ ...updated.sourceSet, metadata: { workspaceId, ...metadata } }));
+        const deniedBefore = readFileSync(file, 'utf8');
+        const results = await Promise.all([
+          api.saveSourceSet(create), api.saveSourceSet({ ...create, sourceRefs: [] }),
+          api.saveSourceSet({ ...update, idempotencyKey: 'stale-conflict' }),
+        ]);
+        for (const result of results) expect(result).toEqual({ success: false, error: 'source_set_read_denied' });
+        expect((await api.catalog({ kind: 'source-sets', workspaceId })).items).toHaveLength(0);
+        expect(readFileSync(file, 'utf8')).toBe(deniedBefore);
+        const listed = await api.listSourceSets();
+        expect(listed.sourceSets).toEqual([]);
+        observations.push({ metadata, results, listed, persisted: deniedBefore });
+      }
+      writeFileSync(file, before);
+      denied.add('removed.md');
+      const historicalReplay = await api.saveSourceSet(update);
+      const historicalConflict = await api.saveSourceSet({ ...update, idempotencyKey: 'new-conflict' });
+      expect(historicalReplay).toEqual({ success: false, error: 'source_set_read_denied' });
+      expect(historicalConflict).toEqual(historicalReplay);
+      const historicalList = await api.listSourceSets();
+      expect(historicalList.sourceSets).toHaveLength(1);
+      expect(historicalList.sourceSets[0].sourceRefs).toEqual([{ id: 'current.md' }]);
+      expect(historicalList.sourceSets[0].lastOperation).toBeUndefined();
+      expect(historicalList.sourceSets[0].lastIdempotencyKey).toBeUndefined();
+      expect(JSON.stringify(historicalList)).not.toContain('removed.md');
+      expect(readFileSync(file, 'utf8')).toBe(before);
+      denied.clear();
+      const policyMutation = await api.saveSourceSet({ ...update, expectedRevision: '2', idempotencyKey: 'mutate-acl',
+        metadata: { workspaceId, acl: { read: ['agent:knowledge'] } } });
+      expect(policyMutation).toEqual({ success: false, error: 'delegation denied: source_set_metadata_immutable' });
+      recordCatalogEvidence('owner-read-denials', { saved, updated, observations, historicalReplay, historicalConflict, historicalList, policyMutation, before });
+    });
+
+    it('admits current list members and rejects a session change before returning records', async () => {
+      const { api, workspaceId, denied, rpc } = await createCatalogApiFixture();
+      const created = await api.saveSourceSet({ title: 'Visible collection', sourceRefs: [{ id: 'allowed.md' }], metadata: { workspaceId } });
+      expect(created.success).toBe(true);
+      const file = join(root, 'knowledge', 'source-sets', `${created.sourceSet!.id}.json`);
+      const before = readFileSync(file, 'utf8');
+      denied.add('allowed.md');
+      const deniedList = await api.listSourceSets();
+      expect(deniedList.sourceSets).toEqual([]);
+      denied.clear();
+      const original = rpc.getMockImplementation()!;
+      let changed = false;
+      rpc.mockImplementation(async (method, params = {}) => {
+        if (method === 'sessions.describe' && changed) return { session: { key: params.key, sessionId: 'replacement', status: 'active' } };
+        const result = await original(method, params);
+        if (method === 'wiki.get') changed = true;
+        return result;
+      });
+      await expect(api.listSourceSets()).rejects.toThrow('Knowledge identity changed during the read.');
+      expect(readFileSync(file, 'utf8')).toBe(before);
+      recordCatalogEvidence('list-admission', { created, deniedList, scopeChangeRejected: true, before });
+    });
+
+    it('requires the base revision for idempotent updates after the receipt index is lost', async () => {
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const created = await api.saveSourceSet({ title: 'Manuals', sourceRefs: [{ id: 'one.md' }], metadata: { workspaceId } });
+      const first = { id: created.sourceSet!.id, title: 'First', sourceRefs: [{ id: 'one.md' }], idempotencyKey: 'update-1' };
+      expect(await api.saveSourceSet(first)).toEqual({ success: false, error: 'expectedRevision is required for idempotent updates' });
+      const k1 = await api.saveSourceSet({ ...first, expectedRevision: '1' });
+      const k2 = await api.saveSourceSet({ ...first, title: 'Second', sourceRefs: [{ id: 'two.md' }], idempotencyKey: 'update-2', expectedRevision: '2' });
+      expect(k1.success && k2.success).toBe(true);
+      const file = join(root, 'knowledge', 'source-sets', `${created.sourceSet!.id}.json`);
+      const before = readFileSync(file, 'utf8');
+      rmSync(join(root, 'knowledge', 'source-set-idempotency.json'));
+      const unversioned = await api.saveSourceSet(first);
+      const stale = await api.saveSourceSet({ ...first, expectedRevision: '1' });
+      expect(unversioned).toEqual({ success: false, error: 'expectedRevision is required for idempotent updates' });
+      expect(stale.conflict?.kind).toBe('revision_conflict');
+      expect(readFileSync(file, 'utf8')).toBe(before);
+      recordCatalogEvidence('missing-index-stale-update', { k1, k2, unversioned, stale, before });
+    });
+
+    it('withholds replay and conflict details for a different delegated object or creator', async () => {
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const grant = await api.createDelegation({ principalId: 'agent:first', workspaceId, objectId: 'title:Private',
+        action: 'source-set.create', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      const payload = { title: 'Private', sourceRefs: [{ id: 'secret/manual.md', label: 'Private source' }],
+        metadata: { workspaceId }, idempotencyKey: 'shared-key', delegationId: grant.delegation!.id, principalId: 'agent:first' };
+      const original = await api.saveSourceSet(payload);
+      expect(original.success).toBe(true);
+      const other = await api.saveSourceSet({ title: 'Public', sourceRefs: [], metadata: { workspaceId } });
+      const updateGrant = await api.createDelegation({ principalId: 'agent:other', workspaceId,
+        objectId: other.sourceSet!.id, action: 'source-set.update', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      const before = readFileSync(join(root, 'knowledge', 'source-sets', `${original.sourceSet!.id}.json`), 'utf8');
+      const crossObject = await api.saveSourceSet({ ...payload, id: other.sourceSet!.id,
+        delegationId: updateGrant.delegation!.id, principalId: 'agent:other', expectedRevision: '1' });
+      expect(crossObject).toEqual({ success: false, error: 'delegation denied: delegation_object_mismatch' });
+      const otherCreator = await api.createDelegation({ principalId: 'agent:other', workspaceId, objectId: 'title:Private',
+        action: 'source-set.create', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      const request = { ...payload, delegationId: otherCreator.delegation!.id, principalId: 'agent:other' };
+      const crossCreator = await api.saveSourceSet(request);
+      expect(crossCreator).toEqual({ success: false, error: 'delegation denied: delegation_object_mismatch' });
+      rmSync(join(root, 'knowledge', 'source-set-idempotency.json'));
+      const missingIndex = await api.saveSourceSet(request);
+      expect(missingIndex).toEqual(crossCreator);
+      const after = readFileSync(join(root, 'knowledge', 'source-sets', `${original.sourceSet!.id}.json`), 'utf8');
+      expect(after).toBe(before);
+      expect(existsSync(join(root, 'knowledge', 'source-set-idempotency.json'))).toBe(false);
+      recordCatalogEvidence('disclosure-boundary', { original, crossObject, crossCreator, missingIndex, before, after });
+    });
+
+    it('checks expiry and revocation after acquiring the actual write lock', async () => {
+      const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+      const { withKnowledgeWriteLock } = await import('@electron/services/knowledge-write-lock');
+      const api = createKnowledgeApi({ gatewayManager: { rpc: vi.fn() } as never });
+      const workspaceId = 'ws-lock-admission';
+      const saved = await api.saveSourceSet({ title: 'Manuals', sourceRefs: [{ id: 'manual.md' }], metadata: { workspaceId } });
+      const grant = await api.createDelegation({ principalId: 'agent:knowledge', workspaceId,
+        objectId: saved.sourceSet!.id, action: 'source-set.update', expiresAt: new Date(Date.now() + 60_000).toISOString() });
+      const request = { id: saved.sourceSet!.id, title: 'Changed', sourceRefs: [], expectedRevision: '1',
+        idempotencyKey: 'delayed-update', delegationId: grant.delegation!.id, principalId: 'agent:knowledge', metadata: { workspaceId } };
+      const before = readFileSync(join(root, 'knowledge', 'source-sets', `${saved.sourceSet!.id}.json`), 'utf8');
+      let unlock!: () => void;
+      const held = withKnowledgeWriteLock(() => new Promise<void>(resolve => { unlock = resolve; }));
+      await Promise.resolve();
+      const pending = api.saveSourceSet(request);
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.parse(grant.delegation!.expiresAt) + 1);
+      unlock();
+      let expired;
+      try { await held; expired = await pending; } finally { clock.mockRestore(); }
+      expect(expired).toEqual({ success: false, error: 'delegation denied: delegation_expired' });
+      const [revoked, denied] = await Promise.all([
+        api.revokeDelegation({ workspaceId, id: grant.delegation!.id }), api.saveSourceSet(request),
+      ]);
+      expect(revoked.success).toBe(true);
+      expect(denied).toEqual({ success: false, error: 'delegation denied: delegation_revoked' });
+      const after = readFileSync(join(root, 'knowledge', 'source-sets', `${saved.sourceSet!.id}.json`), 'utf8');
+      expect(after).toBe(before);
+      recordCatalogEvidence('locked-authority', { saved, expired, revoked, denied, before, after });
+    });
+
+    it('deduplicates retries for three selected manuals and rejects different content under the same idempotencyKey', async () => {
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const manuals = [
+        { id: 'manuals/install.md', path: 'manuals/install.md', kind: 'wiki' as const, label: 'Install Manual' },
+        { id: 'manuals/upgrade.md', path: 'manuals/upgrade.md', kind: 'wiki' as const, label: 'Upgrade Manual' },
+        { id: 'manuals/rollback.md', path: 'manuals/rollback.md', kind: 'wiki' as const, label: 'Rollback Manual' },
+      ].map(ref => ({ ...ref, revision: '1', contentDigest: digestOwnerReadContent(`# ${ref.id}\n`) }));
+      const grant = await api.createDelegation({
+        principalId: 'agent:knowledge',
+        workspaceId,
+        objectId: 'title:Release Manuals',
+        action: 'source-set.create',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      expect(grant.success).toBe(true);
+
+      const first = await api.saveSourceSet({
+        title: 'Release Manuals',
+        sourceRefs: manuals,
+        idempotencyKey: 'op-create-manuals-1',
+        delegationId: grant.delegation!.id,
+        principalId: 'agent:knowledge',
+        metadata: { workspaceId },
+      });
+      expect(first.success).toBe(true);
+      expect(first.sourceSet).toMatchObject({
+        title: 'Release Manuals',
+        workspaceId,
+        revision: '1',
+        lastIdempotencyKey: 'op-create-manuals-1',
+      });
+      expect(first.sourceSet?.contentDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
+      expect(first.receipt).toMatchObject({
+        status: 'created',
+        replayed: false,
+        sourceSetId: first.sourceSet!.id,
+        workspaceId,
+        idempotencyKey: 'op-create-manuals-1',
+        previousRevision: null,
+        revision: '1',
+        contentDigest: first.sourceSet!.contentDigest,
+      });
+      expect(first.receipt?.underlyingSources).toHaveLength(3);
+      expect(first.receipt?.underlyingSources.every((item) => item.referenceOnly)).toBe(true);
+
+      // Retry identical request with the same idempotencyKey: must return the single existing set
+      const retry = await api.saveSourceSet({
+        title: 'Release Manuals',
+        sourceRefs: manuals,
+        idempotencyKey: 'op-create-manuals-1',
+        delegationId: grant.delegation!.id,
+        principalId: 'agent:knowledge',
+        metadata: { workspaceId },
+      });
+      expect(retry.success).toBe(true);
+      expect(retry.sourceSet?.id).toBe(first.sourceSet!.id);
+      expect(retry.sourceSet?.revision).toBe('1');
+      expect(retry.receipt).toMatchObject({
+        status: 'replayed',
+        replayed: true,
+        sourceSetId: first.sourceSet!.id,
+        revision: '1',
+        idempotencyKey: 'op-create-manuals-1',
+      });
+
+      // Same idempotencyKey with different member content must fail with conflict and not create a second set
+      const conflict = await api.saveSourceSet({
+        title: 'Release Manuals',
+        sourceRefs: manuals.slice(0, 2),
+        idempotencyKey: 'op-create-manuals-1',
+        delegationId: grant.delegation!.id,
+        principalId: 'agent:knowledge',
+        metadata: { workspaceId },
+      });
+      expect(conflict.success).toBe(false);
+      expect(conflict.error).toBe('source_set_idempotency_conflict');
+      expect(conflict.conflict).toMatchObject({
+        kind: 'idempotency_mismatch',
+        sourceSetId: first.sourceSet!.id,
+        idempotencyKey: 'op-create-manuals-1',
+        existingContentDigest: first.sourceSet!.contentDigest,
+      });
+      expect(conflict.conflict?.requestedContentDigest).not.toBe(first.sourceSet!.contentDigest);
+
+      const listed = await api.listSourceSets();
+      expect(listed.sourceSets.filter((item) => item.workspaceId === workspaceId)).toHaveLength(1);
+
+      // Revoking the delegation blocks even an identical idempotent retry
+      await api.revokeDelegation({ workspaceId, id: grant.delegation!.id });
+      const revokedRetry = await api.saveSourceSet({
+        title: 'Release Manuals',
+        sourceRefs: manuals,
+        idempotencyKey: 'op-create-manuals-1',
+        delegationId: grant.delegation!.id,
+        principalId: 'agent:knowledge',
+        metadata: { workspaceId },
+      });
+      expect(revokedRetry.success).toBe(false);
+      expect(revokedRetry.error).toContain('delegation_revoked');
+      recordCatalogEvidence('idempotency', { first, retry, conflict, revokedRetry });
+    });
+
+    it('rebuilds missing idempotency receipts from persisted Source Set operations', async () => {
+      const {
+        computeSourceSetContentDigest,
+        computeSourceSetMemberDiff,
+        sourceSetIdForIdempotentCreate,
+        sourceSetIdempotencyScopeKey,
+      } = await import('@electron/services/knowledge-source-set-catalog');
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const timestamp = '2026-11-30T00:00:00.000Z';
+      const title = 'Retry after interrupted receipt write';
+      const sourceRefs = [{ id: 'manuals/retry.md', path: 'manuals/retry.md', kind: 'wiki' as const }];
+      const payload = {
+        title,
+        sourceRefs,
+        idempotencyKey: 'op-create-retry-after-receipt-failure',
+        metadata: { workspaceId },
+      };
+      const createScope = sourceSetIdempotencyScopeKey(workspaceId, payload.idempotencyKey);
+      const setId = sourceSetIdForIdempotentCreate(createScope);
+      const createDigest = computeSourceSetContentDigest({ title, workspaceId, sourceRefs });
+      const createMemberDiff = computeSourceSetMemberDiff(null, { title, sourceRefs });
+      const sourceSetPath = join(root, 'knowledge', 'source-sets', `${setId}.json`);
+      mkdirSync(join(root, 'knowledge', 'source-sets'), { recursive: true });
+      writeFileSync(sourceSetPath, JSON.stringify({
+        id: setId,
+        title,
+        sourceRefs,
+        workspaceId,
+        revision: '1',
+        contentDigest: createDigest,
+        lastIdempotencyKey: payload.idempotencyKey,
+        lastOperation: {
+          idempotencyKey: payload.idempotencyKey,
+          action: 'create',
+          payloadDigest: createDigest,
+          previousRevision: null,
+          revision: '1',
+          savedAt: timestamp,
+          memberDiff: createMemberDiff,
+        },
+        createdAt: timestamp,
+        updatedAt: timestamp,
+        metadata: { workspaceId },
+      }), 'utf8');
+
+      const retry = await api.saveSourceSet(payload);
+      expect(retry.success).toBe(true);
+      expect(retry.receipt).toMatchObject({ status: 'replayed', replayed: true, idempotencyKey: payload.idempotencyKey });
+      expect((await api.listSourceSets()).sourceSets).toHaveLength(1);
+
+      const updatePayload = {
+        id: setId,
+        title,
+        sourceRefs: [...sourceRefs, { id: 'manuals/retry-extra.md', path: 'manuals/retry-extra.md', kind: 'wiki' as const }],
+        expectedRevision: '1',
+        idempotencyKey: 'op-update-retry-after-receipt-failure',
+        metadata: payload.metadata,
+      };
+      const updateDigest = computeSourceSetContentDigest({ title, workspaceId, sourceRefs: updatePayload.sourceRefs });
+      const updateMemberDiff = computeSourceSetMemberDiff(retry.sourceSet!, { title, sourceRefs: updatePayload.sourceRefs });
+      writeFileSync(sourceSetPath, JSON.stringify({
+        ...retry.sourceSet,
+        sourceRefs: updatePayload.sourceRefs,
+        revision: '2',
+        contentDigest: updateDigest,
+        lastIdempotencyKey: updatePayload.idempotencyKey,
+        lastOperation: {
+          idempotencyKey: updatePayload.idempotencyKey,
+          action: 'update',
+          payloadDigest: updateDigest,
+          previousRevision: '1',
+          revision: '2',
+          savedAt: timestamp,
+          memberDiff: updateMemberDiff,
+        },
+        updatedAt: timestamp,
+      }), 'utf8');
+      writeFileSync(join(root, 'knowledge', 'source-set-idempotency.json'), JSON.stringify({ schemaVersion: 1, entries: {} }), 'utf8');
+
+      const updateRetry = await api.saveSourceSet(updatePayload);
+      expect(updateRetry.success).toBe(true);
+      expect(updateRetry.receipt).toMatchObject({
+        status: 'replayed',
+        replayed: true,
+        idempotencyKey: updatePayload.idempotencyKey,
+        previousRevision: '1',
+        revision: '2',
+      });
+      expect((await api.listSourceSets()).sourceSets).toHaveLength(1);
+      expect((await api.listSourceSets()).sourceSets[0].sourceRefs).toHaveLength(2);
+
+      writeFileSync(join(root, 'knowledge', 'source-set-idempotency.json'), JSON.stringify({ schemaVersion: 1, entries: {} }), 'utf8');
+      const staleCreateRetry = await api.saveSourceSet(payload);
+      expect(staleCreateRetry.success).toBe(false);
+      expect(staleCreateRetry.conflict).toMatchObject({
+        kind: 'idempotency_mismatch',
+        sourceSetId: setId,
+        idempotencyKey: payload.idempotencyKey,
+      });
+      expect((await api.listSourceSets()).sourceSets).toHaveLength(1);
+      expect((await api.listSourceSets()).sourceSets[0]).toMatchObject({
+        revision: '2',
+        sourceRefs: updatePayload.sourceRefs,
+      });
+      recordCatalogEvidence('missing-index', { retry, updateRetry, staleCreateRetry });
+    });
+
+    it('does not treat a corrupt idempotency store as empty when an old create is retried', async () => {
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const originalRefs = [{ id: 'manuals/install.md', path: 'manuals/install.md', kind: 'wiki' as const }];
+      const createPayload = {
+        title: 'Release Manuals',
+        sourceRefs: originalRefs,
+        idempotencyKey: 'op-corrupt-store-create',
+        metadata: { workspaceId },
+      };
+      const created = await api.saveSourceSet(createPayload);
+      expect(created.success).toBe(true);
+
+      const updated = await api.saveSourceSet({
+        id: created.sourceSet!.id,
+        title: 'Release Manuals',
+        sourceRefs: [...originalRefs, { id: 'manuals/upgrade.md', path: 'manuals/upgrade.md', kind: 'wiki' as const }],
+        expectedRevision: '1',
+        idempotencyKey: 'op-corrupt-store-update',
+        metadata: { workspaceId },
+      });
+      expect(updated.success).toBe(true);
+
+      writeFileSync(join(root, 'knowledge', 'source-set-idempotency.json'), JSON.stringify({
+        schemaVersion: 1,
+        entries: { invalid: { idempotencyKey: createPayload.idempotencyKey } },
+      }), 'utf8');
+      await expect(api.saveSourceSet(createPayload)).rejects.toThrow();
+
+      const latest = (await api.listSourceSets()).sourceSets.find((item) => item.id === created.sourceSet!.id);
+      expect(latest?.revision).toBe('2');
+      expect(latest?.sourceRefs.map((ref) => ref.id)).toEqual([
+        'manuals/install.md',
+        'manuals/upgrade.md',
+      ]);
+      expect(latest?.lastOperation).toBeUndefined();
+      expect(JSON.parse(readFileSync(join(root, 'knowledge', 'source-sets', `${created.sourceSet!.id}.json`), 'utf8')).lastOperation.idempotencyKey).toBe('op-corrupt-store-update');
+      recordCatalogEvidence('corrupt-index', { created, updated, latest, malformedIndexRejected: true });
+    });
+
+    it('allows at most one concurrent update per expectedRevision, reports member diff, and allows resubmission', async () => {
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const refA = { id: 'manuals/a.md', path: 'manuals/a.md', kind: 'wiki' as const, label: 'Manual A' };
+      const refB = { id: 'manuals/b.md', path: 'manuals/b.md', kind: 'wiki' as const, label: 'Manual B' };
+      const refC = { id: 'manuals/c.md', path: 'manuals/c.md', kind: 'wiki' as const, label: 'Manual C' };
+      const refD = { id: 'manuals/d.md', path: 'manuals/d.md', kind: 'wiki' as const, label: 'Manual D' };
+
+      const created = await api.saveSourceSet({
+        title: 'Ops Manuals',
+        sourceRefs: [refA, refB, refC],
+        idempotencyKey: 'op-concurrent-create',
+        metadata: { workspaceId },
+      });
+      expect(created.success).toBe(true);
+      const setId = created.sourceSet!.id;
+      expect(created.sourceSet!.revision).toBe('1');
+
+      const grant = await api.createDelegation({
+        principalId: 'agent:knowledge',
+        workspaceId,
+        objectId: setId,
+        action: 'source-set.update',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      expect(grant.success).toBe(true);
+
+      // Two concurrent writers targeting expectedRevision '1'
+      const [firstAttempt, secondAttempt] = await Promise.all([
+        api.saveSourceSet({
+          id: setId,
+          title: 'Ops Manuals',
+          sourceRefs: [refB, refA, refC],
+          expectedRevision: '1',
+          idempotencyKey: 'op-update-writer-1',
+          delegationId: grant.delegation!.id,
+          principalId: 'agent:knowledge',
+          metadata: { workspaceId },
+        }),
+        api.saveSourceSet({
+          id: setId,
+          title: 'Ops Manuals',
+          sourceRefs: [refA, refC, refD],
+          expectedRevision: '1',
+          idempotencyKey: 'op-update-writer-2',
+          delegationId: grant.delegation!.id,
+          principalId: 'agent:knowledge',
+          metadata: { workspaceId },
+        }),
+      ]);
+
+      const results = [firstAttempt, secondAttempt];
+      const winner = results.find((res) => res.success);
+      const loser = results.find((res) => !res.success);
+      expect(winner).toBeDefined();
+      expect(loser).toBeDefined();
+      expect(winner!.sourceSet?.revision).toBe('2');
+      expect(winner!.receipt).toMatchObject({
+        status: 'updated',
+        replayed: false,
+        previousRevision: '1',
+        revision: '2',
+      });
+
+      expect(loser!.error).toBe('source_set_revision_conflict');
+      expect(loser!.conflict).toMatchObject({
+        kind: 'revision_conflict',
+        sourceSetId: setId,
+        expectedRevision: '1',
+        currentRevision: '2',
+      });
+      expect(loser!.conflict?.currentSourceSet?.id).toBe(setId);
+      expect(loser!.conflict?.currentSourceSet?.revision).toBe('2');
+      expect(loser!.conflict?.diff).toBeDefined();
+      expect(loser!.conflict?.diff?.previousOrder).toEqual(winner!.sourceSet!.sourceRefs.map((ref) => ref.id));
+
+      // Retrying the winning update with its original expectedRevision & idempotencyKey replays cleanly
+      const winnerReplay = await api.saveSourceSet({
+        id: setId,
+        title: 'Ops Manuals',
+        sourceRefs: winner!.sourceSet!.sourceRefs,
+        expectedRevision: '1',
+        idempotencyKey: winner!.receipt!.idempotencyKey,
+        delegationId: grant.delegation!.id,
+        principalId: 'agent:knowledge',
+        metadata: { workspaceId },
+      });
+      expect(winnerReplay.success).toBe(true);
+      expect(winnerReplay.receipt?.replayed).toBe(true);
+      expect(winnerReplay.sourceSet?.revision).toBe('2');
+
+      // Loser inspects diff and resubmits against latest revision '2'
+      const resubmitted = await api.saveSourceSet({
+        id: setId,
+        title: 'Ops Manuals',
+        sourceRefs: [refB, refA, refD],
+        expectedRevision: loser!.conflict!.currentRevision,
+        idempotencyKey: 'op-update-writer-2-resubmit',
+        delegationId: grant.delegation!.id,
+        principalId: 'agent:knowledge',
+        metadata: { workspaceId },
+      });
+      expect(resubmitted.success).toBe(true);
+      expect(resubmitted.sourceSet?.revision).toBe('3');
+      expect(resubmitted.sourceSet?.sourceRefs.map((ref) => ref.id)).toEqual([refB.id, refA.id, refD.id]);
+      expect(resubmitted.receipt?.memberDiff.removed.map((ref) => ref.id)).toContain(refC.id);
+      recordCatalogEvidence('concurrency', { created, firstAttempt, secondAttempt, winnerReplay, resubmitted });
+    });
+
+    it('removes only references without altering underlying sources and preserves legacy Source Set read compatibility', async () => {
+      const { createKnowledgeApi } = await import('@electron/services/knowledge-api');
+      const { getActiveWorkspaceProfile } = await import('@electron/services/workspaces-api');
+      const workspaceId = (await getActiveWorkspaceProfile())!.id;
+      const manualContent = '# Rollback Manual\nKeep verified build artifacts for 30 days.\n';
+      const manualPath = 'manuals/rollback.md';
+      const manualDigest = createHash('sha256').update(manualContent).digest('hex');
+      const gatewayRpc = vi.fn(async (method: string, params?: Record<string, unknown>) => {
+        if (method === 'sessions.describe') {
+          return { session: { key: params?.key, sessionId: 'k08-ref-only-session', status: 'active' } };
+        }
+        if (method === 'wiki.get') {
+          const lookup = String(params?.lookup ?? '');
+          if (lookup === manualPath || lookup === 'manuals/install.md') {
+            const content = lookup === manualPath ? manualContent : '# Install Manual\nUse pnpm install.\n';
+            return {
+              title: lookup === manualPath ? 'Rollback Manual' : 'Install Manual',
+              pagePath: lookup,
+              content,
+              updatedAt: '2026-11-30T00:00:00.000Z',
+              revision: '7',
+              ...(params?.readIdentity ? { ownerSnapshot: catalogOwnerSnapshot(lookup, content, '7', params) } : {}),
+            };
+          }
+        }
+        return {};
+      });
+      const api = createKnowledgeApi({ gatewayManager: { rpc: gatewayRpc } as never });
+
+      const saved = await api.saveSourceSet({
+        title: 'Ref-only test',
+        sourceRefs: [
+          { id: 'manuals/install.md', path: 'manuals/install.md', kind: 'wiki', label: 'Install Manual', revision: '7' },
+          { id: manualPath, path: manualPath, kind: 'wiki', label: 'Rollback Manual', revision: '7', contentDigest: `sha256:${manualDigest}` },
+        ],
+        idempotencyKey: 'op-ref-only-create',
+        metadata: { workspaceId },
+      });
+      expect(saved.success).toBe(true);
+      const setId = saved.sourceSet!.id;
+
+      // Remove Rollback Manual from the Source Set
+      const removed = await api.saveSourceSet({
+        id: setId,
+        title: 'Ref-only test',
+        sourceRefs: [
+          { id: 'manuals/install.md', path: 'manuals/install.md', kind: 'wiki', label: 'Install Manual', revision: '7' },
+        ],
+        expectedRevision: saved.sourceSet!.revision,
+        idempotencyKey: 'op-ref-only-remove',
+        metadata: { workspaceId },
+      });
+      expect(removed.success).toBe(true);
+      expect(removed.sourceSet?.sourceRefs.map((ref) => ref.id)).toEqual(['manuals/install.md']);
+      expect(removed.receipt?.memberDiff.removed.map((ref) => ref.id)).toEqual([manualPath]);
+
+      // Underlying Rollback Manual was never deleted or mutated and remains readable in its authorized scope
+      expect(gatewayRpc).not.toHaveBeenCalledWith('wiki.apply', expect.anything(), expect.anything());
+      const directRead = await api.get({ lookup: manualPath });
+      expect(directRead.success).toBe(true);
+      expect(createHash('sha256').update(String(directRead.content ?? '')).digest('hex')).toBe(manualDigest);
+
+      // Legacy Source Set JSON on disk without revision/contentDigest/top-level workspaceId stays readable and owner-checked
+      const legacyDir = join(root, 'knowledge', 'source-sets');
+      mkdirSync(legacyDir, { recursive: true });
+      const legacyId = 'ks_legacy_compat_k08';
+      writeFileSync(join(legacyDir, `${legacyId}.json`), JSON.stringify({
+        id: legacyId,
+        title: 'Legacy Saved Set',
+        sourceRefs: [{ id: manualPath, path: manualPath, kind: 'wiki', label: 'Rollback Manual' }],
+        createdAt: '2026-10-01T00:00:00.000Z',
+        updatedAt: '2026-10-01T00:00:00.000Z',
+        metadata: { workspaceId },
+      }), 'utf8');
+
+      const listed = await api.listSourceSets();
+      const legacySet = listed.sourceSets.find((item) => item.id === legacyId);
+      expect(legacySet).toBeDefined();
+      expect(legacySet?.workspaceId).toBe(workspaceId);
+      expect(legacySet?.revision).toBe('1');
+      expect(legacySet?.contentDigest).toMatch(/^sha256:[a-f0-9]{64}$/u);
+
+      // Delegated update to undelegated legacy set must fail closed
+      const otherGrant = await api.createDelegation({
+        principalId: 'agent:knowledge',
+        workspaceId,
+        objectId: setId,
+        action: 'source-set.update',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      const undelegated = await api.saveSourceSet({
+        id: legacyId,
+        title: 'Hijacked Legacy Set',
+        sourceRefs: [{ id: manualPath, path: manualPath, kind: 'wiki' }],
+        expectedRevision: '1',
+        delegationId: otherGrant.delegation!.id,
+        principalId: 'agent:knowledge',
+      });
+      expect(undelegated.success).toBe(false);
+      expect(undelegated.error).toContain('delegation_object_mismatch');
+      recordCatalogEvidence('reference-retention', { saved, removed, directRead, manualDigest, legacySet, undelegated });
     });
   });
 

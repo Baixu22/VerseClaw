@@ -215,7 +215,10 @@ const labels: Record<string, string> = {
   'sourceSet.defaultTitle': 'Untitled Source Set',
   'sourceSet.addResult': 'Add to Source Set',
   'sourceSet.saved': 'Source Set saved',
+  'sourceSet.receiptReplayed': 'Replayed v{{revision}}',
   'sourceSet.answerBoundary': 'Answers prioritize selected sources; durable writes still require review.',
+  'sourceSet.conflictTitleChanged': 'Title changed from "{{previous}}" to "{{next}}"',
+  'sourceSet.conflictReordered': 'Member order changed from {{previous}} to {{next}}',
   'studio.title': 'Studio Assistant',
   'studio.summary': 'Summary',
   'studio.faq': 'FAQ',
@@ -1219,6 +1222,7 @@ describe('Knowledge page', () => {
   });
 
   it('builds a Source Set from search results and creates Studio artifact drafts without applying', async () => {
+    hostApiMock.saveSourceSet.mockRejectedValueOnce(new Error('Create reply lost'));
     renderKnowledge();
 
     await screen.findByTestId('knowledge-page');
@@ -1242,9 +1246,15 @@ describe('Knowledge page', () => {
     await waitFor(() => expect(screen.getByTestId('knowledge-source-set-save')).not.toBeDisabled());
     await new Promise((resolve) => setTimeout(resolve, 0));
     fireEvent.click(screen.getByTestId('knowledge-source-set-save'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-error')).toHaveTextContent('Create reply lost'));
+    fireEvent.click(screen.getByTestId('knowledge-source-set-add-result'));
+    fireEvent.click(screen.getByTestId('knowledge-source-set-save'));
+    expect(hostApiMock.saveSourceSet).toHaveBeenNthCalledWith(2, hostApiMock.saveSourceSet.mock.calls[0][0]);
+    await waitFor(() => expect(screen.getByTestId('knowledge-studio-artifact-decision-memo')).not.toBeDisabled());
 
     await waitFor(() => expect(hostApiMock.saveSourceSet).toHaveBeenCalledWith({
       title: 'Decision sources',
+      idempotencyKey: expect.any(String),
       sourceRefs: [{ id: 'notes/decision.md', kind: 'wiki', path: 'notes/decision.md', label: 'Decision' }],
     }));
 
@@ -1733,5 +1743,153 @@ describe('Knowledge page', () => {
     expect(screen.getByTestId('knowledge-runtime-retrieve-result')).toHaveTextContent('Review before durable knowledge writes');
     expect(screen.getByTestId('knowledge-runtime-injection')).toHaveTextContent('Runtime Lessons');
     expect(hostApiMock.recordExperienceExposure).toHaveBeenCalledWith({ requestId: 'ui-receipt', principleIds: ['principle-runtime-1'] });
+  });
+
+  it('shows delegated actions when the Source Set list cannot read the active workspace', async () => {
+    hostApiMock.listSourceSets.mockRejectedValueOnce(new Error('Source Set workspace unavailable'));
+    hostApiMock.delegationToolEffects.mockResolvedValue({
+      success: true,
+      toolEffects: [{
+        action: 'source-set.create', hostRoute: 'knowledge.saveSourceSet', effect: 'knowledge-write',
+        requiresDelegation: false, delegatable: true, sideEffects: ['source-set-record'],
+      }],
+    });
+    renderKnowledge();
+    await waitFor(() => expect(screen.getByTestId('knowledge-error')).toHaveTextContent('Source Set workspace unavailable'));
+    fireEvent.pointerDown(screen.getByTestId('knowledge-more-actions'));
+    fireEvent.click(await screen.findByTestId('knowledge-tab-governance'));
+    expect(await screen.findByTestId('knowledge-delegation-action-source-set.create')).toBeInTheDocument();
+  });
+
+  it('previews Source Set reorder/removal and replays a lost receipt when resubmitting a conflict', async () => {
+    const initialSet = {
+      id: 'ks-manuals',
+      title: 'Release Manuals',
+      workspaceId: 'ws-1',
+      revision: '1',
+      contentDigest: 'sha256:1111111111111111111111111111111111111111111111111111111111111111',
+      sourceRefs: [
+        { id: 'manuals/install.md', path: 'manuals/install.md', kind: 'wiki' as const, label: 'Install Manual' },
+        { id: 'manuals/upgrade.md', path: 'manuals/upgrade.md', kind: 'wiki' as const, label: 'Upgrade Manual' },
+        { id: 'manuals/rollback.md', path: 'manuals/rollback.md', kind: 'wiki' as const, label: 'Rollback Manual' },
+      ],
+      createdAt: '2026-11-30T00:00:00.000Z',
+      updatedAt: '2026-11-30T00:00:00.000Z',
+    };
+    const latestServerSet = {
+      ...initialSet,
+      title: 'Release Manuals v2',
+      revision: '2',
+      contentDigest: 'sha256:2222222222222222222222222222222222222222222222222222222222222222',
+      sourceRefs: [
+        initialSet.sourceRefs[0],
+        initialSet.sourceRefs[1],
+        initialSet.sourceRefs[2],
+        { id: 'manuals/security.md', path: 'manuals/security.md', kind: 'wiki' as const, label: 'Security Manual' },
+      ],
+    };
+    hostApiMock.listSourceSets.mockResolvedValue({ success: true, sourceSets: [initialSet] });
+    hostApiMock.saveSourceSet
+      .mockResolvedValueOnce({
+        success: false,
+        error: 'source_set_revision_conflict',
+        conflict: {
+          kind: 'revision_conflict',
+          sourceSetId: 'ks-manuals',
+          expectedRevision: '1',
+          currentRevision: '2',
+          currentSourceSet: latestServerSet,
+          diff: {
+            added: [],
+            removed: [
+              initialSet.sourceRefs[2],
+              { id: 'manuals/security.md', path: 'manuals/security.md', kind: 'wiki' as const, label: 'Security Manual' },
+            ],
+            reordered: true,
+            titleChanged: true,
+            previousTitle: 'Release Manuals v2',
+            nextTitle: 'Release Manuals',
+            previousOrder: latestServerSet.sourceRefs.map((ref) => ref.id),
+            nextOrder: ['manuals/upgrade.md', 'manuals/install.md'],
+          },
+        },
+      })
+      .mockRejectedValueOnce(new Error('Save response lost'))
+      .mockImplementationOnce(async (payload) => ({
+        success: true,
+        sourceSet: {
+          ...initialSet,
+          revision: '3',
+          contentDigest: 'sha256:3333333333333333333333333333333333333333333333333333333333333333',
+          sourceRefs: [initialSet.sourceRefs[1], initialSet.sourceRefs[0]],
+        },
+        receipt: {
+          status: 'replayed',
+          replayed: true,
+          sourceSetId: 'ks-manuals',
+          workspaceId: 'ws-1',
+          idempotencyKey: payload.idempotencyKey,
+          previousRevision: '2',
+          revision: '3',
+          contentDigest: 'sha256:3333333333333333333333333333333333333333333333333333333333333333',
+          savedAt: '2026-11-30T00:01:00.000Z',
+          memberDiff: {
+            added: [],
+            removed: [initialSet.sourceRefs[2]],
+            reordered: true,
+            titleChanged: false,
+            previousTitle: 'Release Manuals',
+            nextTitle: 'Release Manuals',
+            previousOrder: latestServerSet.sourceRefs.map((ref) => ref.id),
+            nextOrder: ['manuals/upgrade.md', 'manuals/install.md'],
+          },
+          underlyingSources: [
+            { id: 'manuals/upgrade.md', path: 'manuals/upgrade.md', kind: 'wiki', label: 'Upgrade Manual', referenceOnly: true },
+            { id: 'manuals/install.md', path: 'manuals/install.md', kind: 'wiki', label: 'Install Manual', referenceOnly: true },
+          ],
+        },
+      }));
+
+    renderKnowledge();
+    await waitFor(() => expect(hostApiMock.listSourceSets).toHaveBeenCalled());
+
+    fireEvent.click(screen.getByTestId('knowledge-source-tools'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-utility-sheet')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('knowledge-source-set-saved')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('knowledge-source-set-saved'));
+    expect(screen.getByTestId('knowledge-source-set-revision')).toBeInTheDocument();
+
+    // Move second item up and remove third item
+    fireEvent.click(screen.getAllByTestId('knowledge-source-set-move-up')[1]);
+    fireEvent.click(screen.getAllByTestId('knowledge-source-set-remove')[2]);
+    expect(screen.getByTestId('knowledge-source-set-preview')).toBeInTheDocument();
+
+    // First save hits revision conflict and displays diff + recovery buttons
+    fireEvent.click(screen.getByTestId('knowledge-source-set-save'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-source-set-conflict')).toBeInTheDocument());
+    const conflictDiff = screen.getByTestId('knowledge-source-set-conflict-diff');
+    expect(conflictDiff).toHaveTextContent('Title changed from "Release Manuals v2" to "Release Manuals"');
+    expect(conflictDiff).toHaveTextContent('Member order changed from manuals/install.md → manuals/upgrade.md → manuals/rollback.md → manuals/security.md to manuals/upgrade.md → manuals/install.md');
+    expect(hostApiMock.saveSourceSet).toHaveBeenNthCalledWith(1, expect.objectContaining({
+      id: 'ks-manuals',
+      expectedRevision: '1',
+      sourceRefs: [initialSet.sourceRefs[1], initialSet.sourceRefs[0]],
+    }));
+
+    fireEvent.click(screen.getByTestId('knowledge-source-set-conflict-resubmit'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-error')).toHaveTextContent('Save response lost'));
+    expect(hostApiMock.saveSourceSet).toHaveBeenNthCalledWith(2, expect.objectContaining({
+      id: 'ks-manuals',
+      expectedRevision: '2',
+      sourceRefs: [initialSet.sourceRefs[1], initialSet.sourceRefs[0]],
+      idempotencyKey: expect.stringMatching(/^ksop_/u),
+    }));
+    const [[staleRequest], [resubmission]] = hostApiMock.saveSourceSet.mock.calls;
+    expect(resubmission.idempotencyKey).not.toBe(staleRequest.idempotencyKey);
+
+    fireEvent.click(screen.getByTestId('knowledge-source-set-conflict-resubmit'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-source-set-receipt')).toHaveTextContent('Replayed v3'));
+    expect(hostApiMock.saveSourceSet).toHaveBeenNthCalledWith(3, resubmission);
+    expect(screen.queryByTestId('knowledge-source-set-conflict')).not.toBeInTheDocument();
   });
 });

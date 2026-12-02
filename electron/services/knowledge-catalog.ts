@@ -98,6 +98,12 @@ export function createKnowledgeCatalog(options: {
     assertCurrent: scope => options.assertCurrent(scope.read),
   });
   return {
+    async admit(record: CatalogRecord, scope: KnowledgeReadScope): Promise<boolean> {
+      await options.assertCurrent(scope);
+      const refs = await admittedRefs(record, scope);
+      await options.assertCurrent(scope);
+      return refs !== null;
+    },
     async list(payload: KnowledgeCatalogPayload, scope: KnowledgeReadScope) {
       if (!['documents', 'source-sets', 'inbox', 'drafts'].includes(payload.kind)) throw Error('Invalid catalog kind');
       const page = payload.kind === 'documents' ? await options.documents(payload, scope)

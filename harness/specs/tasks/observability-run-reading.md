@@ -1,4 +1,5 @@
 ---
+lifecycleStatus: active
 id: observability-run-reading
 title: Read run steps in the Observability workbench
 scenario: windows-ui-v2

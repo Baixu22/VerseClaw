@@ -528,3 +528,13 @@ Knowledge Bot 是 Knowledge 页的浮动对话入口：
 - `docs/dev/adr/2026-08-17-knowledge-system-unification-authority.md`
 
 延伸阅读：[产品语义](../clawx-product-semantics.md)、[运行时控制平面](../dev/runtime-control-planes.md)、[默认配置矩阵](../dev/default-config-matrix.md)。
+
+Source Set 编目与并发更新契约：
+
+- 遇到版本冲突后，可查看成员差异并在最新版本上重新提交。如果保存回执未送达，保持标题和成员不变，再点一次重新提交即可取回已保存版本的回执。
+- 当前工作区的来源集清单读取失败时，知识库会清空清单并显示读取错误。已成功读取的委托动作和审阅队列仍可查看。
+- `knowledge.saveSourceSet` 为集合保存工作区归属 `workspaceId`、单调版本 `revision`、内容摘要 `contentDigest` 与最近幂等标识 `lastIdempotencyKey`，仅修改成员引用顺序与清单，不改动底层知识源文件。
+- 携带相同 `idempotencyKey` 与相同规范化内容重试时返回 `receipt.status = "replayed"` 与同一集合，不重复新建集合；相同 `idempotencyKey` 但内容不同返回 `source_set_idempotency_conflict`（`conflict.kind = "idempotency_mismatch"`）。
+- 携带 `expectedRevision` 并发更新同一版本时最多一次成功，后来者收到 `source_set_revision_conflict`（`conflict.kind = "revision_conflict"`），包含最新 `currentSourceSet` 与结构化成员差异（`added`、`removed`、`reordered`、`titleChanged`），可查看差异并基于最新版本号重新提交。
+- 带 `idempotencyKey` 的更新必须提供 `expectedRevision`；收据索引缺失时，旧更新仍受版本核验保护。重放与冲突返回复用目录 owner 读取准入，集合、当前成员与收据中的历史移出成员均须获准。受托创建记录 `createdByPrincipalId`，同名创建委托不能通过重试键读取其他创建者的集合；受托成员编辑不能修改 owner 元数据。
+- 无 `revision`/`contentDigest`/`workspaceId` 的旧集合保持可读并延续原有 owner 权限核验；委托写入与重放均在写锁内复验主体、对象、动作、工作区与有效期。
