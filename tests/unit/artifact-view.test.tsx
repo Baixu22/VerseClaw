@@ -1,8 +1,28 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import type { Dispatch, SetStateAction } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArtifactView } from '@/components/file-preview/ArtifactView';
 
-const mocks = vi.hoisted(() => ({ rpc: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  trackLateStateUpdates: false,
+  lateStateUpdates: 0,
+}));
+
+vi.mock('react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('react')>();
+  return {
+    ...actual,
+    useState: <S,>(initial: S): [S, Dispatch<SetStateAction<S>>] => {
+      const [value, setValue] = actual.useState<S>(initial);
+      const trackedSetValue: Dispatch<SetStateAction<S>> = (action) => {
+        if (mocks.trackLateStateUpdates) mocks.lateStateUpdates += 1;
+        setValue(action);
+      };
+      return [value, trackedSetValue];
+    },
+  };
+});
 
 vi.mock('@/lib/host-api', () => ({
   hostApi: {
@@ -62,6 +82,8 @@ function managedHistory(artifactId: string, path: string) {
 describe('ArtifactView managed artifacts', () => {
   beforeEach(() => {
     mocks.rpc.mockReset();
+    mocks.trackLateStateUpdates = false;
+    mocks.lateStateUpdates = 0;
   });
 
   it('hides the optional section when the VerseConf RPC is not registered', async () => {
@@ -213,5 +235,44 @@ describe('ArtifactView managed artifacts', () => {
       await historyB.promise;
     });
     expect(await screen.findByText(/B\.xlsx/)).toBeInTheDocument();
+  });
+
+  it('ignores pending list responses after unmount', async () => {
+    const response = deferred<{ artifacts: ReturnType<typeof managedArtifact>[] }>();
+    mocks.rpc.mockReturnValue(response.promise);
+
+    const view = render(<ArtifactView {...props} workspaceRoot="/workspace" />);
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+    view.unmount();
+
+    mocks.trackLateStateUpdates = true;
+    await act(async () => {
+      response.resolve({ artifacts: [managedArtifact('late-list')] });
+      await response.promise;
+    });
+    mocks.trackLateStateUpdates = false;
+
+    expect(mocks.lateStateUpdates).toBe(0);
+  });
+
+  it('ignores pending history responses after unmount', async () => {
+    const response = deferred<ReturnType<typeof managedHistory>>();
+    mocks.rpc
+      .mockResolvedValueOnce({ artifacts: [managedArtifact('pending-history')] })
+      .mockReturnValueOnce(response.promise);
+
+    const view = render(<ArtifactView {...props} workspaceRoot="/workspace" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'pending-history' }));
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledTimes(2));
+    view.unmount();
+
+    mocks.trackLateStateUpdates = true;
+    await act(async () => {
+      response.resolve(managedHistory('pending-history', '/workspace/late.xlsx'));
+      await response.promise;
+    });
+    mocks.trackLateStateUpdates = false;
+
+    expect(mocks.lateStateUpdates).toBe(0);
   });
 });
