@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import type { LongTaskControlStatus } from '@shared/types/long-task-control';
 import type { SessionCompactionStatus } from '@shared/host-api/contract';
-import { SettingsButton, SettingsRow, SettingsSection, SettingsSelect, SettingsSwitch } from '@/components/settings/primitives';
+import { SettingsButton, SettingsRow, SettingsSection, SettingsSegmented, SettingsSelect, SettingsSwitch } from '@/components/settings/primitives';
 import { Collapsible } from '@/components/ui/collapsible';
 import { hostApi } from '@/lib/host-api';
 import { useChatStore } from '@/stores/chat';
@@ -121,6 +121,22 @@ export function RecoverySettingsSection() {
             onClick={() => { settings.setSessionActivityAutoExpand('attention'); settings.setRunActivityKeepExpandedOnComplete(false); }}>
             {t(settings.sessionActivityAutoExpand === 'attention' && !settings.runActivityKeepExpandedOnComplete ? 'settings:recovery.quiet.active' : 'settings:recovery.quiet.apply')}
           </SettingsButton>} />
+        <SettingsRow
+          title={t('settings:appearance.runningSendMode.title')}
+          description={t('settings:appearance.runningSendMode.description')}
+          control={(
+            <SettingsSegmented
+              ariaLabel={t('settings:appearance.runningSendMode.title')}
+              value={settings.chatRunningSendMode}
+              testId="settings-recovery-running-send-mode"
+              onChange={settings.setChatRunningSendMode}
+              options={[
+                { value: 'guide', label: t('settings:appearance.runningSendMode.guide'), testId: 'settings-recovery-running-send-guide' },
+                { value: 'queue', label: t('settings:appearance.runningSendMode.queue'), testId: 'settings-recovery-running-send-queue' },
+              ]}
+            />
+          )}
+        />
         <SettingsRow
           title={t('settings:recovery.enabled.title')}
           description={t('settings:recovery.enabled.description')}

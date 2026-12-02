@@ -41,8 +41,17 @@ const { agentsState, chatState, gatewayState, providersState, mcpState, artifact
     streamingText: '',
     streamingMessage: null as unknown,
     streamingTools: [] as Array<Record<string, unknown>>,
+    sending: false,
     pendingFinal: false,
     pendingMessages: [] as Array<Record<string, unknown>>,
+    removePendingMessage: vi.fn((id: string) => {
+      chatState.pendingMessages = chatState.pendingMessages.filter((item) => item.id !== id);
+    }),
+    retryPendingMessage: vi.fn(),
+    interruptAndSendPendingMessage: vi.fn(async (id: string) => {
+      chatState.pendingMessages = chatState.pendingMessages.filter((item) => item.id !== id);
+      return true;
+    }),
     switchSession: vi.fn(async () => undefined),
     renameSession: vi.fn(async () => undefined),
     archiveSession: vi.fn(async () => undefined),
@@ -79,6 +88,7 @@ const { agentsState, chatState, gatewayState, providersState, mcpState, artifact
   },
   settingsState: {
     uiDepthMode: 'basic' as 'basic' | 'advanced',
+    chatRunningSendMode: 'guide' as 'guide' | 'queue',
     lastChatModelRef: null as string | null,
     rememberChatModel: vi.fn(),
   },
@@ -827,6 +837,7 @@ vi.mock('react-i18next', async (importOriginal) => {
     ...actual,
     useTranslation: () => ({
       t: translate,
+      i18n: { language: 'en' },
     }),
   };
 });
@@ -893,6 +904,7 @@ function openKnowledgeMenuFromActions() {
 describe('ChatInput draft persistence', () => {
   beforeEach(() => {
     settingsState.uiDepthMode = 'basic';
+    settingsState.chatRunningSendMode = 'guide';
     agentsState.agents = [];
     chatState.currentAgentId = 'main';
     gatewayState.status = { state: 'running', port: 18789 };
@@ -1747,14 +1759,10 @@ describe('ChatInput slash commands', () => {
     await waitFor(() => expect(sonnerToast.message).toHaveBeenCalledWith(reason));
     expect(onHandoffSession).not.toHaveBeenCalled();
 
+    // Handoff is no longer duplicated inside the composer "+" menu.
     openComposerActionMenu();
-    fireEvent.click(screen.getByTestId('chat-composer-action-more'));
-    const action = screen.getByTestId('chat-composer-action-handoff');
-    expect(action).toBeDisabled();
-    expect(action).toHaveAttribute('title', reason);
-    expect(action).toHaveTextContent(reason);
-    fireEvent.click(action);
-    expect(onHandoffSession).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('chat-composer-action-more')).toBeNull();
+    expect(screen.queryByTestId('chat-composer-action-handoff')).toBeNull();
   });
 });
 
@@ -1961,6 +1969,7 @@ describe('ChatInput capability action preflight', () => {
 
 describe('ChatInput slash session lifecycle commands', () => {
   beforeEach(() => {
+    settingsState.chatRunningSendMode = 'guide';
     chatState.currentAgentId = 'main';
     chatState.currentSessionKey = 'agent:main:main';
     chatState.sessions = [];
@@ -2277,50 +2286,152 @@ describe('ChatInput slash session lifecycle commands', () => {
     expect(sendGuidanceMock).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps long-task modes out of ordinary Chat and queues the running draft locally', async () => {
+
+  it('steers the active run immediately by default in ordinary Chat and switches to local queue when configured', async () => {
     const onSend = vi.fn();
-    renderChatInput(onSend, {
+    const view = renderChatInput(onSend, {
       sending: true,
-      draftValue: 'follow up after this run',
-      // Readable status without a /loop root: chat.send rejects every explicit inputMode.
+      draftValue: 'steer this active ordinary run',
       longTaskControlStatus: ORDINARY_CHAT_STATUS,
     });
 
     expect(screen.queryByTestId('chat-intervention-menu-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('chat-intervention-controls')).not.toBeInTheDocument();
     expect(screen.getByTestId('chat-composer-stop')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('data-running-send-mode', 'guide');
 
     fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true });
+
+    await waitFor(() => {
+      expect(onSend).toHaveBeenCalledWith(
+        'steer this active ordinary run',
+        expect.objectContaining({ knowledgeScope: 'none', inputMode: 'guide' }),
+      );
+    });
+
+    settingsState.chatRunningSendMode = 'queue';
+    onSend.mockClear();
+    view.rerender(
+      <TooltipProvider>
+        <ChatInput
+          onSend={onSend}
+          sending
+          draftValue="follow up after this run"
+          longTaskControlStatus={ORDINARY_CHAT_STATUS}
+        />
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('data-running-send-mode', 'queue');
+    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter' });
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith('follow up after this run', expect.objectContaining({ knowledgeScope: 'none' }));
     });
     expect(onSend.mock.calls[0]?.[1]).not.toHaveProperty('inputMode');
-    expect(sonnerToast.success).toHaveBeenCalledWith('composer.queueQueued');
+    expect(sonnerToast.success).not.toHaveBeenCalledWith('composer.queueQueued');
   });
 
-  it('sends revise-goal from the delivery menu of a /loop session', async () => {
+  it('unifies Mod+Shift+Enter with the configured running-send mode instead of splitting shortcuts', async () => {
     const onSend = vi.fn();
+    const onInterruptSend = vi.fn(async () => true);
     renderChatInput(onSend, {
       sending: true,
-      draftValue: 'the goal changed: ship only the core path',
-      longTaskControlStatus: LOOP_SESSION_STATUS,
+      draftValue: 'focus on core path during this run',
+      longTaskControlStatus: ORDINARY_CHAT_STATUS,
+      onInterruptSend,
     });
 
-    fireEvent.click(screen.getByTestId('chat-intervention-menu-trigger'));
-    fireEvent.click(await screen.findByTestId('chat-intervention-revise-goal'));
+    expect(screen.queryByTestId('chat-intervention-menu-trigger')).toBeNull();
+    expect(screen.queryByTestId('chat-intervention-revise-goal')).toBeNull();
+    expect(screen.queryByTestId('chat-intervention-interrupt')).toBeNull();
+    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true, shiftKey: true });
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith(
-        'the goal changed: ship only the core path',
-        expect.objectContaining({ inputMode: 'revise-goal' }),
+        'focus on core path during this run',
+        expect.objectContaining({ knowledgeScope: 'none', inputMode: 'guide' }),
       );
     });
+    expect(onInterruptSend).not.toHaveBeenCalled();
+  });
+
+  it('edits from the queue row and keeps only immediate-send and remove controls', async () => {
+    chatState.pendingMessages = [
+      { id: 'pm-1', text: 'First queued follow-up', targetAgentId: null, targetSessionKey: 'agent:main:main', opts: { workspaceId: null } },
+      { id: 'pm-2', text: 'Second queued follow-up', targetAgentId: null, targetSessionKey: 'agent:main:main', opts: { workspaceId: null } },
+      { id: 'pm-3', text: 'Third queued follow-up', targetAgentId: null, targetSessionKey: 'agent:main:main', opts: { workspaceId: null } },
+    ];
+    chatState.removePendingMessage.mockClear();
+    chatState.interruptAndSendPendingMessage.mockClear();
+
+    const view = renderChatInput(vi.fn(), { sending: true });
+
+    const queue = screen.getByTestId('chat-pending-queue');
+    expect(within(queue).getByTestId('chat-pending-messages-count')).toHaveTextContent('3');
+    const initialRows = within(queue).getAllByTestId('chat-pending-queue-item');
+    expect(initialRows).toHaveLength(2);
+    expect(initialRows[0]).toHaveAttribute('data-status', 'queued');
+    expect(initialRows[0]?.querySelector('.composer-pending-queue__index')).toHaveTextContent('1');
+    expect(initialRows[1]?.querySelector('.composer-pending-queue__index')).toHaveTextContent('2');
+    expect(within(initialRows[0]!).getByRole('status')).toHaveClass('sr-only');
+    expect(within(queue).getByText('First queued follow-up')).toBeVisible();
+    expect(within(queue).getByText('Second queued follow-up')).toBeVisible();
+    expect(within(queue).queryByText('Third queued follow-up')).toBeNull();
+    expect(within(queue).getAllByTestId('chat-pending-queue-edit')).toHaveLength(2);
+    expect(within(queue).getAllByTestId('chat-pending-queue-interrupt')).toHaveLength(2);
+    expect(within(queue).getAllByTestId('chat-pending-queue-remove')).toHaveLength(2);
+    expect(initialRows[0]!.querySelectorAll('button')).toHaveLength(3);
+
+    const toggleButton = screen.getByTestId('chat-pending-queue-toggle');
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggleButton);
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+    const expandedRows = within(queue).getAllByTestId('chat-pending-queue-item');
+    expect(expandedRows).toHaveLength(3);
+    expect(expandedRows[2]?.querySelector('.composer-pending-queue__index')).toHaveTextContent('3');
+
+    // Clicking the queued message loads it into the composer and removes it from the queue.
+    fireEvent.click(within(queue).getAllByTestId('chat-pending-queue-edit')[0]!);
+    expect(chatState.removePendingMessage).toHaveBeenCalledWith('pm-1');
+    expect(screen.getByTestId('chat-composer-input')).toHaveValue('First queued follow-up');
+
+    // After pm-1 is removed, remaining items are [pm-2, pm-3].
+    // Interrupt-and-send triggers store interrupt for pm-2.
+    fireEvent.click(within(queue).getAllByTestId('chat-pending-queue-interrupt')[0]!);
+    await waitFor(() => expect(chatState.interruptAndSendPendingMessage).toHaveBeenCalledWith('pm-2'));
+
+    // Remove drops the remaining item (pm-3) from the queue.
+    fireEvent.click(within(queue).getAllByTestId('chat-pending-queue-remove')[0]!);
+    expect(chatState.removePendingMessage).toHaveBeenCalledWith('pm-3');
+
+    chatState.pendingMessages = [];
+    view.unmount();
+  });
+
+  it('offers retry for failed and unconfirmed queue items', () => {
+    chatState.pendingMessages = [
+      { id: 'pm-failed', text: 'Rejected follow-up', targetAgentId: null, targetSessionKey: 'agent:main:main', status: 'failed', opts: { workspaceId: null } },
+      { id: 'pm-unknown', text: 'Unconfirmed follow-up', targetAgentId: null, targetSessionKey: 'agent:main:main', status: 'unknown', opts: { workspaceId: null } },
+    ];
+    chatState.retryPendingMessage.mockClear();
+    const view = renderChatInput(vi.fn(), { sending: false });
+    const queue = screen.getByTestId('chat-pending-queue');
+
+    expect(within(queue).getAllByTestId('chat-pending-queue-retry')).toHaveLength(2);
+    expect(within(queue).getByText('composer.queueBar.statusFailed')).toBeVisible();
+    expect(within(queue).getByText('composer.queueBar.statusUnknown')).toBeVisible();
+    fireEvent.click(within(queue).getAllByTestId('chat-pending-queue-retry')[0]!);
+    expect(chatState.retryPendingMessage).toHaveBeenCalledWith('pm-failed');
+
+    view.unmount();
+    chatState.pendingMessages = [];
   });
 });
 
 describe('ChatInput read-only context status', () => {
   beforeEach(() => {
+    settingsState.chatRunningSendMode = 'guide';
     agentsState.agents = [];
     chatState.currentAgentId = 'main';
     gatewayState.status = { state: 'running', port: 18789 };
@@ -2361,84 +2472,90 @@ describe('ChatInput read-only context status', () => {
     expect(screen.queryByText('2 hidden')).not.toBeInTheDocument();
   });
 
-  it('offers Stop beside Send while a draft is pending, and /loop delivery modes from one menu', async () => {
+  it('hides the composer context ring in an empty session and reveals it once the conversation has content', () => {
+    const view = renderChatInput(vi.fn(), {
+      hasConversationContent: false,
+      contextRange: {
+        sessionKey: 'agent:main:main',
+        maxTokens: 100000,
+        usedTokens: 24000,
+        status: 'bestEffort',
+      },
+    });
+    expect(screen.queryByTestId('chat-context-indicator')).toBeNull();
+
+    view.rerender(
+      <TooltipProvider>
+        <ChatInput
+          onSend={vi.fn()}
+          hasConversationContent
+          contextRange={{
+            sessionKey: 'agent:main:main',
+            maxTokens: 100000,
+            usedTokens: 24000,
+            status: 'bestEffort',
+          }}
+        />
+      </TooltipProvider>,
+    );
+    expect(screen.getByTestId('chat-context-indicator')).toBeInTheDocument();
+  });
+
+  it('offers Stop and Guide by default while a draft is pending, and switches to Queue when configured', async () => {
     const onSend = vi.fn();
     const onPauseSession = vi.fn();
     const view = renderChatInput(onSend, {
       sending: true,
-      draftValue: 'please keep the current validation evidence queued',
+      draftValue: 'please guide the current validation run',
       onPauseSession,
       longTaskControlStatus: LOOP_SESSION_STATUS,
     });
 
     expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('data-send-state', 'running-with-draft');
-    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', 'Queue');
-    // The modes live behind one trigger instead of a strip of icon buttons.
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', 'Guide');
     expect(screen.queryByTestId('chat-intervention-controls')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('chat-intervention-menu-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('chat-intervention-guide')).not.toBeInTheDocument();
-    expect(screen.getByTestId('chat-intervention-menu-trigger').textContent?.trim()).not.toBe('');
+    expect(screen.queryByTestId('chat-intervention-interrupt')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId('chat-composer-stop'));
     expect(onPauseSession).toHaveBeenCalledTimes(1);
     expect(onSend).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByTestId('chat-intervention-menu-trigger'));
-    expect(await screen.findByTestId('chat-intervention-controls')).toHaveAttribute('role', 'menu');
-    expect(screen.getAllByRole('menuitem')).toHaveLength(4);
-    fireEvent.click(screen.getByTestId('chat-intervention-queue'));
+    fireEvent.click(screen.getByTestId('chat-composer-send'));
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith(
-        'please keep the current validation evidence queued',
-        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest' }),
-      );
-      expect(onSend.mock.calls[0][1].inputMode).toBe('queue');
-    });
-
-    view.rerender(
-      <TooltipProvider>
-        <ChatInput
-          onSend={onSend}
-          sending
-          draftValue="please keep the current validation evidence"
-          onPauseSession={onPauseSession}
-          longTaskControlStatus={LOOP_SESSION_STATUS}
-        />
-      </TooltipProvider>,
-    );
-    fireEvent.click(screen.getByTestId('chat-intervention-menu-trigger'));
-    fireEvent.click(await screen.findByTestId('chat-intervention-guide'));
-
-    await waitFor(() => {
-      expect(onSend).toHaveBeenCalledWith(
-        'please keep the current validation evidence',
+        'please guide the current validation run',
         expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest', inputMode: 'guide' }),
       );
     });
 
+    settingsState.chatRunningSendMode = 'queue';
+    onSend.mockClear();
     view.rerender(
       <TooltipProvider>
         <ChatInput
           onSend={onSend}
           sending
-          draftValue="stop the active run now"
+          draftValue="please keep the current validation evidence queued"
           onPauseSession={onPauseSession}
           longTaskControlStatus={LOOP_SESSION_STATUS}
         />
       </TooltipProvider>,
     );
-    fireEvent.click(screen.getByTestId('chat-intervention-menu-trigger'));
-    fireEvent.click(await screen.findByTestId('chat-intervention-interrupt'));
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', 'Queue');
+    fireEvent.click(screen.getByTestId('chat-composer-send'));
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith(
-        'stop the active run now',
-        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest', inputMode: 'interrupt' }),
+        'please keep the current validation evidence queued',
+        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest', inputMode: 'queue' }),
       );
     });
   });
 
-  it('binds Mod+Enter to guide and Mod+Shift+Enter to interrupt, leaving Shift+Enter a newline', async () => {
+  it('binds Enter and Mod+Enter to the configured running-send mode while leaving Shift+Enter a newline', async () => {
     const onSend = vi.fn();
     const view = renderChatInput(onSend, {
       sending: true,
@@ -2456,18 +2573,20 @@ describe('ChatInput read-only context status', () => {
       expect(onSend).toHaveBeenLastCalledWith('first line', expect.objectContaining({ inputMode: 'guide' }));
     });
 
+    settingsState.chatRunningSendMode = 'queue';
     view.rerender(
       <TooltipProvider>
-        <ChatInput onSend={onSend} sending draftValue="drop that, do this instead" longTaskControlStatus={LOOP_SESSION_STATUS} />
+        <ChatInput onSend={onSend} sending draftValue="queue this next" longTaskControlStatus={LOOP_SESSION_STATUS} />
       </TooltipProvider>,
     );
-    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter' });
     await waitFor(() => {
-      expect(onSend).toHaveBeenLastCalledWith('drop that, do this instead', expect.objectContaining({ inputMode: 'interrupt' }));
+      expect(onSend).toHaveBeenLastCalledWith('queue this next', expect.objectContaining({ inputMode: 'queue' }));
     });
   });
 
-  it('queues the draft immediately when the running primary control is clicked', async () => {
+  it('dispatches the draft immediately when the running primary control is clicked', async () => {
+    settingsState.chatRunningSendMode = 'queue';
     const onSend = vi.fn();
     renderChatInput(onSend, {
       sending: true,
@@ -2482,7 +2601,7 @@ describe('ChatInput read-only context status', () => {
     // No double-click disambiguation window: the send is dispatched synchronously.
     expect(onSend).toHaveBeenCalledWith(
       'queue this follow-up after the run',
-        expect.not.objectContaining({ inputMode: expect.anything() }),
+      expect.not.objectContaining({ inputMode: expect.anything() }),
     );
   });
 
@@ -2773,6 +2892,7 @@ describe('ChatInput direct model selection', () => {
     settingsState.rememberChatModel.mockReset();
     chatState.currentAgentId = 'main';
     chatState.currentSessionKey = 'agent:main:model-a';
+    chatState.sending = false;
     chatState.sessions = [{ key: chatState.currentSessionKey, modelRefOverride: 'provider/old' }];
     chatState.messages = [];
     agentsState.agents = [{ id: 'main', name: 'Main', modelRef: 'provider/old', reasoningEffort: 'high' }];
@@ -2790,6 +2910,20 @@ describe('ChatInput direct model selection', () => {
     await waitFor(() => expect(hostApi.sessions.patchRuntimeModel).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(settingsState.rememberChatModel).toHaveBeenCalledTimes(1));
     expect(agentsState.updateAgentModel).not.toHaveBeenCalled();
+    expect(chatState.sessions[0].modelRefOverride).not.toBe('provider/old');
+  });
+
+  it('allows switching the session model during a run for the next message', async () => {
+    const { hostApi } = await import('@/lib/host-api');
+    chatState.sending = true;
+    renderChatInput();
+    const picker = screen.getByTestId('chat-model-picker-button');
+    expect(picker).toBeEnabled();
+
+    fireEvent.click(picker);
+    fireEvent.click(within(screen.getByTestId('chat-model-options')).getByRole('button'));
+    await waitFor(() => expect(hostApi.sessions.patchRuntimeModel).toHaveBeenCalledTimes(1));
+    expect(chatState.sending).toBe(true);
     expect(chatState.sessions[0].modelRefOverride).not.toBe('provider/old');
   });
 
@@ -2889,47 +3023,6 @@ describe('ChatInput agent targeting', () => {
     expect(textbox.className).not.toContain('text-transparent');
   });
 
-  it('lets the user select an agent target and sends it with the message', () => {
-    const onSend = vi.fn();
-    agentsState.agents = [
-      {
-        id: 'main',
-        name: 'Main',
-        isDefault: true,
-        modelDisplay: 'MiniMax',
-        inheritedModel: true,
-        workspace: '~/.openclaw/workspace',
-        agentDir: '~/.openclaw/agents/main/agent',
-        mainSessionKey: 'agent:main:main',
-        channelTypes: [],
-      },
-      {
-        id: 'research',
-        name: 'Research',
-        isDefault: false,
-        modelDisplay: 'Claude',
-        inheritedModel: false,
-        workspace: '~/.openclaw/workspace-research',
-        agentDir: '~/.openclaw/agents/research/agent',
-        mainSessionKey: 'agent:research:desk',
-        channelTypes: [],
-      },
-    ];
-
-    renderChatInput(onSend);
-
-    openComposerActionMenu();
-    fireEvent.click(screen.getByTestId('chat-composer-action-more'));
-    fireEvent.click(screen.getByLabelText('Choose agent'));
-    fireEvent.click(screen.getByText('Research'));
-
-    expect(screen.getByText('@Research')).toBeInTheDocument();
-
-    fireEvent.change(screen.getByRole('textbox'), { target: { value: 'Hello direct agent' } });
-    fireEvent.click(screen.getByLabelText('Send'));
-
-    expect(onSend).toHaveBeenCalledWith('Hello direct agent', expect.objectContaining({ targetAgentId: 'research', knowledgeScope: 'none', knowledgeMode: 'suggest' }));
-  });
 
   it('disables the input while gateway is running but not yet ready', () => {
     gatewayState.status = { state: 'running', port: 18789, gatewayReady: false } as never;
@@ -3019,7 +3112,9 @@ describe('ChatInput agent targeting', () => {
     });
 
     const trigger = screen.getByTestId('chat-composer-permission-mode');
-    expect(trigger).toHaveAttribute('aria-label', 'Permission mode: Full access');
+    expect(trigger).toHaveAttribute('aria-label', 'Permission mode');
+    expect(trigger).toHaveClass('codex-permission-trigger--warning');
+    expect(trigger.querySelector('.codex-permission-trigger__label')).toHaveClass('sr-only');
     expect(trigger).toBeEnabled();
 
     fireEvent.click(trigger);
@@ -3038,26 +3133,32 @@ describe('ChatInput agent targeting', () => {
     expect(screen.getByTestId('chat-composer-permission-mode')).toHaveTextContent('Read only');
   });
 
-  it('routes workspace folder and new session actions through the permission menu', async () => {
+  it('keeps the permission menu strictly scoped to permission modes without workspace/session/agent clutter', async () => {
     const onPickWorkspaceFolder = vi.fn();
     const onNewSession = vi.fn();
+    const onPermissionModeChange = vi.fn();
     renderChatInput(vi.fn(), {
       workspace: workspace(),
+      onPermissionModeChange,
       onPickWorkspaceFolder,
       onNewSession,
     });
 
     fireEvent.click(screen.getByTestId('chat-composer-permission-mode'));
-    fireEvent.click(await screen.findByTestId('chat-composer-pick-workspace'));
-    expect(onPickWorkspaceFolder).toHaveBeenCalledTimes(1);
+    expect(await screen.findByTestId('chat-composer-permission-option-readOnly')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-permission-option-plan')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-permission-option-acceptEdits')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-permission-option-fullAccess')).toBeInTheDocument();
+    expect(screen.queryByTestId('chat-composer-pick-workspace')).toBeNull();
+    expect(screen.queryByTestId('chat-composer-new-session')).toBeNull();
 
-    fireEvent.click(screen.getByTestId('chat-composer-permission-mode'));
-    fireEvent.click(await screen.findByTestId('chat-composer-new-session'));
-    expect(onNewSession).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByTestId('chat-composer-permission-option-plan'));
+    expect(onPermissionModeChange).toHaveBeenCalledWith('plan');
   });
 
   it('keeps @agent targeting separate from switching the workspace agent', async () => {
     const onSwitchAgent = vi.fn();
+    const onPermissionModeChange = vi.fn();
     agentsState.agents = [
       {
         id: 'main',
@@ -3085,14 +3186,14 @@ describe('ChatInput agent targeting', () => {
 
     renderChatInput(vi.fn(), {
       workspace: workspace(),
+      onPermissionModeChange,
       onSwitchAgent,
     });
 
     expect(screen.queryByTestId('chat-composer-agent')).toBeNull();
     fireEvent.click(screen.getByTestId('chat-composer-permission-mode'));
-    fireEvent.click(await screen.findByTestId('chat-composer-switch-agent-research'));
-
-    expect(onSwitchAgent).toHaveBeenCalledWith('research');
+    expect(screen.queryByTestId('chat-composer-switch-agent-research')).toBeNull();
+    expect(onSwitchAgent).not.toHaveBeenCalled();
   });
 
 
@@ -3157,7 +3258,7 @@ describe('ChatInput agent targeting', () => {
     expect(await screen.findByTestId('chat-composer-skill-option-create-skill')).toHaveTextContent('/create-skill');
   });
 
-  it('groups non-primary composer actions inside the add menu', async () => {
+  it('flattens the add menu into a single layer of per-message actions and opens skills via slash palette', async () => {
     agentsState.agents = [
       {
         id: 'main',
@@ -3168,17 +3269,6 @@ describe('ChatInput agent targeting', () => {
         workspace: '~/.openclaw/workspace',
         agentDir: '~/.openclaw/agents/main/agent',
         mainSessionKey: 'agent:main:main',
-        channelTypes: [],
-      },
-      {
-        id: 'research',
-        name: 'Research',
-        isDefault: false,
-        modelDisplay: 'Claude',
-        inheritedModel: false,
-        workspace: '~/.openclaw/workspace-research',
-        agentDir: '~/.openclaw/agents/research/agent',
-        mainSessionKey: 'agent:research:desk',
         channelTypes: [],
       },
     ];
@@ -3192,14 +3282,6 @@ describe('ChatInput agent targeting', () => {
           sourceLabel: 'Workspace',
           manifestPath: '/tmp/workspace/skill/create-skill/SKILL.md',
           baseDir: '/tmp/workspace/skill/create-skill',
-        },
-        {
-          name: 'officecli-docx',
-          description: 'Work with Word documents.',
-          source: 'openclaw',
-          sourceLabel: 'OpenClaw',
-          manifestPath: '/tmp/openclaw/skills/officecli-docx/SKILL.md',
-          baseDir: '/tmp/openclaw/skills/officecli-docx',
         },
       ],
     });
@@ -3212,100 +3294,20 @@ describe('ChatInput agent targeting', () => {
     });
 
     fireEvent.click(screen.getByTestId('chat-composer-actions'));
-    fireEvent.click(await screen.findByTestId('chat-composer-action-more'));
 
-    const menu = await screen.findByTestId('chat-composer-actions-menu');
-    expect(menu).toHaveAttribute('data-layout', 'compact-command-list');
-    expect(within(menu).getByTestId('chat-composer-action-group-context')).toHaveTextContent('Add context');
-    expect(within(menu).getByTestId('chat-composer-action-attach-files')).toHaveTextContent('Attach files');
-    expect(within(menu).getByTestId('chat-composer-action-knowledge')).toHaveTextContent('Search knowledge');
-    expect(within(menu).getByTestId('chat-composer-action-group-skills')).toHaveTextContent('Skills');
-    expect(await within(menu).findByTestId('chat-composer-action-skill-create-skill')).toHaveTextContent('/create-skill');
-    expect(within(menu).getByTestId('chat-composer-action-group-office')).toHaveTextContent('Office');
-    expect(within(menu).getByTestId('chat-composer-action-office-word')).toHaveTextContent('Word');
-    expect(within(menu).getByTestId('chat-composer-action-group-session')).toHaveTextContent('Session');
-    expect(within(menu).getByTestId('chat-composer-action-compact')).toHaveTextContent('Compact session');
-  });
+    expect(screen.getByTestId('chat-composer-action-attach-files')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-action-knowledge')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-action-skills')).toBeInTheDocument();
+    // Duplicate model, nested "More", Office templates, and session actions are removed from "+".
+    expect(screen.queryByTestId('chat-composer-action-model')).toBeNull();
+    expect(screen.queryByTestId('chat-composer-action-more')).toBeNull();
+    expect(screen.queryByTestId('chat-composer-actions-menu')).toBeNull();
+    expect(screen.queryByTestId('chat-composer-action-office-word')).toBeNull();
+    expect(screen.queryByTestId('chat-composer-action-compact')).toBeNull();
 
-  it('keeps Office actions visible and routes to setup when no enabled Office skill is available', async () => {
-    agentsState.agents = [
-      {
-        id: 'main',
-        name: 'Main',
-        isDefault: true,
-        modelDisplay: 'MiniMax',
-        inheritedModel: true,
-        workspace: '~/.openclaw/workspace',
-        agentDir: '~/.openclaw/agents/main/agent',
-        mainSessionKey: 'agent:main:main',
-        channelTypes: [],
-      },
-    ];
-    vi.mocked(hostApiFetchMock).mockResolvedValue({
-      success: true,
-      skills: [
-        {
-          name: 'create-skill',
-          description: 'Create and refine reusable skills.',
-          source: 'workspace',
-          sourceLabel: 'Workspace',
-          manifestPath: '/tmp/workspace/skill/create-skill/SKILL.md',
-          baseDir: '/tmp/workspace/skill/create-skill',
-        },
-      ],
-    });
-
-    renderChatInput();
-
-    fireEvent.click(screen.getByTestId('chat-composer-actions'));
-    fireEvent.click(await screen.findByTestId('chat-composer-action-more'));
-
-    expect(await screen.findByTestId('chat-composer-actions-menu')).toBeInTheDocument();
-    expect(screen.getByTestId('chat-composer-action-group-office')).toHaveTextContent('Office');
-    expect(screen.getByTestId('chat-composer-action-office-word')).toHaveTextContent('Word');
-
-    fireEvent.click(screen.getByTestId('chat-composer-action-office-word'));
-
-    expect(window.location.hash).toBe('#/settings/skills?tab=packs');
-  });
-
-  it('inserts an office action as a skill token plus a prompt template', async () => {
-    agentsState.agents = [
-      {
-        id: 'main',
-        name: 'Main',
-        isDefault: true,
-        modelDisplay: 'MiniMax',
-        inheritedModel: true,
-        workspace: '~/.openclaw/workspace',
-        agentDir: '~/.openclaw/agents/main/agent',
-        mainSessionKey: 'agent:main:main',
-        channelTypes: [],
-      },
-    ];
-    vi.mocked(hostApiFetchMock).mockResolvedValue({
-      success: true,
-      skills: [
-        {
-          name: 'officecli-docx',
-          description: 'Work with Word documents.',
-          source: 'openclaw',
-          sourceLabel: 'OpenClaw',
-          manifestPath: '/tmp/openclaw/skills/officecli-docx/SKILL.md',
-          baseDir: '/tmp/openclaw/skills/officecli-docx',
-        },
-      ],
-    });
-
-    renderChatInput();
-
-    const textbox = screen.getByRole('textbox') as HTMLTextAreaElement;
-    fireEvent.click(screen.getByTestId('chat-composer-actions'));
-    fireEvent.click(await screen.findByTestId('chat-composer-action-more'));
-    fireEvent.click(await screen.findByTestId('chat-composer-action-office-word'));
-
-    expect(textbox).toHaveValue('/officecli-docx  Create a Word document with the following requirements:\n\n[describe your document content, structure, and formatting here]');
-    expect(screen.getByTestId('chat-composer-skill-token')).toHaveTextContent('/officecli-docx');
+    fireEvent.click(screen.getByTestId('chat-composer-action-skills'));
+    expect(screen.getByRole('textbox')).toHaveValue('/');
+    expect(await screen.findByTestId('chat-composer-skill-option-create-skill')).toHaveTextContent('/create-skill');
   });
 
   it('inserts the selected skill from a slash query and prefixes sends', async () => {
@@ -3647,6 +3649,7 @@ describe('ChatInput agent targeting', () => {
 
 describe('RAG-11 composer cancellation', () => {
   beforeEach(() => {
+    settingsState.chatRunningSendMode = 'guide';
     setProviderReady();
     chatState.currentSessionKey = 'agent:main:main';
     hostApiFetchMock.mockReset();
@@ -3705,7 +3708,8 @@ describe('RAG-11 composer cancellation', () => {
     expect(screen.getByTestId('chat-composer-input')).toHaveValue('Project deployment knowledge for this source');
   });
 
-  it('queues ordinary follow-ups when long-task interventions are unavailable', async () => {
+  it('queues ordinary follow-ups when running-send mode is set to queue and long-task interventions are unavailable', async () => {
+    settingsState.chatRunningSendMode = 'queue';
     const send = vi.fn();
     renderChatInput(send, { sending: true, draftValue: 'Ordinary queued knowledge follow-up', longTaskControlStatus: { available: false, queueCount: 0, warnings: [] } });
     expect(screen.getByTestId('chat-composer-send')).toBeEnabled();
@@ -3744,7 +3748,8 @@ describe('RAG-11 composer cancellation', () => {
     } finally { enabled.mockRestore(); hook.mockRestore(); }
   });
 
-  it.each(['plain', 'queue', 'guide'] as const)('routes Auto-read before a running %s send', async mode => {
+  it.each(['guide', 'plain-queue', 'loop-queue'] as const)('routes Auto-read before a running %s send', async mode => {
+    settingsState.chatRunningSendMode = mode === 'guide' ? 'guide' : 'queue';
     let finish!: (value: unknown) => void;
     const reference = { id: 'current-source', title: 'Project deployment', lookup: 'deploy.md', corpus: 'wiki' };
     hostApiFetchMock.mockImplementation(url => url === '/api/knowledge/route-context'
@@ -3752,20 +3757,23 @@ describe('RAG-11 composer cancellation', () => {
     const send = vi.fn();
     renderChatInput(send, { sending: true, knowledgeScope: 'wiki', knowledgeMode: 'auto-read',
       draftValue: 'Use the current deployment knowledge for this follow-up',
-      longTaskControlStatus: mode === 'plain' ? { available: false, queueCount: 0, warnings: [] } : LOOP_SESSION_STATUS });
+      longTaskControlStatus: mode === 'plain-queue' ? { available: false, queueCount: 0, warnings: [] } : LOOP_SESSION_STATUS });
     const input = screen.getByTestId('chat-composer-input');
-    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: mode === 'guide' });
+    fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(screen.getByTestId('chat-knowledge-cancel')).toBeVisible());
-    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: mode === 'guide' });
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(hostApiFetchMock.mock.calls.filter(call => call[0] === '/api/knowledge/route-context')).toHaveLength(1);
     expect(send).not.toHaveBeenCalled();
     await act(async () => finish({ success: true, decision: 'auto_attach', candidates: [reference] }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][1]).toMatchObject({ knowledgeMode: 'auto-read', knowledgeReferences: [reference] });
-    expect(send.mock.calls[0][1].inputMode).toBe(mode === 'plain' ? undefined : mode);
+    expect(send.mock.calls[0][1].inputMode).toBe(
+      mode === 'guide' ? 'guide' : mode === 'loop-queue' ? 'queue' : undefined,
+    );
   });
 
-  it('uses the long-task queue only when a checkpoint names the owned root', async () => {
+  it('uses the long-task queue only when queue mode is selected and a checkpoint names the owned root', async () => {
+    settingsState.chatRunningSendMode = 'queue';
     const send = vi.fn();
     const checkpoint = { taskLedgerRootId: 'owned-loop' } as NonNullable<ComponentProps<typeof ChatInput>['longTaskControlStatus']>['latestCheckpoint'];
     renderChatInput(send, { sending: true, draftValue: 'Owned loop follow-up',
@@ -3807,12 +3815,10 @@ describe('compact composer context', () => {
     expect(onScope).not.toHaveBeenCalled(); expect(onMode).not.toHaveBeenCalled();
   });
 
-  it('keeps normal checkpoint records quiet and reachable from More', () => {
+  it('keeps normal checkpoint records quiet in the composer', () => {
     renderChatInput(vi.fn(), { longTaskControlStatus: LOOP_SESSION_STATUS });
     expect(screen.queryByTestId('chat-composer-feedback')).toBeNull();
-    openComposerActionMenu(); fireEvent.click(screen.getByTestId('chat-composer-action-more'));
-    fireEvent.click(screen.getByTestId('chat-long-task-details').querySelector('summary')!);
-    expect(screen.getByTestId('chat-long-task-checkpoint')).toBeVisible();
+    expect(screen.queryByTestId('chat-composer-action-more')).toBeNull();
   });
 
   it('shows nonzero queue and warnings in the input and preserves the drain action', () => {

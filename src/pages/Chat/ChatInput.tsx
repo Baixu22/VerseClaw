@@ -10,15 +10,14 @@
  * are sent with the message (no base64 over WebSocket).
  */
 import { Fragment, useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, type ReactNode, type ComponentType } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
 import { KnowledgeConversationMenu } from './KnowledgeConversationMenu';
 import { knowledgeBotQuestion } from './knowledge-bot-mention';
+import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Archive,
   ArrowUp,
-  AtSign,
+  ArrowUpToLine,
   BookOpen,
-  Briefcase,
   Check,
   ChevronDown,
   ChevronRight,
@@ -30,7 +29,6 @@ import {
   FilePlus,
   FileText,
   FolderGit2,
-  FolderPlus,
   Gauge,
   GitBranchPlus,
   History,
@@ -40,7 +38,6 @@ import {
   MessagesSquare,
   Paperclip,
   PencilLine,
-  Plus,
   RotateCcw,
   Search,
   Play,
@@ -51,8 +48,8 @@ import {
   Square,
   Target,
   Trash2,
-  Wrench,
   Users,
+  Wrench,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -75,7 +72,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { hostApi, type ChatKnowledgeReference, type KnowledgeRouteCandidate, type KnowledgeRouteCandidateGroupKey, type KnowledgeSearchResult } from '@/lib/host-api';
 import { readKnowledgeResearch } from '@/lib/knowledge-research';
 import { KnowledgeResearchProgress } from './KnowledgeResearchProgress';
-import { LongTaskControlDetails } from './LongTaskControlDetails';
 import type { ResearchResultV1 } from '@shared/knowledge/research';
 import { errorMessageFrom, toastUserError } from '@/lib/user-error';
 import { boundedKnowledgeRead, knowledgeRequestKey } from '@/lib/knowledge-interaction';
@@ -88,14 +84,13 @@ import { useAgentsStore } from '@/stores/agents';
 import { useChatStore } from '@/stores/chat';
 import { useWorkspacesStore } from '@/stores/workspaces';
 import { useArtifactPanel } from '@/stores/artifact-panel';
-import { TaskNodeSelector } from '@/components/task-ledger/TaskNodeSelector';
 import { buildPreviewTarget } from '@/components/file-preview/build-preview-target';
 import { AttachmentRemove, AttachmentRoot, AttachmentThumb, DIRECTORY_MIME_TYPE } from '@/components/assistant-ui/attachment';
 import { useProviderStore } from '@/stores/providers';
 import { buildConfiguredModelOptions, formatModelRefLabel } from '@/lib/model-options';
 import { resolveChatModelRef } from '@/lib/chat-model-selection';
 import { useSettingsStore } from '@/stores/settings';
-import type { AgentReasoningEffort, AgentSummary } from '@/types/agent';
+import type { AgentReasoningEffort } from '@/types/agent';
 import type { QuickAccessSkill } from '@/types/skill';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
@@ -106,7 +101,6 @@ import { fetchQuickAccessSkills } from '@/lib/quick-access-skills';
 import { ChatModelSettingsCard } from '@/components/chat/ChatModelSettingsCard';
 import { ChatContextPressure } from '@/components/chat/ChatContextPressure';
 import { ChatContextIndicator } from '@/components/chat/ChatContextIndicator';
-import { AgentAvatar } from '@/components/agents/AgentAvatar';
 import {
   buildCapabilityActionMessage,
   executeChatCapabilityActions,
@@ -139,7 +133,6 @@ import { SmokyDissolve } from '@/components/ui/smoky-dissolve';
 import MaterialFileTypeIcon from '@lobehub/ui/es/MaterialFileTypeIcon/index';
 import LobeConfigProvider from '@lobehub/ui/es/ConfigProvider/index';
 import type { MotionComponentType } from '@lobehub/ui/es/MotionProvider/index';
-import { OFFICE_ACTIONS, findOfficeSkill, type OfficeAction } from './composer-actions';
 import { detectTaskLoopUpgradeSuggestion } from './task-loop-upgrade';
 import { isProviderRuntimeReady } from '@/lib/setup-provider';
 import { RuntimeApprovalPrompt } from '@/components/runtime-approvals/RuntimeApprovalPrompt';
@@ -164,6 +157,7 @@ interface ChatInputProps {
   requestGuide?: () => GuideTarget | null;
   runtimeRuns?: Readonly<Record<string, ChatRuntimeRunState>>;
   observedRunId?: string | null;
+  onInterruptSend?: (text: string, opts?: SendOptions) => Promise<boolean>;
   onKnowledgeMention?: (question: string) => boolean;
   disabled?: boolean;
   sending?: boolean;
@@ -181,11 +175,11 @@ interface ChatInputProps {
    * any in-flight attachment — so the hero look is a prop, not a second copy.
    */
   hero?: boolean;
+  leadingContent?: ReactNode;
   requestContent?: ReactNode;
   requestPending?: boolean;
   /** Repository context and live task progress share the composer width. */
   contextContent?: ReactNode;
-  leadingContent?: ReactNode;
   draftValue?: string;
   onDraftChange?: (value: string) => void;
   onPermissionModeChange?: (mode: WorkspacePermissionMode) => void;
@@ -264,12 +258,6 @@ const RUN_START_AFFORDANCE_MS = 620;
 
 type DeliveryShortcut = 'enter' | 'mod-enter' | 'mod-shift-enter';
 
-/**
- * Long-task delivery modes behind the send button's menu, in menu order. The
- * menu is the mouse path to what handleKeyDown binds: plain Enter and the
- * primary click queue, Mod+Enter guides, Mod+Shift+Enter interrupts. Shift+Enter
- * stays a newline. Revise-goal is rare enough to stay menu-only.
- */
 const DELIVERY_MODE_OPTIONS: ReadonlyArray<{
   mode: LongTaskInputMode;
   icon: LucideIcon;
@@ -283,15 +271,13 @@ const DELIVERY_MODE_OPTIONS: ReadonlyArray<{
   { mode: 'revise-goal', icon: Target, labelKey: 'composer.intervention.reviseGoal', hintKey: 'composer.intervention.reviseGoalTooltip' },
 ];
 
-function formatDeliveryShortcut(shortcut: DeliveryShortcut, isMac: boolean): string {
-  const mod = isMac ? '⌘' : 'Ctrl';
-  if (shortcut === 'enter') return 'Enter';
-  return shortcut === 'mod-enter' ? `${mod} ↵` : `${mod} ⇧ ↵`;
+function formatDeliveryShortcut(_shortcut: DeliveryShortcut, _isMac: boolean): string {
+  return 'Enter';
 }
 
 function getComposerSendStateMeta(
   state: ComposerSendState,
-  options: { queueable: boolean; resumable: boolean },
+  options: { queueable: boolean; resumable: boolean; runningSendMode: 'guide' | 'queue' },
 ): ComposerSendStateMeta {
   switch (state) {
     case 'ready':
@@ -320,14 +306,18 @@ function getComposerSendStateMeta(
       };
     case 'running-with-draft':
       // Stop has its own button in this state, so the primary stays a send
-      // affordance and is only disabled while the draft cannot go out yet
-      // (attachments still uploading or failed).
+      // affordance reflecting the user's configured running-send mode (`guide`
+      // default vs `queue`).
       return {
         icon: ArrowUp,
         iconClassName: 'h-5 w-5',
         disabled: !options.queueable,
-        labelKey: 'composer.intervention.queue',
-        tooltipKey: 'composer.queueTooltip',
+        labelKey: options.runningSendMode === 'queue'
+          ? 'composer.intervention.queue'
+          : 'composer.intervention.guide',
+        tooltipKey: options.runningSendMode === 'queue'
+          ? 'composer.queueTooltip'
+          : 'composer.guideTooltip',
       };
     case 'paused':
       return options.resumable
@@ -1055,6 +1045,7 @@ export function ChatInput({
   requestGuide,
   runtimeRuns,
   observedRunId,
+  onInterruptSend: _onInterruptSend,
   onKnowledgeMention,
   disabled = false,
   sending = false,
@@ -1073,13 +1064,10 @@ export function ChatInput({
   onDraftChange,
   workspace,
   onPermissionModeChange,
-  onPickWorkspaceFolder,
-  onSwitchAgent,
   onNewSession,
   onForkSession,
   onHandoffSession,
   forkDisabled = false,
-  forkDisabledReason,
   forkBusy = false,
   handoffDisabled = false,
   handoffDisabledReason,
@@ -1104,7 +1092,6 @@ export function ChatInput({
   const [runStarting, setRunStarting] = useState(false);
   const [attachments, setAttachments] = useState<FileAttachment[]>([]);
   const [targetAgentId, setTargetAgentId] = useState<string | null>(null);
-  const [actionMenuOpen, setActionMenuOpen] = useState(false);
   const [morphOpen, setMorphOpen] = useState(false);
   const [workspaceMenuOpen, setWorkspaceMenuOpen] = useState(false);
   const [modelPickerOpen, setModelPickerOpen] = useState(false);
@@ -1113,6 +1100,8 @@ export function ChatInput({
   const guideTargetRef = useRef(guideTarget);
   guideTargetRef.current = guideTarget;
   const [guideSubmitting, setGuideSubmitting] = useState(false);
+  const [queueExpanded, setQueueExpanded] = useState(false);
+  const [interruptingPendingId, setInterruptingPendingId] = useState<string | null>(null);
   const [executionEffortPreview, setExecutionEffortPreview] = useState<AgentReasoningEffort>('auto');
   const [knowledgePickerOpen, setKnowledgePickerOpen] = useState(false);
   const [knowledgePickerView, setKnowledgePickerView] = useState<KnowledgePickerView>('main');
@@ -1151,31 +1140,12 @@ export function ChatInput({
   const [compactionInstructions, setCompactionInstructions] = useState('');
   const sessionGenerationRef = useRef(0);
   const cancelCacheConfirmationsRef = useRef(new Set<() => void>());
-  const selectingTaskRef = useRef(false);
-  const [taskSelectionBusy, setTaskSelectionBusy] = useState(false);
   const [pendingCapabilitySend, setPendingCapabilitySend] = useState<PendingCapabilitySend | null>(null);
   const [capabilityExecuting, setCapabilityExecuting] = useState(false);
   const pendingCapabilityAuditBlocked = useMemo(
     () => pendingCapabilitySend?.plan.some((action) => isCapabilityAuditBlocked(action.auditResult)) ?? false,
     [pendingCapabilitySend],
   );
-  const setActiveTaskNodeId = useCallback(async (nodeId: string | null) => {
-    if (!nodeId || selectingTaskRef.current) return;
-    selectingTaskRef.current = true;
-    setTaskSelectionBusy(true);
-    const chat = useChatStore.getState();
-    const owner = useWorkspacesStore.getState().activeWorkspace;
-    try {
-      if (!owner) throw new Error('Workspace unavailable');
-      await hostApi.workspaces.selectSessionTask({ workspaceId: owner.id, sessionKey: chat.currentSessionKey, taskNodeId: nodeId,
-        expectedSessionGeneration: chat.sessions.find((session) => session.key === chat.currentSessionKey)?.sessionId,
-        expectedRevision: owner.coordinatorBindings?.[chat.currentSessionKey]?.bindingRevision,
-      });
-      await useWorkspacesStore.getState().fetchWorkspaces();
-      await useChatStore.getState().loadSessions({ force: true });
-    } catch { toast.error(t('taskLedger:summary.selectFailed')); }
-    finally { selectingTaskRef.current = false; setTaskSelectionBusy(false); }
-  }, [t]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const draftOverlayRef = useRef<HTMLDivElement>(null);
   const runStartTimerRef = useRef<number | null>(null);
@@ -1196,7 +1166,6 @@ export function ChatInput({
   const composerTransitionRef = useRef<Animation | null>(null);
   const composerTransitionFrameRef = useRef<number | null>(null);
   const composerTransitionTimerRef = useRef<number | null>(null);
-  const actionMenuRef = useRef<HTMLDivElement>(null);
   const workspaceMenuRef = useRef<HTMLDivElement>(null);
   const modelPickerRef = useRef<HTMLDivElement>(null);
   const deliveryMenuRef = useRef<HTMLDivElement>(null);
@@ -1208,6 +1177,8 @@ export function ChatInput({
   const agents = useAgentsStore((s) => s.agents);
   const lastChatModelRef = useSettingsStore((s) => s.lastChatModelRef);
   const chatContextDisplayEnabled = useSettingsStore((s) => s.chatContextDisplayEnabled);
+  const rawRunningSendMode = useSettingsStore((s) => s.chatRunningSendMode);
+  const chatRunningSendMode: 'guide' | 'queue' = rawRunningSendMode === 'queue' ? 'queue' : 'guide';
   const rememberChatModel = useSettingsStore((s) => s.rememberChatModel);
   const defaultModelRef = useAgentsStore((s) => s.defaultModelRef);
   const providerAccounts = useProviderStore((s) => s.accounts);
@@ -1263,6 +1234,9 @@ export function ChatInput({
   }, [activeTaskNodeId, currentSessionKey]);
   const currentSession = useChatStore((s) => s.sessions.find((session) => session.key === s.currentSessionKey));
   const allPendingMessages = useChatStore((s) => s.pendingMessages);
+  const removePendingMessage = useChatStore((s) => s.removePendingMessage);
+  const retryPendingMessage = useChatStore((s) => s.retryPendingMessage);
+  const interruptAndSendPendingMessage = useChatStore((s) => s.interruptAndSendPendingMessage);
   const pendingWorkspaceId = useWorkspacesStore((s) => s.activeWorkspaceId);
   const pendingMessages = useMemo(() => allPendingMessages.filter((item) => item.targetSessionKey === currentSessionKey
     && (item.opts?.workspaceId ?? null) === pendingWorkspaceId), [allPendingMessages, currentSessionKey, pendingWorkspaceId]);
@@ -1309,10 +1283,6 @@ export function ChatInput({
   const effectiveModelDisplay = effectiveModelRef
     ? describeModelRef(effectiveModelRef)
     : { name: effectiveModelLabel, source: null };
-  const mentionableAgents = useMemo(
-    () => (agents ?? []).filter((agent) => agent.id !== currentAgentId),
-    [agents, currentAgentId],
-  );
   const selectedTarget = useMemo(
     () => (agents ?? []).find((agent) => agent.id === targetAgentId) ?? null,
     [agents, targetAgentId],
@@ -1331,7 +1301,6 @@ export function ChatInput({
     for (const group of suggestedKnowledgeGroups) counts[group.key] = group.candidates.length;
     return counts;
   }, [suggestedKnowledgeGroups]);
-  const showAgentPicker = mentionableAgents.length > 0 || Boolean(onKnowledgeMention);
   // Keep model choice discoverable even when only one configured model exists.
   // The current agent model is also a valid fallback while provider accounts
   // are still hydrating, so the control never vanishes during startup.
@@ -1341,21 +1310,9 @@ export function ChatInput({
       ? [{ modelRef: effectiveModelRef, label: formatModelRefLabel(effectiveModelRef) }]
       : [];
   const showModelPicker = pickerModelOptions.length > 0;
-  const showWorkspaceMenu = Boolean(
-    workspace
-    || onPickWorkspaceFolder
-    || onPermissionModeChange
-    || onSwitchAgent
-    || onNewSession,
-  );
+  const showWorkspaceMenu = Boolean(workspace && onPermissionModeChange);
   const activePermissionMode = normalizeWorkspacePermissionMode(workspace?.permissionMode);
-  const workspaceMenuTitle = workspace && onPermissionModeChange
-    ? t('composer.permissionModeTitle')
-    : t('composer.workspaceActions');
-  const activePermissionModeLabel = t(`composer.permissionMode.${activePermissionMode}`);
-  const permissionModeTriggerLabel = workspace && onPermissionModeChange
-    ? t('composer.permissionModeTriggerLabel', { mode: activePermissionModeLabel })
-    : workspaceMenuTitle;
+  const workspaceMenuTitle = t('composer.permissionModeTitle');
   const chatComposerStatusComponents = rendererExtensionRegistry.getChatComposerStatusComponents();
   const isGatewayUsable = gatewayStatus.state === 'running' && gatewayStatus.gatewayReady !== false;
   const historyLoading = useChatStore((state) => state.loading);
@@ -1628,13 +1585,12 @@ export function ChatInput({
   ]);
 
   const closeComposerPopovers = useCallback(() => {
-    setActionMenuOpen(false);
     setMorphOpen(false);
+    setDeliveryMenuOpen(false);
     setModelPickerOpen(false);
     setKnowledgePickerOpen(false);
     setKnowledgePickerView('main');
     setWorkspaceMenuOpen(false);
-    setDeliveryMenuOpen(false);
   }, []);
 
   const showKnowledgePickerView = useCallback((view: KnowledgePickerView) => {
@@ -1750,7 +1706,7 @@ export function ChatInput({
     && !residentMentionDismissed
     && residentMentionItems.length > 0
     && !inputDisabled
-    && !actionMenuOpen
+    && !morphOpen
     && !workspaceMenuOpen
     && !modelPickerOpen
     && !knowledgePickerOpen
@@ -2178,15 +2134,14 @@ export function ChatInput({
   }, [agents, currentAgentId, targetAgentId]);
 
   useEffect(() => {
-    if (!actionMenuOpen && !workspaceMenuOpen && !modelPickerOpen && !knowledgePickerOpen && !deliveryMenuOpen) return;
+    if (!workspaceMenuOpen && !modelPickerOpen && !knowledgePickerOpen && !deliveryMenuOpen) return;
     const handlePointerDown = (event: MouseEvent) => {
       const target = event.target as Node;
-      const insideActionMenu = actionMenuRef.current?.contains(target);
       const insideWorkspaceMenu = workspaceMenuRef.current?.contains(target);
       const insideModelPicker = modelPickerRef.current?.contains(target);
       const insideKnowledgePicker = knowledgePickerRef.current?.contains(target);
       const insideDeliveryMenu = deliveryMenuRef.current?.contains(target);
-      if (!insideActionMenu && !insideWorkspaceMenu && !insideModelPicker && !insideKnowledgePicker && !insideDeliveryMenu) {
+      if (!insideWorkspaceMenu && !insideModelPicker && !insideKnowledgePicker && !insideDeliveryMenu) {
         closeComposerPopovers();
       }
     };
@@ -2194,10 +2149,10 @@ export function ChatInput({
     return () => {
       document.removeEventListener('mousedown', handlePointerDown);
     };
-  }, [actionMenuOpen, closeComposerPopovers, deliveryMenuOpen, knowledgePickerOpen, modelPickerOpen, workspaceMenuOpen]);
+  }, [closeComposerPopovers, deliveryMenuOpen, knowledgePickerOpen, modelPickerOpen, workspaceMenuOpen]);
 
   useEffect(() => {
-    if (!actionMenuOpen && !workspaceMenuOpen && !modelPickerOpen && !knowledgePickerOpen && !deliveryMenuOpen) return;
+    if (!workspaceMenuOpen && !modelPickerOpen && !knowledgePickerOpen && !deliveryMenuOpen) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return;
       if (knowledgePickerOpen && knowledgePickerView !== 'main') {
@@ -2213,7 +2168,7 @@ export function ChatInput({
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [actionMenuOpen, closeComposerPopovers, deliveryMenuOpen, knowledgePickerOpen, knowledgePickerView, modelPickerOpen, workspaceMenuOpen]);
+  }, [closeComposerPopovers, deliveryMenuOpen, knowledgePickerOpen, knowledgePickerView, modelPickerOpen, workspaceMenuOpen]);
 
   useEffect(() => {
     setQuickSkills([]);
@@ -2228,7 +2183,7 @@ export function ChatInput({
     setResidentMentionDismissed(false);
     setResidentMentionSelectedIndex(0);
     if (parseSlashInput(value).active) {
-      setActionMenuOpen(false);
+      setMorphOpen(false);
       setModelPickerOpen(false);
       setWorkspaceMenuOpen(false);
       setKnowledgePickerOpen(false);
@@ -2328,7 +2283,7 @@ export function ChatInput({
     updateInput(nextValue);
     setSlashMenuDismissed(true);
     setSlashSelectedIndex(0);
-    setActionMenuOpen(false);
+    setMorphOpen(false);
     setModelPickerOpen(false);
     setWorkspaceMenuOpen(false);
     setKnowledgePickerOpen(false);
@@ -2338,26 +2293,6 @@ export function ChatInput({
       textareaRef.current?.setSelectionRange(cursorPosition, cursorPosition);
     });
   }, [input, slashInput, updateInput]);
-
-  const insertSkillPrompt = useCallback((skill: QuickAccessSkill, prompt: string) => {
-    const textarea = textareaRef.current;
-    const adjustedStart = textarea?.selectionStart ?? input.length;
-    const adjustedEnd = textarea?.selectionEnd ?? input.length;
-    const nextToken = getSkillPrefix(skill.name);
-    const leadingSpace = needsLeadingSkillSpace(input, adjustedStart) ? ' ' : '';
-    const body = prompt.trim();
-    const inserted = `${leadingSpace}${nextToken}${body}`;
-    const nextValue = `${input.slice(0, adjustedStart)}${inserted}${input.slice(adjustedEnd)}`;
-    updateInput(nextValue);
-    setSlashMenuDismissed(true);
-    setSlashSelectedIndex(0);
-    closeComposerPopovers();
-    requestAnimationFrame(() => {
-      textareaRef.current?.focus();
-      const cursorPosition = adjustedStart + inserted.length;
-      textareaRef.current?.setSelectionRange(cursorPosition, cursorPosition);
-    });
-  }, [closeComposerPopovers, input, updateInput]);
 
   const loadQuickSkills = useCallback(async (): Promise<QuickAccessSkill[]> => {
     if (!currentAgent) {
@@ -2416,21 +2351,6 @@ export function ChatInput({
       setSkillsLoading(false);
     }
   }, [currentAgent]);
-
-  const officeActionEntries = useMemo(
-    () => OFFICE_ACTIONS.map((action) => ({ action, skill: findOfficeSkill(action, quickSkills) })),
-    [quickSkills],
-  );
-
-  const handleOfficeAction = useCallback((action: OfficeAction, skill: QuickAccessSkill | null) => {
-    if (!skill) {
-      setActionMenuOpen(false);
-      window.location.hash = '#/settings/skills?tab=packs';
-      toast.info(t('composer.office.setupRequired', { action: t(action.labelKey) }));
-      return;
-    }
-    insertSkillPrompt(skill, t(action.promptKey));
-  }, [insertSkillPrompt, t]);
 
   const handleSkillTokenPreview = useCallback(async (skillName: string) => {
     let list = quickSkills;
@@ -2645,13 +2565,12 @@ export function ChatInput({
   const sendButtonMeta = getComposerSendStateMeta(composerSendState, {
     queueable: canSendDuringRun,
     resumable: !paused || Boolean(onResumeSession),
+    runningSendMode: chatRunningSendMode,
   });
   const SendButtonIcon = sendButtonMeta.icon ?? ArrowUp;
-  const showDeliveryMenu = composerSendState === 'running-with-draft' && longTaskModesAvailable;
   const isMacPlatform = window.electron?.platform === 'darwin';
+  const showDeliveryMenu = Boolean(pinnedGuide && longTaskModesAvailable);
   useEffect(() => {
-    // The menu belongs to one pending draft in one run; never let it reopen by
-    // itself when the next draft or run brings the trigger back.
     if (!showDeliveryMenu && !pinnedGuide) setDeliveryMenuOpen(false);
   }, [pinnedGuide, showDeliveryMenu]);
   const cancelGuidance = useCallback(() => {
@@ -2703,11 +2622,63 @@ export function ChatInput({
   }, [inputDisabled, longTaskModesAvailable, requestGuide]);
   const showInlineComposerStatus = !isGatewayUsable
     || chatComposerStatusComponents.length > 0
-    || pendingMessages.length > 0
     || hasLongTaskControlDetails
     || knowledgeReadNeedsAttention
     || ((knowledgeRoutingBusy || knowledgeSearching) && !knowledgePickerOpen)
     || hasFailedAttachments;
+
+  const handleEditPendingMessage = useCallback((item: typeof pendingMessages[number]) => {
+    removePendingMessage(item.id);
+    const nextText = input.trim()
+      ? (item.text ? `${item.text}\n${input}` : input)
+      : item.text;
+    updateInput(nextText);
+    if (item.opts?.attachments?.length) {
+      setAttachments((prev) => {
+        const existingPaths = new Set(prev.map((att) => att.stagedPath));
+        const restored: FileAttachment[] = item.opts!.attachments!
+          .filter((att) => !existingPaths.has(att.stagedPath))
+          .map((att) => ({
+            id: crypto.randomUUID(),
+            fileName: att.fileName,
+            mimeType: att.mimeType,
+            fileSize: att.fileSize,
+            stagedPath: att.stagedPath,
+            preview: att.preview ?? null,
+            status: 'ready',
+          }));
+        return [...restored, ...prev];
+      });
+    }
+    if (item.opts?.knowledgeReferences?.length) {
+      setSelectedKnowledgeRefs((prev) => {
+        const existingIds = new Set(prev.map((ref) => ref.id));
+        return [...item.opts!.knowledgeReferences!.filter((ref) => !existingIds.has(ref.id)), ...prev];
+      });
+    }
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(nextText.length, nextText.length);
+    });
+  }, [input, removePendingMessage, updateInput]);
+
+  const handleInterruptPendingMessage = useCallback(async (id: string) => {
+    if (interruptingPendingId) return;
+    setInterruptingPendingId(id);
+    try {
+      await interruptAndSendPendingMessage(id);
+    } finally {
+      setInterruptingPendingId(null);
+    }
+  }, [interruptAndSendPendingMessage, interruptingPendingId]);
+
+  useEffect(() => {
+    if (pendingMessages.length <= 2 && queueExpanded) {
+      setQueueExpanded(false);
+    }
+  }, [pendingMessages.length, queueExpanded]);
 
   const tryKnowledgeMention = useCallback(() => {
     const question = knowledgeBotQuestion(input);
@@ -2720,7 +2691,7 @@ export function ChatInput({
     if (onKnowledgeMention(question)) {
       captureHeroComposerPosition();
       updateInput('');
-      setActionMenuOpen(false);
+      setMorphOpen(false);
     }
     return true;
   }, [input, onKnowledgeMention, inputDisabled, historyLoading, capabilityExecuting, attachments.length, selectedKnowledgeRefs.length, targetAgentId, t, captureHeroComposerPosition, updateInput]);
@@ -2855,12 +2826,14 @@ export function ChatInput({
   }, [activeTaskNodeId, cancelGuidance, captureHeroComposerPosition, onSend, effectiveModelRef, recordKnowledgeReferences, routeKnowledgeForMessage, t, updateInput]);
 
   /**
-   * Sends the draft while a run is active. In /loop sessions it is an explicit
-   * long-task intervention (`queue` unless another mode is picked). Ordinary
-   * Chat has no intervention path, so the draft goes out as a plain send, which
-   * sendMessage parks in the renderer queue until the run settles.
+   * Sends the draft while a run is active using the user's explicit
+   * `chatRunningSendMode` setting rather than gesture-based shortcut splitting:
+   * - `'guide'` (default): send immediately as dialogue and steer the active run
+   *   (`inputMode: 'guide'`) across both ordinary Chat and `/loop` sessions.
+   * - `'queue'`: hold as a non-disruptive follow-up (gateway `queue` in `/loop`
+   *   sessions; local pending queue in ordinary Chat).
    */
-  const handleRunningSend = useCallback(async (mode?: LongTaskInputMode) => {
+  const handleRunningSend = useCallback(async (explicitMode?: LongTaskInputMode) => {
     if (!pinnedGuide && tryKnowledgeMention()) return;
     if (!hasRunningInput) return;
     if (pinnedGuide && (!longTaskModesAvailable || guideExpired || guideSubmitting)) return;
@@ -2873,33 +2846,37 @@ export function ChatInput({
     const textToSend = input.trim() || (knowledgeReferencesToSend.length > 0 ? t('composer.knowledgeAttach.defaultPrompt') : '');
     if ((!textToSend && readyAttachments.length === 0) || !allReady || hasFailedAttachments || capabilityExecuting) return;
 
-    const inputMode = pinnedGuide ? 'guide' : longTaskModesAvailable ? mode ?? 'queue' : undefined;
+
     const sendKnowledgeScope: WorkspaceKnowledgeScope = knowledgeScope === 'none' && knowledgeReferencesToSend.length > 0 ? 'wiki' : knowledgeScope;
-    setDeliveryMenuOpen(false);
-    const sent = await completeSend(
+    const inputMode: LongTaskInputMode | undefined = pinnedGuide
+      ? 'guide'
+      : explicitMode
+        ? (explicitMode === 'guide' ? 'guide' : (longTaskModesAvailable ? explicitMode : undefined))
+        : chatRunningSendMode === 'guide'
+          ? 'guide'
+          : (longTaskModesAvailable ? 'queue' : undefined);
+
+    await completeSend(
       textToSend,
       readyAttachments.length > 0 ? readyAttachments : undefined,
       pinnedGuide ? null : targetAgentId,
       pinnedGuide ? 'none' : sendKnowledgeScope,
       knowledgeMode,
       knowledgeReferencesToSend,
-      inputMode === 'queue' && !longTaskControlStatus?.latestCheckpoint?.taskLedgerRootId ? undefined : inputMode,
+      inputMode,
       pinnedGuide,
     );
-    // A renderer-queued draft leaves the composer without reaching the
-    // transcript yet; say where it went. A mention targets another session,
-    // which is not running, so that send goes out immediately.
-    if (sent && !inputMode && !targetAgentId) toast.success(t('composer.queueQueued'));
   }, [
     allReady,
     attachments,
     capabilityExecuting,
+    chatRunningSendMode,
     completeSend,
     tryKnowledgeMention,
     hasFailedAttachments,
     input,
     knowledgeMode,
-    longTaskControlStatus?.latestCheckpoint?.taskLedgerRootId,
+
     knowledgeScope,
     longTaskModesAvailable,
     selectedKnowledgeRefs,
@@ -3496,9 +3473,8 @@ export function ChatInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      // While a run is active, Mod+Enter guides and Mod+Shift+Enter interrupts
-      // in /loop sessions. Shift+Enter alone must stay a newline: drafting a
-      // multi-line follow-up during a run is normal and must not abort it.
+      // While a run is active, Enter and Mod+Enter follow the user's configured
+      // running-send mode (`guide` or `queue`); Shift+Enter stays a newline.
       if (hasRunningInput && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         const nativeEvent = e.nativeEvent as KeyboardEvent;
         if (isComposingRef.current || nativeEvent.isComposing || nativeEvent.keyCode === 229) {
@@ -3506,8 +3482,7 @@ export function ChatInput({
         }
         e.preventDefault();
         if (!canSendDuringRun) return;
-        // Ordinary Chat has no guide/interrupt path; handleRunningSend queues.
-        void handleRunningSend(e.shiftKey ? 'interrupt' : 'guide');
+        void handleRunningSend();
         return;
       }
 
@@ -3626,7 +3601,7 @@ export function ChatInput({
         setModelPickerOpen(false);
         setWorkspaceMenuOpen(false);
         setKnowledgePickerOpen(false);
-        setDeliveryMenuOpen(false);
+        setMorphOpen(false);
         return;
       }
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -3766,7 +3741,7 @@ export function ChatInput({
   );
 
   return (
-    <RuntimeApprovalPrompt sessionKey={currentSessionKey} agentId={currentAgentId} hero={hero} requestContent={requestContent} requestPending={requestPending} leadingContent={leadingContent}>
+    <RuntimeApprovalPrompt sessionKey={currentSessionKey} agentId={currentAgentId} hero={hero} leadingContent={leadingContent} requestContent={requestContent} requestPending={requestPending}>
     <div
       ref={composerHostRef}
       className={cn(
@@ -3787,7 +3762,7 @@ export function ChatInput({
           data-testid="chat-composer-shell"
           data-drag-over={dragOver ? 'true' : undefined}
           className={cn(
-            'relative min-h-[98px] p-3',
+            'relative min-h-[78px]',
             'transition-[border-color,box-shadow,background-color,transform] duration-180',
             'codex-composer-shell',
           )}
@@ -3805,11 +3780,9 @@ export function ChatInput({
                 </span>
               )}
               {chatComposerStatusComponents.map((Component, index) => <Component key={index} gatewayStatus={gatewayStatus} />)}
-              {(pendingMessages.length > 0 || queuedFollowupCount > 0) && (
-                <span data-testid={queuedFollowupCount > 0 ? 'chat-long-task-queue-count' : undefined}>
-                  <span data-testid={pendingMessages.length > 0 ? 'chat-pending-messages-count' : undefined} role="status">
-                    {t('composer.queueCount', { count: pendingMessages.length + queuedFollowupCount })}
-                  </span>
+              {queuedFollowupCount > 0 && (
+                <span data-testid="chat-long-task-queue-count" role="status">
+                  {t('composer.queueCount', { count: queuedFollowupCount })}
                 </span>
               )}
               {(longTaskControlStatus?.warnings.length ?? 0) > 0 && (
@@ -3851,6 +3824,149 @@ export function ChatInput({
                   {t('composer.retryFailedAttachments')}
                 </Button>
               )}
+            </div>
+          )}
+          {pendingMessages.length > 0 && (
+            <div
+              className="composer-pending-queue"
+              data-testid="chat-pending-queue"
+              aria-label={t('composer.queueBar.title', { count: pendingMessages.length })}
+            >
+              <div className="composer-pending-queue__header">
+                <ListEnd className="composer-pending-queue__header-icon" strokeWidth={1.85} aria-hidden="true" />
+                <span
+                  className="composer-pending-queue__heading"
+                  data-testid="chat-pending-messages-count"
+                  role="status"
+                >
+                  <span className="composer-pending-queue__label">{t('composer.queueBar.label')}</span>
+                  <span className="composer-pending-queue__count">{pendingMessages.length}</span>
+                </span>
+                {pendingMessages.length > 2 && (
+                  <button
+                    type="button"
+                    className="composer-pending-queue__toggle"
+                    data-testid="chat-pending-queue-toggle"
+                    data-expanded={queueExpanded ? 'true' : undefined}
+                    aria-expanded={queueExpanded}
+                    onClick={() => setQueueExpanded((prev) => !prev)}
+                  >
+                    <span>
+                      {queueExpanded
+                        ? t('composer.queueBar.showLess')
+                        : t('composer.queueBar.showMore', { count: pendingMessages.length - 2 })}
+                    </span>
+                    <ChevronDown className="composer-pending-queue__toggle-chevron" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              <ul className="composer-pending-queue__list">
+                {(queueExpanded ? pendingMessages : pendingMessages.slice(0, 2)).map((item, index) => {
+                  const attachmentCount = item.opts?.attachments?.length ?? 0;
+                  const previewText = item.text || t('composer.queueBar.attachmentOnly', { count: attachmentCount });
+                  const status = item.status ?? 'queued';
+                  const isBusy = interruptingPendingId === item.id || status === 'sending';
+                  const statusLabel = t(`composer.queueBar.status${status[0]!.toUpperCase()}${status.slice(1)}`);
+                  return (
+                    <li
+                      key={item.id}
+                      className="composer-pending-queue__item"
+                      data-testid="chat-pending-queue-item"
+                      data-status={status}
+                    >
+                      <span className="composer-pending-queue__index" aria-hidden="true">
+                        {index + 1}
+                      </span>
+                      <button
+                        type="button"
+                        className="composer-pending-queue__text composer-pending-queue__edit"
+                        data-testid="chat-pending-queue-edit"
+                        aria-label={t('composer.queueBar.edit')}
+                        title={t('composer.queueBar.edit')}
+                        disabled={isBusy || Boolean(interruptingPendingId)}
+                        onClick={() => handleEditPendingMessage(item)}
+                      >
+                        <span className="composer-pending-queue__preview">{previewText}</span>
+                        {Boolean(item.text) && attachmentCount > 0 && (
+                          <span className="composer-pending-queue__attachment-pill" aria-hidden="true">
+                            <Paperclip className="h-2.5 w-2.5" />
+                            <span>{attachmentCount}</span>
+                          </span>
+                        )}
+                        <PencilLine className="composer-pending-queue__edit-hint" aria-hidden="true" />
+                      </button>
+                      {status === 'queued' ? (
+                        <span className="sr-only" role="status">
+                          {statusLabel}
+                        </span>
+                      ) : (
+                        <span
+                          className="composer-pending-queue__status"
+                          data-status={status}
+                          role="status"
+                        >
+                          {statusLabel}
+                        </span>
+                      )}
+                      <div className="composer-pending-queue__actions">
+                        {status === 'failed' || status === 'unknown' ? (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <button
+                                type="button"
+                                className="composer-pending-queue__btn composer-pending-queue__btn--retry"
+                                data-testid="chat-pending-queue-retry"
+                                aria-label={t('composer.queueBar.retry')}
+                                disabled={Boolean(interruptingPendingId)}
+                                onClick={() => retryPendingMessage(item.id)}
+                              >
+                                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                              </button>
+                            </TooltipTrigger>
+                            <TooltipContent side="top">
+                              {status === 'unknown'
+                                ? t('composer.queueBar.retryUnknownHint')
+                                : t('composer.queueBar.retry')}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : null}
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              className="composer-pending-queue__btn composer-pending-queue__btn--interrupt"
+                              data-testid="chat-pending-queue-interrupt"
+                              aria-label={t('composer.queueBar.sendNow')}
+                              disabled={isBusy || Boolean(interruptingPendingId)}
+                              onClick={() => void handleInterruptPendingMessage(item.id)}
+                            >
+                              {isBusy
+                                ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                : <ArrowUpToLine className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />}
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">{t('composer.queueBar.sendNow')}</TooltipContent>
+                        </Tooltip>
+                        <Tooltip>
+                          <TooltipTrigger asChild>
+                            <button
+                              type="button"
+                              className="composer-pending-queue__btn composer-pending-queue__btn--remove"
+                              data-testid="chat-pending-queue-remove"
+                              aria-label={t('composer.queueBar.remove')}
+                              disabled={isBusy || Boolean(interruptingPendingId)}
+                              onClick={() => removePendingMessage(item.id)}
+                            >
+                              <X className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
+                            </button>
+                          </TooltipTrigger>
+                          <TooltipContent side="top">{t('composer.queueBar.remove')}</TooltipContent>
+                        </Tooltip>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           )}
           {attachments.length > 0 && (
@@ -4088,7 +4204,7 @@ export function ChatInput({
                 aria-hidden="true"
                 data-testid="composer-draft-overlay"
                 className={cn(
-                  'pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words text-sm leading-relaxed text-foreground',
+                  'pointer-events-none absolute inset-0 z-20 overflow-hidden whitespace-pre-wrap break-words text-foreground',
                   secretRanges.length > 0 && 'composer-sensitive-text',
                 )}
               >
@@ -4130,7 +4246,7 @@ export function ChatInput({
               disabled={inputDisabled}
               data-testid="chat-composer-input"
               className={cn(
-                'relative min-h-[48px] max-h-[240px] resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none bg-transparent p-0 text-sm leading-relaxed placeholder:text-muted-foreground/60',
+                'relative min-h-0 max-h-[240px] resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none bg-transparent p-0 placeholder:text-muted-foreground/60',
                 hasDraftOverlay ? 'z-0 text-transparent caret-foreground selection:bg-primary/20' : 'z-10',
                 secretRanges.length > 0 && 'composer-sensitive-text composer-sensitive-input',
               )}
@@ -4140,13 +4256,8 @@ export function ChatInput({
 
           {/* Action Row — icons on their own line */}
           <div className="codex-composer-actions-row mt-1.5 flex min-w-0 items-center gap-1">
-            <div ref={actionMenuRef} className="contents">
-              {/* Plus menu morph — the composer's primary add affordance.
-                  The compact circle morphs its own container into the measured
-                  action panel (manba #20 "Plus menu morph"): plus fades out,
-                  actions fade in. Clicking outside / Esc morphs it back.
-                  It occupies its own layout slot, so neighbouring controls do
-                  not shift while the panel opens. */}
+            <div className="contents">
+              {/* Plus menu morph — single-layer input actions for the current message. */}
               <PlusMenuMorph
                 disabled={inputDisabled || sending}
                 open={morphOpen}
@@ -4159,7 +4270,6 @@ export function ChatInput({
                     setWorkspaceMenuOpen(false);
                     setModelPickerOpen(false);
                     setKnowledgePickerOpen(false);
-                    setActionMenuOpen(false);
                     void loadQuickSkills();
                   }
                 }}
@@ -4178,222 +4288,65 @@ export function ChatInput({
                     testId: 'chat-composer-action-knowledge',
                     onSelect: () => openKnowledgePicker('attach'),
                   },
-                  ...(showModelPicker
-                    ? [{
-                        key: 'model',
-                        label: t('composer.actions.model'),
-                        icon: <Gauge className="h-3.5 w-3.5" />,
-                        testId: 'chat-composer-action-model',
-                        onSelect: () => {
-                          setModelPickerOpen(true);
-                        },
-                      }]
-                    : []),
                   {
-                    key: 'more',
-                    label: t('composer.actions.more'),
-                    icon: <Plus className="h-3.5 w-3.5" />,
-                    testId: 'chat-composer-action-more',
-                    onSelect: () => setActionMenuOpen(true),
+                    key: 'skills',
+                    label: t('composer.actions.useSkill'),
+                    icon: <Sparkles className="h-3.5 w-3.5" />,
+                    testId: 'chat-composer-action-skills',
+                    onSelect: () => {
+                      const trimmed = input.trim();
+                      const nextValue = trimmed ? (trimmed.startsWith('/') ? input : `${input.trimEnd()} /`) : '/';
+                      updateInput(nextValue);
+                      setSlashMenuDismissed(false);
+                      setSlashSelectedIndex(0);
+                      void loadQuickSkills();
+                      requestAnimationFrame(() => {
+                        const el = textareaRef.current;
+                        if (!el) return;
+                        el.focus();
+                        el.setSelectionRange(nextValue.length, nextValue.length);
+                      });
+                    },
                   },
                 ]}
               />
-              {actionMenuOpen && (
-                <div
-                  className="absolute bottom-full -left-px -right-px z-30 mb-2 max-h-[320px] overflow-y-auto rounded-[20px] border border-border bg-surface-modal p-1.5 shadow-xl backdrop-blur-[8px] motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-150 motion-reduce:animate-none [scrollbar-gutter:stable]"
-                  data-testid="chat-composer-actions-menu"
-                  data-layout="compact-command-list"
-                >
-                  <ComposerActionGroup title={t('composer.actions.context')} testId="chat-composer-action-group-context">
-                    <ComposerActionButton
-                      icon={Paperclip}
-                      label={t('composer.actions.attachFiles')}
-                      testId="chat-composer-action-attach-files"
-                      onClick={() => {
-                        setActionMenuOpen(false);
-                        void pickFiles();
-                      }}
-                    />
-                    <ComposerActionButton
-                      icon={BookOpen}
-                      label={t('composer.actions.knowledge')}
-                      testId="chat-composer-action-knowledge"
-                      onClick={() => openKnowledgePicker('attach')}
-                    />
-                    {showModelPicker && (
-                      <ComposerActionButton
-                        icon={Gauge}
-                        label={t('composer.actions.model')}
-                        testId="chat-composer-action-model"
-                        onClick={() => {
-                          setActionMenuOpen(false);
-                          setModelPickerOpen(true);
-                        }}
-                      />
-                    )}
-                    <TaskNodeSelector
-                      selectedTaskNodeId={activeTaskNodeId}
-                      busy={taskSelectionBusy || sending}
-                      onSelect={setActiveTaskNodeId}
-                    />
-                    {showAgentPicker && (
-                      <details data-testid="chat-composer-agent-menu">
-                        <summary data-testid="chat-composer-agent" aria-label={t('composer.pickAgent')} className="codex-composer-menu__item flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring">
-                          <AtSign className="size-4" aria-hidden="true" />{t('composer.pickAgent')}
-                        </summary>
-                        {onKnowledgeMention && <ComposerActionButton icon={BookOpen} label={t('mention.name', { ns: 'knowledge' })}
-                          testId="chat-mention-knowledge" onClick={() => {
-                            setTargetAgentId(null);
-                            updateInput(`${t('mention.token', { ns: 'knowledge' })} ${knowledgeBotQuestion(input) ?? input}`);
-                            setActionMenuOpen(false);
-                            textareaRef.current?.focus();
-                          }} />}
-                        {mentionableAgents.map((agent) => (
-                          <AgentPickerItem key={agent.id} agent={agent} selected={agent.id === targetAgentId}
-                            onSelect={() => { setTargetAgentId(agent.id); setActionMenuOpen(false); textareaRef.current?.focus(); }} />
-                        ))}
-                      </details>
-                    )}
-                    <LongTaskControlDetails status={longTaskControlStatus} />
-                  </ComposerActionGroup>
 
-                  <ComposerActionGroup title={t('composer.actions.skills')} testId="chat-composer-action-group-skills">
-                    {skillsLoading && quickSkills.length === 0 ? (
-                      <div className="px-2.5 py-2 text-xs text-muted-foreground">{t('composer.skillLoading')}</div>
-                    ) : quickSkills.length === 0 ? (
-                      <div className="px-2.5 py-2 text-xs text-muted-foreground">
-                        {skillsError || t('composer.skillEmpty')}
-                      </div>
-                    ) : (
-                      quickSkills.slice(0, 8).map((skill) => (
-                        <ComposerActionButton
-                          key={`${skill.source}:${skill.name}`}
-                          icon={Sparkles}
-                          label={`/${skill.name}`}
-                          description={skill.description}
-                          testId={`chat-composer-action-skill-${skill.name}`}
-                          onClick={() => insertSkillToken(skill)}
-                        />
-                      ))
-                    )}
-                  </ComposerActionGroup>
-
-                  <ComposerActionGroup title={t('composer.actions.office')} testId="chat-composer-action-group-office">
-                    {officeActionEntries.map(({ action, skill }) => (
-                      <ComposerActionButton
-                        key={action.id}
-                        icon={action.icon}
-                        label={t(action.labelKey)}
-                        testId={`chat-composer-action-office-${action.id}`}
-                        onClick={() => handleOfficeAction(action, skill)}
-                      />
-                    ))}
-                  </ComposerActionGroup>
-
-                  {(onManualCompact || onForkSession || onHandoffSession) && (
-                    <ComposerActionGroup title={t('composer.actions.session')} testId="chat-composer-action-group-session">
-                      {onManualCompact && (
-                        <ComposerActionButton
-                          icon={Archive}
-                          label={t('composer.actions.compact')}
-                          testId="chat-composer-action-compact"
-                          disabled={compactDisabled}
-                          description={compactDisabledReason ?? t('composer.continuity.compactDescription')}
-                          onClick={() => {
-                            setActionMenuOpen(false);
-                            setCompactionDialogOpen(true);
-                          }}
-                        />
-                      )}
-                      {onForkSession && (
-                        <ComposerActionButton
-                          icon={MessagesSquare}
-                          label={t('composer.actions.fork')}
-                          testId="chat-composer-action-fork"
-                          disabled={forkDisabled || forkBusy}
-                          title={forkDisabledReason ?? t('composer.fork.boundaryNote')}
-                          description={forkDisabledReason ?? t('composer.continuity.forkDescription')}
-                          onClick={() => {
-                            setActionMenuOpen(false);
-                            void onForkSession();
-                          }}
-                        />
-                      )}
-                      {onHandoffSession && (
-                        <ComposerActionButton
-                          icon={MessageSquarePlus}
-                          label={t('composer.actions.handoff')}
-                          testId="chat-composer-action-handoff"
-                          disabled={handoffDisabled || handoffBusy}
-                          title={handoffDisabledReason}
-                          description={handoffDisabledReason ?? t('composer.continuity.handoffDescription')}
-                          onClick={() => {
-                            setActionMenuOpen(false);
-                            void onHandoffSession();
-                          }}
-                        />
-                      )}
-                    </ComposerActionGroup>
-                  )}
-                </div>
-              )}
             </div>
 
             {showWorkspaceMenu && (
               <div ref={workspaceMenuRef} className="relative shrink-0">
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    {workspace && onPermissionModeChange ? (
-                      <button
-                        type="button"
-                        data-testid="chat-composer-permission-mode"
-                        className={cn(
-                          'codex-composer-control codex-permission-trigger codex-permission-control',
-                          workspaceMenuOpen && 'is-active',
-                          activePermissionMode === 'fullAccess' && 'codex-permission-trigger--warning',
-                        )}
-                        onClick={() => {
-                          setSlashMenuDismissed(true);
-                          closeComposerPopovers();
-                          setWorkspaceMenuOpen(!workspaceMenuOpen);
-                        }}
-                        disabled={inputDisabled || sending}
-                        aria-label={permissionModeTriggerLabel}
-                        aria-expanded={workspaceMenuOpen}
-                      >
-                        <span className="codex-permission-trigger__icon">
-                          {(() => {
-                            const Icon = PERMISSION_MODE_ICONS[activePermissionMode] ?? CodexHand;
-                            return <Icon className="h-4 w-4" />;
-                          })()}
-                        </span>
-                        <span className="codex-permission-trigger__label">
-                          {activePermissionModeLabel}
-                        </span>
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        data-testid="chat-composer-permission-mode"
-                        className={cn(
-                          'codex-composer-control w-8 justify-center px-0',
-                          workspaceMenuOpen && 'is-active',
-                        )}
-                        onClick={() => {
-                          setSlashMenuDismissed(true);
-                          closeComposerPopovers();
-                          setWorkspaceMenuOpen(!workspaceMenuOpen);
-                        }}
-                        disabled={inputDisabled || sending}
-                        aria-label={workspaceMenuTitle}
-                        aria-expanded={workspaceMenuOpen}
-                      >
-                        <Briefcase className="h-3.5 w-3.5 shrink-0" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      data-testid="chat-composer-permission-mode"
+                      className={cn(
+                        'codex-composer-control codex-permission-trigger codex-permission-control',
+                        workspaceMenuOpen && 'is-active',
+                        activePermissionMode === 'fullAccess' && 'codex-permission-trigger--warning',
+                      )}
+                      onClick={() => {
+                        setSlashMenuDismissed(true);
+                        closeComposerPopovers();
+                        setWorkspaceMenuOpen(!workspaceMenuOpen);
+                      }}
+                      disabled={inputDisabled || sending}
+                      aria-label={workspaceMenuTitle}
+                      aria-expanded={workspaceMenuOpen}
+                    >
+                      <span className="codex-permission-trigger__icon">
+                        {(() => {
+                          const Icon = PERMISSION_MODE_ICONS[activePermissionMode] ?? CodexHand;
+                          return <Icon className="h-4 w-4" />;
+                        })()}
+                      </span>
+                      <span className={cn('codex-permission-trigger__label', activePermissionMode === 'fullAccess' && 'sr-only')}>
+                        {t(`composer.permissionMode.${activePermissionMode}`)}
+                      </span>
+                    </button>
                   </TooltipTrigger>
                   <TooltipContent side="top" collisionPadding={8} className="max-w-xs text-xs">
-                    {permissionModeTriggerLabel}
+                    {workspaceMenuTitle} · {t(`composer.permissionMode.${activePermissionMode}`)}
                   </TooltipContent>
                 </Tooltip>
 
@@ -4451,69 +4404,6 @@ export function ChatInput({
                         })}
                       </>
                     )}
-
-                    {(onPickWorkspaceFolder || onNewSession) && (
-                      <div className="border-t border-black/5 py-1.5 dark:border-white/10">
-                        {onPickWorkspaceFolder && (
-                          <button
-                            type="button"
-                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5"
-                            data-testid="chat-composer-pick-workspace"
-                            onClick={() => handleWorkspaceAction(onPickWorkspaceFolder)}
-                          >
-                            <FolderPlus className="h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate">{t('composer.pickWorkspaceFolder')}</span>
-                          </button>
-                        )}
-                        {onNewSession && (
-                          <button
-                            type="button"
-                            className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5"
-                            data-testid="chat-composer-new-session"
-                            onClick={() => handleWorkspaceAction(onNewSession)}
-                          >
-                            <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" />
-                            <span className="truncate">{t('composer.newWorkspaceSession')}</span>
-                          </button>
-                        )}
-                      </div>
-                    )}
-
-                    {onSwitchAgent && (agents ?? []).length > 0 && (
-                      <div className="border-t border-black/5 py-1.5 dark:border-white/10">
-                        <div className="flex items-center gap-1.5 px-2.5 pb-1 text-tiny font-medium text-muted-foreground/80">
-                          <Users className="h-3 w-3" />
-                          <span>{t('composer.workspaceAgentTitle')}</span>
-                        </div>
-                        {(agents ?? []).map((agent) => {
-                          const selected = agent.id === currentAgentId;
-                          return (
-                            <button
-                              key={agent.id}
-                              type="button"
-                              className={cn(
-                                'flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-2 text-left text-xs transition-colors',
-                                selected ? 'bg-black/5 text-foreground dark:bg-white/10' : 'text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5',
-                              )}
-                              data-testid={`chat-composer-switch-agent-${agent.id}`}
-                              disabled={selected}
-                              onClick={() => handleWorkspaceAction(() => onSwitchAgent(agent.id))}
-                            >
-                              <span className="flex min-w-0 items-center gap-2">
-                                <AgentAvatar agentId={agent.id} name={agent.name} avatar={agent.avatar} size={28} />
-                                <span className="min-w-0">
-                                <span className="block truncate font-medium">{agent.name}</span>
-                                <span className="block truncate text-tiny text-muted-foreground">
-                                  {t('composer.modelSourceDefault')}: {agent.modelDisplay}
-                                </span>
-                                </span>
-                              </span>
-                              {selected && <Check className="h-3.5 w-3.5 shrink-0 text-primary" />}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
                   </ComposerPopover>
               </div>
             )}
@@ -4527,6 +4417,10 @@ export function ChatInput({
                   'codex-composer-control codex-knowledge-trigger max-w-[190px]',
                   (knowledgePickerOpen || knowledgeScope !== 'none' || selectedKnowledgeRefs.length > 0)
                     && 'is-active',
+                  // Off is the default, so it reads as a quiet icon rather
+                  // than a permanent "no project sources" label.
+                  knowledgeScope === 'none' && selectedKnowledgeRefs.length === 0
+                    && 'codex-knowledge-trigger--off',
                 )}
                 data-testid="chat-knowledge-scope-button"
                 aria-label={`${t('composer.knowledgeScopeTitle')}: ${t(`composer.knowledgeScopeTrigger.${knowledgeScope}`)} · ${t(`composer.knowledgeInteraction.${knowledgeScope === 'none' ? 'off' : knowledgeMode}`)} · ${t(`composer.knowledgeProfile.${knowledgeProfile}`)}`}
@@ -4880,7 +4774,7 @@ export function ChatInput({
                   aria-label={`${t('composer.actions.model')} / ${t('composer.effortTitle')}`}
                   title={effectiveModelRef ?? effectiveModelLabel}
                   aria-expanded={modelPickerOpen}
-                  disabled={inputDisabled || sending}
+                  disabled={inputDisabled}
                   onClick={() => {
                     closeComposerPopovers();
                     setModelPickerOpen(!modelPickerOpen);
@@ -4888,13 +4782,14 @@ export function ChatInput({
                 >
                   <ModelBrandIcon modelRef={effectiveModelRef} size={15} className="codex-model-picker-brand" />
                   <span className="codex-model-picker-label" data-testid="chat-model-picker-label">{effectiveModelDisplay.name}</span>
-                  <ChevronDown className={cn('codex-composer-chevron codex-model-picker-chevron', modelPickerOpen && 'is-open')} />
+                  {/* Hidden to remove chevron */}
                 </button>
                     </span>
                   </TooltipTrigger>
                   <TooltipContent side="top" collisionPadding={8} className="max-w-xs">
                     <span className="block font-medium">{effectiveModelLabel}</span>
                     {effectiveModelDisplay.source && <span className="block text-muted-foreground">{effectiveModelDisplay.source}</span>}
+                    {sending && <span className="mt-1 block text-muted-foreground">{t('composer.modelAppliesNextTurn')}</span>}
                   </TooltipContent>
                 </Tooltip>
                   <ComposerPopover open={modelPickerOpen} align="right"
@@ -4907,7 +4802,7 @@ export function ChatInput({
                       effort={executionEffortPreview}
                       options={pickerModelOptions}
                       modelRef={effectiveModelRef}
-                      disabled={inputDisabled || sending}
+                      disabled={inputDisabled}
                       switchingModelRef={switchingModelRef}
                       onSelectModel={handleSelectModel}
                       onEffortChange={setExecutionEffortPreview}
@@ -4944,10 +4839,7 @@ export function ChatInput({
                 <TooltipContent side="top" collisionPadding={8}>{t('composer.pauseTooltip')}</TooltipContent>
               </Tooltip>
             )}
-            <div
-              ref={deliveryMenuRef}
-              className={cn('composer-send-group', showDeliveryMenu && 'has-delivery-menu')}
-            >
+            <div ref={deliveryMenuRef} className="composer-send-group">
             <Tooltip>
               <TooltipTrigger asChild>
                 <span className="inline-flex">
@@ -4957,6 +4849,7 @@ export function ChatInput({
                 disabled={sendButtonMeta.disabled}
                 data-testid="chat-composer-send"
                 data-send-state={composerSendState}
+                data-running-send-mode={composerSendState === 'running-with-draft' ? chatRunningSendMode : undefined}
                 className="composer-send-button"
                 aria-label={t(sendButtonMeta.labelKey)}
               >
@@ -5307,65 +5200,6 @@ export function ChatInput({
 
 // ── Attachment Preview ───────────────────────────────────────────
 
-function ComposerActionGroup({
-  title,
-  testId,
-  children,
-}: {
-  title: string;
-  testId: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="border-b border-border py-1.5 last:border-b-0" data-testid={testId}>
-      <div className="sticky top-0 z-10 bg-surface-modal/95 px-2.5 pb-1 pt-0.5 text-2xs font-medium text-muted-foreground backdrop-blur-sm">{title}</div>
-      <div className="grid gap-0.5">{children}</div>
-    </section>
-  );
-}
-
-function ComposerActionButton({
-  icon: Icon,
-  label,
-  description,
-  testId,
-  disabled = false,
-  title,
-  onClick,
-}: {
-  icon: LucideIcon;
-  label: string;
-  description?: string;
-  testId: string;
-  disabled?: boolean;
-  title?: string;
-  onClick: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        'flex min-h-10 w-full items-center gap-3 rounded-[12.5px] px-2.5 py-1.5 text-left text-xs font-medium transition-[background-color,color] duration-150',
-        disabled
-          ? 'cursor-not-allowed text-muted-foreground/40'
-          : 'text-muted-foreground hover:bg-black/5 hover:text-foreground dark:hover:bg-white/5',
-      )}
-      data-testid={testId}
-      disabled={disabled}
-      title={title}
-      onClick={onClick}
-    >
-      <span className="flex h-7 w-7 shrink-0 items-center justify-center text-muted-foreground">
-        <Icon className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm text-foreground">{label}</span>
-        {description && <span className="mt-0.5 block text-xs font-normal leading-relaxed text-muted-foreground">{description}</span>}
-      </span>
-    </button>
-  );
-}
-
 function AttachmentPreview({
   attachment,
   onRemove,
@@ -5456,32 +5290,5 @@ function AttachmentPreview({
         <TooltipContent side="top">{attachment.fileName}</TooltipContent>
       </Tooltip>
     </SmokyDissolve>
-  );
-}
-
-function AgentPickerItem({
-  agent,
-  selected,
-  onSelect,
-}: {
-  agent: AgentSummary;
-  selected: boolean;
-  onSelect: () => void;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onSelect}
-      className={cn(
-        'flex w-full items-center gap-2 rounded-xl px-3 py-2 text-left transition-colors',
-        selected ? 'bg-primary/10 text-foreground' : 'hover:bg-black/5 dark:hover:bg-white/5'
-      )}
-    >
-      <AgentAvatar agentId={agent.id} name={agent.name} avatar={agent.avatar} size={30} />
-      <span className="min-w-0">
-        <span className="block truncate text-sm font-medium text-foreground">{agent.name}</span>
-        <span className="block truncate text-tiny text-muted-foreground">{agent.modelDisplay}</span>
-      </span>
-    </button>
   );
 }

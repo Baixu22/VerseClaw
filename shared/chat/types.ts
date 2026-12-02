@@ -230,6 +230,8 @@ export type SendOptions = {
   targetSessionKey?: string;
   expectedSessionGeneration?: string;
   idempotencyKey?: string;
+  /** Renderer-only link used to settle a persisted composer queue item. */
+  pendingDeliveryId?: string;
   handoffOperationId?: string;
   attachments?: Array<{
     fileName: string;
@@ -269,7 +271,9 @@ export type PendingMessage = {
   text: string;
   targetAgentId: string | null;
   targetSessionKey: string | null;
-  opts: Omit<SendOptions, 'inputMode'>;
+  queuedAt?: number;
+  status?: 'queued' | 'sending' | 'failed' | 'unknown';
+  opts: Omit<SendOptions, 'inputMode' | 'pendingDeliveryId'>;
 };
 
 export type ChatStartupPhase =
@@ -358,8 +362,21 @@ export interface ChatState {
    */
   queuePendingMessage: (text: string, opts?: SendOptions) => void;
   /**
-   * Send all queued messages now that the active run finished. Called from the
-   * run-finalization paths that clear `sending`.
+   * Remove a single queued message by id (e.g. user deleted or moved it back to draft for editing).
+   */
+  removePendingMessage: (id: string) => void;
+  retryPendingMessage: (id: string) => void;
+  /**
+   * Abort the active run and immediately send a queued message by id.
+   */
+  interruptAndSendPendingMessage: (id: string) => Promise<boolean>;
+  /**
+   * Abort the active run (if any) and immediately send a new message.
+   */
+  interruptAndSendMessage: (text: string, opts?: SendOptions) => Promise<boolean>;
+  /**
+   * Send the next queued message once the current run finishes. Later items
+   * wait for the next run-finalization event.
    */
   drainPendingMessages: () => void;
   abortRun: () => Promise<boolean>;

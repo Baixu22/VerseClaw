@@ -361,4 +361,188 @@ describe('RuntimeApprovalPrompt translations', () => {
       }
     }
   });
+
+  it('hides Copy JSON and supports optional custom note submission in composer question cards', async () => {
+    const optionList = parseToolUiInteraction({
+      type: 'option-list',
+      id: 'opt-custom-note',
+      title: 'Choose deployment mode',
+      selectionMode: 'single',
+      options: [
+        { id: 'canary', label: 'Canary' },
+        { id: 'full', label: 'Full rollout' },
+      ],
+    })!;
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <RuntimeApprovalPrompt
+        sessionKey="agent:main:main"
+        agentId="main"
+        requestPending
+        requestContent={(
+          <ComposerRequestDock
+            approvals={[]}
+            interactions={[optionList]}
+            canSubmit
+            onDecision={vi.fn().mockResolvedValue(undefined)}
+            onSubmit={onSubmit}
+          />
+        )}
+      >
+        <textarea data-testid="chat-composer-input" aria-label="Draft" />
+      </RuntimeApprovalPrompt>,
+    );
+
+    expect(screen.queryByTestId('chat-tool-ui-action-copy')).toBeNull();
+    const sendBtn = screen.getByTestId('chat-tool-ui-action-send');
+    expect(sendBtn).toBeDisabled();
+
+    // Typing a custom note alone unlocks submission.
+    const noteInput = screen.getByTestId('chat-tool-ui-custom-note');
+    fireEvent.change(noteInput, { target: { value: 'Wait until after 18:00 UTC' } });
+    expect(sendBtn).not.toBeDisabled();
+
+    fireEvent.click(screen.getByTestId('chat-tool-ui-option-canary'));
+    fireEvent.click(sendBtn);
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const sentText = onSubmit.mock.calls[0]![0] as string;
+    expect(sentText.startsWith('Tool UI response:\n')).toBe(true);
+    const payload = JSON.parse(sentText.slice('Tool UI response:\n'.length));
+    expect(payload).toEqual({
+      type: 'option-list',
+      id: 'opt-custom-note',
+      action: 'confirm',
+      value: 'canary',
+      note: 'Wait until after 18:00 UTC',
+    });
+  });
+
+  it('keeps a free-text field beside question-flow choices and submits both together', async () => {
+    const question = parseToolUiInteraction({
+      type: 'question-flow',
+      id: 'question-custom-note',
+      steps: [{
+        id: 'scope',
+        question: 'Which rollout scope?',
+        options: [{ id: 'staging', label: 'Staging' }, { id: 'production', label: 'Production' }],
+      }],
+    })!;
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <ComposerRequestDock
+        approvals={[]}
+        interactions={[question]}
+        canSubmit
+        onDecision={vi.fn().mockResolvedValue(undefined)}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    const note = screen.getByTestId('chat-tool-ui-custom-note');
+    const send = screen.getByTestId('chat-tool-ui-action-send');
+    expect(screen.getByRole('heading', { name: 'Which rollout scope?' })).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    expect(screen.queryByText('composerRequests.questionTitle')).toBeNull();
+    expect(note).toBeVisible();
+    expect(send).toBeDisabled();
+    fireEvent.click(screen.getByTestId('chat-tool-ui-question-option-staging'));
+    fireEvent.change(note, { target: { value: 'Limit rollout to 10%' } });
+    fireEvent.click(send);
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const sentText = onSubmit.mock.calls[0]![0] as string;
+    const payload = JSON.parse(sentText.slice('Tool UI response:\n'.length));
+    expect(payload).toMatchObject({
+      type: 'question-flow',
+      id: 'question-custom-note',
+      action: 'complete',
+      value: { scope: ['staging'] },
+      note: 'Limit rollout to 10%',
+    });
+  });
+
+  it('updates the composer header to the active step question and supports plan revision notes', async () => {
+    const multiStep = parseToolUiInteraction({
+      type: 'question-flow',
+      id: 'question-multi-step',
+      steps: [
+        { id: 'env', question: 'Select environment', options: [{ id: 'staging', label: 'Staging' }] },
+        { id: 'window', question: 'Select maintenance window', options: [{ id: 'tonight', label: 'Tonight' }] },
+      ],
+    })!;
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const view = render(
+      <ComposerRequestDock
+        approvals={[]}
+        interactions={[multiStep]}
+        canSubmit
+        onDecision={vi.fn().mockResolvedValue(undefined)}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Select environment' })).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('chat-tool-ui-question-option-staging'));
+    fireEvent.click(screen.getByTestId('chat-tool-ui-question-next'));
+    expect(screen.getByRole('heading', { name: 'Select maintenance window' })).toBeVisible();
+    expect(screen.getAllByRole('heading')).toHaveLength(1);
+
+    const planProposal = parseToolUiInteraction({
+      type: 'plan',
+      id: 'plan-revise-note',
+      title: 'Rollout plan',
+      requiresApproval: true,
+      todos: [{ id: 's1', label: 'Prepare build', status: 'pending' }],
+    })!;
+    view.rerender(
+      <ComposerRequestDock
+        approvals={[]}
+        interactions={[planProposal]}
+        canSubmit
+        onDecision={vi.fn().mockResolvedValue(undefined)}
+        onSubmit={onSubmit}
+      />,
+    );
+
+    fireEvent.change(screen.getByTestId('chat-tool-ui-custom-note'), {
+      target: { value: 'Add smoke verification before traffic shift' },
+    });
+    fireEvent.click(screen.getByTestId('chat-plan-revise'));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    const planPayload = JSON.parse((onSubmit.mock.calls[0]![0] as string).slice('Tool UI response:\n'.length));
+    expect(planPayload).toMatchObject({
+      type: 'plan',
+      id: 'plan-revise-note',
+      action: 'revise',
+      note: 'Add smoke verification before traffic shift',
+    });
+  });
+
+  it('renders host terminal command in a unified command block inside ComposerRequestDock', () => {
+    const approval = {
+      id: 'host-cmd-1',
+      workspaceId: 'workspace',
+      sessionKey: 'agent:main:main',
+      source: 'terminal' as const,
+      mode: 'readOnly' as const,
+      risk: 'dangerous' as const,
+      status: 'pending' as const,
+      requestedAt: 1,
+      command: 'pnpm test --run',
+      reason: 'Execute unit verification',
+    };
+    render(
+      <ComposerRequestDock
+        approvals={[approval]}
+        interactions={[]}
+        canSubmit
+        onDecision={vi.fn().mockResolvedValue(undefined)}
+        onSubmit={vi.fn().mockResolvedValue(undefined)}
+      />,
+    );
+
+    expect(screen.getByTestId('host-approval-command')).toHaveTextContent('pnpm test --run');
+  });
 });

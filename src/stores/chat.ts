@@ -2004,6 +2004,24 @@ function reconcileCurrentSessionIdleFromBackend(
   });
 }
 
+function reconcileCurrentSessionRunFromBackend(
+  set: (partial: Partial<ChatState> | ((state: ChatState) => Partial<ChatState>)) => void,
+  get: () => ChatState,
+  sessions: ChatSession[],
+): void {
+  const state = get();
+  const current = sessions.find((session) => session.key === state.currentSessionKey);
+  if (current?.hasActiveRun === true) {
+    if (state.sending || state.activeRunId != null || state.pendingFinal) return;
+    const localActivity = state.sessionLastActivity[state.currentSessionKey];
+    if (localActivity && typeof current.updatedAt === 'number' && current.updatedAt < toMs(localActivity)) return;
+    set({ sending: true, activeRunId: null, pendingFinal: false, lastUserMessageAt: null });
+    _lastChatEventAt = Date.now();
+    return;
+  }
+  reconcileCurrentSessionIdleFromBackend(set, get, sessions);
+}
+
 async function loadCronFallbackMessages(sessionKey: string, limit = 200): Promise<RawMessage[]> {
   if (!isCronSessionKey(sessionKey)) return [];
   try {
@@ -2871,9 +2889,89 @@ async function ensureSessionLinkedToLedger(sessionKey: string): Promise<void> {
 const streamPublication = createFramePublication<ChatState>();
 
 let archivedReadRevision = 0;
+let _pendingMessageDrainInFlight = false;
+
+const PENDING_MESSAGES_STORAGE_KEY = 'verse-claw.chat.pending-messages.v1';
+
+function readPendingMessagesFromStorage(): PendingMessage[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = window.localStorage.getItem(PENDING_MESSAGES_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed.flatMap((value): PendingMessage[] => {
+      if (!value || typeof value !== 'object') return [];
+      const item = value as Record<string, unknown>;
+      if (typeof item.id !== 'string' || typeof item.text !== 'string' || typeof item.targetSessionKey !== 'string') return [];
+      const rawOptions = item.opts && typeof item.opts === 'object'
+        ? { ...(item.opts as Record<string, unknown>) }
+        : {};
+      const attachments = Array.isArray(rawOptions.attachments)
+        ? rawOptions.attachments.flatMap((attachment): NonNullable<PendingMessage['opts']['attachments']> => {
+          if (!attachment || typeof attachment !== 'object') return [];
+          const file = attachment as Record<string, unknown>;
+          if (typeof file.fileName !== 'string' || typeof file.mimeType !== 'string' || typeof file.stagedPath !== 'string') return [];
+          return [{
+            fileName: file.fileName,
+            mimeType: file.mimeType,
+            fileSize: typeof file.fileSize === 'number' && Number.isFinite(file.fileSize) ? file.fileSize : 0,
+            stagedPath: file.stagedPath,
+            preview: null,
+          }];
+        })
+        : undefined;
+      delete rawOptions.inputMode;
+      delete rawOptions.pendingDeliveryId;
+      const status = item.status === 'sending'
+        ? 'unknown'
+        : item.status === 'failed' || item.status === 'unknown' || item.status === 'queued'
+          ? item.status
+          : 'queued';
+      return [{
+        id: item.id,
+        text: item.text,
+        targetAgentId: typeof item.targetAgentId === 'string' ? item.targetAgentId : null,
+        targetSessionKey: item.targetSessionKey,
+        queuedAt: typeof item.queuedAt === 'number' && Number.isFinite(item.queuedAt) ? item.queuedAt : Date.now(),
+        status,
+        opts: {
+          ...rawOptions,
+          targetSessionKey: item.targetSessionKey,
+          idempotencyKey: typeof rawOptions.idempotencyKey === 'string' ? rawOptions.idempotencyKey : crypto.randomUUID(),
+          ...(attachments ? { attachments } : {}),
+        } as PendingMessage['opts'],
+      }];
+    });
+  } catch {
+    return [];
+  }
+}
+
+function persistPendingMessagesToStorage(messages: PendingMessage[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(PENDING_MESSAGES_STORAGE_KEY, JSON.stringify(messages.map((item) => ({
+      ...item,
+      status: item.status ?? 'queued',
+      opts: {
+        ...item.opts,
+        attachments: item.opts.attachments?.map((attachment) => ({ ...attachment, preview: null })),
+      },
+    }))));
+  } catch {
+    // A storage quota failure should not block sending in the current renderer.
+  }
+}
 
 export const useChatStore = create<ChatState>((set, get, api) => {
   streamPublication.attach(api);
+  api.subscribe((state, previous) => {
+    if (state.pendingMessages !== previous?.pendingMessages) {
+      persistPendingMessagesToStorage(state.pendingMessages);
+    }
+  });
   return {
   messages: [],
   loading: false,
@@ -2893,7 +2991,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
   pendingFinal: false,
   lastUserMessageAt: null,
   pendingToolImages: [],
-  pendingMessages: [],
+  pendingMessages: readPendingMessagesFromStorage(),
   runtimeRuns: {},
 
   sessions: [],
@@ -2959,7 +3057,8 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         set({ startupPhase: 'loading-sessions', startupError: null });
       }
 
-      await get().loadSessions();
+      // A new Gateway runtime can change run activity inside the normal list throttle.
+      await get().loadSessions({ force: true });
 
       // A gateway restart can complete while sessions.list is still pending.
       // Do not let the superseded runtime continue into history hydration; the
@@ -2996,6 +3095,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
 
       _hydratedGatewayRuntimeKey = runtimeKey;
       set({ startupPhase: 'ready', startupError: null });
+      get().drainPendingMessages();
     })();
 
     try {
@@ -3134,7 +3234,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
               sessionLastActivity: mergeSessionActivity(state.sessionLastActivity, discoveredActivity),
             }));
           }
-          reconcileCurrentSessionIdleFromBackend(set, get, sessionsWithCurrent);
+          reconcileCurrentSessionRunFromBackend(set, get, sessionsWithCurrent);
           applySessionBackendLabels(set, sessionsWithCurrent);
 
           // Background: fetch first user message for every non-main session to populate labels upfront.
@@ -4329,6 +4429,8 @@ export const useChatStore = create<ChatState>((set, get, api) => {
       text: trimmed,
       targetAgentId: opts?.targetAgentId ?? null,
       targetSessionKey,
+      queuedAt: Date.now(),
+      status: 'queued',
       opts: {
         workspaceId: opts?.workspaceId ?? useWorkspacesStore.getState().activeWorkspaceId,
         targetSessionKey,
@@ -4352,29 +4454,78 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     set((s) => ({ pendingMessages: [...s.pendingMessages, pending] }));
   },
 
+  removePendingMessage: (id) => {
+    set((s) => ({ pendingMessages: s.pendingMessages.filter((item) => item.id !== id || item.status === 'sending') }));
+  },
+
+  retryPendingMessage: (id) => {
+    set((s) => ({
+      pendingMessages: s.pendingMessages.map((item) => (
+        item.id === id && item.status !== 'sending' ? { ...item, status: 'queued' } : item
+      )),
+    }));
+    get().drainPendingMessages();
+  },
+
+  interruptAndSendPendingMessage: async (id) => {
+    const state = get();
+    const index = state.pendingMessages.findIndex((item) => item.id === id);
+    if (index < 0) return false;
+    const target = state.pendingMessages[index]!;
+    if (target.status === 'sending') return false;
+    if (get().sending) {
+      const stopped = await get().abortRun();
+      if (!stopped) return false;
+    }
+    set((s) => ({
+      pendingMessages: s.pendingMessages.map((item) => item.id === id ? { ...item, status: 'sending' } : item),
+    }));
+    await get().sendMessage(target.text, { ...target.opts, pendingDeliveryId: target.id });
+    return !get().pendingMessages.some((item) => item.id === id);
+  },
+
+  interruptAndSendMessage: async (text, opts) => {
+    const trimmed = text.trim();
+    if (!trimmed && (!opts?.attachments || opts.attachments.length === 0)) return false;
+    if (get().sending) {
+      const stopped = await get().abortRun();
+      if (!stopped) return false;
+    }
+    await get().sendMessage(text, opts);
+    return true;
+  },
+
   drainPendingMessages: () => {
     const eligible = (item: PendingMessage) => item.targetSessionKey === get().currentSessionKey
       && (item.opts?.workspaceId ?? null) === useWorkspacesStore.getState().activeWorkspaceId;
-    const queued = get().pendingMessages.filter(eligible);
-    if (queued.length === 0) return;
-    if (get().sending) return; // a queued send just started another run; wait
-    const ids = new Set(queued.map((item) => item.id));
-    set((state) => ({ pendingMessages: state.pendingMessages.filter((item) => !ids.has(item.id)) }));
-    // Dispatch sequentially so each send observes a settled run state. Keep
-    // failures isolated: a rejected send must not block the rest of the queue.
+    if (get().sending || _pendingMessageDrainInFlight) return;
+    const next = get().pendingMessages.find(eligible);
+    if (!next || (next.status && next.status !== 'queued')) return;
+    _pendingMessageDrainInFlight = true;
+    set((state) => ({
+      pendingMessages: state.pendingMessages.map((item) => item.id === next.id ? { ...item, status: 'sending' } : item),
+    }));
     void (async () => {
-      for (let index = 0; index < queued.length; index++) {
-        const item = queued[index];
-        if (!eligible(item)) {
-          set((state) => ({ pendingMessages: [...queued.slice(index), ...state.pendingMessages] }));
-          break;
+      try {
+        if (!eligible(next)) {
+          set((state) => ({
+            pendingMessages: state.pendingMessages.map((item) => item.id === next.id ? { ...item, status: 'queued' } : item),
+          }));
+          return;
         }
-        try {
-          await useChatStore.getState().sendMessage(item.text, item.opts);
-        } catch {
-          // Surface the failure through the store error state (sendMessage sets
-          // runError on failure); continue with the remaining queued messages.
-        }
+        await useChatStore.getState().sendMessage(next.text, { ...next.opts, pendingDeliveryId: next.id });
+      } catch {
+        set((state) => ({
+          pendingMessages: state.pendingMessages.map((item) => item.id === next.id ? { ...item, status: 'unknown' } : item),
+        }));
+      } finally {
+        _pendingMessageDrainInFlight = false;
+        set((state) => ({
+          pendingMessages: state.pendingMessages.map((item) => item.id === next.id && item.status === 'sending'
+            ? { ...item, status: 'unknown' }
+            : item),
+        }));
+        get().drainPendingMessages();
       }
     })();
   },
@@ -4383,6 +4534,17 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     text: string,
     opts?: SendOptions,
   ) => {
+    const settlePendingDelivery = (status: 'accepted' | 'failed' | 'unknown') => {
+      const pendingDeliveryId = opts?.pendingDeliveryId;
+      if (!pendingDeliveryId) return;
+      if (status === 'accepted') {
+        set((state) => ({ pendingMessages: state.pendingMessages.filter((item) => item.id !== pendingDeliveryId) }));
+        return;
+      }
+      set((state) => ({
+        pendingMessages: state.pendingMessages.map((item) => item.id === pendingDeliveryId ? { ...item, status } : item),
+      }));
+    };
     const originWorkspaceId = opts?.workspaceId ?? useWorkspacesStore.getState().activeWorkspaceId;
     const attachments = opts?.attachments;
     const targetAgentId = opts?.targetAgentId;
@@ -4408,7 +4570,15 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     // interventions (inputMode) are NOT queued — they have their own
     // guide/interrupt/queue path in the gateway.
     if (get().sending && targetSessionKey === get().currentSessionKey && !inputMode && !opts?.respondToInteraction) {
-      get().queuePendingMessage(text, { ...opts, workspaceId: originWorkspaceId, expectedSessionGeneration, targetSessionKey });
+      if (opts?.pendingDeliveryId) {
+        set((state) => ({
+          pendingMessages: state.pendingMessages.map((item) => item.id === opts.pendingDeliveryId
+            ? { ...item, status: 'queued' }
+            : item),
+        }));
+      } else {
+        get().queuePendingMessage(text, { ...opts, workspaceId: originWorkspaceId, expectedSessionGeneration, targetSessionKey });
+      }
       return;
     }
 
@@ -4429,10 +4599,13 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     const targetVisible = () => get().currentSessionKey === currentSessionKey && targetWorkspaceCurrent() && targetGenerationCurrent();
     const initialViewCurrent = () => targetVisible() && get().viewRevision === targetViewRevision;
     if (!targetGenerationCurrent()) return;
+    const isInRunGuide = get().sending && inputMode === 'guide' && targetVisible();
     const targetHistory = initialViewCurrent() ? get().messages : getCachedSessionHistory(currentSessionKey)?.messages ?? [];
     const previousModelRef = get().sessions.find((session) => session.key === currentSessionKey)?.modelRefOverride;
     const saveModelSelection = Boolean(opts?.persistModelSelection && modelRefOverride && modelRefOverride !== previousModelRef);
-    const sendGeneration = ++_sendGenerationCounter;
+    const sendGeneration = isInRunGuide
+      ? (_activeSendGenerationBySession.get(currentSessionKey) ?? ++_sendGenerationCounter)
+      : ++_sendGenerationCounter;
     if (sendCacheCurrent()) _activeSendGenerationBySession.set(currentSessionKey, sendGeneration);
 
     // Add user message optimistically (with local file metadata for UI display)
@@ -4468,10 +4641,14 @@ export const useChatStore = create<ChatState>((set, get, api) => {
       sending: true,
       error: null,
       runError: null,
-      streamingText: '',
-      streamingMessage: null,
-      streamingTools: [],
-      pendingFinal: false,
+      ...(isInRunGuide
+        ? {}
+        : {
+            streamingText: '',
+            streamingMessage: null,
+            streamingTools: [],
+            pendingFinal: false,
+          }),
       lastUserMessageAt: nowMs,
     }));
     else if (sendCacheCurrent()) {
@@ -4606,6 +4783,16 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         return;
       }
       const latest = get();
+      if (isInRunGuide) {
+        forgetPendingOptimisticUserMessage(currentSessionKey, userMsg.id);
+        if (latest.currentSessionKey === currentSessionKey) {
+          set((state) => ({
+            messages: state.messages.filter((message) => message.id !== userMsg.id),
+            error: errorMsg,
+          }));
+        }
+        return;
+      }
       const sendStillCurrent = _activeSendGenerationBySession.get(currentSessionKey) === sendGeneration;
       const canApplyToCurrentSession = targetVisible()
         && latest.lastUserMessageAt === nowMs;
@@ -4722,12 +4909,26 @@ export const useChatStore = create<ChatState>((set, get, api) => {
       if (!result.success) {
         const denial = result.denial;
         if (denial) {
+          settlePendingDelivery('failed');
           const sendStillCurrent = _activeSendGenerationBySession.get(currentSessionKey) === sendGeneration;
           if (!sendStillCurrent || !sendCacheCurrent()) { discardSendLocalState(); return; }
           const error = i18n.t(`chat:resourceLimits.${denial.code}`, { used: denial.used, limit: denial.limit });
+          forgetPendingOptimisticUserMessage(currentSessionKey, userMsg.id);
+          if (isInRunGuide) {
+            if (targetVisible()) {
+              set((state) => ({
+                messages: state.messages.filter((message) => message.id !== userMsg.id),
+                error,
+              }));
+            }
+            if (sendCacheCurrent()) {
+              const cached = getCachedSessionHistory(currentSessionKey);
+              if (cached) cacheSessionHistory(currentSessionKey, cached.messages.filter(message => message.id !== userMsg.id), cached.thinkingLevel);
+            }
+            return;
+          }
           if (sendStillCurrent && targetVisible() && get().lastUserMessageAt === nowMs) clearTurnTimeoutTimer();
           clearSendGenerationIfCurrent();
-          forgetPendingOptimisticUserMessage(currentSessionKey, userMsg.id);
           if (sendStillCurrent && targetVisible() && get().lastUserMessageAt === nowMs) set((state) => ({
             messages: state.messages.filter((message) => message.id !== userMsg.id),
             sending: false,
@@ -4748,9 +4949,34 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         }
         const errorMsg = result.error || 'Failed to send message';
         if (isRecoverableChatSendTimeout(errorMsg)) {
+          settlePendingDelivery('unknown');
           console.warn(`[sendMessage] Recoverable chat.send timeout, keeping poll alive: ${errorMsg}`);
         } else {
+          settlePendingDelivery('failed');
           applySendFailure(errorMsg);
+        }
+      } else if (isInRunGuide && result.result?.steered === true) {
+        settlePendingDelivery('accepted');
+        const steeredRunId = result.result.runId ?? get().activeRunId ?? undefined;
+        const boundUser = {
+          ...userMsg,
+          ...(steeredRunId ? { _knowledgeRunId: steeredRunId } : {}),
+          ...(result.sessionReferences ? { sessionReferences: result.sessionReferences } : {}),
+          ...(result.knowledgeReferences ? { _knowledgeRefs: result.knowledgeReferences } : {}),
+        };
+        for (const entry of _pendingOptimisticUserMessages.get(currentSessionKey) ?? []) {
+          if (entry.message.id === userMsg.id) entry.message = boundUser;
+        }
+        const cachedHistory = getCachedSessionHistory(currentSessionKey);
+        if (cachedHistory) {
+          cacheSessionHistory(
+            currentSessionKey,
+            preserveKnowledgeUsage([boundUser], cachedHistory.messages),
+            cachedHistory.thinkingLevel,
+          );
+        }
+        if (get().currentSessionKey === currentSessionKey) {
+          set((state) => ({ messages: preserveKnowledgeUsage([boundUser], state.messages) }));
         }
       } else if (result.result?.runId) {
         const sendStillCurrent = _activeSendGenerationBySession.get(currentSessionKey) === sendGeneration;
@@ -4758,6 +4984,7 @@ export const useChatStore = create<ChatState>((set, get, api) => {
           discardSendLocalState();
           return;
         }
+        settlePendingDelivery('accepted');
         const returnedRunId = result.result.runId;
         const mockAssistantText = readMockAssistantText(result.result);
         if (result.knowledgeDenials?.length && targetVisible()) {
@@ -4827,12 +5054,16 @@ export const useChatStore = create<ChatState>((set, get, api) => {
             sessionKey: currentSessionKey,
           });
         }
+      } else {
+        settlePendingDelivery('accepted');
       }
     } catch (err) {
       const errStr = String(err);
       if (isRecoverableChatSendTimeout(errStr)) {
+        settlePendingDelivery('unknown');
         console.warn(`[sendMessage] Recoverable chat.send timeout, keeping poll alive: ${errStr}`);
       } else {
+        settlePendingDelivery('unknown');
         applySendFailure(errStr);
       }
     }

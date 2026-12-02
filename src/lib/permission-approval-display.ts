@@ -59,3 +59,24 @@ export function approvalDisplayDetails(approval: PermissionApprovalEvent): {
     reason: approval.reason,
   };
 }
+
+const squash = (value: string) => value.replace(/[`'"\s，。,.:：;；!！?？—–-]+/g, '').toLowerCase();
+
+/**
+ * The command is shown once, in its own block. A reason that only restates it
+ * is dropped, and a reason that quotes it refers to it as "this command".
+ */
+export function approvalReasonText(reason: string | undefined, command: string | undefined, thisCommand: string): string | undefined {
+  const text = reason?.trim();
+  if (!text) return undefined;
+  const cmd = command?.trim();
+  if (!cmd) return text;
+  if (squash(text) === squash(cmd)) return undefined;
+  if (!text.includes(cmd)) return text;
+  return text.split(`\`${cmd}\``).join(thisCommand).split(cmd).join(thisCommand);
+}
+
+export function approvalTitle(approval: PermissionApprovalEvent, t: (key: string, options?: Record<string, unknown>) => string): string {
+  if (isExternalWriteApproval(approval)) return t('toolUi.approval.host.externalWriteTitle');
+  return t(`toolUi.approval.host.titleBySource.${approval.source}`, { defaultValue: t('toolUi.approval.host.title') });
+}

@@ -78,59 +78,28 @@ function TerminalHeader({
   transcriptDetail,
 }: TerminalHeaderProps) {
   const { t } = useTranslation("chat");
-  return (
+  return !transcriptDetail ? (
     <div className="bg-surface-modal flex min-w-0 shrink-0 items-center gap-2 border-b border-border/70 px-3 py-2">
-      {!transcriptDetail && (status === 'running'
-        ? <OrbStatus state="working" size={20} label={t('processPanel.status.running')} />
-        : <TerminalIcon className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />)}
+      {status === 'running' ? <OrbStatus state="working" size={20} label={t('processPanel.status.running')} /> : <TerminalIcon className="text-muted-foreground h-4 w-4 shrink-0" aria-hidden="true" />}
       <div className="min-w-0 flex-1">
-        <code className={cn('text-foreground block font-mono text-xs leading-5', transcriptDetail ? 'whitespace-pre-wrap [overflow-wrap:anywhere]' : 'truncate')} title={command}>{command}</code>
+        <code className={cn('text-foreground block font-mono text-xs leading-5 truncate')} title={command}>{command}</code>
         {cwd && <div className="truncate font-mono text-[11px] leading-4 text-muted-foreground" title={cwd}>{cwd}</div>}
       </div>
       <div className="flex shrink-0 items-center gap-2 whitespace-nowrap">
-        {status && (
-          <span className={cn('text-xs', status === 'failed' ? 'text-destructive' : 'text-muted-foreground')}>
-            {t(`processPanel.status.${status}`)}
-          </span>
-        )}
-        {formattedDuration && (
-          <span className="text-muted-foreground font-mono text-[11px] tabular-nums">
-            {formattedDuration}
-          </span>
-        )}
-        {exitCode != null && (!status || exitCode !== 0) && (
-          <span
-            className={cn(
-              "text-xs tabular-nums",
-              exitCode === 0
-                ? "text-muted-foreground"
-                : "text-red-700 dark:text-red-400",
-            )}
-          >
-            {t("toolUi.terminal.exitCode", { code: exitCode })}
-          </span>
-        )}
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={onCopy}
-          disabled={!hasOutput}
-          className="h-7 w-7 shrink-0 p-0"
-          aria-label={
-            !hasOutput
-              ? t("toolUi.terminal.noOutputToCopy")
-              : copiedId === COPY_ID
-                ? t("toolUi.terminal.copied")
-                : t("toolUi.terminal.copy")
-          }
-        >
-          {hasOutput && copiedId === COPY_ID ? (
-            <Check className="h-4 w-4 text-green-700 dark:text-green-400" />
-          ) : (
-            <Copy className="text-muted-foreground h-4 w-4" />
-          )}
+        {status && <span className={cn('text-xs', status === 'failed' ? 'text-destructive' : 'text-muted-foreground')}>{t(`processPanel.status.${status}`)}</span>}
+        {formattedDuration && <span className="text-muted-foreground font-mono text-[11px] tabular-nums">{formattedDuration}</span>}
+        {exitCode != null && (!status || exitCode !== 0) && <span className={cn("text-xs tabular-nums", exitCode === 0 ? "text-muted-foreground" : "text-red-700 dark:text-red-400")}>{t("toolUi.terminal.exitCode", { code: exitCode })}</span>}
+        <Button variant="ghost" size="sm" onClick={onCopy} disabled={!hasOutput} className="h-7 w-7 shrink-0 p-0" aria-label={!hasOutput ? t("toolUi.terminal.noOutputToCopy") : copiedId === COPY_ID ? t("toolUi.terminal.copied") : t("toolUi.terminal.copy")}>
+          {hasOutput && copiedId === COPY_ID ? <Check className="h-4 w-4 text-green-700 dark:text-green-400" /> : <Copy className="text-muted-foreground h-4 w-4" />}
         </Button>
       </div>
+    </div>
+  ) : (
+    <div className="flex items-center justify-between gap-3 px-3 py-1.5 border-b border-border/50">
+      <code className="text-muted-foreground font-mono text-xs leading-5 whitespace-normal" title={command}>{command}</code>
+      <Button variant="ghost" size="sm" onClick={onCopy} disabled={!hasOutput} className="h-7 w-7 shrink-0 p-0" aria-label={!hasOutput ? t("toolUi.terminal.noOutputToCopy") : copiedId === COPY_ID ? t("toolUi.terminal.copied") : t("toolUi.terminal.copy")}>
+        {hasOutput && copiedId === COPY_ID ? <Check className="h-4 w-4 text-green-700 dark:text-green-400" /> : <Copy className="text-muted-foreground h-4 w-4" />}
+      </Button>
     </div>
   );
 }

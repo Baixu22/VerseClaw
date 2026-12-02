@@ -8,7 +8,6 @@ import {
 } from 'react';
 import {
   AlertTriangle,
-  Check,
   FileText,
   PencilLine,
   Search,
@@ -24,10 +23,11 @@ import { cn } from '@/lib/utils';
  *
  * Source: https://www.reactbits.dev/micro/call-chip
  *
- * The reference's signature is preserved: a progress wash, a status-aware
- * leading glyph, a live/fixed timer, and a green completion / red failure
- * state. Icons come from lucide because ClawX already ships that set; the
- * component intentionally has no registry or icon-package dependency.
+ * Kept from the reference: the progress wash, the live/fixed timer and the
+ * red failure state. A finished call keeps its own tool icon in grey rather
+ * than turning into a green check, so a list of calls reads by what each one
+ * did. `plain` drops the chip shape for rows of the process timeline: no fill,
+ * no border, no wash, only icon, label, a mono target and the time.
  */
 
 export type CallChipStatus = 'idle' | 'running' | 'done' | 'error';
@@ -47,6 +47,8 @@ export type CallChipProps = {
   children?: ReactNode;
   className?: string;
   style?: CSSProperties;
+  /** A timeline row: no chip fill, border or progress wash. */
+  plain?: boolean;
 };
 
 const ICONS = {
@@ -66,13 +68,10 @@ export function inferCallChipIcon(name: string): CallChipIcon {
 }
 
 function formatElapsed(ms: number): string {
-  if (ms < 10_000) return `${Math.max(0, Math.round(ms))} ms`;
-  return `${(ms / 1000).toFixed(1)} s`;
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined'
-    && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+  const clamped = Math.max(0, ms);
+  if (clamped < 1_000) return `${Math.round(clamped)} ms`;
+  if (clamped < 10_000) return `${(clamped / 1000).toFixed(1)} s`;
+  return `${Math.round(clamped / 1000)} s`;
 }
 
 export function CallChip({
@@ -89,6 +88,7 @@ export function CallChip({
   children,
   className,
   style,
+  plain = false,
 }: CallChipProps) {
   const rootRef = useRef<HTMLSpanElement>(null);
   const [mountedAt, setMountedAt] = useState<number | null>(null);
@@ -111,7 +111,7 @@ export function CallChip({
 
   useEffect(() => {
     if (!isRunning) return undefined;
-    const id = window.setInterval(() => setNow(Date.now()), 100);
+    const id = window.setInterval(() => setNow(Date.now()), 500);
     return () => window.clearInterval(id);
   }, [isRunning]);
 
@@ -119,24 +119,6 @@ export function CallChip({
     const frame = window.requestAnimationFrame(() => setProgress(targetProgress));
     return () => window.cancelAnimationFrame(frame);
   }, [targetProgress]);
-
-  useEffect(() => {
-    const element = rootRef.current;
-    if (!isError || !element || prefersReducedMotion() || typeof element.animate !== 'function') {
-      return undefined;
-    }
-    const animation = element.animate(
-      [0, -1, 1, -0.66, 0.66, -0.33, 0].map((offset) => ({
-        transform: `translateX(${offset * 4}px)`,
-      })),
-      {
-        duration: 420,
-        easing: 'cubic-bezier(0.77, 0, 0.175, 1)',
-        composite: 'add',
-      },
-    );
-    return () => animation.cancel();
-  }, [isError]);
 
   const elapsed = durationMs ?? (isRunning && now != null
     ? Math.max(0, now - (startedAt ?? mountedAt ?? now))
@@ -150,17 +132,16 @@ export function CallChip({
   const fillBackground = isDone
     ? 'transparent'
     : isError
-      ? 'color-mix(in srgb, #ef4444 14%, transparent)'
-      : 'color-mix(in srgb, currentColor 8%, transparent)';
+      ? 'color-mix(in oklab, var(--color-text-error) 12%, transparent)'
+      : 'color-mix(in oklab, var(--color-text-foreground) 7%, transparent)';
 
   const leading = useMemo(() => {
-    if (status === 'done') return <Check className="size-3.5" strokeWidth={2.2} />;
     if (status === 'error') {
-      return <AlertTriangle className="size-3.5" strokeWidth={2} />;
+      return <AlertTriangle className="size-3.5" strokeWidth={1.85} />;
     }
     if (typeof icon === 'string') {
       const Icon = ICONS[icon as CallChipIcon] ?? Wrench;
-      return <Icon className="size-3.5" strokeWidth={1.8} />;
+      return <Icon className="size-3.5" strokeWidth={1.75} />;
     }
     return icon;
   }, [icon, status]);
@@ -173,17 +154,22 @@ export function CallChip({
       aria-label={accessibleLabel || undefined}
       data-status={status}
       data-testid="chat-call-chip"
+      data-plain={plain ? 'true' : undefined}
       className={cn(
-        'group relative inline-flex h-8 min-w-0 max-w-full items-center gap-2 overflow-hidden rounded-lg border px-2.5 text-xs leading-none text-foreground',
-        isDone ? 'border-transparent bg-transparent' : 'border-border/60 bg-surface-input',
-        'transition-[border-color,background-color,transform] duration-150',
-        isRunning && 'border-primary/20',
-        isError && 'border-destructive/30',
+        'group relative inline-flex min-w-0 max-w-full items-center overflow-hidden',
+        // Size, ink and gap come from `.call-chip--plain` in a timeline row; a
+        // Tailwind utility here would win over that rule (same specificity,
+        // emitted later), so the chip-only utilities stay in this branch.
+        plain ? 'call-chip--plain' : 'h-8 gap-2 rounded-lg border px-3 text-xs leading-none text-foreground',
+        !plain && (isDone ? 'border-transparent bg-transparent' : 'border-border/60 bg-surface-input'),
+        !plain && 'transition-[border-color,background-color,color] duration-150',
+        !plain && isRunning && 'border-border',
+        !plain && isError && 'border-destructive/35 bg-destructive/[0.04]',
         className,
       )}
       style={style}
     >
-      <span
+      {!plain && <span
         aria-hidden="true"
         data-testid="chat-call-chip-progress"
         className="call-chip-progress pointer-events-none absolute inset-0 origin-left motion-reduce:!transition-none"
@@ -194,24 +180,23 @@ export function CallChip({
             ? `transform ${expectedMs}ms linear`
             : 'transform 220ms cubic-bezier(0.23, 1, 0.32, 1), background-color 140ms ease',
         }}
-      />
+      />}
       <span
         className={cn(
           'relative flex size-4 shrink-0 items-center justify-center',
-          isDone && 'text-emerald-700 dark:text-emerald-400',
-          isError && 'text-destructive',
-          !isDone && !isError && 'text-muted-foreground',
+          isError ? 'text-destructive' : 'text-muted-foreground',
         )}
         aria-hidden="true"
       >
         {leading}
       </span>
-      <span className="relative min-w-0 max-w-[12rem] truncate font-medium" title={name} aria-hidden="true">
+      <span className="relative min-w-0 max-w-[12rem] truncate font-medium text-foreground/90" data-part="name" title={name} aria-hidden="true">
         {children ?? name}
       </span>
       {argument ? (
         <span
-          className="relative min-w-0 flex-1 truncate font-mono text-[11px] text-muted-foreground"
+          className="relative min-w-0 flex-1 truncate font-mono text-[12px] text-muted-foreground/90"
+          data-part="argument"
           title={argument}
           aria-hidden="true"
         >
@@ -219,7 +204,7 @@ export function CallChip({
         </span>
       ) : null}
       {hasTimer ? (
-        <span className="relative shrink-0 font-mono text-[10px] tabular-nums text-muted-foreground/75" aria-hidden="true">
+        <span className="relative shrink-0 font-mono text-[12px] tabular-nums text-muted-foreground/70" data-part="time" aria-hidden="true">
           {formatElapsed(elapsed)}
         </span>
       ) : null}

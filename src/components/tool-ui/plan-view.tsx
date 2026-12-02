@@ -42,7 +42,7 @@ export function ToolUiPlanItemIcon({ status }: { status: ToolUiPlanTodoStatus })
   return <ItemIcon status={status} />;
 }
 
-function ItemIcon({ status }: { status: ToolUiPlanTodoStatus }) {
+function ItemIcon({ status, neutral = false }: { status: ToolUiPlanTodoStatus; neutral?: boolean }) {
   const common = 'absolute inset-0 h-4 w-4 transition-opacity duration-300';
   return (
     <span className="relative inline-block h-4 w-4 shrink-0" aria-hidden="true">
@@ -55,7 +55,7 @@ function ItemIcon({ status }: { status: ToolUiPlanTodoStatus }) {
         <path d="m12.75 15 3-3m0 0-3-3m3 3h-7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
       {/* Completed — check */}
-      <svg viewBox="0 0 24 24" className={cn(common, status === 'completed' ? 'opacity-100' : 'opacity-0', 'text-emerald-600 dark:text-emerald-500')}>
+      <svg viewBox="0 0 24 24" className={cn(common, status === 'completed' ? 'opacity-100' : 'opacity-0', neutral ? 'text-muted-foreground' : 'text-emerald-600 dark:text-emerald-500')}>
         <path d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     </span>
@@ -94,11 +94,14 @@ export function ToolUiPlanView({
   maxVisibleTodos = 8,
   compact = false,
   showTitle = true,
+  hideHeader = false,
   testId = 'chat-tool-ui-plan',
   collapsed: controlledCollapsed,
   defaultCollapsed = false,
   onCollapsedChange,
   showProgress = true,
+  settled = false,
+  variant = 'card',
 }: {
   title: string;
   description?: string;
@@ -106,11 +109,20 @@ export function ToolUiPlanView({
   maxVisibleTodos?: number;
   compact?: boolean;
   showTitle?: boolean;
+  hideHeader?: boolean;
   testId?: string;
   collapsed?: boolean;
   defaultCollapsed?: boolean;
   onCollapsedChange?: (collapsed: boolean) => void;
   showProgress?: boolean;
+  /**
+   * The run that owns this plan has ended. Nothing is in progress any more, so
+   * an unfinished step reads as not done rather than keeping its live arrow
+   * and the header's progress ring.
+   */
+  settled?: boolean;
+  /** `timeline` is a row of the process timeline: 13px secondary text, neutral glyphs. */
+  variant?: 'card' | 'timeline';
 }) {
   const { t } = useTranslation('chat');
   const [localCollapsed, setLocalCollapsed] = useState(defaultCollapsed);
@@ -120,7 +132,10 @@ export function ToolUiPlanView({
   const completed = todos.filter((todo) => todo.status === 'completed').length;
   const total = todos.length;
   const allDone = total > 0 && completed === total;
-  const running = todos.some((todo) => todo.status === 'in_progress');
+  const running = !settled && todos.some((todo) => todo.status === 'in_progress');
+  const timeline = variant === 'timeline';
+  const shownStatus = (status: ToolUiPlanTodoStatus): ToolUiPlanTodoStatus =>
+    settled && status === 'in_progress' ? 'pending' : status;
   const progress = total > 0 ? Math.round((completed / total) * 100) : 0;
 
   const visibleTodos = expandedList ? todos : todos.slice(0, maxVisibleTodos);
@@ -128,39 +143,41 @@ export function ToolUiPlanView({
   const headerLabel = showTitle && title ? title : t('toolUi.plan.label');
 
   return (
-    <div className={cn('flex w-full min-w-0 flex-col', compact && 'text-xs')} data-testid={testId}>
-      <button
-        type="button"
-        className={cn(
-          'chat-plan-toggle flex min-w-0 items-center gap-2 self-stretch rounded-sm py-0.5 text-left',
-          'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-        )}
-        aria-expanded={!collapsed}
-        title={headerLabel}
-        onClick={() => { setLocalCollapsed(!collapsed); onCollapsedChange?.(!collapsed); }}
-      >
-        <span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center">
-          <HeaderIcon allDone={allDone} running={running} progress={progress} />
-        </span>
-        <span className={cn('min-w-0 truncate font-medium text-foreground', compact ? 'text-xs' : 'text-sm')}>
-          {headerLabel}
-        </span>
-        {showProgress && <span className="ml-auto inline-flex shrink-0 items-baseline gap-0.5 font-mono text-xs tabular-nums text-muted-foreground/70">
-          <NumberRoll value={completed} />
-          <span>/</span>
-          <span>{total}</span>
-        </span>}
-        <svg
-          viewBox="0 0 24 24"
+    <div className={cn('flex w-full min-w-0 flex-col', compact && 'text-xs', timeline && 'chat-plan-timeline')} data-testid={testId} data-variant={variant} data-settled={settled ? 'true' : undefined}>
+      {!hideHeader && (
+        <button
+          type="button"
           className={cn(
-            'h-3.5 w-3.5 shrink-0 text-muted-foreground/70 transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
-            collapsed && '-rotate-90',
+            'chat-plan-toggle flex min-w-0 items-center gap-2 self-stretch rounded-sm py-0.5 text-left',
+            'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
           )}
-          aria-hidden="true"
+          aria-expanded={!collapsed}
+          title={headerLabel}
+          onClick={() => { setLocalCollapsed(!collapsed); onCollapsedChange?.(!collapsed); }}
         >
-          <path d="m19.5 8.25-7.5 7.5-7.5-7.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-      </button>
+          <span className="relative inline-flex h-4 w-4 shrink-0 items-center justify-center">
+            <HeaderIcon allDone={allDone && !timeline} running={running} progress={progress} />
+          </span>
+          <span className={cn('min-w-0 truncate', timeline ? 'text-[13px] font-normal' : 'font-medium text-foreground', !timeline && (compact ? 'text-xs' : 'text-[13px]'))}>
+            {headerLabel}
+          </span>
+          {showProgress && <span className={cn('inline-flex shrink-0 items-baseline gap-0.5 text-xs tabular-nums text-muted-foreground/70', timeline ? '' : 'ml-auto font-mono')}>
+            <NumberRoll value={completed} />
+            <span>/</span>
+            <span>{total}</span>
+          </span>}
+          <svg
+            viewBox="0 0 24 24"
+            className={cn(
+              'h-3.5 w-3.5 shrink-0 text-muted-foreground/70 transition-transform duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)]',
+              collapsed && '-rotate-90',
+            )}
+            aria-hidden="true"
+          >
+            <path d="m19.5 8.25-7.5 7.5-7.5-7.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      )}
 
       <div
         inert={collapsed ? true : undefined}
@@ -172,28 +189,30 @@ export function ToolUiPlanView({
       >
         <div className="min-h-0 overflow-hidden">
           {description && (
-            <p className={cn('mt-1 text-muted-foreground', compact ? 'line-clamp-2 text-xs' : 'text-sm')}>
+            <p className={cn('mt-1 text-muted-foreground', timeline ? 'pl-6 text-[13px] leading-5' : compact ? 'line-clamp-2 text-xs' : 'text-[13px]')}>
               {description}
             </p>
           )}
-          <ul className={cn('mt-2 flex flex-col', compact ? 'gap-1' : 'gap-1.5')}>
-            {visibleTodos.map((todo) => (
+          <ul className={cn('flex flex-col', timeline ? 'mt-0.5 gap-0.5' : compact ? 'mt-2 gap-1' : 'mt-2 gap-1.5')}>
+            {visibleTodos.map((todo) => {
+              const status = shownStatus(todo.status);
+              return (
               <li
                 key={todo.id}
                 className="flex min-w-0 items-start gap-2 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-300"
-                data-status={todo.status}
+                data-status={status}
               >
-                <span className="mt-px">
-                  <ItemIcon status={todo.status} />
+                <span className="mt-0.5">
+                  <ItemIcon status={status} neutral={timeline} />
                 </span>
                 <span
                   className={cn(
                     'min-w-0 flex-1 leading-5 transition-colors duration-300',
-                    compact ? 'text-xs' : 'text-[13px]',
-                    todo.status === 'completed' && 'text-muted-foreground/60',
-                    todo.status === 'in_progress' && 'font-medium text-foreground',
-                    todo.status === 'pending' && 'text-muted-foreground',
-                    todo.status === 'cancelled' && 'text-muted-foreground/50 line-through',
+                    compact && !timeline ? 'text-xs' : 'text-[13px]',
+                    status === 'completed' && 'text-muted-foreground/60',
+                    status === 'in_progress' && (timeline ? 'text-foreground' : 'font-medium text-foreground'),
+                    status === 'pending' && 'text-muted-foreground',
+                    status === 'cancelled' && 'text-muted-foreground/50 line-through',
                   )}
                 >
                   {todo.label}
@@ -202,7 +221,8 @@ export function ToolUiPlanView({
                   )}
                 </span>
               </li>
-            ))}
+              );
+            })}
           </ul>
           {hiddenCount > 0 && (
             <button

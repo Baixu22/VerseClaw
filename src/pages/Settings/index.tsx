@@ -183,6 +183,8 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
     setUiDepthMode,
     chatContextDisplayEnabled,
     setChatContextDisplayEnabled,
+    chatRunningSendMode,
+    setChatRunningSendMode,
   } = useSettingsStore(useShallow((state) => ({
     language: state.language,
     setLanguage: state.setLanguage,
@@ -218,6 +220,8 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
     setUiDepthMode: state.setUiDepthMode,
     chatContextDisplayEnabled: state.chatContextDisplayEnabled,
     setChatContextDisplayEnabled: state.setChatContextDisplayEnabled,
+    chatRunningSendMode: state.chatRunningSendMode,
+    setChatRunningSendMode: state.setChatRunningSendMode,
   })));
 
   const { status: gatewayStatus, restart: restartGateway } = useGatewayStore(useShallow((state) => ({
@@ -1544,6 +1548,22 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
                     checked={chatContextDisplayEnabled}
                     testId="settings-chat-context-display"
                     onChange={setChatContextDisplayEnabled}
+                  />
+                )}
+              />
+              <SettingsRow
+                title={t('appearance.runningSendMode.title')}
+                description={t('appearance.runningSendMode.description')}
+                control={(
+                  <SettingsSegmented
+                    ariaLabel={t('appearance.runningSendMode.title')}
+                    value={chatRunningSendMode}
+                    testId="settings-chat-running-send-mode"
+                    onChange={setChatRunningSendMode}
+                    options={[
+                      { value: 'guide', label: t('appearance.runningSendMode.guide'), testId: 'settings-chat-running-send-guide' },
+                      { value: 'queue', label: t('appearance.runningSendMode.queue'), testId: 'settings-chat-running-send-queue' },
+                    ]}
                   />
                 )}
               />

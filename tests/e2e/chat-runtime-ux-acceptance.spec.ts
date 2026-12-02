@@ -301,6 +301,9 @@ test('plan and questions stay at the composer, submit once, preserve drafts and 
     await page.reload();
     const dock = page.getByTestId('chat-composer-requests');
     await expect(dock.getByTestId('chat-plan-approve')).toBeVisible();
+    await expect(dock.getByRole('heading', { name: 'Review the conversation', exact: true })).toBeVisible();
+    await expect(dock.getByRole('heading')).toHaveCount(1);
+    await expect(dock.getByTestId('chat-tool-ui-custom-note')).toBeVisible();
     await expect(page.getByTestId('chat-scroll-container').getByTestId('chat-plan-proposal')).toHaveCount(0);
     await expect(page.getByTestId('chat-composer-input')).toBeHidden();
     await expect(page.getByTestId('chat-composer-input')).toHaveValue('Preserve my draft');
@@ -315,8 +318,14 @@ test('plan and questions stay at the composer, submit once, preserve drafts and 
     await dock.getByTestId('chat-plan-approve').click();
     const questionView = dock.getByTestId('chat-tool-ui-question-flow');
     await expect(questionView).toBeVisible();
+    await expect(dock.getByRole('heading', { name: 'Choose a review scope', exact: true })).toBeVisible();
+    await expect(dock.getByRole('heading')).toHaveCount(1);
     await expect(page.getByTestId('chat-composer-input')).toHaveValue('Preserve my draft');
     await expect(page.getByTestId('chat-tool-ui-question-flow')).toHaveCount(1);
+    await expect(questionView.getByTestId('chat-tool-ui-question-skip')).toHaveText('Skip');
+    const customNote = questionView.getByTestId('chat-tool-ui-custom-note');
+    await expect(customNote).toHaveAttribute('aria-label', 'Additional note or custom answer');
+    await expect(customNote).toHaveAttribute('placeholder', 'Add a note or type a custom answer (optional)...');
     await questionView.getByTestId('chat-tool-ui-question-option-chat').click();
     await app.evaluate(({ BrowserWindow }, sessionKey) => {
       BrowserWindow.getAllWindows()[0].webContents.send('runtime-approvals:requested', {
@@ -342,9 +351,10 @@ test('plan and questions stay at the composer, submit once, preserve drafts and 
     await page.keyboard.press('Space');
     await expect(both).toHaveAttribute('aria-pressed', 'true');
     await expect(both.locator('.composer-decision-choice svg')).toHaveCSS('opacity', '1');
+    await customNote.fill('Limit the rollout to 10%.');
     await layout(page, 1280, 800, 'dark');
     await page.screenshot({ path: testInfo.outputPath('question-keyboard-dark.png') });
-    await questionView.getByRole('heading', { name: 'Choose a theme', exact: true }).click();
+    await dock.getByRole('heading', { name: 'Choose a theme', exact: true }).click();
     await page.screenshot({ path: testInfo.outputPath('question-dark.png') });
     await questionView.getByTestId('chat-tool-ui-question-option-dark').hover();
     await page.screenshot({ path: testInfo.outputPath('question-hover-dark.png') });
@@ -358,6 +368,7 @@ test('plan and questions stay at the composer, submit once, preserve drafts and 
       const bounds = await page.evaluate(() => ({ w: innerWidth, document: document.documentElement.scrollWidth, dock: document.querySelector('[data-testid="chat-composer-requests"]')!.getBoundingClientRect().toJSON() }));
       expect(bounds.document).toBeLessThanOrEqual(bounds.w + 1);
       expect(bounds.dock.bottom).toBeLessThan(800);
+      expect(bounds.dock.height).toBeLessThanOrEqual(320);
       await page.screenshot({ path: testInfo.outputPath(`question-${width}.png`) });
     }
     await questionView.getByTestId('chat-tool-ui-action-send').click();
@@ -365,7 +376,9 @@ test('plan and questions stay at the composer, submit once, preserve drafts and 
     await expect(page.getByTestId('chat-composer-input')).toHaveValue('Preserve my draft');
     const calls = await app.evaluate(() => (globalThis as unknown as { __verseClawE2eHostCalls: Array<{module:string;action:string;payload:Record<string,unknown>}> }).__verseClawE2eHostCalls.filter(c => c.module === 'chat' && c.action === 'sendWithMedia'));
     expect(calls).toHaveLength(2);
-    expect(calls.map(c => JSON.parse(String(c.payload.message).split('\n').slice(1).join('\n')).id)).toEqual(['plan-proposal', 'question-request']);
+    const responses = calls.map(c => JSON.parse(String(c.payload.message).split('\n').slice(1).join('\n')));
+    expect(responses.map(response => response.id)).toEqual(['plan-proposal', 'question-request']);
+    expect(responses[1]).toMatchObject({ note: 'Limit the rollout to 10%.', value: { scope: ['chat'], theme: ['both'] } });
     await testInfo.attach('request-receipts', { body: JSON.stringify({ driven_by: 'agent', transport: 'Electron IPC fixture', calls }), contentType: 'application/json' });
   } finally { await closeElectronApp(app); }
 });
@@ -400,5 +413,60 @@ test('host approval stays visible across turns and retains retry state and reque
     expect(calls).toHaveLength(1);
     expect(calls[0].payload).toEqual({ id: 'ux-permission-1', decision: 'denied' });
     await testInfo.attach('permission-receipt', { body: JSON.stringify({ driven_by: 'agent', transport: 'Electron IPC fixture', calls }), contentType: 'application/json' });
+  } finally { await closeElectronApp(app); }
+});
+
+test('project plan inquiry and revision prefill composer while composer hides low context and full-access label', async ({ launchElectronApp }, testInfo) => {
+  const app = await launchElectronApp({ skipSetup: true, visualMode: true });
+  try {
+    const projectProfile = { ...workspace, permissionMode: 'fullAccess', projectCoordinatorSessionKey: SESSION };
+    const projectPlan = {
+      task: {
+        contract: { taskNodeId: 'plan-root', title: 'Refine runtime UI', objective: 'Refine runtime UI', state: 'doing', priority: 'high', acceptance: ['Verified'], dependencies: [], workspaceId: workspace.id, kind: 'plan', createdAt: at, updatedAt: at, revision: 2 },
+        checkpoint: { taskNodeId: 'plan-root', summary: 'In progress', completed: ['Queue compacted'], nextAction: 'Verify E2E', assumptions: [], pendingDecisions: ['Hide context ring below 60%'], artifacts: [], updatedAt: at, revision: 2 },
+        claim: { taskNodeId: 'plan-root', sessionKey: SESSION, agentId: 'main', claimedAt: at, leaseExpiresAt: at + 60000, status: 'active' },
+        events: [],
+      },
+      children: [{
+        contract: { taskNodeId: 'plan-step-1', parentTaskId: 'plan-root', title: 'Run Electron E2E', objective: 'Run Electron E2E', state: 'ready', priority: 'normal', acceptance: ['Green'], dependencies: [], workspaceId: workspace.id, kind: 'task', createdAt: at, updatedAt: at, revision: 1 },
+        checkpoint: null,
+        claim: null,
+        events: [],
+      }],
+      revisions: [{ revision: 2, generation: 'ux-generation', objective: 'Refine runtime UI', nextAction: 'Verify E2E', assumptions: ['Grey composer chrome'], pendingDecisions: ['Hide context ring below 60%'], reason: 'Narrow viewport audit', updatedAt: at }],
+    };
+    await seed(app, history, {
+      [key('taskLedger', 'sessionTask')]: { success: true, task: null, children: [], projectPlan },
+      [key('usage', 'contextRange')]: { range: { sessionKey: SESSION, usedTokens: 46000, maxTokens: 200000, usageSource: 'transcript', truncatedMessageCount: 0 } },
+    }, projectProfile);
+    const page = await getStableWindow(app);
+    await page.goto(`${page.url().split('#')[0]}#/projects/${workspace.id}`);
+    const taskDock = page.getByTestId('session-task-dock');
+    await expect(taskDock).toBeVisible();
+    await expect(page.getByTestId('chat-context-indicator')).toHaveCount(0);
+    const permissionBtn = page.getByTestId('chat-composer-permission-mode');
+    await expect(permissionBtn.locator('.codex-permission-trigger__label')).toHaveClass(/sr-only/);
+
+    await taskDock.getByTestId('project-plan-ask').click();
+    await expect(page.getByTestId('chat-composer-input')).toHaveValue(/2/);
+    await page.getByTestId('chat-composer-input').fill('');
+    await taskDock.getByTestId('project-plan-revise').click();
+    await expect(page.getByTestId('chat-composer-input')).toHaveValue(/2/);
+
+    await taskDock.getByTestId('session-task-title').click();
+    await expect(taskDock.getByTestId('project-plan-pending-count')).toBeVisible();
+    await expect(taskDock.getByTestId('project-plan-dispatch-inline')).toBeVisible();
+    await taskDock.getByTestId('project-plan-history').locator('summary').click();
+    await page.getByTestId('chat-composer-input').fill('');
+    await taskDock.getByTestId('project-plan-decision-2-0').click();
+    await expect(page.getByTestId('chat-composer-input')).toHaveValue(/Hide context ring below 60%/);
+
+    await seed(app, history, {
+      [key('taskLedger', 'sessionTask')]: { success: true, task: null, children: [], projectPlan },
+      [key('usage', 'contextRange')]: { range: { sessionKey: SESSION, usedTokens: 150000, maxTokens: 200000, usageSource: 'transcript', truncatedMessageCount: 0 } },
+    }, projectProfile);
+    await page.reload();
+    await expect(page.getByTestId('chat-context-indicator')).toBeVisible();
+    await testInfo.attach('project-plan-and-composer-subtraction', { body: JSON.stringify({ driven_by: 'agent', verified: true }), contentType: 'application/json' });
   } finally { await closeElectronApp(app); }
 });

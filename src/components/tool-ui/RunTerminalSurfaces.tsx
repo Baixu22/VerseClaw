@@ -49,18 +49,19 @@ export function RunTerminalSurfaces({ surfaces, appearance = 'chip', renderToolI
             exitCode={surface.status === 'running' ? undefined : surface.exitCode ?? (surface.status === 'failed' ? 1 : 0)}
             durationMs={surface.durationMs}
             truncated={surface.truncated}
-            maxCollapsedLines={10}
+            maxCollapsedLines={6}
           />
         );
         return (
           <div key={surface.id} data-testid="chat-run-terminal" data-status={surface.status}>
             <Collapsible
               variant="plain"
-              defaultOpen={appearance === 'activity' ? false : surface.status !== 'completed'}
+              // A failed command opens on its last lines; a finished one stays a single row.
+              defaultOpen={appearance === 'activity' ? surface.status === 'failed' : surface.status !== 'completed'}
               className={appearance === 'activity' ? 'tool-activity-terminal' : undefined}
               headerClassName={appearance === 'activity' ? 'tool-activity-step-toggle tool-activity-strip-toggle' : undefined}
               title={appearance === 'activity'
-                ? <CallChip name={action} argument={surface.command} className="tool-activity-call-chip"
+                ? <CallChip name={action} argument={surface.command} className="tool-activity-call-chip" plain
                     status={surface.status === 'failed' ? 'error' : running ? 'running' : surface.status === 'completed' ? 'done' : 'idle'}
                     icon={renderToolIcon?.('command', animate, toolActivityIconId({ label: 'exec_command', target: surface.command })) ?? 'terminal'}
                     startedAt={surface.startedAt} durationMs={surface.durationMs}
@@ -68,12 +69,16 @@ export function RunTerminalSurfaces({ surfaces, appearance = 'chip', renderToolI
                     {animate ? <Shimmer className="tool-activity-shimmer">{action}</Shimmer> : undefined}
                   </CallChip>
                 : surface.status === 'running' || surface.status === 'failed'
-              ? <CallChip name={surface.command} icon="terminal" status={surface.status === 'running' ? 'running' : 'error'} statusLabel={t(`processPanel.status.${surface.status}`)} showTimer={false} />
+              ? <CallChip name={surface.command} icon="terminal" status={surface.status === 'running' ? 'running' : 'error'} statusLabel={t(`processPanel.status.${surface.status}`)} showTimer={false} plain />
                 : <code className="block min-w-0 truncate font-mono text-xs" title={surface.command}>{surface.command}</code>}
               leading={appearance === 'activity' ? undefined
                 : surface.status === 'completed' ? <TerminalIcon className="size-3.5" /> : undefined}
-              trailing={appearance === 'activity' ? undefined : (
-                <span className="shrink-0 text-[11px] text-muted-foreground">
+              trailing={appearance === 'activity' ? (surface.status === 'failed' ? (
+                <span className="tool-activity-failure" data-testid="chat-run-terminal-failure">
+                  {t('toolUi.terminal.exitCode', { code: surface.exitCode ?? 1 })}
+                </span>
+              ) : undefined) : (
+                <span className="shrink-0 text-[12px] text-muted-foreground">
                   {t(`processPanel.status.${surface.status}`)}{formatDuration(surface.durationMs) ? ` · ${formatDuration(surface.durationMs)}` : ''}
                 </span>
               )}

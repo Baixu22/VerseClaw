@@ -61,12 +61,7 @@ function TurnSummaryBadges({ counts }: { counts: TurnSummaryCounts }) {
         <span
           key={entry.key}
           data-testid={`chat-turn-summary-badge-${entry.key}`}
-          className={cn(
-            'inline-flex items-center whitespace-nowrap text-xs font-normal leading-5',
-            entry.key === 'approvals'
-              ? 'rounded px-1.5 bg-destructive/10 text-destructive'
-              : 'text-muted-foreground',
-          )}
+          className="inline-flex items-center whitespace-nowrap text-xs font-normal leading-5 text-muted-foreground"
         >
           {t(`turnSummary.badge.${entry.key}`, { count: entry.value })}
         </span>

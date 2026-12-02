@@ -11,6 +11,7 @@ import {
   Check,
   ArrowRight,
   ChevronDown,
+  ChevronRight,
   Circle,
   CircleAlert,
   CircleSlash,
@@ -18,8 +19,10 @@ import {
   ExternalLink,
   EyeOff,
   ListChecks,
+  MessageSquare,
   MoreHorizontal,
   Pause,
+  Pencil,
   RefreshCw,
 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -226,6 +229,7 @@ export function SessionTaskDock({
   runActive = false,
   controlStatus,
   onOpenTask,
+  onPrefillComposer,
 }: {
   workspaceId: string | null;
   sessionKey: string;
@@ -237,6 +241,8 @@ export function SessionTaskDock({
   controlStatus?: LongTaskControlStatus | null;
   /** Opens a durable task (or one of its children) in the Task Ledger. */
   onOpenTask?: (taskNodeId: string) => void;
+  /** Prepares an inquiry or revision prompt in the owning coordinator composer. */
+  onPrefillComposer?: (draft: string) => void;
 }) {
   const { t, i18n } = useTranslation("taskLedger");
   const { scope, snapshot, stale, loading, retry } = useSessionTask(
@@ -280,7 +286,7 @@ export function SessionTaskDock({
   return (
     <TaskDockBody
       key={`${scope}:${taskId}`}
-      {...{ scope, taskId, task, stale, loading, retry, runActive, onOpenTask, t, controlStatus }}
+      {...{ scope, taskId, task, stale, loading, retry, runActive, onOpenTask, onPrefillComposer, t, controlStatus }}
       plan={planVisible ? plan : null}
       locale={i18n.language}
       childrenTasks={projectPlan?.children ?? snapshot?.children ?? []}
@@ -378,7 +384,7 @@ function TaskMenu({ t, items, metadata }: { t: Translate; items: MenuItem[]; met
             aria-label={t("conversation.more")}
             data-testid="session-task-menu-list"
             onKeyDown={onKeyDown}
-            className="flex flex-col gap-0.5 rounded-xl border border-border/70 bg-surface-modal p-1 text-[13px] shadow-lg motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150"
+              className="flex flex-col gap-0.5 rounded-2xl border border-border bg-surface-modal p-1.5 text-[13px] shadow-xl motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-150"
           >
             {metadata && <p className="border-b border-border px-2 py-1.5 text-xs text-muted-foreground" data-testid="session-task-updated">{metadata}</p>}
             {items.map((item) => (
@@ -420,6 +426,7 @@ function TaskDockBody({
   runActive,
   controlStatus,
   onOpenTask,
+  onPrefillComposer,
   locale,
   t,
 }: {
@@ -436,6 +443,7 @@ function TaskDockBody({
   runActive: boolean;
   controlStatus?: LongTaskControlStatus | null;
   onOpenTask?: (taskNodeId: string) => void;
+  onPrefillComposer?: (draft: string) => void;
   locale: string;
   t: Translate;
 }) {
@@ -503,9 +511,20 @@ function TaskDockBody({
   const expanded = displayMode === "expanded";
   const updated = task ? formatRelativeTime(task.contract.updatedAt, locale) : "";
   const openTask = durableId && onOpenTask ? () => onOpenTask(durableId) : undefined;
+  const planRevision = projectPlan?.revisions[0]?.revision ?? projectPlan?.task.contract.revision;
+  const askPlan = projectPlan && onPrefillComposer && planRevision != null
+    ? () => onPrefillComposer(t("conversation.askPlanPrompt", { revision: planRevision }))
+    : undefined;
+  const revisePlan = projectPlan && onPrefillComposer && planRevision != null
+    ? () => onPrefillComposer(t("conversation.revisePlanPrompt", { revision: planRevision }))
+    : undefined;
   const menuItems: MenuItem[] = [
     ...(dispatch ? [{key:'dispatch', testId:'project-plan-dispatch', label:t('conversation.dispatchNext'),
       icon:<ListChecks className="h-3.5 w-3.5" />, run:() => void dispatch()}] : []),
+    ...(askPlan ? [{ key: "ask-plan", testId: "session-task-menu-ask", label: t("conversation.askPlan"),
+      icon: <MessageSquare className="h-3.5 w-3.5" />, run: askPlan }] : []),
+    ...(revisePlan ? [{ key: "revise-plan", testId: "session-task-menu-revise", label: t("conversation.revisePlan"),
+      icon: <Pencil className="h-3.5 w-3.5" />, run: revisePlan }] : []),
     ...(durableId
       ? [
           {
@@ -641,6 +660,18 @@ function TaskDockBody({
                 {t('conversation.viewBlockers')}
               </button>
             )}
+            {askPlan && !stale && !finished && (
+              <button type="button" data-testid="project-plan-ask" onClick={askPlan}
+                className="session-task-action session-task-action--ghost">
+                {t("conversation.askPlan")}
+              </button>
+            )}
+            {revisePlan && !stale && !finished && (
+              <button type="button" data-testid="project-plan-revise" onClick={revisePlan}
+                className="session-task-action session-task-action--ghost">
+                {t("conversation.revisePlan")}
+              </button>
+            )}
             <TaskMenu t={t} items={menuItems} metadata={updated ? t('conversation.updated', { time: updated }) : undefined} />
           </div>
           {expanded && (
@@ -648,7 +679,7 @@ function TaskDockBody({
               className="session-task-details px-3 pb-2 pt-1.5 text-xs text-muted-foreground motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200"
               data-testid="session-task-details"
             >
-              {projectPlan && <ProjectPlanDetails plan={projectPlan} t={t} />}
+              {projectPlan && <ProjectPlanDetails plan={projectPlan} t={t} dispatch={dispatch} onPrefillComposer={onPrefillComposer} />}
               <div className="flex items-center justify-between gap-2 py-1">
                 <p className="font-medium text-foreground" data-testid="session-task-step-label">{t(hasRunPlan ? 'conversation.runSteps' : 'conversation.steps')}</p>
                 {hasDefinedPlan && <span className="tabular-nums" data-testid="session-task-detail-count">{completed}/{total}</span>}
@@ -742,25 +773,77 @@ function TaskDockBody({
   );
 }
 
-function ProjectPlanDetails({ plan, t }: { plan: ProjectPlanSnapshot; t: Translate }) {
+function ProjectPlanDetails({
+  plan,
+  t,
+  dispatch,
+  onPrefillComposer,
+}: {
+  plan: ProjectPlanSnapshot;
+  t: Translate;
+  dispatch?: () => Promise<void>;
+  onPrefillComposer?: (draft: string) => void;
+}) {
   const [current] = plan.revisions;
   if (!current) return null;
+  const pendingCount = current.pendingDecisions.length;
   return (
-    <details className="my-1 break-words" data-testid="project-plan-history">
-      <summary className="cursor-pointer py-1 font-medium text-foreground">
-        {t("conversation.planRevision", { revision: current.revision })}
-      </summary>
-      <div className="max-h-44 space-y-2 overflow-auto py-1">
-        {plan.revisions.map((entry) => (
-          <div key={entry.revision} className="space-y-1 border-b border-border pb-1">
-            <p>{t("conversation.planRevision", { revision: entry.revision })}: {entry.objective}</p>
-            {entry.reason && <p>{entry.reason}</p>}
-            <p>{t("conversation.next")}: {entry.nextAction}</p>
-            {entry.assumptions.map((value, index) => <p key={`a${index}`}>{t("conversation.planAssumption")}: {value}</p>)}
-            {entry.pendingDecisions.map((value, index) => <p key={`d${index}`}>{t("conversation.planDecision")}: {value}</p>)}
-          </div>
-        ))}
-      </div>
-    </details>
+    <div className="project-plan-section mb-1 border-b border-[var(--color-chat-task-inner-divider)] pb-1.5">
+      <details className="project-plan-history group/pph min-w-0 break-words" data-testid="project-plan-history">
+        <summary className="project-plan-summary">
+          <ChevronRight className="project-plan-chevron" aria-hidden="true" />
+          <span className="font-medium text-foreground">{t("conversation.planRevision", { revision: current.revision })}</span>
+          {pendingCount > 0 && (
+            <span className="project-plan-badge" data-testid="project-plan-pending-count">
+              {t("conversation.pendingDecisionsCount", { count: pendingCount })}
+            </span>
+          )}
+        </summary>
+        <div className="project-plan-revisions">
+          {plan.revisions.map((entry, revIndex) => (
+            <div key={entry.revision} className="project-plan-revision-card">
+              {(revIndex > 0 || entry.objective !== plan.task.contract.objective) && (
+                <p className="project-plan-revision-title">
+                  <span className="font-medium text-foreground">{t("conversation.planRevision", { revision: entry.revision })}</span>
+                  {entry.objective !== plan.task.contract.objective ? `: ${entry.objective}` : ""}
+                </p>
+              )}
+              {entry.reason && <p className="text-foreground/85">{entry.reason}</p>}
+              <p>{t("conversation.next")}: {entry.nextAction}</p>
+              {entry.assumptions.map((value, index) => (
+                <p key={`a${index}`}>{t("conversation.planAssumption")}: {value}</p>
+              ))}
+              {entry.pendingDecisions.map((value, index) => (
+                onPrefillComposer ? (
+                  <button
+                    key={`d${index}`}
+                    type="button"
+                    data-testid={`project-plan-decision-${entry.revision}-${index}`}
+                    onClick={() => onPrefillComposer(`${t("conversation.askPlanPrompt", { revision: entry.revision })}${value} — `)}
+                    className="project-plan-decision-btn"
+                  >
+                    {t("conversation.planDecision")}: {value}
+                  </button>
+                ) : (
+                  <p key={`d${index}`} className="project-plan-decision-text">{t("conversation.planDecision")}: {value}</p>
+                )
+              ))}
+            </div>
+          ))}
+        </div>
+      </details>
+      {dispatch && (
+        <div className="mt-1 flex justify-end">
+          <button
+            type="button"
+            data-testid="project-plan-dispatch-inline"
+            onClick={() => void dispatch()}
+            className="session-task-action"
+          >
+            {t("conversation.dispatchNext")}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }

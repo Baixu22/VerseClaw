@@ -90,6 +90,7 @@ export function ApprovalCard({
   onConfirm,
   onCancel,
   presentation = 'card',
+  detail,
 }: ApprovalCardProps) {
   const { t } = useTranslation("chat");
   const resolvedVariant = variant ?? "default";
@@ -161,36 +162,50 @@ export function ApprovalCard({
           onKeyDown={handleKeyDown}
         >
           <div className={presentation === 'composer' ? 'composer-decision-approval' : 'bg-surface-modal flex w-full flex-col gap-3 rounded-md border border-border/70 p-3'}>
-            <div className="flex items-start gap-3">
-              {Icon && presentation !== 'composer' && (
-                <span
-                  className={cn(
-                    "flex size-9 shrink-0 items-center justify-center rounded-md",
-                    isDestructive
-                      ? "bg-destructive/10 text-destructive"
-                      : "bg-primary/10 text-primary",
-                  )}
-                >
-                  {React.createElement(Icon, { className: "size-5" })}
-                </span>
-              )}
-              <div className="flex min-w-0 flex-1 flex-col gap-1 break-words [overflow-wrap:anywhere]">
-                <h2
-                  id={`${id}-title`}
-                  className={presentation === 'composer' ? 'sr-only' : 'text-base font-semibold leading-tight'}
-                >
-                  {title}
-                </h2>
+            {presentation === 'composer' ? (
+              <>
+                {/* The surface header shows the title; this copy only names the region. */}
+                <h2 id={`${id}-title`} className="sr-only">{title}</h2>
                 {description && (
-                  <p
-                    id={`${id}-description`}
-                    className="text-muted-foreground text-sm"
-                  >
+                  <p id={`${id}-description`} className="composer-decision-reason">
                     {description}
                   </p>
                 )}
+              </>
+            ) : (
+              <div className="flex items-start gap-3">
+                {Icon && (
+                  <span
+                    className={cn(
+                      "flex size-9 shrink-0 items-center justify-center rounded-md",
+                      isDestructive
+                        ? "bg-destructive/10 text-destructive"
+                        : "bg-primary/10 text-primary",
+                    )}
+                  >
+                    {React.createElement(Icon, { className: "size-5" })}
+                  </span>
+                )}
+                <div className="flex min-w-0 flex-1 flex-col gap-1 break-words [overflow-wrap:anywhere]">
+                  <h2
+                    id={`${id}-title`}
+                    className="text-base font-semibold leading-tight"
+                  >
+                    {title}
+                  </h2>
+                  {description && (
+                    <p
+                      id={`${id}-description`}
+                      className="text-muted-foreground text-sm"
+                    >
+                      {description}
+                    </p>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
+
+            {detail}
 
             {metadata && metadata.length > 0 && (
               <>

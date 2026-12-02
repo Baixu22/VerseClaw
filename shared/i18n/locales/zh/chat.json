@@ -576,7 +576,19 @@
         "externalWriteEffect": "外部进程写入",
         "externalWriteRollbackLabel": "回滚",
         "externalWriteSnapshotLabel": "快照",
-        "externalWriteSnapshot": "已绑定此请求；批准只允许之后重试。"
+        "externalWriteSnapshot": "已绑定此请求；批准只允许之后重试。",
+        "titleBySource": {
+          "terminal": "运行命令需要批准",
+          "file": "修改文件需要批准",
+          "git": "Git 操作需要批准",
+          "mcp": "调用 MCP 工具需要批准",
+          "gateway": "网关请求需要批准",
+          "remoteControl": "远程控制需要批准",
+          "cleaner": "清理操作需要批准"
+        },
+        "irreversible": "不可撤销",
+        "thisCommand": "此命令",
+        "pathsLabel": "路径"
       }
     },
     "actions": {
@@ -585,7 +597,10 @@
       "copyResponse": "复制答复",
       "copied": "已复制",
       "insertResponse": "插入答复",
-      "sendResponse": "发送答复"
+      "sendResponse": "发送答复",
+      "skip": "跳过",
+      "customNoteLabel": "补充说明或自定义回答",
+      "customNotePlaceholder": "补充说明或直接输入自定义回答（可选）..."
     },
     "plan": {
       "label": "计划",
@@ -1919,6 +1934,7 @@
     },
     "modelPickerTitle": "切换当前 Agent 模型",
     "modelSwitchFailed": "模型切换失败：{{error}}",
+    "modelAppliesNextTurn": "当前运行继续使用原模型，此选择从下一条消息开始生效。",
     "modelScope": {
       "turn": "仅本条消息",
       "session": "本会话",
@@ -1933,6 +1949,22 @@
     "guideFallback": "活跃运行已结束，已作为新消息发送",
     "queueQueued": "已排队，将在当前任务完成后自动发送",
     "queueCount": "{{count}} 条消息已排队",
+    "queueBar": {
+      "label": "待发队列",
+      "title": "待发队列 ({{count}})",
+      "edit": "编辑排队消息",
+      "remove": "移除排队消息",
+      "sendNow": "打断并立即发送",
+      "showMore": "展开其余 {{count}} 条",
+      "showLess": "收起",
+      "attachmentOnly": "{{count}} 个附件",
+      "statusQueued": "等待当前运行结束",
+      "statusSending": "正在发送",
+      "statusFailed": "发送失败",
+      "statusUnknown": "尚未确认送达",
+      "retry": "重试",
+      "retryUnknownHint": "重试会复用同一幂等键"
+    },
     "clearTarget": "清除目标 Agent",
     "targetChip": "@{{agent}}",
     "agentPickerTitle": "将下一条消息直接发送给其他 Agent",
@@ -1945,6 +1977,7 @@
     "resumeDisabled": "此会话当前无法在这里继续。",
     "startingTooltip": "正在启动…点击可取消本次发送，或暂停当前运行。",
     "queueTooltip": "排队：当前运行结束后发送",
+    "guideTooltip": "引导：立即发出并引导当前运行",
     "gatewayConnected": "已连接",
     "gatewayStatus": "gateway {{state}} | port: {{port}} {{pid}}",
     "contextMenu": {
@@ -2979,7 +3012,7 @@
     }
   },
   "runtimeApprovals": {
-    "title": "需要运行时批准",
+    "title": "运行命令需要批准",
     "description": "运行时在执行这条命令前暂停，正在等待你的决定。",
     "commandLabel": "命令",
     "cwdLabel": "工作目录",

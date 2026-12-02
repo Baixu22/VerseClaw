@@ -188,6 +188,7 @@ function currentWorkspace() {
     rootPath: 'C:\\mock\\workspace',
     agentId: 'agent-mock',
     activeSessionKey: 'agent:main:main',
+    projectCoordinatorSessionKey: 'agent:main:main',
     permissionMode: 'fullAccess',
     createdAt: NOW,
     updatedAt: NOW,
@@ -976,14 +977,35 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
 
   'gateway.status': () => ({ state: 'running', gatewayReady: true, port: OPENCLAW_GATEWAY_PORT }),
 
-  'settings.getAll': () => ({
-    setupComplete: true,
-    devModeUnlocked: true,
-    theme: 'dark',
-    language: 'zh-CN',
-  }),
+  'settings.getAll': () => {
+    let persistedRunningMode: 'guide' | 'queue' = 'guide';
+    try {
+      const raw = window.localStorage.getItem('verse-claw-mock-settings');
+      if (raw) {
+        const parsed = JSON.parse(raw) as { chatRunningSendMode?: unknown };
+        if (parsed.chatRunningSendMode === 'queue') persistedRunningMode = 'queue';
+      }
+    } catch { /* ignore */ }
+    return {
+      setupComplete: true,
+      devModeUnlocked: true,
+      theme: 'dark',
+      language: 'zh-CN',
+      chatRunningSendMode: persistedRunningMode,
+    };
+  },
   'settings.get': () => ({}),
-  'settings.set': () => ({ ok: true }),
+  'settings.set': (req) => {
+    try {
+      const payload = (req.payload ?? {}) as { key?: string; value?: unknown };
+      if (payload.key) {
+        const raw = window.localStorage.getItem('verse-claw-mock-settings');
+        const prev = raw ? (JSON.parse(raw) as Record<string, unknown>) : {};
+        window.localStorage.setItem('verse-claw-mock-settings', JSON.stringify({ ...prev, [payload.key]: payload.value }));
+      }
+    } catch { /* ignore */ }
+    return { ok: true };
+  },
 
   'workspaces.getActive': () => workspaceSnapshot(),
   'workspaces.list': () => workspaceSnapshot(),
@@ -1349,8 +1371,14 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
   },
 
   'chat.sendWithMedia': (req) => {
-    const payload = (req.payload ?? {}) as { sessionKey?: string; message?: string };
+    const payload = (req.payload ?? {}) as { sessionKey?: string; message?: string; inputMode?: string };
     const sessionKey = payload.sessionKey || 'agent:main:main';
+    if (payload.inputMode === 'guide' && currentRun && currentRun.sessionKey === sessionKey) {
+      return {
+        success: true,
+        result: { runId: currentRun.runId, steered: true, queued: true, mode: 'guide' },
+      };
+    }
     const runId = startScriptedRun(sessionKey, payload.message || '');
     return { success: true, result: { runId } };
   },
@@ -1389,7 +1417,7 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
   /* The composer persists a per-session model choice before the first send. */
   'sessions.patchRuntimeModel': () => ({ success: true }),
   /* Context readings for the composer pressure readout and the status card's
-   * Context row (~23% of a 200k window, warm cache). */
+   * Context row (~23% of a 200k window by default, or ~74% with `?context=high`). */
   'usage.live': (req) => {
     const mode = stickyMockParam('context');
     const usedTokens = mode === 'critical' ? 182_000 : mode === 'high' ? 148_000 : 46_200;

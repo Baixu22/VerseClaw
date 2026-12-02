@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SendOptions } from '@shared/chat/types';
 
 const { gatewayRpcMock, hostApiFetchMock, agentsState } = vi.hoisted(() => ({
   gatewayRpcMock: vi.fn(),
@@ -138,12 +139,110 @@ describe('chat pending message queue', () => {
       ],
     });
 
-    hostApiFetchMock.mockResolvedValue({ ok: true });
+    hostApiFetchMock.mockResolvedValue({ success: true, result: { runId: 'queued-run' } });
     useChatStore.getState().drainPendingMessages();
     await vi.runAllTimersAsync();
 
     expect(useChatStore.getState().pendingMessages).toHaveLength(0);
     expect(hostApiFetchMock).toHaveBeenCalled();
+  });
+
+  it('sends queued messages in order, one run at a time', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    useChatStore.setState({
+      sending: false,
+      activeRunId: null,
+      currentSessionKey: 'agent:main:main',
+      pendingMessages: [
+        { id: 'q-1', text: 'first', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: { idempotencyKey: 'key-1' } },
+        { id: 'q-2', text: 'second', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: { idempotencyKey: 'key-2' } },
+      ],
+    });
+    hostApiFetchMock.mockResolvedValueOnce({ success: true, result: { runId: 'queued-first' } });
+
+    useChatStore.getState().drainPendingMessages();
+    await vi.waitFor(() => expect(useChatStore.getState().pendingMessages.map((item) => item.id)).toEqual(['q-2']));
+    expect(hostApiFetchMock).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(hostApiFetchMock.mock.calls[0][1].body).message).toBe('first');
+
+    useChatStore.setState({ sending: false, activeRunId: null });
+    hostApiFetchMock.mockResolvedValueOnce({ success: true, result: { runId: 'queued-second' } });
+    useChatStore.getState().drainPendingMessages();
+    await vi.waitFor(() => expect(useChatStore.getState().pendingMessages).toHaveLength(0));
+    expect(hostApiFetchMock).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(hostApiFetchMock.mock.calls[1][1].body).message).toBe('second');
+  });
+
+  it('rechecks the queue when the run ends before the send acknowledgement settles', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    let finishFirstAck!: () => void;
+    const firstAck = new Promise<void>((resolve) => { finishFirstAck = resolve; });
+    const send = vi.fn(async (text: string, opts?: SendOptions) => {
+      if (text === 'first') await firstAck;
+      useChatStore.setState((state) => ({
+        pendingMessages: state.pendingMessages.filter((item) => item.id !== opts?.pendingDeliveryId),
+      }));
+    });
+    useChatStore.setState({
+      sending: false,
+      activeRunId: null,
+      currentSessionKey: 'agent:main:main',
+      sendMessage: send,
+      pendingMessages: [
+        { id: 'q-first', text: 'first', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+        { id: 'q-second', text: 'second', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+      ],
+    });
+
+    useChatStore.getState().drainPendingMessages();
+    await vi.waitFor(() => expect(send).toHaveBeenCalledTimes(1));
+    useChatStore.setState({ sending: false, activeRunId: null });
+    useChatStore.getState().drainPendingMessages();
+    finishFirstAck();
+
+    await vi.waitFor(() => expect(useChatStore.getState().pendingMessages).toHaveLength(0));
+    expect(send.mock.calls.map(([text]) => text)).toEqual(['first', 'second']);
+  });
+
+  it('keeps a rejected message and reuses its idempotency key on retry', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    useChatStore.setState({
+      sending: false,
+      activeRunId: null,
+      currentSessionKey: 'agent:main:main',
+      pendingMessages: [{ id: 'q-retry', text: 'retry me', targetAgentId: 'main', targetSessionKey: 'agent:main:main', status: 'queued', opts: { idempotencyKey: 'stable-key' } }],
+    });
+    hostApiFetchMock.mockResolvedValueOnce({ success: false, error: 'Request rejected' });
+
+    useChatStore.getState().drainPendingMessages();
+    await vi.waitFor(() => expect(useChatStore.getState().pendingMessages[0]?.status).toBe('failed'));
+    expect(hostApiFetchMock).toHaveBeenCalledTimes(1);
+
+    hostApiFetchMock.mockResolvedValueOnce({ success: true, result: { runId: 'retry-run' } });
+    useChatStore.getState().retryPendingMessage('q-retry');
+    await vi.waitFor(() => expect(useChatStore.getState().pendingMessages).toHaveLength(0));
+    expect(JSON.parse(hostApiFetchMock.mock.calls[1][1].body).idempotencyKey).toBe('stable-key');
+  });
+
+  it('restores in-flight queued delivery as unknown and does not retry it automatically', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    useChatStore.setState({
+      pendingMessages: [{
+        id: 'q-reload', text: 'keep after reload', targetAgentId: 'main', targetSessionKey: 'agent:main:main', status: 'sending',
+        opts: { idempotencyKey: 'persisted-key', attachments: [{ fileName: 'note.txt', mimeType: 'text/plain', fileSize: 4, stagedPath: 'D:/stage/note.txt', preview: 'large-preview' }] },
+      }],
+    });
+    const saved = JSON.parse(window.localStorage.getItem('verse-claw.chat.pending-messages.v1') ?? '[]');
+    expect(saved[0].opts.attachments[0].preview).toBeNull();
+
+    vi.resetModules();
+    const { useChatStore: reloadedStore } = await import('@/stores/chat');
+    expect(reloadedStore.getState().pendingMessages[0]).toMatchObject({
+      id: 'q-reload', status: 'unknown', opts: { idempotencyKey: 'persisted-key', attachments: [{ preview: null }] },
+    });
+    reloadedStore.getState().drainPendingMessages();
+    await vi.runAllTimersAsync();
+    expect(hostApiFetchMock).not.toHaveBeenCalled();
   });
 
   it('does not queue long-task interventions (inputMode passes through)', async () => {
@@ -293,5 +392,129 @@ describe('chat pending message queue', () => {
     expect(useChatStore.getState().sending).toBe(false);
     expect(useChatStore.getState().messages.map(message => message.content)).not.toContain('Old cached generation');
     useChatStore.setState({ loadHistory: originalHistory });
+  });
+
+  it('removes a single queued message by id without affecting other queued items', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    useChatStore.setState({
+      pendingMessages: [
+        { id: 'q-1', text: 'first queued', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+        { id: 'q-2', text: 'second queued', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+      ],
+    });
+
+    useChatStore.getState().removePendingMessage('q-1');
+
+    const remaining = useChatStore.getState().pendingMessages;
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]!.id).toBe('q-2');
+  });
+
+  it('interrupts active run and immediately sends the selected queued message', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    gatewayRpcMock.mockResolvedValue({ aborted: true, runIds: ['run-1'] });
+    hostApiFetchMock.mockResolvedValue({ success: true, result: { runId: 'run-2' } });
+    useChatStore.setState({
+      messages: [],
+      sending: true,
+      activeRunId: 'run-1',
+      currentSessionKey: 'agent:main:main',
+      currentAgentId: 'main',
+      pendingMessages: [
+        { id: 'q-1', text: 'urgent follow-up', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+        { id: 'q-2', text: 'keep queued', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+      ],
+    });
+
+    const sent = await useChatStore.getState().interruptAndSendPendingMessage('q-1');
+
+    expect(sent).toBe(true);
+    expect(gatewayRpcMock).toHaveBeenCalledWith('chat.abort', expect.objectContaining({ sessionKey: 'agent:main:main' }));
+    expect(hostApiFetchMock).toHaveBeenCalled();
+    const payload = JSON.parse(hostApiFetchMock.mock.calls[0][1].body);
+    expect(payload.message).toBe('urgent follow-up');
+    expect(useChatStore.getState().pendingMessages.map((item) => item.id)).toEqual(['q-2']);
+  });
+
+  it('restores the queued message if abort fails during interruptAndSendPendingMessage', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    gatewayRpcMock.mockRejectedValue(new Error('abort rejected'));
+    useChatStore.setState({
+      messages: [],
+      sending: true,
+      activeRunId: 'run-1',
+      currentSessionKey: 'agent:main:main',
+      currentAgentId: 'main',
+      pendingMessages: [
+        { id: 'q-1', text: 'must not lose', targetAgentId: 'main', targetSessionKey: 'agent:main:main', opts: {} },
+      ],
+    });
+
+    const sent = await useChatStore.getState().interruptAndSendPendingMessage('q-1');
+
+    expect(sent).toBe(false);
+    expect(hostApiFetchMock).not.toHaveBeenCalled();
+    expect(useChatStore.getState().pendingMessages.map((item) => item.id)).toEqual(['q-1']);
+  });
+
+  it('interrupts active run and sends a new message via interruptAndSendMessage', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    gatewayRpcMock.mockResolvedValue({ aborted: true, runIds: ['run-1'] });
+    hostApiFetchMock.mockResolvedValue({ success: true, result: { runId: 'run-3' } });
+    useChatStore.setState({
+      messages: [],
+      sending: true,
+      activeRunId: 'run-1',
+      currentSessionKey: 'agent:main:main',
+      currentAgentId: 'main',
+      pendingMessages: [],
+    });
+
+    const sent = await useChatStore.getState().interruptAndSendMessage('switch direction now');
+
+    expect(sent).toBe(true);
+    expect(gatewayRpcMock).toHaveBeenCalledWith('chat.abort', expect.objectContaining({ sessionKey: 'agent:main:main' }));
+    expect(hostApiFetchMock).toHaveBeenCalled();
+    const payload = JSON.parse(hostApiFetchMock.mock.calls[0][1].body);
+    expect(payload.message).toBe('switch direction now');
+  });
+
+  it('sends guide messages immediately during an active run while preserving live streaming state', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    hostApiFetchMock.mockResolvedValue({
+      success: true,
+      result: { runId: 'run-1', steered: true, queued: true, mode: 'guide' },
+    });
+    useChatStore.setState({
+      messages: [{ id: 'u-1', role: 'user', content: 'initial request', timestamp: 100 }],
+      sending: true,
+      activeRunId: 'run-1',
+      streamingText: 'Streaming partial answer…',
+      streamingMessage: { role: 'assistant', content: 'Streaming partial answer…' },
+      streamingTools: [{ id: 'tool-1', name: 'bash', status: 'running', updatedAt: Date.now() }],
+      currentSessionKey: 'agent:main:main',
+      currentAgentId: 'main',
+      pendingMessages: [],
+    });
+
+    await useChatStore.getState().sendMessage('please also check edge cases', {
+      targetAgentId: 'main',
+      inputMode: 'guide',
+    });
+
+    const state = useChatStore.getState();
+    expect(state.pendingMessages).toHaveLength(0);
+    expect(state.messages.map((m) => m.content)).toEqual([
+      'initial request',
+      'please also check edge cases',
+    ]);
+    expect(state.sending).toBe(true);
+    expect(state.activeRunId).toBe('run-1');
+    expect(state.streamingText).toBe('Streaming partial answer…');
+    expect(state.streamingTools).toHaveLength(1);
+    expect(hostApiFetchMock).toHaveBeenCalledTimes(1);
+    const payload = JSON.parse(hostApiFetchMock.mock.calls[0][1].body);
+    expect(payload.inputMode).toBe('guide');
+    expect(payload.message).toBe('please also check edge cases');
   });
 });

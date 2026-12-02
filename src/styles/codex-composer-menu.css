@@ -236,7 +236,7 @@
   max-width: 144px;
   overflow: hidden;
   color: var(--ccm-text-tertiary);
-  font-weight: 445;
+  font-weight: 400;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -339,7 +339,7 @@
   padding: 6px 10px 4px;
   color: var(--ccm-text-tertiary);
   font-size: 12px;
-  font-weight: 445;
+  font-weight: 400;
   letter-spacing: normal;
   line-height: 1.2;
   text-transform: none;
@@ -358,7 +358,7 @@
   background: transparent;
   color: var(--ccm-text-tertiary);
   font-size: 12px;
-  font-weight: 445;
+  font-weight: 400;
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -388,7 +388,7 @@
   background: transparent;
   color: var(--ccm-text-strong);
   font-size: 13px;
-  font-weight: 445;
+  font-weight: 400;
   line-height: 1.3;
   text-align: left;
   cursor: pointer;
@@ -456,7 +456,7 @@
   white-space: nowrap;
   color: var(--ccm-text-tertiary);
   font-size: 13px;
-  font-weight: 445;
+  font-weight: 400;
 }
 
 /* Trailing check occupies its slot even when unchecked, so rows do not shift
@@ -486,13 +486,14 @@
  * 355px shell; two-line rows on a 20px / 1fr / 16px grid at 47px min-height.
  * ────────────────────────────────────────────────────────────────────────── */
 .codex-composer-menu--approval {
-  width: 300px;
-  min-width: 280px;
-  max-width: min(340px, calc(100vw - 24px));
+  width: 288px;
+  min-width: 264px;
+  max-width: min(320px, calc(100vw - 24px));
 }
 
 .codex-composer-menu--knowledge {
-  max-height: min(410px, calc(100vh - 120px));
+  width: 300px;
+  max-height: min(380px, calc(100vh - 120px));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -631,7 +632,7 @@
   color: var(--ccm-text-tertiary);
   font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
   font-size: 12px;
-  font-weight: 445;
+  font-weight: 400;
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
@@ -668,9 +669,25 @@
   white-space: nowrap;
 }
 
-/* Full-access warning colour is reserved for the permission icon. */
+/* Full-access warning: the icon alone carries the orange and the trigger
+ * collapses to a quiet 30px circle, so the riskiest setting does not shout a
+ * permanent "完全访问" label across every idle and running screenshot. */
+.codex-permission-trigger--warning {
+  width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  justify-content: center;
+  padding-inline: 0;
+}
+
 .codex-permission-trigger--warning .codex-permission-trigger__icon {
   color: var(--color-icon-warning);
+}
+
+.codex-permission-trigger--warning:hover .codex-permission-trigger__icon,
+.codex-permission-trigger--warning.is-active .codex-permission-trigger__icon {
+  color: color-mix(in oklab, var(--color-icon-warning) 78%, var(--gray-0));
 }
 
 @media (max-width: 639px) {
