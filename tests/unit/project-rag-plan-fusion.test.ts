@@ -243,14 +243,23 @@ describe('Project RAG plans and bounded execution', () => {
     const result = await runRetrievalPlan({ plan: plan(), retrieve: async ({ lane }) => lane === 'lexical'
       ? available([chunk('a1', 'a.md', 0), chunk('a2', 'a.md', 1), chunk('a3', 'a.md', 2), hit('b1', 'b.md'), hit('c1', 'c.md')]) : available([]), verify: async () => undefined });
     expect(result.results.map(row => row.id)).toEqual(['a1', 'a2', 'b1', 'c1']);
-    expect(result.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'parent-quota' }));
+    expect(result.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'parent-quota', disposition: 'trim-candidate' }));
   });
 
   it('removes previously verified siblings if a later read denies their parent', async () => {
     const second = hit('a2', 'a.md');
     second.sourceRef.locator = { coordinateSpace: 'raw-source-utf8-v1', startByte: 2, endByteExclusive: 3, startLine: 2, endLine: 2 };
-    const result = await runRetrievalPlan({ plan: plan(), retrieve: async ({ lane }) => lane === 'lexical'
-      ? available([hit('a1', 'a.md'), second, hit('b', 'b.md')]) : available([]), verify: async row => row.id === 'a2' ? 'policy_changed' : undefined });
+    const rerank = vi.fn(async (_query: string, _candidates: readonly { id: string }[]) => {
+      throw new Error('reranker unavailable');
+    });
+    const result = await runRetrievalPlan({
+      plan: plan({ profile: 'quality' }),
+      retrieve: async ({ lane }) => available(lane === 'lexical' ? [hit('a1', 'a.md'), second, hit('b', 'b.md')] : []),
+      verify: async row => row.id === 'a2' ? 'policy_changed' : undefined,
+      rerank: { provider: { schema: 'RerankProvider/v1', providerRef: 'fixture', model: 'fixture', rerank },
+        candidates: row => ({ id: row.id, text: row.data }) },
+    });
+    expect(rerank.mock.calls[0][1].map(row => row.id)).toEqual(['b']);
     expect(result.results.map(row => row.id)).toEqual(['b']);
     expect(result.filters).toContainEqual(expect.objectContaining({ namespaceId: 'wiki-fixture', subjectId: 'a.md', reason: 'policy_changed' }));
   });
@@ -267,6 +276,44 @@ describe('Project RAG plans and bounded execution', () => {
     expect(result.plan.budget.deadlineAtMs).toBe(current.budget.deadlineAtMs);
     expect(Date.now()).toBeLessThan(current.budget.deadlineAtMs);
     expect(result.fallbackReasons.some(reason => reason.startsWith('dense:'))).toBe(true);
+  });
+
+  it.each(['current', 'revoked', 'timed-out'] as const)('bounds an unresponsive reranker and rechecks the owner (%s)', async owner => {
+    vi.useFakeTimers();
+    const currentPlan = plan({ profile: 'quality', deadlineAtMs: Date.now() + 1000 });
+    const reads = new Map<string, number>();
+    const verify = async (row: RetrievalHit<string>) => {
+      const count = (reads.get(row.id) ?? 0) + 1;
+      reads.set(row.id, count);
+      if (row.id === 'b' && count === 2) {
+        if (owner === 'revoked') return 'policy_changed';
+        if (owner === 'timed-out') return new Promise<string>(() => {});
+      }
+      return undefined;
+    };
+    let providerSignal: AbortSignal | undefined;
+    const execution = runRetrievalPlan({
+      plan: currentPlan, verify,
+      retrieve: async ({ lane }) => available(lane === 'lexical' ? [hit('a'), hit('b')] : []),
+      rerank: {
+        provider: { schema: 'RerankProvider/v1', providerRef: 'fixture', model: 'fixture',
+          rerank: async (_query, _candidates, call) => {
+            providerSignal = call.signal;
+            expect(call.deadlineAtMs).toBeLessThan(currentPlan.budget.deadlineAtMs);
+            return new Promise<never>(() => {});
+          } },
+        candidates: row => ({ id: row.id, text: row.data }),
+      },
+    });
+    await vi.advanceTimersByTimeAsync(1000);
+    const result = await execution;
+    expect(providerSignal?.aborted).toBe(true);
+    expect([...reads]).toEqual([['a', 2], ['b', 2]]);
+    expect(result.status).toBe('partial');
+    expect(result.results.map(row => row.id)).toEqual(owner === 'current' ? ['a', 'b'] : owner === 'revoked' ? ['a'] : []);
+    expect(result.fallbackReasons.includes('deadline-exceeded')).toBe(owner === 'timed-out');
+    expect(result.fallbackReasons.includes('rerank-failed:owner-evidence-changed')).toBe(owner === 'revoked');
+    expect(result.filters.map(row => row.reason)).toEqual(owner === 'revoked' ? ['policy_changed'] : []);
   });
 
   it('discards late values after caller cancellation', async () => {

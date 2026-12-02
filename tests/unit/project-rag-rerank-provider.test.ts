@@ -167,7 +167,7 @@ describe('Project RAG RerankProvider/v1', () => {
       rerank: { provider: { ...providerStub(), rerank: async () => { revoked = true; throw new Error('provider disconnected'); } },
         candidates: row => ({ id: row.id, text: row.data }) } });
     expect(result.results.map(row => row.id)).toEqual(['b']);
-    expect(result.filters).toContainEqual({ namespaceId: 'fixture', subjectId: 'a', reason: 'revoked', sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'memory-wiki' } });
+    expect(result.filters).toContainEqual({ namespaceId: 'fixture', subjectId: 'a', reason: 'revoked', disposition: 'deny-parent', sourceIdentity: { schema: 'SourceRef/v2', domain: 'wiki', authorityId: 'memory-wiki' } });
   });
 
   it('runs the multilingual fixed-pool ablation with explicit fixture or live provenance', { timeout: 120000 }, async () => {
