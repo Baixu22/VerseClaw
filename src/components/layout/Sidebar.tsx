@@ -25,6 +25,7 @@ import {
   Clock3,
   Folder,
   GitBranch,
+  GitPullRequest,
   Pin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -70,7 +71,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { hostApi } from '@/lib/host-api';
-import type { WorkspaceSessionListState } from '@shared/types/workspace';
+import type { WorkspaceSessionListState, WorkspaceSessionPullRequest } from '@shared/types/workspace';
 import { MAC_SIDEBAR_CHROME_HEIGHT } from '@shared/sidebar-layout';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -121,6 +122,7 @@ interface SessionRowProps {
   agentName: string;
   workspaceName?: string;
   branch?: string;
+  pullRequest?: WorkspaceSessionPullRequest;
   activityMs: number;
   isEditing: boolean;
   sessionLabel: string;
@@ -285,6 +287,7 @@ const SessionRowMemo = memo(function SessionRow({
   agentName,
   workspaceName,
   branch,
+  pullRequest,
   activityMs,
   isEditing,
   sessionLabel,
@@ -310,6 +313,10 @@ const SessionRowMemo = memo(function SessionRow({
 }: SessionRowProps) {
   const { t } = useTranslation(['common', 'chat']);
   const sessionStatusLabel = sessionStatus ? t(`chat:${sessionStatus.labelKey}`) : '';
+  const pullRequestStateLabel = pullRequest ? t(`chat:sidebar.pullRequestState.${pullRequest.state}`) : '';
+  const pullRequestLabel = pullRequest
+    ? t('chat:sidebar.pullRequestLabel', { number: pullRequest.number, state: pullRequestStateLabel })
+    : '';
   const preview = s.lastMessagePreview?.replace(/\s+/g, ' ').trim();
   const summary = sessionStatus && sessionStatus.kind !== 'completed'
     ? sessionStatusLabel
@@ -494,6 +501,22 @@ const SessionRowMemo = memo(function SessionRow({
             <OrbStatus state={sessionStatus.statusState} label={sessionStatusLabel} className="size-3.5" />
           </span>
         )}
+        {pullRequest && (
+          <span
+            data-testid={`sidebar-session-pr-${s.key}`}
+            data-state={pullRequest.state}
+            title={pullRequestLabel}
+            className={cn(
+              'inline-flex shrink-0 items-center justify-center',
+              (pullRequest.state === 'merged' || pullRequest.state === 'open')
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-muted-foreground/75',
+            )}
+          >
+            <GitPullRequest className="size-3.5" aria-hidden="true" />
+            <span className="sr-only">{pullRequestLabel}</span>
+          </span>
+        )}
         </button>
       </TooltipTrigger>
     </SidebarRow>
@@ -504,7 +527,7 @@ const SessionRowMemo = memo(function SessionRow({
         className="w-64 overflow-hidden rounded-xl border-border/80 bg-elevated p-0 text-foreground shadow-xl"
         data-testid={`sidebar-session-tooltip-${s.key}`}
       >
-        <div className="grid gap-2 px-3 py-2.5">
+        <div className="grid gap-1.5 px-3 py-2.5">
           <div className="min-w-0 break-words text-sm font-medium leading-5">{sessionLabel}</div>
           {tooltipTime && (
             <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
@@ -518,13 +541,43 @@ const SessionRowMemo = memo(function SessionRow({
               <span className="truncate">{tooltipWorkspace}</span>
             </div>
           )}
-          {branch?.trim() && (
-            <div
-              className="flex min-w-0 items-center gap-2 border-t border-border/60 pt-2 text-xs text-muted-foreground"
-              data-testid={`sidebar-session-tooltip-branch-${s.key}`}
-            >
-              <GitBranch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span className="truncate font-mono">{branch.trim()}</span>
+          {(branch?.trim() || pullRequest) && (
+            <div className="mt-0.5 grid gap-1.5 border-t border-border/60 pt-2">
+              {branch?.trim() && (
+                <div
+                  className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+                  data-testid={`sidebar-session-tooltip-branch-${s.key}`}
+                >
+                  <GitBranch className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate font-mono text-[11px] text-foreground/90">{branch.trim()}</span>
+                </div>
+              )}
+              {pullRequest && (
+                <div
+                  className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground"
+                  data-testid={`sidebar-session-tooltip-pr-${s.key}`}
+                >
+                  <GitPullRequest
+                    className={cn(
+                      'h-3.5 w-3.5 shrink-0',
+                      (pullRequest.state === 'merged' || pullRequest.state === 'open') && 'text-emerald-700 dark:text-emerald-400',
+                    )}
+                    aria-hidden="true"
+                  />
+                  <span className="shrink-0 font-mono text-[11px] text-foreground/90">{t('chat:sidebar.pullRequestNumber', { number: pullRequest.number })}</span>
+                  <span
+                    className={cn(
+                      'ml-auto shrink-0 rounded border px-1.5 py-0 text-[10px] leading-4',
+                      (pullRequest.state === 'merged' || pullRequest.state === 'open')
+                        ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                        : 'border-border/70 bg-black/[0.03] text-muted-foreground dark:bg-white/[0.05]',
+                    )}
+                  >
+                    {pullRequestStateLabel}
+                  </span>
+                  <span className="sr-only">{pullRequest.title}</span>
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -1214,16 +1267,17 @@ export function Sidebar() {
   const renderSessionRow = useCallback((entry: SidebarSessionEntry, afterNavigate?: () => void) => {
     const { session: s } = entry;
     const workspace = findWorkspaceForSession(s.key);
-    const sessionBranch = (s as ChatSession & { branch?: string; gitBranch?: string }).branch
-      ?? (s as ChatSession & { branch?: string; gitBranch?: string }).gitBranch;
-    const workspaceBranch = (workspace as (typeof workspace & { branch?: string; gitBranch?: string }))?.branch
-      ?? (workspace as (typeof workspace & { branch?: string; gitBranch?: string }))?.gitBranch;
+    const branch = workspace?.coordinatorBindings?.[s.key]?.environment.branch;
+    const sessionState = workspace?.sessionStates?.[s.key]
+      ?? (workspace?.activeSessionKey === s.key ? workspace.state : undefined);
+    const pullRequest = sessionState?.gitPullRequests?.[0];
     return <SessionRowMemo
       key={s.key}
       session={s}
       agentName={agentNameById[getAgentIdFromSessionKey(s.key)] || getAgentIdFromSessionKey(s.key)}
       workspaceName={workspace?.name}
-      branch={sessionBranch ?? workspaceBranch}
+      branch={branch ?? undefined}
+      pullRequest={pullRequest}
       activityMs={entry.activityMs}
       isEditing={editingSessionKey === s.key}
       sessionLabel={sessionLabels[s.key] ?? s.label ?? s.displayName ?? s.key}

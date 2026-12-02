@@ -240,6 +240,16 @@ export type GithubPrSummary = {
   updatedAt?: string;
 };
 
+export type GithubIssueSummary = {
+  number: number;
+  title: string;
+  state: string;
+  author?: string;
+  url?: string;
+  labels?: string[];
+  updatedAt?: string;
+};
+
 export type GithubPrCreateInput = {
   title: string;
   body: string;

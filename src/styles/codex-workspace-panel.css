@@ -739,6 +739,16 @@
   transition: opacity 160ms var(--ease-enter), transform 160ms var(--ease-enter), display 160ms allow-discrete;
 }
 
+/* On wide desktop viewports, code review and audit tabs need a balanced split
+ * with the conversation rather than leaving a wide empty chat gutter beside a
+ * cramped diff/tool column. Narrower viewports (< 1360px) keep the standard
+ * 45% width budget. */
+@media (min-width: 1360px) {
+  aside[data-testid='artifact-panel-aside'][data-placement='side'][data-expanded='false']:is([data-active-kind='review'], [data-active-kind='audit']) {
+    min-width: min(100%, clamp(30rem, 53%, 48rem));
+  }
+}
+
 .codex-workspace-sweep[data-open='false'] {
   opacity: 0;
   transform: translateX(12px);

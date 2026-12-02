@@ -20,7 +20,7 @@ import { TaskLedgerSummaryPanel } from '@/components/task-ledger/TaskLedgerSumma
 import { useSessionReadingPosition } from './use-session-reading-position';
 import { getTranscriptEntryId } from '@/lib/session-read-model';
 import { handoffFirstSendKey, type SessionHandoffOperation } from '@shared/types/session-handoff';
-import { MessagesSquare, Search, AlertTriangle, ArrowDownToLine, Check, ChevronDown, Folder, Loader2, Pencil, RefreshCw, Users, X } from 'lucide-react';
+import { MessagesSquare, Search, AlertTriangle, ArrowDownToLine, Check, ChevronDown, Folder, GitBranch, Loader2, Pencil, RefreshCw, Users, X } from 'lucide-react';
 import { ListChecks, Sparkles } from '@/components/icons/codex-icons';
 import { usePopover } from '@/components/settings/primitives/usePopover';
 import { useOverlayPortalContainer } from '@/components/ui/overlay-portal';
@@ -36,7 +36,7 @@ import {
   type SuggestionConfig,
 } from '@assistant-ui/react';
 import type { KnowledgeErrorGuardAdvisory, KnowledgeErrorGuardSignal, SessionHandoffResult, SessionCompactionStatus, SessionCompressionArtifactResult } from '@shared/host-api/contract';
-import type { GitWorktree } from '@shared/types/git';
+import type { GitWorktree, GithubPrSummary } from '@shared/types/git';
 import { ComposerGitStrip } from './ComposerGitStrip';
 import { SessionTaskDock } from './SessionTaskDock';
 import { resolveContextPressure } from '@/components/chat/ChatContextPressure';
@@ -124,6 +124,8 @@ import {
   getWorkspaceAgentSessionKey,
 } from '@/lib/workspace-session';
 import { useStickToBottomInstant } from '@/hooks/use-stick-to-bottom-instant';
+import { pathEquals } from '@/lib/git-ui';
+import { upsertWorkspaceSessionPullRequest, workspaceSessionPullRequestFromSummary } from '@/lib/session-pull-request';
 import { extractGeneratedFiles, generatedFileHasDiffPayload, isHtmlPreviewExt, type GeneratedFile } from '@/lib/generated-files';
 import { AssistantErrorCard, SelectionQuoteToolbar } from '@/components/assistant-render/AssistantRender';
 import { OrbStatus, type OrbStatusState } from '@/components/assistant-ui/orb-status';
@@ -397,6 +399,7 @@ function ProjectSessionHeader({
   showProject = true,
   projectName,
   projectPath,
+  branch,
   sessions,
   currentSessionKey,
   sessionLabels,
@@ -415,6 +418,7 @@ function ProjectSessionHeader({
   workspaceId?: string;
   projectName: string;
   projectPath?: string;
+  branch?: string | null;
   workspaceProfiles: Array<{ id: string; name: string; rootPath: string; lastOpenedAt?: number }>;
   switchWorkspace: (id: string) => Promise<unknown>;
   pickWorkspaceFolder: () => Promise<void>;
@@ -622,6 +626,17 @@ function ProjectSessionHeader({
           </div>, overlayContainer ?? document.body,
         )}
       </div>
+      {branch?.trim() && (
+        <span
+          className="chat-header-branch order-3 ml-1 inline-flex h-6 min-w-0 max-w-[220px] shrink items-center gap-1.5 rounded-md border border-border/60 bg-black/[0.025] px-2 text-2xs text-muted-foreground dark:bg-white/[0.045]"
+          aria-label={t('composer.git.branchContext', { branch: branch.trim() })}
+          title={branch.trim()}
+          data-testid="chat-header-git-branch"
+        >
+          <GitBranch className="h-3 w-3 shrink-0 text-muted-foreground/80" aria-hidden="true" />
+          <span className="truncate font-mono">{branch.trim()}</span>
+        </span>
+      )}
     </div>
   );
 }
@@ -1667,6 +1682,46 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
       },
     });
   }, [activeWorkspaceId, currentSessionKey, saveWorkspaceState]);
+
+  const handlePullRequestObserved = useCallback((pullRequest: GithubPrSummary, branch?: string) => {
+    if (!activeWorkspaceId) return;
+    const workspace = useWorkspacesStore.getState().profiles.find((profile) => profile.id === activeWorkspaceId);
+    const tracked = workspaceSessionPullRequestFromSummary(pullRequest, branch);
+    if (!tracked) return;
+    const current = getWorkspaceSessionState(workspace, currentSessionKey).gitPullRequests;
+    const next = upsertWorkspaceSessionPullRequest(current, tracked);
+    if (next === current) return;
+    void saveWorkspaceState({
+      id: activeWorkspaceId,
+      sessionKey: currentSessionKey,
+      state: { gitPullRequests: next },
+    });
+  }, [activeWorkspaceId, currentSessionKey, saveWorkspaceState]);
+
+  useEffect(() => {
+    const git = sessionActivitySnapshot?.git;
+    const repoRoot = git?.repoRoot ?? git?.workspaceRoot;
+    const branch = git?.branch;
+    if (!activeWorkspaceId || !git?.isRepository || !repoRoot || !branch || git.detached) return;
+    let cancelled = false;
+    void (async () => {
+      try {
+        const current = await hostApi.git.status();
+        if (!current.success || !current.status.isRepository
+          || current.status.branch !== branch
+          || !pathEquals(current.status.repoRoot ?? current.status.workspaceRoot, repoRoot)) return;
+        const result = await hostApi.git.prList({ state: 'all', limit: 100 });
+        if (!result.success || cancelled) return;
+        const pullRequest = result.pullRequests
+          .filter((entry) => entry.headRefName === branch)
+          .sort((left, right) => Date.parse(right.updatedAt ?? '') - Date.parse(left.updatedAt ?? ''))[0];
+        if (pullRequest && !cancelled) handlePullRequestObserved(pullRequest, branch);
+      } catch {
+        // Session PR history is an optional projection of owner-controlled Git facts.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [activeWorkspaceId, currentSessionKey, handlePullRequestObserved, sessionActivitySnapshot?.capturedAt, sessionActivitySnapshot?.git]);
 
   useEffect(() => {
     const routeState = location.state as { workspacePanelIntent?: WorkspacePanelIntent } | null;
@@ -3550,6 +3605,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
                 workspaceId={activeWorkspaceId}
                 projectName={activeWorkspace?.name || basenameFromPath(activeWorkspace?.rootPath) || 'clawx'}
                 projectPath={activeWorkspace?.rootPath}
+                branch={activeWorkspace?.coordinatorBindings?.[currentSessionKey]?.environment.branch ?? sessionActivitySnapshot?.git?.branch}
                 workspaceProfiles={workspaceProfiles}
                 switchWorkspace={handleSwitchWorkspace}
                  pickWorkspaceFolder={handlePickWorkspaceFolder}
@@ -4262,6 +4318,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
             hidden={!panelOpen}
             inert={!panelOpen}
             data-expanded={panelExpanded ? 'true' : 'false'}
+            data-active-kind={activeArtifactTabKind ?? undefined}
             data-placement={terminalBottomOpen ? 'bottom' : 'side'}
             className={cn(
               'flex shrink-0 flex-col',
@@ -4328,6 +4385,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
                 refreshSignal={refreshSignal}
                 sessionState={getWorkspaceSessionState(activeWorkspace, currentSessionKey).artifactPanel}
                 onSessionStateChange={handleArtifactSessionStateChange}
+                onPullRequestObserved={handlePullRequestObserved}
                 onOpenWorkspaceWebView={handleOpenWorkspaceWebView}
                 onAppendComposerDraft={handleAppendComposerDraft}
                 artifacts={artifacts}

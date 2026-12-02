@@ -68,6 +68,12 @@ action. Its menu retains governed branch search, checkout and worktree actions.
 The three starter actions live in a single Quick start disclosure; drafting
 hides this entry without shifting the composer.
 
+For an existing conversation, the chat header places its bound branch inline
+beside the project and session names; it remains a compact identity cue rather
+than a separate status bar. The session hover detail reads the same branch from
+the coordinator binding. Storage lists only conversations whose coordinator
+binding resolves to that worktree path. The GitHub pane in Git review lists up to eight open issues as read-only links.
+
 Chat output has no avatar gutter and shares the available conversation width
 with the input. Adjacent operations form a folded group after their progress
 explanation. Folded summaries use an unboxed operation icon and the latest action

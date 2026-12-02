@@ -72,6 +72,10 @@ If activation is interrupted, retrying keeps the original child session and chec
 
 Conversations can initialize a Git repository, select an independent worktree, and restore its draft. `/storage` and **Settings → Storage** share a resource page for conversation files, process memory, and worktrees. [Usage and ownership](docs/dev/session-worktree-storage.md).
 
+The chat header and session hover details show the branch bound to that conversation. Storage lists the workspaces and conversations associated with each worktree, highlights running conversations, and lets you open a bound conversation or start a new session directly in any available worktree. Its optional cleanup window marks clean, unbound, unprotected worktrees for review after 7, 14, 30, or 60 days; removal still uses host approval.
+
+Pull requests created in Git review are recorded against the current conversation. The session view refreshes draft, open, closed, or merged status; the sidebar marks the latest observed pull request, and storage links each bound conversation directly. The GitHub panel also lists open issues with links to their repository pages.
+
 Composer menus use opaque neutral surfaces in both themes, show model brand icons and complete model names, and identify linked worktrees in conversation status.
 
 Opening a conversation activates its owning workspace and restores its draft. Branch controls refresh the displayed checkout; related conversations expand under their source and appear once in the searchable session menu. [Session navigation](docs/dev/chat-worktree-session-navigation.md).
@@ -124,7 +128,7 @@ While a reply is in progress, the turn summary distinguishes thinking, processin
 
 Session status uses a single surface, with completed processes folded into history. Opening a process uses the same terminal view as the conversation, including output copying and scrolling that respects earlier lines being read. Matched tool calls and results share one disclosure; diagnostics stay at the end.
 
-The session environment appears after actual changes or activity. It groups changes, observed MCP/skill usage and workers into short previews with details on demand. Automatic expansion sits beside the conversation; manual opening uses a compact overlay. Closing the workspace preserves its tabs and selected content. When the current worktree branch has an open pull request, the session view shows its title and draft/open state with a direct open action.
+The session environment appears after actual changes or activity. It groups changes, observed MCP/skill usage and workers into short previews with details on demand. Automatic expansion sits beside the conversation; manual opening uses a compact overlay. Closing the workspace preserves its tabs and selected content. The latest observed pull request for the current worktree branch appears with its draft, open, closed, or merged state and a direct open action.
 
 Empty Chat shows a project picker below the composer; its menu includes local checkout and linked-worktree controls. Loaded empty chats retain these local controls when the Gateway disconnects. Starter actions open through Quick start. When files change, a compact review bar above the composer shows the branch and unique changed-file count; Review changes opens the review panel, while branch search, checkout, and worktree actions stay in its menu. The composer controls and review bar adapt to the conversation column, while live command output stays in event order and wraps within that column.
 

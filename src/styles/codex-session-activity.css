@@ -500,7 +500,11 @@
   width: 15px;
   height: 15px;
   flex: none;
-  color: var(--csa-accent);
+  color: var(--csa-text-secondary);
+}
+.codex-session-activity .codex-session-activity__pull-request[data-state='open'] .codex-session-activity__pull-request-icon,
+.codex-session-activity .codex-session-activity__pull-request[data-state='merged'] .codex-session-activity__pull-request-icon {
+  color: var(--csa-success);
 }
 .codex-session-activity .codex-session-activity__pull-request-copy {
   display: flex;
@@ -530,7 +534,8 @@
   font-size: 10px;
   line-height: 16px;
 }
-.codex-session-activity .codex-session-activity__pull-request-state[data-state='open'] {
+.codex-session-activity .codex-session-activity__pull-request-state[data-state='open'],
+.codex-session-activity .codex-session-activity__pull-request-state[data-state='merged'] {
   background: color-mix(in srgb, var(--csa-success) 12%, transparent);
   color: var(--csa-success);
 }
