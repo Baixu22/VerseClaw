@@ -28,6 +28,8 @@ export type MockScenario =
   | 'toolcall'
   /** A run blocked on a question_flow tool call, with no final reply. */
   | 'ask'
+  /** A run proposing an approval-gated plan in the composer decision dock. */
+  | 'planproposal'
   /** Only update_plan — the graph has zero rows left after promotion (F10). */
   | 'planonly'
   /** Round 1 raises an approval and finishes without resolving it (F4). */
@@ -523,6 +525,41 @@ export async function runMockScript(ctx: MockRunContext, scenario: MockScenario)
     // Deliberately NO final reply and NO run.ended: the run is waiting on the
     // user. If the question card is not visible, this run looks hung — which
     // is exactly what production did before the F1 fix.
+    return;
+  }
+
+  if (scenario === 'planproposal') {
+    if (ctx.userText.startsWith('Tool UI response:\n')) {
+      finishRun({
+        role: 'assistant',
+        id: `${runId}-reply`,
+        timestamp: Date.now() / 1000,
+        content: [{ type: 'text', text: '已收到计划反馈，继续推进下一步。' }],
+        stop_reason: 'end_turn',
+      });
+      return;
+    }
+    await sleep(240);
+    if (stopped()) return;
+    const proposal = fence({
+      type: 'plan',
+      id: 'mock-plan-proposal',
+      title: '收敛 Runtime 交互并完成回归核验',
+      description: '确认范围后执行修改；可在下方补充需要调整的细节。',
+      requiresApproval: true,
+      todos: [
+        { id: 'step-1', label: '核对项目级计划询问与修订入口', status: 'pending' },
+        { id: 'step-2', label: '收敛 Composer 容量环与完全访问图标', status: 'pending' },
+        { id: 'step-3', label: '亮暗主题与窄屏验收', status: 'pending' },
+      ],
+    });
+    finishRun({
+      role: 'assistant',
+      id: `${runId}-reply`,
+      timestamp: Date.now() / 1000,
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: `请确认下面的执行计划：\n\n${proposal}` }],
+    });
     return;
   }
 

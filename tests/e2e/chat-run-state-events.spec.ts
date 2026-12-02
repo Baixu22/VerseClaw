@@ -432,6 +432,27 @@ test.describe('Verse Claw chat run state events', () => {
       }, MAIN_SESSION_KEY);
       await expect(sendButton).toHaveAttribute('aria-label', /Stop|停止/);
 
+      const input = page.getByTestId('chat-composer-input');
+      await input.fill('Follow up after the active run');
+      await sendButton.click();
+      const pendingQueue = page.getByTestId('chat-pending-queue');
+      await expect(pendingQueue).toContainText('Follow up after the active run');
+      await expect(page.locator('[data-sonner-toast][data-type="success"]')).toHaveCount(0);
+      const queuedItem = page.getByTestId('chat-pending-queue-item');
+      await expect(queuedItem.getByTestId('chat-pending-queue-edit')).toBeVisible();
+      await expect(queuedItem.getByTestId('chat-pending-queue-interrupt')).toBeVisible();
+      await expect(queuedItem.getByTestId('chat-pending-queue-remove')).toBeVisible();
+      await expect(queuedItem.locator('button')).toHaveCount(3);
+      await queuedItem.getByTestId('chat-pending-queue-edit').click();
+      await expect(page.getByTestId('chat-composer-input')).toHaveValue('Follow up after the active run');
+      await expect(pendingQueue).toHaveCount(0);
+
+      await page.getByTestId('chat-composer-input').fill('Remove this queued follow-up');
+      await sendButton.click();
+      await expect(page.getByTestId('chat-pending-queue')).toContainText('Remove this queued follow-up');
+      await pendingQueue.getByTestId('chat-pending-queue-remove').click();
+      await expect(page.getByTestId('chat-pending-queue')).toHaveCount(0);
+
       await app.evaluate(({ BrowserWindow }, sessionKey) => {
         for (const win of BrowserWindow.getAllWindows()) {
           win.webContents.send('chat:runtime-event', {
@@ -445,7 +466,7 @@ test.describe('Verse Claw chat run state events', () => {
         }
       }, MAIN_SESSION_KEY);
 
-      await expect(page.getByTestId('chat-execution-graph')).toBeVisible();
+      await expect(page.getByTestId('chat-execution-graph').or(page.getByTestId('chat-tool-activity-group'))).toBeVisible();
 
       await app.evaluate(({ BrowserWindow }, sessionKey) => {
         for (const win of BrowserWindow.getAllWindows()) {
@@ -504,9 +525,9 @@ test.describe('Verse Claw chat run state events', () => {
             success: true,
             result: { runId: 'run-composer-state' },
           },
-          [stableStringify(['chat.abort', { sessionKey: MAIN_SESSION_KEY }])]: {
+          [stableStringify(['chat.abort', null])]: {
             success: true,
-            result: {},
+            result: { aborted: true, runIds: ['run-composer-state'] },
           },
         },
         hostApi: {
@@ -531,6 +552,7 @@ test.describe('Verse Claw chat run state events', () => {
             ok: true,
             data: { status: 200, ok: true, json: { success: true, agents: [{ id: 'main', name: 'Main' }] } },
           },
+          [stableStringify(['sessions', 'patchRuntimeModel', null])]: { success: true },
           [stableStringify(['chat', 'sendWithMedia', null])]: {
             success: true,
             result: { runId: 'run-composer-state' },
@@ -598,19 +620,29 @@ test.describe('Verse Claw chat run state events', () => {
 
       await input.fill('Keep the test evidence.');
       await expect(page.getByTestId('chat-composer-stop')).toBeVisible();
-      for (const mode of ['guide', 'queue', 'interrupt'] as const) {
-        await page.getByTestId('chat-intervention-menu-trigger').click();
-        await page.getByTestId(`chat-intervention-${mode}`).click();
-        await expect.poll(async () => app.evaluate((_context, expectedMode) => {
-          const calls = (globalThis as typeof globalThis & {
-            __verseClawE2eHostCalls?: Array<{ module?: string; action?: string; payload?: { inputMode?: string } }>;
-          }).__verseClawE2eHostCalls ?? [];
-          return calls.some((call) => call.module === 'chat'
-            && call.action === 'sendWithMedia'
-            && call.payload?.inputMode === expectedMode);
-        }, mode)).toBe(true);
-        if (mode !== 'interrupt') await input.fill('Keep the test evidence.');
-      }
+      await expect(page.getByTestId('chat-intervention-menu-trigger')).toHaveCount(0);
+      await expect(page.getByTestId('chat-intervention-interrupt')).toHaveCount(0);
+
+      await primary.click();
+      await expect.poll(async () => app.evaluate(() => {
+        const calls = (globalThis as typeof globalThis & {
+          __verseClawE2eHostCalls?: Array<{ module?: string; action?: string; payload?: { inputMode?: string } }>;
+        }).__verseClawE2eHostCalls ?? [];
+        return calls.some((call) => call.module === 'chat'
+          && call.action === 'sendWithMedia'
+          && call.payload?.inputMode === 'queue');
+      })).toBe(true);
+
+      await input.fill('Keep the test evidence.');
+      await input.press('Control+Shift+Enter');
+      await expect.poll(async () => app.evaluate(() => {
+        const calls = (globalThis as typeof globalThis & {
+          __verseClawE2eHostCalls?: Array<{ module?: string; action?: string; payload?: { inputMode?: string } }>;
+        }).__verseClawE2eHostCalls ?? [];
+        return calls.some((call) => call.module === 'chat'
+          && call.action === 'sendWithMedia'
+          && call.payload?.inputMode === 'interrupt');
+      })).toBe(true);
 
       await primary.click();
       await expect(primary).toHaveAttribute('data-send-state', 'paused');
@@ -849,6 +881,83 @@ test.describe('Verse Claw chat run state events', () => {
       }
 
       await expect(page.getByTestId('image-preview-unavailable')).toBeVisible({ timeout: 10_000 });
+    } finally {
+      await closeElectronApp(app);
+    }
+  });
+
+  test('restores an active run and a queued follow-up across reload', async ({ launchElectronApp }) => {
+    const app = await launchElectronApp({ skipSetup: true });
+    try {
+      await installIpcMocks(app, {
+        gatewayStatus: { state: 'running', port: 18789, pid: 12345, gatewayReady: true },
+        gatewayRpcByMethod: {
+          'sessions.list': { sessions: [{ key: MAIN_SESSION_KEY, sessionId: 'reload-generation', hasActiveRun: true, updatedAt: Date.now() }] },
+          'chat.history': { messages: [] },
+          '*': {},
+        },
+        hostApi: {
+          ...PROVIDER_HOST_API_MOCKS,
+          [stableStringify(['/api/agents', 'GET'])]: {
+            ok: true,
+            data: { status: 200, ok: true, json: { success: true, agents: [{ id: 'main', name: 'Main' }] } },
+          },
+          [stableStringify(['sessions', 'patchRuntimeModel', null])]: { success: true },
+          [stableStringify(['chat', 'sendWithMedia', null])]: { success: true, result: { runId: 'queued-follow-up-run' } },
+        },
+      });
+
+      const page = await getStableWindow(app);
+      await page.reload();
+      const send = page.getByTestId('chat-composer-send');
+      await expect(send).toHaveAttribute('aria-label', /Stop/);
+      const editor = page.getByTestId('chat-composer-input');
+      await editor.fill('Send this after the restored run');
+      await send.click();
+      await expect(editor).toHaveValue('');
+      await expect(page.getByTestId('chat-pending-queue-item')).toContainText('Send this after the restored run');
+      await page.waitForTimeout(350);
+
+      const queuedBeforeReload = await page.evaluate(() => {
+        const queued = JSON.parse(localStorage.getItem('verse-claw.chat.pending-messages.v1') ?? '[]');
+        queued[0].status = 'failed';
+        localStorage.setItem('verse-claw.chat.pending-messages.v1', JSON.stringify(queued));
+        return queued;
+      });
+      expect(queuedBeforeReload).toHaveLength(1);
+      await page.reload();
+      await expect(page.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', /Stop/);
+      const pendingItem = page.getByTestId('chat-pending-queue-item');
+      await expect(pendingItem).toContainText('Send this after the restored run');
+      await expect(pendingItem.getByRole('status')).toHaveText('Delivery failed');
+      await expect(page.getByTestId('chat-pending-queue-retry')).toBeVisible();
+      await page.getByTestId('chat-pending-queue-retry').click();
+      await expect(pendingItem.getByRole('status')).toHaveText('Waiting for the current run');
+      const queuedAfterReload = await page.evaluate(() => JSON.parse(localStorage.getItem('verse-claw.chat.pending-messages.v1') ?? '[]'));
+      expect(queuedAfterReload[0].opts.idempotencyKey).toBe(queuedBeforeReload[0].opts.idempotencyKey);
+
+      const callsBeforeFinish = await app.evaluate(() => (globalThis as typeof globalThis & {
+        __verseClawE2eHostCalls?: Array<{ module: string; action: string }>;
+      }).__verseClawE2eHostCalls?.filter(call => call.module === 'chat' && call.action === 'sendWithMedia').length ?? 0);
+      expect(callsBeforeFinish).toBe(0);
+      await app.evaluate(({ BrowserWindow }, identity) => {
+        for (const win of BrowserWindow.getAllWindows()) {
+          win.webContents.send('chat:runtime-event', {
+            ...identity,
+            type: 'run.ended',
+            status: 'completed',
+            endedAt: Date.now(),
+          });
+        }
+      }, { runId: 'reloaded-active-run', sessionKey: MAIN_SESSION_KEY });
+
+      await expect(page.getByTestId('chat-user-message-bubble').getByText('Send this after the restored run')).toBeVisible();
+      await expect(page.getByTestId('chat-pending-queue')).toHaveCount(0);
+      const sentFollowups = await app.evaluate(() => (globalThis as typeof globalThis & {
+        __verseClawE2eHostCalls?: Array<{ module: string; action: string; payload?: { idempotencyKey?: string } }>;
+      }).__verseClawE2eHostCalls?.filter(call => call.module === 'chat' && call.action === 'sendWithMedia') ?? []);
+      expect(sentFollowups).toHaveLength(1);
+      expect(sentFollowups[0].payload?.idempotencyKey).toBe(queuedBeforeReload[0].opts.idempotencyKey);
     } finally {
       await closeElectronApp(app);
     }

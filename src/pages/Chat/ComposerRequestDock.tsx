@@ -1,10 +1,14 @@
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HelpCircle, ListChecks, ShieldQuestion } from 'lucide-react';
 import { ComposerDecisionSurface } from '@/components/chat/ComposerDecisionSurface';
-import { AgentInteractionRenderer, type ToolUiInteraction } from '@/components/tool-ui/agent-interactions';
+import {
+  AgentInteractionRenderer,
+  getComposerInteractionTitle,
+  type ToolUiInteraction,
+} from '@/components/tool-ui/agent-interactions';
 import { PendingRunApprovals } from '@/components/tool-ui/PendingRunApprovals';
-import { isIrreversibleApproval } from '@/lib/permission-approval-display';
+import { approvalTitle, isIrreversibleApproval } from '@/lib/permission-approval-display';
 import type { PermissionApprovalDecision, PermissionApprovalEvent } from '@shared/types/workspace';
 
 export function ComposerRequestDock({ approvals, interactions, canSubmit, onDecision, onSubmit }: {
@@ -18,6 +22,10 @@ export function ComposerRequestDock({ approvals, interactions, canSubmit, onDeci
   const submitting = useRef(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeHeader, setActiveHeader] = useState<{ id: string; title: string; badge?: string | null } | null>(null);
+  const handleActiveHeaderChange = useCallback((next: { id: string; title: string; badge?: string | null }) => {
+    setActiveHeader((prev) => (prev?.id === next.id && prev.title === next.title && prev.badge === next.badge ? prev : next));
+  }, []);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const previousRequest = useRef<string | undefined>(undefined);
   const requestId = approvals[0]?.id ?? interactions[0]?.id;
@@ -33,9 +41,16 @@ export function ComposerRequestDock({ approvals, interactions, canSubmit, onDeci
   }, [requestId]);
   const count = approvals.length + interactions.length;
   const hasHostApproval = approvals.length > 0;
-  const isPermission = hasHostApproval || interactions[0]?.type === 'approval-card';
-  const isPlan = interactions[0]?.type === 'plan';
+  const activeInteraction = interactions[0];
+  const isPermission = hasHostApproval || activeInteraction?.type === 'approval-card';
+  const isPlan = activeInteraction?.type === 'plan';
   if (!count) return null;
+  const headerOverride = !hasHostApproval && activeInteraction && activeHeader?.id === activeInteraction.id
+    ? activeHeader
+    : null;
+  const interactionHeading = !hasHostApproval
+    ? (headerOverride?.title?.trim() || getComposerInteractionTitle(activeInteraction))
+    : null;
   const submit = async (text: string) => {
     if (submitting.current) return;
     submitting.current = true;
@@ -45,20 +60,33 @@ export function ComposerRequestDock({ approvals, interactions, canSubmit, onDeci
     catch (cause) { setError(cause instanceof Error ? cause.message : String(cause)); }
     finally { submitting.current = false; setBusy(false); }
   };
+  const planStepMeta = !hasHostApproval && activeInteraction?.type === 'plan' && activeInteraction.todos.length > 0
+    ? `${activeInteraction.todos.filter((todo) => todo.status === 'completed').length}/${activeInteraction.todos.length}`
+    : null;
+  const metaBadge = headerOverride?.badge ?? planStepMeta;
   return (
     <ComposerDecisionSurface
-      title={!hasHostApproval && interactions[0]?.type === 'approval-card' ? interactions[0].title
-        : t(isPermission ? 'toolUi.approval.host.title' : isPlan ? 'composerRequests.planTitle' : 'composerRequests.questionTitle')}
-      description={t('composerRequests.resumeHint')}
+      // The title names the request or active question itself; the hint that
+      // the draft is kept went away, the composer shows that by coming back.
+      title={hasHostApproval
+        ? approvalTitle(approvals[0], t)
+        : interactionHeading || t(isPermission ? 'toolUi.approval.host.title' : isPlan ? 'composerRequests.planTitle' : 'composerRequests.questionTitle')}
+      meta={metaBadge ? <span className="composer-decision-step">{metaBadge}</span> : undefined}
       icon={isPermission ? ShieldQuestion : isPlan ? ListChecks : HelpCircle}
       tone={hasHostApproval ? (isIrreversibleApproval(approvals[0]) ? 'danger' : 'warning')
-        : interactions[0]?.type === 'approval-card' && interactions[0].variant === 'destructive' ? 'danger' : undefined}
+        : activeInteraction?.type === 'approval-card' && activeInteraction.variant === 'destructive' ? 'danger' : undefined}
       kind={isPermission ? 'permission' : isPlan ? 'plan' : 'question'} count={count} titleRef={titleRef} testId="chat-composer-requests"
     >
         <PendingRunApprovals approvals={approvals.slice(0, 1)} onDecision={onDecision} presentation="composer" />
         {interactions.length > 0 && (
           <fieldset disabled={busy} hidden={hasHostApproval} inert={hasHostApproval} className="min-w-0" aria-busy={busy}>
-            <AgentInteractionRenderer presentation="composer" interactions={[interactions[0]]} canSubmit={canSubmit} onSubmitResponse={(text) => void submit(text)} />
+            <AgentInteractionRenderer
+              presentation="composer"
+              interactions={[activeInteraction]}
+              canSubmit={canSubmit}
+              onSubmitResponse={(text) => void submit(text)}
+              onActiveHeaderChange={handleActiveHeaderChange}
+            />
           </fieldset>
         )}
       {error && !hasHostApproval && <p className="composer-decision-error" role="alert">{error}</p>}

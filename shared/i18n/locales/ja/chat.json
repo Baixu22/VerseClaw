@@ -508,7 +508,19 @@
         "externalWriteEffect": "外部プロセスの書き込み",
         "externalWriteRollbackLabel": "ロールバック",
         "externalWriteSnapshotLabel": "スナップショット",
-        "externalWriteSnapshot": "このリクエストにバインドされています。承認は後続の再試行のみを許可します。"
+        "externalWriteSnapshot": "このリクエストにバインドされています。承認は後続の再試行のみを許可します。",
+        "titleBySource": {
+          "terminal": "コマンドの実行には承認が必要です",
+          "file": "ファイルの変更には承認が必要です",
+          "git": "Git 操作には承認が必要です",
+          "mcp": "MCP ツールの呼び出しには承認が必要です",
+          "gateway": "ゲートウェイ要求には承認が必要です",
+          "remoteControl": "リモート制御には承認が必要です",
+          "cleaner": "クリーンアップには承認が必要です"
+        },
+        "irreversible": "元に戻せません",
+        "thisCommand": "このコマンド",
+        "pathsLabel": "パス"
       }
     },
     "actions": {
@@ -517,7 +529,10 @@
       "copyResponse": "回答をコピー",
       "copied": "コピー済み",
       "insertResponse": "回答を挿入",
-      "sendResponse": "回答を送信"
+      "sendResponse": "回答を送信",
+      "skip": "スキップ",
+      "customNoteLabel": "補足メモまたは自由回答",
+      "customNotePlaceholder": "補足や自由回答を入力（任意）..."
     },
     "plan": {
       "label": "計画",
@@ -1792,6 +1807,7 @@
     },
     "modelPickerTitle": "モデルを切り替え",
     "modelSwitchFailed": "モデルの切り替えに失敗しました: {{error}}",
+    "modelAppliesNextTurn": "現在の実行では現在のモデルが使われます。選択したモデルは次のメッセージから適用されます。",
     "modelScope": {
       "turn": "このメッセージのみ",
       "session": "このセッション",
@@ -1806,6 +1822,21 @@
     "guideFallback": "アクティブな実行が終了しました。新しいメッセージとして送信しました",
     "queueQueued": "キューに追加 — 現在のタスク完了後に自動送信されます",
     "queueCount": "{{count}} 件のメッセージがキューにあります",
+    "queueBar": {
+      "title": "キュー ({{count}})",
+      "edit": "キュー内のメッセージを編集",
+      "remove": "キューから削除",
+      "sendNow": "中断して今すぐ送信",
+      "showMore": "他 {{count}} 件を表示",
+      "showLess": "折りたたむ",
+      "attachmentOnly": "{{count}} 件の添付",
+      "statusQueued": "現在の実行の完了待ち",
+      "statusSending": "送信中",
+      "statusFailed": "送信に失敗しました",
+      "statusUnknown": "送達を確認できませんでした",
+      "retry": "再試行",
+      "retryUnknownHint": "再試行では同じ冪等キーを使います"
+    },
     "clearTarget": "送信先 Agent をクリア",
     "targetChip": "@{{agent}}",
     "agentPickerTitle": "次のメッセージを別の Agent に直接送信します",
@@ -2837,7 +2868,7 @@
     }
   },
   "runtimeApprovals": {
-    "title": "ランタイムの承認が必要です",
+    "title": "コマンドの実行には承認が必要です",
     "description": "ランタイムはこのコマンドの実行前に停止し、あなたの判断を待っています。",
     "commandLabel": "コマンド",
     "cwdLabel": "作業ディレクトリ",

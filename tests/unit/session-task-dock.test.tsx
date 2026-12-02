@@ -415,4 +415,53 @@ describe('live run and durable task scales', () => {
     expect(await screen.findByTestId('session-task-retry')).toBeVisible();
     expect(screen.getByTestId('session-task-status')).toHaveTextContent(taskLedgerEn.conversation.stale);
   });
+
+  it('exposes project plan inquiry, revision, and pending decision composer prefill actions', async () => {
+    const planParent = task('plan-root');
+    planParent.contract.state = 'ready';
+    planParent.contract.revision = 2;
+    const childOne = task('plan-child-1');
+    childOne.contract.state = 'done';
+    const childTwo = task('plan-child-2');
+    childTwo.contract.state = 'ready';
+    mocks.read.mockResolvedValue({
+      success: true,
+      task: planParent,
+      children: [childOne, childTwo],
+      projectPlan: {
+        task: planParent,
+        children: [childOne, childTwo],
+        revisions: [{
+          taskNodeId: 'plan-root' as TaskId,
+          revision: 2,
+          workspaceId: 'w' as never,
+          sessionKey: 'a' as never,
+          generation: 'gen-1',
+          requestId: 'req-2',
+          objective: planParent.contract.objective,
+          nextAction: childTwo.contract.objective,
+          assumptions: ['Keep composer material neutral'],
+          pendingDecisions: ['Confirm deployment scope'],
+          reason: 'Add rollback check',
+          previousChildIds: [],
+          childIds: ['plan-child-1' as TaskId, 'plan-child-2' as TaskId],
+        }],
+      },
+    });
+    const onPrefill = vi.fn();
+    render(<SessionTaskDock workspaceId="w" sessionKey="a" hasConversation projectEntry onPrefillComposer={onPrefill} />);
+    await screen.findByTestId('session-task-title');
+
+    fireEvent.click(screen.getByTestId('project-plan-ask'));
+    expect(onPrefill).toHaveBeenLastCalledWith('Question on plan v2: ');
+
+    fireEvent.click(screen.getByTestId('project-plan-revise'));
+    expect(onPrefill).toHaveBeenLastCalledWith('Revise plan v2: ');
+
+    fireEvent.click(screen.getByTestId('session-task-title').closest('button')!);
+    expect(screen.getByTestId('project-plan-pending-count')).toHaveTextContent('1 pending');
+    fireEvent.click(screen.getByTestId('project-plan-history').querySelector('summary')!);
+    fireEvent.click(screen.getByTestId('project-plan-decision-2-0'));
+    expect(onPrefill).toHaveBeenLastCalledWith('Question on plan v2: Confirm deployment scope — ');
+  });
 });

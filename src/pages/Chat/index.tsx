@@ -742,6 +742,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
   const renameSession = useChatStore((s) => s.renameSession);
   const loadMoreHistory = useChatStore((s) => s.loadMoreHistory);
   const sendMessage = useChatStore((s) => s.sendMessage);
+  const interruptAndSendMessage = useChatStore((s) => s.interruptAndSendMessage);
   const resendUserMessage = useChatStore((s) => s.resendUserMessage);
   const abortRun = useChatStore((s) => s.abortRun);
   const clearError = useChatStore((s) => s.clearError);
@@ -1526,6 +1527,28 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
     return sendMessage(text, resolved);
   }, [knowledgeMode, messages.length, sending, sendMessage]);
 
+  const handleInterruptSendMessage = useCallback(async (
+    text: string,
+    opts?: SendOptions,
+  ): Promise<boolean> => {
+    const resolved: SendOptions = {
+      ...opts,
+      knowledgeMode: opts?.knowledgeMode ?? knowledgeMode,
+    };
+    const sent = await interruptAndSendMessage(text, resolved);
+    if (sent) {
+      setOptimisticRunActive(true);
+      if (optimisticRunTimerRef.current != null) {
+        window.clearTimeout(optimisticRunTimerRef.current);
+      }
+      optimisticRunTimerRef.current = window.setTimeout(() => {
+        optimisticRunTimerRef.current = null;
+        setOptimisticRunActive(false);
+      }, OPTIMISTIC_RUN_WINDOW_MS);
+    }
+    return sent;
+  }, [interruptAndSendMessage, knowledgeMode]);
+
   const [interactionSend, setInteractionSend] = useState<{ sessionKey: string; text: string } | null>(null);
   const handleSubmitInteractionResponse = useCallback(async (responseText: string) => {
     setInteractionSend({ sessionKey: currentSessionKey, text: responseText });
@@ -1736,6 +1759,19 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
       ? `${composerDraft.trim()}\n\n${text}`
       : text;
     handleComposerDraftChange(nextDraft);
+  }, [composerDraft, handleComposerDraftChange]);
+
+  const handlePrefillProjectPlanDraft = useCallback((prefix: string) => {
+    const nextDraft = composerDraft.trim()
+      ? `${prefix}${composerDraft.trim()}`
+      : prefix;
+    handleComposerDraftChange(nextDraft);
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLTextAreaElement>('[data-testid="chat-composer-input"]');
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(nextDraft.length, nextDraft.length);
+    });
   }, [composerDraft, handleComposerDraftChange]);
 
   const handleQuoteSelection = useCallback((text: string) => {
@@ -2573,6 +2609,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
     streamTools,
     hasStreamText,
     shouldRenderStreaming,
+    hasAnyStreamContent,
   } = streamState;
   useEffect(() => {
     if (!sending) {
@@ -3762,12 +3799,12 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
                             >
                               {card.surfaces.plan && !card.active && (
                                 <ToolUiPlanView
-                                  title={t('task.steps')}
+                                  title={t('toolUi.plan.label')}
                                   showTitle
                                   description={card.surfaces.plan.description}
                                   todos={card.surfaces.plan.todos}
-                                  compact
-                                  defaultCollapsed
+                                  variant="timeline"
+                                  settled
                                   testId="chat-run-plan"
                                 />
                               )}
@@ -3969,7 +4006,8 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
               <div data-testid="chat-task-tray">
                 <SessionTaskDock workspaceId={activeWorkspaceId ?? null} sessionKey={currentSessionKey} hasConversation={!isEmpty || inputRunActive}
                   projectEntry={Boolean(projectWorkspaceId)} plan={userRunCards.findLast((card) => card.active)?.surfaces.plan ?? null}
-                  runActive={inputRunActive} controlStatus={longTaskControlStatus} onOpenTask={handleOpenSessionTask} />
+                  runActive={inputRunActive} controlStatus={longTaskControlStatus} onOpenTask={handleOpenSessionTask}
+                  onPrefillComposer={projectWorkspaceId ? handlePrefillProjectPlanDraft : undefined} />
               </div>
             )}
           </SessionWorkspacePicker>
@@ -3981,6 +4019,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
             : worktreeProgress ? <WorktreeCreationProgress progress={worktreeProgress} hero={isEmpty} /> : null
         )}
         onSend={handleSendMessage}
+        onInterruptSend={handleInterruptSendMessage}
         onKnowledgeMention={knowledgeBot.invoke}
         disabled={!isGatewayRunning || executionBusy}
         sending={inputRunActive}
@@ -3988,6 +4027,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
         onPauseSession={handlePauseComposerSession}
         onResumeSession={handleResumeComposerSession}
         workspace={activeWorkspace}
+        hasConversationContent={visibleMessageRows.length > 0 || (sending && hasAnyStreamContent)}
         contextRange={contextRange}
         liveUsage={liveUsage}
         hero={isEmpty}

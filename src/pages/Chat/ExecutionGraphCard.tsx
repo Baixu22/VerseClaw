@@ -138,7 +138,7 @@ function StepDetailRow({
 
   const riskBadge = step.risk === 'external-write' ? (
     <span
-      className="mt-1.5 shrink-0 whitespace-nowrap rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[11px] font-medium leading-4 text-amber-700 dark:text-amber-400"
+      className="mt-1 shrink-0 whitespace-nowrap rounded-md bg-amber-500/10 px-1.5 py-0.5 text-[12px] font-normal leading-4 text-amber-700 dark:text-amber-400"
       data-testid="chat-execution-step-external-write"
       title={t('approvals.externalWriteNoRollback')}
     >
@@ -178,7 +178,7 @@ function StepDetailRow({
               icon={renderToolIcon?.(kind, animate, toolActivityIconId(step)) ?? inferCallChipIcon(displayLabel)}
               startedAt={step.startedAt} durationMs={step.durationMs}
               statusLabel={showRunning && !runActive ? t('toolActivity.pendingResult') : statusLabel}
-              className="tool-activity-call-chip"
+              className="tool-activity-call-chip" plain
               trailing={hasDetail ? <ChevronRight className={cn('tool-activity-chevron', expanded && 'rotate-90')} /> : undefined}>
               {animate ? <Shimmer className="tool-activity-shimmer">{action}</Shimmer> : undefined}
             </CallChip>
@@ -214,6 +214,7 @@ function StepDetailRow({
               durationMs={step.durationMs}
               showTimer={!compact}
               statusLabel={statusLabel}
+              plain
               trailing={<ChevronRight className={cn('h-3.5 w-3.5 text-muted-foreground/60 transition-transform', expanded && 'rotate-90')} />}
             />
           </button>
@@ -231,7 +232,7 @@ function StepDetailRow({
         <button
           type="button"
           className={cn(
-            'flex min-w-0 flex-1 items-start gap-2 rounded-md px-1.5 py-1 text-left text-sm leading-5',
+            'flex min-w-0 flex-1 items-start gap-2 rounded-md px-1.5 py-1 text-left text-[13px] leading-5',
             'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-offset-1',
             hasDetail ? 'cursor-pointer hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10' : 'cursor-default',
           )}
@@ -398,7 +399,7 @@ export function ExecutionGraphCard({
             style={{ marginLeft: `${TOOL_ROW_EXTRA_INDENT_PX}px` }}
           >
             <div className="h-6 w-5 shrink-0" />
-            <Shimmer className="min-w-0 truncate text-sm font-medium">
+            <Shimmer className="min-w-0 truncate text-[13px] font-normal leading-5">
               {t('executionGraph.thinkingLabel')}
             </Shimmer>
           </div>

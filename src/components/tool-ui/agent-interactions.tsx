@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useCallback, useContext, useMemo, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Clipboard, Copy, HelpCircle, Table as TableIcon, Info, AlertTriangle, BookOpen, Loader2, LayoutGrid, KeyRound, BarChart3, Image as ImageIcon, Code2, ExternalLink } from 'lucide-react';
 import { SlidersHorizontal } from '@/components/icons/codex-icons';
 import { useTranslation } from 'react-i18next';
@@ -429,7 +429,25 @@ type AgentInteractionRendererProps = {
   onSubmitResponse?: (text: string) => void;
   onDraftResponse?: (text: string) => void;
   onOpenFilePath?: (path: string) => void;
+  onActiveHeaderChange?: (header: { id: string; title: string; badge?: string | null }) => void;
 };
+
+export function getComposerInteractionTitle(interaction: ToolUiInteraction | undefined): string | null {
+  if (!interaction) return null;
+  switch (interaction.type) {
+    case 'approval-card':
+      return interaction.title?.trim() || null;
+    case 'plan':
+      return interaction.title?.trim() || null;
+    case 'question-flow':
+      return interaction.steps?.[0]?.title?.trim() || interaction.title?.trim() || null;
+    case 'option-list':
+    case 'preferences-panel':
+      return interaction.title?.trim() || null;
+    default:
+      return null;
+  }
+}
 
 type ActionFooterProps = {
   canSubmit?: boolean;
@@ -437,6 +455,8 @@ type ActionFooterProps = {
   responseText: string;
   onSubmitResponse?: (text: string) => void;
   onDraftResponse?: (text: string) => void;
+  /** Composer only: answers "skip" from the left edge of the footer. */
+  onSkip?: () => void;
 };
 
 type ParsedToolUiContent = {
@@ -2399,10 +2419,20 @@ function setToSelection(selected: Set<string>, mode: 'single' | 'multi'): Option
   return Array.from(selected);
 }
 
-function createInteractionResponse(type: ToolUiInteraction['type'], id: string, action: string, value: unknown): string {
+function createInteractionResponse(
+  type: ToolUiInteraction['type'],
+  id: string,
+  action: string,
+  value: unknown,
+  note?: string,
+): string {
+  const trimmedNote = note?.trim();
+  const payload = trimmedNote
+    ? { type, id, action, value, note: trimmedNote }
+    : { type, id, action, value };
   return [
     'Tool UI response:',
-    JSON.stringify({ type, id, action, value }, null, 2),
+    JSON.stringify(payload, null, 2),
   ].join('\n');
 }
 
@@ -2412,6 +2442,7 @@ function ActionFooter({
   responseText,
   onSubmitResponse,
   onDraftResponse,
+  onSkip,
 }: ActionFooterProps) {
   const { t } = useTranslation('chat');
   const inComposer = useContext(ToolUiPresentation) === 'composer';
@@ -2427,18 +2458,32 @@ function ActionFooter({
 
   return (
     <div className={inComposer ? 'composer-decision-actions' : 'flex flex-wrap items-center justify-end gap-2'}>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => void copyResponse()}
-        disabled={disabled}
-        className="gap-2"
-        data-testid="chat-tool-ui-action-copy"
-      >
-        {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
-        <span className={inComposer ? 'sr-only' : undefined}>{copied ? t('toolUi.actions.copied') : t('toolUi.actions.copyResponse')}</span>
-      </Button>
+      {inComposer && onSkip && canSend && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onSkip}
+          className="composer-decision-skip"
+          data-testid="chat-tool-ui-action-skip"
+        >
+          {t('toolUi.actions.skip')}
+        </Button>
+      )}
+      {!inComposer && (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => void copyResponse()}
+          disabled={disabled}
+          className="gap-2"
+          data-testid="chat-tool-ui-action-copy"
+        >
+          {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Copy className="h-3.5 w-3.5" />}
+          <span>{copied ? t('toolUi.actions.copied') : t('toolUi.actions.copyResponse')}</span>
+        </Button>
+      )}
       {canDraft && !canSend && (
         <Button
           type="button"
@@ -2499,23 +2544,36 @@ function ToolUiShell({
 function PlanCard({ interaction, canSubmit, onSubmitResponse }: { interaction: PlanInteraction; canSubmit?: boolean; onSubmitResponse?: (text: string) => void }) {
   const { t } = useTranslation('chat');
   const inComposer = useContext(ToolUiPresentation) === 'composer';
+  const [customNote, setCustomNote] = useState('');
   // No ToolUiShell wrapper: the plan view ships its own collapsible header
   // (icon + title + done/total counter), so the shell would double it up.
   return (
-    <div className="space-y-2" data-testid={interaction.requiresApproval ? 'chat-plan-proposal' : undefined}>
+    <div className="space-y-2.5" data-testid={interaction.requiresApproval ? 'chat-plan-proposal' : undefined}>
     <ToolUiPlanView
       title={interaction.title ?? ''}
       showTitle={Boolean(interaction.title)}
+      hideHeader={inComposer && Boolean(interaction.requiresApproval && !interaction.choice)}
       description={interaction.description}
       todos={interaction.todos}
       maxVisibleTodos={interaction.maxVisibleTodos}
     />
+    {inComposer && interaction.requiresApproval && !interaction.choice && (
+      <CustomNoteField
+        value={customNote}
+        onChange={setCustomNote}
+        onEnter={() => {
+          if (canSubmit && onSubmitResponse && customNote.trim()) {
+            onSubmitResponse(createInteractionResponse('plan', interaction.id, 'revise', interaction.todos, customNote));
+          }
+        }}
+      />
+    )}
     {interaction.requiresApproval && !interaction.choice && (
       <div className={inComposer ? 'composer-decision-footer composer-decision-actions' : 'flex justify-end gap-2'}>
         <Button variant={inComposer ? 'ghost' : 'outline'} className={inComposer ? 'mr-auto' : undefined} size="sm" disabled={!canSubmit} data-testid="chat-plan-revise"
-          onClick={() => onSubmitResponse?.(createInteractionResponse('plan', interaction.id, 'revise', interaction.todos))}>{t('composerRequests.revisePlan')}</Button>
+          onClick={() => onSubmitResponse?.(createInteractionResponse('plan', interaction.id, 'revise', interaction.todos, customNote))}>{t('composerRequests.revisePlan')}</Button>
         <Button size="sm" disabled={!canSubmit} data-testid="chat-plan-approve"
-          onClick={() => onSubmitResponse?.(createInteractionResponse('plan', interaction.id, 'approve', interaction.todos))}>{t('composerRequests.approvePlan')}</Button>
+          onClick={() => onSubmitResponse?.(createInteractionResponse('plan', interaction.id, 'approve', interaction.todos, customNote))}>{t('composerRequests.approvePlan')}</Button>
       </div>
     )}
     </div>
@@ -2533,13 +2591,21 @@ function OptionListCard(props: {
   const inComposer = useContext(ToolUiPresentation) === 'composer';
   const mode = interaction.selectionMode ?? 'multi';
   const [selected, setSelected] = useState(() => selectedIdsFromValue(interaction.choice ?? interaction.defaultValue));
+  const [customNote, setCustomNote] = useState('');
   const minSelections = interaction.minSelections ?? 1;
   const maxSelections = mode === 'single' ? 1 : interaction.maxSelections;
   const receiptSelection = selectedIdsFromValue(interaction.choice);
   const isReceipt = interaction.choice !== undefined;
   const activeSelected = isReceipt ? receiptSelection : selected;
-  const disabled = activeSelected.size < minSelections;
-  const responseText = createInteractionResponse(interaction.type, interaction.id, 'confirm', setToSelection(activeSelected, mode));
+  const hasCustomNote = customNote.trim().length > 0;
+  const disabled = !hasCustomNote && activeSelected.size < minSelections;
+  const responseText = createInteractionResponse(
+    interaction.type,
+    interaction.id,
+    'confirm',
+    setToSelection(activeSelected, mode),
+    customNote,
+  );
 
   const toggle = (optionId: string) => {
     if (isReceipt) return;
@@ -2563,10 +2629,10 @@ function OptionListCard(props: {
   return (
     <ToolUiShell icon={<HelpCircle className="h-3.5 w-3.5" />} label={t('toolUi.optionList.label')}>
       <div className="space-y-3" data-testid="chat-tool-ui-option-list">
-        {(interaction.title || interaction.description) && (
+        {((!inComposer && interaction.title) || interaction.description) && (
           <div className="space-y-1">
-            {interaction.title && <h3 className="text-sm font-semibold text-foreground">{interaction.title}</h3>}
-            {interaction.description && <p className="text-sm text-muted-foreground">{interaction.description}</p>}
+            {!inComposer && interaction.title && <h3 className="text-sm font-semibold text-foreground">{interaction.title}</h3>}
+            {interaction.description && <p className={inComposer ? 'composer-decision-reason' : 'text-sm text-muted-foreground'}>{interaction.description}</p>}
           </div>
         )}
         <div className={inComposer ? 'composer-decision-options' : 'overflow-hidden rounded-lg border border-black/10 bg-surface-input/70 dark:border-white/10'}>
@@ -2586,14 +2652,21 @@ function OptionListCard(props: {
                 >
                   <SelectionMark mode={mode} selected={selectedNow} />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">{option.label}</span>
-                    {option.description && <span className="block text-xs leading-5 text-muted-foreground">{option.description}</span>}
+                    <span className={inComposer ? 'composer-decision-option__label' : 'block text-sm font-medium text-foreground'}>{option.label}</span>
+                    {option.description && <span className={inComposer ? 'composer-decision-option__hint' : 'block text-xs leading-5 text-muted-foreground'}>{option.description}</span>}
                   </span>
                 </button>
               </div>
             );
           })}
         </div>
+        {inComposer && !isReceipt && (
+          <CustomNoteField
+            value={customNote}
+            onChange={setCustomNote}
+            onEnter={() => { if (!disabled && canSubmit && onSubmitResponse) onSubmitResponse(responseText); }}
+          />
+        )}
         {!isReceipt && (
           <div className={inComposer ? 'composer-decision-footer' : undefined}>
           <ActionFooter
@@ -2602,12 +2675,43 @@ function OptionListCard(props: {
             responseText={responseText}
             onSubmitResponse={onSubmitResponse}
             onDraftResponse={onDraftResponse}
+            onSkip={inComposer ? () => onSubmitResponse?.(createInteractionResponse(interaction.type, interaction.id, 'skip', null)) : undefined}
           />
           </div>
         )}
         {isReceipt && <p className="text-xs text-muted-foreground">{t('toolUi.receipt.saved')}</p>}
       </div>
     </ToolUiShell>
+  );
+}
+
+/** An optional note can accompany a listed choice or stand on its own. */
+function CustomNoteField({
+  value,
+  onChange,
+  onEnter,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  onEnter: () => void;
+}) {
+  const { t } = useTranslation('chat');
+  return (
+    <input
+      type="text"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && !event.shiftKey) {
+          event.preventDefault();
+          onEnter();
+        }
+      }}
+      placeholder={t('toolUi.actions.customNotePlaceholder')}
+      aria-label={t('toolUi.actions.customNoteLabel')}
+      data-testid="chat-tool-ui-custom-note"
+      className="composer-decision-note"
+    />
   );
 }
 
@@ -2639,8 +2743,9 @@ function QuestionFlowCard(props: {
   canSubmit?: boolean;
   onSubmitResponse?: (text: string) => void;
   onDraftResponse?: (text: string) => void;
+  onActiveHeaderChange?: (header: { id: string; title: string; badge?: string | null }) => void;
 }) {
-  const { interaction, canSubmit, onSubmitResponse, onDraftResponse } = props;
+  const { interaction, canSubmit, onSubmitResponse, onDraftResponse, onActiveHeaderChange } = props;
   const { t } = useTranslation('chat');
   const inComposer = useContext(ToolUiPresentation) === 'composer';
   const steps = interaction.steps ?? (interaction.title && interaction.options ? [{
@@ -2652,9 +2757,11 @@ function QuestionFlowCard(props: {
   }] : []);
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string[]>>({});
+  const [customNote, setCustomNote] = useState('');
   const currentStep = steps[stepIndex];
   const selected = new Set(currentStep ? answers[currentStep.id] ?? [] : []);
   const isLastStep = stepIndex === steps.length - 1;
+  const hasCustomNote = customNote.trim().length > 0;
   const disabled = selected.size === 0;
   const summary = steps.flatMap((step) => {
     const selectedIds = step.id === currentStep?.id
@@ -2665,7 +2772,14 @@ function QuestionFlowCard(props: {
       .filter((label): label is string => !!label);
     return labels.length ? [{ label: step.title, value: labels.join(', ') }] : [];
   });
-  const responseText = createInteractionResponse(interaction.type, interaction.id, 'complete', answers);
+  const finishDisabled = !hasCustomNote && (disabled || summary.length === 0);
+  const responseText = createInteractionResponse(interaction.type, interaction.id, 'complete', answers, customNote);
+  const stepLabel = steps.length > 1 ? t('toolUi.questionFlow.step', { current: stepIndex + 1, total: steps.length }) : null;
+
+  useEffect(() => {
+    if (!inComposer || interaction.choice || !currentStep) return;
+    onActiveHeaderChange?.({ id: interaction.id, title: currentStep.title, badge: stepLabel });
+  }, [inComposer, interaction.choice, interaction.id, currentStep, stepLabel, onActiveHeaderChange]);
 
   const toggle = (optionId: string) => {
     if (!currentStep) return;
@@ -2710,20 +2824,103 @@ function QuestionFlowCard(props: {
   }
 
   if (!currentStep) return null;
+  const stepMode = currentStep.selectionMode ?? 'single';
+
+  if (inComposer) {
+    // ComposerDecisionSurface owns the 15px/600 question title and multi-step
+    // count in its header; Back only appears once there is a step to go back to.
+    return (
+      <ToolUiShell icon={<HelpCircle className="h-3.5 w-3.5" />} label={t('toolUi.questionFlow.label')}>
+        <div className="space-y-3" data-testid="chat-tool-ui-question-flow">
+          {currentStep.description && <p className="composer-decision-reason">{currentStep.description}</p>}
+          <div className="composer-decision-options">
+            {currentStep.options.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                disabled={option.disabled}
+                onClick={() => toggle(option.id)}
+                aria-pressed={selected.has(option.id)}
+                data-testid={`chat-tool-ui-question-option-${option.id}`}
+                className="composer-decision-option"
+              >
+                <SelectionMark mode={stepMode} selected={selected.has(option.id)} />
+                <span className="min-w-0 flex-1">
+                  <span className="composer-decision-option__label">{option.label}</span>
+                  {option.description && <span className="composer-decision-option__hint">{option.description}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+          <CustomNoteField
+            value={customNote}
+            onChange={setCustomNote}
+            onEnter={() => { if (isLastStep && !finishDisabled && canSubmit && onSubmitResponse) onSubmitResponse(responseText); }}
+          />
+          <div className="composer-decision-footer composer-decision-actions">
+            {onSubmitResponse && canSubmit && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => onSubmitResponse(createInteractionResponse(interaction.type, interaction.id, 'skip', null))}
+                className="composer-decision-skip"
+                data-testid="chat-tool-ui-question-skip"
+              >
+                {t('toolUi.actions.skip')}
+              </Button>
+            )}
+            {stepIndex > 0 && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
+                data-testid="chat-tool-ui-question-back"
+              >
+                {t('toolUi.actions.back')}
+              </Button>
+            )}
+            {!isLastStep ? (
+              <Button
+                type="button"
+                size="sm"
+                disabled={disabled}
+                onClick={() => setStepIndex((current) => Math.min(steps.length - 1, current + 1))}
+                data-testid="chat-tool-ui-question-next"
+              >
+                {t('toolUi.actions.next')}
+              </Button>
+            ) : (
+              <ActionFooter
+                canSubmit={canSubmit}
+                disabled={finishDisabled}
+                responseText={responseText}
+                onSubmitResponse={onSubmitResponse}
+                onDraftResponse={onDraftResponse}
+              />
+            )}
+          </div>
+        </div>
+      </ToolUiShell>
+    );
+  }
 
   return (
     <ToolUiShell icon={<HelpCircle className="h-3.5 w-3.5" />} label={t('toolUi.questionFlow.label')}>
       <div className="space-y-3" data-testid="chat-tool-ui-question-flow">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs font-medium uppercase text-muted-foreground">
-            <span>{t('toolUi.questionFlow.step', { current: stepIndex + 1, total: steps.length })}</span>
+        {steps.length > 1 && (
+          <div className="space-y-2">
+            <div className="flex items-center justify-between text-xs font-medium uppercase text-muted-foreground">
+              <span>{t('toolUi.questionFlow.step', { current: stepIndex + 1, total: steps.length })}</span>
+            </div>
+            <div className={inComposer ? 'hidden' : 'flex gap-1'}>
+              {steps.map((step, index) => (
+                <span key={step.id} className={cn('h-1.5 flex-1 rounded-full', index <= stepIndex ? 'bg-primary' : 'bg-black/10 dark:bg-white/10')} />
+              ))}
+            </div>
           </div>
-          <div className={inComposer ? 'hidden' : 'flex gap-1'}>
-            {steps.map((step, index) => (
-              <span key={step.id} className={cn('h-1.5 flex-1 rounded-full', index <= stepIndex ? 'bg-primary' : 'bg-black/10 dark:bg-white/10')} />
-            ))}
-          </div>
-        </div>
+        )}
         <div className="space-y-1">
           <h3 className="text-sm font-semibold text-foreground">{currentStep.title}</h3>
           {currentStep.description && <p className="text-sm text-muted-foreground">{currentStep.description}</p>}
@@ -2749,19 +2946,37 @@ function QuestionFlowCard(props: {
             </div>
           ))}
         </div>
-        <div className={inComposer ? 'composer-decision-footer composer-decision-actions' : 'flex items-center justify-between gap-3'}>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={stepIndex === 0}
-            onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
-            className={inComposer ? 'mr-auto gap-1' : 'gap-1'}
-            data-testid="chat-tool-ui-question-back"
-          >
-            <ChevronLeft className="h-3.5 w-3.5" />
-            {t('toolUi.actions.back')}
-          </Button>
+        {inComposer && isLastStep && (
+          <input
+            type="text"
+            value={customNote}
+            onChange={(event) => setCustomNote(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' && !event.shiftKey && !finishDisabled && canSubmit && onSubmitResponse) {
+                event.preventDefault();
+                onSubmitResponse(responseText);
+              }
+            }}
+            placeholder={t('toolUi.actions.customNotePlaceholder')}
+            aria-label={t('toolUi.actions.customNoteLabel')}
+            data-testid="chat-tool-ui-custom-note"
+            className="composer-decision-note"
+          />
+        )}
+        <div className="flex items-center justify-end gap-3">
+          {stepIndex > 0 && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setStepIndex((current) => Math.max(0, current - 1))}
+              className="mr-auto gap-1"
+              data-testid="chat-tool-ui-question-back"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+              {t('toolUi.actions.back')}
+            </Button>
+          )}
           {!isLastStep ? (
             <Button
               type="button"
@@ -2775,7 +2990,7 @@ function QuestionFlowCard(props: {
           ) : (
             <ActionFooter
               canSubmit={canSubmit}
-              disabled={disabled || summary.length === 0}
+              disabled={finishDisabled}
               responseText={responseText}
               onSubmitResponse={onSubmitResponse}
               onDraftResponse={onDraftResponse}
@@ -2809,7 +3024,7 @@ function PreferencesPanelCard(props: {
   return (
     <ToolUiShell icon={<SlidersHorizontal className="h-3.5 w-3.5" />} label={t('toolUi.preferencesPanel.label')}>
       <div className="space-y-3" data-testid="chat-tool-ui-preferences-panel">
-        {interaction.title && <h3 className="text-sm font-semibold text-foreground">{interaction.title}</h3>}
+        {!inComposer && interaction.title && <h3 className="text-sm font-semibold text-foreground">{interaction.title}</h3>}
         <div className={inComposer ? 'composer-decision-preferences' : 'overflow-hidden rounded-lg border border-black/10 bg-surface-input/70 dark:border-white/10'}>
           {interaction.sections.map((section, sectionIndex) => (
             <div key={`${section.heading ?? 'section'}-${sectionIndex}`} className="p-3">
@@ -3301,6 +3516,7 @@ export function AgentInteractionRenderer({
   onSubmitResponse,
   onDraftResponse,
   onOpenFilePath,
+  onActiveHeaderChange,
 }: AgentInteractionRendererProps) {
   const { t } = useTranslation('chat');
   const [processOpened, setProcessOpened] = useState(false);
@@ -3370,6 +3586,7 @@ export function AgentInteractionRenderer({
                 canSubmit={canSubmit}
                 onSubmitResponse={onSubmitResponse}
                 onDraftResponse={onDraftResponse}
+                onActiveHeaderChange={onActiveHeaderChange}
               />
             );
           case 'preferences-panel':

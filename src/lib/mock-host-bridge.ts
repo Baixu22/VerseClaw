@@ -184,6 +184,7 @@ function currentWorkspace() {
     rootPath: 'C:\\mock\\workspace',
     agentId: 'agent-mock',
     activeSessionKey: 'agent:main:main',
+    projectCoordinatorSessionKey: 'agent:main:main',
     permissionMode: 'fullAccess',
     createdAt: NOW,
     updatedAt: NOW,
@@ -633,6 +634,7 @@ let currentRun: { runId: string; sessionKey: string } | null = null;
 const abortedRunIds = new Set<string>();
 let pendingApproval: Record<string, unknown> | null = null;
 let approvalResolver: ((decision: 'approved' | 'denied') => void) | null = null;
+let mockDispatchedPlanChild = false;
 /** Flipped by `terminal.open` / `terminal.close`, read by `terminal.status`. */
 let mockTerminalOpen = false;
 
@@ -912,28 +914,36 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
   /* The composer persists a per-session model choice before the first send. */
   'sessions.patchRuntimeModel': () => ({ success: true }),
   /* Context readings for the composer pressure readout and the status card's
-   * Context row (~23% of a 200k window, warm cache). */
-  'usage.live': (req) => ({
-    usage: {
-      sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
-      inputTokens: 41_800,
-      outputTokens: 4_400,
-      cacheReadTokens: 31_200,
-      cacheWriteTokens: 2_100,
-      warmTurnHitRate: 0.82,
-      totalTokens: 46_200,
-      updatedAt: NOW,
-      status: 'final',
-    },
-  }),
-  'usage.contextRange': (req) => ({
-    range: {
-      sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
-      maxTokens: 200_000,
-      usedTokens: 46_200,
-      status: 'bestEffort',
-    },
-  }),
+   * Context row (~23% of a 200k window by default, or ~74% with `?context=high`). */
+  'usage.live': (req) => {
+    const mode = stickyMockParam('context');
+    const usedTokens = mode === 'critical' ? 182_000 : mode === 'high' ? 148_000 : 46_200;
+    return {
+      usage: {
+        sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
+        inputTokens: mode === 'critical' ? 172_000 : mode === 'high' ? 140_000 : 41_800,
+        outputTokens: mode === 'critical' ? 10_000 : mode === 'high' ? 8_000 : 4_400,
+        cacheReadTokens: 31_200,
+        cacheWriteTokens: 2_100,
+        warmTurnHitRate: 0.82,
+        totalTokens: usedTokens,
+        updatedAt: NOW,
+        status: 'final',
+      },
+    };
+  },
+  'usage.contextRange': (req) => {
+    const mode = stickyMockParam('context');
+    const usedTokens = mode === 'critical' ? 182_000 : mode === 'high' ? 148_000 : 46_200;
+    return {
+      range: {
+        sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
+        maxTokens: 200_000,
+        usedTokens,
+        status: 'bestEffort',
+      },
+    };
+  },
 
   /* The session status rail reads these three. Without them the rail renders
    * its "not a repository" / "no terminal" arms and the whole column is

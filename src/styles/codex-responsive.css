@@ -58,6 +58,23 @@
   container: composer-actions / inline-size;
 }
 
+/* Knowledge off is the default state: icon only, same shape as the compact
+ * control below. The label returns as soon as a scope or source is chosen. */
+.codex-knowledge-trigger--off {
+  width: 30px;
+  max-width: 30px;
+  height: 30px;
+  min-height: 30px;
+  justify-content: center;
+  padding-inline: 0;
+}
+.codex-knowledge-trigger--off:not(:hover):not(.is-active) {
+  color: var(--color-text-foreground-tertiary);
+}
+.codex-knowledge-trigger--off > span {
+  display: none;
+}
+
 @container composer-actions (max-width: 660px) {
   .codex-permission-control,
   .codex-knowledge-trigger {
@@ -71,13 +88,6 @@
   .codex-knowledge-trigger > span,
   .codex-knowledge-trigger > svg:last-child {
     display: none;
-  }
-}
-
-@container composer-actions (max-width: 470px) {
-  .codex-knowledge-trigger {
-    width: 30px;
-    max-width: 30px;
   }
 }
 
@@ -117,6 +127,11 @@
   [data-testid='chat-tool-ui-question-flow'] button {
     min-width: 44px;
     min-height: 44px;
+  }
+  .codex-permission-trigger--warning,
+  .codex-knowledge-trigger--off {
+    width: 44px;
+    max-width: 44px;
   }
   .pm-morph-menu button, .chat-plan-toggle { min-height: 44px; }
 }

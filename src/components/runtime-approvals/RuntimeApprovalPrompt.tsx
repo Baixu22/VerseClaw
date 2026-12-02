@@ -161,7 +161,7 @@ export function RuntimeApprovalPrompt({
         {children}
       </div>
       {request && (
-      <ComposerDecisionSurface title={t('runtimeApprovals.title')} description={t('runtimeApprovals.description')}
+      <ComposerDecisionSurface title={t('runtimeApprovals.title')}
         icon={ShieldQuestion} titleRef={titleRef} hero={hero} testId="runtime-approval-prompt" kind="runtime-approval"
         count={pending.filter(entry => entry.sessionKey ? entry.sessionKey === sessionKey : !entry.agentId || entry.agentId === agentId).length}
         footer={<>
@@ -176,42 +176,34 @@ export function RuntimeApprovalPrompt({
           {busy && <p className="composer-decision-description text-right" role="status">{t('runtimeApprovals.busy')}</p>}
         </>}
       >
-        <dl className="space-y-3" data-testid="runtime-approval-details" data-session-key={request.sessionKey ?? sessionKey}>
-          <div className="min-w-0">
-            <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-foreground">
-              {t('runtimeApprovals.commandLabel')}
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-7 w-7"
-                disabled={!request.command}
-                aria-label={t(copied ? 'runtimeApprovals.commandCopied' : 'runtimeApprovals.copyCommand')}
-                title={t(copied ? 'runtimeApprovals.commandCopied' : 'runtimeApprovals.copyCommand')}
-                onClick={() => void copy(request.command, request.approvalId)}
-              >
-                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              </Button>
-            </dt>
-            <dd className="mt-1">
-              <pre
-                tabIndex={0}
-                aria-label={t('runtimeApprovals.commandLabel')}
-                data-testid="runtime-approval-command"
-                className="composer-decision-command"
-              >
-                {request.command || t('runtimeApprovals.unknownCommand')}
-              </pre>
-            </dd>
+        {/* The command once, with copy on hover; one caption line for where it runs. */}
+        <div className="composer-decision-approval" data-testid="runtime-approval-details" data-session-key={request.sessionKey ?? sessionKey}>
+          <div className="composer-decision-command-wrap">
+            <pre
+              tabIndex={0}
+              aria-label={t('runtimeApprovals.commandLabel')}
+              data-testid="runtime-approval-command"
+              className="composer-decision-command"
+            >
+              {request.command || t('runtimeApprovals.unknownCommand')}
+            </pre>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="composer-decision-copy"
+              disabled={!request.command}
+              aria-label={t(copied ? 'runtimeApprovals.commandCopied' : 'runtimeApprovals.copyCommand')}
+              title={t(copied ? 'runtimeApprovals.commandCopied' : 'runtimeApprovals.copyCommand')}
+              onClick={() => void copy(request.command, request.approvalId)}
+            >
+              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+            </Button>
           </div>
-          {request.cwd ? (
-            <div>
-              <dt className="text-xs font-medium text-muted-foreground">
-                {t('runtimeApprovals.cwdLabel')}
-              </dt>
-              <dd className="mt-2 break-words font-mono text-xs leading-5 text-muted-foreground [overflow-wrap:anywhere]">{request.cwd}</dd>
-            </div>
-          ) : null}
-        </dl>
+          <p className="composer-decision-meta">
+            <span>{t('approvals.source.terminal')}</span>
+            {request.cwd ? <span className="composer-decision-meta__path" title={request.cwd}>{request.cwd}</span> : null}
+          </p>
+        </div>
 
       </ComposerDecisionSurface>
       )}

@@ -508,7 +508,19 @@
         "externalWriteEffect": "External process write",
         "externalWriteRollbackLabel": "Rollback",
         "externalWriteSnapshotLabel": "Snapshot",
-        "externalWriteSnapshot": "Bound to this request; approval only permits a later retry."
+        "externalWriteSnapshot": "Bound to this request; approval only permits a later retry.",
+        "titleBySource": {
+          "terminal": "Command needs approval",
+          "file": "File change needs approval",
+          "git": "Git action needs approval",
+          "mcp": "MCP tool call needs approval",
+          "gateway": "Gateway request needs approval",
+          "remoteControl": "Remote control needs approval",
+          "cleaner": "Cleanup needs approval"
+        },
+        "irreversible": "Can't be undone",
+        "thisCommand": "this command",
+        "pathsLabel": "Paths"
       }
     },
     "actions": {
@@ -517,7 +529,10 @@
       "copyResponse": "Copy response",
       "copied": "Copied",
       "insertResponse": "Insert response",
-      "sendResponse": "Send response"
+      "sendResponse": "Send response",
+      "skip": "Skip",
+      "customNoteLabel": "Additional note or custom answer",
+      "customNotePlaceholder": "Add a note or type a custom answer (optional)..."
     },
     "plan": {
       "label": "Plan",
@@ -1809,6 +1824,7 @@
     "agentPickerTitle": "Route the next message to another agent",
     "modelPickerTitle": "Switch model for this chat",
     "modelSwitchFailed": "Failed to switch model: {{error}}",
+    "modelAppliesNextTurn": "The current run keeps its model. This choice applies to your next message.",
     "modelScope": {
       "turn": "This message",
       "session": "This session",
@@ -1823,6 +1839,21 @@
     "guideFallback": "Active run ended; sent as a new message",
     "queueQueued": "Queued — will be sent automatically after the current task completes",
     "queueCount": "{{count}} message(s) queued",
+    "queueBar": {
+      "title": "Queued ({{count}})",
+      "edit": "Edit queued message",
+      "remove": "Remove queued message",
+      "sendNow": "Interrupt and send now",
+      "showMore": "Show {{count}} more",
+      "showLess": "Show less",
+      "attachmentOnly": "{{count}} attachment(s)",
+      "statusQueued": "Waiting for the current run",
+      "statusSending": "Sending",
+      "statusFailed": "Delivery failed",
+      "statusUnknown": "Delivery was not confirmed",
+      "retry": "Retry",
+      "retryUnknownHint": "Retry reuses the same idempotency key"
+    },
     "gatewayDisconnectedPlaceholder": "Gateway not connected...",
     "send": "Send",
     "stop": "Stop",
@@ -2837,7 +2868,7 @@
     }
   },
   "runtimeApprovals": {
-    "title": "Runtime approval required",
+    "title": "Command needs approval",
     "description": "The runtime paused before running this command and is waiting for your decision.",
     "commandLabel": "Command",
     "cwdLabel": "Working directory",

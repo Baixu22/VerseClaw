@@ -1,3 +1,4 @@
+import type * as React from "react";
 import { z } from "zod";
 import { ToolUIIdSchema, ToolUIRoleSchema } from "../shared/schema";
 import { defineToolUiContract } from "../shared/contract";
@@ -49,6 +50,8 @@ export const safeParseSerializableApprovalCard: (
   SerializableApprovalCardSchemaContract.safeParse;
 export interface ApprovalCardProps extends SerializableApprovalCard {
   presentation?: 'card' | 'composer';
+  /** Rendered between the description and the metadata, e.g. the command. */
+  detail?: React.ReactNode;
   className?: string;
   onConfirm?: () => void | Promise<void>;
   onCancel?: () => void | Promise<void>;
