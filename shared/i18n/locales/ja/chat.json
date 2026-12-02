@@ -3194,6 +3194,26 @@
       "waiting": "待機中 {{count}} 件",
       "error": "失敗 {{count}} 件",
       "running": "実行中 {{count}} 件"
+    },
+    "status": {
+      "waiting": "入力待ち",
+      "error": "要確認",
+      "running": "実行中"
+    },
+    "openChildCard": "子セッション {{session}} を開く（{{detail}}）",
+    "forkedHere": "ここから分岐",
+    "spawnedChild": "子セッション {{session}} を作成",
+    "proposal": {
+      "eyebrow": "子セッションの提案",
+      "promptLabel": "最初の指示",
+      "launch": {
+        "handoff": "新しい子セッションを開始",
+        "fork": "ここから分岐して作成",
+        "spawn": "サブエージェントを起動"
+      },
+      "dismiss": "今はしない",
+      "dismissedNote": "子セッションの提案を閉じました",
+      "restore": "表示"
     }
   },
   "projectEntry": {
@@ -3337,6 +3357,7 @@
   },
   "sessionInterMessage": {
     "title": "セッション間メッセージ",
+    "fromSessionBadge": "別セッションより",
     "detailsLabel": "セッション間メッセージの詳細を表示",
     "trustNote": "セッション間データとして扱われ、あなた自身の指示とはみなされません。",
     "messageId": "メッセージ ID：{{id}}",

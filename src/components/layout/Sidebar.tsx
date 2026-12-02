@@ -546,7 +546,7 @@ const SessionRowMemo = memo(function SessionRow({
         side="right"
         align="start"
         collisionPadding={10}
-        className="w-64 overflow-hidden rounded-xl border-border/80 bg-elevated p-0 text-foreground shadow-xl"
+        className="w-64 overflow-hidden rounded-xl border border-border bg-popover p-0 text-foreground shadow-xl"
         data-testid={`sidebar-session-tooltip-${s.key}`}
       >
         <div className="grid gap-1.5 px-3 py-2.5">

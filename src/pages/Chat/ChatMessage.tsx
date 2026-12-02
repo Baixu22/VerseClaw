@@ -1,5 +1,10 @@
 import { AssistantMarkdown } from '@/components/assistant-render/AssistantMarkdown';
-import { MessageReferenceScope, SessionReferenceReads } from '@/components/assistant-render/MessageReferences';
+import { MessageReferenceScope, SessionReferenceReads, useDraftSessions } from '@/components/assistant-render/MessageReferences';
+import {
+  ChatSessionJumpCard,
+  type ChatChildSessionCardItem,
+  type ChildSessionCardHandlers,
+} from '@/components/chat/ChatSessionCards';
 import { assistantPhaseLabels, type AssistantOutputPhase } from './execution-projection';
 import { UserMessageBubble } from '@/components/assistant-render/UserMessageBubble';
 import { BookOpen } from 'lucide-react';
@@ -13,7 +18,7 @@ import { UsedKnowledge } from './UsedKnowledge';
  * surfaced via ExecutionGraphCard, not inside message bubbles.
  */
 import { useState, useCallback, useEffect, memo, useMemo, useRef, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from 'react';
-import { Copy, Check, X, ZoomIn, AlertCircle, Pencil, Send, GitFork, Quote, ArrowUpToLine, ArrowDownToLine, Inbox } from 'lucide-react';
+import { Copy, Check, X, ZoomIn, AlertCircle, Pencil, Send, GitFork, Quote, ArrowUpToLine, ArrowDownToLine, ArrowUpRight, Inbox } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ActionBarPrimitive, MessageProvider, type ThreadMessage } from '@assistant-ui/react';
 import { toast } from 'sonner';
@@ -123,6 +128,9 @@ interface ChatMessageProps {
    */
   onCompactRange?: (messageId: string, boundary: 'from' | 'to') => void;
   compactDisabledReason?: string;
+  relatedSessionCards?: ChatChildSessionCardItem[];
+  onOpenSession?: (sessionKey: string) => void;
+  childSessionHandlers?: ChildSessionCardHandlers;
   streamStatus?: {
     active: boolean;
     startedAt?: number | null;
@@ -257,10 +265,15 @@ export const ChatMessage = memo(function ChatMessage({
   onForkFromMessage,
   onCompactRange,
   compactDisabledReason,
+  relatedSessionCards,
+  onOpenSession,
+  childSessionHandlers,
   streamStatus,
   liveUsage,
 }: ChatMessageProps) {
   const { t } = useTranslation('chat');
+  const { openSession: contextOpenSession } = useDraftSessions();
+  const handleOpenSession = onOpenSession ?? contextOpenSession;
   const transcriptEntryId = getTranscriptEntryId(message);
   const isUser = message.role === 'user';
   const isInterSessionMessage = isIncomingSessionsSendMessage(message);
@@ -490,15 +503,15 @@ export const ChatMessage = memo(function ChatMessage({
     <div
       className={cn(
         'flex min-w-0 group',
-        isInterSessionMessage ? 'flex-row' : isUser ? 'flex-row-reverse' : 'flex-row',
+        isUser ? 'flex-row-reverse' : 'flex-row',
       )}
     >
       {/* Content */}
       <div
         className={cn(
           'flex flex-col w-full min-w-0 space-y-1.5',
-          isInterSessionMessage ? 'max-w-full' : isUser && isEditingUserMessage ? 'max-w-full' : isUser ? 'max-w-[77%]' : 'max-w-full',
-          isInterSessionMessage ? 'items-start' : isUser ? 'items-end' : 'items-start',
+          isUser && isEditingUserMessage ? 'max-w-full' : isUser ? 'max-w-[77%]' : 'max-w-full',
+          isUser ? 'items-end' : 'items-start',
         )}
       >
         {isStreaming && !isUser && streamingTools.length > 0 && (
@@ -579,14 +592,34 @@ export const ChatMessage = memo(function ChatMessage({
           isUser ? (
             isInterSessionMessage ? (
               <section
-                className="w-full min-w-0 text-sm"
+                className="chat-inter-session-card min-w-0 max-w-full text-sm"
                 data-testid="chat-inter-session-message"
+                data-align="right"
                 data-purpose={interSessionMeta?.purpose ?? 'unknown'}
                 data-source-session={interSessionMeta?.sourceSessionKey ?? undefined}
               >
-                <header className="mb-1.5 flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-                  <Inbox className="size-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
-                  <span className="truncate text-foreground" data-testid="chat-inter-session-source">{interSessionSource}</span>
+                <header className="chat-inter-session-card__header flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                  <span
+                    className="chat-inter-session-card__badge inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] leading-4"
+                    data-testid="chat-inter-session-badge"
+                  >
+                    <Inbox className="size-3 shrink-0" aria-hidden="true" />
+                    <span>{t('sessionInterMessage.fromSessionBadge')}</span>
+                  </span>
+                  {handleOpenSession && interSessionSourceKey ? (
+                    <button
+                      type="button"
+                      onClick={() => handleOpenSession(interSessionSourceKey)}
+                      className="inline-flex min-w-0 max-w-52 items-center gap-1 rounded-md border border-border/75 bg-surface-input px-1.5 py-0.5 text-xs text-foreground transition-colors hover:border-border hover:bg-black/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/10"
+                      data-testid="chat-inter-session-source"
+                      title={interSessionSourceKey}
+                    >
+                      <span className="truncate">{interSessionSource}</span>
+                      <ArrowUpRight className="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                    </button>
+                  ) : (
+                    <span className="truncate text-foreground" data-testid="chat-inter-session-source">{interSessionSource}</span>
+                  )}
                   <span>{t(interSessionMeta?.purpose ? `sessionInterMessage.purpose.${interSessionMeta.purpose}` : 'sessionInterMessage.purpose.message')}</span>
                   <span className="ml-auto inline-flex items-center gap-1.5">
                     {message.timestamp ? <time className="tabular-nums">{formatTimestamp(message.timestamp)}</time> : null}
@@ -603,7 +636,7 @@ export const ChatMessage = memo(function ChatMessage({
                       </TooltipTrigger>
                       <TooltipContent
                         side="top"
-                        className="flex max-w-72 flex-col items-stretch rounded-xl border border-border/80 bg-elevated p-3 text-left text-xs text-foreground shadow-xl"
+                        className="flex max-w-72 flex-col items-stretch rounded-xl border border-border bg-popover p-3 text-left text-xs text-foreground shadow-xl"
                         data-testid="chat-inter-session-details-card"
                       >
                         <p className="text-foreground">{t('sessionInterMessage.title')}</p>
@@ -646,7 +679,7 @@ export const ChatMessage = memo(function ChatMessage({
                     </Tooltip>
                   </span>
                 </header>
-                <div className="ml-1.5 min-w-0 border-l-2 border-border/70 pl-3 text-foreground" data-testid="chat-inter-session-body">
+                <div className="chat-inter-session-card__body min-w-0 text-left text-foreground" data-testid="chat-inter-session-body">
                   <AssistantMarkdown text={text} isStreaming={false} allowSidePreview />
                 </div>
               </section>
@@ -679,16 +712,58 @@ export const ChatMessage = memo(function ChatMessage({
           <AssistantStreamStatusBar status={streamStatus} />
         )}
 
-        {!isUser && toolUiInteractions.length > 0 && (
-          <AgentInteractionRenderer
-            interactions={toolUiInteractions}
-            compactProcess
-            canSubmit={canSubmitInteractionResponse}
-            onSubmitResponse={onSubmitInteractionResponse}
-            onDraftResponse={onDraftInteractionResponse}
-            onOpenFilePath={handleOpenToolUiFilePath}
-          />
-        )}
+        {(() => {
+          const explicitChildKeys = new Set(
+            toolUiInteractions
+              .filter((interaction): interaction is Extract<typeof interaction, { type: 'child-session' }> =>
+                interaction.type === 'child-session' && Boolean(interaction.sessionKey),
+              )
+              .map((interaction) => interaction.sessionKey as string),
+          );
+          const extraSessionCards = (relatedSessionCards ?? []).filter((card) => !explicitChildKeys.has(card.key));
+          const resolvedChildHandlers: ChildSessionCardHandlers | undefined = childSessionHandlers || handleOpenSession
+            ? {
+                ...childSessionHandlers,
+                onOpenSession: childSessionHandlers?.onOpenSession ?? handleOpenSession,
+                onLaunchChildSession: childSessionHandlers?.onLaunchChildSession
+                  ? (request) => childSessionHandlers.onLaunchChildSession?.({
+                      ...request,
+                      entryId: request.entryId ?? transcriptEntryId,
+                    })
+                  : undefined,
+              }
+            : undefined;
+          return (
+            <>
+              {!isUser && toolUiInteractions.length > 0 && (
+                <AgentInteractionRenderer
+                  interactions={toolUiInteractions}
+                  compactProcess
+                  canSubmit={canSubmitInteractionResponse}
+                  onSubmitResponse={onSubmitInteractionResponse}
+                  onDraftResponse={onDraftInteractionResponse}
+                  onOpenFilePath={handleOpenToolUiFilePath}
+                  childSessionHandlers={resolvedChildHandlers}
+                />
+              )}
+              {extraSessionCards.length > 0 && handleOpenSession && (
+                <div
+                  className="mt-1 flex max-w-full flex-wrap items-center gap-1.5"
+                  data-testid="chat-message-session-cards"
+                >
+                  {extraSessionCards.map((card) => (
+                    <ChatSessionJumpCard
+                      key={card.key}
+                      item={card}
+                      onOpen={handleOpenSession}
+                      testId={`chat-message-session-card-${card.key}`}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          );
+        })()}
 
         {/* Images from content blocks — assistant messages (below text) */}
         {!isUser && resolvableContentImages.length > 0 && (

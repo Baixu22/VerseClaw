@@ -790,6 +790,48 @@ button.chat-website-link { text-align: start; cursor: pointer; }
 .chat-session-reference-reads summary svg { flex: none; align-self: center; }
 .chat-session-reference-reads p { margin-top: 8px; }
 .chat-session-reference-reads code { display: block; margin-top: 4px; overflow-wrap: anywhere; }
+
+/* Incoming cross-session prompt card: right-aligned like an incoming turn,
+ * visually distinct from the human user's flat filled bubble via dashed border,
+ * cool-tinted surface, and explicit source header strip. */
+.chat-inter-session-card {
+  width: min(100%, 42rem);
+  overflow: hidden;
+  border: 1.5px dashed color-mix(in srgb, var(--color-chat-running) 45%, var(--color-border-heavy));
+  border-radius: 16px 6px 16px 16px;
+  background: color-mix(in srgb, var(--color-chat-running) 5%, var(--color-background-surface-primary, hsl(var(--background))));
+  box-shadow: var(--shadow-chat-message);
+}
+.dark .chat-inter-session-card {
+  border-color: color-mix(in srgb, var(--color-chat-running) 42%, var(--color-border-heavy));
+  background: color-mix(in srgb, var(--color-chat-running) 10%, var(--color-background-surface-primary, hsl(var(--background))));
+}
+.chat-inter-session-card__header {
+  padding: 7px 12px;
+  border-bottom: 1px dashed color-mix(in srgb, var(--color-chat-running) 28%, var(--color-border-heavy));
+  background: color-mix(in srgb, var(--color-chat-running) 8%, var(--color-background-surface-primary, hsl(var(--background))));
+}
+.dark .chat-inter-session-card__header {
+  background: color-mix(in srgb, var(--color-chat-running) 14%, var(--color-background-surface-primary, hsl(var(--background))));
+}
+.chat-inter-session-card__badge {
+  background: color-mix(in srgb, var(--color-chat-running) 14%, var(--color-background-surface-primary, hsl(var(--background))));
+  color: color-mix(in srgb, var(--color-chat-running) 85%, var(--color-chat-foreground));
+}
+.dark .chat-inter-session-card__badge {
+  background: color-mix(in srgb, var(--color-chat-running) 24%, var(--color-background-surface-primary, hsl(var(--background))));
+  color: color-mix(in srgb, var(--color-chat-running) 82%, #ffffff);
+}
+.chat-inter-session-card__body {
+  padding: 10px 14px;
+}
+.chat-inter-session-card__body .codex-markdown {
+  font-size: var(--reading-size, 15px);
+  line-height: 1.55;
+}
+.chat-session-jump-card {
+  max-width: min(100%, 20rem);
+}
 .session-reference-page { height: 100%; overflow-y: auto; container-type: inline-size; background: hsl(var(--background)); }
 .session-reference-page > header { padding: 8px 20px; border-bottom: 1px solid hsl(var(--border)); }
 .session-reference-detail { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 32px 40px; }
