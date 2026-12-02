@@ -543,6 +543,8 @@ Task-scoped working context 是任务运行的工作集，不是长期 Memory。
 
 ## 11. 可观测与诊断
 
+跨会话材料在每次发送前从原 owner 回读。可用材料保留主张状态、适用条件、证据与冲突/替代关系；失效正文被移除，状态及来源引用供后续回查。关系超过当前请求预算时显示省略数量。同一工具结果 ID 对应不同引用时拒绝使用，重复投递保持去重。
+
 Context 相关诊断：
 
 - candidate source/id/channel/target；

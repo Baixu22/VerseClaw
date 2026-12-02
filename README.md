@@ -8,6 +8,8 @@ Provider spend limits can be enabled explicitly with `runtime.providerBudget` fo
 
 # Verse Claw
 
+Shared material is checked against its source owner before each request. Claims retain applicability and conflict or supersession references; withdrawn or disputed content is replaced by its state and source reference.
+
 Chat renders exact conversation IDs as title references. Open a reference to visit its conversation and return to the source draft. Drag a sidebar conversation into the composer to reference it. Sent references show a truncated, clickable @title. Archived conversations show read-only history and an unarchive action; deleted references show “Conversation not found”. Sending a reference supplies permitted recent messages to the current model and displays the actual read count and truncation state.
 
 Runtime integrations can plan context maintenance against the task owner's action, time and cost budgets, with the full model window counted separately from managed character injection. Cache hit rates require input, cache-read and cache-write usage. Current-view recovery checks declared source pins and view revisions; completed reads remain charged when content is refused after revocation. Evidence readback uses the original Task receipts to reserve bytes, retain unfinished reads and deduplicate requests. See [Context and memory](docs/modules/context-and-memory.md) for these interfaces.

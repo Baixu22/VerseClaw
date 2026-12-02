@@ -3,8 +3,8 @@ import { isDeepStrictEqual } from 'node:util';
 import { normalizeAutonomySessionScope, normalizeRunScope, type AutonomySessionScope } from '../../../shared/types/identity-scope.js';
 import type { TaskMaterialObservation } from '../../../shared/task-system/trace.js';
 import {
-  equalMaterialRef, isReusableMaterial, MATERIAL_SCAN_LIMIT, materialReference, materialSource, parseSessionCollaborationMaterialQuery,
-  type SessionCollaborationMaterial, type SessionCollaborationMaterialPage, type SessionCollaborationMaterialRef,
+  canReadMaterial, equalMaterialRef, isReusableMaterial, MATERIAL_SCAN_LIMIT, materialReference, materialSource, parseSessionCollaborationMaterialQuery,
+  type SessionCollaborationMaterialPage, type SessionCollaborationMaterialRef,
 } from '../../../shared/types/session-collaboration-material.js';
 import type { StreamFn } from './runtime/index.js';
 import type { ToolSearchTargetTranscriptProjection } from './tool-search.js';
@@ -34,8 +34,9 @@ export async function recordSessionMaterialObservations(opts: SessionCollaborati
 /** Durable tool results carry references. The provider payload receives temporary material bytes. */
 export async function materialToolResult(page: SessionCollaborationMaterialPage, toolCallId: string, opts?: SessionCollaborationToolContext) {
   const { requester: reader, detail } = page;
-  const selected = detail ? { ref: materialReference(detail.material), source: materialSource(detail.material), state: detail.state } : null;
-  const selection: Selection | null = opts?.runId && selected && isReusableMaterial(selected.state)
+  const selected = detail ? { ref: materialReference(detail.material), source: materialSource(detail.material), state: detail.state,
+    ...(detail.related?.length ? { related: detail.related } : {}) } : null;
+  const selection: Selection | null = opts?.runId && selected
     ? { ref: selected.ref, source: selected.source, reader, runId: opts.runId, id: toolCallId } : null;
   if (opts?.runId) {
     const run = normalizeRunScope({ runId: opts.runId, scope: reader });
@@ -96,12 +97,18 @@ function selectedMaterial(value: unknown, toolCallId: string, runId: string): Se
 
 function catalogSelections(projections: readonly ToolSearchTargetTranscriptProjection[], runId: string) {
   const selections = new Map<string, Selection>();
+  const ambiguous = new Set<string>();
   for (const projection of projections) {
     if (projection.toolName !== 'sessions_list' || projection.isError) continue;
     mapMaterialEnvelopes(projection.result, data => {
       if (data.schemaVersion === TOOL_SCHEMA) {
         const selection = selectedMaterial(data.selection, projection.toolCallId, runId);
-        if (selection) selections.set(selection.id, selection);
+        if (selection) {
+          const previous = selections.get(selection.id);
+          if (previous && !sameSelection(previous, selection)) ambiguous.add(selection.id);
+          if (!ambiguous.has(selection.id)) selections.set(selection.id, selection);
+          else selections.delete(selection.id);
+        }
       }
       return data;
     });
@@ -137,18 +144,46 @@ function mapPayloadText(value: unknown, visit: (text: string) => string,
   return value;
 }
 
-function modelMaterial(material: SessionCollaborationMaterial, selection: Selection) {
-  const { summary, kind, state, applicability, evidenceRefs, artifactRefs } = material;
+function modelMaterial(detail: Detail, selection: Selection) {
+  const { material, state, related } = detail;
+  const { summary, kind, applicability, evidenceRefs, artifactRefs, supersedes, conflictsWith } = material;
   return { provenance: 'session-material', toolCallId: selection.id, ref: materialReference(material), source: materialSource(material),
-    kind, state, summary, applicability, evidenceRefs, artifactRefs };
+    kind, state,
+    ...(related?.length ? { related } : {}),
+    ...(isReusableMaterial(state) ? { summary, applicability, evidenceRefs, artifactRefs, supersedes, conflictsWith } : {}) };
 }
 
-function currentMaterial(selection: Selection, detail: Detail | null): SessionCollaborationMaterial | null {
-  if (!detail || !isReusableMaterial(detail.state) || !equalMaterialRef(selection.ref, materialReference(detail.material)) ||
-      (detail.material.expiresAt !== undefined && detail.material.expiresAt <= Date.now())) return null;
+function currentMaterial(selection: Selection, detail: Detail | null): Detail | null {
+  if (!detail || !equalMaterialRef(selection.ref, materialReference(detail.material)) ||
+      !canReadMaterial(selection.reader, selection.source, detail.material.sensitivity)) return null;
   try { normalizeAutonomySessionScope(materialSource(detail.material), selection.source); }
   catch { return null; }
-  return detail.material;
+  if (isReusableMaterial(detail.state) && detail.material.expiresAt !== undefined && detail.material.expiresAt <= Date.now())
+    return { ...detail, state: 'expired' };
+  return detail;
+}
+
+function unavailableMaterial(selection: Selection | undefined, detail: Detail | null) {
+  const invalid = detail && !isReusableMaterial(detail.state);
+  return { schemaVersion: TOOL_SCHEMA, state: invalid ? detail.state : 'unavailable',
+    reason: invalid ? 'refresh-material-reference' : 'material-use-unavailable',
+    ...(selection ? { ref: selection.ref } : {}),
+    ...(invalid && detail.related?.length ? { related: detail.related } : {}) };
+}
+
+function fitsMaterialText(text: string, original: string): boolean {
+  return text.length <= original.length && Buffer.byteLength(text) <= Buffer.byteLength(original) &&
+    Buffer.byteLength(JSON.stringify(text)) <= Buffer.byteLength(JSON.stringify(original));
+}
+
+function boundedUnavailable(selection: Selection | undefined, detail: Detail | null, original: unknown) {
+  const value = unavailableMaterial(selection, detail);
+  const before = JSON.stringify(original);
+  const fits = (candidate: unknown) => fitsMaterialText(JSON.stringify(candidate), before);
+  if (fits(value)) return value;
+  const { related, ...withoutRelated } = value;
+  const missing = { ...withoutRelated, ...(related?.length ? { omittedRelated: related.length } : {}) };
+  return fits(missing) ? missing : { schemaVersion: TOOL_SCHEMA, state: value.state, reason: value.reason };
 }
 
 /**
@@ -166,6 +201,8 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
   return (model, context, options) => {
     const innerSelections = catalogSelections(params.projections ?? [], params.runId);
     const blocks: ResultBlock[] = [];
+    const discovered = new Map<string, Selection>();
+    const ambiguous = new Set<string>();
     const legacy = { schemaVersion: TOOL_SCHEMA, state: 'stale', reason: 'refresh-material-reference' };
     const messages = context.messages.map(message => {
       if (message.role !== 'toolResult' || (message.toolName !== 'sessions_list' && !MATERIAL_WRAPPERS.has(message.toolName))) return message;
@@ -183,7 +220,12 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
           const inner = !direct && typeof id === 'string' ? innerSelections.get(id) : undefined;
           const selection = direct ? selectedMaterial(data.selection, message.toolCallId, params.runId)
             : inner && sameSelection(inner, selectedMaterial(data.selection, inner.id, params.runId)) ? inner : null;
-          if (selection && !message.isError) selections.set(selection.id, selection);
+          if (selection && !message.isError) {
+            const previous = discovered.get(selection.id);
+            if (previous && !sameSelection(previous, selection)) ambiguous.add(selection.id);
+            discovered.set(selection.id, selection);
+            selections.set(selection.id, selection);
+          }
           return data;
         }) as string;
         if (selections.size) blocks.push({ text, selections: [...selections.values()] });
@@ -195,14 +237,28 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
     });
     if (!blocks.length) return streamFn(model, { ...context, messages }, options);
 
+    // Replayed tool IDs must identify the same selection; a later envelope cannot replace it.
+    const authorized = new Map<string, Selection>();
+    for (const selection of blocks.flatMap(block => block.selections)) {
+      const previous = authorized.get(selection.id);
+      if (previous && !sameSelection(previous, selection)) ambiguous.add(selection.id);
+      if (!ambiguous.has(selection.id)) authorized.set(selection.id, selection);
+      else authorized.delete(selection.id);
+    }
+
     return (async () => {
       let delivered: Selection[] = [];
       let recorded = false;
       const stream = await streamFn(model, { ...context, messages }, { ...options, onPayload: async (payload, selectedModel) => {
         // Hooks see references only. Hydrate after they settle so rewrites cannot hide material bytes from qualification.
         const transformed = await options?.onPayload?.(payload, selectedModel);
-        const prepared = transformed ?? payload;
-        const authorized = new Map(blocks.flatMap(block => block.selections.map(selection => [selection.id, selection] as const)));
+        const rejectAmbiguous = (data: Record<string, unknown>) => {
+          const id = asRecord(data.selection)?.id;
+          return typeof id === 'string' && ambiguous.has(id)
+            ? { schemaVersion: TOOL_SCHEMA, state: 'unavailable', reason: 'ambiguous-material-selection' } : data;
+        };
+        const prepared = mapPayloadText(transformed ?? payload,
+          text => mapMaterialEnvelopes(text, rejectAmbiguous, 0, true) as string, rejectAmbiguous);
         const order = new Map([...authorized.keys()].map((id, index) => [id, index]));
         const requestBlocks: ResultBlock[] = [];
         const collectBlock = (text: string) => {
@@ -221,7 +277,6 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
         mapPayloadText(prepared, collectBlock, data => { collectBlock(JSON.stringify(data)); return data; });
         requestBlocks.sort((a, b) => order.get(a.selections.at(-1)!.id)! - order.get(b.selections.at(-1)!.id)!);
         const replacements = new Map<string, { text: string; selections: Selection[] }>();
-        const unavailable = { schemaVersion: TOOL_SCHEMA, state: 'unavailable', reason: 'material-use-unavailable' };
         const seen = new Set<string>();
         let deliveredCount = 0;
         let deliveredBytes = 0;
@@ -239,15 +294,14 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
             try { detail = await params.read(selection); } catch { detail = null; }
             if (options?.signal?.aborted) break;
             const material = currentMaterial(selection, detail);
-            if (material) {
+            if (material && isReusableMaterial(material.state)) {
               const value = modelMaterial(material, selection);
               const valueBytes = Buffer.byteLength(JSON.stringify(value));
               if (deliveredBytes + valueBytes <= MAX_MATERIAL_PROMPT_BYTES) {
                 entries.set(selection.id, { selection, value });
                 const candidate = replaceMaterialEnvelopes(block.text, entries);
                 // History budgets already ran. Hydration must fit the existing block in both text and serialized form.
-                if (candidate.length <= block.text.length && Buffer.byteLength(candidate) <= Buffer.byteLength(block.text)
-                  && Buffer.byteLength(JSON.stringify(candidate)) <= Buffer.byteLength(JSON.stringify(block.text))) {
+                if (fitsMaterialText(candidate, block.text)) {
                   text = candidate;
                   selected.push(selection);
                   deliveredCount++;
@@ -256,8 +310,15 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
                 }
               }
             }
-            entries.set(selection.id, { selection, value: unavailable });
-            text = replaceMaterialEnvelopes(block.text, entries);
+            // Status-only references do not spend a reusable-material slot or carry source body bytes.
+            entries.set(selection.id, { selection, value: unavailableMaterial(selection, material) });
+            let candidate = replaceMaterialEnvelopes(block.text, entries);
+            if (!fitsMaterialText(candidate, block.text)) {
+              entries.set(selection.id, { selection, value: boundedUnavailable(selection, material, { selection }) });
+              candidate = replaceMaterialEnvelopes(block.text, entries);
+            }
+            if (fitsMaterialText(candidate, block.text)) text = candidate;
+            else entries.delete(selection.id);
           }
           if (text !== block.text) replacements.set(block.text, { text, selections: selected });
         }
@@ -298,9 +359,12 @@ export function withMaterialPromptUse(streamFn: StreamFn, params: {
           const id = typeof data.toolCallId === 'string' ? data.toolCallId : '';
           const selection = candidates.get(id);
           const material = selection && !options?.signal?.aborted ? currentMaterial(selection, current.get(id) ?? null) : null;
-          if (!selection || !material || !isDeepStrictEqual(data, JSON.parse(JSON.stringify(modelMaterial(material, selection)))))
-            return unavailable;
-          confirmed.set(id, selection);
+          if (!selection || !material) return boundedUnavailable(selection, null, data);
+          if (!isDeepStrictEqual(data, JSON.parse(JSON.stringify(modelMaterial(material, selection))))) {
+            // A changed owner disposition removes old body bytes without enlarging the sealed request.
+            return boundedUnavailable(selection, material, data);
+          }
+          if (isReusableMaterial(material.state)) confirmed.set(id, selection);
           return data;
         };
         outbound = mapPayloadText(outbound, text => mapMaterialEnvelopes(text, qualify, 0, true) as string, qualify);

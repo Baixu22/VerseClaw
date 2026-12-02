@@ -52,6 +52,7 @@ export async function querySessionCollaborationMaterialsTool(opts: SessionCollab
     const result = await (opts?.callGateway ?? callGateway)<{ materials: unknown }>({
       method: 'session.activitySnapshot', params: { materials: query }, ...(opts?.config ? { config: opts.config } : {}),
     });
+    normalizeAutonomySessionScope(readSessionCollaborationToolOwner(opts).owner, owner);
     return validateMaterialPage(query, result?.materials);
   } catch { return emptyMaterialPage(query, 'unavailable', 'owner-unavailable'); }
 }

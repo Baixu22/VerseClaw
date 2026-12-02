@@ -18,11 +18,13 @@ test('two independent sessions compare direct reading with material reuse and pr
   const sha256 = createHash('sha256').update(materialText).digest('hex');
   type Selection = Pick<SessionCollaborationMaterialSummary, 'source' | 'ref'>;
   let selected: Selection | undefined;
+  let revokedContext: string | undefined;
   const provider = await startScriptedLlm((text, tools) => {
     if (text.includes('MATERIAL-REVOKED') && selected) {
       if (!tools['revoked-material']) return { toolCall: { id: 'revoked-material', name: 'sessions_list',
         args: { materials: { target: selected.source, ref: selected.ref } } } };
-      return { text: tools['revoked-material'].includes(materialText) ? 'Unexpected material' : 'Source withdrawn' };
+      revokedContext = tools['revoked-material'];
+      return { text: revokedContext.includes(materialText) ? 'Unexpected material' : 'Source withdrawn' };
     }
     if (text.includes('MATERIAL-REUSE')) {
       const candidates = tools['candidate-search'];
@@ -105,6 +107,9 @@ test('two independent sessions compare direct reading with material reuse and pr
       store.revokeSharedMaterial(sourceClaim, materialReference(fixture), 'Fixture source no longer applies', 'agent-driven-revocation', () => publisher.scope);
       const revoked = await run('MATERIAL-REVOKED', consumer);
       expect(revoked.requests.at(-1)?.issued).toBe('text:Source withdrawn');
+      expect(revokedContext).toContain('revoked');
+      expect(revokedContext).not.toContain(materialText);
+      expect(store.get(claim.taskNodeId).contract.state).toBe('doing');
       expect(revoked.requests.every(entry => !Object.values(entry.toolResults).some(text => text.includes(materialText)))).toBe(true);
       const after = store.traceSnapshot(claim.taskNodeId).events.filter(event => event.kind === 'material_observation');
       expect(after.map(event => event.payload)).toEqual(observations);
