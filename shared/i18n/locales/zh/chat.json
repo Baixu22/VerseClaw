@@ -3078,12 +3078,22 @@
       "unknown": "来源不可用"
     },
     "children": "派生会话（{{count}}）",
+    "sourceFrom": "来自 {{session}}",
+    "spawnRole": "角色：{{role}}",
+    "spawnTask": "任务：{{task}}",
     "missing": "来源不可用",
     "unloaded": "加载来源会话",
     "conflict": "来源字段存在冲突",
     "cycle": "来源链存在循环",
     "bound-exceeded": "来源链已截断",
-    "relations": "关系详情"
+    "relations": "关系详情",
+    "toggleExpand": "展开 {{count}} 个派生会话",
+    "toggleCollapse": "收起 {{count}} 个派生会话",
+    "statusCount": {
+      "waiting": "{{count}} 个等待处理",
+      "error": "{{count}} 个失败",
+      "running": "{{count}} 个运行中"
+    }
   },
   "projectEntry": {
     "toggle": "展开或收起 {{name}}",
@@ -3223,6 +3233,54 @@
     "pending": "等待最终知识用量收据",
     "dropped": "{{count}} 个已选来源未保留",
     "selectionUnavailable": "已选来源对照不可用"
+  },
+  "sessionInterMessage": {
+    "title": "会话间消息",
+    "detailsLabel": "查看会话间消息详情",
+    "trustNote": "按会话间数据处理，不等同于你的指令。",
+    "messageId": "消息 ID：{{id}}",
+    "replyTo": "回复目标：{{id}}",
+    "sentTo": "向 {{target}} 发送消息",
+    "sentPurpose": {
+      "finding": "向 {{target}} 报告发现",
+      "status": "向 {{target}} 同步状态",
+      "request": "向 {{target}} 发出请求",
+      "handoff": "向 {{target}} 发起交接",
+      "result": "向 {{target}} 交回结果"
+    },
+    "fields": {
+      "purpose": "用途",
+      "source": "来源",
+      "sourceRun": "来源运行",
+      "delivery": "投递",
+      "messageId": "消息 ID",
+      "replyTo": "回复目标",
+      "replyPreview": "回复预览"
+    },
+    "purpose": {
+      "message": "发来一条消息",
+      "finding": "报告了发现",
+      "status": "同步了状态",
+      "request": "发来一条请求",
+      "handoff": "发来交接",
+      "result": "交回了结果"
+    },
+    "purposeLabel": {
+      "finding": "发现",
+      "status": "状态",
+      "request": "请求",
+      "handoff": "交接",
+      "result": "结果"
+    },
+    "delivery": {
+      "accepted": "已接收",
+      "queued": "已排队",
+      "delivered": "已送达",
+      "replied": "已回复",
+      "rejected": "已拒绝",
+      "expired": "已过期",
+      "unknown": "投递状态未知"
+    }
   },
   "toolActivity": {
     "failedTarget": "失败：{{target}}",

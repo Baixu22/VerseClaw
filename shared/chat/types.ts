@@ -47,6 +47,25 @@ export interface RawMessage {
   content: unknown; // string | ContentBlock[]
   timestamp?: number;
   id?: string;
+  /** Structured origin retained for cross-session message display. */
+  provenance?: {
+    kind?: string;
+    sourceTool?: string;
+    sourceSessionKey?: string;
+    originSessionId?: string;
+    collaboration?: { id?: string; purpose?: string; replyTo?: string };
+  };
+  /** Bounded display metadata added by the Gateway history projection. */
+  display?: {
+    kind?: string;
+    sourceTool?: string;
+    sourceSessionKey?: string;
+    originSessionId?: string;
+    sourceLabel?: string;
+    purpose?: string;
+    collaborationId?: string;
+    replyTo?: string;
+  };
   /** Transcript-owner entry identity, distinct from provider or optimistic IDs. */
   __openclaw?: { id?: string; seq?: number; [key: string]: unknown };
   toolCallId?: string;

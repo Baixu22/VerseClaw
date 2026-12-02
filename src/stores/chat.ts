@@ -70,6 +70,7 @@ import {
   enrichWithTeamOrchestrationToolResults,
   enrichWithToolCallAttachments,
   extractMarkdownImageRefs,
+  isIncomingSessionsSendMessage,
   shouldDropMessageFromHistory,
 } from './chat/helpers';
 import {
@@ -2213,7 +2214,8 @@ function isToolResultRole(role: unknown): boolean {
 }
 
 /** True for internal plumbing messages that should never be shown in the UI. */
-function isInternalMessage(msg: { role?: unknown; content?: unknown; idempotencyKey?: unknown; model?: unknown; text?: unknown }): boolean {
+function isInternalMessage(msg: { role?: unknown; content?: unknown; idempotencyKey?: unknown; model?: unknown; text?: unknown; provenance?: unknown; display?: unknown }): boolean {
+  if (isIncomingSessionsSendMessage(msg)) return false;
   if (msg.role === 'system') return true;
   const text = getMessageTextForFilter(msg);
   if (msg.role === 'assistant') {

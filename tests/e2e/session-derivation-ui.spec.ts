@@ -58,7 +58,7 @@ test('question fork keeps its source draft and handoff submits one reviewed firs
     await expect(page.getByTestId('chat-handoff-dialog')).toBeVisible();
     await page.getByTestId('chat-handoff-draft').fill('UI-HANDOFF');
     await page.getByTestId('chat-handoff-create').click();
-    await expect(page.getByText('ANSWER UI-HANDOFF', { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.locator('[id^="chat-message-"]').getByText('ANSWER UI-HANDOFF', { exact: true })).toBeVisible({ timeout: 60_000 });
     const operation = await hostInvoke<{ operation: { id: string; sessionKey: string; phase: string } }>(app, 'sessions', 'handoffOperation', {
       workspaceId: project.workspaceId, sessionKey: project.sessionKey, reconcile: true,
     });
@@ -288,6 +288,8 @@ test('family navigation preserves 2/20/100 runtime children and responsive keybo
         await expect(toggle.locator('xpath=..').locator('.session-family__count')).toHaveText(String(children.length));
         if (await toggle.getAttribute('aria-expanded') !== 'true') { await toggle.focus(); await toggle.press('ArrowRight'); }
         await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+        const firstChild = page.locator('.ws-family-row[data-lineage-depth="1"]').first();
+        await expect(firstChild.locator('.ws-family-kind svg')).toHaveClass(/lucide-corner-down-right/);
       } else await expect(page.getByTestId('session-family-toggle-' + project.sessionKey)).toHaveCount(0);
       await twoFrames();
     };

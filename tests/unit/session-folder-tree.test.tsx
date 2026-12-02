@@ -22,6 +22,7 @@ vi.mock('react-i18next', () => ({
       if (params && typeof params === 'object' && typeof params.name === 'string') {
         return `${key}:${params.name}`;
       }
+      if (params && typeof params === 'object') return key + ' ' + Object.entries(params).map(([name, value]) => name + '=' + String(value)).join(' ')
       return key;
     },
   }),
@@ -57,6 +58,7 @@ const SESSIONS: SidebarSessionEntry[] = [
 async function renderTree(overrides?: {
   sessions?: SidebarSessionEntry[];
   currentSessionKey?: string;
+  sessionStatusKinds?: Record<string, 'running' | 'waiting' | 'completed' | 'error' | 'aborted' | undefined>;
   onRenameFolder?: (workspaceId: string, folderId: string, name: string) => Promise<void>;
   onDeleteFolder?: (workspaceId: string, folderId: string) => Promise<void>;
   onDropSession?: (workspaceId: string, sourceSessionKey: string, targetSessionKey: string, autoGroupName: string) => Promise<void>;
@@ -76,7 +78,7 @@ async function renderTree(overrides?: {
       currentSessionKey={overrides?.currentSessionKey}
       collapsedFolders={{}}
       sessionSort="newest"
-      sessionStatusKinds={{}}
+      sessionStatusKinds={overrides?.sessionStatusKinds ?? {}}
       onToggleFolder={vi.fn()}
       onCreateFolder={vi.fn().mockResolvedValue(undefined)}
       onRenameFolder={onRenameFolder}
@@ -111,6 +113,56 @@ describe('SessionFolderTree folder mutation dispatch', () => {
     expect(screen.getByTestId('sidebar-folder-grandchild-a2')).toContainElement(screen.getByTestId('session-row-agent:main:nested'));
     fireEvent.click(toggle);
     expect(screen.queryByTestId('session-row-child-a')).toBeNull();
+  });
+
+  it('summarizes the highest-priority loaded child status while keeping child states independent', async () => {
+    await renderTree({
+      sessions: [
+        { session: { key: 'parent', displayName: 'Parent' }, activityMs: 1 },
+        { session: { key: 'waiting-child', displayName: 'Waiting child', parentSessionKey: 'parent', forkedFromParent: true }, activityMs: 4 },
+        { session: { key: 'failed-child', displayName: 'Failed child', parentSessionKey: 'parent' }, activityMs: 3 },
+        { session: { key: 'running-child', displayName: 'Running child', parentSessionKey: 'parent', spawnedBy: 'parent' }, activityMs: 2 },
+      ],
+      sessionStatusKinds: { 'waiting-child': 'waiting', 'failed-child': 'error', 'running-child': 'running' },
+    });
+    const toggle = screen.getByTestId('session-family-toggle-parent');
+    expect(screen.getByTestId('session-family-status-parent')).toHaveAttribute('data-state', 'waiting');
+    expect(toggle.getAttribute('aria-label')).toContain('chat:sessionFamily.toggleExpand count=3');
+    expect(toggle.getAttribute('aria-label')).toContain('chat:sessionFamily.statusCount.waiting count=1');
+    expect(toggle.getAttribute('aria-label')).toContain('chat:sessionFamily.statusCount.error count=1');
+    expect(toggle.getAttribute('aria-label')).toContain('chat:sessionFamily.statusCount.running count=1');
+    fireEvent.keyDown(toggle, { key: 'ArrowRight' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    expect(toggle.getAttribute('aria-label')).toContain('chat:sessionFamily.toggleCollapse count=3');
+    expect(screen.queryByTestId('session-family-status-parent')).toBeNull();
+    expect(screen.getByTestId('session-row-waiting-child')).toBeVisible();
+    const forkRow = screen.getByTestId('session-row-waiting-child').closest('.ws-family-row');
+    const handoffRow = screen.getByTestId('session-row-failed-child').closest('.ws-family-row');
+    const spawnRow = screen.getByTestId('session-row-running-child').closest('.ws-family-row');
+    expect(forkRow?.querySelector('.ws-family-kind svg')?.getAttribute('class')).toContain('lucide-git-fork');
+    expect(handoffRow?.querySelector('.ws-family-kind svg')?.getAttribute('class')).toContain('lucide-corner-down-right');
+    expect(spawnRow?.querySelector('.ws-family-kind svg')?.getAttribute('class')).toContain('lucide-bot');
+    fireEvent.keyDown(toggle, { key: 'ArrowLeft' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByTestId('session-family-status-parent')).toHaveAttribute('data-state', 'waiting');
+  });
+
+  it('omits zero active status counts from the toggle label and preserves direct parent in A->B->C chains', async () => {
+    await renderTree({
+      sessions: [
+        { session: { key: 'root-a', displayName: 'Root A' }, activityMs: 1 },
+        { session: { key: 'mid-b', displayName: 'Mid B', parentSessionKey: 'root-a', forkedFromParent: true }, activityMs: 2 },
+        { session: { key: 'leaf-c', displayName: 'Leaf C', parentSessionKey: 'mid-b' }, activityMs: 3 },
+      ],
+      sessionStatusKinds: {},
+    });
+    const toggle = screen.getByTestId('session-family-toggle-root-a');
+    expect(screen.queryByTestId('session-family-status-root-a')).toBeNull();
+    expect(toggle.getAttribute('aria-label')).toBe('chat:sessionFamily.toggleExpand count=2');
+    fireEvent.click(toggle);
+    const leafRow = screen.getByTestId('session-row-leaf-c').closest('.ws-family-row');
+    expect(leafRow).toHaveAttribute('data-lineage-depth', '1');
+    expect(leafRow).toHaveAttribute('data-parent-session', 'mid-b');
   });
 
   it('reveals the selected child when its family initially mounts', async () => {

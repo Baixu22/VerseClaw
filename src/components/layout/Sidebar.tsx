@@ -26,6 +26,9 @@ import {
   Folder,
   GitBranch,
   LayoutGrid,
+  GitFork,
+  CornerDownRight,
+  Bot,
   Pin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -47,6 +50,7 @@ import {
   compareSidebarSessionEntries,
   type SidebarSessionSort,
   type SidebarSessionEntry,
+  type LineageRow,
 } from './session-buckets';
 import { SessionSearchModal } from './SessionSearchModal';
 import { SessionFolderTree } from './SessionFolderTree';
@@ -72,6 +76,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { hostApi } from '@/lib/host-api';
 import type { WorkspaceSessionListState } from '@shared/types/workspace';
+import { classifyDerivation, type SessionDerivationKind } from '@shared/types/session-derivation';
 import { MAC_SIDEBAR_CHROME_HEIGHT } from '@shared/sidebar-layout';
 import { useTranslation } from 'react-i18next';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -130,6 +135,9 @@ interface SessionRowProps {
   isEditing: boolean;
   sessionLabel: string;
   sessionStatus?: SidebarSessionStatus | null;
+  derivationKind?: SessionDerivationKind;
+  derivationParentKey?: string;
+  lineageSourceLabel?: string;
   isPinned: boolean;
   isUnread: boolean;
   editingLabel: string;
@@ -294,6 +302,9 @@ const SessionRowMemo = memo(function SessionRow({
   isEditing,
   sessionLabel,
   sessionStatus,
+  derivationKind,
+  derivationParentKey,
+  lineageSourceLabel,
   isPinned,
   isUnread,
   editingLabel,
@@ -316,6 +327,12 @@ const SessionRowMemo = memo(function SessionRow({
   const { t } = useTranslation(['common', 'chat']);
   const sessionStatusLabel = sessionStatus ? t(`chat:${sessionStatus.labelKey}`) : '';
   const preview = s.lastMessagePreview?.replace(/\s+/g, ' ').trim();
+  const spawnDetails = s as ChatSession & { spawnRole?: string; role?: string; spawnTask?: string; task?: string };
+  const spawnRole = derivationKind === 'spawn' ? spawnDetails.spawnRole ?? spawnDetails.role : undefined;
+  const spawnTask = derivationKind === 'spawn' ? spawnDetails.spawnTask ?? spawnDetails.task : undefined;
+  const formattedSource = lineageSourceLabel
+    ? (lineageSourceLabel.startsWith('@') ? lineageSourceLabel : `@${lineageSourceLabel}`)
+    : derivationParentKey;
   const summary = sessionStatus && sessionStatus.kind !== 'completed'
     ? sessionStatusLabel
     : preview && preview !== sessionLabel ? preview : undefined;
@@ -521,6 +538,15 @@ const SessionRowMemo = memo(function SessionRow({
             <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
               <Folder className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span className="truncate">{tooltipWorkspace}</span>
+            </div>
+          )}
+          {derivationParentKey && (
+            <div className="grid gap-1 border-t border-border/60 pt-2 text-xs text-muted-foreground"
+              data-testid={'sidebar-session-tooltip-lineage-' + s.key}>
+              <span>{t('chat:sessionFamily.kind.' + (derivationKind ?? 'unknown'))}</span>
+              <span className="truncate">{t('chat:sessionFamily.sourceFrom', { session: formattedSource ?? derivationParentKey })}</span>
+              {spawnRole && <span>{t('chat:sessionFamily.spawnRole', { role: spawnRole })}</span>}
+              {spawnTask && <span className="line-clamp-2">{t('chat:sessionFamily.spawnTask', { task: spawnTask })}</span>}
             </div>
           )}
           {branch?.trim() && (
@@ -1216,9 +1242,20 @@ export function Sidebar() {
     }))
   ), [decorateSessionEntry, sessionSort, workspaceSessionGroups]);
 
-  const renderSessionRow = useCallback((entry: SidebarSessionEntry, afterNavigate?: () => void) => {
+  const sessionLabelByKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const session of sidebarSessions) {
+      map.set(session.key, sessionLabels[session.key] ?? session.label ?? session.displayName ?? session.derivedTitle ?? session.key);
+    }
+    return map;
+  }, [sidebarSessions, sessionLabels]);
+
+  const renderSessionRow = useCallback((entry: SidebarSessionEntry, afterNavigate?: () => void, lineage?: LineageRow) => {
     const { session: s } = entry;
     const workspace = findWorkspaceForSession(s.key);
+    const relation = lineage?.relation ?? classifyDerivation(s);
+    const sourceKey = relation.parentSessionKey;
+    const lineageSourceLabel = sourceKey ? (sessionLabelByKey.get(sourceKey) ?? sourceKey) : undefined;
     const sessionBranch = (s as ChatSession & { branch?: string; gitBranch?: string }).branch
       ?? (s as ChatSession & { branch?: string; gitBranch?: string }).gitBranch;
     const workspaceBranch = (workspace as (typeof workspace & { branch?: string; gitBranch?: string }))?.branch
@@ -1233,6 +1270,9 @@ export function Sidebar() {
       isEditing={editingSessionKey === s.key}
       sessionLabel={sessionLabels[s.key] ?? s.label ?? s.displayName ?? s.key}
       sessionStatus={sessionStatuses[s.key] ?? null}
+      derivationKind={sourceKey ? relation.kind : undefined}
+      derivationParentKey={sourceKey}
+      lineageSourceLabel={lineageSourceLabel}
       isPinned={entry.isPinned === true}
       isUnread={entry.isUnread === true}
       editingLabel={editingLabel}
@@ -1253,7 +1293,7 @@ export function Sidebar() {
       onCloseContextMenu={closeSessionContextMenu}
     />;
   }, [
-    agentNameById, editingSessionKey, editingLabel, sessionLabels, sessionStatuses,
+    agentNameById, editingSessionKey, editingLabel, sessionLabels, sessionStatuses, sessionLabelByKey,
     currentSessionKey, isOnChat, selectSidebarSession, loadHistory, navigate,
     handleStartRename, handleRenameSubmit, handleRenameCancel, handleRenameKeyDown,
     handleDismissSessionStatus, findWorkspaceForSession,
@@ -1463,7 +1503,26 @@ export function Sidebar() {
             <HookSidebar className="task-collection-list" activeKey={currentSessionKey}>
               {sidebarSessionEntries
                 ? sidebarSessionEntries.length > 0
-                  ? sidebarSessionEntries.slice(0, sessionRenderLimit).map((entry) => renderSessionRow(entry))
+                  ? sidebarSessionEntries.slice(0, sessionRenderLimit).map((entry) => {
+                      const relation = classifyDerivation(entry.session);
+                      if (relation.kind !== 'fork' && relation.kind !== 'handoff' && relation.kind !== 'spawn') {
+                        return renderSessionRow(entry);
+                      }
+                      const RelationIcon = relation.kind === 'fork' ? GitFork : relation.kind === 'spawn' ? Bot : CornerDownRight;
+                      return (
+                        <div
+                          key={entry.session.key}
+                          className="ws-family-row ws-family-row--time"
+                          data-lineage-depth="0"
+                          data-relation-kind={relation.kind}
+                        >
+                          <span className="ws-family-kind" title={t(`chat:sessionFamily.kind.${relation.kind}`)}>
+                            <RelationIcon aria-hidden="true" />
+                          </span>
+                          {renderSessionRow(entry)}
+                        </div>
+                      );
+                    })
                   : <p className="px-2 py-2 text-xs text-muted-foreground">{sessionPanelMessage}</p>
                  : sortedWorkspaceSessionGroups.length > 0
                    ? sortedWorkspaceSessionGroups.map((group) => {

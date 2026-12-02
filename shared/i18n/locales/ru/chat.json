@@ -3078,12 +3078,22 @@
       "unknown": "Источник недоступен"
     },
     "children": "Производные сеансы ({{count}})",
+    "sourceFrom": "Источник: {{session}}",
+    "spawnRole": "Роль: {{role}}",
+    "spawnTask": "Задача: {{task}}",
     "missing": "Источник недоступен",
     "unloaded": "Загрузить исходный сеанс",
     "conflict": "Поля источника противоречат друг другу",
     "cycle": "Цикл в цепочке источников",
     "bound-exceeded": "Цепочка источников сокращена",
-    "relations": "Связи"
+    "relations": "Связи",
+    "toggleExpand": "Развернуть производные сеансы: {{count}}",
+    "toggleCollapse": "Свернуть производные сеансы: {{count}}",
+    "statusCount": {
+      "waiting": "ожидание: {{count}}",
+      "error": "ошибок: {{count}}",
+      "running": "выполняются: {{count}}"
+    }
   },
   "projectEntry": {
     "toggle": "Развернуть или свернуть {{name}}",
@@ -3223,6 +3233,54 @@
     "pending": "Ожидание итоговой записи знаний",
     "dropped": "Не сохранено выбранных источников: {{count}}",
     "selectionUnavailable": "Сопоставление с выбранными источниками недоступно"
+  },
+  "sessionInterMessage": {
+    "title": "Межсеансовое сообщение",
+    "detailsLabel": "Показать сведения о межсеансовом сообщении",
+    "trustNote": "Обрабатывается как межсеансовые данные, а не как ваша прямая инструкция.",
+    "messageId": "ID сообщения: {{id}}",
+    "replyTo": "Ответ на: {{id}}",
+    "sentTo": "Отправлено сообщение: {{target}}",
+    "sentPurpose": {
+      "finding": "Отправлена находка: {{target}}",
+      "status": "Передан статус: {{target}}",
+      "request": "Отправлен запрос: {{target}}",
+      "handoff": "Передана задача: {{target}}",
+      "result": "Возвращён результат: {{target}}"
+    },
+    "fields": {
+      "purpose": "Назначение",
+      "source": "Источник",
+      "sourceRun": "Запуск источника",
+      "delivery": "Доставка",
+      "messageId": "ID сообщения",
+      "replyTo": "Ответ на",
+      "replyPreview": "Фрагмент ответа"
+    },
+    "purpose": {
+      "message": "отправил сообщение",
+      "finding": "сообщил о находке",
+      "status": "передал статус",
+      "request": "отправил запрос",
+      "handoff": "передал задачу",
+      "result": "вернул результат"
+    },
+    "purposeLabel": {
+      "finding": "Находка",
+      "status": "Статус",
+      "request": "Запрос",
+      "handoff": "Передача",
+      "result": "Результат"
+    },
+    "delivery": {
+      "accepted": "Принято",
+      "queued": "В очереди",
+      "delivered": "Доставлено",
+      "replied": "Получен ответ",
+      "rejected": "Отклонено",
+      "expired": "Срок истёк",
+      "unknown": "Статус доставки неизвестен"
+    }
   },
   "toolActivity": {
     "failedTarget": "Ошибка: {{target}}",

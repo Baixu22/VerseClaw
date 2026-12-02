@@ -3078,12 +3078,22 @@
       "unknown": "参照元を利用できません"
     },
     "children": "派生セッション（{{count}}）",
+    "sourceFrom": "参照元：{{session}}",
+    "spawnRole": "役割：{{role}}",
+    "spawnTask": "タスク：{{task}}",
     "missing": "参照元を利用できません",
     "unloaded": "参照元を読み込む",
     "conflict": "参照元の情報が競合しています",
     "cycle": "参照元に循環があります",
     "bound-exceeded": "参照元の連鎖を省略しました",
-    "relations": "関係の詳細"
+    "relations": "関係の詳細",
+    "toggleExpand": "{{count}} 件の派生セッションを展開",
+    "toggleCollapse": "{{count}} 件の派生セッションを折りたたむ",
+    "statusCount": {
+      "waiting": "待機中 {{count}} 件",
+      "error": "失敗 {{count}} 件",
+      "running": "実行中 {{count}} 件"
+    }
   },
   "projectEntry": {
     "toggle": "{{name}} を開閉",
@@ -3223,6 +3233,54 @@
     "pending": "最終知識記録を待機中",
     "dropped": "選択資料 {{count}} 件は未保持",
     "selectionUnavailable": "選択資料の比較は利用不可"
+  },
+  "sessionInterMessage": {
+    "title": "セッション間メッセージ",
+    "detailsLabel": "セッション間メッセージの詳細を表示",
+    "trustNote": "セッション間データとして扱われ、あなた自身の指示とはみなされません。",
+    "messageId": "メッセージ ID：{{id}}",
+    "replyTo": "返信先：{{id}}",
+    "sentTo": "{{target}} にメッセージを送信",
+    "sentPurpose": {
+      "finding": "{{target}} に発見事項を報告",
+      "status": "{{target}} に状況を共有",
+      "request": "{{target}} に依頼を送信",
+      "handoff": "{{target}} に引き継ぎを送信",
+      "result": "{{target}} に結果を返却"
+    },
+    "fields": {
+      "purpose": "用途",
+      "source": "送信元",
+      "sourceRun": "送信元実行",
+      "delivery": "配信",
+      "messageId": "メッセージ ID",
+      "replyTo": "返信先",
+      "replyPreview": "返信プレビュー"
+    },
+    "purpose": {
+      "message": "メッセージを送信",
+      "finding": "発見事項を報告",
+      "status": "状況を共有",
+      "request": "依頼を送信",
+      "handoff": "引き継ぎを送信",
+      "result": "結果を返却"
+    },
+    "purposeLabel": {
+      "finding": "発見事項",
+      "status": "状況",
+      "request": "依頼",
+      "handoff": "引き継ぎ",
+      "result": "結果"
+    },
+    "delivery": {
+      "accepted": "受信済み",
+      "queued": "キュー済み",
+      "delivered": "配信済み",
+      "replied": "返信済み",
+      "rejected": "拒否",
+      "expired": "期限切れ",
+      "unknown": "配信状態不明"
+    }
   },
   "toolActivity": {
     "failedTarget": "失敗：{{target}}",

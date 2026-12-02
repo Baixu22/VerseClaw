@@ -1621,7 +1621,7 @@ function isSessionsSendInterSessionUserMessage(message: Record<string, unknown>)
 }
 
 function isProjectedSessionsSendForwardedMessage(message: Record<string, unknown>): boolean {
-  if (message.role !== "assistant") {
+  if (message.role !== "user" && message.role !== "assistant") {
     return false;
   }
   const provenance = normalizeInputProvenance(message.provenance);
@@ -1746,45 +1746,63 @@ function filterVisibleProjectedHistoryMessages(
   return changed ? visible : messages;
 }
 
+const INTER_SESSION_HEADER_TOKEN_RE = /\b(?:sourceSession|sourceChannel|sourceTool|isUser)=/;
+
+function stripLeadingInterSessionPromptPrefixForDisplay(text: string): string {
+  const leading = text.trimStart();
+  if (!leading.startsWith(INTER_SESSION_PROMPT_PREFIX_BASE)) {
+    return text;
+  }
+  const headerEnd = leading.indexOf("\n");
+  const headerLine = headerEnd === -1 ? leading : leading.slice(0, headerEnd);
+  if (
+    headerLine !== INTER_SESSION_PROMPT_PREFIX_BASE &&
+    !INTER_SESSION_HEADER_TOKEN_RE.test(headerLine)
+  ) {
+    return text;
+  }
+  return stripInterSessionPromptPrefixForDisplay(text);
+}
+
 function stripInterSessionPromptPrefixFromContent(content: unknown): unknown {
   if (typeof content === "string") {
-    return stripInterSessionPromptPrefixForDisplay(content);
+    return stripLeadingInterSessionPromptPrefixForDisplay(content);
   }
   if (!Array.isArray(content)) {
     return content;
   }
+  let strippedFirstText = false;
   return content.map((block) => {
-    if (!block || typeof block !== "object" || Array.isArray(block)) {
+    if (strippedFirstText || !block || typeof block !== "object" || Array.isArray(block)) {
       return block;
     }
     const record = block as Record<string, unknown>;
     if (typeof record.text !== "string") {
       return block;
     }
-    const stripped = stripInterSessionPromptPrefixForDisplay(record.text);
+    strippedFirstText = true;
+    const stripped = stripLeadingInterSessionPromptPrefixForDisplay(record.text);
     return stripped === record.text ? block : { ...record, text: stripped };
   });
 }
 
-function extractPromptPrefixField(text: string, field: string): string | undefined {
-  const prefixIndex = text.indexOf(INTER_SESSION_PROMPT_PREFIX_BASE);
-  if (prefixIndex === -1) {
-    return undefined;
-  }
-  const lineEnd = text.indexOf("\n", prefixIndex);
-  const header = lineEnd === -1 ? text.slice(prefixIndex) : text.slice(prefixIndex, lineEnd);
-  const escapedField = field.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = new RegExp(`(?:^|\\s)${escapedField}=([^\\s]+)`).exec(header);
-  return normalizeOptionalString(match?.[1]);
-}
-
-function resolveSessionsSendForwardedSenderLabel(message: Record<string, unknown>): string {
+function projectSessionsSendDisplayMetadata(message: Record<string, unknown>) {
   const provenance = normalizeInputProvenance(message.provenance);
-  const text = extractProjectedText(message.content ?? message.text);
-  const sourceSessionKey =
-    provenance?.sourceSessionKey ?? extractPromptPrefixField(text, "sourceSession");
+  const sourceSessionKey = provenance?.sourceSessionKey;
   const agentId = parseAgentSessionKey(sourceSessionKey)?.agentId;
-  return agentId ? `Forwarded from ${agentId}` : "Forwarded agent message";
+  const collaboration = provenance?.collaboration;
+  return {
+    kind: "inter_session",
+    sourceTool: "sessions_send",
+    ...(sourceSessionKey ? { sourceSessionKey } : {}),
+    ...(provenance?.originSessionId ? { originSessionId: provenance.originSessionId } : {}),
+    sourceLabel: agentId ? "@" + agentId : "@agent",
+    ...(collaboration ? {
+      purpose: collaboration.purpose,
+      collaborationId: collaboration.id,
+      ...(collaboration.replyTo ? { replyTo: collaboration.replyTo } : {}),
+    } : {}),
+  };
 }
 
 function projectSessionsSendInterSessionMessages(
@@ -1798,14 +1816,14 @@ function projectSessionsSendInterSessionMessages(
     changed = true;
     const next: Record<string, unknown> = {
       ...message,
-      role: "assistant",
-      senderLabel: resolveSessionsSendForwardedSenderLabel(message),
+      role: "user",
+      display: projectSessionsSendDisplayMetadata(message),
     };
     if ("content" in next) {
       next.content = stripInterSessionPromptPrefixFromContent(next.content);
     }
     if (typeof next.text === "string") {
-      next.text = stripInterSessionPromptPrefixForDisplay(next.text);
+      next.text = stripLeadingInterSessionPromptPrefixForDisplay(next.text);
     }
     return next;
   });
