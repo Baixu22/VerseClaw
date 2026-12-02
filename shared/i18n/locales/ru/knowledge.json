@@ -48,23 +48,66 @@
     "retrievalPath": "Поиск",
     "retrievalPlan": "План поиска",
     "retrievalReceipt": "Квитанция поиска",
-    "receiptStatus": { "recorded": "записана", "unavailable": "недоступна" },
+    "receiptStatus": {
+      "recorded": "записана",
+      "unavailable": "недоступна"
+    },
     "generations": "Поколения индекса ({{count}})",
-    "retrievalStatus": { "complete": "завершён", "partial": "частичный", "cancelled": "отменён", "disabled": "отключён", "unavailable": "недоступен", "unknown": "неизвестно" },
-    "routes": { "retrieve": "Гибридный поиск Wiki", "search": "Поиск по источникам" },
-    "profiles": { "local": "локальный", "quality": "качественный", "research": "исследование", "hybrid": "гибридный", "lexical": "лексический", "exact": "точный", "none": "нет" },
+    "retrievalStatus": {
+      "complete": "завершён",
+      "partial": "частичный",
+      "cancelled": "отменён",
+      "disabled": "отключён",
+      "unavailable": "недоступен",
+      "unknown": "неизвестно"
+    },
+    "routes": {
+      "retrieve": "Гибридный поиск Wiki",
+      "search": "Поиск по источникам"
+    },
+    "profiles": {
+      "local": "локальный",
+      "quality": "качественный",
+      "research": "исследование",
+      "hybrid": "гибридный",
+      "lexical": "лексический",
+      "exact": "точный",
+      "none": "нет"
+    },
     "lanes": "Каналы поиска",
-    "laneNames": { "exact": "точный", "lexical": "лексический", "dense": "векторный" },
-    "laneStatus": { "available": "доступен", "unavailable": "недоступен", "cancelled": "отменён" },
+    "laneNames": {
+      "exact": "точный",
+      "lexical": "лексический",
+      "dense": "векторный"
+    },
+    "laneStatus": {
+      "available": "доступен",
+      "unavailable": "недоступен",
+      "cancelled": "отменён"
+    },
     "fallbacks": "Резервные пути",
     "gapsBefore": "Недостающие сведения до запроса",
     "supportVerdicts": "Оценка поддержки",
-    "verdicts": { "supported": "поддержано", "unsupported": "не поддержано", "uncertain": "неопределённо" },
+    "verdicts": {
+      "supported": "поддержано",
+      "unsupported": "не поддержано",
+      "uncertain": "неопределённо"
+    },
     "dcsManifests": "Идентификаторы DCS manifest",
     "dcsRetained": "Источники, сохранённые DCS",
     "stepStop": "Причина остановки этапа",
-    "origins": { "request": "исходный запрос", "decomposed-question": "разбитый вопрос", "planner": "планировщик", "source-link": "ссылка на источник", "unknown": "этап старого формата" },
-    "stepStatus": { "complete": "завершён", "partial": "частичный", "cancelled": "отменён" },
+    "origins": {
+      "request": "исходный запрос",
+      "decomposed-question": "разбитый вопрос",
+      "planner": "планировщик",
+      "source-link": "ссылка на источник",
+      "unknown": "этап старого формата"
+    },
+    "stepStatus": {
+      "complete": "завершён",
+      "partial": "частичный",
+      "cancelled": "отменён"
+    },
     "status": {
       "running": "Исследование",
       "complete": "Исследование завершено",
@@ -125,14 +168,15 @@
   "subtitle": "Управление wiki-контекстом с источниками, черновиками на проверке и изменениями знаний под ролевым контролем.",
   "tabs": {
     "navigation": "Основная навигация базы знаний",
-    "library": "Library",
+    "library": "База знаний",
     "inbox": "Inbox",
     "drafts": "Черновики",
-    "runtime": "Runtime Lessons",
+    "runtime": "Уроки выполнения",
     "review": "Review",
-    "governance": "Governance",
+    "governance": "Управление",
     "sources": "Источники",
-    "reviewQueue": "Очередь проверки"
+    "reviewQueue": "Очередь проверки",
+    "breadcrumb": "Навигационная цепочка"
   },
   "actions": {
     "more": "Другие действия",
@@ -143,22 +187,22 @@
     "importFiles": "Import Files",
     "importFolder": "Import Folder",
     "validateOkf": "Validate OKF Bundle",
-    "importOkf": "Import OKF Bundle",
+    "importOkf": "Импортировать OKF Bundle",
     "compile": "Compile",
     "lint": "Lint",
     "openVault": "Open Vault"
   },
   "status": {
-    "title": "Vault Status",
-    "ready": "Ready",
-    "missing": "Missing",
+    "title": "Состояние Vault",
+    "ready": "Готово",
+    "missing": "Отсутствует",
     "vault": "Vault",
-    "mode": "Mode",
-    "render": "Render",
+    "mode": "Режим",
+    "render": "Отрисовка",
     "obsidian": "Obsidian CLI",
-    "available": "Available",
-    "unavailable": "Unavailable",
-    "nativeSources": "Native sources"
+    "available": "Доступно",
+    "unavailable": "Недоступно",
+    "nativeSources": "Локальные источники"
   },
   "metrics": {
     "sources": "Sources",
@@ -177,13 +221,13 @@
   "okf": {
     "title": "OKF Compatibility",
     "badge": "OKF v0.1",
-    "bundlePath": "Bundle",
-    "concepts": "Concepts",
-    "validConcepts": "Valid",
-    "reservedFiles": "Reserved",
-    "warnings": "Warnings",
-    "errors": "Errors",
-    "typeDistribution": "Types",
+    "bundlePath": "Пакет",
+    "concepts": "Концепты",
+    "validConcepts": "Действительные",
+    "reservedFiles": "Зарезервированные",
+    "warnings": "Предупреждения",
+    "errors": "Ошибки",
+    "typeDistribution": "Типы",
     "selectAll": "Выбрать все допустимые concept",
     "selectedConcepts": "Выбрано: {{count}}"
   },
@@ -212,6 +256,35 @@
       "edit": "Редактировать",
       "preview": "Предпросмотр",
       "split": "Разделить"
+    },
+    "editorMode": "Режим редактора",
+    "addTag": "Добавить тег",
+    "removeTag": "Удалить тег {{tag}}",
+    "showSidebar": "Показать документы",
+    "hideSidebar": "Скрыть документы",
+    "sourceMode": "Исходный код Markdown",
+    "sourceModeShort": "Код",
+    "outline": "Содержание",
+    "livePlaceholder": "Начните писать или введите / для вставки блока…",
+    "selectionActions": "Действия с выделением",
+    "askSelection": "Спросить ассистента",
+    "editSection": "Изменить блок",
+    "format": {
+      "bold": "Жирный",
+      "italic": "Курсив",
+      "code": "Код",
+      "link": "Вставить ссылку"
+    },
+    "slash": {
+      "label": "Вставить блок",
+      "h2": "Заголовок 2",
+      "h3": "Заголовок 3",
+      "bullet": "Маркированный список",
+      "task": "Список задач",
+      "code": "Блок кода",
+      "quote": "Цитата",
+      "table": "Таблица",
+      "divider": "Разделитель"
     }
   },
   "utility": {
@@ -394,9 +467,9 @@
     "empty": "Нет ожидающих кандидатов знаний.",
     "noSelection": "Элемент Inbox не выбран.",
     "noSelectionHint": "Выберите кандидата, чтобы проверить источники перед переводом в draft.",
-    "promote": "Promote to Draft",
-    "dismiss": "Dismiss",
-    "sources": "Sources",
+    "promote": "Перевести в черновик",
+    "dismiss": "Игнорировать",
+    "sources": "Источники",
     "noSources": "Источники не прикреплены.",
     "warnings": "Warnings",
     "noWarnings": "Предупреждений нет.",
@@ -413,9 +486,9 @@
     "keUnavailable": "Очередь проверки KE недоступна — включите runtime.memory.candidateGeneration.",
     "context": "Контекст захвата",
     "statusLabel": "Статус",
-    "missionId": "Mission",
-    "tick": "Tick",
-    "tickValue": "Tick {{tick}}",
+    "missionId": "Миссия",
+    "tick": "Такт",
+    "tickValue": "Такт {{tick}}",
     "outcome": "Исход",
     "temporalityLabel": "Временность",
     "captureKey": "Ключ захвата",
@@ -484,26 +557,31 @@
       "wiki-result": "Wiki"
     },
     "triage": {
-      "title": "????? Steward",
+      "title": "Триаж Steward",
       "confidence": "{{confidence}}%",
-      "duplicateOf": "????????",
-      "conflictWith": "??????????? ?",
-      "suggestedEdits": "???????????? ??????",
+      "duplicateOf": "Дубликат",
+      "conflictWith": "Конфликтует с",
+      "suggestedEdits": "Предлагаемые правки",
       "groups": {
-        "needs-decision": "????? ???????",
-        "ready-for-review": "?????? ? ????????",
-        "possible-duplicate": "????????? ????????",
-        "observe": "?????????",
-        "reject-low-value": "?????? ????????"
+        "needs-decision": "Нужно решение",
+        "ready-for-review": "Готово к проверке",
+        "possible-duplicate": "Возможный дубликат",
+        "observe": "Наблюдать",
+        "reject-low-value": "Низкая ценность"
       },
       "actions": {
-        "needs-decision": "????? ???????",
-        "ready-for-review": "?????? ? ????????",
-        "possible-duplicate": "????????? ????????",
-        "observe": "?????????",
-        "reject-low-value": "?????? ????????"
+        "needs-decision": "Нужно решение",
+        "ready-for-review": "Готово к проверке",
+        "possible-duplicate": "Возможный дубликат",
+        "observe": "Наблюдать",
+        "reject-low-value": "Низкая ценность"
       }
-    }
+    },
+    "originLabel": "Источник",
+    "recommendationLabel": "Рекомендация",
+    "evidenceLabel": "Доказательства",
+    "sensitivityTitle": "Чувствительность",
+    "tokenCostLabel": "Стоимость в токенах"
   },
   "provenance": {
     "references": "{{count}} reference",
@@ -521,14 +599,14 @@
   },
   "draft": {
     "title": "Draft Inbox",
-    "titleLabel": "Title",
-    "typeLabel": "Type",
-    "sourcesLabel": "Source IDs",
-    "tagsLabel": "Tags",
-    "bodyLabel": "Body",
+    "titleLabel": "Заголовок",
+    "typeLabel": "Тип",
+    "sourcesLabel": "ID источников",
+    "tagsLabel": "Теги",
+    "bodyLabel": "Текст",
     "apply": "Apply Draft",
-    "create": "Create Draft",
-    "askSteward": "Ask Steward to Review",
+    "create": "Создать черновик",
+    "askSteward": "Запросить проверку у Steward",
     "empty": "Черновиков знаний пока нет.",
     "defaultProposalReason": "Черновик знаний создан пользователем и ожидает явной проверки и применения.",
     "status": {
@@ -537,22 +615,23 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "applied": "Applied"
-    }
+    },
+    "newDraft": "Новый черновик"
   },
   "review": {
     "title": "Review / Diff",
     "noDraft": "Черновик не выбран.",
-    "diffTitle": "Change Preview",
+    "diffTitle": "Предпросмотр изменений",
     "noProposal": "proposal не выбран.",
     "confirmationBoundary": "Agent и Knowledge Steward могут только подготовить draft или proposal. Применение знаний требует явного подтверждения пользователя.",
-    "approveAndApply": "Approve and Apply",
-    "reject": "Reject",
+    "approveAndApply": "Одобрить и применить",
+    "reject": "Отклонить",
     "steward": {
       "section": "Проверка Steward",
       "queue": "Очередь Steward",
       "queueEmpty": "Нет черновиков, ожидающих проверки Steward.",
       "variant": "Вариант",
-      "classifiedAs": "Классифицирован как {type}",
+      "classifiedAs": "Классифицирован как {{type}}",
       "warnings": "Предупреждения",
       "notes": "Заметки",
       "noReview": "Для этого черновика ещё нет проверки Steward.",
@@ -565,12 +644,28 @@
       "heuristic": "Эвристический",
       "semantic": "Семантический",
       "defaultRole": "Роль по умолчанию",
-      "close": "Закрыть"
+      "close": "Закрыть",
+      "configureDescription": "Выберите вариант Steward, который по умолчанию проверяет черновики.",
+      "currentDefault": "По умолчанию",
+      "setDefault": "Сделать основным",
+      "registryEmpty": "Нет доступных вариантов Steward."
     },
-    "prepareProposal": "Подготовить предложение"
+    "prepareProposal": "Подготовить предложение",
+    "lifecycleOpen": "Жизненный цикл страницы…",
+    "emptyTitle": "Ничего не выбрано",
+    "emptyHint": "Выберите элемент в очереди проверки или создайте предложение жизненного цикла страницы.",
+    "proposalLabel": "Предложение",
+    "targetsLabel": "Целевые страницы",
+    "proposalStatus": {
+      "none": "Предложения ещё нет",
+      "proposed": "Предложение ждёт одобрения",
+      "approved": "Предложение одобрено",
+      "rejected": "Предложение отклонено",
+      "applied": "Предложение применено"
+    }
   },
   "runtime": {
-    "title": "Runtime Lessons",
+    "title": "Уроки выполнения",
     "subtitle": "Проверяйте свидетельства запусков, решайте, какие предложения станут постоянными принципами, и получайте подтвержденные принципы как рекомендации.",
     "loading": "Загрузка Runtime Lessons...",
     "unavailable": "Runtime Lessons сейчас недоступны.",
@@ -578,17 +673,17 @@
     "reviewOnlyBadge": "Только явная проверка",
     "reviewBoundary": "Создание и проверка предложений не записывают постоянные знания. Сохранить принцип может только явное подтверждение с идентификатором сессии; результаты поиска остаются рекомендациями и не добавляются в диалог автоматически.",
     "metrics": {
-      "trajectories": "Trajectories",
-      "undistilled": "Undistilled",
-      "principles": "Principles"
+      "trajectories": "Траектории",
+      "undistilled": "Без дистилляции",
+      "principles": "Принципы"
     },
-    "undistilledTitle": "Undistilled runs",
-    "principlesTitle": "Active principles",
-    "indexTitle": "Index preview",
+    "undistilledTitle": "Запуски без дистилляции",
+    "principlesTitle": "Активные принципы",
+    "indexTitle": "Предпросмотр индекса",
     "emptyIndex": "Индекс Runtime Lessons недоступен.",
     "emptyUndistilled": "Нет недистиллированных запусков.",
     "emptyPrinciples": "Нет активных runtime-принципов.",
-    "errorSignature": "Error signature",
+    "errorSignature": "Сигнатура ошибки",
     "taskType": "Тип задачи",
     "retrievals": "Получения",
     "adoptions": "Применения (диагностика)",
@@ -679,10 +774,14 @@
       "operationalOutcomes": "Результаты выполнения",
       "taskGrades": "Независимые оценки задач",
       "unknownOperationalOutcomes": "Неизвестные результаты выполнения"
-    }
+    },
+    "summary": "Траекторий: {{trajectories}} · без дистилляции: {{undistilled}} · принципов: {{principles}}",
+    "advanced": "Дополнительные инструменты",
+    "advancedHint": "Получение, захват, пакетная дистилляция, теневая оценка",
+    "attributionLabel": "Атрибуция"
   },
   "governance": {
-    "title": "Governance",
+    "title": "Управление",
     "openAudit": "Центр аудита",
     "backToLibrary": "Назад в библиотеку",
     "readOnlyBadge": "Agent по умолчанию только читает",
@@ -854,7 +953,15 @@
         "receipt-result": "Возвращается квитанция применения",
         "audit-event": "Записывается событие аудита управления"
       }
-    }
+    },
+    "description": "Сигналы состояния базы знаний и проблемы, найденные последней проверкой.",
+    "summaryHints": {
+      "contradictions": "Утверждения, противоречащие друг другу на разных страницах.",
+      "stale": "Страницы, которые могли устареть.",
+      "dangling": "Страницы, на которые не ссылается ни одна другая."
+    },
+    "affectedPages": "Страниц: {{count}}",
+    "dismissIssue": "Скрыть"
   },
   "dialogs": {
     "pickFiles": "Импортировать файлы знаний",
@@ -941,7 +1048,7 @@
     "conflictResubmit": "Отправить поверх v{{current}}"
   },
   "studio": {
-    "title": "Studio Assistant",
+    "title": "Ассистент Studio",
     "summary": "Сводка",
     "faq": "FAQ",
     "decisionMemo": "Мемо решения",
@@ -1008,10 +1115,97 @@
       "applied": "Применено",
       "promoted": "Перенесено в черновики",
       "dismissed": "Исключено"
-    }
+    },
+    "description": "Кандидаты из входящих, черновики и предложения изменений, ожидающие вашего решения.",
+    "kinds": {
+      "inbox": "Входящий элемент",
+      "draft": "Черновик",
+      "proposal": "Предложение"
+    },
+    "navigation": "Навигация по очереди",
+    "previous": "Предыдущий элемент",
+    "next": "Следующий элемент"
   },
   "libraryFlow": {
     "workspaceChanged": "Откройте набор из текущей рабочей области.",
-    "archive": "Прежние беседы (только чтение)"
+    "archive": "Прежние беседы (только чтение)",
+    "partialSearch": "Часть результатов поиска недоступна.",
+    "conflict": "Источники расходятся",
+    "sets": "Наборы источников",
+    "manage": "Управление",
+    "select": "Выбрать набор",
+    "currentVersion": "Проверка при открытии",
+    "ask": "Спросить по набору",
+    "changes": "Изменения на проверке",
+    "before": "Предыдущий снимок",
+    "after": "Новая версия",
+    "snapshotMissing": "Предыдущий снимок недоступен",
+    "loading": "Загрузка…",
+    "related": "Связанные черновики",
+    "advanced": "Другие источники и параметры поиска",
+    "noSets": "Сохранённых наборов нет",
+    "testSearch": "Введите вопрос для проверки поиска",
+    "revise": "Предложить исправление",
+    "revisionTitle": "Исправление к «{{title}}»",
+    "revisionBody": "Что изменить в этом фрагменте?",
+    "submit": "Отправить черновик на проверку",
+    "transition": {
+      "created": "Новый источник",
+      "updated": "Обновлено",
+      "withdrawn": "Отозвано",
+      "access-lost": "Доступ отозван"
+    },
+    "filterPlaceholder": "Фильтр; Enter — поиск по всей базе",
+    "searchAll": "Искать во всей базе",
+    "searchAllFor": "Искать «{{query}}» во всей базе",
+    "backToDocuments": "Назад к документам",
+    "noMatches": "В списке нет совпадений.",
+    "emptySet": "В этой базе знаний пока нет документов."
+  },
+  "hub": {
+    "headlinePrefix": "Создавайте AI-Native",
+    "headlineHighlight": "базы знаний",
+    "headlineSub": "Доступ для ИИ-агентов по первому запросу",
+    "searchPlaceholder": "Поиск баз знаний",
+    "scope": {
+      "mine": "Созданные мной",
+      "workspace": "Текущее рабочее пространство",
+      "all": "Все базы знаний"
+    },
+    "typeAll": "Все",
+    "typeFilter": {
+      "all": "Все",
+      "collections": "Коллекции",
+      "vault": "Локальное хранилище",
+      "linked": "Привязанные"
+    },
+    "viewMode": "Режим просмотра",
+    "gridView": "Сетка",
+    "listView": "Список",
+    "create": "Создать базу знаний",
+    "createDescription": "Создайте структурированную коллекцию знаний для поиска и цитирования ИИ-агентами.",
+    "nameLabel": "Название базы знаний",
+    "namePlaceholder": "Введите название базы знаний",
+    "workspaceLabel": "Связанное рабочее пространство",
+    "noWorkspace": "Не привязано",
+    "linkWorkspace": "Привязать рабочее пространство",
+    "unlinkWorkspace": "Отвязать рабочее пространство",
+    "itemCount": "{{count}} материалов",
+    "updatedAt": "Обновлено {{date}}",
+    "uninitialized": "Не инициализировано",
+    "open": "Открыть базу знаний",
+    "askBot": "Спросить Knowledge Bot",
+    "delete": "Удалить базу знаний",
+    "deleted": "База знаний удалена",
+    "workspaceLinked": "Привязка рабочего пространства обновлена",
+    "backToCatalog": "Все базы знаний",
+    "localVaultTitle": "Основное хранилище знаний",
+    "openWorkspace": "Открыть рабочую область документов",
+    "searchResults": "Найденные материалы",
+    "clearSearch": "Сбросить фильтр",
+    "emptyFiltered": "Нет баз знаний, соответствующих текущему фильтру."
+  },
+  "detail": {
+    "updated": "Обновлено"
   }
 }

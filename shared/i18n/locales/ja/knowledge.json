@@ -48,23 +48,66 @@
     "retrievalPath": "検索経路",
     "retrievalPlan": "検索プラン",
     "retrievalReceipt": "検索レシート",
-    "receiptStatus": { "recorded": "記録済み", "unavailable": "利用不可" },
+    "receiptStatus": {
+      "recorded": "記録済み",
+      "unavailable": "利用不可"
+    },
     "generations": "インデックス世代（{{count}}）",
-    "retrievalStatus": { "complete": "完了", "partial": "一部完了", "cancelled": "キャンセル済み", "disabled": "無効", "unavailable": "利用不可", "unknown": "不明" },
-    "routes": { "retrieve": "Wiki ハイブリッド検索", "search": "ソース検索" },
-    "profiles": { "local": "ローカル", "quality": "高品質", "research": "調査", "hybrid": "ハイブリッド", "lexical": "語彙", "exact": "完全一致", "none": "なし" },
+    "retrievalStatus": {
+      "complete": "完了",
+      "partial": "一部完了",
+      "cancelled": "キャンセル済み",
+      "disabled": "無効",
+      "unavailable": "利用不可",
+      "unknown": "不明"
+    },
+    "routes": {
+      "retrieve": "Wiki ハイブリッド検索",
+      "search": "ソース検索"
+    },
+    "profiles": {
+      "local": "ローカル",
+      "quality": "高品質",
+      "research": "調査",
+      "hybrid": "ハイブリッド",
+      "lexical": "語彙",
+      "exact": "完全一致",
+      "none": "なし"
+    },
     "lanes": "検索レーン",
-    "laneNames": { "exact": "完全一致", "lexical": "語彙", "dense": "ベクトル" },
-    "laneStatus": { "available": "利用可能", "unavailable": "利用不可", "cancelled": "キャンセル済み" },
+    "laneNames": {
+      "exact": "完全一致",
+      "lexical": "語彙",
+      "dense": "ベクトル"
+    },
+    "laneStatus": {
+      "available": "利用可能",
+      "unavailable": "利用不可",
+      "cancelled": "キャンセル済み"
+    },
     "fallbacks": "フォールバック",
     "gapsBefore": "このクエリ前の証拠不足",
     "supportVerdicts": "支持判定",
-    "verdicts": { "supported": "支持", "unsupported": "不支持", "uncertain": "不確実" },
+    "verdicts": {
+      "supported": "支持",
+      "unsupported": "不支持",
+      "uncertain": "不確実"
+    },
     "dcsManifests": "DCS manifest turn ID",
     "dcsRetained": "DCS に保持されたソース",
     "stepStop": "ステップの停止理由",
-    "origins": { "request": "元のリクエスト", "decomposed-question": "分解された質問", "planner": "プランナー", "source-link": "ソースリンク", "unknown": "旧形式のステップ" },
-    "stepStatus": { "complete": "完了", "partial": "一部完了", "cancelled": "キャンセル済み" },
+    "origins": {
+      "request": "元のリクエスト",
+      "decomposed-question": "分解された質問",
+      "planner": "プランナー",
+      "source-link": "ソースリンク",
+      "unknown": "旧形式のステップ"
+    },
+    "stepStatus": {
+      "complete": "完了",
+      "partial": "一部完了",
+      "cancelled": "キャンセル済み"
+    },
     "status": {
       "running": "調査中",
       "complete": "調査完了",
@@ -125,14 +168,15 @@
   "subtitle": "出典付き wiki コンテキスト、レビュー待ちドラフト、ロール管理された知識変更を扱います。",
   "tabs": {
     "navigation": "ナレッジのメインナビゲーション",
-    "library": "Library",
+    "library": "ナレッジベース",
     "inbox": "Inbox",
     "drafts": "下書き",
-    "runtime": "Runtime Lessons",
+    "runtime": "実行時の教訓",
     "review": "Review",
-    "governance": "Governance",
+    "governance": "ガバナンス",
     "sources": "ソース",
-    "reviewQueue": "レビュー待ち"
+    "reviewQueue": "レビュー待ち",
+    "breadcrumb": "パンくずリスト"
   },
   "actions": {
     "more": "その他の操作",
@@ -143,22 +187,22 @@
     "importFiles": "Import Files",
     "importFolder": "Import Folder",
     "validateOkf": "Validate OKF Bundle",
-    "importOkf": "Import OKF Bundle",
+    "importOkf": "OKF Bundle をインポート",
     "compile": "Compile",
     "lint": "Lint",
     "openVault": "Open Vault"
   },
   "status": {
-    "title": "Vault Status",
-    "ready": "Ready",
-    "missing": "Missing",
+    "title": "Vault の状態",
+    "ready": "準備完了",
+    "missing": "未作成",
     "vault": "Vault",
-    "mode": "Mode",
-    "render": "Render",
+    "mode": "モード",
+    "render": "レンダリング",
     "obsidian": "Obsidian CLI",
-    "available": "Available",
-    "unavailable": "Unavailable",
-    "nativeSources": "Native sources"
+    "available": "利用可能",
+    "unavailable": "利用不可",
+    "nativeSources": "ネイティブソース"
   },
   "metrics": {
     "sources": "Sources",
@@ -177,13 +221,13 @@
   "okf": {
     "title": "OKF Compatibility",
     "badge": "OKF v0.1",
-    "bundlePath": "Bundle",
-    "concepts": "Concepts",
-    "validConcepts": "Valid",
-    "reservedFiles": "Reserved",
-    "warnings": "Warnings",
-    "errors": "Errors",
-    "typeDistribution": "Types",
+    "bundlePath": "バンドル",
+    "concepts": "コンセプト",
+    "validConcepts": "有効",
+    "reservedFiles": "予約ファイル",
+    "warnings": "警告",
+    "errors": "エラー",
+    "typeDistribution": "タイプ",
     "selectAll": "有効な concept をすべて選択",
     "selectedConcepts": "{{count}} 件を選択"
   },
@@ -212,6 +256,35 @@
       "edit": "編集",
       "preview": "プレビュー",
       "split": "分割"
+    },
+    "editorMode": "編集モード",
+    "addTag": "タグを追加",
+    "removeTag": "タグ「{{tag}}」を削除",
+    "showSidebar": "文書一覧を表示",
+    "hideSidebar": "文書一覧を隠す",
+    "sourceMode": "Markdown ソース表示",
+    "sourceModeShort": "ソース",
+    "outline": "目次",
+    "livePlaceholder": "本文を入力、または / でブロックを挿入…",
+    "selectionActions": "選択範囲の操作",
+    "askSelection": "アシスタントに質問",
+    "editSection": "この段落を編集",
+    "format": {
+      "bold": "太字",
+      "italic": "斜体",
+      "code": "インラインコード",
+      "link": "リンクを挿入"
+    },
+    "slash": {
+      "label": "ブロックを挿入",
+      "h2": "見出し 2",
+      "h3": "見出し 3",
+      "bullet": "箇条書きリスト",
+      "task": "タスクリスト",
+      "code": "コードブロック",
+      "quote": "引用",
+      "table": "テーブル",
+      "divider": "区切り線"
     }
   },
   "utility": {
@@ -394,9 +467,9 @@
     "empty": "保留中の知識候補はありません。",
     "noSelection": "Inbox item が選択されていません。",
     "noSelectionHint": "候補を選択し、出典を確認してから draft に昇格します。",
-    "promote": "Promote to Draft",
-    "dismiss": "Dismiss",
-    "sources": "Sources",
+    "promote": "下書きに昇格",
+    "dismiss": "無視",
+    "sources": "ソース",
     "noSources": "出典参照はありません。",
     "warnings": "Warnings",
     "noWarnings": "警告はありません。",
@@ -413,15 +486,15 @@
     "keUnavailable": "KE レビューキューは利用不可 — runtime.memory.candidateGeneration を有効にしてください。",
     "context": "捕捉コンテキスト",
     "statusLabel": "ステータス",
-    "missionId": "Mission",
-    "tick": "Tick",
-    "tickValue": "Tick {{tick}}",
+    "missionId": "ミッション",
+    "tick": "ティック",
+    "tickValue": "ティック {{tick}}",
     "outcome": "結果",
     "temporalityLabel": "時間性",
-    "captureKey": "Capture key",
+    "captureKey": "キャプチャキー",
     "auditDetails": "監査詳細",
     "notAvailable": "利用不可",
-    "score": "Score {{score}}",
+    "score": "スコア {{score}}",
     "percentValue": "{{percent}}%",
     "evidenceCount": "{{count}} 件の証拠",
     "evidenceCount_plural": "{{count}} 件の証拠",
@@ -484,26 +557,31 @@
       "wiki-result": "Wiki"
     },
     "triage": {
-      "title": "Steward ?????",
+      "title": "Steward トリアージ",
       "confidence": "{{confidence}}%",
-      "duplicateOf": "???",
-      "conflictWith": "???",
-      "suggestedEdits": "???",
+      "duplicateOf": "重複先",
+      "conflictWith": "競合先",
+      "suggestedEdits": "修正案",
       "groups": {
-        "needs-decision": "?????",
-        "ready-for-review": "??????",
-        "possible-duplicate": "??????",
-        "observe": "??",
-        "reject-low-value": "???"
+        "needs-decision": "判断が必要",
+        "ready-for-review": "レビュー可能",
+        "possible-duplicate": "重複の可能性",
+        "observe": "観察",
+        "reject-low-value": "低価値"
       },
       "actions": {
-        "needs-decision": "?????",
-        "ready-for-review": "??????",
-        "possible-duplicate": "??????",
-        "observe": "??",
-        "reject-low-value": "???"
+        "needs-decision": "判断が必要",
+        "ready-for-review": "レビュー可能",
+        "possible-duplicate": "重複の可能性",
+        "observe": "観察",
+        "reject-low-value": "低価値"
       }
-    }
+    },
+    "originLabel": "取得元",
+    "recommendationLabel": "推奨",
+    "evidenceLabel": "証拠",
+    "sensitivityTitle": "機密度",
+    "tokenCostLabel": "トークンコスト"
   },
   "provenance": {
     "references": "{{count}} reference",
@@ -521,14 +599,14 @@
   },
   "draft": {
     "title": "Draft Inbox",
-    "titleLabel": "Title",
-    "typeLabel": "Type",
-    "sourcesLabel": "Source IDs",
-    "tagsLabel": "Tags",
-    "bodyLabel": "Body",
+    "titleLabel": "タイトル",
+    "typeLabel": "種類",
+    "sourcesLabel": "ソース ID",
+    "tagsLabel": "タグ",
+    "bodyLabel": "本文",
     "apply": "Apply Draft",
-    "create": "Create Draft",
-    "askSteward": "Ask Steward to Review",
+    "create": "下書きを作成",
+    "askSteward": "Steward にレビューを依頼",
     "empty": "知識ドラフトはまだありません。",
     "defaultProposalReason": "ユーザー作成の知識ドラフトです。明示的なレビューと apply を待っています。",
     "status": {
@@ -537,22 +615,23 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "applied": "Applied"
-    }
+    },
+    "newDraft": "新しい下書き"
   },
   "review": {
     "title": "Review / Diff",
     "noDraft": "ドラフトが選択されていません。",
-    "diffTitle": "Change Preview",
+    "diffTitle": "変更プレビュー",
     "noProposal": "proposal が選択されていません。",
     "confirmationBoundary": "Agent と Knowledge Steward はドラフトまたは proposal だけを準備できます。知識の apply にはユーザーの明示的な確認が必要です。",
-    "approveAndApply": "Approve and Apply",
-    "reject": "Reject",
+    "approveAndApply": "承認して適用",
+    "reject": "却下",
     "steward": {
       "section": "Steward レビュー",
       "queue": "Steward キュー",
       "queueEmpty": "Steward レビュー待ちのドラフトはありません。",
       "variant": "バリアント",
-      "classifiedAs": "{type} に分類",
+      "classifiedAs": "{{type}} に分類",
       "warnings": "警告",
       "notes": "ノート",
       "noReview": "このドラフトにはまだ Steward レビューがありません。",
@@ -565,12 +644,28 @@
       "heuristic": "ヒューリスティック",
       "semantic": "セマンティック",
       "defaultRole": "デフォルトロール",
-      "close": "閉じる"
+      "close": "閉じる",
+      "configureDescription": "下書きを既定でレビューする Steward バリアントを選びます。",
+      "currentDefault": "既定",
+      "setDefault": "既定にする",
+      "registryEmpty": "利用できる Steward バリアントはありません。"
     },
-    "prepareProposal": "変更提案を作成"
+    "prepareProposal": "変更提案を作成",
+    "lifecycleOpen": "ページのライフサイクル…",
+    "emptyTitle": "項目が選択されていません",
+    "emptyHint": "レビューキューから項目を選ぶか、ページのライフサイクル提案を作成します。",
+    "proposalLabel": "変更提案",
+    "targetsLabel": "対象ページ",
+    "proposalStatus": {
+      "none": "提案はまだありません",
+      "proposed": "提案は承認待ち",
+      "approved": "提案は承認済み",
+      "rejected": "提案は却下済み",
+      "applied": "提案は適用済み"
+    }
   },
   "runtime": {
-    "title": "Runtime Lessons",
+    "title": "実行時の教訓",
     "subtitle": "実行証拠をレビューし、永続的な原則にする提案を決定し、確認済み原則を助言として取得します。",
     "loading": "Runtime Lessons を読み込み中...",
     "unavailable": "Runtime Lessons は利用できません。",
@@ -578,17 +673,17 @@
     "reviewOnlyBadge": "明示的レビューのみ",
     "reviewBoundary": "提案の生成とレビューでは永続知識を書き込みません。セッション系譜を伴う明示的な確認だけが原則を保存できます。取得結果は助言のみで、会話へ自動添付されません。",
     "metrics": {
-      "trajectories": "Trajectories",
-      "undistilled": "Undistilled",
-      "principles": "Principles"
+      "trajectories": "軌跡",
+      "undistilled": "未蒸留",
+      "principles": "原則"
     },
-    "undistilledTitle": "Undistilled runs",
-    "principlesTitle": "Active principles",
-    "indexTitle": "Index preview",
+    "undistilledTitle": "未蒸留の実行",
+    "principlesTitle": "有効な原則",
+    "indexTitle": "インデックスのプレビュー",
     "emptyIndex": "Runtime Lessons のインデックスはありません。",
     "emptyUndistilled": "未蒸留の実行はありません。",
     "emptyPrinciples": "有効なランタイム原則はありません。",
-    "errorSignature": "Error signature",
+    "errorSignature": "エラーシグネチャ",
     "taskType": "タスク種別",
     "retrievals": "取得回数",
     "adoptions": "採用回数（診断）",
@@ -664,11 +759,11 @@
     "shadowRunning": "生成中…",
     "dcsWriteLabel": "DCS 書き込み",
     "lineageSession": "セッション",
-    "lineageMission": "Mission",
+    "lineageMission": "ミッション",
     "lineageTick": "Tick",
     "lineageLoop": "Task Loop",
-    "lineageTrace": "Trace",
-    "lineageLedger": "Task ledger",
+    "lineageTrace": "トレース",
+    "lineageLedger": "タスク台帳",
     "sourceTrajectories": "ソース軌跡",
     "confirmProvenance": "セッション {{sessionId}} · ソース {{trajectories}}",
     "attribution": {
@@ -679,10 +774,14 @@
       "operationalOutcomes": "実行結果",
       "taskGrades": "独立したタスク評価",
       "unknownOperationalOutcomes": "不明な実行結果"
-    }
+    },
+    "summary": "軌跡 {{trajectories}} · 未蒸留 {{undistilled}} · 原則 {{principles}}",
+    "advanced": "高度なツール",
+    "advancedHint": "取得、キャプチャ、バッチ蒸留、シャドウ評価",
+    "attributionLabel": "帰属"
   },
   "governance": {
-    "title": "Governance",
+    "title": "ガバナンス",
     "openAudit": "監査センター",
     "backToLibrary": "ライブラリへ戻る",
     "readOnlyBadge": "Agent は既定で読み取り専用",
@@ -854,7 +953,15 @@
         "receipt-result": "適用レシートを返却",
         "audit-event": "ガバナンス監査イベントを保存"
       }
-    }
+    },
+    "description": "このナレッジベースの健全性シグナルと、前回のチェックで見つかった問題です。",
+    "summaryHints": {
+      "contradictions": "ページ間で食い違う記述。",
+      "stale": "内容が古くなっている可能性のあるページ。",
+      "dangling": "どのページからもリンクされていないページ。"
+    },
+    "affectedPages": "{{count}} ページ",
+    "dismissIssue": "無視"
   },
   "dialogs": {
     "pickFiles": "知識ファイルをインポート",
@@ -1008,10 +1115,97 @@
       "applied": "適用済み",
       "promoted": "下書きに移行済み",
       "dismissed": "除外済み"
-    }
+    },
+    "description": "判断を待っている受信候補、下書き、変更提案です。",
+    "kinds": {
+      "inbox": "受信項目",
+      "draft": "下書き",
+      "proposal": "変更提案"
+    },
+    "navigation": "キュー内の移動",
+    "previous": "前の項目",
+    "next": "次の項目"
   },
   "libraryFlow": {
     "workspaceChanged": "現在のワークスペースからソースセットを開き直してください。",
-    "archive": "以前の会話（閲覧のみ）"
+    "archive": "以前の会話（閲覧のみ）",
+    "partialSearch": "一部の検索結果を取得できませんでした。",
+    "conflict": "ソース間に相違があります",
+    "sets": "ソースセット",
+    "manage": "管理",
+    "select": "ソースセットを選択",
+    "currentVersion": "読み込み時に版を確認",
+    "ask": "ソースセットに質問",
+    "changes": "確認待ちのソース変更",
+    "before": "前回の取得内容",
+    "after": "更新内容",
+    "snapshotMissing": "前回の取得内容は利用できません",
+    "loading": "読み込み中…",
+    "related": "関連する下書き",
+    "advanced": "その他のソースと検索設定",
+    "noSets": "保存済みのソースセットはありません",
+    "testSearch": "質問を入力して資料を検索",
+    "revise": "引用箇所の修正を提案",
+    "revisionTitle": "「{{title}}」の修正",
+    "revisionBody": "この箇所の修正内容を入力",
+    "submit": "下書きをレビューに送る",
+    "transition": {
+      "created": "新規ソース",
+      "updated": "更新あり",
+      "withdrawn": "撤回済み",
+      "access-lost": "アクセス権なし"
+    },
+    "filterPlaceholder": "絞り込み（Enter で全体を検索）",
+    "searchAll": "すべてのナレッジを検索",
+    "searchAllFor": "すべてのナレッジで「{{query}}」を検索",
+    "backToDocuments": "ドキュメント一覧に戻る",
+    "noMatches": "一覧に一致する項目はありません。",
+    "emptySet": "このナレッジベースにはまだドキュメントがありません。"
+  },
+  "hub": {
+    "headlinePrefix": "AI-Native な",
+    "headlineHighlight": "ナレッジベース",
+    "headlineSub": "AI エージェントがいつでも呼び出し可能",
+    "searchPlaceholder": "ナレッジベースを検索",
+    "scope": {
+      "mine": "自分が作成",
+      "workspace": "現在のワークスペース",
+      "all": "すべてのナレッジベース"
+    },
+    "typeAll": "すべて",
+    "typeFilter": {
+      "all": "すべて",
+      "collections": "コレクション",
+      "vault": "ローカル Vault",
+      "linked": "ワークスペース連携済み"
+    },
+    "viewMode": "表示モード",
+    "gridView": "グリッド表示",
+    "listView": "リスト表示",
+    "create": "ナレッジベースを作成",
+    "createDescription": "AI エージェントがオンデマンドで検索・引用できるナレッジコレクションを作成します。",
+    "nameLabel": "ナレッジベース名",
+    "namePlaceholder": "ナレッジベース名を入力",
+    "workspaceLabel": "関連ワークスペース",
+    "noWorkspace": "関連付けなし",
+    "linkWorkspace": "ワークスペースを関連付け",
+    "unlinkWorkspace": "関連付けを解除",
+    "itemCount": "{{count}} 件のナレッジ",
+    "updatedAt": "{{date}} 更新",
+    "uninitialized": "未初期化",
+    "open": "ナレッジベースを開く",
+    "askBot": "ナレッジ Bot に質問",
+    "delete": "ナレッジベースを削除",
+    "deleted": "ナレッジベースを削除しました",
+    "workspaceLinked": "関連ワークスペースを更新しました",
+    "backToCatalog": "すべてのナレッジベース",
+    "localVaultTitle": "プロジェクト主要ナレッジ庫",
+    "openWorkspace": "ドキュメントワークスペースを開く",
+    "searchResults": "一致したナレッジ項目",
+    "clearSearch": "絞り込みを解除",
+    "emptyFiltered": "現在の条件に一致するナレッジベースはありません。"
+  },
+  "detail": {
+    "updated": "更新日時"
   }
 }

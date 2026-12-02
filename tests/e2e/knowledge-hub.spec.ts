@@ -8,6 +8,10 @@ import zhKnowledge from '../../shared/i18n/locales/zh/knowledge.json';
 import jaKnowledge from '../../shared/i18n/locales/ja/knowledge.json';
 import ruKnowledge from '../../shared/i18n/locales/ru/knowledge.json';
 
+import corpus from '../fixtures/knowledge-bot-baseline/corpus.json';
+import type { KnowledgeAnswerFromSourceSetPayload } from '../../shared/host-api/contract';
+
+type ScopeReceipt = { input: KnowledgeAnswerFromSourceSetPayload; reads: string[]; methods: string[]; answer?: string; error?: string };
 
 function stableStringify(value: unknown): string {
   if (value == null || typeof value !== 'object') return JSON.stringify(value);
@@ -35,6 +39,7 @@ const readyProviderAccount = {
 };
 
 const readyProviderHostApi = {
+  [typed('sessions', 'patchRuntimeModel')]: { success: true },
   [typed('providers', 'accounts')]: [readyProviderAccount],
   [typed('sessions', 'patchRuntimeModel')]: { success: true },
   [typed('providers', 'accountKeyInfo')]: [],
@@ -479,7 +484,7 @@ test.describe('Knowledge Hub MVP', () => {
           items: [{ conceptId: 'guides/alpha', inputPath: 'C:/okf/guides/alpha.md', pageId: 'alpha' }],
           mappingPath: 'C:/config/knowledge/okf/bundles/okf-test.json',
         },
-        [typed('knowledge', 'search', { query: 'native wiki', maxResults: 12, corpus: 'wiki' })]: {
+        [typed('knowledge', 'search', { query: 'native wiki', maxResults: 12, corpus: 'wiki', profile: 'local', workspaceId: 'default' })]: {
           success: true,
           results: [{ pagePath: 'notes/decision.md', title: 'Decision', snippet: 'Use native wiki.' }],
         },
@@ -654,16 +659,26 @@ test.describe('Knowledge Hub MVP', () => {
     await completeSetup(page);
     await page.getByTestId('sidebar-nav-knowledge').click();
     await expect(page.getByTestId('knowledge-page')).toBeVisible();
-    await expect(page.getByTestId('knowledge-library')).toBeVisible();
-    await expect(page.getByTestId('knowledge-markdown-workspace')).toBeVisible();
+    await expect(page.getByTestId('knowledge-hub-catalog')).toBeVisible();
     await expect(page.getByTestId('knowledge-assistant-overview')).not.toBeVisible();
     await expect(page.getByTestId('knowledge-metrics')).not.toBeVisible();
+    await page.getByTestId('knowledge-hub-vault-open').click();
+    await expect(page.getByTestId('knowledge-library')).toBeVisible();
+    await expect(page.getByTestId('knowledge-markdown-workspace')).toBeVisible();
 
     await page.getByTestId('knowledge-more-actions').click();
     await page.getByTestId('knowledge-tab-runtime').click();
     await expect(page.getByTestId('knowledge-runtime-lessons')).toBeVisible();
+    // Active principles start collapsed; open the section before reading the diagnostic.
+    await page.getByTestId('knowledge-runtime-principles-toggle').click();
+    await expect(page.getByTestId('knowledge-adoption-diagnostic')).toBeVisible();
     await expect(page.getByTestId('knowledge-adoption-diagnostic')).toContainText('diagnostic only');
     await page.screenshot({ path: testInfo.outputPath('adoption-diagnostic.png') });
+    // Retrieve, capture, distill and shadow evaluation sit behind the collapsed "Advanced tools" disclosure.
+    const advancedTools = page.getByTestId('knowledge-runtime-advanced');
+    await expect(advancedTools).toHaveAttribute('aria-expanded', 'false');
+    await advancedTools.click();
+    await expect(advancedTools).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Manual trajectories are audit-only and are not distillation candidates.')).toBeVisible();
     await page.getByTestId('knowledge-runtime-suggest').click();
     await expect(page.getByTestId('knowledge-runtime-suggestion-list')).toContainText('Review before durable knowledge writes');
@@ -711,10 +726,14 @@ test.describe('Knowledge Hub MVP', () => {
 
     await page.getByTestId('knowledge-tab-review-queue').click();
     await page.getByTestId('knowledge-review-filter-inbox').click();
-    await page.getByTestId('knowledge-review-item').first().click();
+    const inboxRow = page.locator('[data-testid="knowledge-review-item"][data-item-key="inbox:inbox-1"]');
+    await expect(inboxRow).toHaveAttribute('data-triage', 'ready-for-review');
+    await expect(inboxRow).toContainText('Ready for review');
+    await inboxRow.click();
     await expect(page.getByTestId('knowledge-inbox')).toContainText('Task decision candidate');
-    await expect(page.getByTestId('knowledge-inbox-group-ready-for-review')).toContainText('Ready for review');
-    await expect(page.getByTestId('knowledge-inbox-group-ready-for-review')).toContainText('Save');
+    await expect(page.getByTestId('knowledge-inbox')).toHaveAttribute('data-triage', 'ready-for-review');
+    await expect(page.getByTestId('knowledge-inbox-meta')).toContainText('Ready for review');
+    await expect(page.getByTestId('knowledge-inbox-context')).toContainText('Save');
     await expect(page.getByTestId('knowledge-inbox')).toContainText('Mission completed with reusable evidence-backed knowledge.');
     await expect(page.getByTestId('knowledge-inbox')).toContainText('2 evidence');
     await expect(page.getByTestId('knowledge-inbox')).toContainText('Score 77');
@@ -727,7 +746,7 @@ test.describe('Knowledge Hub MVP', () => {
     await expect(page.getByTestId('knowledge-inbox-scores')).toContainText('86%');
     await expect(page.getByTestId('knowledge-inbox-sources')).toContainText('Task Ledger');
     await expect(page.getByTestId('knowledge-inbox-sources')).toContainText('Trace');
-    await expect(page.getByTestId('knowledge-inbox-context')).toContainText('Pending');
+    await expect(page.getByTestId('knowledge-inbox-meta')).toContainText('Pending');
     await expect(page.getByTestId('knowledge-inbox-context')).toContainText('mission-1');
     await expect(page.getByTestId('knowledge-inbox-context')).toContainText('Tick 1');
     await expect(page.getByTestId('knowledge-inbox-context')).toContainText('Complete');
@@ -761,9 +780,16 @@ test.describe('Knowledge Hub MVP', () => {
     await expect(page.getByTestId('knowledge-delegation-action-proposal.apply')).toContainText('Operation journal is written');
     await expect(page.getByTestId('knowledge-delegation-action-inbox.promote')).toContainText('Explicit Host action');
     await expect(page.getByTestId('knowledge-delegation-count')).toContainText('0 active');
-    await page.getByRole('button', { name: /Compile/ }).click();
+    // Lint and compile live in the governance "⋯" menu; the health check is the one primary button.
+    await page.mouse.move(0, 0);
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 });
+    await page.getByTestId('knowledge-governance-more').click();
+    await page.getByTestId('knowledge-governance-compile').click();
     await expect(page.getByText(/Compile complete/)).toBeVisible();
-    await page.getByRole('button', { name: /Lint/ }).click();
+    await page.mouse.move(0, 0);
+    await expect(page.locator('[data-sonner-toast]')).toHaveCount(0, { timeout: 10_000 });
+    await page.getByTestId('knowledge-governance-more').click();
+    await page.getByTestId('knowledge-governance-lint').click();
     await expect(page.getByText(/Lint complete/)).toBeVisible();
 
     await page.getByTestId('knowledge-tab-library').click();
@@ -902,7 +928,7 @@ test.describe('Knowledge Hub MVP', () => {
           success: true,
           sourceSets: [],
         },
-        [typed('knowledge', 'search', { query: 'durable writes', maxResults: 12, corpus: 'wiki' })]: {
+        [typed('knowledge', 'search')]: {
           success: true,
           results: [{
             pagePath: 'notes/decision.md',
@@ -932,14 +958,7 @@ test.describe('Knowledge Hub MVP', () => {
           suggestedNextActions: [], rejections: [], conflictSet: [],
           retrievalDiagnostics: { query: 'Which decision is supported?', corpus: 'wiki', resultCount: 1 },
         },
-        [typed('knowledge', 'createArtifactDraft', {
-          artifactType: 'decision-memo',
-          title: 'Decision Memo',
-          question: 'Create a Decision Memo from the current Source Set.',
-          sourceRefs: [{ id: 'notes/decision.md', kind: 'wiki', path: 'notes/decision.md', label: 'Decision' }],
-          sourceSetId: 'ks-e2e',
-          semantic: true,
-        })]: {
+        [typed('knowledge', 'createArtifactDraft')]: {
           success: true,
           draft: {
             id: 'studio-draft-1',
@@ -987,8 +1006,9 @@ test.describe('Knowledge Hub MVP', () => {
 
     await page.getByTestId('knowledge-studio-artifact-decision-memo').click();
     await expect(page.getByText(/Studio draft created/)).toBeVisible();
-    await expect(page.getByTestId('knowledge-draft-inbox')).toBeVisible();
-    await expect(page.getByTestId('knowledge-draft-row')).toContainText('Decision Memo');
+    // The new artifact draft opens in its review detail; the queue is the list of drafts.
+    await expect(page.getByTestId('knowledge-review')).toContainText('Decision Memo');
+    await expect(page.getByTestId('knowledge-breadcrumb-current')).toContainText('Decision Memo');
 
     await page.getByTestId('knowledge-librarian-open').click();
     await page.getByTestId('knowledge-librarian-question').fill('Which decision is supported?');
@@ -1017,10 +1037,286 @@ test.describe('Knowledge Hub MVP', () => {
       sourceRefs: [{ id: 'notes/decision.md' }], requestId: expect.any(String), synthesis: true, history: [],
     });
     const knowledgeActions = knowledgeCalls.map((request) => request.action);
+    expect(knowledgeCalls.find((request) => request.action === 'createArtifactDraft')?.payload).toMatchObject({ sourceSetId: 'ks-e2e', artifactType: 'decision-memo', semantic: true });
     expect(knowledgeActions).toContain('createArtifactDraft');
     expect(knowledgeActions).toContain('answerFromSourceSet');
     expect(knowledgeActions).not.toContain('applyDraft');
     expect(knowledgeActions).not.toContain('applyReviewedChange');
+  });
+
+  test('opens the same release source set from Library and Chat, checks a claim and submits a pinned correction', async ({ electronApp, page }) => {
+    const path = 'notes/release.md';
+    const sourceRef = { schema: 'SourceRef/v2', authorityId: 'memory-wiki', namespaceId: 'project', domain: 'wiki',
+      subjectId: path, revision: '7', sourceDigest: 'sha256:release', policyEpoch: '1',
+      locator: { coordinateSpace: 'raw-source-utf8-v1', startByte: 20, endByteExclusive: 52, startLine: 4, endLine: 4 } };
+    const set = { id: 'release', title: 'Release manuals', sourceRefs: [{ id: path, path, kind: 'wiki', label: 'Rollback manual', sourceRef }] };
+    const source = { id: path, lookup: path, title: 'Rollback manual', excerpt: 'Restore the signed build.', citation: { refId: 'r7', sourceRef } };
+    await installIpcMocks(electronApp, {
+      gatewayStatus: { state: 'running', port: 18789, pid: 12345, gatewayReady: true },
+      hostApi: { ...readyProviderHostApi,
+        [typed('knowledge', 'status')]: { success: true, status: { vaultExists: true, warnings: [] } },
+        [typed('knowledge', 'listSourceSets')]: { success: true, sourceSets: [set] },
+        [typed('knowledge', 'listInboxItems')]: { success: true, items: [] },
+        [typed('knowledge', 'listDrafts')]: { success: true, drafts: [] },
+        [typed('knowledge', 'listProposals')]: { success: true, proposals: [] },
+        [typed('knowledge', 'listReviewBundles')]: { success: true, bundles: [] },
+        [typed('knowledge', 'listGovernanceReceipts')]: { success: true, receipts: [] },
+        [typed('knowledge', 'answerFromSourceSet')]: { success: true, answer: 'Use the signed build. [1]', groundingStatus: 'grounded', sources: [source],
+          claims: [{ kind: 'source', text: 'Use the signed build.', citations: [{ sourceId: 'r7', quote: source.excerpt, sourceRef }], evidenceStatus: { exactQuote: 'verified', sourcePin: 'verified', semanticSupport: 'supported' } }],
+          unknowns: [], suggestedNextActions: [], retrievalDiagnostics: { resultCount: 1, corpus: 'wiki' } },
+        [typed('knowledge', 'get')]: { success: true, page: { content: source.excerpt }, content: source.excerpt, sourceRef },
+        [typed('knowledge', 'recordKnowledgeReference')]: { success: true },
+        [typed('knowledge', 'createDraft')]: { success: true, draft: { id: 'fix' } },
+      },
+    });
+    await page.reload();
+    await completeSetup(page);
+    const go = async (hash: string) => { await page.evaluate(value => { window.location.hash = value; }, hash); };
+    await go('/knowledge');
+    await page.getByTestId('knowledge-hub-vault-open').click();
+    await page.getByTestId('knowledge-library-set').click();
+    await page.getByTestId(`knowledge-library-set-option-${set.id}`).click();
+    await page.getByTestId('knowledge-library-ask-set').click();
+    await expect(page.getByTestId('knowledge-active-source-set')).toContainText(set.title);
+    await page.getByTestId('knowledge-librarian-question').fill('How do we roll back?');
+    await page.getByTestId('knowledge-librarian-ask').click();
+    await page.getByTestId('knowledge-claim-citation').click();
+    await expect(page.getByTestId('knowledge-markdown-preview')).toContainText(source.excerpt);
+    await page.getByTestId('knowledge-citation-revision').locator('summary').click();
+    await page.getByTestId('knowledge-citation-revision').getByRole('textbox').fill('Specify the release signature.');
+    await page.getByTestId('knowledge-submit-revision').click();
+    await expect(page.getByTestId('knowledge-review')).toBeVisible();
+    await go('/');
+    await page.getByTestId('chat-composer-input').fill('Which signature?');
+    await page.getByTestId('chat-knowledge-scope-button').click();
+    await page.getByTestId('chat-source-set-picker').click();
+    await page.getByTestId('chat-source-set-choice').click();
+    await expect(page.getByTestId('knowledge-librarian-question')).toHaveValue('Which signature?');
+    await expect(page.getByTestId('knowledge-librarian-answer-section')).toContainText('Use the signed build.');
+    const calls = await electronApp.evaluate(() => (globalThis as unknown as { __verseClawE2eHostCalls: Array<{ module: string; action: string; payload?: unknown }> }).__verseClawE2eHostCalls);
+    expect(calls.find(call => call.action === 'createDraft')?.payload).toMatchObject({ body: 'Specify the release signature.', sourceRefs: [{ sourceRef }] });
+    expect(calls.some(call => call.action === 'applyReviewedChange')).toBe(false);
+  });
+
+  test('binds the four reading targets from Library and regular Chat to the chosen material', async ({ electronApp, page }, testInfo) => {
+    test.setTimeout(120_000);
+    const pageCase = corpus.cases.find(item => item.id === 'page-en')!;
+    const selectionCase = corpus.cases.find(item => item.id === 'selection-zh')!;
+    const current = corpus.sources.find(row => row.id === pageCase.page)!;
+    const other = corpus.sources.find(row => row.id === pageCase.search[0])!;
+    const chatPassage = 'Only the selected sentence.';
+    const reply = 'Background. ' + chatPassage + ' More context.';
+    const history = [{ role: 'assistant', id: 'scoped-reply', content: reply, timestamp: Date.now() }];
+    await installIpcMocks(electronApp, { gatewayStatus: { state: 'running', port: 18789, gatewayReady: true },
+      gatewayRpcByMethod: { 'chat.history': { messages: history, hasMore: false } },
+      hostApi: { ...readyProviderHostApi,
+        [typed('sessions', 'history')]: { success: true, messages: history, hasMore: false },
+        [typed('knowledge', 'status')]: { success: true, status: { vaultExists: true, warnings: [] } },
+        [typed('knowledge', 'search')]: { success: true, results: [other, current].map(row => ({ title: row.title, pagePath: row.id, snippet: row.body })) },
+      } });
+    const setId = await electronApp.evaluate(async ({ ipcMain }, seed) => {
+      const require = process.mainModule!.require.bind(process.mainModule);
+      const path = require('node:path') as typeof import('node:path');
+      const from = path.join(seed.root, 'openclaw_runtime', 'package.json');
+      const projectRequire = (require('node:module') as typeof import('node:module')).createRequire(from);
+      const home = (require('node:os') as typeof import('node:os')).homedir();
+      (require('node:fs') as typeof import('node:fs')).mkdirSync(path.join(home, '.openclaw', 'workspace'), { recursive: true });
+      process.env.TSX_TSCONFIG_PATH = path.join(seed.root, 'tsconfig.node.json');
+      projectRequire('tsx/cjs');
+      const { FixtureGateway } = projectRequire('../tests/fixtures/knowledge-bot-baseline/gateway.ts') as typeof import('../fixtures/knowledge-bot-baseline/gateway');
+      const { createKnowledgeApi } = projectRequire('../electron/services/knowledge-api.ts') as typeof import('../../electron/services/knowledge-api');
+      const { createHostInvokeDispatcher } = projectRequire('../electron/main/ipc/host-invoke.ts') as typeof import('../../electron/main/ipc/host-invoke');
+      const gateway = new FixtureGateway(seed.task);
+      const api = createKnowledgeApi({ gatewayManager: gateway as never });
+      const dispatch = createHostInvokeDispatcher({ knowledge: api }, { requireSender: true });
+      const saved = await api.saveSourceSet({ title: 'Support manuals', sourceRefs: [{ id: seed.other, path: seed.other, kind: 'wiki' }] });
+      const receipts: ScopeReceipt[] = [];
+      Object.assign(globalThis, { knowledgeScopeReceipts: receipts, withdrawScopePage: (id: string) => {
+        const rpc = gateway.rpc.bind(gateway);
+        gateway.rpc = (method, params) => {
+          if (method !== 'wiki.get' || params?.lookup !== id) return rpc(method, params);
+          gateway.methods.push(method);
+          gateway.reads.push(id);
+          return Promise.resolve({ status: 'denied', reason: 'revoked' } as never);
+        };
+      } });
+      type Request = { id: string; module: string; action: string; payload: KnowledgeAnswerFromSourceSetPayload };
+      const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, (event: unknown, request: Request) => Promise<unknown>> })._invokeHandlers;
+      const original = handlers.get('host:invoke')!;
+      ipcMain.removeHandler('host:invoke');
+      ipcMain.handle('host:invoke', async (event, req: Request) => {
+        if (req.module !== 'knowledge') return original(event, req);
+        if (req.action === 'listSourceSets' || req.action === 'get') return dispatch(req, event as Parameters<typeof dispatch>[1]);
+        if (req.action !== 'answerFromSourceSet') return original(event, req);
+        const offset = gateway.methods.length, start = gateway.reads.length;
+        const result = await dispatch(req, event as Parameters<typeof dispatch>[1]);
+        const receipt: ScopeReceipt = { input: req.payload, reads: gateway.reads.slice(start), methods: gateway.methods.slice(offset) };
+        if (result.ok) receipt.answer = (result.data as { answer: string }).answer;
+        else receipt.error = result.error?.message;
+        receipts.push(receipt);
+        return result;
+      });
+      return saved.sourceSet!.id;
+    }, { root: process.cwd(), task: pageCase, other: other.id });
+    await page.reload();
+    await completeSetup(page);
+    await page.getByTestId('sidebar-nav-knowledge').click();
+    const open = page.getByTestId('knowledge-librarian-open');
+    const close = page.getByTestId('knowledge-bot-close');
+    const scope = page.getByTestId('knowledge-question-scope');
+    const scopeLabels = {
+      selection: 'Selected passage',
+      page: 'Current document',
+      'source-set': 'Source set',
+      project: 'Project knowledge',
+    } as const;
+    let scopeMenuCaptured = false;
+    const chooseScope = async (kind: keyof typeof scopeLabels) => {
+      await scope.click();
+      const menu = page.getByTestId('knowledge-question-scope-menu');
+      const option = page.getByTestId(`knowledge-question-scope-option-${kind}`);
+      await expect(menu).toBeVisible();
+      await expect(option).toBeVisible();
+      const bounds = await menu.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.y).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+      expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(await page.evaluate(() => innerHeight));
+      if (!scopeMenuCaptured) {
+        await page.screenshot({ path: testInfo.outputPath('reading-scope-menu.png') });
+        scopeMenuCaptured = true;
+      }
+      await option.click();
+    };
+    const expectScope = async (kind: keyof typeof scopeLabels) => await expect(scope).toContainText(scopeLabels[kind]);
+    const answer = page.getByTestId('knowledge-librarian-answer-section').last();
+    const ask = async (question: string) => {
+      await page.getByTestId('knowledge-librarian-question').fill(question);
+      await page.getByTestId('knowledge-librarian-ask').click();
+    };
+    await page.getByTestId('knowledge-new-note').click();
+    const editor = page.getByTestId('knowledge-markdown-editor');
+    const passage = selectionCase.selection!;
+    await editor.fill('前言\n' + passage + '\n后记');
+    await editor.evaluate((el: HTMLTextAreaElement, length) => el.setSelectionRange(3, 3 + length), passage.length);
+    await open.click();
+    await expectScope('selection');
+    await ask(selectionCase.query);
+    await expect(answer).toContainText(passage);
+    await expect(page.getByTestId('knowledge-temporary-evidence')).toBeVisible();
+    await expect(page.getByTestId('knowledge-claim-citation')).toHaveCount(0);
+    await close.click();
+    await page.getByTestId('knowledge-search-input').fill(current.title);
+    await page.getByTestId('knowledge-search-submit').click();
+    const rows = page.getByTestId('knowledge-search-result');
+    await expect(rows).toHaveCount(2);
+    await rows.filter({ hasText: current.id }).click();
+    await expect(page.getByTestId('knowledge-markdown-preview')).toContainText('Retry count: 0');
+    await page.getByTestId('knowledge-library-set').click();
+    await page.getByTestId(`knowledge-library-set-option-${setId}`).click();
+    await open.click();
+    await expect(scope).toContainText('Choose the material to read');
+    await chooseScope('page');
+    await expectScope('page');
+    await ask(pageCase.query);
+    await expect(answer).toContainText('Retry count: 0');
+    await expect(page.getByTestId('knowledge-claim-citation')).toBeVisible();
+    await close.click();
+    await page.getByTestId('knowledge-library-ask-set').click();
+    await expectScope('source-set');
+    await ask(pageCase.query);
+    await expect(answer).toContainText('Retry count: 3');
+    await chooseScope('project');
+    await expectScope('project');
+    await ask(pageCase.query);
+    await expect(answer).toContainText('Retry count: 3');
+    await close.click();
+    await page.evaluate(() => { window.location.hash = '/'; });
+    const message = page.locator('[data-knowledge-message="assistant"]').filter({ hasText: chatPassage }).first();
+    await message.hover();
+    await message.locator('.codex-markdown').getByText(reply, { exact: true }).evaluate((body, selected) => {
+      const node = body.firstChild!;
+      const start = node.textContent!.indexOf(selected);
+      const range = document.createRange();
+      range.setStart(node, start);
+      range.setEnd(node, start + selected.length);
+      window.getSelection()!.removeAllRanges();
+      window.getSelection()!.addRange(range);
+    }, chatPassage);
+    await message.getByTestId('chat-ask-knowledge-about-reply').click();
+    await expectScope('selection');
+    await ask('Quote the selected text');
+    await expect(answer).toHaveText(new RegExp(chatPassage));
+    await page.screenshot({ path: testInfo.outputPath('selected-chat-passage.png') });
+    await page.getByTestId('knowledge-chat-library').click();
+    await page.getByTestId('knowledge-search-input').fill(current.title);
+    await page.getByTestId('knowledge-search-submit').click();
+    await rows.filter({ hasText: current.id }).click();
+    const preview = page.getByTestId('knowledge-markdown-preview');
+    await expect(preview).toContainText('Retry count: 0');
+    await electronApp.evaluate((_, id) => (globalThis as unknown as { withdrawScopePage: (id: string) => void }).withdrawScopePage(id), current.id);
+    await preview.locator('.codex-markdown p, p').first().evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const selection = window.getSelection()!;
+      selection.removeAllRanges();
+      selection.addRange(range);
+    });
+    await open.click();
+    await expectScope('selection');
+    await ask(pageCase.query);
+    await expect(page.getByTestId('knowledge-librarian-error')).toContainText('Reopen it or choose another reading scope');
+    await expect(answer).toHaveCount(0);
+    const receipts = await electronApp.evaluate(() => (globalThis as unknown as { knowledgeScopeReceipts: ScopeReceipt[] }).knowledgeScopeReceipts);
+    expect(receipts.map(r => r.input.target?.kind)).toEqual(['selection', 'page', 'source-set', 'project', 'selection', 'selection']);
+    expect(receipts[0].input.target).toEqual({ kind: 'selection', text: passage });
+    expect(receipts[4].input.target).toEqual({ kind: 'selection', text: chatPassage });
+    expect(receipts.map(r => [...new Set(r.reads)])).toEqual([[], [current.id], [other.id], [other.id], [], [current.id]]);
+    expect(receipts.map(r => r.methods.includes('wiki.retrieve'))).toEqual([false, false, false, true, false, false]);
+    expect(receipts[5].methods).not.toContain('agent');
+    expect(receipts[5].error).toMatch(/selected document is unavailable/i);
+    const path = testInfo.outputPath('scope-receipts.json');
+    await writeFile(path, JSON.stringify({ driven_by: 'agent', actor: 'playwright', gateway: 'FixtureGateway', receipts }, null, 2));
+    await testInfo.attach('scope-receipts', { path, contentType: 'application/json' });
+  });
+
+  test('reviews an incoming release manual against its previous capture and reports conflicting evidence', async ({ electronApp, page }) => {
+    const sourceId = 'watched:release:manual';
+    const base = { id: 'incoming', title: 'Rollback manual', type: 'source-note', kind: 'file', createdBy: 'agent', status: 'pending',
+      createdAt: '2026-11-26T01:00:00Z', updatedAt: '2026-11-26T01:00:00Z', sourceRefs: [{ id: sourceId, kind: 'file' }], sourceIds: [sourceId], tags: [],
+      metadata: { sourceId, sourceTransition: 'updated', previousDigest: 'v1', sourceDigest: 'v2' }, body: 'Verify the new signing key.' };
+    const previous = { ...base, id: 'older', status: 'promoted', metadata: { sourceId, sourceDigest: 'v1' }, body: 'Use the old signing key.' };
+    await installIpcMocks(electronApp, { gatewayStatus: { state: 'running', port: 18789, pid: 12345, gatewayReady: true },
+      hostApi: { ...readyProviderHostApi,
+        [typed('knowledge', 'status')]: { success: true, status: { vaultExists: true, warnings: [] } },
+        [typed('knowledge', 'listInboxItems', { status: 'pending', limit: 100 })]: { success: true, items: [base] },
+        [typed('knowledge', 'listInboxItems')]: { success: true, items: [previous] },
+        [typed('knowledge', 'listSourceSets')]: { success: true, sourceSets: [] },
+        [typed('knowledge', 'listDrafts')]: { success: true, drafts: [] },
+        [typed('knowledge', 'listProposals')]: { success: true, proposals: [] },
+        [typed('knowledge', 'listReviewBundles')]: { success: true, bundles: [] },
+        [typed('knowledge', 'listGovernanceReceipts')]: { success: true, receipts: [] },
+        [typed('knowledge', 'answerFromSourceSet')]: { success: true, answer: 'The current manuals disagree.', groundingStatus: 'partial', sources: [],
+          conflictSet: [{ key: 'release-key', description: 'The two manuals specify different signing keys.', stances: ['key A', 'key B'] }],
+          rejections: [{ refId: 'old-manual', reason: 'stale', visibleReason: 'The previous version has expired.' }],
+          unknowns: [], suggestedNextActions: [], retrievalDiagnostics: { resultCount: 0, corpus: 'wiki' } },
+      } });
+    await page.reload();
+    await completeSetup(page);
+    await page.evaluate(() => { window.location.hash = '/knowledge'; });
+    const updates = page.getByTestId('knowledge-source-updates');
+    await updates.locator('summary').click();
+    await updates.getByRole('button', { name: /Rollback manual/ }).click();
+    const comparison = page.getByTestId('knowledge-change-detail');
+    await expect(comparison).toContainText(previous.body);
+    await expect(comparison).toContainText(base.body);
+    await page.getByTestId('knowledge-librarian-open').click();
+    await page.getByTestId('knowledge-librarian-question').fill('Which signing key does the current policy require?');
+    await page.getByTestId('knowledge-librarian-ask').click();
+    await expect(page.getByTestId('knowledge-answer-conflict')).toContainText('key A / key B');
+    await expect(page.getByTestId('knowledge-answer-rejection')).toContainText('previous version has expired');
+    await expect(page.getByTestId('knowledge-claim-citation')).toHaveCount(0);
   });
 
   test('enables wiki knowledge from the chat composer scope picker', async ({ electronApp, page }) => {
@@ -1044,7 +1340,7 @@ test.describe('Knowledge Hub MVP', () => {
 
     await page.getByTestId('chat-knowledge-scope-button').click();
     await page.getByTestId('chat-knowledge-scope-wiki').click();
-    await expect(page.getByTestId('chat-knowledge-scope-button')).toContainText('Wiki');
+    await expect(page.getByTestId('chat-knowledge-scope-button')).toContainText('Project knowledge');
 
     await page.getByTestId('chat-composer-input').fill('Use my project notes for this answer');
     await page.getByTestId('chat-composer-send').click();

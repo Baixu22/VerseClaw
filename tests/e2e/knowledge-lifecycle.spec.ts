@@ -63,9 +63,11 @@ for (const operation of LIFECYCLE_OPS) {
     await expect(page.getByTestId('knowledge-page')).toBeVisible();
     await page.getByTestId('knowledge-more-actions').click();
     await page.getByTestId('knowledge-tab-review').click();
+    // The page lifecycle form opens in a side sheet over the review detail.
     await expect(page.getByTestId('knowledge-lifecycle')).toBeVisible();
 
-    await page.getByTestId('knowledge-lifecycle-operation').selectOption(operation);
+    await page.getByTestId('knowledge-lifecycle-operation').click();
+    await page.getByTestId(`knowledge-lifecycle-operation-${operation}`).click();
     await page.getByTestId('knowledge-lifecycle-target').fill('notes/target.md');
     if (operation === 'merge') {
       await page.getByTestId('knowledge-lifecycle-merge-source').fill('notes/source.md');
@@ -79,6 +81,10 @@ for (const operation of LIFECYCLE_OPS) {
     await expect(page.getByTestId('knowledge-lifecycle-expected-revision')).toContainText('1');
     await page.getByTestId('knowledge-review-apply').click();
 
+    // The sheet closed once the proposal existed; the receipt and its history are read in the sheet again.
+    await expect(page.getByTestId('knowledge-lifecycle')).toHaveCount(0);
+    await page.getByTestId('knowledge-detail-more').click();
+    await page.getByTestId('knowledge-lifecycle-open').click();
     await expect(page.getByTestId('knowledge-lifecycle-receipt-json')).toContainText(`"operation": "${operation}"`);
     await expect(page.getByTestId('knowledge-lifecycle-receipt-json')).toContainText('"owner": "memory-wiki"');
     await expect(page.getByTestId('knowledge-lifecycle-compensation')).toBeVisible();

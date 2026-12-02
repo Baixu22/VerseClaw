@@ -8,7 +8,6 @@ import {
   Loader2,
   RefreshCw,
   Save,
-  Sparkles,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -16,14 +15,19 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import type {
   KnowledgeArtifactType,
+  KnowledgeSourceRef,
   KnowledgeSourceSet,
   KnowledgeSourceSetConflict,
   KnowledgeSourceSetSaveReceipt,
-  KnowledgeSourceRef,
 } from '@/lib/host-api';
 import { cn } from '@/lib/utils';
-
-const QUIET_BUTTON_CLASS = 'h-9 rounded-lg border border-border/60 bg-transparent px-3 text-meta font-medium text-foreground/80 shadow-none transition-colors hover:bg-black/5 hover:text-foreground dark:border-white/10 dark:hover:bg-white/5';
+import { DETAIL_GHOST_CLASS, DETAIL_PRIMARY_CLASS } from './components/KnowledgeDetailLayout';
+import {
+  SHEET_FIELD_CLASS,
+  SHEET_ROW_BUTTON_CLASS,
+  SHEET_SECTION_CLASS,
+  SHEET_SECTION_TITLE_CLASS,
+} from './components/knowledge-sheet-styles';
 
 const STUDIO_ARTIFACTS: Array<{ type: KnowledgeArtifactType; labelKey: string }> = [
   { type: 'summary', labelKey: 'studio.summary' },
@@ -87,9 +91,10 @@ export function KnowledgeSourceSetStudio({
     const removedCount = baseIds.filter((id) => !nextSet.has(id)).length;
     const sharedBase = baseIds.filter((id) => nextSet.has(id));
     const sharedNext = nextIds.filter((id) => baseSet.has(id));
-    const reordered = sharedBase.length > 1
-      && sharedBase.length === sharedNext.length
-      && sharedBase.some((id, index) => sharedNext[index] !== id);
+    const reordered =
+      sharedBase.length > 1 &&
+      sharedBase.length === sharedNext.length &&
+      sharedBase.some((id, index) => sharedNext[index] !== id);
     const normalizedTitle = sourceSetTitle.trim() || t('sourceSet.defaultTitle');
     const titleChanged = normalizedTitle !== selectedSourceSet.title;
     if (addedCount === 0 && removedCount === 0 && !reordered && !titleChanged) return null;
@@ -106,41 +111,44 @@ export function KnowledgeSourceSetStudio({
 
   return (
     <>
-      <section className="space-y-3" data-testid="knowledge-source-set-panel">
-        <div className="flex items-center justify-between gap-3">
-          <div>
+      <section className={SHEET_SECTION_CLASS} data-testid="knowledge-source-set-panel">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold">{t('sourceSet.title')}</h3>
+              <h3 className={SHEET_SECTION_TITLE_CLASS}>{t('sourceSet.title')}</h3>
               {selectedSourceSet?.revision ? (
-                <span className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground dark:bg-white/10" data-testid="knowledge-source-set-revision">
+                <span
+                  className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-2xs text-muted-foreground dark:bg-white/10"
+                  data-testid="knowledge-source-set-revision"
+                >
                   {t('sourceSet.revisionLabel', { revision: selectedSourceSet.revision })}
                 </span>
               ) : null}
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">{t('sourceSet.count', { count: currentSourceRefs.length })}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">{t('sourceSet.count', { count: currentSourceRefs.length })}</p>
           </div>
-          <Button type="button" variant="ghost" className="h-8 rounded-md px-2 text-xs" onClick={onClearCurrentSourceSet} disabled={currentSourceRefs.length === 0} data-testid="knowledge-source-set-clear">
+          <Button type="button" variant="ghost" size="sm" className={cn(DETAIL_GHOST_CLASS, '-mr-2')} onClick={onClearCurrentSourceSet} disabled={currentSourceRefs.length === 0} data-testid="knowledge-source-set-clear">
             {t('sourceSet.clear')}
           </Button>
         </div>
-        <Input value={sourceSetTitle} onChange={(event) => onSourceSetTitleChange(event.target.value)} placeholder={t('sourceSet.titlePlaceholder')} className="h-9 bg-surface-input text-sm shadow-none" data-testid="knowledge-source-set-title" />
+        <Input value={sourceSetTitle} onChange={(event) => onSourceSetTitleChange(event.target.value)} placeholder={t('sourceSet.titlePlaceholder')} aria-label={t('sourceSet.titlePlaceholder')} className={SHEET_FIELD_CLASS} data-testid="knowledge-source-set-title" />
         {currentSourceRefs.length === 0 ? (
-          <p className="rounded-lg border border-dashed border-black/10 p-3 text-xs leading-5 text-muted-foreground dark:border-white/10">{t('sourceSet.empty')}</p>
+          <p className="text-xs leading-5 text-muted-foreground">{t('sourceSet.empty')}</p>
         ) : (
-          <div className="space-y-1.5">
+          <ul className="divide-y divide-[var(--color-border)]">
             {currentSourceRefs.map((ref, index) => (
-              <div key={ref.id} className="flex items-center justify-between gap-2 rounded-md bg-black/5 px-2.5 py-2 text-xs dark:bg-white/10" data-testid="knowledge-source-set-ref">
+              <li key={ref.id} className="flex min-w-0 items-center justify-between gap-2 py-2 first:pt-0.5" data-testid="knowledge-source-set-ref">
                 <div className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{ref.label || ref.id}</span>
-                  <span className="block truncate font-mono text-[10px] text-muted-foreground">{ref.path || ref.id}</span>
+                  <span className="block truncate text-meta text-foreground">{ref.label || ref.id}</span>
+                  <span className="block truncate font-mono text-2xs text-muted-foreground">{ref.path || ref.id}</span>
                 </div>
-                {(onMoveSourceRef || onRemoveSourceRef) ? (
+                {onMoveSourceRef || onRemoveSourceRef ? (
                   <div className="flex shrink-0 items-center gap-0.5">
                     {onMoveSourceRef ? (
                       <>
                         <button
                           type="button"
-                          className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground disabled:opacity-35 dark:hover:bg-white/10"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground disabled:opacity-35 dark:hover:bg-white/10"
                           onClick={() => onMoveSourceRef(index, -1)}
                           disabled={busy || index === 0}
                           title={t('sourceSet.moveUp')}
@@ -151,7 +159,7 @@ export function KnowledgeSourceSetStudio({
                         </button>
                         <button
                           type="button"
-                          className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground disabled:opacity-35 dark:hover:bg-white/10"
+                          className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground disabled:opacity-35 dark:hover:bg-white/10"
                           onClick={() => onMoveSourceRef(index, 1)}
                           disabled={busy || index === currentSourceRefs.length - 1}
                           title={t('sourceSet.moveDown')}
@@ -165,7 +173,7 @@ export function KnowledgeSourceSetStudio({
                     {onRemoveSourceRef ? (
                       <button
                         type="button"
-                        className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/10 hover:text-foreground disabled:opacity-35 dark:hover:bg-white/10"
+                        className="inline-flex h-6 w-6 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground disabled:opacity-35 dark:hover:bg-white/10"
                         onClick={() => onRemoveSourceRef(ref.id)}
                         disabled={busy}
                         title={t('sourceSet.removeRef')}
@@ -177,41 +185,43 @@ export function KnowledgeSourceSetStudio({
                     ) : null}
                   </div>
                 ) : null}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
         {pendingPreview ? (
-          <div className="rounded-md border border-border/60 bg-black/[0.02] px-2.5 py-2 text-[11px] dark:border-white/10 dark:bg-white/[0.03]" data-testid="knowledge-source-set-preview">
-            <span className="block font-medium text-foreground/85">{t('sourceSet.previewHeading')}</span>
+          <div className="rounded-[var(--radius-md)] border border-border/60 bg-surface-input px-2.5 py-2 text-xs" data-testid="knowledge-source-set-preview">
+            <span className="block font-[450] text-foreground/85">{t('sourceSet.previewHeading')}</span>
             <div className="mt-1 flex flex-wrap gap-2 text-muted-foreground">
-              {pendingPreview.addedCount > 0 ? <span className="text-emerald-700 dark:text-emerald-400">{t('sourceSet.previewAdded', { count: pendingPreview.addedCount })}</span> : null}
-              {pendingPreview.removedCount > 0 ? <span className="text-amber-700 dark:text-amber-400">{t('sourceSet.previewRemoved', { count: pendingPreview.removedCount })}</span> : null}
+              {pendingPreview.addedCount > 0 ? <span className="text-green-700 dark:text-green-400">{t('sourceSet.previewAdded', { count: pendingPreview.addedCount })}</span> : null}
+              {pendingPreview.removedCount > 0 ? <span className="text-yellow-700 dark:text-yellow-400">{t('sourceSet.previewRemoved', { count: pendingPreview.removedCount })}</span> : null}
               {pendingPreview.reordered ? <span>{t('sourceSet.previewReordered')}</span> : null}
               {pendingPreview.titleChanged ? <span>{t('sourceSet.previewTitleChanged')}</span> : null}
             </div>
           </div>
         ) : null}
-        <Button type="button" variant="outline" className={cn(QUIET_BUTTON_CLASS, 'w-full')} onClick={onSaveCurrentSourceSet} disabled={busy || currentSourceRefs.length === 0} data-testid="knowledge-source-set-save">
-          {running === 'sourceSetSave' ? <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Save className="mr-2 h-3.5 w-3.5" />}
-          {t('sourceSet.save')}
-        </Button>
+        <div>
+          <Button type="button" className={cn(DETAIL_PRIMARY_CLASS, 'gap-1.5')} onClick={onSaveCurrentSourceSet} disabled={busy || currentSourceRefs.length === 0} data-testid="knowledge-source-set-save">
+            {running === 'sourceSetSave' ? <Loader2 className="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <Save className="h-3.5 w-3.5" />}
+            {t('sourceSet.save')}
+          </Button>
+        </div>
         {lastReceipt && receiptLabel ? (
-          <div className="flex items-start gap-2 rounded-md border border-emerald-700/25 bg-emerald-700/5 px-2.5 py-2 text-[11px] dark:border-emerald-400/25 dark:bg-emerald-400/10" data-testid="knowledge-source-set-receipt">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-700 dark:text-emerald-400" />
+          <div className="flex items-start gap-2 rounded-[var(--radius-md)] border border-green-500/20 bg-green-500/10 px-2.5 py-2 text-xs" data-testid="knowledge-source-set-receipt">
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-green-700 dark:text-green-400" />
             <div className="min-w-0 flex-1 space-y-0.5">
-              <span className="block font-medium text-emerald-700 dark:text-emerald-400">{receiptLabel}</span>
-              <span className="block truncate font-mono text-[10px] text-muted-foreground">
+              <span className="block font-[450] text-green-700 dark:text-green-400">{receiptLabel}</span>
+              <span className="block truncate font-mono text-2xs text-muted-foreground">
                 {t('sourceSet.receiptDigest', { digest: lastReceipt.contentDigest.replace(/^sha256:/u, '').slice(0, 12) })}
               </span>
             </div>
           </div>
         ) : null}
         {saveConflict ? (
-          <div className="space-y-2 rounded-md border border-amber-700/35 bg-amber-700/5 p-2.5 text-xs dark:border-amber-400/35 dark:bg-amber-400/10" data-testid="knowledge-source-set-conflict">
+          <div className="space-y-2 rounded-[var(--radius-md)] border border-yellow-500/20 bg-yellow-500/10 p-2.5 text-xs" data-testid="knowledge-source-set-conflict">
             <div className="flex items-start gap-2">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-700 dark:text-amber-400" />
-              <span className="font-medium text-amber-700 dark:text-amber-400">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-yellow-700 dark:text-yellow-400" />
+              <span className="font-[450] text-yellow-700 dark:text-yellow-400">
                 {saveConflict.kind === 'revision_conflict'
                   ? t('sourceSet.conflictRevisionTitle', {
                       expected: saveConflict.expectedRevision ?? '?',
@@ -221,7 +231,7 @@ export function KnowledgeSourceSetStudio({
               </span>
             </div>
             {saveConflict.diff ? (
-              <div className="space-y-1 text-[11px] text-foreground/85" data-testid="knowledge-source-set-conflict-diff">
+              <div className="space-y-1 text-xs text-foreground/85" data-testid="knowledge-source-set-conflict-diff">
                 {saveConflict.diff.added.length > 0 ? (
                   <p>{t('sourceSet.conflictAdded', { items: saveConflict.diff.added.map((ref) => ref.label || ref.id).join(', ') })}</p>
                 ) : null}
@@ -245,12 +255,12 @@ export function KnowledgeSourceSetStudio({
             {saveConflict.kind === 'revision_conflict' && saveConflict.currentRevision ? (
               <div className="flex flex-wrap gap-1.5">
                 {onAdoptConflictSourceSet ? (
-                  <Button type="button" variant="outline" className="h-7 rounded-md px-2 text-[11px] shadow-none" onClick={onAdoptConflictSourceSet} disabled={busy} data-testid="knowledge-source-set-conflict-adopt">
+                  <Button type="button" variant="outline" className="h-7 rounded-[var(--radius-sm)] px-2 text-2xs shadow-none" onClick={onAdoptConflictSourceSet} disabled={busy} data-testid="knowledge-source-set-conflict-adopt">
                     {t('sourceSet.conflictAdopt', { current: saveConflict.currentRevision })}
                   </Button>
                 ) : null}
                 {onResubmitConflictSourceSet ? (
-                  <Button type="button" variant="outline" className="h-7 rounded-md px-2 text-[11px] shadow-none" onClick={onResubmitConflictSourceSet} disabled={busy} data-testid="knowledge-source-set-conflict-resubmit">
+                  <Button type="button" variant="outline" className="h-7 rounded-[var(--radius-sm)] px-2 text-2xs shadow-none" onClick={onResubmitConflictSourceSet} disabled={busy} data-testid="knowledge-source-set-conflict-resubmit">
                     <RefreshCw className="mr-1 h-3 w-3" />
                     {t('sourceSet.conflictResubmit', { current: saveConflict.currentRevision })}
                   </Button>
@@ -259,42 +269,48 @@ export function KnowledgeSourceSetStudio({
             ) : null}
           </div>
         ) : null}
-        <div className="flex items-center justify-between gap-3">
-          <button type="button" className="inline-flex items-center gap-2 rounded-md px-2 py-1 text-xs font-medium transition-colors hover:bg-black/5 dark:hover:bg-white/5" onClick={() => onSemanticEnabledChange(!semanticEnabled)} aria-pressed={semanticEnabled} data-testid="knowledge-source-set-semantic-toggle">
-            <span className={cn('flex h-4 w-7 items-center rounded-full border transition-colors', semanticEnabled ? 'border-primary/40 bg-primary/20' : 'border-border/60 bg-black/5 dark:bg-white/10')}>
-              <span className={cn('ml-0.5 h-3 w-3 rounded-full bg-background shadow-sm transition-transform', semanticEnabled && 'translate-x-3')} />
-            </span>
-            {t('sourceSet.semanticToggle')}
-          </button>
-        </div>
-        <p className="text-[11px] leading-4 text-muted-foreground">{t('sourceSet.answerBoundary')}</p>
+        <button
+          type="button"
+          className="inline-flex w-fit items-center gap-2.5 rounded-[var(--radius-sm)] py-1 text-meta text-foreground/85 transition-colors duration-150 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+          onClick={() => onSemanticEnabledChange(!semanticEnabled)}
+          aria-pressed={semanticEnabled}
+          data-testid="knowledge-source-set-semantic-toggle"
+        >
+          <span aria-hidden="true" className={cn('flex h-4 w-7 shrink-0 items-center rounded-full transition-colors duration-150 motion-reduce:transition-none', semanticEnabled ? 'bg-foreground' : 'bg-foreground/[0.14]')}>
+            <span className={cn('ml-0.5 h-3 w-3 rounded-full bg-background shadow-sm', semanticEnabled && 'translate-x-3')} />
+          </span>
+          {t('sourceSet.semanticToggle')}
+        </button>
+        <p className="text-xs leading-5 text-muted-foreground">{t('sourceSet.answerBoundary')}</p>
       </section>
 
       {sourceSets.length > 0 ? (
-        <section className="space-y-2 border-t border-border/60 pt-4">
-          <h3 className="text-sm font-semibold">{t('sourceSet.savedSets')}</h3>
-          <div className="grid gap-1.5">
+        <section className={SHEET_SECTION_CLASS}>
+          <h3 className={SHEET_SECTION_TITLE_CLASS}>{t('sourceSet.savedSets')}</h3>
+          <ul className="-mx-2 grid">
             {sourceSets.map((sourceSet) => (
-              <button key={sourceSet.id} type="button" className="flex w-full items-center justify-between gap-3 rounded-md border border-border/60 px-3 py-2 text-left text-xs transition-colors hover:bg-black/5 dark:hover:bg-white/5" onClick={() => onSelectSourceSet(sourceSet)} data-testid="knowledge-source-set-saved">
-                <span className="min-w-0 flex-1 truncate font-medium">{sourceSet.title}</span>
-                <span className="flex shrink-0 items-center gap-1.5 tabular-nums text-muted-foreground">
-                  {sourceSet.revision ? <span className="font-mono text-[10px]">{t('sourceSet.revisionLabel', { revision: sourceSet.revision })}</span> : null}
-                  <span>{sourceSet.sourceRefs.length}</span>
-                </span>
-              </button>
+              <li key={sourceSet.id}>
+                <button type="button" className={cn(SHEET_ROW_BUTTON_CLASS, 'h-8 text-meta')} onClick={() => onSelectSourceSet(sourceSet)} data-testid="knowledge-source-set-saved">
+                  <span className="min-w-0 flex-1 truncate text-foreground/85">{sourceSet.title}</span>
+                  <span className="flex shrink-0 items-center gap-1.5 text-xs tabular-nums text-muted-foreground">
+                    {sourceSet.revision ? <span className="font-mono text-2xs">{t('sourceSet.revisionLabel', { revision: sourceSet.revision })}</span> : null}
+                    <span>{sourceSet.sourceRefs.length}</span>
+                  </span>
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
 
-      <section className="space-y-3 border-t border-border/60 pt-4" data-testid="knowledge-studio-actions">
-        <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-muted-foreground" /><h3 className="text-sm font-semibold">{t('studio.title')}</h3></div>
-        <div className="grid grid-cols-2 gap-2">
+      <section className={SHEET_SECTION_CLASS} data-testid="knowledge-studio-actions">
+        <h3 className={SHEET_SECTION_TITLE_CLASS}>{t('studio.title')}</h3>
+        <div className="-mx-2 grid grid-cols-2 gap-0.5">
           {STUDIO_ARTIFACTS.map((artifact) => {
             const label = t(artifact.labelKey);
             return (
-              <Button key={artifact.type} type="button" variant="outline" className="h-9 rounded-md px-2 text-xs shadow-none" onClick={() => onCreateArtifact(artifact.type, label)} disabled={busy || currentSourceRefs.length === 0} data-testid={`knowledge-studio-artifact-${artifact.type}`}>
-                {running === `studio:${artifact.type}` ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin motion-reduce:animate-none" /> : <FileText className="mr-1.5 h-3.5 w-3.5" />}
+              <Button key={artifact.type} type="button" variant="ghost" className="h-8 min-w-0 justify-start gap-2 px-2 font-[450] text-foreground/85 hover:text-foreground" onClick={() => onCreateArtifact(artifact.type, label)} disabled={busy || currentSourceRefs.length === 0} data-testid={`knowledge-studio-artifact-${artifact.type}`}>
+                {running === `studio:${artifact.type}` ? <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin motion-reduce:animate-none" /> : <FileText className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />}
                 <span className="truncate">{label}</span>
               </Button>
             );

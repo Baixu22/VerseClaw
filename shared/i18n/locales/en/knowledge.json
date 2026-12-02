@@ -48,23 +48,66 @@
     "retrievalPath": "Retrieval",
     "retrievalPlan": "Retrieval plan",
     "retrievalReceipt": "Retrieval receipt",
-    "receiptStatus": { "recorded": "recorded", "unavailable": "unavailable" },
+    "receiptStatus": {
+      "recorded": "recorded",
+      "unavailable": "unavailable"
+    },
     "generations": "Index generations ({{count}})",
-    "retrievalStatus": { "complete": "complete", "partial": "partial", "cancelled": "cancelled", "disabled": "disabled", "unavailable": "unavailable", "unknown": "unknown" },
-    "routes": { "retrieve": "Wiki hybrid retrieval", "search": "Source search" },
-    "profiles": { "local": "local", "quality": "quality", "research": "research", "hybrid": "hybrid", "lexical": "lexical", "exact": "exact", "none": "none" },
+    "retrievalStatus": {
+      "complete": "complete",
+      "partial": "partial",
+      "cancelled": "cancelled",
+      "disabled": "disabled",
+      "unavailable": "unavailable",
+      "unknown": "unknown"
+    },
+    "routes": {
+      "retrieve": "Wiki hybrid retrieval",
+      "search": "Source search"
+    },
+    "profiles": {
+      "local": "local",
+      "quality": "quality",
+      "research": "research",
+      "hybrid": "hybrid",
+      "lexical": "lexical",
+      "exact": "exact",
+      "none": "none"
+    },
     "lanes": "Retrieval lanes",
-    "laneNames": { "exact": "exact", "lexical": "lexical", "dense": "dense" },
-    "laneStatus": { "available": "available", "unavailable": "unavailable", "cancelled": "cancelled" },
+    "laneNames": {
+      "exact": "exact",
+      "lexical": "lexical",
+      "dense": "dense"
+    },
+    "laneStatus": {
+      "available": "available",
+      "unavailable": "unavailable",
+      "cancelled": "cancelled"
+    },
     "fallbacks": "Fallbacks",
     "gapsBefore": "Evidence gaps before this query",
     "supportVerdicts": "Support verdicts",
-    "verdicts": { "supported": "supported", "unsupported": "unsupported", "uncertain": "uncertain" },
+    "verdicts": {
+      "supported": "supported",
+      "unsupported": "unsupported",
+      "uncertain": "uncertain"
+    },
     "dcsManifests": "DCS manifest turns",
     "dcsRetained": "DCS retained sources",
     "stepStop": "Step stop",
-    "origins": { "request": "request", "decomposed-question": "decomposed question", "planner": "planner", "source-link": "source link", "unknown": "legacy step" },
-    "stepStatus": { "complete": "complete", "partial": "partial", "cancelled": "cancelled" },
+    "origins": {
+      "request": "request",
+      "decomposed-question": "decomposed question",
+      "planner": "planner",
+      "source-link": "source link",
+      "unknown": "legacy step"
+    },
+    "stepStatus": {
+      "complete": "complete",
+      "partial": "partial",
+      "cancelled": "cancelled"
+    },
     "status": {
       "running": "Researching",
       "complete": "Research complete",
@@ -132,7 +175,8 @@
     "runtime": "Runtime Lessons",
     "review": "Review",
     "governance": "Governance",
-    "reviewQueue": "Review Queue"
+    "reviewQueue": "Review Queue",
+    "breadcrumb": "Breadcrumb"
   },
   "actions": {
     "more": "More actions",
@@ -271,6 +315,35 @@
       "edit": "Edit",
       "preview": "Preview",
       "split": "Split"
+    },
+    "editorMode": "Editor mode",
+    "addTag": "Add tag",
+    "removeTag": "Remove tag {{tag}}",
+    "showSidebar": "Show documents",
+    "hideSidebar": "Hide documents",
+    "sourceMode": "Markdown source view",
+    "sourceModeShort": "Source",
+    "outline": "On this page",
+    "livePlaceholder": "Start writing, or type / to insert a block…",
+    "selectionActions": "Selection actions",
+    "askSelection": "Ask assistant",
+    "editSection": "Edit block",
+    "format": {
+      "bold": "Bold",
+      "italic": "Italic",
+      "code": "Inline code",
+      "link": "Insert link"
+    },
+    "slash": {
+      "label": "Insert block",
+      "h2": "Heading 2",
+      "h3": "Heading 3",
+      "bullet": "Bulleted list",
+      "task": "Task list",
+      "code": "Code block",
+      "quote": "Quote",
+      "table": "Table",
+      "divider": "Divider"
     }
   },
   "utility": {
@@ -562,7 +635,12 @@
         "observe": "Observe",
         "reject-low-value": "Low value"
       }
-    }
+    },
+    "originLabel": "Captured from",
+    "recommendationLabel": "Recommendation",
+    "evidenceLabel": "Evidence",
+    "sensitivityTitle": "Sensitivity",
+    "tokenCostLabel": "Token cost"
   },
   "provenance": {
     "references": "{{count}} reference",
@@ -596,7 +674,8 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "applied": "Applied"
-    }
+    },
+    "newDraft": "New draft"
   },
   "review": {
     "title": "Review / Diff",
@@ -611,7 +690,7 @@
       "queue": "Steward Queue",
       "queueEmpty": "No drafts awaiting steward review.",
       "variant": "Variant",
-      "classifiedAs": "Classified as {type}",
+      "classifiedAs": "Classified as {{type}}",
       "warnings": "Warnings",
       "notes": "Notes",
       "noReview": "No steward review for this draft yet.",
@@ -624,9 +703,25 @@
       "heuristic": "Heuristic",
       "semantic": "Semantic",
       "defaultRole": "Default role",
-      "close": "Close"
+      "close": "Close",
+      "configureDescription": "Choose the Steward variant that reviews drafts by default.",
+      "currentDefault": "Active",
+      "setDefault": "Set as default",
+      "registryEmpty": "No Steward variants are available."
     },
-    "prepareProposal": "Prepare proposal"
+    "prepareProposal": "Prepare proposal",
+    "lifecycleOpen": "Page lifecycle…",
+    "emptyTitle": "Nothing selected",
+    "emptyHint": "Choose an item in the Review Queue, or start a page lifecycle proposal.",
+    "proposalLabel": "Proposal",
+    "targetsLabel": "Target pages",
+    "proposalStatus": {
+      "none": "No proposal yet",
+      "proposed": "Proposal awaiting approval",
+      "approved": "Proposal approved",
+      "rejected": "Proposal rejected",
+      "applied": "Proposal applied"
+    }
   },
   "runtime": {
     "title": "Runtime Lessons",
@@ -738,7 +833,11 @@
       "operationalOutcomes": "Operational outcomes",
       "taskGrades": "Independent task grades",
       "unknownOperationalOutcomes": "Unknown operational outcomes"
-    }
+    },
+    "summary": "{{trajectories}} trajectories · {{undistilled}} undistilled · {{principles}} principles",
+    "advanced": "Advanced tools",
+    "advancedHint": "Retrieve, capture, batch distillation, shadow evaluation",
+    "attributionLabel": "Attribution"
   },
   "governance": {
     "title": "Governance",
@@ -913,7 +1012,15 @@
         "receipt-result": "Apply receipt is returned",
         "audit-event": "Governance audit event is written"
       }
-    }
+    },
+    "description": "Health signals for this knowledge base and the issues the last check found.",
+    "summaryHints": {
+      "contradictions": "Claims that disagree across pages.",
+      "stale": "Pages that may be out of date.",
+      "dangling": "Pages that no other page links to."
+    },
+    "affectedPages": "{{count}} page(s)",
+    "dismissIssue": "Dismiss"
   },
   "dialogs": {
     "pickFiles": "Import knowledge files",
@@ -1008,10 +1115,97 @@
       "applied": "Applied",
       "promoted": "Promoted",
       "dismissed": "Dismissed"
-    }
+    },
+    "description": "Inbox candidates, drafts and change proposals waiting for your decision.",
+    "kinds": {
+      "inbox": "Inbox item",
+      "draft": "Draft",
+      "proposal": "Proposal"
+    },
+    "navigation": "Queue navigation",
+    "previous": "Previous item",
+    "next": "Next item"
   },
   "libraryFlow": {
     "workspaceChanged": "Open the source set from the current workspace.",
-    "archive": "Earlier chats (read-only)"
+    "archive": "Earlier chats (read-only)",
+    "partialSearch": "Some retrieval results are unavailable.",
+    "conflict": "Sources disagree",
+    "sets": "Source sets",
+    "manage": "Manage",
+    "select": "Choose a source set",
+    "currentVersion": "Checked on read",
+    "ask": "Ask a source set",
+    "changes": "Source changes awaiting review",
+    "before": "Previous capture",
+    "after": "Incoming version",
+    "snapshotMissing": "Previous capture unavailable",
+    "loading": "Loading…",
+    "related": "Related knowledge drafts",
+    "advanced": "More sources and retrieval options",
+    "noSets": "No saved source sets",
+    "testSearch": "Test a question against this library",
+    "revise": "Suggest a correction",
+    "revisionTitle": "Correction to {{title}}",
+    "revisionBody": "What should change in this passage?",
+    "submit": "Send draft for review",
+    "transition": {
+      "created": "New source",
+      "updated": "Updated",
+      "withdrawn": "Withdrawn",
+      "access-lost": "Access lost"
+    },
+    "filterPlaceholder": "Filter, Enter to search all",
+    "searchAll": "Search all knowledge",
+    "searchAllFor": "Search all knowledge for “{{query}}”",
+    "backToDocuments": "Back to documents",
+    "noMatches": "Nothing in this list matches.",
+    "emptySet": "This knowledge base has no documents yet."
+  },
+  "hub": {
+    "headlinePrefix": "Build AI-Native",
+    "headlineHighlight": "Knowledge Bases",
+    "headlineSub": "Ready for AI agents on demand",
+    "searchPlaceholder": "Search knowledge bases",
+    "scope": {
+      "mine": "Created by me",
+      "workspace": "Current workspace",
+      "all": "All knowledge bases"
+    },
+    "typeAll": "All",
+    "typeFilter": {
+      "all": "All",
+      "collections": "Collections",
+      "vault": "Local vault",
+      "linked": "Workspace linked"
+    },
+    "viewMode": "View mode",
+    "gridView": "Grid view",
+    "listView": "List view",
+    "create": "Create knowledge base",
+    "createDescription": "Create a structured knowledge collection for AI agents to retrieve and cite on demand.",
+    "nameLabel": "Knowledge base name",
+    "namePlaceholder": "Enter knowledge base name",
+    "workspaceLabel": "Linked workspace",
+    "noWorkspace": "Not linked",
+    "linkWorkspace": "Link workspace",
+    "unlinkWorkspace": "Unlink workspace",
+    "itemCount": "{{count}} items",
+    "updatedAt": "Updated {{date}}",
+    "uninitialized": "Not initialized",
+    "open": "Open knowledge base",
+    "askBot": "Ask Knowledge Bot",
+    "delete": "Delete knowledge base",
+    "deleted": "Knowledge base deleted",
+    "workspaceLinked": "Workspace link updated",
+    "backToCatalog": "All knowledge bases",
+    "localVaultTitle": "Project Knowledge Vault",
+    "openWorkspace": "Open document workspace",
+    "searchResults": "Matching entries",
+    "clearSearch": "Clear filter",
+    "emptyFiltered": "No knowledge bases match the current filter."
+  },
+  "detail": {
+    "updated": "Updated"
   }
 }

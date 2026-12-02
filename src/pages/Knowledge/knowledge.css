@@ -1,47 +1,157 @@
-/*
- * Knowledge workbench motion.
- *
- * One shared spring, one short travel: switching workbench tabs lifts the new
- * panel in from 6px, and pressable rows dip 0.6% instead of jumping. Both honour
- * prefers-reduced-motion, and the easing token is shared with the rest of the app
- * (`--ease-spring`, matching MOTION_SPRING in src/components/ui/motion.ts).
- */
+.knowledge-library--with-rail {
+  grid-template-columns: clamp(14.5rem, 23.5%, 17rem) minmax(0, 1fr);
+}
 
-.knowledge-reading-pane {
-  padding: 44px clamp(16px, 4%, 48px) 104px;
+.knowledge-library--immersive {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.knowledge-vault {
+  border-inline-end: 1px solid var(--color-border);
+}
+
+/* Single-canvas document pane: centered 68ch column with balanced margin tracks
+   so the paper stays centered even when the right outline rail is visible. */
+.knowledge-doc-pane {
+  padding: 28px clamp(20px, 4.5%, 48px) 96px;
   scrollbar-gutter: stable;
 }
 
-.knowledge-reading-pane-split {
-  padding-inline: 8px;
+.knowledge-studio-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100%;
+  align-items: stretch;
 }
 
-.knowledge-governance,
-.knowledge-review-detail,
-.knowledge-review-detail-back {
+.knowledge-doc-column {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 68ch);
+  min-height: 100%;
+  margin-inline: auto;
+  font-size: 15px;
+}
+
+.knowledge-doc-outline {
+  position: sticky;
+  top: 8px;
+  align-self: start;
+  flex-direction: column;
+  max-width: 12.5rem;
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--color-border);
+}
+
+@media (min-width: 1180px) {
+  .knowledge-studio-stage--with-outline {
+    grid-template-columns: minmax(2rem, 1fr) minmax(0, 68ch) minmax(12.5rem, 1fr);
+    column-gap: 32px;
+  }
+
+  .knowledge-studio-stage--with-outline .knowledge-doc-column {
+    grid-column: 2;
+    width: 100%;
+  }
+
+  .knowledge-studio-stage--with-outline .knowledge-doc-outline {
+    display: flex;
+    grid-column: 3;
+  }
+}
+
+.knowledge-governance {
   width: min(100%, 72rem);
   margin-inline: auto;
 }
 
-.knowledge-review-detail-back {
-  display: flex;
-  justify-content: flex-start;
+.knowledge-scroll {
+  scrollbar-gutter: stable;
 }
 
-.knowledge-reading-pane::-webkit-scrollbar {
+.knowledge-scroll::-webkit-scrollbar,
+.knowledge-doc-pane::-webkit-scrollbar {
   width: 12px;
   height: 12px;
 }
 
-.knowledge-reading-pane::-webkit-scrollbar-track {
+.knowledge-scroll::-webkit-scrollbar-track,
+.knowledge-doc-pane::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.knowledge-reading-pane::-webkit-scrollbar-thumb {
+.knowledge-scroll::-webkit-scrollbar-thumb,
+.knowledge-doc-pane::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: var(--radius-full);
   background: color-mix(in oklab, var(--color-text-foreground) 16%, transparent);
   background-clip: padding-box;
+}
+
+.knowledge-surface-card {
+  border-radius: var(--radius-lg);
+  background: var(--color-background-elevated-secondary);
+  box-shadow: var(--shadow-hairline);
+}
+
+.knowledge-hub-card {
+  border-radius: var(--radius-lg);
+  background: var(--color-background-elevated-secondary);
+  box-shadow: 0 0 0 1px var(--color-border);
+  transition:
+    background-color var(--motion-fast) var(--ease-ui-out),
+    box-shadow var(--motion-fast) var(--ease-ui-out);
+}
+
+.knowledge-hub-card:hover,
+.knowledge-hub-card:focus-within {
+  background: var(--color-background-button-secondary);
+  box-shadow: 0 0 0 1px var(--color-border-heavy);
+}
+
+/* Static management-page surface: same material and ring as .knowledge-hub-card, no hover change. */
+.knowledge-surface {
+  border-radius: var(--radius-lg);
+  background: var(--color-background-elevated-secondary);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+
+.knowledge-hub-create-card {
+  border-radius: var(--radius-lg);
+  border: 1px dashed color-mix(in oklab, var(--color-text-foreground) 18%, transparent);
+  background: transparent;
+  transition:
+    background-color var(--motion-fast) var(--ease-ui-out),
+    border-color var(--motion-fast) var(--ease-ui-out),
+    color var(--motion-fast) var(--ease-ui-out);
+}
+
+.knowledge-hub-create-card:hover,
+.knowledge-hub-create-card:focus-visible {
+  border-color: color-mix(in oklab, var(--color-text-foreground) 32%, transparent);
+  background: color-mix(in oklab, var(--color-text-foreground) 2.5%, transparent);
+}
+
+.knowledge-hub-icon-well {
+  border-radius: var(--radius-md);
+  background: var(--color-background-surface-under);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.knowledge-hub-brand-badge {
+  background: color-mix(in oklab, var(--color-border-focus) 14%, transparent);
+  color: var(--color-border-focus);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-border-focus) 26%, transparent);
+}
+
+.knowledge-hub-illustration {
+  --kb-illus-book-bg: color-mix(in oklab, var(--color-text-foreground) 6%, var(--color-background-surface-under));
+  --kb-illus-book-stroke: color-mix(in oklab, var(--color-text-foreground) 14%, transparent);
+  --kb-illus-line: color-mix(in oklab, var(--color-text-foreground) 22%, transparent);
+  --kb-illus-line-muted: color-mix(in oklab, var(--color-text-foreground) 12%, transparent);
+  --kb-illus-seal-bg: color-mix(in oklab, var(--color-text-foreground) 5%, var(--color-background-surface-under));
+  --kb-illus-accent-bg: color-mix(in oklab, var(--color-border-focus) 18%, var(--color-background-surface-under));
+  --kb-illus-accent-fg: var(--color-border-focus);
 }
 
 .knowledge-prose {
@@ -113,6 +223,12 @@
   font-size: 0.86em;
 }
 
+/* In the editor column, code shares the 5% foreground tint of the Knowledge controls, so a document adds no surface colour. */
+.knowledge-doc-column .knowledge-prose :not(pre) > code,
+.knowledge-doc-column .knowledge-prose pre {
+  background: hsl(var(--foreground) / 0.05);
+}
+
 .knowledge-prose pre {
   margin: 16px 0 20px;
   overflow: auto;
@@ -157,30 +273,48 @@
   font-weight: 500;
 }
 
+.knowledge-live-block > :first-child {
+  margin-top: 2px;
+}
+
+.knowledge-live-block > :last-child {
+  margin-bottom: 6px;
+}
+
+.knowledge-code-block > pre {
+  margin-top: 8px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 660px) {
+  .knowledge-library--with-rail {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 34%) minmax(0, 1fr);
+  }
+
+  .knowledge-vault {
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--color-border);
+  }
+}
+
 .knowledge-enter {
-  animation: knowledge-enter 320ms var(--ease-spring) both;
+  animation: knowledge-enter var(--motion-surface) var(--ease-ui-out) both;
 }
 
 @keyframes knowledge-enter {
   from {
     opacity: 0;
-    transform: translateY(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
 .knowledge-press {
   transition:
-    background-color 160ms ease-out,
-    border-color 160ms ease-out,
-    transform 260ms var(--ease-spring);
-}
-
-.knowledge-press:active {
-  transform: scale(0.994);
+    background-color var(--motion-fast) ease-out,
+    color var(--motion-fast) ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -188,11 +322,10 @@
     animation: none;
   }
 
-  .knowledge-press {
+  .knowledge-press,
+  .knowledge-hub-card,
+  .knowledge-hub-create-card {
     transition: none;
   }
 
-  .knowledge-press:active {
-    transform: none;
-  }
 }

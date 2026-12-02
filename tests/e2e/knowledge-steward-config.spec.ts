@@ -222,7 +222,8 @@ test.describe('Knowledge steward config (Area 5 §3.5)', () => {
     // Clicking the queue item selects that draft.
     await page.getByTestId('knowledge-steward-queue').getByRole('button', { name: /Steward-reviewed decision/ }).click();
 
-    // Configure Steward button opens the modal.
+    // Configure Steward sits in the detail's "⋯" menu and opens the modal.
+    await page.getByTestId('knowledge-detail-more').click();
     await page.getByTestId('knowledge-steward-configure').click();
     await expect(page.getByTestId('knowledge-steward-config-modal')).toBeVisible();
 

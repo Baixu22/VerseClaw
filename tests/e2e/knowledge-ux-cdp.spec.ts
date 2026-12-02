@@ -237,12 +237,28 @@ test.describe('Knowledge Hub UX', () => {
   });
 
   test('workspace-first Library opens without dashboard clutter', async ({ page }) => {
-    await expect(page.getByTestId('knowledge-library')).toBeVisible();
-    await expect(page.getByTestId('knowledge-markdown-workspace')).toBeVisible();
+    await expect(page.getByTestId('knowledge-hub-catalog')).toBeVisible();
+    await expect(page.getByTestId('knowledge-librarian-open')).toBeVisible();
     await expect(page.getByTestId('knowledge-assistant-overview')).toHaveCount(0);
     await expect(page.getByTestId('knowledge-metrics')).toHaveCount(0);
     await expect(page.getByTestId('knowledge-librarian-panel')).toHaveCount(0);
     await expect(page.getByTestId('knowledge-librarian-fab')).toHaveCount(0);
+
+    await page.getByTestId('knowledge-hub-create-open').click();
+    const createForm = page.getByTestId('knowledge-hub-create-form');
+    await expect(createForm.locator('select')).toHaveCount(0);
+    await page.getByTestId('knowledge-hub-workspace-select').click();
+    await expect(page.getByTestId('knowledge-hub-workspace-option-none')).toBeVisible();
+    await page.getByTestId('knowledge-hub-workspace-option-none').click();
+    await page.getByTestId('knowledge-hub-create-cancel').click();
+
+    await page.getByTestId('knowledge-hub-vault-open').click();
+    await expect(page.getByTestId('knowledge-library')).toBeVisible();
+    await expect(page.getByTestId('knowledge-markdown-workspace')).toBeVisible();
+    const preview = page.getByTestId('knowledge-markdown-preview');
+    await expect(preview).toBeVisible();
+    await expect(page.getByTestId('knowledge-editor-title')).toBeVisible();
+    await expect(page.getByTestId('knowledge-editor-mode-split')).toHaveCount(0);
 
     await page.getByTestId('knowledge-status-trigger').click();
     await expect(page.getByTestId('knowledge-utility-sheet')).toBeVisible();
@@ -255,6 +271,7 @@ test.describe('Knowledge Hub UX', () => {
     await page.addStyleTag({
       content: '*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}',
     });
+    await page.getByTestId('knowledge-hub-vault-open').click();
 
     const readLayout = async () => page.evaluate(() => {
       const root = document.querySelector<HTMLElement>('[data-testid="knowledge-page"]');
@@ -366,6 +383,9 @@ test.describe('Knowledge Hub UX', () => {
 
   test('Library type browsing is disclosed in one menu', async ({ page }) => {
     await page.getByTestId('knowledge-tab-library').click();
+    if (await page.getByTestId('knowledge-hub-vault-open').isVisible()) {
+      await page.getByTestId('knowledge-hub-vault-open').click();
+    }
     const library = page.getByTestId('knowledge-library');
     await expect(library).toBeVisible();
     await expect(page.getByTestId('knowledge-markdown-workspace')).toBeVisible();
@@ -379,10 +399,10 @@ test.describe('Knowledge Hub UX', () => {
   test('markdown workspace supports explicit editing, preview, and a compact knowledge conversation', async ({ page }) => {
     await page.getByTestId('knowledge-tab-library').click();
     await page.getByTestId('knowledge-new-note').click();
+    await expect(page.getByTestId('knowledge-editor-title')).toBeVisible();
     await page.getByTestId('knowledge-editor-title').fill('Local operating notes');
-    await page.getByTestId('knowledge-markdown-editor').fill('# Local operating notes\n\nKeep reusable notes in Markdown.');
-    await page.getByTestId('knowledge-editor-mode-preview').click();
-    await expect(page.getByTestId('knowledge-markdown-preview')).toContainText('Keep reusable notes in Markdown.');
+    await page.getByTestId('knowledge-markdown-editor').fill('Keep reusable notes in Markdown.');
+    await expect(page.getByTestId('knowledge-markdown-preview')).toBeVisible();
 
     await page.getByTestId('knowledge-librarian-open').click();
     await expect(page.getByTestId('knowledge-chat-page')).toBeVisible();
@@ -426,19 +446,24 @@ test.describe('Knowledge Hub UX', () => {
     await page.getByTestId('knowledge-review-filter-inbox').click();
     await page.getByTestId('knowledge-review-item').first().click();
     await expect(page.getByTestId('knowledge-inbox')).toBeVisible();
+    await expect(page.getByTestId('knowledge-tab-review-queue')).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByTestId('knowledge-breadcrumb')).toBeVisible();
+    await page.getByTestId('knowledge-review-back').click();
 
-    const inboxRows = page.getByTestId('knowledge-inbox-row');
+    // The queue is the list: each inbox row carries its Steward triage.
+    const inboxRows = page.locator('[data-testid="knowledge-review-item"][data-item-key^="inbox:"]');
     await expect(inboxRows).toHaveCount(2);
+    const decisionRow = page.locator('[data-testid="knowledge-review-item"][data-item-key="inbox:inbox-1"]');
+    await expect(decisionRow).toContainText('Architecture decision');
+    await expect(decisionRow).toHaveAttribute('data-triage', 'needs-decision');
+    await expect(decisionRow).toContainText('Needs decision');
+    await expect(page.locator('[data-testid="knowledge-review-item"][data-item-key="inbox:inbox-2"]')).toHaveAttribute('data-triage', 'ready-for-review');
 
-    // The first item has warnings and should show them
-    await expect(inboxRows.first()).toContainText('Architecture decision');
-    await expect(page.getByTestId('knowledge-inbox-group-needs-decision')).toContainText('Needs decision');
-    await expect(page.getByTestId('knowledge-inbox-group-ready-for-review')).toContainText('Ready for review');
-    await expect(inboxRows.first()).toContainText('Needs decision');
-
-    // Select the first row
-    await inboxRows.first().click();
-    // The promote button should be visible after selection
+    // The first item has warnings; its detail shows them as one quiet row and offers promotion.
+    await decisionRow.click();
+    await expect(page.getByTestId('knowledge-inbox')).toHaveAttribute('data-triage', 'needs-decision');
+    await expect(page.getByTestId('knowledge-inbox-meta')).toContainText('Needs decision');
+    await expect(page.getByTestId('knowledge-inbox-warnings')).toContainText('Needs user review before writing.');
     await expect(page.getByTestId('knowledge-inbox-promote')).toBeVisible();
   });
 
@@ -600,14 +625,14 @@ test.describe('Chat Knowledge Attachment UX', () => {
     await expect(scopeBtn).toBeVisible();
 
     // Before click — should be in muted state
-    await expect(scopeBtn).toHaveAttribute('aria-label', /No knowledge/);
+    await expect(scopeBtn).toContainText('No project sources');
 
     // Click to activate wiki knowledge
     await scopeBtn.click();
     await page.getByTestId('chat-knowledge-scope-wiki').click();
 
     // After click — title should indicate it's enabled
-    await expect(scopeBtn).toContainText('Wiki');
+    await expect(scopeBtn).toContainText('Project knowledge');
 
     // The button should now have an active background treatment
     // Verify active state visually — the bg-black/5 or bg-emerald-500/10 class
@@ -619,11 +644,11 @@ test.describe('Chat Knowledge Attachment UX', () => {
     // Activate then deactivate
     await scopeBtn.click();
     await page.getByTestId('chat-knowledge-scope-wiki').click();
-    await expect(scopeBtn).toContainText('Wiki');
+    await expect(scopeBtn).toContainText('Project knowledge');
 
     await scopeBtn.click();
     await page.getByTestId('chat-knowledge-scope-none').click();
-    await expect(scopeBtn).toHaveAttribute('aria-label', /No knowledge/);
+    await expect(scopeBtn).toContainText('No project sources');
   });
 
   test('knowledge preflight can inspect, dismiss, and attach suggestions', async ({ page }) => {
@@ -702,7 +727,8 @@ test.describe('Chat Knowledge Attachment UX', () => {
     const scopeMenu = page.getByTestId('chat-knowledge-scope-menu');
     await expect(scopeMenu).toBeVisible();
 
-    // All four scope options should be present
+    await expect(page.getByTestId('chat-knowledge-scope-memory')).not.toBeVisible();
+    await page.getByTestId('chat-knowledge-options-toggle').click();
     for (const scope of ['none', 'memory', 'wiki', 'all']) {
       await expect(page.getByTestId(`chat-knowledge-scope-${scope}`)).toBeVisible();
     }
@@ -712,12 +738,13 @@ test.describe('Chat Knowledge Attachment UX', () => {
     const scopeBtn = page.getByTestId('chat-knowledge-scope-button');
     await scopeBtn.click();
 
+    await page.getByTestId('chat-knowledge-options-toggle').click();
     const runtimeLessonsToggle = page.getByTestId('chat-knowledge-runtime-lessons-toggle');
     await expect(runtimeLessonsToggle).toBeVisible();
-    await expect(runtimeLessonsToggle).toHaveAttribute('aria-checked', 'false');
+    await expect(runtimeLessonsToggle).toHaveAttribute('aria-pressed', 'false');
 
     await runtimeLessonsToggle.click();
-    await expect(runtimeLessonsToggle).toHaveAttribute('aria-checked', 'true');
+    await expect(runtimeLessonsToggle).toHaveAttribute('aria-pressed', 'true');
 
     await runtimeLessonsToggle.click();
     await expect(runtimeLessonsToggle).toHaveAttribute('aria-pressed', 'false');
@@ -727,9 +754,7 @@ test.describe('Chat Knowledge Attachment UX', () => {
     const scopeBtn = page.getByTestId('chat-knowledge-scope-button');
     await scopeBtn.click();
 
-    // Search lives one level below the knowledge settings.
-    await expect(page.getByTestId('chat-knowledge-search-input')).toHaveCount(0);
-    await page.getByTestId('chat-knowledge-attach-open').click();
+    await page.getByTestId('chat-knowledge-options-toggle').click();
     const searchInput = page.getByTestId('chat-knowledge-search-input');
     await expect(searchInput).toBeVisible();
 
@@ -751,7 +776,7 @@ test.describe('Chat Knowledge Attachment UX', () => {
     await expect(page.getByTestId('chat-knowledge-scope-menu')).not.toBeVisible();
 
     // Button should now show 'wiki' text
-    await expect(scopeBtn).toContainText('Wiki');
+    await expect(scopeBtn).toContainText('Project knowledge');
   });
 
   test('knowledge scope is the only visible knowledge entry in the composer controls', async ({ page }) => {
@@ -761,7 +786,7 @@ test.describe('Chat Knowledge Attachment UX', () => {
     const scopeBtn = page.getByTestId('chat-knowledge-scope-button');
     await expect(scopeBtn).toBeVisible();
     // Default scope label is 'No knowledge' (i18n: 'none' scope)
-    await expect(scopeBtn).toHaveAttribute('aria-label', /No knowledge/);
+    await expect(scopeBtn).toContainText('No project sources');
 
     await expect(scopeBtn.locator('svg.lucide-book-open')).toBeVisible();
   });

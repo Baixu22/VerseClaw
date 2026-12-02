@@ -1,7 +1,16 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Knowledge } from '@/pages/Knowledge';
+import { composeMarkdownTitle, markdownTitle, splitMarkdownTitle } from '@/pages/Knowledge/knowledge-editor-title';
+import {
+  applyMarkdownInlineFormat,
+  extractDocumentOutline,
+  parseLiveMarkdownBlocks,
+  toggleMarkdownTaskItem,
+  updateLiveMarkdownBlock,
+} from '@/pages/Knowledge/knowledge-live-markdown';
 import { KnowledgeChat } from '@/pages/Chat/KnowledgeChat';
+import { useWorkspacesStore } from '@/stores/workspaces';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
 function renderKnowledge(initialEntry = '/knowledge') {
@@ -246,6 +255,18 @@ const labels: Record<string, string> = {
   'workspace.modes.edit': 'Edit',
   'workspace.modes.preview': 'Preview',
   'workspace.modes.split': 'Split',
+  'workspace.showSidebar': 'Show documents',
+  'workspace.hideSidebar': 'Hide documents',
+  'workspace.sourceMode': 'Markdown source view',
+  'workspace.sourceModeShort': 'Source',
+  'workspace.outline': 'On this page',
+  'workspace.livePlaceholder': 'Start writing, or type / to insert a block…',
+  'workspace.selectionActions': 'Selection actions',
+  'workspace.askSelection': 'Ask assistant',
+  'workspace.editSection': 'Edit block',
+  'workspace.slash.label': 'Insert block',
+  'workspace.slash.h2': 'Heading 2',
+  'workspace.slash.task': 'Task list',
   'utility.close': 'Close panel',
   'utility.status.title': 'Vault status',
   'utility.status.description': 'Review Vault status.',
@@ -544,6 +565,7 @@ describe('Knowledge page', () => {
   beforeEach(() => {
     cleanup();
     window.localStorage.clear();
+    useWorkspacesStore.setState({ profiles: [], activeWorkspaceId: null, activeWorkspace: null });
     hostApiMock.status.mockReset();
     hostApiMock.init.mockReset();
     hostApiMock.configure.mockReset();
@@ -1142,7 +1164,7 @@ describe('Knowledge page', () => {
 
     await screen.findByTestId('knowledge-page');
     await waitFor(() => expect(hostApiMock.status).toHaveBeenCalled());
-    expect(screen.getByTestId('knowledge-markdown-workspace')).toBeInTheDocument();
+    expect(screen.getByTestId('knowledge-hub-catalog')).toBeInTheDocument();
     expect(screen.queryByTestId('knowledge-assistant-overview')).not.toBeInTheDocument();
     expect(screen.queryByTestId('knowledge-metrics')).not.toBeInTheDocument();
     fireEvent.click(screen.getByTestId('knowledge-status-trigger'));
@@ -1160,11 +1182,13 @@ describe('Knowledge page', () => {
 
     fireEvent.pointerDown(screen.getByTestId('knowledge-more-actions'));
     fireEvent.click(screen.getByText('Audit Center'));
-    await waitFor(() => expect(screen.getByText('Run Compile')).not.toBeDisabled());
-    fireEvent.click(screen.getByText('Run Compile'));
+    // Lint and compile moved into the governance "⋯" menu; the health check stays the one primary button.
+    fireEvent.pointerDown(await screen.findByTestId('knowledge-governance-more'));
+    fireEvent.click(await screen.findByTestId('knowledge-governance-compile'));
     await waitFor(() => expect(hostApiMock.compile).toHaveBeenCalled());
-    await waitFor(() => expect(screen.getByText('Run Lint')).not.toBeDisabled());
-    fireEvent.click(screen.getByText('Run Lint'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-governance-run')).not.toBeDisabled());
+    fireEvent.pointerDown(screen.getByTestId('knowledge-governance-more'));
+    fireEvent.click(await screen.findByTestId('knowledge-governance-lint'));
     await waitFor(() => expect(hostApiMock.lint).toHaveBeenCalled());
     fireEvent.click(screen.getByTestId('knowledge-tab-library'));
     fireEvent.change(screen.getByTestId('knowledge-search-input'), { target: { value: 'native wiki' } });
@@ -1175,10 +1199,12 @@ describe('Knowledge page', () => {
     fireEvent.click(screen.getByTestId('knowledge-search-result'));
     await screen.findByTestId('knowledge-markdown-preview');
     expect(screen.getByTestId('knowledge-markdown-workspace')).toBeInTheDocument();
-    expect(screen.getByTestId('knowledge-editor-title')).toHaveTextContent('Decision');
-    expect(screen.queryByTestId('knowledge-markdown-editor')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByTestId('knowledge-editor-mode-edit'));
-    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue('# Decision\nUse native wiki.');
+    expect(screen.queryByTestId('knowledge-editor-mode-edit')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('knowledge-editor-mode-split')).not.toBeInTheDocument();
+    expect(screen.getByTestId('knowledge-editor-title')).toHaveValue('Decision');
+    expect(screen.getByTestId('knowledge-live-block-0')).toHaveTextContent('Use native wiki.');
+    fireEvent.click(screen.getByTestId('knowledge-live-block-0'));
+    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue('Use native wiki.');
     expect(hostApiMock.get).toHaveBeenCalledWith({ lookup: 'notes/decision.md', lineCount: 120, corpus: 'wiki' });
     expect(hostApiMock.recordKnowledgeReference).toHaveBeenCalledWith({
       targetId: 'notes/decision.md',
@@ -1270,33 +1296,40 @@ describe('Knowledge page', () => {
     expect(hostApiMock.applyReviewedChange).not.toHaveBeenCalled();
   });
 
-  it('shows grouped inbox candidates and promotes or dismisses them without applying', async () => {
+  it('shows inbox triage on queue rows, walks the queue and promotes or dismisses without applying', async () => {
     renderKnowledge();
 
     await screen.findByTestId('knowledge-page');
     fireEvent.click(screen.getByTestId('knowledge-tab-review-queue'));
     fireEvent.click(await screen.findByTestId('knowledge-review-filter-inbox'));
-    fireEvent.click((await screen.findAllByTestId('knowledge-review-item'))[0]);
+    const queueRow = (id: string) => document.querySelector<HTMLElement>(`[data-testid="knowledge-review-item"][data-item-key="inbox:${id}"]`);
+    await waitFor(() => expect(queueRow('inbox-4')).not.toBeNull());
+    // The queue is the only list; each row carries the Steward triage the removed in-page groups showed.
+    expect(queueRow('inbox-1')).toHaveAttribute('data-triage', 'ready-for-review');
+    expect(queueRow('inbox-1')).toHaveTextContent('Ready for review');
+    expect(queueRow('inbox-2')).toHaveAttribute('data-triage', 'needs-decision');
+    expect(queueRow('inbox-2')).toHaveTextContent('Needs decision');
+    expect(queueRow('inbox-3')).toHaveAttribute('data-triage', 'reject-low-value');
+    expect(queueRow('inbox-3')).toHaveTextContent('Low value');
+    expect(queueRow('inbox-4')).toHaveAttribute('data-triage', 'possible-duplicate');
+    expect(queueRow('inbox-4')).toHaveTextContent('Legacy candidate');
+    expect(queueRow('inbox-4')).toHaveTextContent('Possible duplicate');
 
+    fireEvent.click(queueRow('inbox-1')!);
     await screen.findByTestId('knowledge-inbox');
     expect(screen.getAllByText('Task decision candidate').length).toBeGreaterThan(0);
-    expect(screen.getByTestId('knowledge-inbox-group-needs-decision')).toHaveTextContent('Needs decision');
-    expect(screen.getByTestId('knowledge-inbox-group-ready-for-review')).toHaveTextContent('Ready for review');
-    expect(screen.getByTestId('knowledge-inbox-group-possible-duplicate')).toHaveTextContent('Legacy candidate');
-    expect(screen.getByTestId('knowledge-inbox-group-reject-low-value')).toHaveTextContent('Low value');
-    expect(screen.getAllByText('Ready for review').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Possible duplicate').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Save').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Review').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Archive only').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('knowledge-inbox')).toHaveAttribute('data-triage', 'ready-for-review');
+    expect(screen.getByTestId('knowledge-inbox-meta')).toHaveTextContent('Pending');
+    expect(screen.getByTestId('knowledge-inbox-context')).toHaveTextContent('Save');
     expect(screen.getAllByText('Candidate has a clear type and source evidence for manual draft review.').length).toBeGreaterThan(0);
     expect(screen.getAllByText('2 evidence').length).toBeGreaterThan(0);
 
-    const readyReviewRow = within(screen.getByTestId('knowledge-inbox-group-ready-for-review'))
-      .getByText('Task decision candidate')
-      .closest('button');
-    expect(readyReviewRow).not.toBeNull();
-    fireEvent.click(readyReviewRow!);
+    // Previous / next walk the filtered queue in its order instead of an in-page list.
+    expect(screen.getByTestId('knowledge-review-prev')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('knowledge-review-next'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-inbox')).toHaveAttribute('data-triage', 'needs-decision'));
+    expect(screen.getAllByText('Review candidate').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId('knowledge-review-prev'));
     await waitFor(() => expect(screen.getByTestId('knowledge-inbox-triage-detail')).toHaveTextContent('Ready for review'));
     expect(screen.getByText('Needs user review before writing.')).toBeInTheDocument();
     expect(screen.getAllByText('Score 77').length).toBeGreaterThan(0);
@@ -1309,7 +1342,6 @@ describe('Knowledge page', () => {
     expect(screen.getByTestId('knowledge-inbox-scores')).toHaveTextContent('50%');
     expect(screen.getByTestId('knowledge-inbox-scores')).toHaveTextContent('Confidence');
     expect(screen.getByTestId('knowledge-inbox-scores')).toHaveTextContent('86%');
-    expect(screen.getByTestId('knowledge-inbox-context')).toHaveTextContent('Pending');
     expect(screen.getByTestId('knowledge-inbox-context')).toHaveTextContent('mission-1');
     expect(screen.getByTestId('knowledge-inbox-context')).toHaveTextContent('Tick 1');
     expect(screen.getByTestId('knowledge-inbox-context')).toHaveTextContent('Complete');
@@ -1570,10 +1602,11 @@ describe('Knowledge page', () => {
 
   it('keeps an unfinished note mounted while opening and closing the knowledge floating window', async () => {
     renderKnowledge('/knowledge?uiVersion=legacy');
+    fireEvent.click(await screen.findByTestId('knowledge-hub-vault-open'));
     await screen.findByTestId('knowledge-markdown-preview');
     fireEvent.click(screen.getByTestId('knowledge-new-note'));
-    fireEvent.change(screen.getByTestId('knowledge-editor-title'), { target: { value: 'Unfinished note' } });
-    fireEvent.change(screen.getByTestId('knowledge-markdown-editor'), { target: { value: '# Still editing\nUnsaved details.' } });
+    fireEvent.change(screen.getByTestId('knowledge-editor-title'), { target: { value: 'Still editing' } });
+    fireEvent.change(screen.getByTestId('knowledge-markdown-editor'), { target: { value: 'Unsaved details.' } });
     fireEvent.change(screen.getByTestId('knowledge-search-input'), { target: { value: 'research context' } });
     fireEvent.click(screen.getByTestId('knowledge-librarian-open'));
     await screen.findByTestId('knowledge-chat-page');
@@ -1581,8 +1614,8 @@ describe('Knowledge page', () => {
     expect(screen.getByTestId('knowledge-bot-window')).toBeVisible();
     fireEvent.click(screen.getByTestId('knowledge-bot-close'));
     expect(screen.getByTestId('knowledge-bot-window')).not.toBeVisible();
-    await waitFor(() => expect(screen.getByTestId('knowledge-editor-title')).toHaveValue('Unfinished note'));
-    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue('# Still editing\nUnsaved details.');
+    await waitFor(() => expect(screen.getByTestId('knowledge-editor-title')).toHaveValue('Still editing'));
+    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue('Unsaved details.');
     expect(screen.getByTestId('knowledge-search-input')).toHaveValue('research context');
     expect(hostApiMock.createDraft).not.toHaveBeenCalled();
     expect(hostApiMock.applyReviewedChange).not.toHaveBeenCalled();
@@ -1604,8 +1637,9 @@ describe('Knowledge page', () => {
     resolveReview({ success: true, type: 'synthesis', tags: [], warnings: [], notes: 'Only draft one was reviewed.' });
     await waitFor(() => expect(screen.getByTestId('knowledge-review-prepare')).not.toBeDisabled());
     expect(screen.getByTestId('knowledge-review')).not.toHaveTextContent('Only draft one was reviewed.');
-    expect(screen.getByTestId('knowledge-review-apply')).toBeDisabled();
-    fireEvent.click(screen.getByTestId('knowledge-review-apply'));
+    // proposal-1 belongs to draft one, so it must not offer approval here; preparing this draft's own proposal is the one primary.
+    expect(screen.queryByTestId('knowledge-review-apply')).not.toBeInTheDocument();
+    expect(screen.getByTestId('knowledge-review-prepare')).toHaveAttribute('data-variant', 'default');
     expect(hostApiMock.reviewDraft).not.toHaveBeenCalled();
     expect(hostApiMock.applyReviewedChange).not.toHaveBeenCalled();
 
@@ -1621,6 +1655,7 @@ describe('Knowledge page', () => {
     fireEvent.click(screen.getByTestId('knowledge-review-prepare'));
     await waitFor(() => expect(hostApiMock.proposeChange).toHaveBeenCalledWith(expect.objectContaining({ draftId: 'draft-2' })));
     await waitFor(() => expect(screen.getByTestId('knowledge-review-apply')).not.toBeDisabled());
+    expect(screen.queryByTestId('knowledge-review-prepare')).not.toBeInTheDocument();
     expect(hostApiMock.applyReviewedChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByTestId('knowledge-review-apply'));
     await waitFor(() => expect(hostApiMock.reviewDraft).toHaveBeenCalledWith(expect.objectContaining({ id: 'draft-2', action: 'approve' })));
@@ -1710,6 +1745,11 @@ describe('Knowledge page', () => {
     expect(screen.getByTestId('knowledge-runtime-suggestion-list')).toHaveTextContent('Review before durable knowledge writes');
     expect(hostApiMock.sekbConfirmPrinciple).not.toHaveBeenCalled();
 
+    // The suggestions section opens itself once a suggestion awaits confirmation, and Confirm
+    // takes over as the one default button.
+    expect(screen.getByTestId('knowledge-runtime-suggestions-toggle')).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('knowledge-runtime-confirm')).toHaveAttribute('data-variant', 'default');
+    expect(screen.getByTestId('knowledge-runtime-suggest')).toHaveAttribute('data-variant', 'ghost');
     expect(screen.getByTestId('knowledge-runtime-confirm')).toBeDisabled();
     fireEvent.change(screen.getByTestId('knowledge-runtime-session-id'), { target: { value: 'session-runtime-1' } });
     fireEvent.click(screen.getByTestId('knowledge-runtime-confirm'));
@@ -1729,6 +1769,11 @@ describe('Knowledge page', () => {
     })));
     expect(hostApiMock.sekbConfirmPrinciple).toHaveBeenCalledTimes(1);
 
+    // Retrieve sits behind the collapsed "Advanced tools" disclosure.
+    const advancedTools = screen.getByTestId('knowledge-runtime-advanced');
+    expect(advancedTools).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(advancedTools);
+    expect(advancedTools).toHaveAttribute('aria-expanded', 'true');
     fireEvent.change(screen.getByTestId('knowledge-runtime-retrieve-intent'), { target: { value: 'Review a runtime lesson' } });
     fireEvent.change(screen.getByTestId('knowledge-runtime-retrieve-type'), { target: { value: 'knowledge-ui' } });
     fireEvent.change(screen.getByTestId('knowledge-runtime-retrieve-tags'), { target: { value: 'knowledge, review' } });
@@ -1743,6 +1788,187 @@ describe('Knowledge page', () => {
     expect(screen.getByTestId('knowledge-runtime-retrieve-result')).toHaveTextContent('Review before durable knowledge writes');
     expect(screen.getByTestId('knowledge-runtime-injection')).toHaveTextContent('Runtime Lessons');
     expect(hostApiMock.recordExperienceExposure).toHaveBeenCalledWith({ requestId: 'ui-receipt', principleIds: ['principle-runtime-1'] });
+  });
+
+  it('renders the knowledge hub catalog and supports create, view toggle, open/back, and delete', async () => {
+    const workspace = {
+      id: 'workspace-release',
+      name: 'Release workspace',
+      rootPath: 'C:/workspace/release',
+      agentId: 'main',
+      activeSessionKey: 'agent:main:main',
+      permissionMode: 'readOnly' as const,
+      createdAt: 1,
+      updatedAt: 1,
+      lastOpenedAt: 1,
+      state: {},
+    };
+    useWorkspacesStore.setState({ profiles: [workspace] });
+    hostApiMock.saveSourceSet.mockResolvedValueOnce({
+      success: true,
+      sourceSet: {
+        id: 'ks-created',
+        title: 'Release Playbook',
+        sourceRefs: [],
+        createdAt: '2026-11-29T00:00:00.000Z',
+        updatedAt: '2026-11-29T00:00:00.000Z',
+      },
+    });
+    hostApiMock.deleteSourceSet.mockResolvedValueOnce({ success: true });
+
+    renderKnowledge();
+    await screen.findByTestId('knowledge-hub-catalog');
+    expect(screen.getByTestId('knowledge-librarian-open')).toBeInTheDocument();
+    expect(screen.getByTestId('knowledge-hub-grid')).toHaveAttribute('data-view-mode', 'grid');
+
+    fireEvent.click(screen.getByTestId('knowledge-hub-view-list'));
+    expect(screen.getByTestId('knowledge-hub-grid')).toHaveAttribute('data-view-mode', 'list');
+    fireEvent.click(screen.getByTestId('knowledge-hub-view-grid'));
+    expect(screen.getByTestId('knowledge-hub-grid')).toHaveAttribute('data-view-mode', 'grid');
+
+    fireEvent.click(screen.getByTestId('knowledge-hub-create-open'));
+    fireEvent.change(screen.getByTestId('knowledge-hub-name'), { target: { value: 'Release Playbook' } });
+    fireEvent.pointerDown(screen.getByTestId('knowledge-hub-workspace-select'));
+    fireEvent.click(await screen.findByTestId('knowledge-hub-workspace-option-workspace-release'));
+    expect(screen.getByTestId('knowledge-hub-workspace-select')).toHaveTextContent('Release workspace');
+    fireEvent.click(screen.getByTestId('knowledge-hub-create'));
+
+    await waitFor(() => expect(hostApiMock.saveSourceSet).toHaveBeenCalledWith({
+      title: 'Release Playbook',
+      sourceRefs: [],
+      metadata: { workspaceId: 'workspace-release' },
+    }));
+    const card = await screen.findByTestId('knowledge-hub-card-ks-created');
+    expect(card).toHaveTextContent('Release Playbook');
+
+    fireEvent.click(within(card).getByTestId('knowledge-hub-card-open'));
+    await screen.findByTestId('knowledge-markdown-workspace');
+    expect(screen.getByTestId('knowledge-active-collection-title')).toHaveTextContent('Release Playbook');
+
+    fireEvent.click(screen.getByTestId('knowledge-back-to-catalog'));
+    const cardAgain = await screen.findByTestId('knowledge-hub-card-ks-created');
+    fireEvent.click(within(cardAgain).getByTestId('knowledge-hub-card-delete'));
+    await waitFor(() => expect(hostApiMock.deleteSourceSet).toHaveBeenCalledWith({ id: 'ks-created' }));
+    await waitFor(() => expect(screen.queryByTestId('knowledge-hub-card-ks-created')).not.toBeInTheDocument());
+  });
+
+  it('lists the open knowledge base documents, filters them locally and searches the vault only on demand', async () => {
+    hostApiMock.status.mockResolvedValue({ success: true, status: { vaultExists: true, vaultPath: 'C:/clawx/wiki', vaultMode: 'isolated', renderMode: 'native',
+      pageCounts: { source: 3, decision: 2 }, sourceCounts: { native: 1 }, warnings: [], obsidianCli: { available: false } } });
+    hostApiMock.listSourceSets.mockResolvedValue({ success: true, sourceSets: [{ id: 'ks-core', title: 'Core baseline', createdAt: '2026-11-28T00:00:00.000Z', updatedAt: '2026-11-29T00:00:00.000Z',
+      sourceRefs: [
+        { id: 'security/auth.md', kind: 'wiki', label: 'Auth baseline', path: 'security/auth.md', revision: 'r14' },
+        { id: 'architecture/budget.md', kind: 'wiki', label: 'Retrieval budget', path: 'architecture/budget.md', revision: 'r09' },
+      ] }] });
+    hostApiMock.get.mockResolvedValue({ success: true, content: '# Auth baseline\nPin the JWT algorithms.' });
+    hostApiMock.search.mockResolvedValue({ success: true, results: [{ pagePath: 'notes/budget-review.md', title: 'Budget review' }] });
+    renderKnowledge();
+
+    fireEvent.click(within(await screen.findByTestId('knowledge-hub-card-ks-core')).getByTestId('knowledge-hub-card-open'));
+    await screen.findByTestId('knowledge-markdown-workspace');
+    // Opening a curated knowledge base starts in the immersive single-canvas view with a header doc switcher.
+    expect(screen.getByTestId('knowledge-library')).toHaveAttribute('data-sidebar-open', 'false');
+    expect(screen.getByTestId('knowledge-doc-switcher')).toHaveTextContent('Auth baseline');
+    fireEvent.click(screen.getByTestId('knowledge-sidebar-toggle'));
+    expect(screen.getByTestId('knowledge-library')).toHaveAttribute('data-sidebar-open', 'true');
+    await waitFor(() => expect(screen.getAllByTestId('knowledge-library-document')).toHaveLength(2));
+    expect(screen.getByTestId('knowledge-library-set')).toHaveTextContent('Core baseline');
+    expect(screen.getAllByTestId('knowledge-library-document').map((row) => row.textContent)).toEqual(['Auth baseliner14', 'Retrieval budgetr09']);
+    expect(screen.queryByTestId('knowledge-search-result')).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByTestId('knowledge-search-input'), { target: { value: 'budget' } });
+    expect(screen.getAllByTestId('knowledge-library-document')).toHaveLength(1);
+    expect(screen.getByTestId('knowledge-library-document')).toHaveTextContent('Retrieval budget');
+    expect(hostApiMock.search).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByTestId('knowledge-search-global'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-search-result')).toHaveTextContent('Budget review'));
+    expect(hostApiMock.search).toHaveBeenCalledWith(expect.objectContaining({ query: 'budget' }));
+    expect(screen.queryByTestId('knowledge-library-document')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('knowledge-library-back'));
+    expect(screen.getAllByTestId('knowledge-library-document')).toHaveLength(2);
+    expect(screen.getByTestId('knowledge-search-input')).toHaveValue('');
+
+    fireEvent.pointerDown(screen.getByTestId('knowledge-library-set'));
+    fireEvent.click(await screen.findByTestId('knowledge-library-set-option-vault'));
+    await waitFor(() => expect(screen.getByTestId('knowledge-library-type-source-note')).toHaveTextContent('3'));
+    expect(screen.getByTestId('knowledge-library-type-decision')).toHaveTextContent('2');
+    expect(screen.queryByTestId('knowledge-library-document')).not.toBeInTheDocument();
+  });
+
+  it('takes the draft title from the Markdown H1 instead of a separate title field', async () => {
+    renderKnowledge('/knowledge?view=workspace');
+    fireEvent.click(await screen.findByTestId('knowledge-new-note'));
+    fireEvent.change(screen.getByTestId('knowledge-editor-title'), { target: { value: 'Release checklist' } });
+    fireEvent.change(screen.getByTestId('knowledge-markdown-editor'), { target: { value: 'Sign the build.' } });
+    fireEvent.click(screen.getByTestId('knowledge-editor-save-draft'));
+
+    await waitFor(() => expect(hostApiMock.createDraft).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'Release checklist',
+      body: '# Release checklist\n\nSign the build.',
+      sourceIds: ['manual:release-checklist'],
+    })));
+    expect(markdownTitle('```sh\n# not a title\n```\nIntro\n# Real title #')).toBe('Real title');
+    const parts = splitMarkdownTitle('Intro\n\n# Real title #\n\nBody');
+    expect(parts).toMatchObject({ title: 'Real title', before: 'Intro', after: 'Body' });
+    expect(composeMarkdownTitle(parts, { title: 'Updated title' })).toBe('Intro\n\n# Updated title #\n\nBody');
+    expect(composeMarkdownTitle(parts, { before: 'Preamble', after: 'Updated body' })).toBe('Preamble\n\n# Real title #\n\nUpdated body');
+    expect(composeMarkdownTitle(splitMarkdownTitle('Body'), { title: 'Document title' })).toBe('# Document title\n\nBody');
+    expect(composeMarkdownTitle(splitMarkdownTitle('# Existing title\n'), { after: 'Body.' })).toBe('# Existing title\n\nBody.');
+    expect(composeMarkdownTitle(splitMarkdownTitle('Setext title\n===\nBody'), { title: 'Updated title' })).toBe('Updated title\n===\nBody');
+    expect(markdownTitle('Setext title\n===\nBody')).toBe('Setext title');
+    expect(markdownTitle('## Only a section\nBody')).toBe('');
+  });
+
+  it('supports Obsidian-style live block editing, slash commands, task toggles, and lossless source mode', async () => {
+    const sample = 'Lead paragraph.\n\n## Core rules\n\n- [ ] Enforce HS256\n- [x] Check exp\n\n```ts\nconst ok = true;\n```';
+    const parsed = parseLiveMarkdownBlocks(sample);
+    expect(parsed.blocks.map((block) => block.kind)).toEqual(['paragraph', 'heading', 'list', 'code']);
+    expect(updateLiveMarkdownBlock(parsed, 1, '## Updated rules')).toContain('## Updated rules\n\n- [ ] Enforce HS256');
+    expect(toggleMarkdownTaskItem(parsed.blocks[2].raw, 0)).toBe('- [x] Enforce HS256\n- [x] Check exp');
+    expect(applyMarkdownInlineFormat('verify token', 7, 12, 'bold')).toEqual({
+      value: 'verify **token**',
+      selectionStart: 9,
+      selectionEnd: 14,
+    });
+    expect(extractDocumentOutline('Auth baseline', parsed).map((item) => item.text)).toEqual([
+      'Auth baseline',
+      'Core rules',
+    ]);
+
+    hostApiMock.get.mockResolvedValue({ success: true, content: `# Auth baseline\n\n${sample}` });
+    hostApiMock.search.mockResolvedValue({ success: true, results: [{ pagePath: 'security/auth.md', title: 'Auth baseline' }] });
+
+    renderKnowledge('/knowledge?view=workspace');
+    fireEvent.change(await screen.findByTestId('knowledge-search-input'), { target: { value: 'auth' } });
+    fireEvent.click(screen.getByTestId('knowledge-search-submit'));
+    fireEvent.click(await screen.findByTestId('knowledge-search-result'));
+
+    await screen.findByTestId('knowledge-live-block-1');
+    expect(screen.getByTestId('knowledge-live-block-1').querySelector('h2')).toHaveTextContent('Core rules');
+
+    // Click the H2 block to reveal inline Markdown syntax, edit it, and press Escape to return to rendered typography.
+    fireEvent.click(screen.getByTestId('knowledge-live-block-1'));
+    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue('## Core rules');
+    fireEvent.change(screen.getByTestId('knowledge-markdown-editor'), { target: { value: '## Hardened rules' } });
+    fireEvent.keyDown(screen.getByTestId('knowledge-markdown-editor'), { key: 'Escape' });
+    expect(screen.getByTestId('knowledge-live-block-1').querySelector('h2')).toHaveTextContent('Hardened rules');
+
+    // Toggle the secondary Source view and verify the full Markdown round-trips cleanly.
+    fireEvent.click(screen.getByTestId('knowledge-editor-source-toggle'));
+    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue(
+      `# Auth baseline\n\nLead paragraph.\n\n## Hardened rules\n\n- [ ] Enforce HS256\n- [x] Check exp\n\n\`\`\`ts\nconst ok = true;\n\`\`\``,
+    );
+    fireEvent.click(screen.getByTestId('knowledge-editor-source-toggle'));
+    expect(screen.getByTestId('knowledge-editor-title')).toHaveValue('Auth baseline');
+
+    // Slash menu inserts structured Markdown blocks in a blank note.
+    fireEvent.click(screen.getByTestId('knowledge-new-note'));
+    fireEvent.change(screen.getByTestId('knowledge-markdown-editor'), { target: { value: '/' } });
+    expect(screen.getByTestId('knowledge-slash-menu')).toBeInTheDocument();
+    fireEvent.mouseDown(screen.getByTestId('knowledge-slash-task'));
+    expect(screen.getByTestId('knowledge-markdown-editor')).toHaveValue('- [ ] ');
   });
 
   it('shows delegated actions when the Source Set list cannot read the active workspace', async () => {

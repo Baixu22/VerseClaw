@@ -48,23 +48,66 @@
     "retrievalPath": "检索路径",
     "retrievalPlan": "检索计划",
     "retrievalReceipt": "检索回执",
-    "receiptStatus": { "recorded": "已记录", "unavailable": "不可用" },
+    "receiptStatus": {
+      "recorded": "已记录",
+      "unavailable": "不可用"
+    },
     "generations": "索引代际（{{count}}）",
-    "retrievalStatus": { "complete": "完成", "partial": "部分完成", "cancelled": "已取消", "disabled": "已停用", "unavailable": "不可用", "unknown": "未知" },
-    "routes": { "retrieve": "Wiki 混合检索", "search": "来源搜索" },
-    "profiles": { "local": "本地", "quality": "高质量", "research": "研究", "hybrid": "混合", "lexical": "词法", "exact": "精确", "none": "无" },
+    "retrievalStatus": {
+      "complete": "完成",
+      "partial": "部分完成",
+      "cancelled": "已取消",
+      "disabled": "已停用",
+      "unavailable": "不可用",
+      "unknown": "未知"
+    },
+    "routes": {
+      "retrieve": "Wiki 混合检索",
+      "search": "来源搜索"
+    },
+    "profiles": {
+      "local": "本地",
+      "quality": "高质量",
+      "research": "研究",
+      "hybrid": "混合",
+      "lexical": "词法",
+      "exact": "精确",
+      "none": "无"
+    },
     "lanes": "检索通道",
-    "laneNames": { "exact": "精确", "lexical": "词法", "dense": "向量" },
-    "laneStatus": { "available": "可用", "unavailable": "不可用", "cancelled": "已取消" },
+    "laneNames": {
+      "exact": "精确",
+      "lexical": "词法",
+      "dense": "向量"
+    },
+    "laneStatus": {
+      "available": "可用",
+      "unavailable": "不可用",
+      "cancelled": "已取消"
+    },
     "fallbacks": "降级原因",
     "gapsBefore": "本次查询前的证据缺口",
     "supportVerdicts": "支持判定",
-    "verdicts": { "supported": "支持", "unsupported": "不支持", "uncertain": "不确定" },
+    "verdicts": {
+      "supported": "支持",
+      "unsupported": "不支持",
+      "uncertain": "不确定"
+    },
     "dcsManifests": "DCS manifest turn ID",
     "dcsRetained": "DCS 保留来源",
     "stepStop": "步骤停止原因",
-    "origins": { "request": "原始请求", "decomposed-question": "拆分问题", "planner": "规划器", "source-link": "来源链接", "unknown": "旧版步骤" },
-    "stepStatus": { "complete": "完成", "partial": "部分", "cancelled": "已取消" },
+    "origins": {
+      "request": "原始请求",
+      "decomposed-question": "拆分问题",
+      "planner": "规划器",
+      "source-link": "来源链接",
+      "unknown": "旧版步骤"
+    },
+    "stepStatus": {
+      "complete": "完成",
+      "partial": "部分",
+      "cancelled": "已取消"
+    },
     "status": {
       "running": "正在研究",
       "complete": "研究完成",
@@ -132,7 +175,8 @@
     "review": "审查",
     "governance": "治理",
     "sources": "来源",
-    "reviewQueue": "待复核队列"
+    "reviewQueue": "待复核队列",
+    "breadcrumb": "页面路径"
   },
   "actions": {
     "more": "更多操作",
@@ -212,6 +256,35 @@
       "edit": "编辑",
       "preview": "预览",
       "split": "分屏"
+    },
+    "editorMode": "编辑模式",
+    "addTag": "添加标签",
+    "removeTag": "移除标签 {{tag}}",
+    "showSidebar": "展开目录",
+    "hideSidebar": "收起目录",
+    "sourceMode": "Markdown 源码视图",
+    "sourceModeShort": "源码",
+    "outline": "本页大纲",
+    "livePlaceholder": "直接输入正文，或输入 / 插入模块…",
+    "selectionActions": "选区操作",
+    "askSelection": "问知识助手",
+    "editSection": "编辑此段",
+    "format": {
+      "bold": "加粗",
+      "italic": "斜体",
+      "code": "行内代码",
+      "link": "插入链接"
+    },
+    "slash": {
+      "label": "插入模块",
+      "h2": "二级标题",
+      "h3": "三级标题",
+      "bullet": "无序列表",
+      "task": "待办清单",
+      "code": "代码块",
+      "quote": "引用块",
+      "table": "表格",
+      "divider": "分割线"
     }
   },
   "utility": {
@@ -484,26 +557,31 @@
       "wiki-result": "Wiki"
     },
     "triage": {
-      "title": "Steward ??",
+      "title": "Steward 分诊",
       "confidence": "{{confidence}}%",
-      "duplicateOf": "???",
-      "conflictWith": "???",
-      "suggestedEdits": "????",
+      "duplicateOf": "重复于",
+      "conflictWith": "冲突于",
+      "suggestedEdits": "建议修改",
       "groups": {
-        "needs-decision": "????",
-        "ready-for-review": "????",
-        "possible-duplicate": "????",
-        "observe": "??",
-        "reject-low-value": "???"
+        "needs-decision": "需要决定",
+        "ready-for-review": "可以审查",
+        "possible-duplicate": "可能重复",
+        "observe": "观察",
+        "reject-low-value": "低价值"
       },
       "actions": {
-        "needs-decision": "????",
-        "ready-for-review": "????",
-        "possible-duplicate": "????",
-        "observe": "??",
-        "reject-low-value": "???"
+        "needs-decision": "需要决定",
+        "ready-for-review": "可以审查",
+        "possible-duplicate": "可能重复",
+        "observe": "观察",
+        "reject-low-value": "低价值"
       }
-    }
+    },
+    "originLabel": "捕获自",
+    "recommendationLabel": "建议",
+    "evidenceLabel": "证据",
+    "sensitivityTitle": "敏感级",
+    "tokenCostLabel": "Token 成本"
   },
   "provenance": {
     "references": "{{count}} 次引用",
@@ -537,7 +615,8 @@
       "approved": "已批准",
       "rejected": "已拒绝",
       "applied": "已应用"
-    }
+    },
+    "newDraft": "新草稿"
   },
   "review": {
     "title": "审查 / Diff",
@@ -552,7 +631,7 @@
       "queue": "Steward 队列",
       "queueEmpty": "没有等待 Steward 审查的草稿。",
       "variant": "变体",
-      "classifiedAs": "分类为 {type}",
+      "classifiedAs": "分类为 {{type}}",
       "warnings": "警告",
       "notes": "备注",
       "noReview": "此草稿尚未经过 Steward 审查。",
@@ -565,9 +644,25 @@
       "heuristic": "启发式",
       "semantic": "语义",
       "defaultRole": "默认角色",
-      "close": "关闭"
+      "close": "关闭",
+      "configureDescription": "选择默认审查草稿的 Steward 变体。",
+      "currentDefault": "默认",
+      "setDefault": "设为默认",
+      "registryEmpty": "暂无可用的 Steward 变体。"
     },
-    "prepareProposal": "准备变更提案"
+    "prepareProposal": "准备变更提案",
+    "lifecycleOpen": "页面生命周期…",
+    "emptyTitle": "未选择复核项",
+    "emptyHint": "在待复核队列中选择一项，或发起页面生命周期提案。",
+    "proposalLabel": "变更提案",
+    "targetsLabel": "目标页面",
+    "proposalStatus": {
+      "none": "尚未准备提案",
+      "proposed": "提案待批准",
+      "approved": "提案已批准",
+      "rejected": "提案已拒绝",
+      "applied": "提案已应用"
+    }
   },
   "runtime": {
     "title": "运行经验",
@@ -679,7 +774,11 @@
       "operationalOutcomes": "运行结果",
       "taskGrades": "独立任务评分",
       "unknownOperationalOutcomes": "未知运行结果"
-    }
+    },
+    "summary": "{{trajectories}} 轨迹 · {{undistilled}} 未蒸馏 · {{principles}} 原则",
+    "advanced": "高级工具",
+    "advancedHint": "检索、捕获、批量蒸馏、影子评测",
+    "attributionLabel": "归因"
   },
   "governance": {
     "title": "治理",
@@ -854,7 +953,15 @@
         "receipt-result": "返回 apply 回执",
         "audit-event": "写入治理审计事件"
       }
-    }
+    },
+    "description": "知识库的健康信号，以及上次检查发现的问题。",
+    "summaryHints": {
+      "contradictions": "页面之间相互矛盾的说法。",
+      "stale": "内容可能已过期的页面。",
+      "dangling": "没有被其他页面链接的页面。"
+    },
+    "affectedPages": "{{count}} 个页面",
+    "dismissIssue": "忽略"
   },
   "dialogs": {
     "pickFiles": "导入知识文件",
@@ -1008,10 +1115,97 @@
       "applied": "已应用",
       "promoted": "已转为草稿",
       "dismissed": "已忽略"
-    }
+    },
+    "description": "等待你处理的收件项、草稿和变更提案。",
+    "kinds": {
+      "inbox": "收件项",
+      "draft": "草稿",
+      "proposal": "变更提案"
+    },
+    "navigation": "队列导航",
+    "previous": "上一条",
+    "next": "下一条"
   },
   "libraryFlow": {
     "workspaceChanged": "请从当前工作区重新打开来源集。",
-    "archive": "旧版问答记录（只读）"
+    "archive": "旧版问答记录（只读）",
+    "partialSearch": "部分检索结果暂不可用。",
+    "conflict": "来源存在分歧",
+    "sets": "来源集",
+    "manage": "管理",
+    "select": "选择来源集",
+    "currentVersion": "读取时核验版本",
+    "ask": "基于来源集提问",
+    "changes": "待审来源变更",
+    "before": "上次采集",
+    "after": "本次更新",
+    "snapshotMissing": "上次采集的原文不可用",
+    "loading": "正在加载…",
+    "related": "关联知识草稿",
+    "advanced": "更多来源与检索选项",
+    "noSets": "还没有已保存的来源集",
+    "testSearch": "输入问题，试搜这个库",
+    "revise": "建议修订这段原文",
+    "revisionTitle": "修订《{{title}}》",
+    "revisionBody": "这段原文需要怎样修改？",
+    "submit": "提交修订草稿",
+    "transition": {
+      "created": "新增来源",
+      "updated": "有新版待审",
+      "withdrawn": "来源已撤回",
+      "access-lost": "访问权限已撤回"
+    },
+    "filterPlaceholder": "筛选，回车搜索全库",
+    "searchAll": "在全库搜索",
+    "searchAllFor": "在全库搜索“{{query}}”",
+    "backToDocuments": "返回知识库文档",
+    "noMatches": "列表中没有匹配项。",
+    "emptySet": "这个知识库还没有文档。"
+  },
+  "hub": {
+    "headlinePrefix": "构建 AI-Native",
+    "headlineHighlight": "知识库",
+    "headlineSub": "AI 智能体随时调用",
+    "searchPlaceholder": "搜索知识库",
+    "scope": {
+      "mine": "我创建的",
+      "workspace": "当前工作区",
+      "all": "全部知识库"
+    },
+    "typeAll": "全部",
+    "typeFilter": {
+      "all": "全部",
+      "collections": "知识集合",
+      "vault": "本地文档库",
+      "linked": "已关联工作区"
+    },
+    "viewMode": "视图模式",
+    "gridView": "网格视图",
+    "listView": "列表视图",
+    "create": "创建知识库",
+    "createDescription": "创建结构化知识集合，供智能体按需检索与引用。",
+    "nameLabel": "知识库名称",
+    "namePlaceholder": "输入知识库名称",
+    "workspaceLabel": "关联工作区",
+    "noWorkspace": "暂不关联",
+    "linkWorkspace": "关联工作区",
+    "unlinkWorkspace": "取消关联工作区",
+    "itemCount": "{{count}} 个知识",
+    "updatedAt": "更新于 {{date}}",
+    "uninitialized": "待初始化",
+    "open": "打开知识库",
+    "askBot": "向知识助手提问",
+    "delete": "删除知识库",
+    "deleted": "知识库已删除",
+    "workspaceLinked": "关联工作区已更新",
+    "backToCatalog": "全部知识库",
+    "localVaultTitle": "项目主知识库",
+    "openWorkspace": "进入文档工作台",
+    "searchResults": "匹配的知识条目",
+    "clearSearch": "清除筛选",
+    "emptyFiltered": "没有符合当前筛选条件的知识库。"
+  },
+  "detail": {
+    "updated": "更新时间"
   }
 }

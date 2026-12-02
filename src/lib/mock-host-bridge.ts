@@ -260,6 +260,56 @@ function workspaceSnapshot(extra?: Record<string, unknown>) {
 const DEMO_WORKSPACE = currentWorkspace();
 
 const SYSTEM_PREVIEW_TIME = '2026-11-29T00:00:00.000Z';
+let mockKnowledgeSetSeq = 2;
+const MOCK_WIKI_NOTES = [
+  {
+    id: 'note-auth',
+    title: '认证中间件安全基线',
+    pagePath: 'security/auth-baseline.md',
+    snippet: '固定 JWT 算法白名单（HS256 / EdDSA），拒绝 alg=none、弱对称密钥与缺失 exp 声明的凭证。',
+    score: 0.96,
+  },
+  {
+    id: 'note-rag',
+    title: '混合检索与上下文预算契约',
+    pagePath: 'architecture/retrieval-budget.md',
+    snippet: '上下文注入按 12k token 分桶，摘要、Owner Read 原文快照与工具轨迹各自维持独立配额。',
+    score: 0.89,
+  },
+  {
+    id: 'note-surface',
+    title: '工作台表面层级与动效规范',
+    pagePath: 'design/surface-hierarchy.md',
+    snippet: '连续工作平面配合 0.5px hairline 与克制灰度反转，避免卡片套卡片与装饰性色块。',
+    score: 0.84,
+  },
+  {
+    id: 'note-release',
+    title: '桌面端发布前门禁清单',
+    pagePath: 'procedures/release-gates.md',
+    snippet: '依次执行契约对齐、四语文案检查、并行类型检查与核心工作流验收。',
+    score: 0.79,
+  },
+];
+let mockKnowledgeSourceSets: Array<{
+  id: string;
+  title: string;
+  sourceRefs: Array<{ id: string; kind: 'wiki'; label: string; path: string; revision?: string }>;
+  createdAt: string;
+  updatedAt: string;
+  metadata?: Record<string, unknown>;
+}> = [
+  {
+    id: 'set-core-arch',
+    title: '核心架构与安全基线',
+    sourceRefs: [
+      { id: 'security/auth-baseline.md', kind: 'wiki', label: '认证中间件安全基线', path: 'security/auth-baseline.md', revision: 'r14' },
+      { id: 'architecture/retrieval-budget.md', kind: 'wiki', label: '混合检索与上下文预算契约', path: 'architecture/retrieval-budget.md', revision: 'r09' },
+    ],
+    createdAt: '2026-11-28T09:00:00.000Z',
+    updatedAt: '2026-11-29T10:30:00.000Z',
+  },
+];
 let systemPreviewControl: SystemControlState = {
   revision: 1,
   paused: false,
@@ -912,9 +962,6 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
   }),
   'settings.get': () => ({}),
   'settings.set': () => ({ ok: true }),
-  'knowledge.status': () => ({ success: true, status: {
-    vaultMode: 'isolated', vaultPath: 'C:\\mock\\knowledge', vaultExists: true, pageCounts: {}, sourceCounts: {}, warnings: [],
-  } }),
 
   'workspaces.getActive': () => workspaceSnapshot(),
   'workspaces.list': () => workspaceSnapshot(),
@@ -942,6 +989,212 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
     };
     return { ...systemPreviewControl, recentRequests: [...systemPreviewControl.recentRequests] };
   },
+
+  'knowledge.status': () => ({
+    success: true,
+    status: {
+      vaultExists: true,
+      vaultMode: 'wiki',
+      renderMode: 'native',
+      vaultPath: 'C:/mock/workspace/.knowledge',
+      bridgePublicArtifactCount: 18,
+      obsidianCli: { enabled: true, requested: true, available: true },
+      pageCounts: {
+        source: 42,
+        synthesis: 12,
+        decision: 8,
+        architecture: 7,
+        command: 9,
+        troubleshooting: 6,
+        glossary: 15,
+        procedure: 5,
+      },
+      sourceCounts: { native: 42, memory: 8, experience: 4 },
+      warnings: [],
+    },
+  }),
+  'knowledge.init': () => ({ success: true, rootDir: 'C:/mock/workspace/.knowledge', created: true }),
+  'knowledge.configure': () => ({ success: true }),
+  'knowledge.search': (req) => {
+    const payload = (req.payload ?? {}) as { query?: string };
+    const needle = String(payload.query ?? '').trim().toLowerCase();
+    if (!needle) return { success: true, results: MOCK_WIKI_NOTES };
+    const matched = MOCK_WIKI_NOTES.filter((note) =>
+      note.title.toLowerCase().includes(needle)
+      || note.snippet.toLowerCase().includes(needle)
+      || note.pagePath.toLowerCase().includes(needle));
+    return { success: true, results: matched.length > 0 ? matched : MOCK_WIKI_NOTES };
+  },
+  'knowledge.get': (req) => {
+    const payload = (req.payload ?? {}) as { lookup?: string };
+    const lookup = payload.lookup || 'security/auth-baseline.md';
+    return {
+      success: true,
+      title: lookup.includes('retrieval') ? '混合检索与上下文预算契约' : lookup.includes('surface') ? '工作台表面层级与动效规范' : '认证中间件安全基线',
+      pagePath: lookup,
+      content: [
+        '# 认证中间件安全基线',
+        '',
+        '所有入站会话凭证在进入业务路由前均需通过统一的算法白名单与过期窗口校验，避免因默认配置回退造成越权访问。',
+        '',
+        '## 核心校验规则',
+        '',
+        '- 显式锁定 `algorithms: ["HS256", "EdDSA"]`，拒绝任何 `alg: "none"` 头声明。',
+        '- 强制要求 `exp` 与 `iat` 字段存在，时钟偏移容忍窗口不超过 `30s`。',
+        '- 密钥轮换期间仅允许双活跃公钥并存 `24h`，审计日志保留完整 `kid` 轨迹。',
+        '',
+        '```ts',
+        'export function verifySessionToken(token: string, keyring: Keyring) {',
+        '  return jwtVerify(token, keyring.resolve, {',
+        '    algorithms: ["HS256", "EdDSA"],',
+        '    clockTolerance: "30s",',
+        '  });',
+        '}',
+        '```',
+      ].join('\n'),
+    };
+  },
+  'knowledge.listInboxItems': () => ({
+    success: true,
+    items: [
+      {
+        id: 'inbox-01',
+        title: '网关重连指数退避与抖动上限记录',
+        body: '当本地网关出现瞬时断连时，客户端按 500ms 起步叠加随机抖动重连，上限收敛在 8s，避免唤醒风暴。',
+        kind: 'chat-session',
+        type: 'troubleshooting',
+        status: 'pending',
+        sourceIds: ['session:agent:main:audit-regression'],
+        sourceRefs: [{ id: 'session:agent:main:audit-regression', kind: 'chat', label: '审计回归验证' }],
+        tags: ['gateway', 'reconnect'],
+        createdBy: 'agent',
+        metadata: {
+          recommendation: 'save',
+          reason: '包含明确的退避参数与复现结论，适合沉淀为排障条目。',
+          score: { reusability: 0.88, uniqueness: 0.82, confidence: 0.91, overall: 0.87 },
+          triage: { action: 'ready-for-review', confidence: 0.9, reason: '结构清晰且与现有条目无冲突。' },
+        },
+        createdAt: new Date(SESSION_NOW - 3_600_000).toISOString(),
+        updatedAt: new Date(SESSION_NOW - 1_800_000).toISOString(),
+      },
+      {
+        id: 'inbox-02',
+        title: 'Owner Read 快照摘要不一致时的降级决策',
+        body: '当文件磁盘摘要与索引版本偏离时，禁止静默拼接旧切片，直接返回复核提示并保留来源定位。',
+        kind: 'task-ledger',
+        type: 'decision',
+        status: 'pending',
+        sourceIds: ['spec:owner-read-contract'],
+        sourceRefs: [{ id: 'spec:owner-read-contract', kind: 'file', label: 'owner-read-contract.ts', path: 'shared/knowledge/owner-read-contract.ts' }],
+        tags: ['rag', 'governance'],
+        createdBy: 'agent',
+        metadata: {
+          recommendation: 'review',
+          reason: '涉及知识读取准入边界，建议人工确认措辞后合入。',
+          score: { reusability: 0.92, uniqueness: 0.79, confidence: 0.86, overall: 0.86 },
+          triage: { action: 'needs-decision', confidence: 0.84, reason: '与现有检索预算文档存在交叉引用。' },
+        },
+        createdAt: new Date(SESSION_NOW - 7_200_000).toISOString(),
+        updatedAt: new Date(SESSION_NOW - 3_200_000).toISOString(),
+      },
+    ],
+  }),
+  'knowledge.listDrafts': () => ({
+    success: true,
+    drafts: [
+      {
+        id: 'draft-01',
+        title: '桌面端冷启动渲染阶段耗时拆解',
+        body: '# 桌面端冷启动渲染阶段耗时拆解\n\n记录首屏骨架、字体加载与工作区水合三个阶段的测量口径。',
+        type: 'architecture',
+        status: 'steward_reviewed',
+        sourceIds: ['trace:boot-01'],
+        sourceRefs: [{ id: 'trace:boot-01', kind: 'trace', label: 'boot-trace-202611' }],
+        tags: ['performance', 'desktop'],
+        createdBy: 'user',
+        confidence: 0.91,
+        stewardNotes: '术语与当前性能指标命名一致，可直接生成变更提案。',
+        createdAt: new Date(SESSION_NOW - 86_400_000).toISOString(),
+        updatedAt: new Date(SESSION_NOW - 7_200_000).toISOString(),
+      },
+    ],
+  }),
+  'knowledge.listProposals': () => ({ success: true, proposals: [] }),
+  'knowledge.listReviewBundles': () => ({ success: true, bundles: [] }),
+  'knowledge.listSourceSets': () => ({
+    success: true,
+    sourceSets: mockKnowledgeSourceSets.map((item) => ({
+      ...item,
+      sourceRefs: [...item.sourceRefs],
+      ...(item.metadata ? { metadata: { ...item.metadata } } : {}),
+    })),
+  }),
+  'knowledge.saveSourceSet': (req) => {
+    const payload = (req.payload ?? {}) as {
+      id?: string;
+      title?: string;
+      sourceRefs?: Array<{ id: string; kind: 'wiki'; label: string; path: string; revision?: string }>;
+      metadata?: Record<string, unknown>;
+    };
+    const nowIso = new Date().toISOString();
+    const existingIndex = payload.id
+      ? mockKnowledgeSourceSets.findIndex((item) => item.id === payload.id)
+      : -1;
+    if (existingIndex >= 0) {
+      const previous = mockKnowledgeSourceSets[existingIndex];
+      const updated = {
+        ...previous,
+        title: String(payload.title ?? previous.title).trim() || previous.title,
+        sourceRefs: Array.isArray(payload.sourceRefs) ? payload.sourceRefs : previous.sourceRefs,
+        updatedAt: nowIso,
+        metadata: payload.metadata !== undefined ? payload.metadata : previous.metadata,
+      };
+      mockKnowledgeSourceSets[existingIndex] = updated;
+      return { success: true, sourceSet: { ...updated } };
+    }
+    mockKnowledgeSetSeq += 1;
+    const created = {
+      id: `set-custom-${mockKnowledgeSetSeq}`,
+      title: String(payload.title ?? '未命名知识库').trim() || '未命名知识库',
+      sourceRefs: Array.isArray(payload.sourceRefs) ? payload.sourceRefs : [],
+      createdAt: nowIso,
+      updatedAt: nowIso,
+      ...(payload.metadata ? { metadata: payload.metadata } : {}),
+    };
+    mockKnowledgeSourceSets = [created, ...mockKnowledgeSourceSets];
+    return { success: true, sourceSet: { ...created } };
+  },
+  'knowledge.deleteSourceSet': (req) => {
+    const payload = (req.payload ?? {}) as { id?: string };
+    if (payload.id) {
+      mockKnowledgeSourceSets = mockKnowledgeSourceSets.filter((item) => item.id !== payload.id);
+    }
+    return { success: true };
+  },
+  'knowledge.listGovernanceReceipts': () => ({ success: true, receipts: [] }),
+  'knowledge.listDelegations': () => ({ success: true, delegations: [] }),
+  'knowledge.delegationToolEffects': () => ({ success: true, toolEffects: [] }),
+  'knowledge.getGovernanceAuditReport': () => ({ success: true, available: false }),
+  'knowledge.listWatchedDirectories': () => [],
+  'knowledge.getProvenance': () => ({ success: true, record: null }),
+  'knowledge.recordKnowledgeReference': () => ({ success: true, record: null }),
+  'knowledge.runtimeLessonsReport': () => ({
+    success: true,
+    available: true,
+    counts: { trajectories: 14, undistilledTrajectories: 2, activePrinciples: 6 },
+    undistilled: [],
+    activePrinciples: [],
+    indexPreview: '# Active Principles',
+  }),
+  'knowledge.governanceAudit': () => ({
+    success: true,
+    runAt: new Date().toISOString(),
+    issues: [],
+    summaries: { contradictions: 0, stale: 1, dangling: 0, duplicates: 0, provenanceGaps: 0 },
+  }),
+  'dcsProdFlags.getFlags': () => ({
+    flags: [{ id: 'runtime-memory-candidate-generation', enabled: true }],
+  }),
 
   /*
    * Folder mutations really mutate. Answering with a frozen snapshot here
