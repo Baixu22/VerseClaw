@@ -1,10 +1,58 @@
-import { useEffect, useState, type ComponentType } from 'react';
+import { Component, useEffect, useState, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { recoverFromDynamicImportLoadError } from '@/lib/dynamic-import-recovery';
+import { SettingsButton, SettingsSection, SettingsStackRow } from '@/components/settings/primitives';
 import { SettingsSectionLoading, type SettingsSectionSkeletonVariant } from './sections/SettingsSectionLoading';
 import { SettingsPageChrome } from './SettingsPageChrome';
 import { resolveSettingsSection, type SettingsSectionId } from './route-config';
+
+type ErrorBoundaryProps = {
+  resetKey: string;
+  title: string;
+  description: string;
+  retryLabel: string;
+  children: ReactNode;
+};
+
+type ErrorBoundaryState = {
+  error: Error | null;
+};
+
+class SettingsSectionErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { error: null };
+
+  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
+    return { error };
+  }
+
+  componentDidUpdate(prevProps: ErrorBoundaryProps) {
+    if (prevProps.resetKey !== this.props.resetKey && this.state.error) {
+      this.setState({ error: null });
+    }
+  }
+
+  componentDidCatch(_error: Error, _info: ErrorInfo) {
+    // Error is surfaced cleanly inside the Settings section boundary.
+  }
+
+  render() {
+    if (this.state.error) {
+      return (
+        <SettingsSection title={this.props.title} testId="settings-section-error-boundary">
+          <SettingsStackRow description={this.props.description}>
+            <div className="sp-row-cluster sp-row-cluster--start">
+              <SettingsButton onClick={() => this.setState({ error: null })}>
+                {this.props.retryLabel}
+              </SettingsButton>
+            </div>
+          </SettingsStackRow>
+        </SettingsSection>
+      );
+    }
+    return this.props.children;
+  }
+}
 
 function getE2ESectionDelayMs(): number {
   const params = new URLSearchParams(window.location.search);
@@ -172,12 +220,39 @@ export function SettingsRoute() {
     recovery: { title: t('navigation.recovery.title'), description: t('navigation.recovery.description') },
   } satisfies Record<Exclude<SettingsSectionId, 'overview'>, { title: string; description: string }>;
 
+  const sectionGroups: Record<Exclude<SettingsSectionId, 'overview'>, 'configuration' | 'experience' | 'operations'> = {
+    general: 'experience',
+    archived: 'experience',
+    models: 'configuration',
+    agents: 'configuration',
+    skills: 'configuration',
+    channels: 'configuration',
+    browser: 'configuration',
+    billing: 'operations',
+    storage: 'operations',
+    system: 'operations',
+    developer: 'operations',
+    recovery: 'operations',
+  };
+
   const meta = sectionMeta[currentSection];
+  const groupLabel = t(`navigation.groups.${sectionGroups[currentSection]}`);
   const pageTitleTestId = currentSection === 'models'
     ? 'models-page-title'
     : currentSection === 'billing'
       ? 'billing-page-title'
       : undefined;
+
+  const wrapWithBoundary = (content: ReactNode) => (
+    <SettingsSectionErrorBoundary
+      resetKey={currentSection}
+      title={t('errorBoundary.title')}
+      description={t('errorBoundary.description')}
+      retryLabel={t('errorBoundary.retry')}
+    >
+      {content}
+    </SettingsSectionErrorBoundary>
+  );
 
   const StandaloneSection = currentSection in standaloneSections
     ? standaloneSections[currentSection as keyof typeof standaloneSections]
@@ -185,9 +260,9 @@ export function SettingsRoute() {
 
   if (StandaloneSection) {
     return (
-      <SettingsPageChrome title={meta.title} description={meta.description} titleTestId={pageTitleTestId}>
+      <SettingsPageChrome title={meta.title} groupLabel={groupLabel} description={meta.description} titleTestId={pageTitleTestId}>
         <div className="codex-settings-content animate-in fade-in duration-150 motion-reduce:animate-none">
-          <StandaloneSection embedded />
+          {wrapWithBoundary(<StandaloneSection embedded />)}
         </div>
       </SettingsPageChrome>
     );
@@ -196,9 +271,9 @@ export function SettingsRoute() {
   if (currentSection === 'archived') {
     const StandalonePage = SettingsArchived;
     return (
-      <SettingsPageChrome title={meta.title} description={meta.description}>
+      <SettingsPageChrome title={meta.title} groupLabel={groupLabel} description={meta.description}>
         <div className="codex-settings-content animate-in fade-in duration-150 motion-reduce:animate-none">
-          <StandalonePage />
+          {wrapWithBoundary(<StandalonePage />)}
         </div>
       </SettingsPageChrome>
     );
@@ -206,17 +281,17 @@ export function SettingsRoute() {
 
   if (currentSection === 'recovery') {
     return (
-      <SettingsPageChrome title={meta.title} description={meta.description}>
+      <SettingsPageChrome title={meta.title} groupLabel={groupLabel} description={meta.description}>
         <div className="codex-settings-content animate-in fade-in duration-150 motion-reduce:animate-none">
-          <SettingsRecovery />
+          {wrapWithBoundary(<SettingsRecovery />)}
         </div>
       </SettingsPageChrome>
     );
   }
 
   return (
-    <SettingsPageChrome title={meta.title} description={currentSection === 'general' ? undefined : meta.description}>
-      <SettingsImplementation embedded />
+    <SettingsPageChrome title={meta.title} groupLabel={groupLabel} description={currentSection === 'general' ? undefined : meta.description}>
+      {wrapWithBoundary(<SettingsImplementation embedded />)}
     </SettingsPageChrome>
   );
 }

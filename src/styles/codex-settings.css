@@ -1,4 +1,16 @@
 @layer components {
+  /* Light-mode default palette: subtle neutral canvas behind crisp white cards
+   * inside the settings surface only. Custom-accent palettes still derive their
+   * own --settings-canvas / --sp-card-bg in appearance.css. */
+  :root:not(.dark):not([data-custom-accent]) [data-settings-appearance] {
+    --settings-canvas: #f6f6f7;
+    --sp-card-bg: #ffffff;
+  }
+
+  :root:not(.dark) [data-settings-appearance] .sp-card {
+    box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 0 0 0.5px rgb(15 23 42 / 0.04);
+  }
+
   .codex-settings-sidebar {
     border-right: 0.667px solid hsl(var(--border) / 0.7);
   }
@@ -69,12 +81,51 @@
     height: 46px;
     flex: none;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 0 20px;
+    border-bottom: 0.5px solid transparent;
+    transition: border-color 150ms ease;
+  }
+
+  .codex-settings-page__header[data-scrolled='true'] {
+    border-bottom-color: var(--color-border);
+  }
+
+  .codex-settings-page__breadcrumb {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    color: var(--color-text-foreground-tertiary);
+    font-size: calc(12.5px * var(--settings-text-scale, 1));
+    font-weight: 400;
+    line-height: 18px;
   }
 
   .codex-settings-page__header-label {
     color: hsl(var(--foreground) / 0.72);
-    font-size: calc(13px * var(--settings-text-scale, 1));
+    font-size: calc(12.5px * var(--settings-text-scale, 1));
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .codex-settings-page__breadcrumb-sep {
+    opacity: 0.5;
+    user-select: none;
+  }
+
+  .codex-settings-page__breadcrumb-group {
+    color: var(--color-text-foreground-secondary);
+    white-space: nowrap;
+  }
+
+  .codex-settings-page__breadcrumb-current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-text-foreground);
     font-weight: 500;
   }
 
@@ -181,12 +232,42 @@
    * --cdx-bg-row-hover and full-strength text, matching FakeCoding's
    * `.settings-layout > nav button.active` recipe.
    * ────────────────────────────────────────────────────────────────────────── */
+  .codex-settings-sidebar-group + .codex-settings-sidebar-group {
+    padding-top: 10px;
+    border-top: 0.5px solid var(--color-border-light);
+  }
+
+  .codex-settings-sidebar-group-title {
+    margin: 0 0 4px;
+    display: flex;
+    min-height: 18px;
+    align-items: center;
+    padding: 0 10px;
+    color: var(--color-text-foreground-tertiary);
+    font-size: calc(11px * var(--settings-text-scale, 1));
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    line-height: 16px;
+  }
+
+  .codex-settings-sidebar-kbd {
+    flex: none;
+    border: 0.667px solid var(--color-border);
+    border-radius: 5px;
+    padding: 0 4px;
+    color: var(--color-text-foreground-tertiary);
+    font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+    font-size: 10px;
+    line-height: 16px;
+    user-select: none;
+  }
+
   .codex-settings-sidebar .codex-settings-nav-item {
-    height: 31px;
+    height: 29px;
     width: 100%;
     display: flex;
     align-items: center;
-    gap: 11px;
+    gap: 10px;
     padding: 0 10px;
     border-radius: var(--radius-md);
     color: var(--cdx-text-2);
@@ -219,7 +300,7 @@
   }
 
   .codex-settings-sidebar .codex-settings-nav-item[aria-current='page'] svg {
-    color: var(--cdx-text-2);
+    color: var(--cdx-text);
   }
 
   @media (max-width: 760px) {

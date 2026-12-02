@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import {
+  SettingsButton,
+  SettingsInput,
+  SettingsRow,
+  SettingsSection,
+  SettingsStackRow,
+} from '@/components/settings/primitives';
 import { hostApi } from '@/lib/host-api';
 import type { KnowledgeEmbeddingSelection, KnowledgeEmbeddingStatus, KnowledgeEmbeddingStatusResult } from '@shared/knowledge/embedding';
 
@@ -51,37 +56,84 @@ export function KnowledgeEmbeddingSettings() {
     finally { setBusy(false); }
   };
   const working = status?.status === 'installing' || status?.status === 'warming';
+  const currentState = status?.status || 'unavailable';
+  const pillTone = currentState === 'ready' ? 'is-ok' : currentState === 'unavailable' ? 'is-bad' : 'is-idle';
+
   return (
-    <section data-testid="knowledge-embedding-settings" className="space-y-4 rounded-xl border border-border/60 bg-surface-modal p-5">
-      <div>
-        <h2 className="font-serif text-xl font-normal tracking-tight">{t('embedding.title')}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t('embedding.description')}</p>
-      </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-sm">
-          <span className="block">{t('embedding.mode')}</span>
-          <select data-testid="embedding-mode" className="h-9 rounded-md border border-input bg-surface-input px-3" value={selection.mode}
-            disabled={busy || working || !loaded} onChange={event => { selectionEdited.current = true; setSelection({ ...selection, mode: event.target.value as 'local' | 'remote' }); }}>
+    <SettingsSection
+      testId="knowledge-embedding-settings"
+      title={t('embedding.title')}
+      description={t('embedding.description')}
+      action={(
+        <span
+          data-testid="embedding-status"
+          data-state={currentState}
+          aria-live="polite"
+          className={`sp-state-pill ${pillTone}`}
+        >
+          <span className="sp-state-dot" />
+          {t('embedding.statusLabel')}: {t(`embedding.states.${currentState}`)}
+          {status?.model ? ` · ${status.model}${status.dimensions ? ` (${status.dimensions})` : ''}` : ''}
+        </span>
+      )}
+    >
+      <SettingsRow
+        title={t('embedding.mode')}
+        control={(
+          <select
+            data-testid="embedding-mode"
+            aria-label={t('embedding.mode')}
+            className="sp-native-select"
+            value={selection.mode}
+            disabled={busy || working || !loaded}
+            onChange={(event) => {
+              selectionEdited.current = true;
+              setSelection({ ...selection, mode: event.target.value as 'local' | 'remote' });
+            }}
+          >
             <option value="local">{t('embedding.local')}</option>
             <option value="remote">{t('embedding.remote')}</option>
           </select>
-        </label>
-        {selection.mode === 'remote' && <label className="min-w-48 flex-1 space-y-1 text-sm">
-          <span className="block">{t('embedding.provider')}</span>
-          <Input data-testid="embedding-provider" value={selection.providerRef || ''} disabled={busy || working || !loaded}
-            onChange={event => { selectionEdited.current = true; setSelection({ ...selection, providerRef: event.target.value }); }} />
-        </label>}
-        <Button data-testid="embedding-configure" disabled={busy || working || !loaded} onClick={() => void run(() => hostApi.knowledge.embeddingConfigure(selection))}>{t('embedding.configure')}</Button>
-        <Button data-testid="embedding-retry" variant="outline" disabled={busy || working || !status || status.mode === 'disabled'} onClick={() => void run(() => hostApi.knowledge.embeddingRetry())}>{t('embedding.retry')}</Button>
-        <Button data-testid="embedding-cancel" variant="outline" disabled={busy || !working} onClick={() => void run(() => hostApi.knowledge.embeddingCancel())}>{t('embedding.cancel')}</Button>
-        <Button data-testid="embedding-disable" variant="ghost" disabled={busy || !status || status.mode === 'disabled'} onClick={() => void run(() => hostApi.knowledge.embeddingDisable())}>{t('embedding.disable')}</Button>
-      </div>
-      <p data-testid="embedding-status" data-state={status?.status || 'unavailable'} className="text-sm" aria-live="polite">
-        {t('embedding.statusLabel')}: {t(`embedding.states.${status?.status || 'unavailable'}`)}
-        {status?.model && <span className="ml-2 text-muted-foreground">{status.model}{status.dimensions ? ` · ${status.dimensions}` : ''}</span>}
-      </p>
-      {status?.progress && <progress className="w-full" value={status.progress.bytes} max={status.progress.total} aria-label={t('embedding.progress')} />}
-      {(error || pollError || status?.error) && <p role="alert" className="text-sm text-red-700 dark:text-red-400">{error || pollError || t('embedding.failed')}</p>}
-    </section>
+        )}
+      />
+      {selection.mode === 'remote' && (
+        <SettingsRow
+          title={t('embedding.provider')}
+          control={(
+            <SettingsInput
+              wide
+              testId="embedding-provider"
+              ariaLabel={t('embedding.provider')}
+              value={selection.providerRef || ''}
+              disabled={busy || working || !loaded}
+              onChange={(providerRef) => {
+                selectionEdited.current = true;
+                setSelection({ ...selection, providerRef });
+              }}
+            />
+          )}
+        />
+      )}
+      <SettingsStackRow>
+        <div className="sp-row-cluster sp-row-cluster--start">
+          <SettingsButton variant="primary" testId="embedding-configure" disabled={busy || working || !loaded} onClick={() => void run(() => hostApi.knowledge.embeddingConfigure(selection))}>
+            {t('embedding.configure')}
+          </SettingsButton>
+          <SettingsButton testId="embedding-retry" disabled={busy || working || !status || status.mode === 'disabled'} onClick={() => void run(() => hostApi.knowledge.embeddingRetry())}>
+            {t('embedding.retry')}
+          </SettingsButton>
+          <SettingsButton testId="embedding-cancel" disabled={busy || !working} onClick={() => void run(() => hostApi.knowledge.embeddingCancel())}>
+            {t('embedding.cancel')}
+          </SettingsButton>
+          <SettingsButton variant="danger" testId="embedding-disable" disabled={busy || !status || status.mode === 'disabled'} onClick={() => void run(() => hostApi.knowledge.embeddingDisable())}>
+            {t('embedding.disable')}
+          </SettingsButton>
+        </div>
+        {status?.progress && <progress className="w-full" value={status.progress.bytes} max={status.progress.total} aria-label={t('embedding.progress')} />}
+        {(error || pollError || status?.error) && (
+          <p role="alert" className="text-xs text-red-700 dark:text-red-300">{error || pollError || t('embedding.failed')}</p>
+        )}
+      </SettingsStackRow>
+    </SettingsSection>
   );
 }

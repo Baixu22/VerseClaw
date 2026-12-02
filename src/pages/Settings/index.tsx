@@ -5,7 +5,9 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
+  AlertTriangle,
   Archive,
+  ChevronDown,
   ChevronRight,
   ReceiptText,
   Globe2,
@@ -30,11 +32,8 @@ import {
   Wrench,
   RotateCcw,
 } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import {
@@ -239,6 +238,8 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
   const [remoteAction, setRemoteAction] = useState<string | null>(null);
   const [sandboxStatus, setSandboxStatus] = useState<Awaited<ReturnType<typeof hostApi.sandbox.status>> | null>(null);
   const [sandboxLoading, setSandboxLoading] = useState(false);
+  const [sandboxDiagOpen, setSandboxDiagOpen] = useState(false);
+  const [devAnchor, setDevAnchor] = useState<'all' | 'networkToken' | 'samplingFlags' | 'workbench' | 'cliDiagnostics'>('all');
   const [openclawCliCommand, setOpenclawCliCommand] = useState('');
   const [openclawCliError, setOpenclawCliError] = useState<string | null>(null);
   const [proxyServerDraft, setProxyServerDraft] = useState('');
@@ -829,188 +830,180 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
   };
 
   const remoteControlSection = currentSection === 'system' ? (
-    <div className="space-y-4 rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.03] dark:bg-white/[0.04] p-5" data-testid="settings-remote-control-section">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <RadioTower className="h-4 w-4 text-foreground/70" />
-            <Label className="text-sm font-medium text-foreground">{t('remoteControl.title')}</Label>
-            <Badge variant={remoteControlStatus?.effectiveEnabled ? 'secondary' : 'outline'} className="rounded-full">
-              {remoteControlStatus?.effectiveEnabled ? t('remoteControl.status.effective') : t('remoteControl.status.inactive')}
-            </Badge>
-          </div>
-          <p className="mt-1 text-meta text-muted-foreground">
-            {t('remoteControl.description')}
-          </p>
-        </div>
-        <Switch
-          checked={cdpEnabledDraft}
-          onCheckedChange={setCdpEnabledDraft}
-          data-testid="settings-cdp-toggle"
-        />
-      </div>
-      <div className="grid gap-3 md:grid-cols-[180px_1fr]">
-        <div className="space-y-2">
-          <Label htmlFor="cdp-port" className="text-meta text-foreground/80">{t('remoteControl.port')}</Label>
-          <Input
-            id="cdp-port"
-            value={cdpPortDraft}
-            onChange={(event) => setCdpPortDraft(event.target.value)}
-            className="h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent font-mono text-meta"
-            inputMode="numeric"
-            data-testid="settings-cdp-port"
+    <SettingsSection
+      testId="settings-remote-control-section"
+      title={(
+        <span className="inline-flex items-center gap-1.5">
+          <RadioTower className="h-3.5 w-3.5 text-muted-foreground" />
+          {t('remoteControl.title')}
+        </span>
+      )}
+      description={t('remoteControl.description')}
+      action={(
+        <span className={cn('sp-state-pill', remoteControlStatus?.effectiveEnabled ? 'is-ok' : 'is-idle')}>
+          <span className="sp-state-dot" />
+          {remoteControlStatus?.effectiveEnabled ? t('remoteControl.status.effective') : t('remoteControl.status.inactive')}
+        </span>
+      )}
+    >
+      <SettingsRow
+        title={t('remoteControl.title')}
+        description={t('remoteControl.currentEndpoint', { endpoint: remoteControlStatus?.endpoint || '-' })}
+        control={(
+          <SettingsSwitch
+            ariaLabel={t('remoteControl.title')}
+            checked={cdpEnabledDraft}
+            onChange={setCdpEnabledDraft}
+            testId="settings-cdp-toggle"
           />
-        </div>
-        <div className="space-y-2 text-xs text-muted-foreground">
-          <p>{t('remoteControl.configEndpoint', { port: cdpPortDraft || '9222' })}</p>
-          <p>{t('remoteControl.currentEndpoint', { endpoint: remoteControlStatus?.endpoint || '-' })}</p>
-          {remoteControlStatus?.envOverride && (
-            <p className="text-amber-600 dark:text-amber-300">{t('remoteControl.envOverride')}</p>
-          )}
-          {remoteControlStatus?.restartRequired && (
-            <p className="text-amber-600 dark:text-amber-300">{t('remoteControl.restartRequired')}</p>
-          )}
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="outline"
-          onClick={() => void handleSaveCdpSettings()}
-          disabled={savingCdp}
-          className="rounded-xl h-10 px-5 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          <RefreshCw className={cn('h-4 w-4 mr-2', savingCdp && 'animate-spin')} />
-          {savingCdp ? t('common:status.saving') : t('common:actions.save')}
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => void refreshRemoteControlStatus()}
-          className="rounded-xl h-10 px-4 hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          {t('remoteControl.actions.refreshStatus')}
-        </Button>
-        <Button
-          variant="ghost"
-          onClick={() => void handleInspectRemoteControl()}
-          disabled={inspectingCdp}
-          data-testid="settings-cdp-inspect"
-          className="rounded-xl h-10 px-4 hover:bg-black/5 dark:hover:bg-white/5"
-        >
-          <RadioTower className={cn('h-4 w-4 mr-2', inspectingCdp && 'animate-pulse')} />
-          {inspectingCdp ? t('remoteControl.actions.connecting') : t('remoteControl.actions.connectDebug')}
-        </Button>
-      </div>
-      {remoteControlInspect && (
-        <div className="rounded-xl bg-black/5 dark:bg-white/5 p-3 text-xs text-muted-foreground space-y-2">
-          <div className="grid gap-1 font-mono">
-            <p>{t('remoteControl.inspect.result', { result: remoteControlInspect.success ? t('remoteControl.inspect.success') : t('remoteControl.inspect.failure') })}</p>
-            <p>Browser：{remoteControlInspect.browser || '-'}</p>
-            <p>Protocol：{remoteControlInspect.protocolVersion || '-'}</p>
-            <p>WebSocket：{remoteControlInspect.webSocketDebuggerUrl || '-'}</p>
-            {!remoteControlInspect.success && remoteControlInspect.error && (
-              <p className="text-destructive">{remoteControlInspect.error}</p>
-            )}
-          </div>
-          {remoteControlInspect.targets.length > 0 && (
-            <div className="space-y-1">
-              <p className="text-foreground/80">{t('remoteControl.inspect.targets')}</p>
-              {remoteControlInspect.targets.slice(0, 5).map((target) => (
-                <button
-                  key={target.id || target.webSocketDebuggerUrl || target.url}
-                  type="button"
-                  onClick={() => target.id && setRemoteControlTargetId(target.id)}
-                  className={cn(
-                    'block w-full rounded-lg px-3 py-2 text-left transition-colors',
-                    remoteControlTargetId === target.id
-                      ? 'bg-primary/10 text-foreground ring-1 ring-primary/20'
-                      : 'bg-black/5 hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10',
-                  )}
-                >
-                  <p className="text-foreground truncate">{target.title || target.type || 'Untitled'}</p>
-                  <p className="font-mono truncate">{target.url || '-'}</p>
-                </button>
-              ))}
+        )}
+      />
+      <SettingsStackRow>
+        <div className="space-y-3">
+          <div className="grid gap-3 md:grid-cols-[180px_1fr]">
+            <div className="space-y-1.5">
+              <Label htmlFor="cdp-port" className="text-xs text-muted-foreground">{t('remoteControl.port')}</Label>
+              <Input
+                id="cdp-port"
+                value={cdpPortDraft}
+                onChange={(event) => setCdpPortDraft(event.target.value)}
+                className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                inputMode="numeric"
+                data-testid="settings-cdp-port"
+              />
             </div>
-          )}
-          {remoteControlInspect.targets.length > 0 && (
-            <div className="space-y-3 border-t border-black/5 pt-3 dark:border-white/5">
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void handleRemotePageInfo()}
-                  disabled={remoteAction !== null}
-                  className="h-8 rounded-full px-3"
-                >
-                  <ScanSearch className="mr-1.5 h-3.5 w-3.5" />
-                  {t('remoteControl.actions.pageInfo')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void handleRemoteScroll(560)}
-                  disabled={remoteAction !== null}
-                  className="h-8 rounded-full px-3"
-                >
-                  <MoveDown className="mr-1.5 h-3.5 w-3.5" />
-                  {t('remoteControl.actions.scrollDown')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void handleRemoteClickCenter()}
-                  disabled={remoteAction !== null}
-                  className="h-8 rounded-full px-3"
-                >
-                  <MousePointerClick className="mr-1.5 h-3.5 w-3.5" />
-                  {t('remoteControl.actions.clickCenter')}
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => void handleRemoteScreenshot()}
-                  disabled={remoteAction !== null}
-                  data-testid="settings-cdp-screenshot"
-                  className="h-8 rounded-full px-3"
-                >
-                  <Camera className="mr-1.5 h-3.5 w-3.5" />
-                  {t('remoteControl.actions.screenshot')}
-                </Button>
-                {remoteAction && (
-                  <span className="text-xs text-muted-foreground">{t('remoteControl.actions.running', { action: remoteAction })}</span>
+            <div className="space-y-1 self-end pb-0.5 text-xs text-muted-foreground">
+              <p>{t('remoteControl.configEndpoint', { port: cdpPortDraft || '9222' })}</p>
+              {remoteControlStatus?.envOverride && (
+                <p className="text-amber-700 dark:text-amber-300">{t('remoteControl.envOverride')}</p>
+              )}
+              {remoteControlStatus?.restartRequired && (
+                <p className="text-amber-700 dark:text-amber-300">{t('remoteControl.restartRequired')}</p>
+              )}
+            </div>
+          </div>
+          <div className="sp-row-cluster sp-row-cluster--start">
+            <SettingsButton
+              variant="primary"
+              onClick={() => void handleSaveCdpSettings()}
+              disabled={savingCdp}
+            >
+              <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', savingCdp && 'animate-spin')} />
+              {savingCdp ? t('common:status.saving') : t('common:actions.save')}
+            </SettingsButton>
+            <SettingsButton onClick={() => void refreshRemoteControlStatus()}>
+              {t('remoteControl.actions.refreshStatus')}
+            </SettingsButton>
+            <SettingsButton
+              onClick={() => void handleInspectRemoteControl()}
+              disabled={inspectingCdp}
+              testId="settings-cdp-inspect"
+            >
+              <RadioTower className={cn('h-3.5 w-3.5', inspectingCdp && 'animate-pulse')} />
+              {inspectingCdp ? t('remoteControl.actions.connecting') : t('remoteControl.actions.connectDebug')}
+            </SettingsButton>
+          </div>
+          {remoteControlInspect && (
+            <div className="space-y-2 rounded-[var(--radius-lg)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-3 text-xs text-muted-foreground">
+              <div className="grid gap-1 font-mono">
+                <p>{t('remoteControl.inspect.result', { result: remoteControlInspect.success ? t('remoteControl.inspect.success') : t('remoteControl.inspect.failure') })}</p>
+                <p>Browser：{remoteControlInspect.browser || '-'}</p>
+                <p>Protocol：{remoteControlInspect.protocolVersion || '-'}</p>
+                <p>WebSocket：{remoteControlInspect.webSocketDebuggerUrl || '-'}</p>
+                {!remoteControlInspect.success && remoteControlInspect.error && (
+                  <p className="text-red-700 dark:text-red-300">{remoteControlInspect.error}</p>
                 )}
               </div>
-              {remoteControlPageInfo && (
-                <div className="rounded-lg bg-black/5 px-3 py-2 font-mono dark:bg-white/5">
-                  <p className={remoteControlPageInfo.success ? 'text-foreground' : 'text-destructive'}>
-                    {remoteControlPageInfo.success ? (remoteControlPageInfo.title || 'Untitled') : remoteControlPageInfo.error}
-                  </p>
-                  {remoteControlPageInfo.success && (
-                    <>
-                      <p className="truncate">{remoteControlPageInfo.url || '-'}</p>
-                      <p>
-                        viewport {remoteControlPageInfo.viewport?.width ?? '-'}x{remoteControlPageInfo.viewport?.height ?? '-'}
-                        {' / '}
-                        scroll {remoteControlPageInfo.scroll?.y ?? 0}/{remoteControlPageInfo.scroll?.height ?? '-'}
-                      </p>
-                    </>
-                  )}
+              {remoteControlInspect.targets.length > 0 && (
+                <div className="space-y-1">
+                  <p className="text-foreground/80">{t('remoteControl.inspect.targets')}</p>
+                  {remoteControlInspect.targets.slice(0, 5).map((target) => (
+                    <button
+                      key={target.id || target.webSocketDebuggerUrl || target.url}
+                      type="button"
+                      onClick={() => target.id && setRemoteControlTargetId(target.id)}
+                      className={cn(
+                        'block w-full rounded-lg px-3 py-2 text-left transition-colors',
+                        remoteControlTargetId === target.id
+                          ? 'bg-[var(--sp-fill-10)] text-foreground ring-1 ring-[var(--sp-hairline)]'
+                          : 'bg-[var(--sp-fill-3)] hover:bg-[var(--sp-hover-bg)]',
+                      )}
+                    >
+                      <p className="truncate text-foreground">{target.title || target.type || 'Untitled'}</p>
+                      <p className="truncate font-mono">{target.url || '-'}</p>
+                    </button>
+                  ))}
                 </div>
               )}
-              {remoteControlScreenshot?.success && remoteControlScreenshot.dataUrl && (
-                <div className="overflow-hidden rounded-xl border border-black/10 bg-black/5 dark:border-white/10 dark:bg-white/5">
-                  <img
-                    src={remoteControlScreenshot.dataUrl}
-                    alt={t('remoteControl.screenshotAlt')}
-                    className="max-h-72 w-full object-contain"
-                  />
+              {remoteControlInspect.targets.length > 0 && (
+                <div className="space-y-3 border-t border-[var(--sp-hairline)] pt-3">
+                  <div className="sp-row-cluster sp-row-cluster--start">
+                    <SettingsButton
+                      onClick={() => void handleRemotePageInfo()}
+                      disabled={remoteAction !== null}
+                    >
+                      <ScanSearch className="h-3.5 w-3.5" />
+                      {t('remoteControl.actions.pageInfo')}
+                    </SettingsButton>
+                    <SettingsButton
+                      onClick={() => void handleRemoteScroll(560)}
+                      disabled={remoteAction !== null}
+                    >
+                      <MoveDown className="h-3.5 w-3.5" />
+                      {t('remoteControl.actions.scrollDown')}
+                    </SettingsButton>
+                    <SettingsButton
+                      onClick={() => void handleRemoteClickCenter()}
+                      disabled={remoteAction !== null}
+                    >
+                      <MousePointerClick className="h-3.5 w-3.5" />
+                      {t('remoteControl.actions.clickCenter')}
+                    </SettingsButton>
+                    <SettingsButton
+                      onClick={() => void handleRemoteScreenshot()}
+                      disabled={remoteAction !== null}
+                      testId="settings-cdp-screenshot"
+                    >
+                      <Camera className="h-3.5 w-3.5" />
+                      {t('remoteControl.actions.screenshot')}
+                    </SettingsButton>
+                    {remoteAction && (
+                      <span className="text-xs text-muted-foreground">{t('remoteControl.actions.running', { action: remoteAction })}</span>
+                    )}
+                  </div>
+                  {remoteControlPageInfo && (
+                    <div className="rounded-lg border border-[var(--sp-hairline)] bg-[var(--sp-card-bg)] px-3 py-2 font-mono">
+                      <p className={remoteControlPageInfo.success ? 'text-foreground' : 'text-red-700 dark:text-red-300'}>
+                        {remoteControlPageInfo.success ? (remoteControlPageInfo.title || 'Untitled') : remoteControlPageInfo.error}
+                      </p>
+                      {remoteControlPageInfo.success && (
+                        <>
+                          <p className="truncate">{remoteControlPageInfo.url || '-'}</p>
+                          <p>
+                            viewport {remoteControlPageInfo.viewport?.width ?? '-'}x{remoteControlPageInfo.viewport?.height ?? '-'}
+                            {' / '}
+                            scroll {remoteControlPageInfo.scroll?.y ?? 0}/{remoteControlPageInfo.scroll?.height ?? '-'}
+                          </p>
+                        </>
+                      )}
+                    </div>
+                  )}
+                  {remoteControlScreenshot?.success && remoteControlScreenshot.dataUrl && (
+                    <div className="overflow-hidden rounded-[var(--radius-lg)] border border-[var(--sp-hairline)] bg-[var(--sp-card-bg)]">
+                      <img
+                        src={remoteControlScreenshot.dataUrl}
+                        alt={t('remoteControl.screenshotAlt')}
+                        className="max-h-72 w-full object-contain"
+                      />
+                    </div>
+                  )}
                 </div>
               )}
             </div>
           )}
         </div>
-      )}
-    </div>
+      </SettingsStackRow>
+    </SettingsSection>
   ) : null;
 
   const sandboxProviderOptions = sandboxStatus?.providers ?? [];
@@ -1019,154 +1012,210 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
     { key: 'daemon', ok: sandboxStatus?.docker?.daemon ?? false },
     { key: 'image', ok: sandboxStatus?.docker?.image ?? false },
   ] as const;
-  const sandboxExecPolicy = sandboxStatus
+  const sandboxExecPolicy = sandboxStatus?.execPolicy
     ? `${sandboxStatus.execPolicy.host}/${sandboxStatus.execPolicy.security}/${sandboxStatus.execPolicy.ask}`
     : '-';
+  const extraSandboxWarnings = (sandboxStatus?.warnings ?? []).filter(
+    (warning) => Boolean(warning) && warning !== sandboxStatus?.degradeReason,
+  );
+  const sandboxPrimaryFields = [
+    ['backend', t('sandbox.backend'), sandboxStatus?.executionEnvironment?.backend ?? '-'],
+    ['guarantee', t('sandbox.guarantee'), sandboxStatus?.executionEnvironment?.guarantee ?? '-'],
+    ['networkPolicy', t('sandbox.networkPolicy'), sandboxStatus?.executionEnvironment?.network ?? sandboxStatus?.networkPolicy ?? '-'],
+    ['approval', t('sandbox.approval'), sandboxExecPolicy],
+  ] as const;
+  const sandboxDetailFields = [
+    ['degraded', t('sandbox.degraded'), sandboxStatus ? (sandboxStatus.degraded ? t('sandbox.degradedYes') : t('sandbox.degradedNo')) : '-'],
+    ['requestedProviderId', t('sandbox.requestedProvider'), sandboxStatus?.requestedProviderId ?? '-'],
+    ['effectiveProviderId', t('sandbox.effectiveProvider'), sandboxStatus?.effectiveProviderId ?? '-'],
+    ['permissionMode', t('sandbox.permissionMode'), sandboxStatus?.permissionMode ?? '-'],
+    ['workspaceAccess', t('sandbox.workspaceAccess'), sandboxStatus?.workspaceAccess ?? '-'],
+    ['execPolicy', t('sandbox.execPolicy'), sandboxExecPolicy],
+    ['openClawMode', t('sandbox.openClawMode'), sandboxStatus?.openClawConfig?.agents?.defaults?.sandbox?.mode ?? '-'],
+    ['updatedAt', t('sandbox.updatedAt'), sandboxStatus?.updatedAt ? new Date(sandboxStatus.updatedAt).toLocaleTimeString() : '-'],
+  ] as const;
 
   const sandboxRuntimeSection = currentSection === 'system' && devModeUnlocked ? (
-    <div className="space-y-4 rounded-lg border border-black/10 bg-black/[0.03] p-5 dark:border-white/10 dark:bg-white/[0.04]" data-testid="settings-sandbox-runtime-section">
-      <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-foreground/70" />
-            <Label className="text-sm font-medium text-foreground">{t('sandbox.title')}</Label>
-            <Badge variant={sandboxStatus?.runtimeLevel === 'strong' ? 'secondary' : 'outline'} className="rounded-full" data-testid="settings-sandbox-runtime-level">
-              {sandboxStatus ? t(`sandbox.runtimeLevels.${sandboxStatus.runtimeLevel}`) : t('sandbox.loading')}
-            </Badge>
-            {sandboxStatus?.degraded && (
-              <Badge variant="outline" className="rounded-full border-amber-500/30 text-amber-700 dark:text-amber-300" data-testid="settings-sandbox-degraded">
-                {t('sandbox.degraded')}
-              </Badge>
-            )}
-          </div>
-          <p className="mt-1 text-meta text-muted-foreground">
-            {t('sandbox.description')}
-          </p>
-        </div>
-        <div className="flex shrink-0 flex-wrap gap-2">
-          {sandboxStatus?.degraded && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => void updateSandboxProfile({ providerId: 'policy-light' })}
-              disabled={sandboxLoading}
-              className="h-9 rounded-lg border-black/10 bg-transparent px-3 dark:border-white/10"
-              data-testid="settings-sandbox-fallback-policy-light"
-            >
-              {t('sandbox.fallbackToPolicy')}
-            </Button>
-          )}
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => void refreshSandboxStatus()}
-            disabled={sandboxLoading}
-            className="h-9 rounded-lg border-black/10 bg-transparent px-3 dark:border-white/10"
-            data-testid="settings-sandbox-refresh"
+    <SettingsSection
+      testId="settings-sandbox-runtime-section"
+      title={(
+        <span className="inline-flex flex-wrap items-center gap-2">
+          <ShieldCheck className="h-3.5 w-3.5 text-muted-foreground" />
+          <span>{t('sandbox.title')}</span>
+          <span
+            className={cn('sp-state-pill', sandboxStatus?.runtimeLevel === 'strong' ? 'is-ok' : 'is-idle')}
+            data-testid="settings-sandbox-runtime-level"
           >
-            <RefreshCw className={cn('mr-2 h-4 w-4', sandboxLoading && 'animate-spin')} />
-            {t('sandbox.refresh')}
-          </Button>
-        </div>
-      </div>
-
-      <div className="sp-subrows">
-        <SettingsRow
-          title={t('sandbox.requestedProvider')}
-          control={(
-            <SettingsSelect
-              ariaLabel={t('sandbox.requestedProvider')}
-              value={sandboxStatus?.requestedProviderId ?? 'policy-light'}
-              testId="settings-sandbox-provider-select"
-              disabled={sandboxLoading}
-              onChange={(value) => void updateSandboxProfile({ providerId: value as SandboxProviderId })}
-              options={sandboxProviderOptions.map((provider) => ({ value: provider.id, label: provider.label }))}
-            />
+            <span className="sp-state-dot" />
+            {sandboxStatus ? t(`sandbox.runtimeLevels.${sandboxStatus.runtimeLevel}`) : t('sandbox.loading')}
+          </span>
+          {sandboxStatus?.degraded && (
+            <Badge
+              variant="outline"
+              className="rounded-full border-amber-500/30 bg-amber-500/10 text-[11px] text-amber-700 dark:text-amber-300"
+              data-testid="settings-sandbox-degraded"
+            >
+              {t('sandbox.degraded')}
+            </Badge>
           )}
-        />
-        <SettingsRow
-          title={t('sandbox.networkPolicy')}
-          control={(
-            <SettingsSelect
-              ariaLabel={t('sandbox.networkPolicy')}
-              value={sandboxStatus?.networkPolicy ?? 'disabled'}
-              testId="settings-sandbox-network-select"
-              disabled={sandboxLoading}
-              onChange={(value) => void updateSandboxProfile({ networkPolicy: value as SandboxNetworkPolicy })}
-              options={(['disabled', 'approvalRequired', 'enabled'] as SandboxNetworkPolicy[]).map((policy) => ({
-                value: policy,
-                label: t(`sandbox.networkPolicies.${policy}`),
-              }))}
-            />
-          )}
-        />
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          ['degraded', t('sandbox.degraded'), sandboxStatus ? (sandboxStatus.degraded ? t('sandbox.degradedYes') : t('sandbox.degradedNo')) : '-'],
-          ['requestedProviderId', t('sandbox.requestedProvider'), sandboxStatus?.requestedProviderId ?? '-'],
-          ['effectiveProviderId', t('sandbox.effectiveProvider'), sandboxStatus?.effectiveProviderId ?? '-'],
-          ['permissionMode', t('sandbox.permissionMode'), sandboxStatus?.permissionMode ?? '-'],
-          ['workspaceAccess', t('sandbox.workspaceAccess'), sandboxStatus?.workspaceAccess ?? '-'],
-          ['execPolicy', t('sandbox.execPolicy'), sandboxExecPolicy],
-          ['backend', t('sandbox.backend'), sandboxStatus?.executionEnvironment.backend ?? '-'],
-          ['guarantee', t('sandbox.guarantee'), sandboxStatus?.executionEnvironment.guarantee ?? '-'],
-          ['networkPolicy', t('sandbox.networkPolicy'), sandboxStatus?.executionEnvironment.network ?? sandboxStatus?.networkPolicy ?? '-'],
-          ['approval', t('sandbox.approval'), sandboxExecPolicy],
-          ['openClawMode', t('sandbox.openClawMode'), sandboxStatus?.openClawConfig.agents.defaults.sandbox.mode ?? '-'],
-          ['updatedAt', t('sandbox.updatedAt'), sandboxStatus ? new Date(sandboxStatus.updatedAt).toLocaleTimeString() : '-'],
-        ].map(([key, label, value]) => (
-          <div key={key} className="rounded-lg bg-black/[0.03] p-3 dark:bg-white/[0.04]" data-testid={`settings-sandbox-field-${key}`}>
-            <p className="text-tiny text-muted-foreground">{label}</p>
-            <p className="mt-1 truncate font-mono text-sm text-foreground">{value}</p>
+        </span>
+      )}
+      description={t('sandbox.description')}
+      action={(
+        <SettingsButton
+          onClick={() => void refreshSandboxStatus()}
+          disabled={sandboxLoading}
+          testId="settings-sandbox-refresh"
+        >
+          <RefreshCw className={cn('h-3.5 w-3.5', sandboxLoading && 'animate-spin')} />
+          {t('sandbox.refresh')}
+        </SettingsButton>
+      )}
+    >
+      {(sandboxStatus?.degradeReason || extraSandboxWarnings.length > 0) && (
+        <div className="flex flex-col gap-2.5 bg-amber-500/[0.08] px-4 py-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="flex min-w-0 items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+            <div className="min-w-0 space-y-1 text-xs text-amber-900 dark:text-amber-200">
+              {sandboxStatus?.degraded && (
+                <p className="font-medium">
+                  {t('sandbox.statusDegradedTitle', { provider: sandboxStatus.effectiveProviderId ?? '-' })}
+                </p>
+              )}
+              {sandboxStatus?.degradeReason && (
+                <p data-testid="settings-sandbox-degrade-reason">{sandboxStatus.degradeReason}</p>
+              )}
+              {extraSandboxWarnings.map((warning: string) => (
+                <p key={warning} className="text-amber-800/90 dark:text-amber-200/85">{warning}</p>
+              ))}
+            </div>
           </div>
-        ))}
-      </div>
-
-      {sandboxStatus?.degradeReason && (
-        <div className="rounded-lg border border-amber-500/20 bg-amber-500/10 p-3 text-xs text-amber-900 dark:text-amber-200" data-testid="settings-sandbox-degrade-reason">
-          {sandboxStatus.degradeReason}
+          {sandboxStatus?.degraded && (
+            <div className="shrink-0">
+              <SettingsButton
+                onClick={() => void updateSandboxProfile({ providerId: 'policy-light' })}
+                disabled={sandboxLoading}
+                testId="settings-sandbox-fallback-policy-light"
+              >
+                {t('sandbox.fallbackToPolicy')}
+              </SettingsButton>
+            </div>
+          )}
         </div>
       )}
 
-      {sandboxStatus?.warnings.length ? (
-        <div className="space-y-1 rounded-lg border border-amber-500/20 bg-amber-500/10 p-3">
-          {sandboxStatus.warnings.map((warning: string) => (
-            <p key={warning} className="text-xs text-amber-900 dark:text-amber-200">{warning}</p>
-          ))}
-        </div>
-      ) : null}
+      <SettingsRow
+        title={t('sandbox.requestedProvider')}
+        control={(
+          <SettingsSelect
+            ariaLabel={t('sandbox.requestedProvider')}
+            value={sandboxStatus?.requestedProviderId ?? 'policy-light'}
+            testId="settings-sandbox-provider-select"
+            disabled={sandboxLoading}
+            onChange={(value) => void updateSandboxProfile({ providerId: value as SandboxProviderId })}
+            options={sandboxProviderOptions.map((provider) => ({ value: provider.id, label: provider.label }))}
+          />
+        )}
+      />
 
-      <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(220px,0.5fr)]">
-        <div className="grid gap-2 sm:grid-cols-2">
-          {sandboxProviderOptions.map((provider: SandboxProviderStatus) => (
-            <div key={provider.id} className="rounded-lg border border-black/5 p-3 dark:border-white/5" data-testid={`settings-sandbox-provider-${provider.id}`}>
-              <div className="flex items-center justify-between gap-2">
-                <p className="truncate text-xs font-medium text-foreground">{provider.label}</p>
-                <Badge variant={provider.available ? 'secondary' : 'outline'} className="rounded-full text-2xs">
-                  {provider.available ? t('sandbox.available') : t('sandbox.unavailable')}
-                </Badge>
-              </div>
-              <p className="mt-1 line-clamp-2 text-2xs text-muted-foreground">{provider.reason}</p>
+      <SettingsRow
+        title={t('sandbox.networkPolicy')}
+        control={(
+          <SettingsSelect
+            ariaLabel={t('sandbox.networkPolicy')}
+            value={sandboxStatus?.networkPolicy ?? 'disabled'}
+            testId="settings-sandbox-network-select"
+            disabled={sandboxLoading}
+            onChange={(value) => void updateSandboxProfile({ networkPolicy: value as SandboxNetworkPolicy })}
+            options={(['disabled', 'approvalRequired', 'enabled'] as SandboxNetworkPolicy[]).map((policy) => ({
+              value: policy,
+              label: t(`sandbox.networkPolicies.${policy}`),
+            }))}
+          />
+        )}
+      />
+
+      <SettingsStackRow>
+        <div className="sp-diag-summary">
+          {sandboxPrimaryFields.map(([key, label, value]) => (
+            <div key={key} className="sp-diag-chip" data-testid={`settings-sandbox-field-${key}`}>
+              <span className="sp-diag-chip-label">{label}</span>
+              <span className="sp-diag-chip-value" title={String(value)}>{value}</span>
             </div>
           ))}
         </div>
-        <div className="rounded-lg border border-black/5 p-3 dark:border-white/5" data-testid="settings-sandbox-docker-checks">
-          <p className="text-xs font-medium text-foreground">{t('sandbox.dockerChecks')}</p>
-          <div className="mt-2 space-y-2">
-            {sandboxDockerChecks.map((check) => (
-              <div key={check.key} className="flex items-center justify-between gap-2 text-xs">
-                <span className="text-muted-foreground">{t(`sandbox.docker.${check.key}`)}</span>
-                <Badge variant={check.ok ? 'secondary' : 'outline'} className="rounded-full text-2xs">
-                  {check.ok ? t('sandbox.ok') : t('sandbox.missing')}
-                </Badge>
+      </SettingsStackRow>
+
+      <div>
+        <button
+          type="button"
+          className="sp-diag-toggle"
+          aria-expanded={sandboxDiagOpen}
+          onClick={() => setSandboxDiagOpen((prev) => !prev)}
+          data-testid="settings-sandbox-diagnostics-toggle"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <span className="font-medium text-foreground/85">{t('sandbox.diagnosticsToggle')}</span>
+            <span className="truncate text-xs text-muted-foreground">
+              {t('sandbox.diagnosticsSummary', { count: sandboxDetailFields.length })}
+            </span>
+          </span>
+          <ChevronDown
+            className={cn('h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform', sandboxDiagOpen && 'rotate-180')}
+            aria-hidden="true"
+          />
+        </button>
+
+        {sandboxDiagOpen && (
+          <div className="space-y-3 pb-4">
+            <div className="sp-diag-kv-grid">
+              {sandboxDetailFields.map(([key, label, value]) => (
+                <div key={key} className="sp-diag-kv" data-testid={`settings-sandbox-field-${key}`}>
+                  <span>{label}</span>
+                  <code title={String(value)}>{value}</code>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid gap-3 px-4 lg:grid-cols-[minmax(0,1fr)_minmax(210px,0.48fr)]">
+              <div className="grid gap-2 sm:grid-cols-2">
+                {sandboxProviderOptions.map((provider: SandboxProviderStatus) => (
+                  <div
+                    key={provider.id}
+                    className="rounded-[var(--radius-md)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-2.5"
+                    data-testid={`settings-sandbox-provider-${provider.id}`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-xs font-medium text-foreground">{provider.label}</p>
+                      <Badge variant={provider.available ? 'secondary' : 'outline'} className="rounded-full text-2xs">
+                        {provider.available ? t('sandbox.available') : t('sandbox.unavailable')}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 line-clamp-2 text-2xs text-muted-foreground">{provider.reason}</p>
+                  </div>
+                ))}
               </div>
-            ))}
+              <div
+                className="rounded-[var(--radius-md)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-2.5"
+                data-testid="settings-sandbox-docker-checks"
+              >
+                <p className="text-xs font-medium text-foreground">{t('sandbox.dockerChecks')}</p>
+                <div className="mt-2 space-y-1.5">
+                  {sandboxDockerChecks.map((check) => (
+                    <div key={check.key} className="flex items-center justify-between gap-2 text-xs">
+                      <span className="text-muted-foreground">{t(`sandbox.docker.${check.key}`)}</span>
+                      <Badge variant={check.ok ? 'secondary' : 'outline'} className="rounded-full text-2xs">
+                        {check.ok ? t('sandbox.ok') : t('sandbox.missing')}
+                      </Badge>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
-    </div>
+    </SettingsSection>
   ) : null;
 
   const telemetryStats = useMemo(() => {
@@ -1689,33 +1738,23 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
               <Suspense fallback={<SettingsSectionLoading label={t('loading.section')} variant="generic" />}>
                 <div className="animate-in fade-in duration-150 motion-reduce:animate-none"><ProjectRulesCenterLazy /></div>
               </Suspense>
-              <div className="rounded-lg border border-black/10 bg-surface-modal p-5 shadow-none dark:border-white/10">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <h3 className="text-base font-medium text-foreground">
-                      {t('knowledgeHub.watched.title')}
-                    </h3>
-                    <p className="mt-1 max-w-2xl text-sm leading-5 text-muted-foreground">
-                      {t('knowledgeHub.watched.description')}
-                    </p>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="h-8 shrink-0 rounded-full border-black/10 bg-transparent px-3 dark:border-white/10"
+              <SettingsSection
+                title={t('knowledgeHub.watched.title')}
+                description={t('knowledgeHub.watched.description')}
+                action={(
+                  <SettingsButton
                     onClick={() => void refreshWatchedDirectories()}
                     disabled={watchedLoading}
-                    data-testid="settings-knowledge-watch-refresh"
+                    testId="settings-knowledge-watch-refresh"
                   >
-                    <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', watchedLoading && 'animate-spin')} />
+                    <RefreshCw className={cn('h-3.5 w-3.5', watchedLoading && 'animate-spin')} />
                     {t('common:actions.refresh')}
-                  </Button>
-                </div>
-
-                <div className="mt-5 space-y-3">
+                  </SettingsButton>
+                )}
+              >
+                <SettingsStackRow>
                   {watchedDirectories.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-black/10 bg-surface-input px-4 py-5 text-sm text-muted-foreground dark:border-white/10">
+                    <div className="rounded-[var(--radius-md)] border border-dashed border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] px-4 py-4 text-xs text-muted-foreground">
                       {t('knowledgeHub.watched.empty')}
                     </div>
                   ) : (
@@ -1723,12 +1762,12 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
                       {watchedDirectories.map((directory) => (
                         <div
                           key={directory.id}
-                          className="flex flex-col gap-3 rounded-lg border border-black/10 bg-surface-input p-3 dark:border-white/10 lg:flex-row lg:items-center lg:justify-between"
+                          className="flex flex-col gap-3 rounded-[var(--radius-md)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-3 lg:flex-row lg:items-center lg:justify-between"
                           data-testid="settings-knowledge-watch-item"
                         >
                           <div className="min-w-0">
                             <div className="flex min-w-0 items-center gap-2">
-                              <FolderOpen className="h-4 w-4 shrink-0 text-muted-foreground" />
+                              <FolderOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                               <span className="truncate font-mono text-xs text-foreground">
                                 {directory.path}
                               </span>
@@ -1751,107 +1790,106 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
                           <div className="flex shrink-0 flex-wrap items-center gap-2">
                             <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
                               {t('knowledgeHub.watched.enabled')}
-                              <Switch
+                              <SettingsSwitch
+                                ariaLabel={t('knowledgeHub.watched.enabled')}
                                 checked={directory.enabled}
-                                onCheckedChange={(enabled) => void handleUpdateWatchedDirectory(directory.id, { enabled })}
-                                data-testid="settings-knowledge-watch-enabled"
+                                onChange={(enabled) => void handleUpdateWatchedDirectory(directory.id, { enabled })}
+                                testId="settings-knowledge-watch-enabled"
                               />
                             </Label>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="h-8 rounded-full px-2 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            <SettingsButton
+                              variant="danger"
+                              ariaLabel={t('common:actions.delete')}
                               onClick={() => void handleRemoveWatchedDirectory(directory.id)}
-                              data-testid="settings-knowledge-watch-remove"
+                              testId="settings-knowledge-watch-remove"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
-                              <span className="sr-only">{t('common:actions.delete')}</span>
-                            </Button>
+                            </SettingsButton>
                           </div>
                         </div>
                       ))}
                     </div>
                   )}
-                </div>
+                </SettingsStackRow>
 
-                <div className="mt-5 grid gap-3 rounded-lg border border-black/10 bg-surface-input p-4 dark:border-white/10 lg:grid-cols-[minmax(0,1fr)_180px_auto]">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="knowledge-watch-path" className="text-xs font-medium text-muted-foreground">
-                      {t('knowledgeHub.watched.path')}
-                    </Label>
-                    <div className="flex gap-2">
+                <SettingsStackRow>
+                  <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_180px_auto]">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="knowledge-watch-path" className="text-xs text-muted-foreground">
+                        {t('knowledgeHub.watched.path')}
+                      </Label>
+                      <div className="flex items-center gap-2">
+                        <Input
+                          id="knowledge-watch-path"
+                          value={watchedDirectoryPath}
+                          onChange={(event) => setWatchedDirectoryPath(event.target.value)}
+                          placeholder={t('knowledgeHub.watched.pathPlaceholder')}
+                          className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] text-[13px]"
+                          data-testid="settings-knowledge-watch-path"
+                        />
+                        <SettingsButton
+                          ariaLabel={t('knowledgeHub.watched.pick')}
+                          onClick={() => void handlePickWatchedDirectory()}
+                          testId="settings-knowledge-watch-pick"
+                        >
+                          <FolderOpen className="h-3.5 w-3.5" />
+                        </SettingsButton>
+                      </div>
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="knowledge-watch-patterns" className="text-xs text-muted-foreground">
+                        {t('knowledgeHub.watched.patterns')}
+                      </Label>
                       <Input
-                        id="knowledge-watch-path"
-                        value={watchedDirectoryPath}
-                        onChange={(event) => setWatchedDirectoryPath(event.target.value)}
-                        placeholder={t('knowledgeHub.watched.pathPlaceholder')}
-                        className="h-9 bg-transparent"
-                        data-testid="settings-knowledge-watch-path"
+                        id="knowledge-watch-patterns"
+                        value={watchedDirectoryPatterns}
+                        onChange={(event) => setWatchedDirectoryPatterns(event.target.value)}
+                        className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-xs"
+                        data-testid="settings-knowledge-watch-patterns"
                       />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="h-9 shrink-0 rounded-lg border-black/10 bg-transparent dark:border-white/10"
-                        onClick={() => void handlePickWatchedDirectory()}
-                        data-testid="settings-knowledge-watch-pick"
+                    </div>
+                    <div className="flex items-end">
+                      <SettingsButton
+                        variant="primary"
+                        onClick={() => void handleAddWatchedDirectory()}
+                        disabled={watchedLoading}
+                        testId="settings-knowledge-watch-add"
                       >
-                        <FolderOpen className="h-4 w-4" />
-                        <span className="sr-only">{t('knowledgeHub.watched.pick')}</span>
-                      </Button>
+                        {t('knowledgeHub.watched.add')}
+                      </SettingsButton>
+                    </div>
+                    <div className="flex flex-wrap gap-x-5 gap-y-2.5 lg:col-span-3">
+                      <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <SettingsSwitch
+                          ariaLabel={t('knowledgeHub.watched.ingestNewFiles')}
+                          checked={watchedIngestNewFiles}
+                          onChange={setWatchedIngestNewFiles}
+                          testId="settings-knowledge-watch-ingest"
+                        />
+                        {t('knowledgeHub.watched.ingestNewFiles')}
+                      </Label>
+                      <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <SettingsSwitch
+                          ariaLabel={t('knowledgeHub.watched.requiresReview')}
+                          checked={watchedRequiresReview}
+                          onChange={setWatchedRequiresReview}
+                          testId="settings-knowledge-watch-review"
+                        />
+                        {t('knowledgeHub.watched.requiresReview')}
+                      </Label>
+                      <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+                        <SettingsSwitch
+                          ariaLabel={t('knowledgeHub.watched.autoCompile')}
+                          checked={watchedAutoCompile}
+                          onChange={setWatchedAutoCompile}
+                          testId="settings-knowledge-watch-compile"
+                        />
+                        {t('knowledgeHub.watched.autoCompile')}
+                      </Label>
                     </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="knowledge-watch-patterns" className="text-xs font-medium text-muted-foreground">
-                      {t('knowledgeHub.watched.patterns')}
-                    </Label>
-                    <Input
-                      id="knowledge-watch-patterns"
-                      value={watchedDirectoryPatterns}
-                      onChange={(event) => setWatchedDirectoryPatterns(event.target.value)}
-                      className="h-9 bg-transparent font-mono text-xs"
-                      data-testid="settings-knowledge-watch-patterns"
-                    />
-                  </div>
-                  <div className="flex items-end">
-                    <Button
-                      type="button"
-                      className="h-9 w-full rounded-lg px-4 lg:w-auto"
-                      onClick={() => void handleAddWatchedDirectory()}
-                      disabled={watchedLoading}
-                      data-testid="settings-knowledge-watch-add"
-                    >
-                      {t('knowledgeHub.watched.add')}
-                    </Button>
-                  </div>
-                  <div className="flex flex-wrap gap-x-5 gap-y-3 lg:col-span-3">
-                    <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <Switch
-                        checked={watchedIngestNewFiles}
-                        onCheckedChange={setWatchedIngestNewFiles}
-                        data-testid="settings-knowledge-watch-ingest"
-                      />
-                      {t('knowledgeHub.watched.ingestNewFiles')}
-                    </Label>
-                    <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <Switch
-                        checked={watchedRequiresReview}
-                        onCheckedChange={setWatchedRequiresReview}
-                        data-testid="settings-knowledge-watch-review"
-                      />
-                      {t('knowledgeHub.watched.requiresReview')}
-                    </Label>
-                    <Label className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-                      <Switch
-                        checked={watchedAutoCompile}
-                        onCheckedChange={setWatchedAutoCompile}
-                        data-testid="settings-knowledge-watch-compile"
-                      />
-                      {t('knowledgeHub.watched.autoCompile')}
-                    </Label>
-                  </div>
-                </div>
-              </div>
+                </SettingsStackRow>
+              </SettingsSection>
               {devModeUnlocked && <HooksTrustPanel />}
 {sandboxRuntimeSection}
           </div>
@@ -1867,404 +1905,420 @@ export function Settings({ embedded = false }: { embedded?: boolean } = {}) {
           )}
 
           {currentSection === 'developer' && (
-            <>
-              <Separator className="bg-black/5 dark:bg-white/5" />
-              <div data-testid="settings-developer-section">
-                <h2 data-testid="settings-developer-title" className="mb-4 text-sm font-medium leading-[21px] text-foreground">
-                  {t('developer.title')}
-                </h2>
-                <div className="space-y-8">
-                  <SettingsCard>
-                    <SettingsRow
-                      title={t('advanced.devMode')}
-                      description={t('advanced.devModeDesc')}
-                      control={(
-                        <SettingsSwitch
-                          ariaLabel={t('advanced.devMode')}
-                          checked={devModeUnlocked}
-                          testId="settings-dev-mode-switch"
-                          onChange={setDevModeUnlocked}
-                        />
-                      )}
+            <div data-testid="settings-developer-section" className="space-y-6">
+              <SettingsCard>
+                <SettingsRow
+                  title={t('advanced.devMode')}
+                  description={t('advanced.devModeDesc')}
+                  control={(
+                    <SettingsSwitch
+                      ariaLabel={t('advanced.devMode')}
+                      checked={devModeUnlocked}
+                      testId="settings-dev-mode-switch"
+                      onChange={setDevModeUnlocked}
                     />
-                    <SettingsRow
-                      title={t('advanced.telemetry')}
-                      description={t('advanced.telemetryDesc')}
-                      control={(
-                        <SettingsSwitch
-                          ariaLabel={t('advanced.telemetry')}
-                          checked={telemetryEnabled}
-                          testId="settings-telemetry-switch"
-                          onChange={setTelemetryEnabled}
-                        />
-                      )}
-                    />
-                  </SettingsCard>
-
-                  {devModeUnlocked && (
-                    <>
-                  {/* Gateway Proxy */}
-                  <div className="space-y-4" data-testid="settings-proxy-section">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="text-sm font-medium text-foreground/80">Gateway Proxy</Label>
-                        <p className="text-meta text-muted-foreground">
-                          {t('gateway.proxyDesc')}
-                        </p>
-                      </div>
-                      <Switch
-                        checked={proxyEnabledDraft}
-                        onCheckedChange={setProxyEnabledDraft}
-                        data-testid="settings-proxy-toggle"
-                      />
-                    </div>
-
-                    <div className="flex items-center gap-4">
-                      <Button
-                        variant="outline"
-                        onClick={handleSaveProxySettings}
-                        disabled={savingProxy || !proxySettingsDirty}
-                        data-testid="settings-proxy-save-button"
-                        className="rounded-xl h-10 px-5 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                      >
-                        <RefreshCw className={`h-4 w-4 mr-2${savingProxy ? ' animate-spin' : ''}`} />
-                        {savingProxy ? t('common:status.saving') : t('common:actions.save')}
-                      </Button>
-                      <p className="text-xs text-muted-foreground">
-                        {t('gateway.proxyRestartNote')}
-                      </p>
-                    </div>
-
-                    {proxyEnabledDraft && (
-                      <div className="space-y-4 pt-2">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          <div className="space-y-2">
-                            <Label htmlFor="proxy-server" className="text-meta text-foreground/80">{t('gateway.proxyServer')}</Label>
-                            <Input
-                              id="proxy-server"
-                              value={proxyServerDraft}
-                              onChange={(event) => setProxyServerDraft(event.target.value)}
-                              placeholder="http://127.0.0.1:7890"
-                              className="h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent font-mono text-meta"
-                            />
-                            <p className="text-tiny text-muted-foreground">
-                              {t('gateway.proxyServerHelp')}
-                            </p>
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="proxy-http-server" className="text-meta text-foreground/80">{t('gateway.proxyHttpServer')}</Label>
-                            <Input
-                              id="proxy-http-server"
-                              value={proxyHttpServerDraft}
-                              onChange={(event) => setProxyHttpServerDraft(event.target.value)}
-                              placeholder={proxyServerDraft || 'http://127.0.0.1:7890'}
-                              className="h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent font-mono text-meta"
-                            />
-                            <p className="text-tiny text-muted-foreground">
-                              {t('gateway.proxyHttpServerHelp')}
-                            </p>
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="proxy-https-server" className="text-meta text-foreground/80">{t('gateway.proxyHttpsServer')}</Label>
-                            <Input
-                              id="proxy-https-server"
-                              value={proxyHttpsServerDraft}
-                              onChange={(event) => setProxyHttpsServerDraft(event.target.value)}
-                              placeholder={proxyServerDraft || 'http://127.0.0.1:7890'}
-                              className="h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent font-mono text-meta"
-                            />
-                            <p className="text-tiny text-muted-foreground">
-                              {t('gateway.proxyHttpsServerHelp')}
-                            </p>
-                          </div>
-
-                          <div className="space-y-2">
-                            <Label htmlFor="proxy-all-server" className="text-meta text-foreground/80">{t('gateway.proxyAllServer')}</Label>
-                            <Input
-                              id="proxy-all-server"
-                              value={proxyAllServerDraft}
-                              onChange={(event) => setProxyAllServerDraft(event.target.value)}
-                              placeholder={proxyServerDraft || 'socks5://127.0.0.1:7891'}
-                              className="h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent font-mono text-meta"
-                            />
-                            <p className="text-tiny text-muted-foreground">
-                              {t('gateway.proxyAllServerHelp')}
-                            </p>
-                          </div>
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label htmlFor="proxy-bypass" className="text-meta text-foreground/80">{t('gateway.proxyBypass')}</Label>
-                          <Input
-                            id="proxy-bypass"
-                            value={proxyBypassRulesDraft}
-                            onChange={(event) => setProxyBypassRulesDraft(event.target.value)}
-                            placeholder="<local>;localhost;127.0.0.1;::1"
-                            className="h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent font-mono text-meta"
-                          />
-                          <p className="text-tiny text-muted-foreground">
-                            {t('gateway.proxyBypassHelp')}
-                          </p>
-                        </div>
-
-                      </div>
-                    )}
-                  </div>
-                  <div className="space-y-4 pt-4">
-                    <Label className="text-sm font-medium text-foreground/80">{t('developer.gatewayToken')}</Label>
-                    <p className="text-meta text-muted-foreground">
-                      {t('developer.gatewayTokenDesc')}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <Input
-                        data-testid="settings-developer-gateway-token"
-                        readOnly
-                        value={controlUiInfo?.hasToken ? '••••••••••••••••' : ''}
-                        placeholder={t('developer.tokenUnavailable')}
-                        className="font-mono text-meta h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent flex-1 min-w-[200px]"
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={refreshControlUiInfo}
-                        disabled={!devModeUnlocked}
-                        className="rounded-xl h-10 px-4 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                      >
-                        <RefreshCw className="h-4 w-4 mr-2" />
-                        {t('common:actions.load')}
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={handleCopyGatewayToken}
-                        disabled={!controlUiInfo?.hasToken}
-                        className="rounded-xl h-10 px-4 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                      >
-                        <Copy className="h-4 w-4 mr-2" />
-                        {t('common:actions.copy')}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <Suspense fallback={<SettingsSectionLoading label={t('loading.section')} variant="generic" />}>
-                    <div className="space-y-4 animate-in fade-in duration-150 motion-reduce:animate-none">
-                      <EfficiencySamplingPanelLazy />
-                      <DcsProdFlagsPanelLazy />
-                      <RemoteTaskDeveloperPanelLazy />
-                      <AgentDevWorkbenchPanelLazy />
-                      <ContextControlPlanePanelLazy />
-                    </div>
-                  </Suspense>
-
-                  {showCliTools && (
-                    <div className="space-y-3">
-                      <Label className="text-sm font-medium text-foreground">{t('developer.cli')}</Label>
-                      <p className="text-meta text-muted-foreground">
-                        {t('developer.cliDesc')}
-                      </p>
-                      {isWindows && (
-                        <p className="text-xs text-muted-foreground">
-                          {t('developer.cliPowershell')}
-                        </p>
-                      )}
-                      <div className="flex flex-wrap gap-2">
-                        <Input
-                          readOnly
-                          value={openclawCliCommand}
-                          placeholder={openclawCliError || t('developer.cmdUnavailable')}
-                          className="font-mono text-meta h-10 rounded-xl bg-black/5 dark:bg-white/5 border-transparent flex-1 min-w-[200px]"
-                        />
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleCopyCliCommand}
-                          disabled={!openclawCliCommand}
-                          className="rounded-xl h-10 px-4 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                        >
-                          <Copy className="h-4 w-4 mr-2" />
-                          {t('common:actions.copy')}
-                        </Button>
-                      </div>
-                    </div>
                   )}
+                />
+                <SettingsRow
+                  title={t('advanced.telemetry')}
+                  description={t('advanced.telemetryDesc')}
+                  control={(
+                    <SettingsSwitch
+                      ariaLabel={t('advanced.telemetry')}
+                      checked={telemetryEnabled}
+                      testId="settings-telemetry-switch"
+                      onChange={setTelemetryEnabled}
+                    />
+                  )}
+                />
+              </SettingsCard>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-3">
-                      <div>
-                        <Label className="text-sm font-medium text-foreground">{t('developer.doctor')}</Label>
-                        <p className="text-meta text-muted-foreground mt-1">
-                          {t('developer.doctorDesc')}
-                        </p>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => void handleRunOpenClawDoctor('diagnose')}
-                          disabled={doctorRunningMode !== null}
-                          className="rounded-xl h-10 px-4 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                        >
-                          <RefreshCw className={`h-4 w-4 mr-2${doctorRunningMode === 'diagnose' ? ' animate-spin' : ''}`} />
-                          {doctorRunningMode === 'diagnose' ? t('common:status.running') : t('developer.runDoctor')}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={() => void handleRunOpenClawDoctor('fix')}
-                          disabled={doctorRunningMode !== null}
-                          className="rounded-xl h-10 px-4 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                        >
-                          <RefreshCw className={`h-4 w-4 mr-2${doctorRunningMode === 'fix' ? ' animate-spin' : ''}`} />
-                          {doctorRunningMode === 'fix' ? t('common:status.running') : t('developer.runDoctorFix')}
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          onClick={handleCopyDoctorOutput}
-                          disabled={!doctorResult}
-                          className="rounded-xl h-10 px-4 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-                        >
-                          <Copy className="h-4 w-4 mr-2" />
-                          {t('common:actions.copy')}
-                        </Button>
-                      </div>
-                    </div>
-
-                    {doctorResult && (
-                      <div className="space-y-3 rounded-2xl border border-black/10 dark:border-white/10 p-5 bg-black/5 dark:bg-white/5">
-                        <div className="flex flex-wrap gap-2 text-xs">
-                          <Badge variant={doctorResult.success ? 'secondary' : 'destructive'} className="rounded-full px-3 py-1">
-                            {doctorResult.mode === 'fix'
-                              ? (doctorResult.success ? t('developer.doctorFixOk') : t('developer.doctorFixIssue'))
-                              : (doctorResult.success ? t('developer.doctorOk') : t('developer.doctorIssue'))}
-                          </Badge>
-                          <Badge variant="outline" className="rounded-full px-3 py-1">
-                            {t('developer.doctorExitCode')}: {doctorResult.exitCode ?? 'null'}
-                          </Badge>
-                          <Badge variant="outline" className="rounded-full px-3 py-1">
-                            {t('developer.doctorDuration')}: {Math.round(doctorResult.durationMs)}ms
-                          </Badge>
-                        </div>
-                        <div className="space-y-1 text-xs text-muted-foreground font-mono break-all">
-                          <p>{t('developer.doctorCommand')}: {doctorResult.command}</p>
-                          <p>{t('developer.doctorWorkingDir')}: {doctorResult.cwd || '-'}</p>
-                          {doctorResult.error && <p>{t('developer.doctorError')}: {doctorResult.error}</p>}
-                        </div>
-                        <div className="grid gap-3 md:grid-cols-2">
-                          <div className="space-y-2">
-                            <p className="text-xs font-semibold text-foreground/80">{t('developer.doctorStdout')}</p>
-                            <pre className="max-h-72 overflow-auto rounded-xl border border-black/10 dark:border-white/10 bg-surface-input p-3 text-tiny font-mono whitespace-pre-wrap break-words">
-                              {doctorResult.stdout.trim() || t('developer.doctorOutputEmpty')}
-                            </pre>
-                          </div>
-                          <div className="space-y-2">
-                            <p className="text-xs font-semibold text-foreground/80">{t('developer.doctorStderr')}</p>
-                            <pre className="max-h-72 overflow-auto rounded-xl border border-black/10 dark:border-white/10 bg-surface-input p-3 text-tiny font-mono whitespace-pre-wrap break-words">
-                              {doctorResult.stderr.trim() || t('developer.doctorOutputEmpty')}
-                            </pre>
-                          </div>
-                        </div>
-                      </div>
-                    )}
+              {devModeUnlocked && (
+                <>
+                  <div
+                    role="tablist"
+                    aria-label={t('developer.anchors.label')}
+                    className="sp-anchor-bar"
+                    data-testid="settings-developer-anchor-bar"
+                  >
+                    {(['all', 'networkToken', 'samplingFlags', 'workbench', 'cliDiagnostics'] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={devAnchor === tab}
+                        className={devAnchor === tab ? 'sp-anchor-btn active' : 'sp-anchor-btn'}
+                        data-testid={`settings-developer-anchor-${tab}`}
+                        onClick={() => setDevAnchor(tab)}
+                      >
+                        {t(`developer.anchors.${tab}`)}
+                      </button>
+                    ))}
                   </div>
 
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <Label className="text-sm font-medium text-foreground">{t('developer.telemetryViewer')}</Label>
-                        <p className="text-meta text-muted-foreground mt-1">
-                          {t('developer.telemetryViewerDesc')}
-                        </p>
-                      </div>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setShowTelemetryViewer((prev) => !prev)}
-                        className="rounded-full px-5 h-9 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
+                  {(devAnchor === 'all' || devAnchor === 'networkToken') && (
+                    <div className="space-y-6">
+                      {/* Gateway Proxy */}
+                      <SettingsSection
+                        testId="settings-proxy-section"
+                        title={t('gateway.proxyTitle')}
+                        description={t('gateway.proxyDesc')}
                       >
-                        {showTelemetryViewer
-                          ? t('common:actions.hide')
-                          : t('common:actions.show')}
-                      </Button>
-                    </div>
-
-                    {showTelemetryViewer && (
-                      <div className="space-y-4 rounded-2xl border border-black/10 dark:border-white/10 p-5 bg-black/5 dark:bg-white/5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <Badge variant="secondary" className="rounded-full px-3 py-1 bg-surface-modal border border-black/5 dark:border-white/5">{t('developer.telemetryTotal')}: {telemetryStats.total}</Badge>
-                          <Badge variant={telemetryStats.errorCount > 0 ? 'destructive' : 'secondary'} className={cn("rounded-full px-3 py-1", telemetryStats.errorCount === 0 && "bg-surface-modal border border-black/5 dark:border-white/5")}>
-                            {t('developer.telemetryErrors')}: {telemetryStats.errorCount}
-                          </Badge>
-                          <Badge variant={telemetryStats.slowCount > 0 ? 'secondary' : 'outline'} className={cn("rounded-full px-3 py-1", telemetryStats.slowCount === 0 && "bg-surface-modal border border-black/5 dark:border-white/5")}>
-                            {t('developer.telemetrySlow')}: {telemetryStats.slowCount}
-                          </Badge>
-                          <div className="ml-auto flex gap-2">
-                            <Button type="button" variant="outline" size="sm" onClick={handleCopyTelemetry} className="rounded-full h-8 px-4 bg-surface-modal border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/10">
-                              <Copy className="h-3.5 w-3.5 mr-1.5" />
-                              {t('common:actions.copy')}
-                            </Button>
-                            <Button type="button" variant="outline" size="sm" onClick={handleClearTelemetry} className="rounded-full h-8 px-4 bg-surface-modal border-black/5 dark:border-white/5 hover:bg-black/5 dark:hover:bg-white/10">
-                              {t('common:actions.clear')}
-                            </Button>
-                          </div>
-                        </div>
-
-                        <div className="max-h-80 overflow-auto rounded-xl border border-black/10 dark:border-white/10 bg-surface-modal shadow-inner">
-                          {telemetryByEvent.length > 0 && (
-                            <div className="border-b border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5 p-3">
-                              <p className="mb-3 text-xs font-semibold text-muted-foreground">
-                                {t('developer.telemetryAggregated')}
-                              </p>
-                              <div className="space-y-1.5 text-xs">
-                                {telemetryByEvent.map((item) => (
-                                  <div
-                                    key={item.event}
-                                    className="grid grid-cols-[minmax(0,1.6fr)_0.7fr_0.9fr_0.8fr_1fr] gap-2 rounded-lg border border-black/5 dark:border-white/5 bg-surface-modal px-3 py-2"
-                                  >
-                                    <span className="truncate font-medium" title={item.event}>{item.event}</span>
-                                    <span className="text-muted-foreground">n={item.count}</span>
-                                    <span className="text-muted-foreground">
-                                      avg={item.timedCount > 0 ? Math.round(item.totalDuration / item.timedCount) : 0}ms
-                                    </span>
-                                    <span className="text-muted-foreground">slow={item.slowCount}</span>
-                                    <span className="text-muted-foreground">err={item.errorCount}</span>
-                                  </div>
-                                ))}
-                              </div>
+                        <SettingsRow
+                          title={t('gateway.proxyTitle')}
+                          description={t('gateway.proxyRestartNote')}
+                          control={(
+                            <div className="sp-row-cluster">
+                              <SettingsSwitch
+                                ariaLabel={t('gateway.proxyTitle')}
+                                disabled={savingProxy}
+                                checked={proxyEnabledDraft}
+                                onChange={setProxyEnabledDraft}
+                                testId="settings-proxy-toggle"
+                              />
+                              <SettingsButton
+                                onClick={handleSaveProxySettings}
+                                disabled={savingProxy || !proxySettingsDirty}
+                                testId="settings-proxy-save-button"
+                              >
+                                <RefreshCw className={cn('h-3.5 w-3.5', savingProxy && 'animate-spin')} />
+                                {savingProxy ? t('common:status.saving') : t('common:actions.save')}
+                              </SettingsButton>
                             </div>
                           )}
-                          <div className="space-y-2 p-3 font-mono text-xs">
-                            {telemetryEntries.length === 0 ? (
-                              <div className="text-muted-foreground text-center py-4">{t('developer.telemetryEmpty')}</div>
-                            ) : (
-                              telemetryEntries
-                                .slice()
-                                .reverse()
-                                .map((entry) => (
-                                  <div key={entry.id} className="rounded-lg border border-black/5 dark:border-white/5 bg-black/5 dark:bg-white/5 p-3">
-                                    <div className="flex items-center justify-between gap-3 mb-2">
-                                      <span className="font-semibold text-foreground">{entry.event}</span>
-                                      <span className="text-muted-foreground text-tiny">{entry.ts}</span>
-                                    </div>
-                                    <pre className="whitespace-pre-wrap text-tiny text-muted-foreground overflow-x-auto">
-                                      {JSON.stringify({ count: entry.count, ...entry.payload }, null, 2)}
-                                    </pre>
-                                  </div>
-                                ))
-                            )}
+                        />
+
+                        {proxyEnabledDraft && (
+                          <SettingsStackRow>
+                            <div className="space-y-4">
+                              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                  <Label htmlFor="proxy-server" className="text-xs text-muted-foreground">{t('gateway.proxyServer')}</Label>
+                                  <Input
+                                    id="proxy-server"
+                                    value={proxyServerDraft}
+                                    onChange={(event) => setProxyServerDraft(event.target.value)}
+                                    placeholder="http://127.0.0.1:7890"
+                                    className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                                  />
+                                  <p className="text-tiny text-muted-foreground">
+                                    {t('gateway.proxyServerHelp')}
+                                  </p>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <Label htmlFor="proxy-http-server" className="text-xs text-muted-foreground">{t('gateway.proxyHttpServer')}</Label>
+                                  <Input
+                                    id="proxy-http-server"
+                                    value={proxyHttpServerDraft}
+                                    onChange={(event) => setProxyHttpServerDraft(event.target.value)}
+                                    placeholder={proxyServerDraft || 'http://127.0.0.1:7890'}
+                                    className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                                  />
+                                  <p className="text-tiny text-muted-foreground">
+                                    {t('gateway.proxyHttpServerHelp')}
+                                  </p>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <Label htmlFor="proxy-https-server" className="text-xs text-muted-foreground">{t('gateway.proxyHttpsServer')}</Label>
+                                  <Input
+                                    id="proxy-https-server"
+                                    value={proxyHttpsServerDraft}
+                                    onChange={(event) => setProxyHttpsServerDraft(event.target.value)}
+                                    placeholder={proxyServerDraft || 'http://127.0.0.1:7890'}
+                                    className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                                  />
+                                  <p className="text-tiny text-muted-foreground">
+                                    {t('gateway.proxyHttpsServerHelp')}
+                                  </p>
+                                </div>
+
+                                <div className="space-y-1.5">
+                                  <Label htmlFor="proxy-all-server" className="text-xs text-muted-foreground">{t('gateway.proxyAllServer')}</Label>
+                                  <Input
+                                    id="proxy-all-server"
+                                    value={proxyAllServerDraft}
+                                    onChange={(event) => setProxyAllServerDraft(event.target.value)}
+                                    placeholder={proxyServerDraft || 'socks5://127.0.0.1:7891'}
+                                    className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                                  />
+                                  <p className="text-tiny text-muted-foreground">
+                                    {t('gateway.proxyAllServerHelp')}
+                                  </p>
+                                </div>
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <Label htmlFor="proxy-bypass" className="text-xs text-muted-foreground">{t('gateway.proxyBypass')}</Label>
+                                <Input
+                                  id="proxy-bypass"
+                                  value={proxyBypassRulesDraft}
+                                  onChange={(event) => setProxyBypassRulesDraft(event.target.value)}
+                                  placeholder="<local>;localhost;127.0.0.1;::1"
+                                  className="h-8 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                                />
+                                <p className="text-tiny text-muted-foreground">
+                                  {t('gateway.proxyBypassHelp')}
+                                </p>
+                              </div>
+                            </div>
+                          </SettingsStackRow>
+                        )}
+                      </SettingsSection>
+
+                      <SettingsSection
+                        title={t('developer.gatewayToken')}
+                        description={t('developer.gatewayTokenDesc')}
+                      >
+                        <SettingsStackRow>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <Input
+                              data-testid="settings-developer-gateway-token"
+                              readOnly
+                              value={controlUiInfo?.hasToken ? '••••••••••••••••' : ''}
+                              placeholder={t('developer.tokenUnavailable')}
+                              className="h-8 min-w-[200px] flex-1 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                            />
+                            <SettingsButton
+                              onClick={refreshControlUiInfo}
+                              disabled={!devModeUnlocked}
+                            >
+                              <RefreshCw className="h-3.5 w-3.5" />
+                              {t('common:actions.load')}
+                            </SettingsButton>
+                            <SettingsButton
+                              onClick={handleCopyGatewayToken}
+                              disabled={!controlUiInfo?.hasToken}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                              {t('common:actions.copy')}
+                            </SettingsButton>
                           </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                    </>
+                        </SettingsStackRow>
+                      </SettingsSection>
+                    </div>
                   )}
-                </div>
-              </div>
-            </>
+
+                  {(devAnchor === 'all' || devAnchor === 'samplingFlags') && (
+                    <Suspense fallback={<SettingsSectionLoading label={t('loading.section')} variant="generic" />}>
+                      <div className="space-y-6 animate-in fade-in duration-150 motion-reduce:animate-none">
+                        <EfficiencySamplingPanelLazy />
+                        <DcsProdFlagsPanelLazy />
+                        <RemoteTaskDeveloperPanelLazy />
+                      </div>
+                    </Suspense>
+                  )}
+
+                  {(devAnchor === 'all' || devAnchor === 'workbench') && (
+                    <Suspense fallback={<SettingsSectionLoading label={t('loading.section')} variant="generic" />}>
+                      <div className="space-y-6 animate-in fade-in duration-150 motion-reduce:animate-none">
+                        <AgentDevWorkbenchPanelLazy />
+                        <ContextControlPlanePanelLazy />
+                      </div>
+                    </Suspense>
+                  )}
+
+                  {(devAnchor === 'all' || devAnchor === 'cliDiagnostics') && (
+                    <div className="space-y-6">
+                      {showCliTools && (
+                        <SettingsSection
+                          title={t('developer.cli')}
+                          description={t('developer.cliDesc')}
+                        >
+                          <SettingsStackRow>
+                            <div className="space-y-2.5">
+                              {isWindows && (
+                                <p className="text-xs text-muted-foreground">
+                                  {t('developer.cliPowershell')}
+                                </p>
+                              )}
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Input
+                                  readOnly
+                                  value={openclawCliCommand}
+                                  placeholder={openclawCliError || t('developer.cmdUnavailable')}
+                                  className="h-8 min-w-[200px] flex-1 rounded-lg border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] font-mono text-[13px]"
+                                />
+                                <SettingsButton
+                                  onClick={handleCopyCliCommand}
+                                  disabled={!openclawCliCommand}
+                                >
+                                  <Copy className="h-3.5 w-3.5" />
+                                  {t('common:actions.copy')}
+                                </SettingsButton>
+                              </div>
+                            </div>
+                          </SettingsStackRow>
+                        </SettingsSection>
+                      )}
+
+                      <SettingsSection
+                        title={t('developer.doctor')}
+                        description={t('developer.doctorDesc')}
+                        action={(
+                          <div className="sp-row-cluster">
+                            <SettingsButton
+                              onClick={() => void handleRunOpenClawDoctor('diagnose')}
+                              disabled={doctorRunningMode !== null}
+                            >
+                              <RefreshCw className={cn('h-3.5 w-3.5', doctorRunningMode === 'diagnose' && 'animate-spin')} />
+                              {doctorRunningMode === 'diagnose' ? t('common:status.running') : t('developer.runDoctor')}
+                            </SettingsButton>
+                            <SettingsButton
+                              onClick={() => void handleRunOpenClawDoctor('fix')}
+                              disabled={doctorRunningMode !== null}
+                            >
+                              <RefreshCw className={cn('h-3.5 w-3.5', doctorRunningMode === 'fix' && 'animate-spin')} />
+                              {doctorRunningMode === 'fix' ? t('common:status.running') : t('developer.runDoctorFix')}
+                            </SettingsButton>
+                            <SettingsButton
+                              onClick={handleCopyDoctorOutput}
+                              disabled={!doctorResult}
+                            >
+                              <Copy className="h-3.5 w-3.5" />
+                              {t('common:actions.copy')}
+                            </SettingsButton>
+                          </div>
+                        )}
+                      >
+                        {doctorResult ? (
+                          <SettingsStackRow>
+                            <div className="space-y-3">
+                              <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <span className={cn('sp-state-pill', doctorResult.success ? 'is-ok' : 'is-bad')}>
+                                  <span className="sp-state-dot" />
+                                  {doctorResult.mode === 'fix'
+                                    ? (doctorResult.success ? t('developer.doctorFixOk') : t('developer.doctorFixIssue'))
+                                    : (doctorResult.success ? t('developer.doctorOk') : t('developer.doctorIssue'))}
+                                </span>
+                                <Badge variant="outline" className="rounded-full px-2.5 py-0.5">
+                                  {t('developer.doctorExitCode')}: {doctorResult.exitCode ?? 'null'}
+                                </Badge>
+                                <Badge variant="outline" className="rounded-full px-2.5 py-0.5">
+                                  {t('developer.doctorDuration')}: {Math.round(doctorResult.durationMs)}ms
+                                </Badge>
+                              </div>
+                              <div className="space-y-1 font-mono text-xs text-muted-foreground break-all">
+                                <p>{t('developer.doctorCommand')}: {doctorResult.command}</p>
+                                <p>{t('developer.doctorWorkingDir')}: {doctorResult.cwd || '-'}</p>
+                                {doctorResult.error && <p className="text-red-700 dark:text-red-300">{t('developer.doctorError')}: {doctorResult.error}</p>}
+                              </div>
+                              <div className="grid gap-3 md:grid-cols-2">
+                                <div className="space-y-1.5">
+                                  <p className="text-xs font-medium text-foreground/80">{t('developer.doctorStdout')}</p>
+                                  <pre className="sp-log-pre max-h-72 break-words">
+                                    {doctorResult.stdout.trim() || t('developer.doctorOutputEmpty')}
+                                  </pre>
+                                </div>
+                                <div className="space-y-1.5">
+                                  <p className="text-xs font-medium text-foreground/80">{t('developer.doctorStderr')}</p>
+                                  <pre className="sp-log-pre max-h-72 break-words">
+                                    {doctorResult.stderr.trim() || t('developer.doctorOutputEmpty')}
+                                  </pre>
+                                </div>
+                              </div>
+                            </div>
+                          </SettingsStackRow>
+                        ) : (
+                          <SettingsRow
+                            title={t('developer.doctor')}
+                            description={t('developer.doctorOutputEmpty')}
+                          />
+                        )}
+                      </SettingsSection>
+
+                      <SettingsSection title={t('developer.telemetryViewer')}>
+                        <SettingsRow
+                          title={t('developer.telemetryViewer')}
+                          description={t('developer.telemetryViewerDesc')}
+                          control={(
+                            <SettingsButton
+                              onClick={() => setShowTelemetryViewer((prev) => !prev)}
+                            >
+                              {showTelemetryViewer
+                                ? t('common:actions.hide')
+                                : t('common:actions.show')}
+                            </SettingsButton>
+                          )}
+                        />
+
+                        {showTelemetryViewer && (
+                          <SettingsStackRow>
+                            <div className="space-y-3">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <Badge variant="secondary" className="rounded-full px-2.5 py-0.5">{t('developer.telemetryTotal')}: {telemetryStats.total}</Badge>
+                                <Badge variant={telemetryStats.errorCount > 0 ? 'destructive' : 'secondary'} className="rounded-full px-2.5 py-0.5">
+                                  {t('developer.telemetryErrors')}: {telemetryStats.errorCount}
+                                </Badge>
+                                <Badge variant={telemetryStats.slowCount > 0 ? 'secondary' : 'outline'} className="rounded-full px-2.5 py-0.5">
+                                  {t('developer.telemetrySlow')}: {telemetryStats.slowCount}
+                                </Badge>
+                                <div className="ml-auto flex gap-2">
+                                  <SettingsButton onClick={handleCopyTelemetry}>
+                                    <Copy className="h-3.5 w-3.5" />
+                                    {t('common:actions.copy')}
+                                  </SettingsButton>
+                                  <SettingsButton onClick={handleClearTelemetry}>
+                                    {t('common:actions.clear')}
+                                  </SettingsButton>
+                                </div>
+                              </div>
+
+                              <div className="max-h-80 overflow-auto rounded-[var(--radius-lg)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)]">
+                                {telemetryByEvent.length > 0 && (
+                                  <div className="border-b border-[var(--sp-hairline)] p-3">
+                                    <p className="mb-2.5 text-xs font-medium text-muted-foreground">
+                                      {t('developer.telemetryAggregated')}
+                                    </p>
+                                    <div className="space-y-1.5 text-xs">
+                                      {telemetryByEvent.map((item) => (
+                                        <div
+                                          key={item.event}
+                                          className="grid grid-cols-[minmax(0,1.6fr)_0.7fr_0.9fr_0.8fr_1fr] gap-2 rounded-lg border border-[var(--sp-hairline)] bg-[var(--sp-card-bg)] px-3 py-1.5"
+                                        >
+                                          <span className="truncate font-medium" title={item.event}>{item.event}</span>
+                                          <span className="text-muted-foreground">n={item.count}</span>
+                                          <span className="text-muted-foreground">
+                                            avg={item.timedCount > 0 ? Math.round(item.totalDuration / item.timedCount) : 0}ms
+                                          </span>
+                                          <span className="text-muted-foreground">slow={item.slowCount}</span>
+                                          <span className="text-muted-foreground">err={item.errorCount}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                )}
+                                <div className="space-y-2 p-3 font-mono text-xs">
+                                  {telemetryEntries.length === 0 ? (
+                                    <div className="py-4 text-center text-muted-foreground">{t('developer.telemetryEmpty')}</div>
+                                  ) : (
+                                    telemetryEntries
+                                      .slice()
+                                      .reverse()
+                                      .map((entry) => (
+                                        <div key={entry.id} className="rounded-lg border border-[var(--sp-hairline)] bg-[var(--sp-card-bg)] p-3">
+                                          <div className="mb-1.5 flex items-center justify-between gap-3">
+                                            <span className="font-semibold text-foreground">{entry.event}</span>
+                                            <span className="text-tiny text-muted-foreground">{entry.ts}</span>
+                                          </div>
+                                          <pre className="overflow-x-auto whitespace-pre-wrap text-tiny text-muted-foreground">
+                                            {JSON.stringify({ count: entry.count, ...entry.payload }, null, 2)}
+                                          </pre>
+                                        </div>
+                                      ))
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </SettingsStackRow>
+                        )}
+                      </SettingsSection>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
           )}
 
 

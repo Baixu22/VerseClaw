@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { SettingsButton, SettingsSection, SettingsStackRow } from '@/components/settings/primitives';
 import { cn } from '@/lib/utils';
 import { hostApi } from '@/lib/host-api';
 import { toUserMessage } from '@/lib/error-message';
@@ -613,264 +614,258 @@ export function DcsProdFlagsPanel() {
   }, []);
 
   return (
-    <div
-      className="space-y-4 rounded-lg border border-black/10 bg-black/[0.03] p-5 dark:border-white/10 dark:bg-white/[0.04]"
-      data-testid="settings-dcs-prod-flags"
-    >
-      {/* FP-P1-03: single product entry for the first-product capability combo. */}
-      <DcsPreviewCard />
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Label className="flex items-center gap-2 text-sm font-medium text-foreground">
-            <Shield className="h-4 w-4" />
-            {t('developer.dcsProdFlags.title')}
-          </Label>
-          <p className="mt-1 text-meta text-muted-foreground">
-            {t('developer.dcsProdFlags.description')}
-          </p>
-          <p
-            className="mt-2 text-tiny text-muted-foreground"
-            data-testid="settings-dcs-prod-flags-layer-role"
-          >
-            {t('developer.contextLayers.dcsTitle')}
-          </p>
-          <p
-            className="mt-1 text-tiny text-muted-foreground"
-            data-testid="settings-dcs-task-loop-note"
-          >
-            {t('developer.dcsProdFlags.taskLoopNote')}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant="outline"
-            className="w-fit border-emerald-500/20 text-emerald-700 dark:text-emerald-400"
+    <SettingsSection
+      testId="settings-dcs-prod-flags"
+      title={(
+        <span className="inline-flex items-center gap-1.5">
+          <Shield className="h-3.5 w-3.5 text-muted-foreground" />
+          {t('developer.dcsProdFlags.title')}
+        </span>
+      )}
+      description={t('developer.dcsProdFlags.description')}
+      action={(
+        <div className="sp-row-cluster">
+          <span
+            className="sp-state-pill is-ok"
             data-testid="settings-dcs-prod-flags-mode"
           >
             {t('developer.dcsProdFlags.modeOptIn')}
-          </Badge>
-          <Button
-            type="button"
-            size="sm"
-            variant="outline"
+          </span>
+          <SettingsButton
             disabled={loading}
             onClick={() => void loadFlags()}
-            data-testid="settings-dcs-prod-flags-refresh"
+            testId="settings-dcs-prod-flags-refresh"
           >
-            <RefreshCw className={cn('mr-1 h-3.5 w-3.5', loading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} />
             {t('developer.dcsProdFlags.refresh')}
-          </Button>
+          </SettingsButton>
         </div>
-      </div>
+      )}
+    >
+      <SettingsStackRow>
+        <div className="space-y-4">
+          {/* FP-P1-03: single product entry for the first-product capability combo. */}
+          <DcsPreviewCard />
 
-      <ViewToolsDiscoverBanner
-        enabled={viewToolsEnabled}
-        busy={busyId === VIEW_TOOLS_FLAG_ID || loading}
-        onEnable={() => void onToggle(VIEW_TOOLS_FLAG_ID, true)}
-        onFocusFlag={focusViewToolsFlag}
-      />
-
-      {observability ? (
-        <div
-          className="space-y-2 rounded-lg border border-black/10 bg-surface-modal p-3 dark:border-white/10"
-          data-testid="settings-dcs-observability-panel"
-        >
-          <p className="text-sm font-medium text-foreground">
-            {t('developer.dcsProdFlags.observability.title')}
-          </p>
-          <div className="flex flex-wrap gap-2 text-tiny">
-            <Badge
-              variant="outline"
-              className={cn(
-                'font-normal',
-                observability.killSwitchEngaged
-                  ? 'border-red-500/30 text-red-700 dark:text-red-400'
-                  : 'border-emerald-500/20 text-emerald-700 dark:text-emerald-400',
-              )}
-              data-testid="settings-dcs-observability-kill"
-            >
-              {observability.killSwitchEngaged
-                ? t('developer.dcsProdFlags.observability.killOn')
-                : t('developer.dcsProdFlags.observability.killOff')}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="font-normal text-muted-foreground"
-              data-testid="settings-dcs-observability-view-env"
-            >
-              {observability.viewToolsEnvEngaged
-                ? t('developer.dcsProdFlags.observability.viewEnvOn')
-                : t('developer.dcsProdFlags.observability.viewEnvOff')}
-            </Badge>
-            <Badge
-              variant="outline"
-              className="font-normal text-muted-foreground"
-              data-testid="settings-dcs-observability-enabled-count"
-            >
-              {t('developer.dcsProdFlags.observability.enabledCount', {
-                count: observability.enabledWritableFlagIds.length,
-              })}
-            </Badge>
-          </div>
-          {observability.enabledWritableFlagIds.length > 0 ? (
-            <p className="text-tiny text-muted-foreground" data-testid="settings-dcs-observability-enabled-list">
-              {observability.enabledWritableFlagIds.join(', ')}
+          <div className="space-y-1 text-tiny text-muted-foreground">
+            <p data-testid="settings-dcs-prod-flags-layer-role">
+              {t('developer.contextLayers.dcsTitle')}
             </p>
-          ) : null}
-          <p className="text-tiny text-muted-foreground" data-testid="settings-dcs-observability-note">
-            {t('developer.dcsProdFlags.observability.note')}
-          </p>
-          <details className="text-tiny text-muted-foreground">
-            <summary className="cursor-pointer font-medium text-foreground/80">
-              {t('developer.dcsProdFlags.observability.metricKeys')}
-            </summary>
-            <ul className="mt-1 list-inside list-disc space-y-0.5" data-testid="settings-dcs-observability-metric-keys">
-              {observability.metricKeys.budgetSide.map((k) => (
-                <li key={k}>
-                  <code>{k}</code>
-                </li>
-              ))}
-              {observability.metricKeys.writeSide.slice(0, 4).map((k) => (
-                <li key={k}>
-                  <code>{k}</code>
-                </li>
-              ))}
-            </ul>
-          </details>
-        </div>
-      ) : null}
+            <p data-testid="settings-dcs-task-loop-note">
+              {t('developer.dcsProdFlags.taskLoopNote')}
+            </p>
+          </div>
 
-      <div className="grid gap-3 lg:grid-cols-2">
-        <div className="space-y-2" data-testid="settings-dcs-prod-flags-list">
-          {DCS_PROD_FLAGS.map((entry) => (
-            <FlagRow
-              key={entry.id}
-              entry={entry}
-              state={stateById.get(entry.id)}
-              selected={entry.id === selected?.id}
-              onSelect={() => setSelectedId(entry.id)}
-            />
-          ))}
-        </div>
+          <ViewToolsDiscoverBanner
+            enabled={viewToolsEnabled}
+            busy={busyId === VIEW_TOOLS_FLAG_ID || loading}
+            onEnable={() => void onToggle(VIEW_TOOLS_FLAG_ID, true)}
+            onFocusFlag={focusViewToolsFlag}
+          />
 
-        {selected && (
-          <div
-            className="space-y-3 rounded-lg border border-black/10 bg-surface-modal p-4 dark:border-white/10"
-            data-testid="settings-dcs-prod-flags-detail"
-          >
-            <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-              <BookOpen className="h-4 w-4" />
-              {selected.key}
-            </div>
-
-            {selectedUnavailableReason ? (
-              <p
-                className="text-tiny text-amber-700 dark:text-amber-400"
-                data-testid="settings-dcs-prod-flag-unavailable-reason"
-              >
-                {t('developer.dcsProdFlags.unavailableReasonLabel')}: {selectedUnavailableReason}
+          {observability ? (
+            <div
+              className="space-y-2 rounded-[var(--radius-lg)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-3"
+              data-testid="settings-dcs-observability-panel"
+            >
+              <p className="text-[13px] font-medium text-foreground">
+                {t('developer.dcsProdFlags.observability.title')}
               </p>
-            ) : null}
-
-            {showMemoryBoundary ? (
-              <p
-                className="text-tiny text-muted-foreground"
-                data-testid="settings-dcs-prod-flag-memory-boundary"
-              >
-                {t('developer.dcsProdFlags.memoryBoundaryNote')}
-              </p>
-            ) : null}
-
-            {selected.id === VIEW_TOOLS_FLAG_ID ? (
-              <p
-                className="text-meta text-muted-foreground"
-                data-testid="settings-dcs-view-tools-detail-hint"
-              >
-                {selectedState?.enabled
-                  ? t('developer.dcsProdFlags.viewToolsDiscover.detailEnabled')
-                  : t('developer.dcsProdFlags.viewToolsDiscover.detailDisabled', {
-                      tools: VIEW_TOOL_NAMES.join(', '),
-                    })}
-              </p>
-            ) : null}
-
-            {selectedState?.writable && !selectedRetired ? (
-              <div
-                className="flex items-center justify-between gap-3 rounded-md border border-black/10 px-3 py-2 dark:border-white/10"
-                data-testid="settings-dcs-prod-flags-toggle-row"
-              >
-                <div className="space-y-0.5">
-                  <p className="text-sm font-medium text-foreground">
-                    {t('developer.dcsProdFlags.toggleLabel')}
-                  </p>
-                  <p className="text-tiny text-muted-foreground">
-                    {t(`developer.dcsProdFlags.status.${selectedState.status}`)}
-                    {selectedState.message ? ` — ${selectedState.message}` : ''}
-                  </p>
-                </div>
-                <Switch
-                  checked={selectedState.enabled}
-                  disabled={busyId === selected.id || loading || Boolean(selectedUnavailableReason)}
-                  onCheckedChange={(checked) => void onToggle(selected.id, checked)}
-                  data-testid={`settings-dcs-prod-flag-switch-${selected.id}`}
-                />
+              <div className="flex flex-wrap gap-2 text-tiny">
+                <Badge
+                  variant="outline"
+                  className={cn(
+                    'font-normal',
+                    observability.killSwitchEngaged
+                      ? 'border-red-500/30 text-red-700 dark:text-red-400'
+                      : 'border-emerald-500/20 text-emerald-700 dark:text-emerald-400',
+                  )}
+                  data-testid="settings-dcs-observability-kill"
+                >
+                  {observability.killSwitchEngaged
+                    ? t('developer.dcsProdFlags.observability.killOn')
+                    : t('developer.dcsProdFlags.observability.killOff')}
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="font-normal text-muted-foreground"
+                  data-testid="settings-dcs-observability-view-env"
+                >
+                  {observability.viewToolsEnvEngaged
+                    ? t('developer.dcsProdFlags.observability.viewEnvOn')
+                    : t('developer.dcsProdFlags.observability.viewEnvOff')}
+                </Badge>
+                <Badge
+                  variant="outline"
+                  className="font-normal text-muted-foreground"
+                  data-testid="settings-dcs-observability-enabled-count"
+                >
+                  {t('developer.dcsProdFlags.observability.enabledCount', {
+                    count: observability.enabledWritableFlagIds.length,
+                  })}
+                </Badge>
               </div>
-            ) : (
-              <p
-                className="text-tiny text-muted-foreground"
-                data-testid="settings-dcs-prod-flags-readonly-hint"
-              >
-                {t(selectedRetired ? 'developer.dcsProdFlags.retired.description' : 'developer.dcsProdFlags.readOnlyNote')}
+              {observability.enabledWritableFlagIds.length > 0 ? (
+                <p className="text-tiny text-muted-foreground" data-testid="settings-dcs-observability-enabled-list">
+                  {observability.enabledWritableFlagIds.join(', ')}
+                </p>
+              ) : null}
+              <p className="text-tiny text-muted-foreground" data-testid="settings-dcs-observability-note">
+                {t('developer.dcsProdFlags.observability.note')}
               </p>
-            )}
-
-            {selected && lastAck[selected.id] ? (
-              <AckDetail
-                result={lastAck[selected.id]!}
-                requerying={requeryingId === selected.id}
-                onRequery={() => void onRequeryAck(selected.id)}
-              />
-            ) : null}
-
-            {selectedRetired ? (
-              <p className="text-meta text-muted-foreground" data-testid="settings-dcs-prod-flag-retired-detail">
-                {t('developer.dcsProdFlags.retired.alternative')}
-              </p>
-            ) : (
-            <div className="space-y-2 text-meta text-muted-foreground">
-              <p>
-                <span className="font-medium text-foreground/80">
-                  {t('developer.dcsProdFlags.defaultLabel')}:{' '}
-                </span>
-                {selected.defaultDisplay}
-              </p>
-              <p>
-                <span className="font-medium text-foreground/80">
-                  {t('developer.dcsProdFlags.enableLabel')}:{' '}
-                </span>
-                {selectedState?.writable
-                  ? t('developer.dcsProdFlags.enableViaSettings')
-                  : selected.enable}
-              </p>
-              <p>
-                <span className="font-medium text-foreground/80">
-                  {t('developer.dcsProdFlags.rollbackLabel')}:{' '}
-                </span>
-                {selectedState?.writable
-                  ? t('developer.dcsProdFlags.rollbackViaSettings')
-                  : selected.rollback}
-              </p>
-              <p>
-                <span className="font-medium text-foreground/80">
-                  {t('developer.dcsProdFlags.riskLabel')}:{' '}
-                </span>
-                {selected.riskNote}
-              </p>
+              <details className="text-tiny text-muted-foreground">
+                <summary className="cursor-pointer font-medium text-foreground/80">
+                  {t('developer.dcsProdFlags.observability.metricKeys')}
+                </summary>
+                <ul className="mt-1 list-inside list-disc space-y-0.5" data-testid="settings-dcs-observability-metric-keys">
+                  {observability.metricKeys.budgetSide.map((k) => (
+                    <li key={k}>
+                      <code>{k}</code>
+                    </li>
+                  ))}
+                  {observability.metricKeys.writeSide.slice(0, 4).map((k) => (
+                    <li key={k}>
+                      <code>{k}</code>
+                    </li>
+                  ))}
+                </ul>
+              </details>
             </div>
+          ) : null}
+
+          <div className="space-y-3">
+            <div className="grid max-h-[340px] gap-2 overflow-y-auto pr-1 sm:grid-cols-2" data-testid="settings-dcs-prod-flags-list">
+              {DCS_PROD_FLAGS.map((entry) => (
+                <FlagRow
+                  key={entry.id}
+                  entry={entry}
+                  state={stateById.get(entry.id)}
+                  selected={entry.id === selected?.id}
+                  onSelect={() => setSelectedId(entry.id)}
+                />
+              ))}
+            </div>
+
+            {selected && (
+              <div
+                className="space-y-3 rounded-[var(--radius-lg)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-4"
+                data-testid="settings-dcs-prod-flags-detail"
+              >
+                <div className="flex items-center gap-2 text-[13px] font-medium text-foreground">
+                  <BookOpen className="h-4 w-4 shrink-0" />
+                  <span className="truncate font-mono">{selected.key}</span>
+                </div>
+
+                {selectedUnavailableReason ? (
+                  <p
+                    className="text-tiny text-amber-700 dark:text-amber-400"
+                    data-testid="settings-dcs-prod-flag-unavailable-reason"
+                  >
+                    {t('developer.dcsProdFlags.unavailableReasonLabel')}: {selectedUnavailableReason}
+                  </p>
+                ) : null}
+
+                {showMemoryBoundary ? (
+                  <p
+                    className="text-tiny text-muted-foreground"
+                    data-testid="settings-dcs-prod-flag-memory-boundary"
+                  >
+                    {t('developer.dcsProdFlags.memoryBoundaryNote')}
+                  </p>
+                ) : null}
+
+                {selected.id === VIEW_TOOLS_FLAG_ID ? (
+                  <p
+                    className="text-meta text-muted-foreground"
+                    data-testid="settings-dcs-view-tools-detail-hint"
+                  >
+                    {selectedState?.enabled
+                      ? t('developer.dcsProdFlags.viewToolsDiscover.detailEnabled')
+                      : t('developer.dcsProdFlags.viewToolsDiscover.detailDisabled', {
+                          tools: VIEW_TOOL_NAMES.join(', '),
+                        })}
+                  </p>
+                ) : null}
+
+                {selectedState?.writable && !selectedRetired ? (
+                  <div
+                    className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-[var(--sp-hairline)] bg-[var(--sp-card-bg)] px-3 py-2"
+                    data-testid="settings-dcs-prod-flags-toggle-row"
+                  >
+                    <div className="space-y-0.5">
+                      <p className="text-[13px] font-medium text-foreground">
+                        {t('developer.dcsProdFlags.toggleLabel')}
+                      </p>
+                      <p className="text-tiny text-muted-foreground">
+                        {t(`developer.dcsProdFlags.status.${selectedState.status}`)}
+                        {selectedState.message ? ` — ${selectedState.message}` : ''}
+                      </p>
+                    </div>
+                    <Switch
+                      checked={selectedState.enabled}
+                      disabled={busyId === selected.id || loading || Boolean(selectedUnavailableReason)}
+                      onCheckedChange={(checked) => void onToggle(selected.id, checked)}
+                      data-testid={`settings-dcs-prod-flag-switch-${selected.id}`}
+                    />
+                  </div>
+                ) : (
+                  <p
+                    className="text-tiny text-muted-foreground"
+                    data-testid="settings-dcs-prod-flags-readonly-hint"
+                  >
+                    {t(selectedRetired ? 'developer.dcsProdFlags.retired.description' : 'developer.dcsProdFlags.readOnlyNote')}
+                  </p>
+                )}
+
+                {selected && lastAck[selected.id] ? (
+                  <AckDetail
+                    result={lastAck[selected.id]!}
+                    requerying={requeryingId === selected.id}
+                    onRequery={() => void onRequeryAck(selected.id)}
+                  />
+                ) : null}
+
+                {selectedRetired ? (
+                  <p className="text-meta text-muted-foreground" data-testid="settings-dcs-prod-flag-retired-detail">
+                    {t('developer.dcsProdFlags.retired.alternative')}
+                  </p>
+                ) : (
+                  <div className="space-y-2 text-meta text-muted-foreground">
+                    <p>
+                      <span className="font-medium text-foreground/80">
+                        {t('developer.dcsProdFlags.defaultLabel')}:{' '}
+                      </span>
+                      {selected.defaultDisplay}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground/80">
+                        {t('developer.dcsProdFlags.enableLabel')}:{' '}
+                      </span>
+                      {selectedState?.writable
+                        ? t('developer.dcsProdFlags.enableViaSettings')
+                        : selected.enable}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground/80">
+                        {t('developer.dcsProdFlags.rollbackLabel')}:{' '}
+                      </span>
+                      {selectedState?.writable
+                        ? t('developer.dcsProdFlags.rollbackViaSettings')
+                        : selected.rollback}
+                    </p>
+                    <p>
+                      <span className="font-medium text-foreground/80">
+                        {t('developer.dcsProdFlags.riskLabel')}:{' '}
+                      </span>
+                      {selected.riskNote}
+                    </p>
+                  </div>
+                )}
+              </div>
             )}
           </div>
-        )}
-      </div>
-    </div>
+        </div>
+      </SettingsStackRow>
+    </SettingsSection>
   );
 }

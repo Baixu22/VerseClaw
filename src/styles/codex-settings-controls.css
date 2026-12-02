@@ -676,38 +676,43 @@
 }
 
 /* ------------------------------------------------------------- segmented
-   settings.css:605-629. wrapper gap 2; option pad 2x8 + hairline transparent
-   border (h 23.3), r9999, 13/445 lh18; active bg 5%, inactive 49.8%.
-   Single definition for the whole settings surface — the Archived page used to
-   carry its own copy of this block, which now lives here. */
+   Unified pill track + elevated active capsule so segmented controls read as a
+   single connected toggle track instead of detached floating pills. */
 .sp-segmented {
   display: inline-flex;
   flex: none;
   align-items: center;
   gap: 2px;
+  border: var(--sp-hairline-w) solid var(--sp-hairline);
+  border-radius: var(--radius-full);
+  padding: 2px;
+  background: var(--sp-fill-3);
 }
 .sp-segmented button {
   display: inline-flex;
+  height: 22px;
   align-items: center;
-  border: var(--sp-hairline-w) solid transparent;
+  border: 0;
   border-radius: var(--radius-full);
-  padding: 2px 8px;
+  padding: 0 10px;
   background: transparent;
-  color: var(--sp-text-placeholder);
-  font-size: calc(13px * var(--settings-text-scale, 1));
+  color: var(--sp-text-secondary);
+  font-size: calc(12.5px * var(--settings-text-scale, 1));
   font-weight: 445;
   line-height: calc(18px * var(--settings-text-scale, 1));
   white-space: nowrap;
   cursor: pointer;
-  transition: background 0.12s, color 0.12s;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
 }
 .sp-segmented button:hover {
-  background: var(--sp-fill-10);
+  background: var(--sp-fill-5);
   color: var(--sp-text);
 }
 .sp-segmented button.active {
-  background: var(--sp-fill-5);
+  background: var(--sp-card-bg);
   color: var(--sp-text);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm), 0 0 0 0.5px var(--sp-hairline);
 }
 /* ClawX addition: theme options carry a leading glyph (sun/moon/monitor),
    which the reference's text-only segments never needed. */
@@ -716,6 +721,271 @@
   margin-right: 4px;
 }
 .sp-segmented-icon svg { width: 14px; height: 14px; }
+
+/* ----------------------------------------------------------- search field
+   Unified 28px settings search field matching the sidebar search geometry. */
+.sp-search {
+  display: flex;
+  height: 28px;
+  min-width: 0;
+  width: 100%;
+  align-items: center;
+  gap: 6px;
+  border: var(--sp-hairline-w) solid var(--sp-hairline);
+  border-radius: var(--sp-radius-row);
+  padding: 0 8px 0 9px;
+  background: var(--sp-fill-3);
+  color: var(--sp-text-secondary);
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.sp-search:focus-within {
+  border-color: var(--sp-focus-ring);
+  background: var(--sp-fill-5);
+}
+.sp-search > svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--sp-text-placeholder);
+}
+.sp-search input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--sp-text);
+  font-size: calc(13px * var(--settings-text-scale, 1));
+  font-weight: 445;
+  line-height: calc(18px * var(--settings-text-scale, 1));
+  outline: 0;
+}
+.sp-search input::placeholder { color: var(--sp-text-placeholder); }
+.sp-search-clear {
+  display: inline-flex;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-full);
+  padding: 0;
+  background: transparent;
+  color: var(--sp-text-placeholder);
+  cursor: pointer;
+}
+.sp-search-clear:hover {
+  background: var(--sp-fill-10);
+  color: var(--sp-text);
+}
+
+/* ---------------------------------------------------------- native select
+   Codex-styled native <select> for forms that intentionally bind native
+   option values (e.g. Knowledge RAG profiles/modes tested via selectOption). */
+.sp-native-select {
+  height: 28px;
+  min-width: 132px;
+  max-width: 100%;
+  appearance: none;
+  border: var(--sp-hairline-w) solid var(--sp-hairline);
+  border-radius: var(--sp-radius-row);
+  padding: 0 28px 0 10px;
+  background-color: var(--sp-hover-bg);
+  background-image: linear-gradient(45deg, transparent 50%, var(--sp-text-placeholder) 50%),
+    linear-gradient(135deg, var(--sp-text-placeholder) 50%, transparent 50%);
+  background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  color: var(--sp-text);
+  font-size: calc(13px * var(--settings-text-scale, 1));
+  font-weight: 445;
+  line-height: calc(18px * var(--settings-text-scale, 1));
+  cursor: pointer;
+  outline: 0;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+.sp-native-select:hover:not(:disabled) { background-color: var(--sp-fill-10); }
+.sp-native-select:focus { border-color: var(--sp-focus-ring); }
+.sp-native-select:disabled { opacity: 0.55; cursor: not-allowed; }
+.sp-native-select option {
+  background: var(--color-background-elevated-primary-opaque);
+  color: var(--sp-text);
+}
+
+/* ------------------------------------------------------ KPI & diagnostics
+   Used by Performance KPI cards, Sandbox progressive disclosure, and
+   Developer section quick-jump anchor bar. */
+.sp-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 560px) {
+  .sp-kpi-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.sp-kpi-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: var(--sp-hairline-w) solid var(--sp-hairline);
+  border-radius: var(--radius-lg);
+  padding: 12px 14px;
+  background: var(--sp-fill-3);
+}
+.sp-kpi-label {
+  color: var(--sp-text-secondary);
+  font-size: calc(11.5px * var(--settings-text-scale, 1));
+  line-height: 16px;
+}
+.sp-kpi-value {
+  color: var(--sp-text);
+  font-size: calc(20px * var(--settings-text-scale, 1));
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.sp-kpi-value--compact {
+  font-size: calc(14px * var(--settings-text-scale, 1));
+  font-weight: 500;
+  padding-top: 3px;
+}
+.sp-kpi-bar {
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--sp-fill-10);
+}
+.sp-kpi-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: var(--radius-full);
+  transition: width 240ms ease;
+}
+
+.sp-diag-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+@media (max-width: 640px) {
+  .sp-diag-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.sp-diag-chip {
+  min-width: 0;
+  border: var(--sp-hairline-w) solid var(--sp-hairline);
+  border-radius: var(--radius-md);
+  padding: 8px 10px;
+  background: var(--sp-fill-3);
+}
+.sp-diag-chip-label {
+  display: block;
+  color: var(--sp-text-placeholder);
+  font-size: calc(11px * var(--settings-text-scale, 1));
+  line-height: 15px;
+}
+.sp-diag-chip-value {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sp-text);
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  font-size: calc(12px * var(--settings-text-scale, 1));
+  line-height: 17px;
+}
+.sp-diag-toggle {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  padding: 11px 16px;
+  background: transparent;
+  color: var(--sp-text-secondary);
+  font-size: calc(12.5px * var(--settings-text-scale, 1));
+  font-weight: 445;
+  text-align: left;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.sp-diag-toggle:hover {
+  background: var(--sp-hover-bg);
+  color: var(--sp-text);
+}
+.sp-diag-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 20px;
+  padding: 2px 16px 14px;
+}
+@media (max-width: 640px) {
+  .sp-diag-kv-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.sp-diag-kv {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 0.5px solid var(--sp-hairline);
+  font-size: calc(12px * var(--settings-text-scale, 1));
+}
+.sp-diag-kv > span {
+  flex: none;
+  color: var(--sp-text-secondary);
+}
+.sp-diag-kv > code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--sp-text);
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  font-size: calc(11.5px * var(--settings-text-scale, 1));
+}
+
+.sp-anchor-bar {
+  position: sticky;
+  top: -4px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: var(--sp-hairline-w) solid var(--sp-hairline);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--settings-canvas, var(--color-background-surface)) 92%, transparent);
+  backdrop-filter: blur(8px);
+}
+.sp-anchor-btn {
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  border: 0;
+  border-radius: calc(var(--radius-lg) - 3px);
+  padding: 0 10px;
+  background: transparent;
+  color: var(--sp-text-secondary);
+  font-size: calc(12px * var(--settings-text-scale, 1));
+  font-weight: 445;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.sp-anchor-btn:hover {
+  background: var(--sp-hover-bg);
+  color: var(--sp-text);
+}
+.sp-anchor-btn.active {
+  background: var(--sp-card-bg);
+  color: var(--sp-text);
+  font-weight: 500;
+  box-shadow: var(--shadow-sm), 0 0 0 0.5px var(--sp-hairline);
+}
 
 /* ---------------------------------------------------------------- fields
    settings.css:1050-1082. input h28 / pad 0 10 / r12.5 / fog bg + hairline,

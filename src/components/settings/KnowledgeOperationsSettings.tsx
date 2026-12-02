@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import {
+  SettingsButton,
+  SettingsInput,
+  SettingsRow,
+  SettingsSection,
+  SettingsStackRow,
+} from "@/components/settings/primitives";
 import { hostApi } from "@/lib/host-api";
 import { useWorkspacesStore } from "@/stores/workspaces";
 import { KnowledgeOperationsDiagnostics } from './KnowledgeOperationsDiagnostics';
@@ -140,31 +145,53 @@ export function KnowledgeOperationsSettings() {
   const index = snapshot?.index;
   const enabled = index && !["disabled", "stopped", "unavailable"].includes(index.status);
   const blocked = busy || restarting || !snapshot;
+  const currentState = snapshot?.status ?? "unavailable";
+  const pillTone = currentState === "ready" ? "is-ok" : currentState === "unavailable" ? "is-bad" : "is-idle";
+
   return (
-    <section
-      data-testid="knowledge-operations-settings"
-      className="space-y-4 rounded-xl border border-border/60 bg-surface-modal p-5"
+    <SettingsSection
+      testId="knowledge-operations-settings"
+      title={t("operations.title")}
+      description={(
+        <>
+          {t("operations.description")}{" "}
+          <Link className="sp-inline-link" to="/knowledge">
+            {t("operations.sources")}
+          </Link>
+        </>
+      )}
+      action={(
+        <span
+          data-testid="operations-status"
+          data-state={currentState}
+          aria-live="polite"
+          className={`sp-state-pill ${pillTone}`}
+        >
+          <span className="sp-state-dot" />
+          {t("operations.status")}: {t(`operations.states.${currentState}`)}
+        </span>
+      )}
     >
-      <div>
-        <h2 className="font-serif text-xl font-normal tracking-tight">{t("operations.title")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("operations.description")}</p>
-        <Link className="text-sm underline" to="/knowledge">
-          {t("operations.sources")}
-        </Link>
-      </div>
-      <p
-        data-testid="operations-owner"
-        data-owner={snapshot?.owner.workspaceId}
-        className="text-sm"
-      >
-        {t("operations.owner")}
-      </p>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-sm">
-          <span className="block">{t("operations.profile")}</span>
+      <SettingsRow
+        title={(
+          <span data-testid="operations-owner" data-owner={snapshot?.owner.workspaceId}>
+            {t("operations.owner")}
+          </span>
+        )}
+        control={(
+          <SettingsButton variant="primary" testId="operations-save" disabled={blocked} onClick={() => void save()}>
+            {t("operations.save")}
+          </SettingsButton>
+        )}
+      />
+
+      <SettingsRow
+        title={t("operations.profile")}
+        control={(
           <select
             data-testid="operations-profile"
-            className="h-9 rounded-md border border-input bg-surface-input px-3"
+            aria-label={t("operations.profile")}
+            className="sp-native-select"
             value={form.profile}
             disabled={blocked}
             onChange={(event) =>
@@ -177,12 +204,16 @@ export function KnowledgeOperationsSettings() {
               </option>
             ))}
           </select>
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="block">{t("operations.answerMode")}</span>
+        )}
+      />
+
+      <SettingsRow
+        title={t("operations.answerMode")}
+        control={(
           <select
             data-testid="operations-answer-mode"
-            className="h-9 rounded-md border border-input bg-surface-input px-3"
+            aria-label={t("operations.answerMode")}
+            className="sp-native-select"
             value={form.answerMode}
             disabled={blocked}
             onChange={(event) =>
@@ -192,136 +223,126 @@ export function KnowledgeOperationsSettings() {
             <option value="strict">{t("operations.answers.strict")}</option>
             <option value="open">{t("operations.answers.open")}</option>
           </select>
-        </label>
-        <label className="space-y-1 text-sm">
-          <span className="block">{t("operations.storageBudget")}</span>
-          <Input
-            data-testid="operations-storage-budget"
+        )}
+      />
+
+      <SettingsRow
+        title={t("operations.storageBudget")}
+        control={(
+          <SettingsInput
+            testId="operations-storage-budget"
+            ariaLabel={t("operations.storageBudget")}
             type="number"
-            min={1}
-            max={65536}
-            value={(form.maxStorageBytes ?? PROJECT_RAG_DEFAULTS.maxStorageBytes) / 1024 ** 2}
+            value={String((form.maxStorageBytes ?? PROJECT_RAG_DEFAULTS.maxStorageBytes) / 1024 ** 2)}
             disabled={blocked}
-            onChange={(event) =>
-              change({ maxStorageBytes: Number(event.target.value) * 1024 ** 2 })
-            }
+            onChange={(value) => change({ maxStorageBytes: Number(value) * 1024 ** 2 })}
           />
-        </label>
-        <Button data-testid="operations-save" disabled={blocked} onClick={() => void save()}>
-          {t("operations.save")}
-        </Button>
-      </div>
-      <p
-        data-testid="operations-status"
-        data-state={snapshot?.status ?? "unavailable"}
-        aria-live="polite"
-        className="text-sm"
-      >
-        {t("operations.status")}: {t(`operations.states.${snapshot?.status ?? "unavailable"}`)}
-      </p>
-      {snapshot?.reasons.map((reason) => (
-        <p key={reason} className="text-sm text-amber-700 dark:text-amber-400">
-          {t(`operations.reasons.${reason}`)}
-        </p>
-      ))}
-      {snapshot && <KnowledgeOperationsDiagnostics key={JSON.stringify(snapshot.owner)} snapshot={snapshot} />}
-      <div className="flex flex-wrap gap-2">
-        <Button
-          data-testid="index-enable"
-          disabled={blocked || !!enabled}
-          onClick={() => void run(hostApi.knowledge.indexEnable)}
-        >
-          {t("operations.enable")}
-        </Button>
-        <Button
-          data-testid="index-pause"
-          variant="outline"
-          disabled={blocked || !enabled || index?.status === "paused"}
-          onClick={() => void run(hostApi.knowledge.indexPause)}
-        >
-          {t("operations.pause")}
-        </Button>
-        <Button
-          data-testid="index-resume"
-          variant="outline"
-          disabled={blocked || index?.status !== "paused"}
-          onClick={() => void run(hostApi.knowledge.indexResume)}
-        >
-          {t("operations.resume")}
-        </Button>
-        <Button
-          data-testid="index-rebuild"
-          variant="outline"
-          disabled={blocked || !enabled || index?.status === "paused"}
-          onClick={() => void run(hostApi.knowledge.indexRebuild)}
-        >
-          {t("operations.rebuild")}
-        </Button>
-        <Button
-          data-testid="index-reconcile"
-          variant="outline"
-          disabled={blocked || !enabled}
-          onClick={() => void run(hostApi.knowledge.indexReconcile)}
-        >
-          {t("operations.reconcile")}
-        </Button>
-        <Button
-          data-testid="index-cleanup"
-          variant="outline"
-          disabled={blocked || !enabled || index?.status === "paused"}
-          onClick={() => void run(hostApi.knowledge.indexCleanup)}
-        >
-          {t("operations.cleanup")}
-        </Button>
-        <Button
-          data-testid="index-disable"
-          variant="ghost"
-          disabled={blocked || !enabled}
-          onClick={() => void run(hostApi.knowledge.indexDisable)}
-        >
-          {t("operations.disable")}
-        </Button>
-      </div>
-      {index && (
-        <dl className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
-          <div>
-            <dt>{t("operations.generations")}</dt>
-            <dd data-testid="index-generations">
-              {index.sources.filter((source) => source.eligible && source.activeGeneration).length}
-            </dd>
+        )}
+      />
+
+      <SettingsStackRow>
+        <div className="space-y-3">
+          {snapshot?.reasons.map((reason) => (
+            <p key={reason} className="text-xs text-amber-700 dark:text-amber-400">
+              {t(`operations.reasons.${reason}`)}
+            </p>
+          ))}
+          {snapshot && <KnowledgeOperationsDiagnostics key={JSON.stringify(snapshot.owner)} snapshot={snapshot} />}
+          <div className="sp-row-cluster sp-row-cluster--start">
+            <SettingsButton
+              variant="primary"
+              testId="index-enable"
+              disabled={blocked || !!enabled}
+              onClick={() => void run(hostApi.knowledge.indexEnable)}
+            >
+              {t("operations.enable")}
+            </SettingsButton>
+            <SettingsButton
+              testId="index-pause"
+              disabled={blocked || !enabled || index?.status === "paused"}
+              onClick={() => void run(hostApi.knowledge.indexPause)}
+            >
+              {t("operations.pause")}
+            </SettingsButton>
+            <SettingsButton
+              testId="index-resume"
+              disabled={blocked || index?.status !== "paused"}
+              onClick={() => void run(hostApi.knowledge.indexResume)}
+            >
+              {t("operations.resume")}
+            </SettingsButton>
+            <SettingsButton
+              testId="index-rebuild"
+              disabled={blocked || !enabled || index?.status === "paused"}
+              onClick={() => void run(hostApi.knowledge.indexRebuild)}
+            >
+              {t("operations.rebuild")}
+            </SettingsButton>
+            <SettingsButton
+              testId="index-reconcile"
+              disabled={blocked || !enabled}
+              onClick={() => void run(hostApi.knowledge.indexReconcile)}
+            >
+              {t("operations.reconcile")}
+            </SettingsButton>
+            <SettingsButton
+              testId="index-cleanup"
+              disabled={blocked || !enabled || index?.status === "paused"}
+              onClick={() => void run(hostApi.knowledge.indexCleanup)}
+            >
+              {t("operations.cleanup")}
+            </SettingsButton>
+            <SettingsButton
+              variant="danger"
+              testId="index-disable"
+              disabled={blocked || !enabled}
+              onClick={() => void run(hostApi.knowledge.indexDisable)}
+            >
+              {t("operations.disable")}
+            </SettingsButton>
           </div>
-          <div>
-            <dt>{t("operations.lag")}</dt>
-            <dd data-testid="index-lag">{index.lagCount}</dd>
-          </div>
-          <div>
-            <dt>{t("operations.deleted")}</dt>
-            <dd data-testid="index-deleted">{index.logicalDeletedCount}</dd>
-          </div>
-          <div>
-            <dt>{t("operations.cleanupPending")}</dt>
-            <dd data-testid="index-cleanup-pending">{index.cleanupPendingGenerations}</dd>
-          </div>
-          <div>
-            <dt>{t("operations.storageUsed")}</dt>
-            <dd data-testid="index-storage">
-              {typeof index.storage.bytes === "number"
-                ? (index.storage.bytes / 1024 ** 2).toFixed(2)
-                : t("operations.states.unavailable")}
-            </dd>
-          </div>
-        </dl>
-      )}
-      {restarting && (
-        <p role="status" className="text-sm text-muted-foreground">
-          {t("operations.restarting")}
-        </p>
-      )}
-      {error && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {t("operations.failed")}
-        </p>
-      )}
-    </section>
+          {index && (
+            <dl className="sp-diag-summary">
+              <div className="sp-diag-chip">
+                <dt className="sp-diag-chip-label">{t("operations.generations")}</dt>
+                <dd data-testid="index-generations" className="sp-diag-chip-value">
+                  {index.sources.filter((source) => source.eligible && source.activeGeneration).length}
+                </dd>
+              </div>
+              <div className="sp-diag-chip">
+                <dt className="sp-diag-chip-label">{t("operations.lag")}</dt>
+                <dd data-testid="index-lag" className="sp-diag-chip-value">{index.lagCount}</dd>
+              </div>
+              <div className="sp-diag-chip">
+                <dt className="sp-diag-chip-label">{t("operations.deleted")}</dt>
+                <dd data-testid="index-deleted" className="sp-diag-chip-value">{index.logicalDeletedCount}</dd>
+              </div>
+              <div className="sp-diag-chip">
+                <dt className="sp-diag-chip-label">{t("operations.cleanupPending")}</dt>
+                <dd data-testid="index-cleanup-pending" className="sp-diag-chip-value">{index.cleanupPendingGenerations}</dd>
+              </div>
+              <div className="sp-diag-chip">
+                <dt className="sp-diag-chip-label">{t("operations.storageUsed")}</dt>
+                <dd data-testid="index-storage" className="sp-diag-chip-value">
+                  {typeof index.storage.bytes === "number"
+                    ? (index.storage.bytes / 1024 ** 2).toFixed(2)
+                    : t("operations.states.unavailable")}
+                </dd>
+              </div>
+            </dl>
+          )}
+          {restarting && (
+            <p role="status" className="text-xs text-muted-foreground">
+              {t("operations.restarting")}
+            </p>
+          )}
+          {error && (
+            <p role="alert" className="text-xs text-red-700 dark:text-red-300">
+              {t("operations.failed")}
+            </p>
+          )}
+        </div>
+      </SettingsStackRow>
+    </SettingsSection>
   );
 }

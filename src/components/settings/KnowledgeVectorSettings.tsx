@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui/button";
+import {
+  SettingsButton,
+  SettingsRow,
+  SettingsSection,
+  SettingsStackRow,
+} from "@/components/settings/primitives";
 import { hostApi } from "@/lib/host-api";
 import type { KnowledgeVectorStatus, KnowledgeVectorStatusResult } from "@shared/knowledge/vector";
 
@@ -54,90 +59,96 @@ export function KnowledgeVectorSettings() {
       setBusy(false);
     }
   };
+  const currentState = status?.status ?? "unavailable";
+  const pillTone = currentState === "ready" ? "is-ok" : currentState === "unavailable" ? "is-bad" : "is-idle";
+
   return (
-    <section
-      data-testid="knowledge-vector-settings"
-      className="space-y-4 rounded-xl border border-border/60 bg-surface-modal p-5"
+    <SettingsSection
+      testId="knowledge-vector-settings"
+      title={t("vector.title")}
+      description={t("vector.description")}
+      action={(
+        <span
+          data-testid="vector-status"
+          data-state={currentState}
+          aria-live="polite"
+          className={`sp-state-pill ${pillTone}`}
+        >
+          <span className="sp-state-dot" />
+          {t("vector.status")}: {t(`vector.states.${currentState}`)}
+          {status?.generation
+            ? ` · ${t(status.effectiveBackend === "lancedb-ann" ? "vector.ann" : "vector.portable")} · ${status.generation.rowCount}`
+            : ""}
+        </span>
+      )}
     >
-      <div>
-        <h2 className="font-serif text-xl font-normal tracking-tight">{t("vector.title")}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{t("vector.description")}</p>
-      </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <select
-          aria-label={t("vector.backend")}
-          data-testid="vector-backend"
-          className="h-9 rounded-md border border-input bg-surface-input px-3"
-          value={backend}
-          disabled={busy || !status || status.indexing}
-          onChange={(event) => {
-            edited.current = true;
-            setBackend(event.target.value as typeof backend);
-          }}
-        >
-          <option value="sqlite-flat">{t("vector.portable")}</option>
-          <option value="lancedb-ann">{t("vector.ann")}</option>
-        </select>
-        <Button
-          data-testid="vector-configure"
-          disabled={busy || !status || status.indexing}
-          onClick={() => void run(() => hostApi.knowledge.vectorConfigure({ backend }))}
-        >
-          {t("vector.configure")}
-        </Button>
-        <Button
-          data-testid="vector-rebuild"
-          variant="outline"
-          disabled={busy || !status?.generation || status.indexing}
-          onClick={() => void run(() => hostApi.knowledge.vectorRebuild())}
-        >
-          {t("vector.rebuild")}
-        </Button>
-        <Button
-          data-testid="vector-optimize"
-          variant="outline"
-          disabled={busy || !status?.generation || status.indexing}
-          onClick={() => void run(() => hostApi.knowledge.vectorOptimize())}
-        >
-          {t("vector.optimize")}
-        </Button>
-        <Button
-          data-testid="vector-disable"
-          variant="ghost"
-          disabled={busy || !status || status.status === "disabled"}
-          onClick={() => void run(() => hostApi.knowledge.vectorDisable())}
-        >
-          {t("vector.disable")}
-        </Button>
-      </div>
-      <p
-        data-testid="vector-status"
-        data-state={status?.status ?? "unavailable"}
-        className="text-sm"
-        aria-live="polite"
-      >
-        {t("vector.status")}: {t(`vector.states.${status?.status ?? "unavailable"}`)}
-        {status?.generation && (
-          <span className="ml-2 text-muted-foreground">
-            {t(status.effectiveBackend === "lancedb-ann" ? "vector.ann" : "vector.portable")} ·{" "}
-            {status.generation.rowCount}
-          </span>
+      <SettingsRow
+        title={t("vector.backend")}
+        control={(
+          <select
+            aria-label={t("vector.backend")}
+            data-testid="vector-backend"
+            className="sp-native-select"
+            value={backend}
+            disabled={busy || !status || status.indexing}
+            onChange={(event) => {
+              edited.current = true;
+              setBackend(event.target.value as typeof backend);
+            }}
+          >
+            <option value="sqlite-flat">{t("vector.portable")}</option>
+            <option value="lancedb-ann">{t("vector.ann")}</option>
+          </select>
         )}
-      </p>
-      {status?.requestedBackend === "lancedb-ann" && !status.capability.available && (
-        <p
-          data-testid="vector-capability"
-          role="status"
-          className="text-sm text-amber-700 dark:text-amber-400"
-        >
-          {t("vector.nativeUnavailable")}
-        </p>
-      )}
-      {(error || (status?.reason && status.status !== "ready")) && (
-        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
-          {error || t("vector.failed")}
-        </p>
-      )}
-    </section>
+      />
+      <SettingsStackRow>
+        <div className="sp-row-cluster sp-row-cluster--start">
+          <SettingsButton
+            variant="primary"
+            testId="vector-configure"
+            disabled={busy || !status || status.indexing}
+            onClick={() => void run(() => hostApi.knowledge.vectorConfigure({ backend }))}
+          >
+            {t("vector.configure")}
+          </SettingsButton>
+          <SettingsButton
+            testId="vector-rebuild"
+            disabled={busy || !status?.generation || status.indexing}
+            onClick={() => void run(() => hostApi.knowledge.vectorRebuild())}
+          >
+            {t("vector.rebuild")}
+          </SettingsButton>
+          <SettingsButton
+            testId="vector-optimize"
+            disabled={busy || !status?.generation || status.indexing}
+            onClick={() => void run(() => hostApi.knowledge.vectorOptimize())}
+          >
+            {t("vector.optimize")}
+          </SettingsButton>
+          <SettingsButton
+            variant="danger"
+            testId="vector-disable"
+            disabled={busy || !status || status.status === "disabled"}
+            onClick={() => void run(() => hostApi.knowledge.vectorDisable())}
+          >
+            {t("vector.disable")}
+          </SettingsButton>
+        </div>
+        {status?.requestedBackend === "lancedb-ann" && !status.capability.available && (
+          <p
+            data-testid="vector-capability"
+            role="status"
+            className="text-xs text-amber-700 dark:text-amber-300"
+          >
+            {t("vector.nativeUnavailable")}
+          </p>
+        )}
+        {(error || (status?.reason && status.status !== "ready")) && (
+          <p role="alert" className="text-xs text-red-700 dark:text-red-300">
+            {error || t("vector.failed")}
+          </p>
+        )}
+      </SettingsStackRow>
+    </SettingsSection>
   );
 }

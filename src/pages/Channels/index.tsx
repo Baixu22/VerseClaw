@@ -704,9 +704,9 @@ export function Channels({ embedded = false }: { embedded?: boolean } = {}) {
           )}
 
           {error && (
-            <div className="mb-8 p-4 rounded-xl border border-destructive/50 bg-destructive/10 flex items-center gap-3">
-              <AlertCircle className="h-5 w-5 text-destructive" />
-              <span className="text-destructive text-sm font-medium">
+            <div className="mb-6 flex items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>
                 {error}
               </span>
             </div>

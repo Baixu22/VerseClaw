@@ -3,10 +3,16 @@ import { Activity, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
+import {
+  SettingsButton,
+  SettingsRow,
+  SettingsSection,
+  SettingsStackRow,
+  SettingsSwitch,
+} from '@/components/settings/primitives';
 import { hostApi } from '@/lib/host-api';
 import { toUserMessage } from '@/lib/error-message';
+import { cn } from '@/lib/utils';
 import type { RuntimeEfficiencyState } from '@shared/host-api/contract';
 
 function formatBytes(bytes: number): string {
@@ -29,13 +35,16 @@ export function EfficiencySamplingPanel() {
   const [state, setState] = useState<RuntimeEfficiencyState | null>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       setState(await hostApi.efficiency.getState());
     } catch (error) {
       setState(null);
+      setLoadError(true);
       toast.error(toUserMessage(error) || t('developer.efficiencySampling.loadFailed'));
     } finally {
       setLoading(false);
@@ -69,80 +78,106 @@ export function EfficiencySamplingPanel() {
   const measured = Boolean(state?.measured && latest);
   const shed = state?.shed ?? null;
   const backgroundWork = state?.backgroundWork ?? null;
+  const cpuBarWidth = latest ? Math.min(100, Math.max(4, Math.round(latest.cpuPercent))) : 0;
+  const rssBarWidth = latest ? Math.min(100, Math.max(6, Math.round((latest.rssBytes / (1024 ** 3)) * 100))) : 0;
 
   return (
-    <section className="border-y border-border py-4" data-testid="settings-efficiency-sampling">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            <h3 className="text-sm font-medium text-foreground">
-              {t('developer.efficiencySampling.title')}
-            </h3>
-          </div>
-          <p className="mt-1 max-w-2xl text-xs leading-5 text-muted-foreground">
-            {t('developer.efficiencySampling.description')}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Switch
-            checked={state?.enabled ?? false}
-            disabled={loading || saving || !state}
-            onCheckedChange={(next) => {
-              void toggle(next);
-            }}
-            aria-label={t('developer.efficiencySampling.toggleAria')}
-            data-testid="settings-efficiency-toggle"
-          />
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void refresh();
-            }}
-            disabled={loading || saving}
-            className="rounded-xl h-8 px-3 bg-transparent border-black/10 dark:border-white/10 hover:bg-black/5 dark:hover:bg-white/5"
-            data-testid="settings-efficiency-refresh"
-          >
-            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          </Button>
-        </div>
-      </div>
-
-      <div className="mt-3 space-y-2">
-        {measured && latest && summary ? (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-            <span data-testid="settings-efficiency-sample-count">
+    <SettingsSection
+      testId="settings-efficiency-sampling"
+      title={(
+        <span className="sp-row-title-line">
+          <Activity aria-hidden="true" />
+          {t('developer.efficiencySampling.title')}
+          {measured && summary ? (
+            <span className="sp-row-badge is-on" data-testid="settings-efficiency-sample-count">
               {t('developer.efficiencySampling.sampleCount', { count: summary.sampleCount })}
             </span>
-            <span data-testid="settings-efficiency-cpu">
-              {t('developer.efficiencySampling.cpu', { value: latest.cpuPercent.toFixed(1) })}
-            </span>
-            <span data-testid="settings-efficiency-rss">
-              {t('developer.efficiencySampling.rss', { value: formatBytes(latest.rssBytes) })}
-            </span>
-            {shed?.shedding ? (
-              <Badge variant="secondary" data-testid="settings-efficiency-shedding">
-                {t('developer.efficiencySampling.shedding')}
-              </Badge>
-            ) : null}
-            {backgroundWork ? (
-              <span data-testid="settings-efficiency-background-work">
-                {backgroundWork.deferring
-                  ? t('developer.efficiencySampling.backgroundDeferred', {
-                      reason: backgroundWork.lastDeferReason ?? 'resource-pressure',
-                    })
-                  : t('developer.efficiencySampling.backgroundSummary', {
-                      deferred: backgroundWork.deferredCount,
-                      resumed: backgroundWork.resumeCount,
-                    })}
+          ) : null}
+          {shed?.shedding ? (
+            <Badge variant="secondary" className="rounded-full text-2xs" data-testid="settings-efficiency-shedding">
+              {t('developer.efficiencySampling.shedding')}
+            </Badge>
+          ) : null}
+        </span>
+      )}
+      action={(
+        <SettingsButton
+          onClick={() => void refresh()}
+          disabled={loading || saving}
+          testId="settings-efficiency-refresh"
+          ariaLabel={t('developer.dcsProdFlags.refresh')}
+        >
+          <RefreshCw className={cn(loading && 'animate-spin')} />
+          {t('developer.dcsProdFlags.refresh')}
+        </SettingsButton>
+      )}
+    >
+      <SettingsRow
+        title={t('developer.efficiencySampling.title')}
+        description={t('developer.efficiencySampling.description')}
+        control={(
+          <SettingsSwitch
+            checked={state?.enabled ?? false}
+            disabled={loading || saving || !state}
+            onChange={(next) => {
+              void toggle(next);
+            }}
+            ariaLabel={t('developer.efficiencySampling.toggleAria')}
+            testId="settings-efficiency-toggle"
+          />
+        )}
+      />
+
+      <SettingsStackRow>
+        {loadError ? (
+          <p role="alert" className="text-xs text-red-700 dark:text-red-300">{t('developer.efficiencySampling.loadFailed')}</p>
+        ) : measured && latest && summary ? (
+          <div className="sp-kpi-grid">
+            <div className="sp-kpi-card">
+              <span className="sp-kpi-label">{t('developer.efficiencySampling.kpi.cpuLabel')}</span>
+              <span className="sp-kpi-value" data-testid="settings-efficiency-cpu">
+                {t('developer.efficiencySampling.cpu', { value: latest.cpuPercent.toFixed(1) })}
               </span>
-            ) : null}
+              <div className="sp-kpi-bar" aria-hidden="true">
+                <i style={{ width: `${cpuBarWidth}%`, background: 'var(--color-icon-accent)' }} />
+              </div>
+            </div>
+            <div className="sp-kpi-card">
+              <span className="sp-kpi-label">{t('developer.efficiencySampling.kpi.rssLabel')}</span>
+              <span className="sp-kpi-value" data-testid="settings-efficiency-rss">
+                {t('developer.efficiencySampling.rss', { value: formatBytes(latest.rssBytes) })}
+              </span>
+              <div className="sp-kpi-bar" aria-hidden="true">
+                <i style={{ width: `${rssBarWidth}%`, background: 'var(--color-icon-success)' }} />
+              </div>
+            </div>
+            <div className="sp-kpi-card">
+              <span className="sp-kpi-label">{t('developer.efficiencySampling.kpi.backgroundLabel')}</span>
+              <span className="sp-kpi-value sp-kpi-value--compact" data-testid="settings-efficiency-background-work">
+                {backgroundWork
+                  ? (backgroundWork.deferring
+                    ? t('developer.efficiencySampling.backgroundDeferred', {
+                        reason: backgroundWork.lastDeferReason ?? 'resource-pressure',
+                      })
+                    : t('developer.efficiencySampling.backgroundSummary', {
+                        deferred: backgroundWork.deferredCount,
+                        resumed: backgroundWork.resumeCount,
+                      }))
+                  : '—'}
+              </span>
+              <div className="sp-kpi-bar" aria-hidden="true">
+                <i
+                  style={{
+                    width: backgroundWork?.deferring ? '65%' : '100%',
+                    background: backgroundWork?.deferring ? 'var(--color-icon-warning)' : 'var(--color-icon-success)',
+                  }}
+                />
+              </div>
+            </div>
           </div>
         ) : (
           <p
-            className="text-xs leading-5 text-muted-foreground"
+            className="sp-banner info !m-0 text-xs"
             data-testid="settings-efficiency-not-sampled"
           >
             {state?.enabled === false
@@ -150,7 +185,7 @@ export function EfficiencySamplingPanel() {
               : t('developer.efficiencySampling.notSampled')}
           </p>
         )}
-      </div>
-    </section>
+      </SettingsStackRow>
+    </SettingsSection>
   );
 }

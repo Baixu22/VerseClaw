@@ -15,6 +15,7 @@
  */
 import { useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
+import { Search, X } from 'lucide-react';
 import { useOverlayPortalContainer } from '@/components/ui/overlay-portal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -436,6 +437,49 @@ export function SettingsKbd({ keys, emptyLabel }: { keys: string[]; emptyLabel: 
         <kbd key={k} className="sp-kbd">{k}</kbd>
       ))}
     </span>
+  );
+}
+
+/** Unified 28px settings search field with leading search icon and optional clear button. */
+export function SettingsSearchInput({
+  value,
+  onChange,
+  placeholder,
+  ariaLabel,
+  clearLabel = 'Clear search',
+  testId,
+  className,
+}: {
+  value: string;
+  onChange: (next: string) => void;
+  placeholder?: string;
+  ariaLabel?: string;
+  clearLabel?: string;
+  testId?: string;
+  className?: string;
+}) {
+  return (
+    <label className={className ? `sp-search ${className}` : 'sp-search'}>
+      <Search aria-hidden="true" />
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={placeholder}
+        aria-label={ariaLabel ?? placeholder}
+        data-testid={testId}
+      />
+      {value ? (
+        <button
+          type="button"
+          className="sp-search-clear"
+          aria-label={clearLabel}
+          onClick={() => onChange('')}
+        >
+          <X size={12} aria-hidden="true" />
+        </button>
+      ) : null}
+    </label>
   );
 }
 

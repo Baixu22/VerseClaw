@@ -24,15 +24,18 @@
     },
     "agents": {
       "title": "Agents",
-      "description": "Agent プロファイル、ロール設定、モデル継承、チャンネル連携。"
+      "description": "Agent プロファイル、ロール設定、モデル継承、チャンネル連携。",
+      "keywords": "agents エージェント ロール プロファイル"
     },
     "channels": {
       "title": "Channels",
-      "description": "メッセージアカウント、接続状態、認証情報、Agent 連携。"
+      "description": "メッセージアカウント、接続状態、認証情報、Agent 連携。",
+      "keywords": "channels チャンネル メッセージ ボット"
     },
     "skills": {
       "title": "Skills",
-      "description": "インストール済みスキル、MCP サービス、ローカルフォルダー、オン/オフ設定。"
+      "description": "インストール済みスキル、MCP サービス、ローカルフォルダー、オン/オフ設定。",
+      "keywords": "skills スキル mcp ツール プラグイン"
     },
     "browser": {
       "title": "ブラウザー",
@@ -61,7 +64,8 @@
     "storage": {
       "title": "ストレージ",
       "description": "会話ファイル、実行中のプロセス、Git ワークツリーを管理します。"
-    }
+    },
+    "clearSearch": "検索をクリア"
   },
   "recovery": {
     "presentationTitle": "会話の表示",
@@ -457,7 +461,11 @@
       "image": "サンドボックスイメージ"
     },
     "degradedYes": "はい（強力サンドボックス不可）",
-    "degradedNo": "いいえ"
+    "degradedNo": "いいえ",
+    "diagnosticsToggle": "ランタイム診断とプロバイダー詳細",
+    "diagnosticsSummary": "{{count}} 件の詳細項目 · Docker とプロバイダー検査",
+    "statusDegradedTitle": "縮退保護で動作中（{{provider}}）",
+    "statusHealthyTitle": "サンドボックス有効（{{provider}}）"
   },
   "remoteControl": {
     "title": "Electron リモート制御",
@@ -682,7 +690,12 @@
       "enabledToast": "ランタイム効率サンプリングを有効にしました",
       "disabledToast": "ランタイム効率サンプリングを無効にしました",
       "loadFailed": "ランタイム効率の状態を読み取れませんでした",
-      "saveFailed": "ランタイム効率サンプリングを更新できませんでした"
+      "saveFailed": "ランタイム効率サンプリングを更新できませんでした",
+      "kpi": {
+        "cpuLabel": "CPU 使用率",
+        "rssLabel": "常駐メモリ (RSS)",
+        "backgroundLabel": "バックグラウンド制御"
+      }
     },
     "dcsProdFlags": {
       "title": "DCS Controlled Preview フラグ",
@@ -795,6 +808,14 @@
         "default": "既定値から",
         "kill": "kill switch により無効"
       }
+    },
+    "anchors": {
+      "label": "開発者セクション",
+      "all": "すべて",
+      "networkToken": "ネットワークとトークン",
+      "samplingFlags": "サンプリングとフラグ",
+      "workbench": "ワークベンチと制御面",
+      "cliDiagnostics": "CLI と診断"
     }
   },
   "about": {
@@ -1268,5 +1289,10 @@
       "cancelled": "キャンセル済み",
       "skipped": "スキップ済み"
     }
+  },
+  "errorBoundary": {
+    "title": "この設定セクションを表示できませんでした",
+    "description": "予期しないエラーが発生しましたが、他の設定セクションには影響ありません。",
+    "retry": "再試行"
   }
 }

@@ -23,16 +23,19 @@
       "description": "Provider 账户、默认模型、回退规则与 token 历史。"
     },
     "agents": {
-      "title": "Agents",
-      "description": "Agent 配置、角色设定、模型继承与渠道绑定。"
+      "title": "智能体",
+      "description": "Agent 配置、角色设定、模型继承与渠道绑定。",
+      "keywords": "agents 智能体 角色 配置"
     },
     "channels": {
-      "title": "Channels",
-      "description": "消息账户、连接健康、凭据与 Agent 绑定。"
+      "title": "消息频道",
+      "description": "消息账户、连接健康、凭据与 Agent 绑定。",
+      "keywords": "channels 频道 消息 渠道 机器人"
     },
     "skills": {
-      "title": "Skills",
-      "description": "已安装技能、MCP 服务、本地目录与启用控制。"
+      "title": "技能与 MCP",
+      "description": "已安装技能、MCP 服务、本地目录与启用控制。",
+      "keywords": "skills 技能 mcp 工具 插件"
     },
     "browser": {
       "title": "浏览器",
@@ -61,7 +64,8 @@
     "storage": {
       "title": "存储空间",
       "description": "管理会话文件、运行进程与 Git 工作树。"
-    }
+    },
+    "clearSearch": "清空搜索"
   },
   "recovery": {
     "presentationTitle": "会话展示",
@@ -457,7 +461,11 @@
       "image": "沙盒镜像"
     },
     "degradedYes": "是（强沙箱不可用）",
-    "degradedNo": "否"
+    "degradedNo": "否",
+    "diagnosticsToggle": "运行时诊断与探针详情",
+    "diagnosticsSummary": "{{count}} 项底层指标 · Provider 与 Docker 检查",
+    "statusDegradedTitle": "当前运行于降级保护（{{provider}}）",
+    "statusHealthyTitle": "沙盒已生效（{{provider}}）"
   },
   "remoteControl": {
     "title": "Electron 远程调控",
@@ -682,7 +690,12 @@
       "enabledToast": "已开启运行时效率采样",
       "disabledToast": "已关闭运行时效率采样",
       "loadFailed": "读取运行时效率状态失败",
-      "saveFailed": "更新运行时效率采样失败"
+      "saveFailed": "更新运行时效率采样失败",
+      "kpi": {
+        "cpuLabel": "CPU 占用",
+        "rssLabel": "常驻内存 (RSS)",
+        "backgroundLabel": "后台任务调度"
+      }
     },
     "dcsProdFlags": {
       "title": "DCS Controlled Preview Flag",
@@ -795,6 +808,14 @@
         "default": "默认值",
         "kill": "被 kill 开关压制"
       }
+    },
+    "anchors": {
+      "label": "开发者分组",
+      "all": "全部",
+      "networkToken": "网络与令牌",
+      "samplingFlags": "采样与特性标志",
+      "workbench": "工作台与控制面",
+      "cliDiagnostics": "CLI 与诊断"
     }
   },
   "about": {
@@ -1268,5 +1289,10 @@
       "cancelled": "已取消",
       "skipped": "已跳过"
     }
+  },
+  "errorBoundary": {
+    "title": "该设置页面渲染失败",
+    "description": "当前面板遇到意外错误，已自动隔离，其他设置分区仍可正常使用。",
+    "retry": "重试加载"
   }
 }

@@ -642,8 +642,8 @@ export function Skills({ embedded = false }: { embedded?: boolean } = {}) {
           ) : (
             <>
           {error && (
-            <div className="mb-4 p-4 rounded-xl border border-destructive/50 bg-destructive/10 text-destructive text-sm font-medium flex items-center gap-2">
-              <AlertCircle className="h-5 w-5 shrink-0" />
+            <div className="mb-4 flex items-center gap-2.5 rounded-xl border border-red-500/25 bg-red-500/10 px-4 py-3 text-sm font-medium text-red-700 dark:text-red-300">
+              <AlertCircle className="h-4 w-4 shrink-0" />
               <span>
                 {FETCH_ERROR_CODES.has(error)
                   ? t(`toast.${error}`, { path: skillsDirPath })

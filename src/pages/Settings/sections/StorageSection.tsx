@@ -7,9 +7,8 @@ import type { SessionStorageEntry, SessionStorageSnapshot, StorageWorktree } fro
 import type { PermissionApprovalEvent } from '@shared/types/workspace';
 import { hostApi } from '@/lib/host-api';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { SettingsSection, SettingsRow, SettingsCard } from '@/components/settings/primitives/SettingsSection';
+import { SettingsSection, SettingsRow, SettingsCard, SettingsSearchInput, SettingsButton } from '@/components/settings/primitives';
 import { useWorkspacesStore } from '@/stores/workspaces';
 import { useChatStore } from '@/stores/chat';
 
@@ -98,10 +97,17 @@ export function StorageSection() {
   };
   return <div data-testid="storage-page" className="git-surface git-storage min-w-0">
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-      <Input aria-label={t('search')} placeholder={t('search')} value={query} onChange={(event) => setQuery(event.target.value)} className="h-8 max-w-[280px] bg-surface-input" />
-      <Button variant="outline" size="sm" disabled={loading || busy} onClick={() => void refresh()} data-testid="storage-refresh">
-        {loading ? <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="mr-1.5 h-3.5 w-3.5" />}{t('refresh')}
-      </Button>
+      <SettingsSearchInput
+        ariaLabel={t('search')}
+        placeholder={t('search')}
+        value={query}
+        onChange={setQuery}
+        className="w-full max-w-[280px]"
+      />
+      <SettingsButton disabled={loading || busy} onClick={() => void refresh()} testId="storage-refresh">
+        {loading ? <Loader2 className="animate-spin" /> : <RefreshCw />}
+        {t('refresh')}
+      </SettingsButton>
     </div>
     {error && <p role="alert" className="mb-4 break-words text-sm text-red-700 dark:text-red-400">{error}</p>}
     {loading && !snapshot && <p role="status" className="py-8 text-sm text-muted-foreground">{t('loading')}</p>}

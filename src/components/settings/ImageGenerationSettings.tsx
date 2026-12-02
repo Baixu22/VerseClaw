@@ -2,13 +2,11 @@
  * Global image generation settings (agents.defaults.imageGenerationModel).
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Eye, EyeOff, ImagePlus, Loader2, Play, RefreshCw, Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Play, RefreshCw, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { toastUserError } from '@/lib/user-error';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
@@ -19,6 +17,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import {
+  SettingsButton,
+  SettingsRow,
+  SettingsSection,
+  SettingsStackRow,
+} from '@/components/settings/primitives';
+import {
   clearImageGenerationSettings,
   fetchImageGenerationSettings,
   runImageGenerationTest,
@@ -28,8 +32,7 @@ import {
 import { cn } from '@/lib/utils';
 
 const inputClasses =
-  'h-[44px] rounded-xl font-mono text-meta bg-transparent border-black/10 dark:border-white/10 focus-visible:ring-2 focus-visible:ring-blue-500/50 focus-visible:border-blue-500 shadow-sm transition-all text-foreground placeholder:text-foreground/40';
-const labelClasses = 'text-sm text-foreground/80 font-bold';
+  'h-8 rounded-[10px] font-mono text-[12.5px] bg-[var(--sp-fill-3)] border-[0.667px] border-[var(--sp-hairline)] focus-visible:ring-1 focus-visible:ring-[var(--sp-focus-ring)] focus-visible:border-[var(--sp-focus-ring)] shadow-none transition-colors text-foreground placeholder:text-muted-foreground/70';
 
 function extractTestOutputPath(result: unknown): string | null {
   if (!result || typeof result !== 'object') return null;
@@ -62,12 +65,12 @@ export function ImageGenerationSettings() {
     try {
       const settings = await fetchImageGenerationSettings();
       setSnapshot(settings);
-      setTimeoutMs(settings.config.timeoutMs ? String(settings.config.timeoutMs) : '180000');
-      setRelayBaseUrl(settings.openAiRelay?.baseUrl ?? '');
-      setRelayModel(settings.openAiRelay?.model || 'gpt-image-2');
+      setTimeoutMs(settings?.config?.timeoutMs ? String(settings.config.timeoutMs) : '180000');
+      setRelayBaseUrl(settings?.openAiRelay?.baseUrl ?? '');
+      setRelayModel(settings?.openAiRelay?.model || 'gpt-image-2');
       setRelayApiKey('');
       setShowRelayApiKey(false);
-      setTestAgentId(settings.defaultAgentId);
+      setTestAgentId(settings?.defaultAgentId ?? '');
     } catch (error) {
       toastUserError(error);
     } finally {
@@ -82,11 +85,11 @@ export function ImageGenerationSettings() {
   const dirty = useMemo(() => {
     if (!snapshot) return false;
     const timeoutParsed = timeoutMs.trim() ? Number.parseInt(timeoutMs, 10) : null;
-    const savedTimeout = snapshot.config.timeoutMs;
+    const savedTimeout = snapshot?.config?.timeoutMs ?? null;
     return (
       timeoutParsed !== savedTimeout
-      || relayBaseUrl.trim() !== (snapshot.openAiRelay?.baseUrl ?? '').trim()
-      || relayModel.trim() !== (snapshot.openAiRelay?.model ?? '').trim()
+      || relayBaseUrl.trim() !== (snapshot?.openAiRelay?.baseUrl ?? '').trim()
+      || relayModel.trim() !== (snapshot?.openAiRelay?.model ?? '').trim()
       || relayApiKey.trim().length > 0
     );
   }, [snapshot, timeoutMs, relayBaseUrl, relayModel, relayApiKey]);
@@ -94,9 +97,9 @@ export function ImageGenerationSettings() {
   const hasConfiguredRelay = useMemo(() => {
     if (!snapshot) return false;
     return Boolean(
-      snapshot.openAiRelay?.enabled
-      || snapshot.openAiRelay?.baseUrl?.trim()
-      || snapshot.config.primary?.trim(),
+      snapshot?.openAiRelay?.enabled
+      || snapshot?.openAiRelay?.baseUrl?.trim()
+      || snapshot?.config?.primary?.trim(),
     );
   }, [snapshot]);
 
@@ -129,8 +132,8 @@ export function ImageGenerationSettings() {
         openAiRelayApiKey: relayApiKey.trim() || undefined,
       });
       setSnapshot(next);
-      setRelayBaseUrl(next.openAiRelay?.baseUrl ?? '');
-      setRelayModel(next.openAiRelay?.model || 'gpt-image-2');
+      setRelayBaseUrl(next?.openAiRelay?.baseUrl ?? '');
+      setRelayModel(next?.openAiRelay?.model || 'gpt-image-2');
       setRelayApiKey('');
       setShowRelayApiKey(false);
       toast.success(t('imageGeneration.toast.saved'));
@@ -194,266 +197,243 @@ export function ImageGenerationSettings() {
   };
 
   return (
-    <div data-testid="image-generation-settings" className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2
-            data-testid="image-generation-settings-title"
-            className="text-3xl font-serif text-foreground font-normal tracking-tight flex items-center gap-2"
-          >
-            <ImagePlus className="h-7 w-7 text-foreground/70" />
-            {t('imageGeneration.title')}
-          </h2>
-          <p className="text-meta text-muted-foreground mt-2 max-w-2xl">
-            {t('imageGeneration.description')}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          className="rounded-full shrink-0"
-          onClick={() => void load()}
-          disabled={loading}
-          data-testid="image-generation-refresh"
-        >
-          <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
-        </Button>
-      </div>
-
+    <div data-testid="image-generation-settings">
       {loading ? (
-        <div className="flex items-center justify-center rounded-lg border border-dashed border-border bg-surface-input py-12 text-muted-foreground">
-          <Loader2 className="h-6 w-6 animate-spin" />
-        </div>
-      ) : (
-        <div className="space-y-6 rounded-lg border border-black/10 bg-surface-modal p-5 dark:border-white/10 md:p-6">
-          <div
-            className="space-y-4 border-b border-black/10 pb-5 dark:border-white/10"
-            data-testid="image-generation-openai-relay"
-          >
-            <div>
-              <Label className={labelClasses}>{t('imageGeneration.openAiRelay.title')}</Label>
-              <p className="text-meta text-muted-foreground mt-1">
-                {t('imageGeneration.openAiRelay.description')}
-              </p>
+        <SettingsSection
+          title={<span data-testid="image-generation-settings-title">{t('imageGeneration.openAiRelay.title')}</span>}
+          description={t('imageGeneration.openAiRelay.description')}
+        >
+          <SettingsStackRow>
+            <div className="flex items-center justify-center py-8 text-muted-foreground">
+              <Loader2 className="h-5 w-5 animate-spin" />
             </div>
-
-            <div className="space-y-4 pt-1">
-                <div className="space-y-2">
-                  <Label htmlFor="image-gen-relay-base-url" className={labelClasses}>
-                    {t('imageGeneration.openAiRelay.baseUrl')}
-                  </Label>
+          </SettingsStackRow>
+        </SettingsSection>
+      ) : (
+        <>
+          <SettingsSection
+            title={<span data-testid="image-generation-settings-title">{t('imageGeneration.openAiRelay.title')}</span>}
+            description={t('imageGeneration.openAiRelay.description')}
+            action={(
+              <div className="sp-row-cluster">
+                {snapshot?.openAiRelay?.apiKeyConfigured ? (
+                  <span className="sp-state-pill is-ok">
+                    <span className="sp-state-dot" />
+                    {t('settings:aiProviders.card.configured')}
+                  </span>
+                ) : null}
+                <SettingsButton
+                  ariaLabel={t('common:actions.refresh')}
+                  onClick={() => void load()}
+                  disabled={loading}
+                  testId="image-generation-refresh"
+                >
+                  <RefreshCw className={cn(loading && 'animate-spin')} />
+                  {t('common:actions.refresh')}
+                </SettingsButton>
+              </div>
+            )}
+          >
+            <div data-testid="image-generation-openai-relay">
+              <SettingsRow
+                title={t('imageGeneration.openAiRelay.baseUrl')}
+                description={t('imageGeneration.openAiRelay.baseUrlHint')}
+                control={(
                   <Input
                     id="image-gen-relay-base-url"
                     value={relayBaseUrl}
                     onChange={(e) => setRelayBaseUrl(e.target.value)}
                     placeholder="https://api.example.com/v1"
-                    className={inputClasses}
+                    className={cn(inputClasses, 'w-[260px] max-w-full')}
                     data-testid="image-generation-relay-base-url"
                   />
-                  <p className="text-tiny text-muted-foreground">
-                    {t('imageGeneration.openAiRelay.baseUrlHint')}
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="image-gen-relay-model" className={labelClasses}>
-                    {t('imageGeneration.openAiRelay.model')}
-                  </Label>
+                )}
+              />
+              <SettingsRow
+                title={t('imageGeneration.openAiRelay.model')}
+                description={t('imageGeneration.openAiRelay.modelHint')}
+                control={(
                   <Input
                     id="image-gen-relay-model"
                     value={relayModel}
                     onChange={(e) => setRelayModel(e.target.value)}
                     placeholder="gpt-image-2"
-                    className={inputClasses}
+                    className={cn(inputClasses, 'w-[260px] max-w-full')}
                     data-testid="image-generation-relay-model"
                   />
-                  <p className="text-tiny text-muted-foreground">
-                    {t('imageGeneration.openAiRelay.modelHint')}
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="space-y-0.5">
-                      <Label htmlFor="image-gen-relay-api-key" className={labelClasses}>
-                        {snapshot?.openAiRelay?.apiKeyConfigured
-                          ? t('settings:aiProviders.dialog.replaceApiKey')
-                          : t('imageGeneration.openAiRelay.apiKey')}
-                      </Label>
-                      <p className="text-xs text-muted-foreground" data-testid="image-generation-api-key-status">
-                        {snapshot?.openAiRelay?.apiKeyConfigured
-                          ? t('settings:aiProviders.dialog.apiKeyConfigured')
-                          : t('settings:aiProviders.dialog.apiKeyMissing')}
-                      </p>
-                    </div>
-                    {snapshot?.openAiRelay?.apiKeyConfigured ? (
-                      <div className="flex items-center gap-1.5 text-tiny font-medium text-green-600 dark:text-green-500 bg-green-500/10 px-2 py-1 rounded-md">
-                        <div className="w-1.5 h-1.5 rounded-full bg-current" />
-                        {t('settings:aiProviders.card.configured')}
-                      </div>
-                    ) : null}
-                  </div>
-                  <div className="relative">
-                    <Input
-                      id="image-gen-relay-api-key"
-                      type={showRelayApiKey ? 'text' : 'password'}
-                      value={relayApiKey}
-                      onChange={(e) => setRelayApiKey(e.target.value)}
-                      placeholder={
-                        snapshot?.openAiRelay?.apiKeyConfigured && snapshot.openAiRelay.providerKey !== 'openai'
-                          ? t('settings:aiProviders.dialog.replaceApiKeyHelp')
-                          : t('imageGeneration.openAiRelay.apiKeyPlaceholder')
-                      }
-                      className={cn(inputClasses, 'pr-10')}
-                      autoComplete="off"
-                      data-testid="image-generation-relay-api-key"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowRelayApiKey((value) => !value)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                    >
-                      {showRelayApiKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                  <p className="text-xs text-muted-foreground" data-testid="image-generation-api-key-help">
-                    {t('settings:aiProviders.dialog.apiKeyStored')}
-                  </p>
-                </div>
-            </div>
-          </div>
-
-          <div className="space-y-2 max-w-xs">
-            <Label htmlFor="image-gen-timeout" className={labelClasses}>
-              {t('imageGeneration.timeout')}
-            </Label>
-            <Input
-              id="image-gen-timeout"
-              type="number"
-              min={1000}
-              step={1000}
-              value={timeoutMs}
-              onChange={(e) => setTimeoutMs(e.target.value)}
-              className={inputClasses}
-              data-testid="image-generation-timeout"
-            />
-          </div>
-
-          <div className="space-y-3">
-            <Label className={labelClasses}>{t('imageGeneration.agentAuthTitle')}</Label>
-            <p className="text-meta text-muted-foreground">{t('imageGeneration.agentAuthDesc')}</p>
-            <div className="overflow-hidden rounded-lg border border-black/10 dark:border-white/10">
-              <table className="w-full text-sm" data-testid="image-generation-agent-auth-table">
-                <thead>
-                  <tr className="border-b border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 text-left text-meta text-muted-foreground">
-                    <th className="px-4 py-2 font-medium">{t('imageGeneration.agentColumn')}</th>
-                    <th className="px-4 py-2 font-medium">{t('imageGeneration.authColumn')}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {(snapshot?.agents ?? []).map((agent) => (
-                    <tr
-                      key={agent.id}
-                      className="border-b border-black/5 dark:border-white/5 last:border-0"
-                      data-testid={`image-generation-agent-row-${agent.id}`}
-                    >
-                      <td className="px-4 py-3">
-                        <span className="font-medium">{agent.name}</span>
-                        {agent.isDefault ? (
-                          <Badge variant="outline" className="ml-2 rounded-full text-2xs">
-                            {t('imageGeneration.defaultAgent')}
-                          </Badge>
-                        ) : null}
-                        <span className="block font-mono text-tiny text-muted-foreground mt-0.5">{agent.id}</span>
-                      </td>
-                      <td className="px-4 py-3">
-                        {agent.provider ? (
-                          agent.configured ? (
-                            <Badge className="rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15">
-                              {t('imageGeneration.authConfigured')}
-                            </Badge>
-                          ) : (
-                            <Badge variant="destructive" className="rounded-full">
-                              {t('imageGeneration.authMissing')}
-                            </Badge>
-                          )
-                        ) : (
-                          <span className="text-muted-foreground">—</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-end gap-4 pt-2 border-t border-black/10 dark:border-white/10">
-            <div className="space-y-2 min-w-[200px]">
-              <Label htmlFor="image-gen-test-agent" className={labelClasses}>
-                {t('imageGeneration.testAgent')}
-              </Label>
-              <Select
-                value={testAgentId || '__placeholder__'}
-                onValueChange={(value) => {
-                  if (value === '__placeholder__') return;
-                  setTestAgentId(value);
-                }}
+                )}
+              />
+              <SettingsStackRow
+                title={snapshot?.openAiRelay?.apiKeyConfigured
+                  ? t('settings:aiProviders.dialog.replaceApiKey')
+                  : t('imageGeneration.openAiRelay.apiKey')}
+                description={(
+                  <>
+                    <span data-testid="image-generation-api-key-status">
+                      {snapshot?.openAiRelay?.apiKeyConfigured
+                        ? t('settings:aiProviders.dialog.apiKeyConfigured')
+                        : t('settings:aiProviders.dialog.apiKeyMissing')}
+                    </span>
+                    <span className="sp-row-note" data-testid="image-generation-api-key-help">
+                      {t('settings:aiProviders.dialog.apiKeyStored')}
+                    </span>
+                  </>
+                )}
               >
-                <SelectTrigger
-                  id="image-gen-test-agent"
-                  className={cn(inputClasses, 'w-full')}
-                  data-testid="image-generation-test-agent"
-                >
-                  <SelectValue placeholder={t('imageGeneration.testAgent')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {(snapshot?.agents ?? []).map((agent) => (
-                    <SelectItem key={agent.id} value={agent.id}>
-                      {agent.name}
-                      {agent.isDefault ? ` (${t('imageGeneration.defaultAgent')})` : ''}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                <div className="relative max-w-md">
+                  <Input
+                    id="image-gen-relay-api-key"
+                    type={showRelayApiKey ? 'text' : 'password'}
+                    value={relayApiKey}
+                    onChange={(e) => setRelayApiKey(e.target.value)}
+                    placeholder={
+                      snapshot?.openAiRelay?.apiKeyConfigured && snapshot.openAiRelay.providerKey !== 'openai'
+                        ? t('settings:aiProviders.dialog.replaceApiKeyHelp')
+                        : t('imageGeneration.openAiRelay.apiKeyPlaceholder')
+                    }
+                    className={cn(inputClasses, 'pr-9')}
+                    autoComplete="off"
+                    data-testid="image-generation-relay-api-key"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRelayApiKey((value) => !value)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  >
+                    {showRelayApiKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
+                  </button>
+                </div>
+              </SettingsStackRow>
             </div>
-            <Button
-              variant="outline"
-              className="rounded-full h-10"
-              onClick={() => void handleTest()}
-              disabled={testing || !hasConfiguredRelay || dirty}
-              data-testid="image-generation-test-button"
-            >
-              {testing ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Play className="h-4 w-4 mr-2" />
+
+            <SettingsRow
+              title={t('imageGeneration.timeout')}
+              control={(
+                <Input
+                  id="image-gen-timeout"
+                  type="number"
+                  min={1000}
+                  step={1000}
+                  value={timeoutMs}
+                  onChange={(e) => setTimeoutMs(e.target.value)}
+                  className={cn(inputClasses, 'w-[140px] text-right tabular-nums')}
+                  data-testid="image-generation-timeout"
+                />
               )}
-              {testing ? t('imageGeneration.testing') : t('imageGeneration.testButton')}
-            </Button>
-            <Button
-              className="rounded-full h-10"
-              onClick={() => void handleSave()}
-              disabled={saving || !dirty}
-              data-testid="image-generation-save"
-            >
-              {saving ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null}
-              {saving ? t('imageGeneration.saving') : t('imageGeneration.save')}
-            </Button>
-            <Button
-              variant="outline"
-              className="rounded-full h-10 text-destructive hover:text-destructive"
-              onClick={() => setClearConfirmOpen(true)}
-              disabled={clearing || !hasConfiguredRelay}
-              data-testid="image-generation-clear"
-            >
-              {clearing ? (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-              ) : (
-                <Trash2 className="h-4 w-4 mr-2" />
+            />
+
+            <SettingsRow
+              title={t('imageGeneration.testAgent')}
+              control={(
+                <div className="sp-row-cluster">
+                  <Select
+                    value={testAgentId || '__placeholder__'}
+                    onValueChange={(value) => {
+                      if (value === '__placeholder__') return;
+                      setTestAgentId(value);
+                    }}
+                  >
+                    <SelectTrigger
+                      id="image-gen-test-agent"
+                      className="sp-select-btn h-7 w-auto min-w-[130px] gap-1"
+                      data-testid="image-generation-test-agent"
+                    >
+                      <SelectValue placeholder={t('imageGeneration.testAgent')} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {(snapshot?.agents ?? []).map((agent) => (
+                        <SelectItem key={agent.id} value={agent.id}>
+                          {agent.name}
+                          {agent.isDefault ? ` (${t('imageGeneration.defaultAgent')})` : ''}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <SettingsButton
+                    onClick={() => void handleTest()}
+                    disabled={testing || !hasConfiguredRelay || dirty}
+                    testId="image-generation-test-button"
+                  >
+                    {testing ? <Loader2 className="animate-spin" /> : <Play />}
+                    {testing ? t('imageGeneration.testing') : t('imageGeneration.testButton')}
+                  </SettingsButton>
+                  <SettingsButton
+                    variant="danger"
+                    onClick={() => setClearConfirmOpen(true)}
+                    disabled={clearing || !hasConfiguredRelay}
+                    testId="image-generation-clear"
+                  >
+                    {clearing ? <Loader2 className="animate-spin" /> : <Trash2 />}
+                    {clearing ? t('imageGeneration.clearing') : t('imageGeneration.clear')}
+                  </SettingsButton>
+                  <SettingsButton
+                    variant="primary"
+                    onClick={() => void handleSave()}
+                    disabled={saving || !dirty}
+                    testId="image-generation-save"
+                  >
+                    {saving ? <Loader2 className="animate-spin" /> : null}
+                    {saving ? t('imageGeneration.saving') : t('imageGeneration.save')}
+                  </SettingsButton>
+                </div>
               )}
-              {clearing ? t('imageGeneration.clearing') : t('imageGeneration.clear')}
-            </Button>
-          </div>
-        </div>
+            />
+          </SettingsSection>
+
+          <SettingsSection
+            title={t('imageGeneration.agentAuthTitle')}
+            description={t('imageGeneration.agentAuthDesc')}
+          >
+            <SettingsStackRow>
+              <div className="overflow-hidden rounded-[12.5px] border border-[var(--sp-hairline)]">
+                <table className="w-full text-[13px]" data-testid="image-generation-agent-auth-table">
+                  <thead>
+                    <tr className="border-b border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] text-left text-xs text-muted-foreground">
+                      <th className="px-3.5 py-2 font-medium">{t('imageGeneration.agentColumn')}</th>
+                      <th className="px-3.5 py-2 font-medium">{t('imageGeneration.authColumn')}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(snapshot?.agents ?? []).map((agent) => (
+                      <tr
+                        key={agent.id}
+                        className="border-b border-[var(--sp-hairline)] last:border-0"
+                        data-testid={`image-generation-agent-row-${agent.id}`}
+                      >
+                        <td className="px-3.5 py-2.5">
+                          <span className="font-medium text-foreground">{agent.name}</span>
+                          {agent.isDefault ? (
+                            <Badge variant="outline" className="ml-2 rounded-full text-2xs">
+                              {t('imageGeneration.defaultAgent')}
+                            </Badge>
+                          ) : null}
+                          <span className="mt-0.5 block font-mono text-tiny text-muted-foreground">{agent.id}</span>
+                        </td>
+                        <td className="px-3.5 py-2.5">
+                          {agent.provider ? (
+                            agent.configured ? (
+                              <span className="sp-state-pill is-ok">
+                                <span className="sp-state-dot" />
+                                {t('imageGeneration.authConfigured')}
+                              </span>
+                            ) : (
+                              <span className="sp-state-pill is-bad">
+                                <span className="sp-state-dot" />
+                                {t('imageGeneration.authMissing')}
+                              </span>
+                            )
+                          ) : (
+                            <span className="text-muted-foreground">—</span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </SettingsStackRow>
+          </SettingsSection>
+        </>
       )}
 
       <ConfirmDialog

@@ -1254,21 +1254,23 @@ export function Billing({ embedded }: { embedded?: boolean } = {}) {
               <Button
                 asChild
                 variant="outline"
+                size="sm"
                 data-testid="billing-back-to-models"
-                className="h-10 rounded-lg border-black/10 bg-transparent px-4 dark:border-white/10"
+                className="h-7 rounded-[12.5px] border-border bg-foreground/[0.04] px-2.5 text-xs font-normal hover:bg-foreground/[0.08]"
               >
                 <Link to="/settings/models">
-                  <ArrowLeft className="mr-2 h-4 w-4" />
+                  <ArrowLeft className="mr-1.5 h-3.5 w-3.5" />
                   {t('dashboard:billing.backToModels')}
                 </Link>
               </Button>
               <Button
                 type="button"
                 variant="outline"
+                size="sm"
                 onClick={() => setUsageRefreshNonce((value) => value + 1)}
-                className="h-10 rounded-lg border-black/10 bg-transparent px-4 dark:border-white/10"
+                className="h-7 rounded-[12.5px] border-border bg-foreground/[0.04] px-2.5 text-xs font-normal hover:bg-foreground/[0.08]"
               >
-                <RefreshCw className={cn('mr-2 h-4 w-4', fetchState.status === 'loading' && 'animate-spin')} />
+                <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', fetchState.status === 'loading' && 'animate-spin')} />
                 {t('common:actions.refresh')}
               </Button>
             </div>
@@ -1276,23 +1278,18 @@ export function Billing({ embedded }: { embedded?: boolean } = {}) {
   );
 
   const billingBody = (scrollClass: string) => (
-    <div className={cn('min-h-0 flex-1 pr-2 -mr-2 pb-10', scrollClass)}>
+    <div className={cn('min-h-0 flex-1 pb-10', !embedded && 'pr-2 -mr-2', scrollClass)}>
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex rounded-lg border border-black/10 bg-transparent p-1 dark:border-white/10" data-testid="billing-window-controls">
+            <div className="sp-segmented" data-testid="billing-window-controls">
               {(['7d', '30d', 'all'] as UsageWindow[]).map((windowValue) => (
-                <Button
+                <button
                   key={windowValue}
                   type="button"
-                  variant={usageWindow === windowValue ? 'secondary' : 'ghost'}
-                  size="sm"
                   onClick={() => setUsageWindow(windowValue)}
-                  className={cn(
-                    'rounded-md',
-                    usageWindow === windowValue ? 'bg-black/5 text-foreground dark:bg-white/10' : 'text-muted-foreground',
-                  )}
+                  className={usageWindow === windowValue ? 'active' : undefined}
                 >
                   {t(`dashboard:billing.window.${windowValue}`)}
-                </Button>
+                </button>
               ))}
             </div>
             <Badge variant="outline" className="rounded-full border-black/10 bg-transparent dark:border-white/10">
@@ -1307,7 +1304,7 @@ export function Billing({ embedded }: { embedded?: boolean } = {}) {
             skeleton={<BillingUsageLoadingSkeleton />}
           >
           {!usageLoading ? (hasNoData ? (
-            <div className="flex min-h-[360px] items-center justify-center rounded-lg border border-dashed border-black/10 bg-black/[0.02] p-8 dark:border-white/10 dark:bg-white/[0.03]" data-testid="billing-empty">
+            <div className="flex min-h-[360px] items-center justify-center rounded-[20px] border border-dashed border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-8" data-testid="billing-empty">
               <div className="max-w-md text-center">
                 <Coins className="mx-auto mb-4 h-10 w-10 text-muted-foreground/50" />
                 <p className="text-base font-medium text-foreground">{t('dashboard:billing.noData')}</p>
@@ -1659,7 +1656,7 @@ export function Billing({ embedded }: { embedded?: boolean } = {}) {
 
   if (embedded) {
     return (
-      <div data-testid="billing-page" className="flex min-h-0 flex-col overflow-hidden dark:bg-background">
+      <div data-testid="billing-page" className="flex min-h-0 flex-col overflow-hidden">
         <div className="mx-auto flex h-full w-full max-w-6xl flex-col p-0">
           {billingHeader}
           {billingBody('overflow-visible')}

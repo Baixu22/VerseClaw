@@ -24,15 +24,18 @@
     },
     "agents": {
       "title": "Agents",
-      "description": "Agent profiles, role settings, model inheritance, and channel bindings."
+      "description": "Agent profiles, role settings, model inheritance, and channel bindings.",
+      "keywords": "agents bots assistants roles profiles"
     },
     "channels": {
       "title": "Channels",
-      "description": "Messaging accounts, connection health, credentials, and agent bindings."
+      "description": "Messaging accounts, connection health, credentials, and agent bindings.",
+      "keywords": "channels messaging bots telegram discord slack feishu wecom"
     },
     "skills": {
       "title": "Skills",
-      "description": "Installed skills, MCP services, local folders, and enablement controls."
+      "description": "Installed skills, MCP services, local folders, and enablement controls.",
+      "keywords": "skills mcp tools plugins extensions"
     },
     "browser": {
       "title": "Browser",
@@ -61,7 +64,8 @@
     "storage": {
       "title": "Storage",
       "description": "Manage conversation files, running processes and Git worktrees."
-    }
+    },
+    "clearSearch": "Clear search"
   },
   "recovery": {
     "presentationTitle": "Conversation display",
@@ -457,7 +461,11 @@
       "image": "Sandbox image"
     },
     "degradedYes": "Yes (strong sandbox unavailable)",
-    "degradedNo": "No"
+    "degradedNo": "No",
+    "diagnosticsToggle": "Runtime diagnostics & provider probes",
+    "diagnosticsSummary": "{{count}} detail fields · Docker & provider checks",
+    "statusDegradedTitle": "Running in degraded protection ({{provider}})",
+    "statusHealthyTitle": "Sandbox active ({{provider}})"
   },
   "remoteControl": {
     "title": "Electron Remote Control",
@@ -682,7 +690,12 @@
       "enabledToast": "Runtime efficiency sampling enabled",
       "disabledToast": "Runtime efficiency sampling disabled",
       "loadFailed": "Failed to read runtime efficiency state",
-      "saveFailed": "Failed to update runtime efficiency sampling"
+      "saveFailed": "Failed to update runtime efficiency sampling",
+      "kpi": {
+        "cpuLabel": "CPU usage",
+        "rssLabel": "Resident memory (RSS)",
+        "backgroundLabel": "Background scheduling"
+      }
     },
     "dcsProdFlags": {
       "title": "DCS Controlled Preview Flags",
@@ -795,6 +808,14 @@
         "default": "default",
         "kill": "kill switch"
       }
+    },
+    "anchors": {
+      "label": "Developer sections",
+      "all": "All",
+      "networkToken": "Network & Token",
+      "samplingFlags": "Sampling & Flags",
+      "workbench": "Workbench & Control Plane",
+      "cliDiagnostics": "CLI & Diagnostics"
     }
   },
   "about": {
@@ -1268,5 +1289,10 @@
       "cancelled": "Cancelled",
       "skipped": "Skipped"
     }
+  },
+  "errorBoundary": {
+    "title": "This settings section failed to render",
+    "description": "An unexpected error prevented this panel from loading. Other settings sections remain unaffected.",
+    "retry": "Try again"
   }
 }

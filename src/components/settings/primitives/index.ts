@@ -25,6 +25,7 @@ export {
   SettingsIconButton,
   SettingsRowMenu,
   SettingsInput,
+  SettingsSearchInput,
   SettingsTextarea,
   SettingsKbd,
   useSettingsRowMenu,

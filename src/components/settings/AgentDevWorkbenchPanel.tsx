@@ -3,8 +3,7 @@ import { RefreshCw, RadioTower, ShieldCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+import { SettingsButton, SettingsSection, SettingsStackRow } from '@/components/settings/primitives';
 import { hostApi } from '@/lib/host-api';
 import { toUserMessage } from '@/lib/error-message';
 import { cn } from '@/lib/utils';
@@ -107,160 +106,152 @@ export function AgentDevWorkbenchPanel() {
     : [];
 
   return (
-    <div
-      className="space-y-4 rounded-lg border border-black/10 bg-black/[0.03] p-5 dark:border-white/10 dark:bg-white/[0.04]"
-      data-testid="settings-agent-dev-workbench"
-    >
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <Label className="text-sm font-medium text-foreground">{t('developer.agentDevWorkbench.title')}</Label>
-          <p className="mt-1 text-meta text-muted-foreground">{t('developer.agentDevWorkbench.description')}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
+    <SettingsSection
+      testId="settings-agent-dev-workbench"
+      title={t('developer.agentDevWorkbench.title')}
+      description={t('developer.agentDevWorkbench.description')}
+      action={(
+        <div className="sp-row-cluster">
+          <SettingsButton
             onClick={() => void loadWorkbench()}
             disabled={loading}
-            className="h-9 rounded-full border-black/10 bg-transparent px-4 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"
-            data-testid="settings-agent-dev-workbench-refresh"
+            testId="settings-agent-dev-workbench-refresh"
           >
-            <RefreshCw className={cn('mr-1.5 h-3.5 w-3.5', loading && 'animate-spin')} />
+            <RefreshCw className={cn('h-3.5 w-3.5', loading && 'animate-spin')} />
             {loading ? t('common:status.loading') : t('common:actions.refresh')}
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
+          </SettingsButton>
+          <SettingsButton
             onClick={() => void recordScenario()}
             disabled={recording || !snapshot}
-            className="h-9 rounded-full border-black/10 bg-transparent px-4 hover:bg-black/5 dark:border-white/10 dark:hover:bg-white/5"
-            data-testid="settings-agent-dev-workbench-record"
+            testId="settings-agent-dev-workbench-record"
           >
-            <RadioTower className={cn('mr-1.5 h-3.5 w-3.5', recording && 'animate-pulse')} />
+            <RadioTower className={cn('h-3.5 w-3.5', recording && 'animate-pulse')} />
             {recording ? t('common:status.running') : t('developer.agentDevWorkbench.record')}
-          </Button>
+          </SettingsButton>
         </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg bg-surface-modal p-3" data-testid="settings-agent-dev-workbench-scenarios">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.scenarios')}</p>
-          <p className="mt-1 text-2xl font-semibold">{snapshot?.evidence.scenarioCount ?? '-'}</p>
-        </div>
-        <div className="rounded-lg bg-surface-modal p-3" data-testid="settings-agent-dev-workbench-contract-gaps">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.contractGaps')}</p>
-          <p className={cn('mt-1 text-2xl font-semibold', gapCount > 0 && 'text-amber-700 dark:text-amber-400')}>
-            {snapshot ? gapCount : '-'}
-          </p>
-        </div>
-        <div className="rounded-lg bg-surface-modal p-3" data-testid="settings-agent-dev-workbench-trace-events">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.traceEvents')}</p>
-          <p className="mt-1 text-2xl font-semibold">{snapshot?.trace.events.length ?? '-'}</p>
-        </div>
-        <div className="rounded-lg bg-surface-modal p-3" data-testid="settings-agent-dev-workbench-total-tokens">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.totalTokens')}</p>
-          <p className="mt-1 text-2xl font-semibold">{snapshot?.cost.report.totals.totalTokens ?? '-'}</p>
-        </div>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-lg bg-surface-modal p-3" data-testid="settings-agent-dev-workbench-evidence-age">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.evidenceAge')}</p>
-          <p className={cn(
-            'mt-1 text-2xl font-semibold',
-            snapshot
-              && snapshot.evidence.evidenceAgeHours != null
-              && (snapshot.evidence.maxEvidenceAgeHours == null || snapshot.evidence.evidenceAgeHours > snapshot.evidence.maxEvidenceAgeHours)
-              && 'text-red-700 dark:text-red-400',
-          )}>
-            {snapshot
-              ? (snapshot.evidence.evidenceAgeHours == null
-                ? t('developer.agentDevWorkbench.unavailable')
-                : `${snapshot.evidence.evidenceAgeHours.toFixed(1)}h`)
-              : '-'}
-          </p>
-          {snapshot && snapshot.evidence.maxEvidenceAgeHours != null && (
-            <p className="mt-0.5 text-tiny text-muted-foreground">
-              {t('developer.agentDevWorkbench.evidenceWindow', { hours: snapshot.evidence.maxEvidenceAgeHours })}
-            </p>
-          )}
-        </div>
-        <div className="rounded-lg bg-surface-modal p-3" data-testid="settings-agent-dev-workbench-decision">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.decisionStatus')}</p>
-          <p className={cn('mt-1 text-2xl font-semibold', snapshot && decisionTone(snapshot.evidence.decisionStatus))}>
-            {snapshot
-              ? (snapshot.evidence.decisionStatus ?? t('developer.agentDevWorkbench.unavailable'))
-              : '-'}
-          </p>
-        </div>
-        <div className="rounded-lg bg-surface-modal p-3 sm:col-span-2" data-testid="settings-agent-dev-workbench-required-gates">
-          <p className="text-tiny uppercase text-muted-foreground">{t('developer.agentDevWorkbench.requiredGates')}</p>
-          {snapshot && snapshot.evidence.requiredFullGates.length > 0 ? (
-            <ul className="mt-1 space-y-0.5 text-xs text-muted-foreground">
-              {snapshot.evidence.requiredFullGates.map((command) => (
-                <li key={command} className="font-mono">{command}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className="mt-1 text-2xl font-semibold">
-              {snapshot ? t('developer.agentDevWorkbench.requiredGatesNone') : '-'}
-            </p>
-          )}
-        </div>
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-foreground/80">{t('developer.agentDevWorkbench.contracts')}</p>
-          <div className="flex flex-wrap gap-2">
-            {contractEntries.map(([key, ok]) => (
-              <Badge key={key} variant="outline" className={cn('rounded-full', statusTone(ok))}>
-                <ShieldCheck className="mr-1 h-3 w-3" />
-                {t(`developer.agentDevWorkbench.contractLabels.${key}`)}
-              </Badge>
-            ))}
-          </div>
-        </div>
-        <div className="space-y-2">
-          <p className="text-xs font-semibold text-foreground/80">{t('developer.agentDevWorkbench.artifacts')}</p>
-          <div className="flex flex-wrap gap-2">
-            {artifactEntries.map(([key, ok]) => (
-              <Badge key={key} variant="outline" className={cn('rounded-full', statusTone(ok))}>
-                {t(`developer.agentDevWorkbench.artifactLabels.${key}`)}
-              </Badge>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {snapshot && (
-        <div className="grid gap-3 text-xs md:grid-cols-3">
-          {(['fastPr', 'fullLocal', 'nightlyRelease'] as const).map((gate) => (
-            <div key={gate} className="rounded-lg border border-black/5 bg-surface-modal p-3 dark:border-white/5">
-              <p className="mb-2 font-semibold text-foreground/80">
-                {t(`developer.agentDevWorkbench.gates.${gate}`)}
-              </p>
-              <ul className="space-y-1 text-muted-foreground">
-                {snapshot.evidence.gateCommands[gate].map((command) => (
-                  <li key={command} className="font-mono">{command}</li>
-                ))}
-              </ul>
+      )}
+    >
+      <SettingsStackRow>
+        <div className="space-y-4">
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sp-kpi-card" data-testid="settings-agent-dev-workbench-scenarios">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.scenarios')}</span>
+              <span className="sp-kpi-value">{snapshot?.evidence.scenarioCount ?? '-'}</span>
             </div>
-          ))}
-        </div>
-      )}
+            <div className="sp-kpi-card" data-testid="settings-agent-dev-workbench-contract-gaps">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.contractGaps')}</span>
+              <span className={cn('sp-kpi-value', gapCount > 0 && 'text-amber-700 dark:text-amber-400')}>
+                {snapshot ? gapCount : '-'}
+              </span>
+            </div>
+            <div className="sp-kpi-card" data-testid="settings-agent-dev-workbench-trace-events">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.traceEvents')}</span>
+              <span className="sp-kpi-value">{snapshot?.trace.events.length ?? '-'}</span>
+            </div>
+            <div className="sp-kpi-card" data-testid="settings-agent-dev-workbench-total-tokens">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.totalTokens')}</span>
+              <span className="sp-kpi-value">{snapshot?.cost.report.totals.totalTokens ?? '-'}</span>
+            </div>
+          </div>
 
-      {snapshot && (
-        <p className="text-tiny text-muted-foreground" data-testid="settings-agent-dev-workbench-diagnostics">
-          {t('developer.agentDevWorkbench.diagnostics', {
-            mockCalls: snapshot.status.mockReplay.callCount,
-            sandboxEffects: snapshot.sandbox.report.effects.length,
-            selectorSurfaces: snapshot.selector.requiredSurfaces.length,
-          })}
-        </p>
-      )}
-    </div>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="sp-kpi-card" data-testid="settings-agent-dev-workbench-evidence-age">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.evidenceAge')}</span>
+              <span className={cn(
+                'sp-kpi-value',
+                snapshot
+                  && snapshot.evidence.evidenceAgeHours != null
+                  && (snapshot.evidence.maxEvidenceAgeHours == null || snapshot.evidence.evidenceAgeHours > snapshot.evidence.maxEvidenceAgeHours)
+                  && 'text-red-700 dark:text-red-400',
+              )}>
+                {snapshot
+                  ? (snapshot.evidence.evidenceAgeHours == null
+                    ? t('developer.agentDevWorkbench.unavailable')
+                    : `${snapshot.evidence.evidenceAgeHours.toFixed(1)}h`)
+                  : '-'}
+              </span>
+              {snapshot && snapshot.evidence.maxEvidenceAgeHours != null && (
+                <p className="text-tiny text-muted-foreground">
+                  {t('developer.agentDevWorkbench.evidenceWindow', { hours: snapshot.evidence.maxEvidenceAgeHours })}
+                </p>
+              )}
+            </div>
+            <div className="sp-kpi-card" data-testid="settings-agent-dev-workbench-decision">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.decisionStatus')}</span>
+              <span className={cn('sp-kpi-value sp-kpi-value--compact', snapshot && decisionTone(snapshot.evidence.decisionStatus))}>
+                {snapshot
+                  ? (snapshot.evidence.decisionStatus ?? t('developer.agentDevWorkbench.unavailable'))
+                  : '-'}
+              </span>
+            </div>
+            <div className="sp-kpi-card sm:col-span-2" data-testid="settings-agent-dev-workbench-required-gates">
+              <span className="sp-kpi-label uppercase">{t('developer.agentDevWorkbench.requiredGates')}</span>
+              {snapshot && snapshot.evidence.requiredFullGates.length > 0 ? (
+                <ul className="space-y-0.5 text-xs text-muted-foreground">
+                  {snapshot.evidence.requiredFullGates.map((command) => (
+                    <li key={command} className="truncate font-mono">{command}</li>
+                  ))}
+                </ul>
+              ) : (
+                <span className="sp-kpi-value sp-kpi-value--compact">
+                  {snapshot ? t('developer.agentDevWorkbench.requiredGatesNone') : '-'}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-foreground/80">{t('developer.agentDevWorkbench.contracts')}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {contractEntries.map(([key, ok]) => (
+                  <Badge key={key} variant="outline" className={cn('rounded-full', statusTone(ok))}>
+                    <ShieldCheck className="mr-1 h-3 w-3" />
+                    {t(`developer.agentDevWorkbench.contractLabels.${key}`)}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-foreground/80">{t('developer.agentDevWorkbench.artifacts')}</p>
+              <div className="flex flex-wrap gap-1.5">
+                {artifactEntries.map(([key, ok]) => (
+                  <Badge key={key} variant="outline" className={cn('rounded-full', statusTone(ok))}>
+                    {t(`developer.agentDevWorkbench.artifactLabels.${key}`)}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {snapshot && (
+            <div className="grid gap-2.5 text-xs md:grid-cols-3">
+              {(['fastPr', 'fullLocal', 'nightlyRelease'] as const).map((gate) => (
+                <div key={gate} className="rounded-[var(--radius-md)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-3">
+                  <p className="mb-1.5 font-medium text-foreground/85">
+                    {t(`developer.agentDevWorkbench.gates.${gate}`)}
+                  </p>
+                  <ul className="space-y-1 text-muted-foreground">
+                    {snapshot.evidence.gateCommands[gate].map((command) => (
+                      <li key={command} className="truncate font-mono text-[11px]">{command}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {snapshot && (
+            <p className="text-tiny text-muted-foreground" data-testid="settings-agent-dev-workbench-diagnostics">
+              {t('developer.agentDevWorkbench.diagnostics', {
+                mockCalls: snapshot.status.mockReplay.callCount,
+                sandboxEffects: snapshot.sandbox.report.effects.length,
+                selectorSurfaces: snapshot.selector.requiredSurfaces.length,
+              })}
+            </p>
+          )}
+        </div>
+      </SettingsStackRow>
+    </SettingsSection>
   );
 }
