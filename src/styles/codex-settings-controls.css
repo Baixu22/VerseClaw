@@ -139,8 +139,10 @@
   border-radius: var(--sp-radius-card);
   background: var(--sp-card-bg);
 }
-.sp-card > * { position: relative; }
-.sp-card > *:not(:last-child)::after {
+.sp-card > *,
+.sp-card-list > * { position: relative; }
+.sp-card > *:not(:last-child)::after,
+.sp-card-list > *:not(:last-child)::after {
   content: "";
   pointer-events: none;
   position: absolute;
@@ -336,6 +338,12 @@
   color: #dc2626;
 }
 :root.dark .sp-state-pill.is-bad { color: #ef4444; }
+.sp-state-pill.is-warn {
+  border-color: rgb(245 158 11 / 0.24);
+  background: rgb(245 158 11 / 0.1);
+  color: #b45309;
+}
+:root.dark .sp-state-pill.is-warn { color: #fbbf24; }
 .sp-state-pill.is-idle {
   background: var(--sp-fill-5);
   color: var(--sp-text-secondary);
@@ -529,6 +537,7 @@
   display: inline-flex;
   height: 28px;
   align-items: center;
+  gap: 5px;
   border: 0;
   border-radius: var(--sp-radius-row);
   padding: 0 12px;
@@ -721,6 +730,19 @@
   margin-right: 4px;
 }
 .sp-segmented-icon svg { width: 14px; height: 14px; }
+.sp-segmented-count {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 5px;
+  color: var(--sp-text-placeholder);
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Mono", Consolas, monospace;
+  font-size: calc(11px * var(--settings-text-scale, 1));
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.sp-segmented button.active .sp-segmented-count {
+  color: var(--sp-text-secondary);
+}
 
 /* ----------------------------------------------------------- search field
    Unified 28px settings search field matching the sidebar search geometry. */
@@ -1010,6 +1032,7 @@
   background: var(--sp-fill-5);
 }
 .sp-input.sp-input-wide { min-width: 220px; max-width: 320px; }
+.sp-input.sp-input-full { width: 100%; min-width: 0; max-width: none; }
 .sp-textarea {
   width: 100%;
   min-height: 120px;

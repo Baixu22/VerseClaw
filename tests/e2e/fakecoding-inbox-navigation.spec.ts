@@ -158,8 +158,9 @@ test.describe('FakeCoding Inbox navigation', () => {
 
     const primaryNav = page.locator('[data-testid="sidebar"] nav.primary-nav');
     await expect(primaryNav.locator(':scope > button')).toHaveCount(1);
-    await expect(primaryNav.locator(':scope > a')).toHaveCount(3);
+    await expect(primaryNav.locator(':scope > a')).toHaveCount(4);
     await expect(page.getByTestId('sidebar-new-chat')).toContainText('New task');
+    await expect(page.getByTestId('sidebar-nav-system')).toContainText('System overview');
     await expect(page.getByTestId('sidebar-nav-inbox')).toContainText('Inbox');
     await expect(page.getByTestId('sidebar-nav-cron')).toContainText('Scheduled');
     await expect(page.getByTestId('sidebar-nav-knowledge')).toContainText('Knowledge');

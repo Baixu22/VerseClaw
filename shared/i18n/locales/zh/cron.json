@@ -1,23 +1,23 @@
 {
-    "title": "定时任务",
-    "subtitle": "通过定时任务自动化 AI 工作流",
+    "title": "计划任务",
+    "subtitle": "按计划自动运行 AI 任务与受监督浏览器流程。",
     "newTask": "新建任务",
     "refresh": "刷新",
     "scheduled": {
-        "sourcesLabel": "已安排来源",
+        "sourcesLabel": "任务来源",
         "allSources": "全部",
         "cronSource": "定时任务",
         "browserSource": "浏览器运行",
         "browserSettings": "浏览器设置",
         "browserLoadFailed": "无法加载浏览器运行：{{error}}",
         "itemCount": "{{count}} 项",
-        "emptyTitle": "暂无已安排工作",
-        "emptyDescription": "新建定时任务，或提交一个受监督的浏览器任务。",
-        "listLabel": "已安排工作",
+        "emptyTitle": "暂无计划任务",
+        "emptyDescription": "新建按时触发的 AI 任务，或提交一个受监督的浏览器任务。",
+        "listLabel": "计划任务列表",
         "updatedAt": "更新时间"
     },
     "workbench": {
-        "searchPlaceholder": "搜索定时任务",
+        "searchPlaceholder": "搜索计划任务",
         "filtersLabel": "任务状态",
         "all": "全部",
         "anyStatus": "任意状态",
@@ -47,7 +47,7 @@
         "closeDetails": "关闭详情",
         "edit": "编辑",
         "editConfiguration": "编辑完整配置",
-        "noMatches": "没有符合搜索条件的定时任务。"
+        "noMatches": "没有符合筛选条件的计划任务。"
     },
     "gatewayWarning": "网关未运行。没有活跃的网关，无法管理定时任务。",
     "stats": {

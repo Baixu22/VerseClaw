@@ -38,3 +38,4 @@ export type {
 export { SettingsChevronDownIcon, SettingsMoreIcon, SettingsCheckIcon } from './SettingsGlyphs';
 export { usePopover, useDismissOnOutside } from './usePopover';
 export type { PopoverPlacement } from './usePopover';
+export { WorkspaceSettingsSurface } from './WorkspaceSettingsSurface';

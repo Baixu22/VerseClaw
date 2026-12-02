@@ -7,7 +7,8 @@
     --sp-card-bg: #ffffff;
   }
 
-  :root:not(.dark) [data-settings-appearance] .sp-card {
+  :root:not(.dark) [data-settings-appearance] .sp-card,
+  :root:not(.dark) [data-settings-appearance] .sp-split-card {
     box-shadow: 0 1px 2px rgb(15 23 42 / 0.04), 0 0 0 0.5px rgb(15 23 42 / 0.04);
   }
 
@@ -224,6 +225,116 @@
   }
 
   .codex-settings-content > :first-child { margin-top: 0; }
+
+  /* ──────────────────────────────────────────────────────────────────────────
+   * Workspace Settings-style surface — shares Settings' canvas, 15px padded
+   * scrollbar, 24px/400 intro typography, and --sp-* card/row geometry with
+   * primary workspace pages (/system, /inbox, /cron) without duplicating the
+   * outer border already drawn by <main data-testid="main-content">.
+   * ────────────────────────────────────────────────────────────────────────── */
+  .codex-workspace-surface {
+    position: relative;
+    display: flex;
+    margin: -20px;
+    height: calc(100% + 40px);
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--settings-canvas, hsl(var(--background)));
+  }
+
+  .codex-workspace-surface--split {
+    flex-direction: row;
+  }
+
+  .codex-workspace-surface__main {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .codex-workspace-surface__scroll {
+    padding: 28px 24px 40px;
+  }
+
+  .codex-workspace-surface__scroll--fill {
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 24px;
+  }
+
+  .codex-workspace-surface__content--wide {
+    max-width: 960px;
+  }
+
+  .codex-workspace-surface__content--fill {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .codex-workspace-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+
+  .codex-workspace-intro--compact {
+    margin-bottom: 20px;
+  }
+
+  .codex-workspace-intro__text {
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  .codex-workspace-intro__actions {
+    display: inline-flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .codex-workspace-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .sp-detail-drawer {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+    border-left: var(--sp-hairline-w, 0.667px) solid var(--sp-hairline, hsl(var(--border)));
+    background: var(--settings-canvas, hsl(var(--background)));
+  }
+
+  .sp-split-card {
+    overflow: hidden;
+    border: var(--sp-hairline-w, 0.667px) solid var(--sp-hairline, hsl(var(--border)));
+    border-radius: var(--sp-radius-card);
+    background: var(--sp-card-bg);
+  }
+
+  .sp-subcard {
+    overflow: hidden;
+    border: var(--sp-hairline-w, 0.667px) solid var(--sp-hairline, hsl(var(--border)));
+    border-radius: var(--sp-radius-row);
+    background: var(--sp-fill-3);
+  }
 
   /* ──────────────────────────────────────────────────────────────────────────
    * Sidebar nav items — mirrors `.codex-sidebar .primary-nav` from

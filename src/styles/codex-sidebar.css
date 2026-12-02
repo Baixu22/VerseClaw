@@ -114,7 +114,12 @@
  * Primary nav — styles.css:208-214. The `kbd` shortcut is invisible until the
  * row is hovered, which is why ClawX's always-on badge could be dropped.
  * ────────────────────────────────────────────────────────────────────────── */
-.codex-sidebar .primary-nav { padding: 0 8px 10px; flex: none; }
+.codex-sidebar .primary-nav { padding: 2px 8px 10px; flex: none; }
+.codex-sidebar .primary-nav > button {
+  margin-bottom: 6px;
+  color: var(--cdx-text);
+  font-weight: 450;
+}
 .codex-sidebar .primary-nav > button,
 .codex-sidebar .primary-nav > a {
   height: 31px;
@@ -124,11 +129,14 @@
   gap: 11px;
   padding: 0 10px;
   border-radius: var(--radius-md);
-  color: var(--cdx-text-2);
   font-size: 13.5px;
-  font-weight: 400;
   letter-spacing: 0;
   text-align: left;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.codex-sidebar .primary-nav > a {
+  color: var(--cdx-text-2);
+  font-weight: 400;
 }
 .codex-sidebar .primary-nav > button svg,
 .codex-sidebar .primary-nav > a svg {

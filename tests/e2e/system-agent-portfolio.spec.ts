@@ -94,7 +94,7 @@ test('system portfolio reads two project owners and preserves navigation, isolat
     expect(a.resources.costUsd).toBeNull();
     observations.ownerReadbacks = { alpha: a, beta: b };
     observations.readOnly = { workspaceUnchanged: true, modelCallsBefore: modelCalls, modelCallsAfter: llm.log.length };
-    const title = { en: 'System overview', zh: '系统总览', ja: 'システム概要', ru: 'Обзор системы' };
+    const title = { en: 'System overview', zh: '运行总览', ja: 'システム概要', ru: 'Обзор системы' };
     const frames = [];
     for (const locale of ['en', 'zh', 'ja', 'ru'] as const) {
       for (const theme of ['light', 'dark'] as const) {

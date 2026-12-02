@@ -29,10 +29,10 @@
   "sidebar": {
     "chat": "聊天",
     "newChat": "新对话",
-    "newTask": "新任务",
+    "newTask": "新会话",
     "inbox": "收件箱",
-    "scheduled": "已安排",
-    "knowledge": "知识",
+    "scheduled": "计划任务",
+    "knowledge": "知识库",
     "memory": "记忆",
     "cronTasks": "定时任务",
     "skills": "工具",

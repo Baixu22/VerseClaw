@@ -266,7 +266,9 @@ export function SettingsInput({
   placeholder,
   ariaLabel,
   type = 'text',
+  inputMode,
   wide = false,
+  full = false,
   id,
   disabled = false,
   testId,
@@ -277,17 +279,25 @@ export function SettingsInput({
   placeholder?: string;
   ariaLabel?: string;
   type?: 'text' | 'number' | 'password';
+  inputMode?: React.HTMLAttributes<HTMLInputElement>['inputMode'];
   wide?: boolean;
+  full?: boolean;
   id?: string;
   disabled?: boolean;
   testId?: string;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
 }) {
+  const inputClassName = full
+    ? 'sp-input sp-input-full'
+    : wide
+      ? 'sp-input sp-input-wide'
+      : 'sp-input';
   return (
     <input
       id={id}
-      className={wide ? 'sp-input sp-input-wide' : 'sp-input'}
+      className={inputClassName}
       type={type}
+      inputMode={inputMode}
       value={value}
       placeholder={placeholder}
       aria-label={ariaLabel ?? placeholder}
@@ -484,6 +494,7 @@ export function SettingsSearchInput({
 }
 
 /** Shared controlled-open state for a row's action menu. */
+// eslint-disable-next-line react-refresh/only-export-components
 export function useSettingsRowMenu() {
   const [openId, setOpenId] = useState<string | null>(null);
   return {

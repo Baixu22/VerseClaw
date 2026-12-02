@@ -25,6 +25,7 @@ import {
   Clock3,
   Folder,
   GitBranch,
+  LayoutGrid,
   Pin,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -105,7 +106,11 @@ function NavItem({ to, icon, label, badge, collapsed, onClick, testId }: NavItem
           <>
             <span className="flex-1 overflow-hidden text-ellipsis whitespace-nowrap">{label}</span>
             {badge && (
-              <Badge data-testid={testId ? `${testId}-badge` : undefined} variant="secondary" className="ml-auto shrink-0">
+              <Badge
+                data-testid={testId ? `${testId}-badge` : undefined}
+                variant="secondary"
+                className="ml-auto h-[18px] min-w-[18px] shrink-0 justify-center rounded-full px-1.5 py-0 text-[11px] font-medium tabular-nums leading-none"
+              >
                 {badge}
               </Badge>
             )}
@@ -1093,7 +1098,7 @@ export function Sidebar() {
   const extraNavItems = rendererExtensionRegistry.getExtraNavItems();
 
   const coreNavItems = [
-    { to: '/system', icon: <Laptop className="h-4 w-4" strokeWidth={2} />, label: t('agents:portfolio.title'), testId: 'sidebar-nav-system' },
+    { to: '/system', icon: <LayoutGrid className="h-4 w-4" strokeWidth={1.85} />, label: t('agents:portfolio.title'), testId: 'sidebar-nav-system' },
     {
       to: '/inbox',
       icon: <CodexInbox className="h-4 w-4" strokeWidth={2} />,

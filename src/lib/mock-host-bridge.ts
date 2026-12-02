@@ -1215,9 +1215,12 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
     return { ok: true, success: true };
   },
   'permissions.decisionEvents': () => ({ ok: true, events: [] }),
-  'agentBrowser.tasks': () => [],
-  'channels.accounts': () => [],
-  'channels.targets': () => [],
+  'agentBrowser.tasks': () => ({ success: true, tasks: [] }),
+  'agentBrowser.profiles': () => ({ success: true, profiles: [] }),
+  'agentBrowser.vault': () => ({ success: true, credentials: [] }),
+  'agentBrowser.vaultHealth': () => ({ success: true, health: { state: 'ready', path: 'C:\\mock\\vault.json', credentialCount: 0 } }),
+  'channels.accounts': () => ({ success: true, channels: [] }),
+  'channels.targets': () => ({ success: true, targets: [] }),
   'resourceTracker.list': () => [],
 
   'files.stageBuffer': (req) => {

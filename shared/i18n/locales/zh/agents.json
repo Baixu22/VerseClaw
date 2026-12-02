@@ -1078,9 +1078,9 @@
         "runtimeCandidateNotPersisted": "Runtime 候选当前不会持久化；Role 提议队列仍然可用。"
     },
     "portfolio": {
-        "title": "系统总览",
+        "title": "运行总览",
         "readOnly": "系统范围 · 查看各项目状态，进入项目负责人会话。",
-        "preview": "预览数据 · 使用示例项目展示系统总览。",
+        "preview": "预览数据 · 使用示例项目展示运行总览。",
         "systemControlTitle": "全局执行状态",
         "projects": "项目",
         "projectsCount": "项目 · {{count}}",

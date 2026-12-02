@@ -13,7 +13,6 @@ import {
   Loader2,
   Timer,
   History,
-  ShieldCheck,
   ClipboardCheck,
   KeyRound,
 } from 'lucide-react';
@@ -69,7 +68,14 @@ import type {
   BrowserAutomationRunResult,
 } from '@shared/host-api/contract';
 import type { RawMessage } from '@shared/chat/types';
-import { ListChecks as CodexListChecks, Search as CodexSearch } from '@/components/icons/codex-icons';
+import { ListChecks as CodexListChecks } from '@/components/icons/codex-icons';
+import {
+  SettingsBanner,
+  SettingsButton,
+  SettingsCard,
+  SettingsSearchInput,
+  SettingsSegmented,
+} from '@/components/settings/primitives';
 import {
   CronAgentTaskIcon,
   CronBrowserTaskIcon,
@@ -1717,9 +1723,10 @@ function CronJobCard({ job, selected, onSelect, onToggle, onDetails }: CronJobCa
       tabIndex={0}
       data-testid={`cron-job-card-${job.id}`}
       className={cn(
+        'rounded-none px-4 py-3',
         selected
-          ? 'bg-black/5 dark:bg-white/10'
-          : 'hover:bg-black/5 dark:hover:bg-white/5',
+          ? 'bg-[var(--sp-fill-5)]'
+          : 'hover:bg-[var(--sp-hover-bg)]',
       )}
       onClick={onSelect}
       onKeyDown={(event) => {
@@ -1729,56 +1736,61 @@ function CronJobCard({ job, selected, onSelect, onToggle, onDetails }: CronJobCa
         }
       }}
       icon={(
-      <span
-        className={cn(
-          job.enabled
-            ? isBrowserAutomation
-              ? 'text-green-700 dark:text-green-400'
-              : 'text-foreground'
-            : 'text-muted-foreground',
-        )}
-      >
-        {isBrowserAutomation ? <CronBrowserTaskIcon /> : <CronAgentTaskIcon />}
-      </span>
+        <span
+          className={cn(
+            job.enabled
+              ? isBrowserAutomation
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-[var(--sp-text)]'
+              : 'text-[var(--sp-text-placeholder)]',
+          )}
+        >
+          {isBrowserAutomation ? <CronBrowserTaskIcon /> : <CronAgentTaskIcon />}
+        </span>
       )}
       title={(
         <>
           <span
             data-testid={`cron-job-card-title-${job.id}`}
-            className="min-w-0 truncate text-sm font-medium leading-5 text-foreground"
+            className="min-w-0 truncate text-[13px] font-medium leading-5 text-[var(--sp-text)]"
           >
             {job.name}
           </span>
-          <span className="shrink-0 truncate text-meta leading-5 text-muted-foreground">
+          <span className="shrink-0 truncate text-xs leading-5 text-[var(--sp-text-secondary)]">
             {parseCronSchedule(job.schedule, t)}
           </span>
         </>
       )}
       detail={summary}
       meta={job.nextRun && job.enabled ? (
-          <>
-            {t('card.next')}: {new Date(job.nextRun).toLocaleString()}
-          </>
-        ) : null}
+        <>
+          {t('card.next')}: {new Date(job.nextRun).toLocaleString()}
+        </>
+      ) : null}
       actions={(
-      <span
-        data-testid={`cron-job-card-switch-${job.id}`}
-        className="flex items-center gap-1"
-      >
-        {isBrowserAutomation ? (
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-md text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100 group-focus-within:opacity-100"
-            onClick={onDetails}
-            aria-label={t('card.runDetails')}
-            title={t('card.runDetails')}
-          >
-            <CodexListChecks className="h-4 w-4" />
-          </Button>
-        ) : null}
-        <Switch data-build-action checked={job.enabled} onCheckedChange={onToggle} aria-label={job.enabled ? t('stats.active') : t('stats.paused')} />
-      </span>
+        <span
+          data-testid={`cron-job-card-switch-${job.id}`}
+          className="flex items-center gap-1.5"
+        >
+          {isBrowserAutomation ? (
+            <button
+              type="button"
+              className="sp-icon-btn opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100"
+              onClick={onDetails}
+              aria-label={t('card.runDetails')}
+              title={t('card.runDetails')}
+            >
+              <CodexListChecks className="h-4 w-4" />
+            </button>
+          ) : null}
+          <Switch
+            data-build-action
+            className="sp-settings-switch"
+            checked={job.enabled}
+            onCheckedChange={onToggle}
+            aria-label={job.enabled ? t('stats.active') : t('stats.paused')}
+          />
+        </span>
       )}
     />
   );
@@ -1954,134 +1966,124 @@ function CronJobDetailsPanel({
   return (
     <aside
       data-testid="cron-detail-panel"
-      className="absolute inset-y-0 right-0 z-20 flex w-full max-w-none flex-col border-l border-border bg-background shadow-2xl lg:static lg:z-auto lg:w-[min(42vw,36rem)] lg:min-w-[22rem] lg:max-w-xl lg:shadow-none"
+      className="sp-detail-drawer absolute inset-y-0 right-0 z-20 w-full max-w-none shadow-2xl lg:static lg:z-auto lg:w-[min(42vw,34rem)] lg:min-w-[21rem] lg:max-w-lg lg:shadow-none"
     >
-      <div className="flex h-14 shrink-0 items-center justify-between gap-3 px-5">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-[var(--sp-hairline)] px-4">
         <span className="flex items-center gap-2">
-          <span
-            className={cn(
-              'rounded-full px-2 py-0.5 text-meta font-medium',
-              job.enabled
-                ? 'bg-green-500/10 text-green-700 dark:text-green-400'
-                : 'bg-black/5 text-muted-foreground dark:bg-white/10',
-            )}
-          >
+          <span className={cn('sp-state-pill', job.enabled ? 'is-ok' : 'is-idle')}>
+            <span className="sp-state-dot" aria-hidden="true" />
             {job.enabled ? t('stats.active') : t('stats.paused')}
           </span>
           {job.repairDegraded ? (
-            <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-meta font-medium text-amber-700 dark:text-amber-400">
+            <span className="sp-state-pill is-warn">
               {t('details.repairDegraded')}
             </span>
           ) : null}
         </span>
         <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-md"
+          <button
+            type="button"
+            className="sp-icon-btn"
             onClick={() => void runNow()}
             disabled={triggering}
             aria-label={t('card.runNow')}
             title={t('card.runNow')}
           >
             {triggering ? <Loader2 className="h-4 w-4 animate-spin" /> : <CronPlayCircleIcon />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-md"
+          </button>
+          <button
+            type="button"
+            className="sp-icon-btn"
             onClick={() => onToggle(!job.enabled)}
             aria-label={job.enabled ? t('workbench.pause') : t('workbench.enable')}
             title={job.enabled ? t('workbench.pause') : t('workbench.enable')}
           >
             {job.enabled ? <CronPauseCircleIcon /> : <CronPlayCircleIcon />}
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-md"
+          </button>
+          <button
+            type="button"
+            className="sp-icon-btn"
             onClick={onClose}
             data-testid="scheduled-detail-back"
             aria-label={t('workbench.closeDetails')}
             title={t('workbench.closeDetails')}
           >
             <CronCloseIcon />
-          </Button>
+          </button>
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
-        <h2 className="mb-5 break-words text-xl font-medium leading-7 text-foreground">{job.name}</h2>
+      <div className="codex-settings-page__scroll flex-1 space-y-5 px-5 py-5">
+        <h2 className="break-words text-base font-medium leading-6 text-[var(--sp-text)]">{job.name}</h2>
 
-        <div className="mb-6 whitespace-pre-wrap break-words rounded-lg border border-border bg-surface-input p-4 text-sm leading-6 text-foreground">
+        <div className="whitespace-pre-wrap break-words rounded-[var(--sp-radius-row)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] p-3.5 text-[13px] leading-5 text-[var(--sp-text)]">
           {prompt}
         </div>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           {detailGroups.map((group) => (
             <section key={group.title}>
-              <h3 className="mb-2 px-1 text-sm font-medium text-muted-foreground">{group.title}</h3>
-              <div className="overflow-hidden rounded-lg border border-border bg-surface-modal">
-                {group.rows.map(({ label, value, testId }, index) => (
+              <h3 className="mb-2 px-0.5 text-xs font-medium text-[var(--sp-text-secondary)]">{group.title}</h3>
+              <SettingsCard>
+                {group.rows.map(({ label, value, testId }) => (
                   <div
                     key={label}
                     data-testid={testId ? `cron-detail-${testId}` : undefined}
-                    className={cn(
-                      'grid min-h-11 grid-cols-[minmax(7rem,0.7fr)_minmax(0,1.3fr)] items-center gap-4 px-4 py-2 text-sm',
-                      index > 0 && 'border-t border-border/70',
-                    )}
+                    className="grid min-h-10 grid-cols-[minmax(7rem,0.72fr)_minmax(0,1.28fr)] items-center gap-4 px-4 py-2 text-[13px]"
                   >
-                    <span className="text-muted-foreground">{label}</span>
-                    <span className="min-w-0 break-words text-right text-foreground">{value}</span>
+                    <span className="text-xs text-[var(--sp-text-secondary)]">{label}</span>
+                    <span className="min-w-0 break-words text-right text-[var(--sp-text)]">{value}</span>
                   </div>
                 ))}
-              </div>
+              </SettingsCard>
             </section>
           ))}
 
           {job.lastRun ? (
             <section>
-              <h3 className="mb-2 px-1 text-sm font-medium text-muted-foreground">{t('workbench.latestRun')}</h3>
-              <button
-                type="button"
-                className="flex w-full items-start gap-3 rounded-lg border border-border bg-surface-modal p-4 text-left transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-                onClick={onRunDetails}
-              >
-                {job.lastRun.success ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-green-700 dark:text-green-400" />
-                ) : (
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-400" />
-                )}
-                <span className="min-w-0">
-                  <span className="block text-sm font-medium text-foreground">
-                    {job.lastRun.success ? t('details.success') : t('details.failed')}
+              <h3 className="mb-2 px-0.5 text-xs font-medium text-[var(--sp-text-secondary)]">{t('workbench.latestRun')}</h3>
+              <SettingsCard>
+                <button
+                  type="button"
+                  className="flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-[var(--sp-hover-bg)]"
+                  onClick={onRunDetails}
+                >
+                  {job.lastRun.success ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700 dark:text-emerald-400" />
+                  ) : (
+                    <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600 dark:text-red-400" />
+                  )}
+                  <span className="min-w-0">
+                    <span className="block text-[13px] font-medium text-[var(--sp-text)]">
+                      {job.lastRun.success ? t('details.success') : t('details.failed')}
+                    </span>
+                    <span className="mt-0.5 block text-xs text-[var(--sp-text-secondary)]">
+                      {formatRelativeTime(job.lastRun.time)}
+                    </span>
+                    {job.lastRun.error ? (
+                      <span className="mt-1 block break-words text-xs text-red-600 dark:text-red-400">{job.lastRun.error}</span>
+                    ) : null}
                   </span>
-                  <span className="mt-0.5 block text-meta text-muted-foreground">
-                    {formatRelativeTime(job.lastRun.time)}
-                  </span>
-                  {job.lastRun.error ? (
-                    <span className="mt-1 block break-words text-meta text-red-700 dark:text-red-400">{job.lastRun.error}</span>
-                  ) : null}
-                </span>
-              </button>
+                </button>
+              </SettingsCard>
             </section>
           ) : null}
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-border px-5 py-3">
-        <Button variant="ghost" onClick={onRunDetails} className="h-9 rounded-md px-3 text-meta">
-          <History className="mr-2 h-4 w-4" />
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-[var(--sp-hairline)] px-4 py-3">
+        <SettingsButton onClick={onRunDetails}>
+          <History className="mr-1.5" aria-hidden="true" />
           {t('card.runDetails')}
-        </Button>
-        <div className="flex items-center gap-1">
-          <Button variant="ghost" onClick={onEdit} className="h-9 rounded-md px-3 text-meta">
-            <CronEditIcon className="mr-2 h-5 w-5" />
+        </SettingsButton>
+        <div className="flex items-center gap-1.5">
+          <SettingsButton onClick={onEdit}>
+            <CronEditIcon className="mr-1.5 h-4 w-4" />
             {t('workbench.editConfiguration')}
-          </Button>
+          </SettingsButton>
           <DeleteButton
             onClick={onDelete}
-            className="h-9 w-9 rounded-md text-destructive hover:bg-destructive/10 hover:text-destructive"
+            className="h-7 w-7 rounded-[var(--sp-radius-row)] text-destructive hover:bg-destructive/10 hover:text-destructive"
             aria-label={t('common:actions.delete', 'Delete')}
             title={t('common:actions.delete', 'Delete')}
           />
@@ -2246,166 +2248,235 @@ export function Cron() {
 
 
   const showInitialLoading = (loading || loadingBrowserTasks) && scheduledItems.length === 0;
+  const localizedBrowserError = browserError === 'Host action failed'
+    ? t('common:status.error')
+    : browserError;
 
   return (
-    <div data-testid="cron-page" className="relative -m-6 flex h-[calc(100vh-2.5rem)] overflow-hidden bg-background">
-      <main className={cn('min-w-0 flex-1 flex-col overflow-hidden', selectedItem ? 'hidden lg:flex' : 'flex')}>
-        <div className={cn('mx-auto flex h-full w-full flex-col px-6 pb-8 pt-8', selectedItem ? 'max-w-4xl' : 'max-w-5xl')}>
-          <div className="flex min-h-10 shrink-0 items-start justify-between gap-4 border-b border-border pb-3">
-            <div className="min-w-0">
-              <h1 className="text-2xl font-semibold tracking-normal text-foreground">{t('title')}</h1>
-              <p className="mt-1 max-w-3xl text-[13px] leading-5 text-muted-foreground">{t('subtitle')}</p>
+    <div data-testid="cron-page" data-settings-appearance="" className="codex-workspace-surface codex-workspace-surface--split">
+      <div
+        data-testid="cron-job-list"
+        className={cn(
+          'codex-workspace-surface__main',
+          selectedItem ? 'hidden lg:flex' : 'flex',
+        )}
+      >
+        <div className="codex-settings-page__topfade" aria-hidden="true" />
+        <div className="codex-settings-page__scroll codex-workspace-surface__scroll">
+          <div className="codex-settings-page__content codex-settings-content">
+            <header className="codex-workspace-intro codex-workspace-intro--compact">
+              <div className="codex-workspace-intro__text">
+                <h1 className="codex-settings-page__title">{t('title')}</h1>
+                <div className="codex-settings-page__description flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+                  <span>{t('subtitle')}</span>
+                  <span
+                    data-testid="cron-assurance-panel"
+                    className={cn(
+                      'sp-state-pill',
+                      isGatewayRunning
+                        ? 'is-ok'
+                        : fallbackJobs.length > 0
+                          ? 'is-warn'
+                          : 'is-idle',
+                    )}
+                  >
+                    <span className="sp-state-dot" aria-hidden="true" />
+                    <span>{gatewayAssuranceLabel}</span>
+                    <span aria-hidden="true">·</span>
+                    <span className="tabular-nums">{t('scheduled.itemCount', { count: scheduledItems.length })}</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className="codex-workspace-intro__actions">
+                <button
+                  type="button"
+                  className="sp-icon-btn"
+                  onClick={() => openSettings('/settings/browser')}
+                  aria-label={t('scheduled.browserSettings')}
+                  title={t('scheduled.browserSettings')}
+                  data-testid="scheduled-browser-settings"
+                >
+                  <KeyRound className="size-3.5" />
+                </button>
+                <button
+                  type="button"
+                  className="sp-icon-btn"
+                  onClick={() => {
+                    void fetchJobs();
+                    void refreshBrowserTasks();
+                    void fetchConfiguredChannels();
+                  }}
+                  disabled={loading || loadingBrowserTasks}
+                  aria-label={t('refresh')}
+                  title={t('refresh')}
+                >
+                  <RefreshCw className={cn('size-3.5', (loading || loadingBrowserTasks) && 'animate-spin motion-reduce:animate-none')} />
+                </button>
+                <SettingsButton
+                  testId="cron-new-task-button"
+                  variant={selectedItem ? 'secondary' : 'primary'}
+                  onClick={() => {
+                    setEditingJob(undefined);
+                    setShowDialog(true);
+                  }}
+                  disabled={!isGatewayRunning}
+                >
+                  <Plus aria-hidden="true" />
+                  {t('newTask')}
+                </SettingsButton>
+              </div>
+            </header>
+
+            <div className="codex-workspace-toolbar">
+              <div className="flex flex-wrap items-center gap-2">
+                <SettingsSegmented
+                  value={sourceFilter}
+                  ariaLabel={t('scheduled.sourcesLabel')}
+                  testId="scheduled-source-filter"
+                  onChange={(nextSource) => {
+                    setSourceFilter(nextSource);
+                    if (nextSource === 'browser-task') setFilter('all');
+                  }}
+                  options={[
+                    {
+                      value: 'all',
+                      testId: 'scheduled-source-all',
+                      label: (
+                        <>
+                          <span>{t('scheduled.allSources')}</span>
+                          <span className="sp-segmented-count">{scheduledItems.length}</span>
+                        </>
+                      ),
+                    },
+                    {
+                      value: 'cron-job',
+                      testId: 'scheduled-source-cron-job',
+                      label: (
+                        <>
+                          <span>{t('scheduled.cronSource')}</span>
+                          <span className="sp-segmented-count">{safeJobs.length}</span>
+                        </>
+                      ),
+                    },
+                    {
+                      value: 'browser-task',
+                      testId: 'scheduled-source-browser-task',
+                      label: (
+                        <>
+                          <span>{t('scheduled.browserSource')}</span>
+                          <span className="sp-segmented-count">{safeBrowserTasks.length}</span>
+                        </>
+                      ),
+                    },
+                  ]}
+                />
+
+                {sourceFilter !== 'browser-task' ? (
+                  <SettingsSegmented
+                    value={filter}
+                    ariaLabel={t('workbench.filtersLabel')}
+                    onChange={setFilter}
+                    options={[
+                      {
+                        value: 'all',
+                        testId: 'cron-filter-all',
+                        label: (
+                          <>
+                            <span>{t('workbench.anyStatus')}</span>
+                            <span className="sp-segmented-count">
+                              {sourceFilter === 'cron-job' ? safeJobs.length : scheduledItems.length}
+                            </span>
+                          </>
+                        ),
+                      },
+                      {
+                        value: 'on',
+                        testId: 'cron-filter-on',
+                        label: (
+                          <>
+                            <span>{t('workbench.enabled')}</span>
+                            <span className="sp-segmented-count">{activeJobs.length}</span>
+                          </>
+                        ),
+                      },
+                      {
+                        value: 'off',
+                        testId: 'cron-filter-off',
+                        label: (
+                          <>
+                            <span>{t('workbench.paused')}</span>
+                            <span className="sp-segmented-count">{pausedJobs.length}</span>
+                          </>
+                        ),
+                      },
+                    ]}
+                  />
+                ) : null}
+              </div>
+
+              <SettingsSearchInput
+                className="w-full sm:w-56"
+                value={query}
+                onChange={setQuery}
+                placeholder={t('workbench.searchPlaceholder')}
+                ariaLabel={t('workbench.searchPlaceholder')}
+                clearLabel={t('common:actions.clear', 'Clear')}
+                testId="cron-search-input"
+              />
             </div>
-            <div className="flex shrink-0 items-center gap-2">
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-md"
-                onClick={() => openSettings('/settings/browser')}
-                aria-label={t('scheduled.browserSettings')}
-                title={t('scheduled.browserSettings')}
-                data-testid="scheduled-browser-settings"
-              >
-                <KeyRound className="h-4 w-4" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9 rounded-md"
-                onClick={() => {
-                  void fetchJobs();
-                  void refreshBrowserTasks();
-                  void fetchConfiguredChannels();
-                }}
-                disabled={loading || loadingBrowserTasks}
-                aria-label={t('refresh')}
-                title={t('refresh')}
-              >
-                <RefreshCw className="h-4 w-4" />
-              </Button>
-              <Button
-                data-testid="cron-new-task-button"
-                variant={selectedItem ? 'ghost' : 'default'}
-                onClick={() => {
-                  setEditingJob(undefined);
-                  setShowDialog(true);
-                }}
-                disabled={!isGatewayRunning}
-                className="h-9 rounded-md px-3 text-meta"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                {t('newTask')}
-              </Button>
-            </div>
-          </div>
 
-          <div className="mt-4 flex h-8 shrink-0 items-center gap-1.5 rounded-md border border-border bg-surface-input px-2">
-            <CodexSearch className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <input
-              data-testid="cron-search-input"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={t('workbench.searchPlaceholder')}
-              className="min-w-0 flex-1 border-0 bg-transparent text-[12.5px] text-foreground outline-none placeholder:text-muted-foreground"
-            />
-          </div>
-
-          <div className="mt-3 flex h-9 shrink-0 items-end gap-1 overflow-x-auto" role="tablist" aria-label={t('scheduled.sourcesLabel')} data-testid="scheduled-source-filter">
-            {([
-              ['all', t('scheduled.allSources'), scheduledItems.length],
-              ['cron-job', t('scheduled.cronSource'), safeJobs.length],
-              ['browser-task', t('scheduled.browserSource'), safeBrowserTasks.length],
-            ] as const).map(([value, label, count]) => (
-              <button
-                key={value}
-                type="button"
-                role="tab"
-                data-testid={`scheduled-source-${value}`}
-                aria-selected={sourceFilter === value}
-                onClick={() => {
-                  setSourceFilter(value);
-                  if (value === 'browser-task') setFilter('all');
-                }}
-                className={cn(
-                  'flex h-8 shrink-0 items-center gap-1.5 border-b-2 px-3 text-[13px] transition-colors duration-150',
-                  sourceFilter === value
-                    ? 'border-foreground font-medium text-foreground'
-                    : 'border-transparent text-muted-foreground hover:border-black/20 hover:text-foreground dark:hover:border-white/20',
-                )}
-              >
-                {label}<span className="font-mono text-[11px] tabular-nums text-muted-foreground">{count}</span>
-              </button>
-            ))}
-          </div>
-
-          {sourceFilter !== 'browser-task' ? <div className="mt-2 flex shrink-0 items-center gap-1" role="tablist" aria-label={t('workbench.filtersLabel')}>
-            {([
-              ['all', t('workbench.anyStatus'), sourceFilter === 'cron-job' ? safeJobs.length : scheduledItems.length],
-              ['on', t('workbench.enabled'), activeJobs.length],
-              ['off', t('workbench.paused'), pausedJobs.length],
-            ] as const).map(([value, label, count]) => (
-              <button
-                key={value}
-                type="button"
-                data-testid={`cron-filter-${value}`}
-                role="tab"
-                aria-selected={filter === value}
-                onClick={() => setFilter(value)}
-                className={cn(
-                  'rounded-md px-3 py-1.5 text-sm transition-colors duration-150',
-                  filter === value
-                    ? 'bg-black/5 font-medium text-foreground dark:bg-white/10'
-                    : 'text-muted-foreground hover:bg-black/5 dark:hover:bg-white/5',
-                )}
-              >
-                {label}<span className="ml-1 text-xs text-muted-foreground">{count}</span>
-              </button>
-            ))}
-          </div> : null}
-
-          <div className="min-h-0 flex-1 overflow-y-auto pb-6 pt-4">
             {showGatewayUnavailableWarning ? (
-              <div className="mb-4 flex items-start gap-3 rounded-lg border border-yellow-500/20 bg-yellow-500/10 p-3 text-sm text-yellow-700 dark:text-yellow-400">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{t('gatewayWarning')}</span>
+              <div className="mb-3">
+                <SettingsBanner>{t('gatewayWarning')}</SettingsBanner>
               </div>
             ) : null}
             {error ? (
-              <div className="mb-4 flex items-start gap-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{error}</span>
+              <div className="mb-3">
+                <SettingsBanner>{error}</SettingsBanner>
               </div>
             ) : null}
-            {browserError ? (
-              <div className="mb-4 flex items-start gap-3 rounded-lg border border-destructive/20 bg-destructive/10 p-3 text-sm text-destructive" data-testid="scheduled-browser-error">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                <span>{t('scheduled.browserLoadFailed', { error: browserError })}</span>
+            {localizedBrowserError ? (
+              <div className="sp-banner !mt-0 mb-3" data-testid="scheduled-browser-error">
+                {t('scheduled.browserLoadFailed', { error: localizedBrowserError })}
               </div>
             ) : null}
-            <div data-testid="cron-assurance-panel" className="mb-3 flex min-h-4 items-center gap-2 text-xs text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
-              <span>{gatewayAssuranceLabel}</span>
-              <span aria-hidden="true">·</span>
-              <span>{t('scheduled.itemCount', { count: scheduledItems.length })}</span>
-            </div>
 
-            <MeasuredLoadingList
-              surfaceId="cron"
-              loading={showInitialLoading}
-              label={t('common:status.loading')}
-              listClassName="divide-y divide-border/70"
-              skeletonRows={[0, 1, 2].map((index) => <ScheduledStructureRow key={index} />)}
-              emptyState={scheduledItems.length === 0 ? (
-              <div className="flex flex-col items-center justify-center px-6 py-16 text-center">
-                <p className="text-[13px] font-medium text-foreground">{t('scheduled.emptyTitle')}</p>
-                <p className="mt-1 max-w-md text-xs leading-5 text-muted-foreground">{t('scheduled.emptyDescription')}</p>
-              </div>
-            ) : visibleItems.length === 0 ? (
-              <div className="px-6 py-12 text-center text-xs text-muted-foreground">
-                {t('workbench.noMatches')}
-              </div>
-            ) : null}
-              rows={visibleItems.map((item) => item.source === 'cron-job' ? (
+            <SettingsCard>
+              <MeasuredLoadingList
+                surfaceId="cron"
+                loading={showInitialLoading}
+                label={t('common:status.loading')}
+                listClassName="sp-card-list"
+                skeletonRows={[0, 1, 2].map((index) => <ScheduledStructureRow key={index} />)}
+                emptyState={scheduledItems.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center px-6 py-14 text-center">
+                    <span className="flex size-9 items-center justify-center rounded-[var(--sp-radius-row)] border border-[var(--sp-hairline)] bg-[var(--sp-fill-3)] text-[var(--sp-text-secondary)]">
+                      <Timer className="size-4" aria-hidden="true" />
+                    </span>
+                    <p className="mt-3 text-[13px] font-medium text-[var(--sp-text)]">{t('scheduled.emptyTitle')}</p>
+                    <p className="mt-1 max-w-md text-xs leading-5 text-[var(--sp-text-secondary)]">{t('scheduled.emptyDescription')}</p>
+                    {isGatewayRunning ? (
+                      <div className="mt-4">
+                        <SettingsButton
+                          variant="primary"
+                          onClick={() => {
+                            setEditingJob(undefined);
+                            setShowDialog(true);
+                          }}
+                        >
+                          <Plus aria-hidden="true" />
+                          {t('newTask')}
+                        </SettingsButton>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : visibleItems.length === 0 ? (
+                  <div className="px-6 py-12 text-center text-[13px] text-[var(--sp-text-secondary)]">
+                    {t('workbench.noMatches')}
+                  </div>
+                ) : null}
+                rows={visibleItems.map((item) => (item.source === 'cron-job' ? (
                   <CronJobCard
                     key={item.key}
                     job={item.job}
@@ -2421,11 +2492,12 @@ export function Cron() {
                     selected={item.key === selectedKey}
                     onSelect={() => setSelectedKey(item.key)}
                   />
-                ))}
-            />
+                )))}
+              />
+            </SettingsCard>
           </div>
         </div>
-      </main>
+      </div>
 
       {selectedJob ? (
         <CronJobDetailsPanel
