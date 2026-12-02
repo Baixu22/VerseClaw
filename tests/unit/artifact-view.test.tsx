@@ -275,4 +275,43 @@ describe('ArtifactView managed artifacts', () => {
 
     expect(mocks.lateStateUpdates).toBe(0);
   });
+
+  it('ignores pending list failures after unmount', async () => {
+    const response = deferred<{ artifacts: ReturnType<typeof managedArtifact>[] }>();
+    mocks.rpc.mockReturnValue(response.promise);
+
+    const view = render(<ArtifactView {...props} workspaceRoot="/workspace" />);
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+    view.unmount();
+
+    mocks.trackLateStateUpdates = true;
+    await act(async () => {
+      response.reject(new Error('late list failure'));
+      await response.promise.catch(() => undefined);
+    });
+    mocks.trackLateStateUpdates = false;
+
+    expect(mocks.lateStateUpdates).toBe(0);
+  });
+
+  it('ignores pending history failures after unmount', async () => {
+    const response = deferred<ReturnType<typeof managedHistory>>();
+    mocks.rpc
+      .mockResolvedValueOnce({ artifacts: [managedArtifact('pending-history-failure')] })
+      .mockReturnValueOnce(response.promise);
+
+    const view = render(<ArtifactView {...props} workspaceRoot="/workspace" />);
+    fireEvent.click(await screen.findByRole('button', { name: 'pending-history-failure' }));
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledTimes(2));
+    view.unmount();
+
+    mocks.trackLateStateUpdates = true;
+    await act(async () => {
+      response.reject(new Error('late history failure'));
+      await response.promise.catch(() => undefined);
+    });
+    mocks.trackLateStateUpdates = false;
+
+    expect(mocks.lateStateUpdates).toBe(0);
+  });
 });
