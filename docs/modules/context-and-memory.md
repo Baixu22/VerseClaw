@@ -543,6 +543,8 @@ Task-scoped working context 是任务运行的工作集，不是长期 Memory。
 
 ## 11. 可观测与诊断
 
+开发验证入口 `node scripts/verify-autonomy-context-long-run.mjs --cycles 12 --output-dir <D盘新目录>` 冻结源码及轮次，串行记录任务修订、暂停交接、材料撤销、后端策略切换和独立进程中断恢复。原 SQLite、未结算操作与 dirty 产物留在输出目录，`long-run-report.json` 记录生命周期控制结果。C13 的真实收益与指定模型最终验收另行判定。
+
 跨会话材料在每次发送前从原 owner 回读。可用材料保留主张状态、适用条件、证据与冲突/替代关系；失效正文被移除，状态及来源引用供后续回查。关系超过当前请求预算时显示省略数量。同一工具结果 ID 对应不同引用时拒绝使用，重复投递保持去重。
 
 Context 相关诊断：
