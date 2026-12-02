@@ -117,6 +117,8 @@ Verse Claw 是基于嵌入式 OpenClaw Runtime 的 Electron 桌面应用。它�
 | 资源与可观测性 | ResourceFabric 有界操作延迟基线与内存/event-loop 压力控制、后台降载、进程追踪、token/cost 上限与恢复。「可观测性」按时间展示每次运行的模型调用、工具和错误。 | [资源与可观测性](docs/modules/resources-and-observability.md) |
 | 集成与其他表面 | 15 类渠道、Scheduled、Skills/MCP、Inbox、Remote Tasks、Code Review、VerseConf 文档、媒体、Billing 与 Agent Dev | [集成与页面](docs/modules/integrations-and-surfaces.md) |
 
+在知识库的「来源」中，可以预览单份文本附件、采集记录或导出的字段表，再保存为 Inbox 候选或草稿。保存回执可打开产物。修订已有草稿时会核对原版本和编辑委托。
+
 治理中心的知识体检可检查当前工作区或已准入的来源集。读取已保存报告与运行新检查是两个独立操作。报告显示逐项检查状态、覆盖范围、依据、版本与判据。精确/近似重复、适用条件变体、过期项目、失效引用、缺少来源和冲突都作为待复核结果呈现。索引健康只表示检索可用性。只有显式选择交接操作后，结果才会进入草稿或提案流程。
 
 模块详解当前以简体中文维护；其中源码路径、API 名称和证据链接与语言无关。四个根 README 负责多语言入口。

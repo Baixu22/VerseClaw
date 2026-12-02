@@ -4707,6 +4707,33 @@ export type KnowledgeCreateDraftPayload = {
   principalId?: string;
 };
 export type KnowledgeDraftResult = HostSuccess & { draft?: KnowledgeDraft };
+export type KnowledgeMaterialSelection =
+  | { kind: 'attachment'; name: string; text: string }
+  | { kind: 'capture'; id: string; updatedAt: string }
+  | { kind: 'field-table'; name: string; table: import('../knowledge/answer').FactTableV1 };
+
+export type KnowledgeMaterialRequest = {
+  workspaceId: string;
+  selection: KnowledgeMaterialSelection;
+  format: 'inbox' | 'faq' | 'checklist' | 'decision-memo' | 'troubleshooting-recipe';
+  target?: { draftId: string; revision: number; delegationId: string; principalId: string };
+};
+export type KnowledgeMaterialPreview = {
+  sourceId: string;
+  sourceVersion: string;
+  title: string;
+  body: string;
+  sourceRefs: KnowledgeSourceRef[];
+  digest: string;
+  coverage: { read: number; total: number; truncated: number };
+};
+export type KnowledgeMaterialPreviewResult = HostSuccess & { preview?: KnowledgeMaterialPreview };
+export type KnowledgeMaterialSaveResult = HostSuccess & {
+  kind?: 'draft' | 'inbox';
+  id?: string;
+  revision?: number;
+  replayed?: boolean;
+};
 export type KnowledgeSourceSet = {
   id: string;
   title: string;
@@ -4895,6 +4922,7 @@ export type KnowledgeAnswerFromSourceSetPayload = {
   history?: Array<{ role: 'user' | 'assistant'; content: string }>;
 };
 export type KnowledgeAnswerFromSourceSetResult = HostSuccess & {
+  factTable?: import('../knowledge/answer').FactTableV1;
   temporaryExcerpt?: { text: string; start: number; end: number };
   answerMode?: KnowledgeAnswerMode;
   retainedEvidence?: RetainedEvidenceManifestV1;
@@ -6739,6 +6767,8 @@ export type HostApiContract = {
     revokeDelegation: (payload: KnowledgeRevokeDelegationPayload) => KnowledgeDelegationResult;
     delegationToolEffects: () => KnowledgeDelegationToolMatrixResult;
     answerFromSourceSet: (payload: KnowledgeAnswerFromSourceSetPayload) => KnowledgeAnswerFromSourceSetResult;
+    previewSelectedMaterial: (payload: KnowledgeMaterialRequest) => KnowledgeMaterialPreviewResult;
+    saveSelectedMaterial: (payload: KnowledgeMaterialRequest & { previewDigest: string }) => KnowledgeMaterialSaveResult;
     createArtifactDraft: (payload: KnowledgeCreateArtifactDraftPayload) => KnowledgeDraftResult;
     listDrafts: (payload?: KnowledgeListDraftsPayload) => KnowledgeListDraftsResult;
     getDraft: (payload: KnowledgeGetDraftPayload) => KnowledgeDraftResult;

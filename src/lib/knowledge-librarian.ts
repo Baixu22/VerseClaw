@@ -34,6 +34,7 @@ export type KnowledgeLibrarianRetrievalInspector = {
 };
 
 export type KnowledgeLibrarianGroundedAnswer = {
+  factTable?: import('@shared/knowledge/answer').FactTableV1;
   temporaryExcerpt?: KnowledgeAnswerFromSourceSetResult['temporaryExcerpt'];
   question: string;
   answer: string;

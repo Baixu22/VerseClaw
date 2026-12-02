@@ -2,6 +2,10 @@
 
 > 面向问题：知识库现在只是 Wiki 搜索，还是完整治理面？Agent 能不能直接改知识？Source Set、Runtime Lessons、SEKB、OKF、Watched Directories 和 Knowledge Bot 分别做什么？
 
+### 选定材料
+
+在知识库的「来源」中，选择一份 UTF-8 文本附件（最大 2 MiB）、一条 Inbox 采集记录，或一个已导出的 `FactTable/v1` JSON 字段表。预览展示正文、来源版本与覆盖范围。点击保存后生成候选或草稿；修订已有草稿需要匹配原版本和有效的编辑委托。回执可打开产物，重试返回原有身份。提升候选时，草稿和审阅提案在同一事务中创建。
+
 ## 1. 产品定位
 
 Verse Claw 的 Knowledge 是本地 Markdown/wiki-first 的受治理项目知识控制面，不是 Obsidian/NotebookLM clone，也不是无条件自动写回的 RAG 平台。

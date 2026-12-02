@@ -46,6 +46,8 @@ import { isRuntimeLineage } from '../../openclaw_runtime/src/runtime-core/lineag
 import { readBoundedKnowledgePage, retrieveSelectedSourceSetEvidence } from './knowledge-source-set-answer';
 import { excerptFromSelection, unavailableQuestionTarget, validateQuestionTarget } from './knowledge-question-target';
 import type { KnowledgeQuestionTarget } from '../../shared/host-api/contract';
+import { materialDigest, prepareSelectedMaterial } from './knowledge-materials';
+import type { KnowledgeMaterialRequest } from '../../shared/host-api/contract';
 import { captureKnowledgeReadScope, prepareKnowledgeReadScope, assertKnowledgeReadScopeCurrent } from './knowledge-read-scope';
 import { normalizeSourceRefV2, isOwnerReadSnapshotV1, evaluateOwnerReadSnapshot, matchOwnerReadPin, type SourceRefV2 } from '../../openclaw_runtime/src/runtime-core/knowledge-owner-read';
 import { isMemorySourceRef } from '../../shared/knowledge/memory';
@@ -2518,6 +2520,30 @@ function draftFromInboxItem(item: KnowledgeInboxItem): KnowledgeDraft {
   };
 }
 
+async function ensurePromotionProvenance(item: KnowledgeInboxItem, draft: KnowledgeDraft) {
+  if (await readProvenance('draft', draft.id)) return;
+  const timestamp = item.promotedAt ?? item.updatedAt;
+  await writeProvenance({
+    id: provenanceRecordId('draft', draft.id),
+    targetId: draft.id,
+    targetKind: 'draft',
+    title: draft.title,
+    sourceRefs: draft.sourceRefs,
+    references: [{
+      id: `kr_${randomUUID()}`,
+      kind: 'manual',
+      timestamp,
+      note: `Promoted from Knowledge Inbox item ${item.id}`,
+    }],
+    metadata: {
+      inboxId: item.id,
+      inboxKind: item.kind,
+    },
+    createdAt: timestamp,
+    updatedAt: timestamp,
+  });
+}
+
 function createProposalForDraft(draft: KnowledgeDraft, reason: string): KnowledgeChangeProposal {
   const timestamp = nowIso();
   const proposal: KnowledgeChangeProposal = {
@@ -4142,6 +4168,55 @@ export function createKnowledgeApi({
     };
   }
 
+  async function prepareMaterial(request: KnowledgeMaterialRequest) {
+    const scope = await catalogScope({ workspaceId: request.workspaceId });
+    if (!request.workspaceId || request.workspaceId !== scope.identity.workspaceId) throw Error('Select the active workspace');
+    const result = await prepareSelectedMaterial(request, async (id, updatedAt) => {
+      const record = await readCatalogRecord('inbox', id) as KnowledgeInboxItem | null;
+      const refs = record && record.updatedAt === updatedAt && (!record.workspaceId || record.workspaceId === request.workspaceId)
+        ? await catalogApi.admittedSourceRefs(record, scope) : null;
+      if (!record || !refs) throw Error('The selected capture changed or is unavailable');
+      return { id: record.id, title: record.title, text: record.body, version: catalogRecordRevision(record), refs,
+        coverage: { read: 1, total: 1, truncated: 0 } };
+    }, async citation => {
+      const pin = normalizeSourceRefV2(citation?.sourceRef);
+      if (!pin?.locator || citation.schema !== 'Citation/v2' || !citation.quote?.trim()
+        || citation.sourceDigest !== pin.sourceDigest || materialDigest(citation.quote) !== citation.quoteDigest) throw Error('Invalid field citation');
+      const page: Record<string, unknown> = isMemorySourceRef(pin) || isExperienceSourceRef(pin) ? await readPinnedOwnerSource(pin, scope)
+        : await rpc<Record<string, unknown>>('wiki.get', { lookup: pin.subjectId, exactPath: true, sourceRef: pin, readIdentity: scope.identity }, 30_000);
+      const snapshot = page.ownerSnapshot;
+      if (page.success === false || page.status === 'denied' || !isOwnerReadSnapshotV1(snapshot)
+        || snapshot.context.workspaceId !== scope.identity.workspaceId || snapshot.context.sessionId !== scope.identity.sessionId
+        || snapshot.context.sessionKey !== scope.identity.agentSessionKey || evaluateOwnerReadSnapshot(snapshot, snapshot.context)
+        || matchOwnerReadPin(snapshot, pin) || snapshot.contentDigest !== citation.chunkDigest || !snapshot.content.includes(citation.quote)) {
+        throw Error('The cited original changed or is unavailable');
+      }
+      return { id: pin.subjectId, label: snapshot.title, path: pin.subjectId, revision: pin.revision,
+        contentDigest: snapshot.contentDigest, sourceRef: pin };
+    });
+    await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+    return { ...result, scope };
+  }
+
+  async function visibleMaterialRecords<T extends KnowledgeDraft | KnowledgeInboxItem>(records: T[]) {
+    if (!records.some(record => record.metadata?.material)) return records;
+    const scope = await captureKnowledgeReadScope(gatewayManager, {});
+    const visible = await Promise.all(records.map(async record => !record.metadata?.material
+      || !!record.workspaceId && record.workspaceId === scope.identity.workspaceId && await catalogApi.admit(record, scope)));
+    return records.filter((_, index) => visible[index]);
+  }
+
+  async function materialEditTarget(request: KnowledgeMaterialRequest) {
+    if (!request.target) return null;
+    const { draftId, delegationId, principalId } = request.target;
+    const check = await checkKnowledgeDelegation({ delegationId, workspaceId: request.workspaceId,
+      action: 'draft.update', objectId: 'draft:' + draftId, principalId });
+    if (!check.allowed) throw Error('delegation denied: ' + check.reason);
+    const draft = await readCatalogRecord('drafts', draftId) as KnowledgeDraft | null;
+    if (!draft || draft.workspaceId !== request.workspaceId) throw Error('Draft unavailable');
+    return draft;
+  }
+
   function artifactDraftBody(answer: KnowledgeAnswerFromSourceSetResult, artifactType: KnowledgeArtifactType): string {
     const sourceLines = answer.sources.length > 0
       ? answer.sources.map((source) => `- ${source.title} (${source.lookup})\n  ${source.excerpt}`).join('\n')
@@ -4910,13 +4985,13 @@ export function createKnowledgeApi({
       return { success: true, item: triagedItem };
     }),
 
-    listInboxItems: async (payload) => {
+    listInboxItems: async (payload) => withGovernanceWriteLock(async () => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
       const status = typeof body.status === 'string' ? body.status : 'pending';
       const kind = typeof body.kind === 'string' ? body.kind : 'all';
       const workspaceId = typeof body.workspaceId === 'string' ? body.workspaceId : null;
       const limit = clampPositiveInt(body.limit, 50, 200);
-      const records = await listInboxRecords();
+      const records = await visibleMaterialRecords(await listInboxRecords());
       const triagedRecords = records.map((item) => withInboxTriage(item, records));
       await Promise.all(triagedRecords.map((item, index) => {
         const previous = records[index];
@@ -4932,9 +5007,9 @@ export function createKnowledgeApi({
         .filter((item) => !workspaceId || item.workspaceId === workspaceId)
         .slice(0, limit);
       return { success: true, items };
-    },
+    }),
 
-    updateInboxItem: async (payload) => {
+    updateInboxItem: async (payload) => withGovernanceWriteLock(async () => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
       const id = getString(body.id);
       const item = id ? await readInboxItem(id) : null;
@@ -4972,9 +5047,9 @@ export function createKnowledgeApi({
       await writeInboxItem(updated);
       await appendAudit({ type: 'inbox_updated', inboxId: updated.id });
       return { success: true, item: updated };
-    },
+    }),
 
-    dismissInboxItem: async (payload) => {
+    dismissInboxItem: async (payload) => withGovernanceWriteLock(async () => {
       const id = isRecord(payload) ? getString(payload.id) : undefined;
       const item = id ? await readInboxItem(id) : null;
       if (!item) return { success: false, error: 'inbox item not found' };
@@ -4984,12 +5059,24 @@ export function createKnowledgeApi({
       await writeInboxItem(dismissed);
       await appendAudit({ type: 'inbox_dismissed', inboxId: dismissed.id });
       return { success: true, item: dismissed };
-    },
+    }),
 
-    promoteInboxItemToDraft: async (payload) => {
+    promoteInboxItemToDraft: async (payload) => withGovernanceWriteLock(async () => {
       const id = isRecord(payload) ? getString(payload.id) : undefined;
       const item = id ? await readInboxItem(id) : null;
       if (!item) return { success: false, error: 'inbox item not found' };
+      const scope = item.workspaceId ? await catalogScope({ workspaceId: item.workspaceId }) : undefined;
+      if (scope && !await catalogApi.admit(item, scope)) return { success: false, error: 'Inbox item unavailable' };
+      if (item.status === 'promoted' && item.promotedDraftId && item.promotedProposalId) {
+        const draft = await readDraft(item.promotedDraftId);
+        const proposal = await readProposal(item.promotedProposalId);
+        if (draft && proposal?.draftId === draft.id && (!scope || await catalogApi.admit(draft, scope)
+          && await catalogApi.admit({ ...draft, sourceRefs: proposal.sources }, scope))) {
+          await ensurePromotionProvenance(item, draft);
+          return { success: true, item, draft, proposal };
+        }
+        return { success: false, error: 'The saved promotion is incomplete' };
+      }
       if (item.status !== 'pending') return { success: false, error: 'only pending inbox items can be promoted' };
       const draft = draftFromInboxItem(item);
       const proposal = createProposalForDraft(draft, 'Knowledge Inbox item promoted to an editable draft for explicit review and apply.');
@@ -5002,31 +5089,13 @@ export function createKnowledgeApi({
         promotedProposalId: proposal.id,
         updatedAt: timestamp,
       };
-      await writeDraft(draft);
-      await writeProposal(proposal);
-      await writeInboxItem(promoted);
-      await writeProvenance({
-        id: provenanceRecordId('draft', draft.id),
-        targetId: draft.id,
-        targetKind: 'draft',
-        title: draft.title,
-        sourceRefs: draft.sourceRefs,
-        references: [{
-          id: `kr_${randomUUID()}`,
-          kind: 'manual',
-          timestamp,
-          note: `Promoted from Knowledge Inbox item ${item.id}`,
-        }],
-        metadata: {
-          inboxId: item.id,
-          inboxKind: item.kind,
-        },
-        createdAt: timestamp,
-        updatedAt: timestamp,
-      });
-      await appendAudit({ type: 'inbox_promoted', inboxId: promoted.id, draftId: draft.id, proposalId: proposal.id });
+      const store = getGovernanceStore();
+      if (!store) throw new Error('GovernanceStore unavailable');
+      if (scope) await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+      store.promoteInbox(inboxToGovernanceCandidate(promoted), draftToGovernanceCandidate(draft), proposalToGovernanceRecord(proposal), item.updatedAt);
+      await ensurePromotionProvenance(promoted, draft);
       return { success: true, item: promoted, draft, proposal };
-    },
+    }),
 
     createDraft: async (payload) => withGovernanceWriteLock(async () => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
@@ -5529,12 +5598,63 @@ export function createKnowledgeApi({
       });
     },
 
-    createArtifactDraft: async (payload: KnowledgeCreateArtifactDraftPayload) => {
+    previewSelectedMaterial: async (request) => {
+      try {
+        const { preview } = await prepareMaterial(request);
+        const target = await materialEditTarget(request);
+        if (target && (target.status === 'applied' || (target.revision ?? 1) !== request.target?.revision)) throw Error('The draft changed. Select its current revision.');
+        return { success: true, preview };
+      } catch (error) { return { success: false, error: sanitizeUiErrorText(error) }; }
+    },
+
+    saveSelectedMaterial: async (request) => withGovernanceWriteLock(async () => {
+      try {
+        const { preview, original, type, scope } = await prepareMaterial(request);
+        if (request.previewDigest !== preview.digest) throw Error('The selected material changed. Preview it again.');
+        await migrateLegacyGovernanceJsonOnce();
+        const store = getGovernanceStore();
+        if (!store) throw Error('GovernanceStore unavailable');
+        await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+        const target = await materialEditTarget(request);
+        const kind = request.format === 'inbox' ? 'inbox' as const : 'draft' as const;
+        const operationId = 'kmat_' + preview.digest.slice(7);
+        const id = target?.id ?? (kind === 'draft' ? 'kd_' : 'ki_') + operationId;
+        const metadata = { ...target?.metadata, material: { operationId, format: request.format, kind: request.selection.kind,
+          sourceId: preview.sourceId, sourceVersion: preview.sourceVersion, original, coverage: preview.coverage,
+          baseRevision: request.target?.revision ?? null, actor: request.target?.principalId ?? 'knowledge-librarian', driven_by: 'agent' } };
+        const payload = { title: target?.title ?? preview.title, body: preview.body, type, sourceRefs: preview.sourceRefs,
+          sourceIds: sourceIdsFromRefs(preview.sourceRefs), workspaceId: request.workspaceId, createdBy: 'agent' as const, metadata };
+        let record: GovernanceCandidateRecord;
+        if (kind === 'inbox') {
+          const item = createInboxItemFromPayload({ ...payload, kind: request.selection.kind === 'attachment' ? 'file' : 'manual' });
+          if (!item) throw Error('Empty material');
+          record = inboxToGovernanceCandidate({ ...item, id, body: preview.body });
+        } else {
+          const initial = target ?? createDraftFromPayload(payload);
+          if (!initial) throw Error('Empty material');
+          const draft: KnowledgeDraft = { ...initial, ...payload, id, createdBy: initial.createdBy, status: 'draft',
+            revision: (request.target?.revision ?? 0) + 1, updatedAt: nowIso() };
+          draft.contentDigest = draftDigest(draft);
+          record = draftToGovernanceCandidate(draft);
+        }
+        await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+        if (request.target) {
+          const authority = await checkKnowledgeDelegation({ delegationId: request.target.delegationId, action: 'draft.update',
+            workspaceId: request.workspaceId, principalId: request.target.principalId, objectId: 'draft:' + request.target.draftId });
+          if (!authority.allowed) throw Error('delegation denied: ' + authority.reason);
+        }
+        const receipt = store.saveMaterialCandidate(record, operationId, request.target?.revision);
+        return { success: true, kind, ...receipt };
+      } catch (error) { return { success: false, error: sanitizeUiErrorText(error) }; }
+    }),
+
+    createArtifactDraft: async (payload: KnowledgeCreateArtifactDraftPayload) => withGovernanceWriteLock(async () => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
       const artifactType = normalizeArtifactType(body.artifactType);
       const sourceRefs = normalizeSourceRefs(body.sourceRefs);
       const title = getString(body.title) ?? defaultArtifactTitle(artifactType);
       const question = getString(body.question) ?? `Create a ${artifactType} from the selected sources.`;
+      const scope = await captureKnowledgeReadScope(gatewayManager, { workspaceId: getString(body.workspaceId) });
       const answer = await buildAnswerFromSourceSet({
         question,
         sourceRefs,
@@ -5557,6 +5677,7 @@ export function createKnowledgeApi({
         type: draftTypeForArtifact(artifactType),
         sourceIds: sourceIdsFromRefs(admittedSourceRefs),
         sourceRefs: admittedSourceRefs,
+        workspaceId: scope.identity.workspaceId,
         tags: ['studio-artifact', artifactType],
         createdBy: 'agent',
         metadata: {
@@ -5574,15 +5695,23 @@ export function createKnowledgeApi({
         },
       });
       if (!draft) return { success: false, error: 'artifact draft could not be created' };
-      await writeDraft(draft);
-      await appendAudit({
-        type: 'studio_artifact_draft_created',
-        draftId: draft.id,
-        artifactType,
-        groundingStatus: answer.groundingStatus,
-      });
+      const operation = knowledgeContentDigest([scope.fingerprint, artifactType, title, question, body.sourceSetId ?? null,
+        body.semantic === true, sourceRefs, admittedSourceRefs, draft.body, body.metadata ?? null]);
+      draft.id = 'kd_studio_' + operation;
+      draft.contentDigest = draftDigest(draft);
+      await migrateLegacyGovernanceJsonOnce();
+      const store = getGovernanceStore();
+      if (!store) throw Error('GovernanceStore unavailable');
+      await assertKnowledgeReadScopeCurrent(gatewayManager, scope);
+      const receipt = store.saveMaterialCandidate(draftToGovernanceCandidate(draft), 'studio_' + operation);
+      if (receipt.replayed) {
+        const previous = await readDraft(draft.id);
+        if (!previous || !await catalogApi.admit(previous, scope)) return { success: false, error: 'Draft unavailable' };
+        return { success: true, draft: previous };
+      }
+      await appendAudit({ type: 'studio_artifact_draft_created', draftId: draft.id, artifactType, groundingStatus: answer.groundingStatus });
       return { success: true, draft };
-    },
+    }),
 
     listDrafts: async (payload) => {
       const body: Record<string, unknown> = isRecord(payload) ? payload : {};
@@ -5591,7 +5720,7 @@ export function createKnowledgeApi({
       const limit = clampPositiveInt(body.limit, 50, 200);
       const roleTag = typeof body.roleTag === 'string' ? body.roleTag.trim() : undefined;
       const drafts = rankByRoleTag(
-        (await listDraftRecords())
+        (await visibleMaterialRecords(await listDraftRecords()))
           .filter((draft) => status === 'all' || draft.status === status)
           .filter((draft) => !workspaceId || draft.workspaceId === workspaceId),
         roleTag,
@@ -5602,7 +5731,7 @@ export function createKnowledgeApi({
     getDraft: async (payload) => {
       const id = isRecord(payload) ? getString(payload.id) : undefined;
       const draft = id ? await readDraft(id) : null;
-      return draft ? { success: true, draft } : { success: false, error: 'draft not found' };
+      return draft && (await visibleMaterialRecords([draft])).length ? { success: true, draft } : { success: false, error: 'draft not found' };
     },
 
     updateDraft: async (payload) => withGovernanceWriteLock(async () => {

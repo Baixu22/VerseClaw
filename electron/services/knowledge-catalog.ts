@@ -78,6 +78,12 @@ export function createKnowledgeCatalog(options: {
     if (refs.some(ref => !ref)) return null;
     return refs as KnowledgeSourceRef[];
   };
+  async function resolveAdmittedRefs(record: CatalogRecord, scope: KnowledgeReadScope) {
+    await options.assertCurrent(scope);
+    const refs = await admittedRefs(record, scope);
+    await options.assertCurrent(scope);
+    return refs;
+  }
   const entry = (record: CatalogRecord, kind: KnowledgeCatalogKind, revision: string): KnowledgeCatalogEntry => ({
     id: record.id, title: record.title, kind, revision,
     ...(record.updatedAt ? { updatedAt: record.updatedAt } : {}),
@@ -98,11 +104,9 @@ export function createKnowledgeCatalog(options: {
     assertCurrent: scope => options.assertCurrent(scope.read),
   });
   return {
-    async admit(record: CatalogRecord, scope: KnowledgeReadScope): Promise<boolean> {
-      await options.assertCurrent(scope);
-      const refs = await admittedRefs(record, scope);
-      await options.assertCurrent(scope);
-      return refs !== null;
+    admittedSourceRefs: resolveAdmittedRefs,
+    async admit(record: CatalogRecord, scope: KnowledgeReadScope) {
+      return (await resolveAdmittedRefs(record, scope)) !== null;
     },
     async list(payload: KnowledgeCatalogPayload, scope: KnowledgeReadScope) {
       if (!['documents', 'source-sets', 'inbox', 'drafts'].includes(payload.kind)) throw Error('Invalid catalog kind');

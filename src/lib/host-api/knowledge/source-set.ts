@@ -1,5 +1,6 @@
 import { invokeHost } from '../../host-api-client';
 import type {
+  KnowledgeMaterialRequest, KnowledgeMaterialPreviewResult, KnowledgeMaterialSaveResult,
   KnowledgeCreateDelegationPayload,
   KnowledgeAnswerFromSourceSetPayload,
   KnowledgeCreateDraftPayload,
@@ -45,6 +46,10 @@ export const knowledgeSourceSetApi = {
   ): Promise<KnowledgeAnswerFromSourceSetResult> => (
     invokeHost('knowledge', 'answerFromSourceSet', input)
   ),
+  previewSelectedMaterial: (input: KnowledgeMaterialRequest): Promise<KnowledgeMaterialPreviewResult> =>
+    invokeHost('knowledge', 'previewSelectedMaterial', input),
+  saveSelectedMaterial: (input: KnowledgeMaterialRequest & { previewDigest: string }): Promise<KnowledgeMaterialSaveResult> =>
+    invokeHost('knowledge', 'saveSelectedMaterial', input),
   createArtifactDraft: (input: KnowledgeCreateArtifactDraftPayload): Promise<KnowledgeDraftResult> => (
     invokeHost('knowledge', 'createArtifactDraft', input)
   ),

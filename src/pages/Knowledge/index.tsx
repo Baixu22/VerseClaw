@@ -71,6 +71,7 @@ import { editorSelection } from './knowledge-question-targets';
 import { KnowledgeLibrary } from './KnowledgeLibrary';
 import { KnowledgeRuntimeLessons } from './KnowledgeRuntimeLessons';
 import { KnowledgeGovernance } from './KnowledgeGovernance';
+import { KnowledgeMaterialStudio } from './KnowledgeMaterialStudio';
 import { KnowledgeSourceSetStudio } from './KnowledgeSourceSetStudio';
 import { KnowledgeUtilityPanel as KnowledgeUtilityPanelView } from './KnowledgeUtilityPanel';
 type WorkbenchTab = 'library' | 'review-queue' | 'inbox' | 'drafts' | 'review' | 'runtime' | 'governance';
@@ -526,6 +527,7 @@ export function Knowledge() {
   }, [inboxItems]);
   const orderedInboxItems = useMemo(() => INBOX_TRIAGE_ORDER.flatMap((key) => groupedInboxItems[key]), [groupedInboxItems]);
   const selectedDraft = useMemo(() => drafts.find((draft) => draft.id === selectedDraftId) ?? null, [drafts, selectedDraftId]);
+  const selectedMaterial = asRecord(selectedDraft?.metadata?.material);
   const selectedInboxItem = useMemo(() => inboxItems.find((item) => item.id === selectedInboxId) ?? orderedInboxItems[0] ?? null, [inboxItems, orderedInboxItems, selectedInboxId]);
   const selectedProposal = useMemo(() => proposals.find((proposal) => proposal.id === selectedProposalId && (proposal.draftId ?? null) === selectedDraftId) ?? null, [proposals, selectedProposalId, selectedDraftId]);
   const reviewQueueItems = useMemo(() => projectKnowledgeReviewItems({ inboxItems, drafts, proposals }), [inboxItems, drafts, proposals]);
@@ -2391,6 +2393,12 @@ export function Knowledge() {
                   <div className="max-h-80 overflow-auto rounded-xl bg-surface-input p-3 font-mono text-xs leading-relaxed">
                     {selectedDraft?.body ?? t('review.noDraft')}
                   </div>
+                  {selectedMaterial && <details className="text-xs" data-testid="material-original">
+                    <summary className="cursor-pointer">{t('material.original')}</summary>
+                    <p className="break-all font-mono">{String(selectedMaterial.sourceId)} · {String(selectedMaterial.sourceVersion)}</p>
+                    <pre className="max-h-64 overflow-auto whitespace-pre-wrap">{typeof selectedMaterial.original === 'string'
+                      ? String(selectedMaterial.original) : JSON.stringify(selectedMaterial.original, null, 2)}</pre>
+                  </details>}
                 </div>
                 <div className="space-y-3">
                   <div className="rounded-xl bg-surface-input p-3">
@@ -3633,6 +3641,9 @@ export function Knowledge() {
                   running={running}
                   onCreateArtifact={(artifactType, label) => void createStudioArtifact(artifactType, label)}
                 />
+                {sourceWorkspace?.id && <KnowledgeMaterialStudio key={sourceWorkspace.id} workspaceId={sourceWorkspace.id}
+                  captures={inboxItems} drafts={drafts} delegations={delegations} onSaved={refreshGovernance}
+                  onOpen={(kind, id) => { setUtilityPanel(null); openReviewItem({ kind, id, draftId: kind === 'draft' ? id : undefined }); }} />}
 
                 {relatedRows.length > 0 ? (
                   <section className="space-y-2 border-t border-border/60 pt-4">
