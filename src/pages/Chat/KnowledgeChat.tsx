@@ -336,6 +336,18 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, picker, embe
     setActivity('writing');
     setError(null);
     try {
+      if (answer.factTable) {
+        if (!workspaceId) throw Error(t('errors.action'));
+        const request = { workspaceId, selection: { kind: 'field-table' as const, name: t('material.fieldTable'), table: answer.factTable },
+          format: 'checklist' as const };
+        const preview = await hostApi.knowledge.previewSelectedMaterial(request);
+        if (!preview.preview || !preview.success) throw Error(preview.error || t('errors.action'));
+        const saved = await hostApi.knowledge.saveSelectedMaterial({ ...request, previewDigest: preview.preview.digest });
+        if (!saved.id || !saved.success) throw Error(saved.error || t('errors.action'));
+        setActivity('finished');
+        openQueue('draft', saved.id);
+        return;
+      }
       const result = await hostApi.knowledge.createDraft(createDraftPayloadFromGroundedAnswer(answer, {
         titlePrefix: t('librarian.candidate.draftTitlePrefix'),
       }));
@@ -352,7 +364,7 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, picker, embe
     } finally {
       setRunning(null);
     }
-  }, [openQueue, setActivity, t]);
+  }, [openQueue, setActivity, t, workspaceId]);
 
   const createGroundedAnswerErrorExperience = useCallback(async (answer: KnowledgeLibrarianGroundedAnswer) => {
     setRunning('librarianErrorExperience');

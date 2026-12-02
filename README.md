@@ -102,6 +102,8 @@ Session reads recheck access before returning results and discard collected deta
 
 Source Set cataloging previews member additions, removals and order changes, records a revision and content digest on save, deduplicates retries with the same `idempotencyKey`, and reports member diffs on concurrent `expectedRevision` conflicts without altering underlying sources.
 
+In Knowledge → Sources, preview one text attachment, capture or exported field table before saving it to Inbox or as a draft. The receipt opens the saved item. A draft revision uses its current version and edit delegation.
+
 Updates with an idempotency key require the original revision. Replay receipts and conflict details are checked against current owner read permissions, including references removed by earlier operations.
 
 ## What is in the product

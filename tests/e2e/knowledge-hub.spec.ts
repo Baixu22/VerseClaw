@@ -210,6 +210,97 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
 }
 
 test.describe('Knowledge Hub MVP', () => {
+
+  test('previews one selected attachment and reopens the persisted draft after a lost save reply', async ({ electronApp, page }, testInfo) => {
+    const body = 'Stop the service.\nBack up the configuration.\n';
+    const selectedFile = testInfo.outputPath('materials', 'steps.md');
+    await mkdir(testInfo.outputPath('materials'), { recursive: true });
+    await writeFile(selectedFile, body);
+    await writeFile(testInfo.outputPath('materials', 'unselected.md'), 'Sibling material must stay outside the draft.');
+    await installIpcMocks(electronApp, {
+      gatewayStatus: { state: 'running', port: 18789, gatewayReady: true },
+      hostApi: { ...readyProviderHostApi, [typed('knowledge', 'status')]: { success: true, status: { vaultExists: true, warnings: [] } } },
+    });
+    await electronApp.evaluate(async ({ ipcMain }, root) => {
+      const req = process.mainModule!.require.bind(process.mainModule);
+      const path = req('node:path') as typeof import('node:path');
+      const local = (req('node:module') as typeof import('node:module')).createRequire(path.join(root, 'openclaw_runtime/package.json'));
+      process.env.TSX_TSCONFIG_PATH = path.join(root, 'tsconfig.node.json');
+      local('tsx/cjs');
+      const { createKnowledgeApi } = local('../electron/services/knowledge-api.ts') as typeof import('../../electron/services/knowledge-api');
+      const { createHostInvokeDispatcher } = local('../electron/main/ipc/host-invoke.ts') as typeof import('../../electron/main/ipc/host-invoke');
+      const { getActiveWorkspaceProfile } = local('../electron/services/workspaces-api.ts') as typeof import('../../electron/services/workspaces-api');
+      const workspace = await getActiveWorkspaceProfile();
+      if (!workspace) throw Error('Missing fixture workspace');
+      (req('node:fs') as typeof import('node:fs')).mkdirSync(workspace.rootPath, { recursive: true });
+      const calls: string[] = [];
+      const api = createKnowledgeApi({ gatewayManager: { rpc: async (method: string, params: { key?: string }) => {
+        calls.push(method);
+        if (method === 'sessions.describe') return { session: { key: params.key, sessionId: 'k09-electron', status: 'active' } };
+        throw Error('Unexpected fixture RPC ' + method);
+      } } as never });
+      const dispatch = createHostInvokeDispatcher({ knowledge: api }, { requireSender: true });
+      const trace: unknown[] = [];
+      Object.assign(globalThis, { __k09Read: async () => ({
+        drafts: (await api.listDrafts()).drafts, inbox: (await api.listInboxItems({ status: 'all' })).items,
+        proposals: (await api.listProposals()).proposals, calls, trace,
+      }) });
+      type Request = { module: string; action: string; payload: unknown };
+      const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, (e: unknown, r: Request) => Promise<unknown>> })._invokeHandlers;
+      const previous = handlers.get('host:invoke')!;
+      let loseFirst = true;
+      ipcMain.removeHandler('host:invoke');
+      ipcMain.handle('host:invoke', async (event, request: Request) => {
+        if (request.module !== 'knowledge' || !['previewSelectedMaterial','saveSelectedMaterial','listDrafts','listInboxItems','listProposals'].includes(request.action)) return previous(event, request);
+        const response = await dispatch(request as never, event as Parameters<typeof dispatch>[1]);
+        if (request.action === 'saveSelectedMaterial' && response.ok) {
+          trace.push(response.data);
+          if (loseFirst && (response.data as { success?: boolean }).success) {
+            loseFirst = false;
+            throw Error('K09 interrupted reply');
+          }
+        }
+        return response;
+      });
+    }, process.cwd());
+    const readDisk = () => electronApp.evaluate(() => (globalThis as unknown as {
+      __k09Read: () => Promise<{ drafts: import('../../shared/host-api/contract').KnowledgeDraft[]; inbox: unknown[]; proposals: unknown[]; calls: string[]; trace: unknown[] }>;
+    }).__k09Read());
+    await page.reload();
+    await completeSetup(page);
+    await page.getByTestId('sidebar-nav-knowledge').click();
+    await page.getByTestId('knowledge-source-tools').click();
+    const initial = await readDisk();
+    await page.getByTestId('material-file').setInputFiles(selectedFile);
+    await page.getByTestId('material-format').selectOption('checklist');
+    await page.getByTestId('material-preview').click();
+    await expect(page.getByTestId('material-body')).toHaveText('- [ ] Stop the service.\n- [ ] Back up the configuration.');
+    const preview = await readDisk();
+    expect(preview.drafts).toEqual(initial.drafts);
+    expect(preview.inbox).toEqual(initial.inbox);
+    expect(preview.proposals).toEqual(initial.proposals);
+    await page.getByTestId('material-save').click();
+    await expect(page.getByTestId('knowledge-material-studio').getByRole('alert')).toBeVisible();
+    const afterWrite = await readDisk();
+    expect(afterWrite.drafts).toHaveLength(initial.drafts.length + 1);
+    const draft = afterWrite.drafts.find(item => item.title === 'steps.md')!;
+    await page.getByTestId('material-save').click();
+    await expect(page.getByTestId('material-receipt')).toContainText(draft.id);
+    const replay = await readDisk();
+    expect(replay.drafts).toEqual(afterWrite.drafts);
+    expect(replay.trace).toEqual([expect.objectContaining({ id: draft.id, replayed: false }), expect.objectContaining({ id: draft.id, replayed: true })]);
+    expect(replay.proposals).toEqual(initial.proposals);
+    await page.getByTestId('material-open').click();
+    await page.getByTestId('material-original').locator('summary').click();
+    await expect(page.getByTestId('material-original').locator('pre')).toHaveText(body);
+    expect(JSON.stringify(draft)).not.toContain('Sibling material');
+    expect(replay.calls).not.toContain('wiki.ingest');
+    const record = JSON.stringify({ driven_by: 'agent', actor: 'playwright-k09', initial, preview, afterWrite, replay }, null, 2);
+    await testInfo.attach('selected-material-owner', { body: record, contentType: 'application/json' });
+    await testInfo.attach('selected-material-original', { body: await page.screenshot(), contentType: 'image/png' });
+  });
+
+
   test('initializes, imports, searches, inspects, and applies an editable draft', async ({ electronApp, page }, testInfo) => {
     const runtimeSuggestionToConfirm = {
       cluster_summary: 'Keep knowledge changes reviewable.',

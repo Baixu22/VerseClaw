@@ -119,6 +119,8 @@ Verse Claw は、組み込み OpenClaw Runtime 上に構築された Electron �
 | Resources / observability | ResourceFabric の操作別レイテンシ基準とメモリ/event-loop 圧力制御、バックグラウンド降載、プロセス追跡、token/cost 上限と回復。Observability ではモデル呼び出し、ツール、エラーを時系列で確認できます。 | [Resources と observability（中国語）](docs/modules/resources-and-observability.md) |
 | Integrations | 15 channel types、Scheduled、Skills/MCP、Inbox、Remote Task、Code Review、VerseConf、media、Billing、Agent Dev | [Integrations（中国語）](docs/modules/integrations-and-surfaces.md) |
 
+ナレッジの「ソース」で、テキスト添付、収集項目、エクスポートした項目表を1件ずつプレビューし、受信箱の候補または下書きとして保存できます。保存結果から項目を開けます。既存の下書きの改訂時はバージョンと編集権限を確認します。
+
 ガバナンスの健全性監査では、現在のワークスペースまたはアクセスが許可されたソースセットを選べます。保存済みレポートの読み取りと新しい監査の実行は別操作です。レポートには各チェックの状態、対象範囲、根拠、版、判定基準が表示されます。重複候補、適用条件の違い、古い情報、リンク切れ、出典不足、競合は確認用の結果として表示します。インデックスの状態は検索可用性のみを示します。草稿または提案への受け渡しは、項目ごとの操作を選んだ場合に行います。
 
 詳細 module document は現在 Simplified Chinese で保守されています。source path、API 名、evidence link は言語非依存です。4 つの root README が多言語入口です。

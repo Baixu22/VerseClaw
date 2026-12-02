@@ -3,6 +3,7 @@ import remarkGfm from 'remark-gfm';
 import { History, Loader2, Wrench, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { stripTitleHeading } from '@/lib/knowledge-review-items';
+import { asRecord } from './knowledge-view-utils';
 import { KnowledgeChip } from './components/KnowledgeChip';
 import {
   DETAIL_GHOST_CLASS, DETAIL_PRIMARY_CLASS, KnowledgeDetailLayout, KnowledgeDetailNotice, KnowledgeDetailSection,
@@ -28,6 +29,7 @@ export function KnowledgeReviewDetail({ onOpenLifecycle }: { onOpenLifecycle: ()
   const title = draft?.title ?? (proposal ? proposal.reason || proposal.id : t('review.emptyTitle'));
   const diff = proposal?.diff?.trim() ?? '';
   const showDiff = Boolean(diff) && diff !== (draft?.body ?? '').trim();
+  const material = asRecord(draft?.metadata?.material);
 
   let primary;
   if (proposal) {
@@ -125,6 +127,15 @@ export function KnowledgeReviewDetail({ onOpenLifecycle }: { onOpenLifecycle: ()
       ) : (
         <p className="text-meta text-muted-foreground">{t('review.emptyHint')}</p>
       )}
+      {material ? (
+        <details className="text-xs" data-testid="material-original">
+          <summary className="cursor-pointer">{t('material.original')}</summary>
+          <p className="break-all font-mono">{String(material.sourceId)} · {String(material.sourceVersion)}</p>
+          <pre className="max-h-64 overflow-auto whitespace-pre-wrap">
+            {typeof material.original === 'string' ? material.original : JSON.stringify(material.original, null, 2)}
+          </pre>
+        </details>
+      ) : null}
       {showDiff ? (
         <KnowledgeDetailSection divided title={t('review.diffTitle')} data-testid="knowledge-review-diff">
           <pre className="max-h-96 overflow-auto whitespace-pre-wrap break-words font-mono text-xs leading-5 text-foreground/80">{diff}</pre>
