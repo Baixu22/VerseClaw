@@ -213,6 +213,49 @@
     "viewBlockers": "問題を確認"
   },
   "trace": {
+    "context": {
+      "title": "コンテキスト判断",
+      "relatedTask": "関連タスク",
+      "revision": "タスク改訂 {{revision}}",
+      "history": "過去の改訂",
+      "current": "現在の改訂",
+      "budget": "投影文字数 {{applied}} / {{limit}}",
+      "wireObserved": "転送を確認",
+      "wireUnknown": "転送状態不明",
+      "edit": "作業ビュー改訂 {{revision}}",
+      "omitted": "他 {{count}} 件のソース",
+      "identity": "リクエストと出典参照",
+      "request": "リクエスト",
+      "projection": "投影ダイジェスト",
+      "wire": "転送ダイジェスト",
+      "unrecorded": "コンテキスト記録なし",
+      "backend": "実際のバックエンド",
+      "compactionOwner": "圧縮の担当",
+      "backends": {
+        "host-editable": "ホスト編集可能",
+        "native-compaction": "ネイティブ圧縮",
+        "opaque": "不透明",
+        "unknown": "不明"
+      },
+      "owners": {
+        "host": "ホスト",
+        "context-engine": "コンテキストエンジン",
+        "native-backend": "ネイティブバックエンド",
+        "unknown": "不明"
+      },
+      "reasons": {
+        "collected": "収集済み",
+        "applied": "投影に適用",
+        "duplicate": "重複",
+        "empty": "空",
+        "budget-truncate": "予算で切り詰め",
+        "budget-drop": "予算で除外",
+        "flag-off": "無効",
+        "kill-switch": "スイッチで停止",
+        "stale-history": "古い履歴",
+        "skip-channel": "チャネルを省略"
+      }
+    },
     "open": "タスク追跡レポート",
     "loading": "タスクレポートを読み込み中…",
     "unavailable": "タスクレポートを取得できません。更新して再試行してください。",

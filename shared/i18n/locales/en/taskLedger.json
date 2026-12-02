@@ -213,6 +213,49 @@
     "viewBlockers": "View blockers"
   },
   "trace": {
+    "context": {
+      "title": "Context decisions",
+      "relatedTask": "Related task",
+      "revision": "Task revision {{revision}}",
+      "history": "Historical revision",
+      "current": "Current revision",
+      "budget": "{{applied}} / {{limit}} characters applied",
+      "wireObserved": "Transport observed",
+      "wireUnknown": "Transport unknown",
+      "edit": "Working view revision {{revision}}",
+      "omitted": "{{count}} more sources",
+      "identity": "Request and source references",
+      "request": "Request",
+      "projection": "Projection digest",
+      "wire": "Wire digest",
+      "unrecorded": "Context observation not recorded",
+      "backend": "Effective backend",
+      "compactionOwner": "Compaction owner",
+      "backends": {
+        "host-editable": "Host editable",
+        "native-compaction": "Native compaction",
+        "opaque": "Opaque",
+        "unknown": "Unknown"
+      },
+      "owners": {
+        "host": "Host",
+        "context-engine": "Context engine",
+        "native-backend": "Native backend",
+        "unknown": "Unknown"
+      },
+      "reasons": {
+        "collected": "Collected",
+        "applied": "Applied to projection",
+        "duplicate": "Duplicate",
+        "empty": "Empty",
+        "budget-truncate": "Truncated by budget",
+        "budget-drop": "Dropped by budget",
+        "flag-off": "Disabled",
+        "kill-switch": "Stopped by switch",
+        "stale-history": "Stale history",
+        "skip-channel": "Channel skipped"
+      }
+    },
     "open": "Task report",
     "loading": "Loading task report…",
     "unavailable": "The task report is unavailable. Refresh to try again.",

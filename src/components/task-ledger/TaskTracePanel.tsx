@@ -155,6 +155,42 @@ export function TaskTracePanel({
             </dl>
               </div>
             </details>
+            <details className="border-t border-border/60 py-1" data-testid="task-trace-context">
+              <summary className="min-h-8 cursor-pointer rounded-md py-1.5 text-xs text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                {t('trace.context.title')}
+              </summary>
+              <ul className="space-y-3 py-2">
+                {report.costs.records.map(({ call, usage, context }) => {
+                  const historical = call.taskRevision !== report.task.contract.revision || call.sourceDigest !== report.task.contract.digest;
+                  const contextState = call.credential.taskNodeId !== report.task.contract.taskNodeId ? 'relatedTask' : historical ? 'history' : 'current';
+                  return <li key={call.callId} className="space-y-1 break-words text-xs" data-testid="task-trace-context-call">
+                    <p>{call.model} · {t('trace.context.revision', { revision: call.taskRevision })} · {t(`trace.context.${contextState}`)}</p>
+                    {context ? <>
+                      <p className="text-muted-foreground">{t('trace.context.budget', { applied: number(context.budget.applied), limit: number(context.budget.limit) })}</p>
+                      <p>{t(context.wireDigests.length ? 'trace.context.wireObserved' : 'trace.context.wireUnknown')} · {t('trace.tokens')}: {number(usage?.usage?.total ?? null)}</p>
+                      <p>{t('trace.context.backend')}: {t(`trace.context.backends.${context.backend?.kind ?? 'unknown'}`)} · {t('trace.context.compactionOwner')}: {t(`trace.context.owners.${context.backend?.compactionOwner ?? 'unknown'}`)}</p>
+                      {context.workingView && <p>{t('trace.context.edit', { revision: context.workingView.revision })}</p>}
+                      <ul className="space-y-1 border-l border-border pl-3">
+                        {context.sources.map((source, index) => <li key={`${source.sourceId}:${index}`}>
+                          <span className="break-all">{source.sourceId}</span> · {t(`trace.context.reasons.${source.reason}`)} · {number(source.appliedChars)}/{number(source.requestedChars)}
+                        </li>)}
+                      </ul>
+                      {context.omittedSources > 0 && <p className="text-muted-foreground">{t('trace.context.omitted', { count: context.omittedSources })}</p>}
+                      <details className="py-1">
+                        <summary className="cursor-pointer rounded-md py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{t('trace.context.identity')}</summary>
+                        <dl className="space-y-1 break-all text-muted-foreground">
+                          <div><dt>{t('trace.context.request')}</dt><dd>{context.requestId}</dd></div>
+                          <div><dt>{t('trace.context.projection')}</dt><dd>{context.projectionDigest}</dd></div>
+                          <div><dt>{t('trace.context.wire')}</dt><dd>{context.wireDigests.join(', ') || t('trace.unknown')}</dd></div>
+                          {context.workingView?.pins.map(pin => <div key={`${pin.itemId}:${pin.revision}`}><dt>{pin.itemId}</dt><dd>{pin.revision} · {pin.digest}</dd></div>)}
+                        </dl>
+                      </details>
+                    </> : <p className="text-muted-foreground">{t('trace.context.unrecorded')}</p>}
+                  </li>;
+                })}
+                {!report.costs.records.length && <li className="text-muted-foreground">{t('trace.context.unrecorded')}</li>}
+              </ul>
+            </details>
             <details
               className="border-t border-border/60 py-1"
               data-testid="task-trace-execution"

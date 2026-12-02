@@ -94,6 +94,24 @@ async function openReport() {
 beforeEach(() => mock.trace.mockReset());
 
 describe("task report UI", () => {
+  it('labels historical context and unknown transport without presenting projection as actual usage', async () => {
+    const data = report();
+    const context = { schema: 1 as const, callId: 'call-1', requestId: 'request-1', runId: 'run-1', sessionKey: 'session-1',
+      attemptIndex: 0, modelCallIndex: 0, projectionDigest: 'a'.repeat(64), budgetDigest: 'b'.repeat(64), wireDigests: [], backend: null,
+      budget: { unit: 'characters' as const, limit: 1000, requested: 700, applied: 500, remaining: 500 },
+      workingView: null, sources: [], omittedSources: 0 };
+    data.costs.records = [{ call: { callId: 'call-1', runId: 'run-1', model: 'fixture', provider: 'local',
+      credential: { taskNodeId: data.task.contract.taskNodeId, sessionKey: 'session-1' as never, generation: 'gen-1', epoch: 1 },
+      taskRevision: 0, sourceDigest: 'old', startedAt: 1, actorRole: 'assigned' }, run: null, state: 'unknown', context,
+      usage: { terminal: 'incomplete', usage: null, costUsd: null, priceVersion: null, endedAt: 2, toolCallIdHashes: [] } }];
+    mock.trace.mockResolvedValue({ success: true, report: data });
+    render(<TaskTracePanel workspaceId="workspace-a" taskNodeId="task-a" defaultOpen />);
+    await waitFor(() => expect(screen.getByTestId('task-trace-context-call')).toHaveTextContent('Historical revision'));
+    expect(screen.getByTestId('task-trace-context-call')).toHaveTextContent('Transport unknown');
+    expect(screen.getByTestId('task-trace-context-call')).toHaveTextContent('Tokens: Unknown');
+    expect(screen.getByTestId('task-trace-context-call')).not.toHaveTextContent('Transport observed');
+  });
+
   it("reads on expansion, preserves unknown amounts and avoids duplicate reads on collapse", async () => {
     mock.trace.mockResolvedValue({ success: true, report: report() });
     render(

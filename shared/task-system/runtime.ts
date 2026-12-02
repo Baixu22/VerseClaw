@@ -3,6 +3,7 @@ import { TaskSystemStore } from "./store.js";
 import { resolveTaskDomain, type TaskAuthorityAccess } from "./identity.js";
 import type { TaskCredential } from "./types.js";
 import type { TaskModelCall, TaskModelUsage } from './trace.js';
+import type { TaskContextObservation } from './context-observation.js';
 import { isReadOnlyTaskTool } from './tool-policy.js';
 
 /** Capture the original execution before the request; settlement keeps that identity. */
@@ -19,12 +20,21 @@ export function createTaskModelUsageRecorder(guard: ReturnType<typeof createTask
           ...(category ? { category } : {}), ...(attemptIndex === undefined ? {} : { attemptIndex }) }));
       } finally { store.close(); }
     },
-    finish(callId: string, usage: TaskModelUsage): void {
+    context(callId: string, context: TaskContextObservation): void {
       const call = calls.get(callId);
       if (!call || !guard) return;
       const store = new TaskSystemStore(guard.domain, undefined, guard.access);
-      try { store.recordModelUsage(call.credential, callId, usage); calls.delete(callId); }
+      try { store.recordModelContext(call.credential, callId, context); }
       finally { store.close(); }
+    },
+    finish(callId: string, usage: TaskModelUsage, context?: TaskContextObservation): void {
+      const call = calls.get(callId);
+      if (!call || !guard) return;
+      const store = new TaskSystemStore(guard.domain, undefined, guard.access);
+      try {
+        store.recordModelUsage(call.credential, callId, usage);
+        if (context) store.recordModelContext(call.credential, callId, context);
+      } finally { calls.delete(callId); store.close(); }
     },
   };
 }

@@ -7,6 +7,7 @@ import { readObservedModelTokens, type ObservedModelTokens } from "../types/usag
 import type { CheckoutWriterBasis } from "../checkout-ownership.js";
 import { canonicalPath, type TaskAuthorityBasis } from "./identity.js";
 import type { TaskSystemStore } from "./store.js";
+import type { TaskContextObservation } from './context-observation.js';
 import type {
   TaskClaim,
   TaskContract,
@@ -73,6 +74,7 @@ export type TaskModelUsage = {
   endedAt: number;
 };
 export type TaskTraceCostRecord = {
+  context?: TaskContextObservation;
   call: TaskModelCall;
   usage: TaskModelUsage | null;
   run: ScopedRunId | null;
@@ -276,9 +278,13 @@ export function projectTaskTraceCosts(
   const calls = new Map<string, TaskModelCall>();
   const usage = new Map<string, TaskModelUsage>();
   const conflicts = new Set<string>();
+  const contexts = new Map<string, TaskContextObservation>();
   let duplicates = 0;
   for (const event of snapshot.usageEvents) {
-    if (event.kind === 'model_call_started') {
+    if (event.kind === 'model_context_observed') {
+      const context = event.payload as TaskContextObservation;
+      if (context?.schema === 1 && context.callId) contexts.set(context.callId, context);
+    } else if (event.kind === 'model_call_started') {
       const call = event.payload as TaskModelCall;
       if (!call?.callId || !call.credential || !call.runId) continue;
       const old = calls.get(call.callId);
@@ -322,7 +328,8 @@ export function projectTaskTraceCosts(
     } else knownSubtotalUsd += costUsd;
     if (tokens) knownTokens += tokens.total;
     else unknownTokens = true;
-    return { call, run, usage: settlement ? { ...settlement, usage: tokens, costUsd, priceVersion } : null,
+    return { call, run, ...(contexts.has(call.callId) ? { context: contexts.get(call.callId) } : {}),
+      usage: settlement ? { ...settlement, usage: tokens, costUsd, priceVersion } : null,
       state: conflict ? 'conflict' : tokens ? 'known' : 'unknown' };
   });
   const completeCost = records.length > 0 && unknownCalls === 0 && orphan.length === 0;

@@ -557,7 +557,9 @@ export function finalizeContextOrchestratorTurn(params: {
   }
   if (params.seal !== false) {
     const providerSystemPrompt = params.systemPrompt ?? projected.projection.systemPromptAddition;
+    const backend = backendPolicyByTurn.get(params.turnId);
     recordContextFinalSnapshot({
+      ...(backend ? { backend: { kind: backend.backendClass, compactionOwner: backend.compactionOwner } } : {}),
       turnId: params.turnId,
       sessionKey: params.sessionKey,
       runId: params.runId,

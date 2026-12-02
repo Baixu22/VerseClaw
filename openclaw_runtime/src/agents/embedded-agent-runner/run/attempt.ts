@@ -1,7 +1,12 @@
 import { SEKB_ADOPTION_TOOL_NAME } from "../../../knowledge/sekb/harness-integration.js";
 import { createEmbeddedSekbRequestObserver } from "../sekb-runtime.js";
 import { prepareEmbeddedExperienceCatalog } from "../experience-catalog-runtime.js";
-import { listContextFinalSnapshots, recordContextRequestUsage } from "../../../context-engine/context-final-snapshot.js";
+import {
+  listContextFinalSnapshots,
+  recordContextRequestUsage,
+  projectTaskContextObservation,
+  getContextFinalSnapshot,
+} from "../../../context-engine/context-final-snapshot.js";
 /**
  * Orchestrates one embedded-agent attempt from prompt setup through stream result.
  */
@@ -3525,7 +3530,7 @@ export async function runEmbeddedAttempt(
             params.runId,
           );
       const taskModelUsage = createTaskModelUsageRecorder(taskModelGuard);
-      const experienceUsageCalls = new Map<string, number>();
+      const contextUsageCalls = new Map<string, number>();
       // Diagnostic call sequences restart per attempt; Task receipts keep that original scope.
       const taskUsageCallKey = (callId: string) =>
         JSON.stringify([params.runId, params.attemptIndex ?? 0, callId]);
@@ -3586,35 +3591,56 @@ export async function runEmbeddedAttempt(
             }, taskUsageCallKey(callId), toolSearchTargetTranscriptProjections),
           } : {}),
           onUsageStarted: ({ callId }) => {
-            if (experienceCatalog) {
-              const snapshot = listContextFinalSnapshots(params.runId).filter(item =>
-                item.turnId === injectionTurnId && item.attemptIndex === (params.attemptIndex ?? 0)).at(-1);
-              if (snapshot) experienceUsageCalls.set(callId, snapshot.modelCallIndex);
+            {
+              const snapshot = listContextFinalSnapshots(params.runId)
+                .filter(
+                  (item) =>
+                    item.turnId === injectionTurnId &&
+                    item.attemptIndex === (params.attemptIndex ?? 0),
+                )
+                .at(-1);
+              if (snapshot) contextUsageCalls.set(callId, snapshot.modelCallIndex);
             }
             try {
-              taskModelUsage.start(taskUsageCallKey(callId), params.provider, params.modelId,
-                params.inputProvenance?.collaboration ? 'coordination' : undefined, params.attemptIndex ?? 0);
+              taskModelUsage.start(
+                taskUsageCallKey(callId),
+                params.provider,
+                params.modelId,
+                params.inputProvenance?.collaboration ? "coordination" : undefined,
+                params.attemptIndex ?? 0,
+              );
+              const index = contextUsageCalls.get(callId);
+              const initial = index === undefined ? undefined : getContextFinalSnapshot(params.runId, params.attemptIndex ?? 0, index);
+              const context = initial ? projectTaskContextObservation(initial, taskUsageCallKey(callId)) : undefined;
+              if (context) taskModelUsage.context(taskUsageCallKey(callId), context);
             } catch (error) {
               log.warn(`task model usage start unavailable: ${String(error)}`);
             }
           },
           onUsage: ({ callId, endedAt, snapshot }) => {
             try {
-              taskModelUsage.finish(taskUsageCallKey(callId), {
+              const modelCallIndex = contextUsageCalls.get(callId);
+              const contextSnapshot = modelCallIndex === undefined ? undefined
+                : getContextFinalSnapshot(params.runId, params.attemptIndex ?? 0, modelCallIndex);
+              const context = contextSnapshot ? projectTaskContextObservation(contextSnapshot, taskUsageCallKey(callId)) : undefined;
+              const usage = {
                 terminal: snapshot.terminal,
                 usage: snapshot.usage,
                 costUsd: snapshot.costUsd,
                 priceVersion: snapshot.price.version,
                 toolCallIdHashes: snapshot.toolCallIdHashes,
                 endedAt,
-              });
-              const modelCallIndex = experienceUsageCalls.get(callId);
+              };
+              taskModelUsage.finish(taskUsageCallKey(callId), usage, context);
               if (modelCallIndex !== undefined) {
-                recordContextRequestUsage(params.runId, params.attemptIndex ?? 0, modelCallIndex,
-                  taskUsageCallKey(callId), { terminal: snapshot.terminal, usage: snapshot.usage,
-                    costUsd: snapshot.costUsd, priceVersion: snapshot.price.version,
-                    toolCallIdHashes: snapshot.toolCallIdHashes, endedAt });
-                experienceUsageCalls.delete(callId);
+                recordContextRequestUsage(
+                  params.runId,
+                  params.attemptIndex ?? 0,
+                  modelCallIndex,
+                  taskUsageCallKey(callId),
+                  usage,
+                );
+                contextUsageCalls.delete(callId);
               }
             } catch (error) {
               log.warn(`task model usage settlement unavailable: ${String(error)}`);

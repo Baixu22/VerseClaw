@@ -213,6 +213,49 @@
     "viewBlockers": "查看阻塞"
   },
   "trace": {
+    "context": {
+      "title": "上下文决策",
+      "relatedTask": "关联任务",
+      "revision": "任务版本 {{revision}}",
+      "history": "历史修订",
+      "current": "当前修订",
+      "budget": "已投影 {{applied}} / {{limit}} 字符",
+      "wireObserved": "已观察到传输",
+      "wireUnknown": "传输状态未知",
+      "edit": "工作视图版本 {{revision}}",
+      "omitted": "另有 {{count}} 个来源",
+      "identity": "请求与来源引用",
+      "request": "请求",
+      "projection": "投影摘要",
+      "wire": "传输摘要",
+      "unrecorded": "未记录上下文观察",
+      "backend": "实际后端",
+      "compactionOwner": "整理负责人",
+      "backends": {
+        "host-editable": "主机可编辑",
+        "native-compaction": "原生整理",
+        "opaque": "不透明",
+        "unknown": "未知"
+      },
+      "owners": {
+        "host": "主机",
+        "context-engine": "上下文引擎",
+        "native-backend": "原生后端",
+        "unknown": "未知"
+      },
+      "reasons": {
+        "collected": "已收集",
+        "applied": "已进入投影",
+        "duplicate": "重复",
+        "empty": "空内容",
+        "budget-truncate": "预算截断",
+        "budget-drop": "预算排除",
+        "flag-off": "已关闭",
+        "kill-switch": "开关中止",
+        "stale-history": "历史已过期",
+        "skip-channel": "跳过通道"
+      }
+    },
     "open": "任务追溯报告",
     "loading": "正在读取任务报告…",
     "unavailable": "任务报告暂不可用，刷新后重试。",

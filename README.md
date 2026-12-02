@@ -8,6 +8,8 @@ Provider spend limits can be enabled explicitly with `runtime.providerBudget` fo
 
 # Verse Claw
 
+Task reports include context decisions per recorded model call: source selection, working-view revisions, character budgets, actual usage and request digests. Missing transport observations remain unknown. See [Context and memory](docs/modules/context-and-memory.md).
+
 Shared material is checked against its source owner before each request. Claims retain applicability and conflict or supersession references; withdrawn or disputed content is replaced by its state and source reference.
 
 Chat renders exact conversation IDs as title references. Open a reference to visit its conversation and return to the source draft. Drag a sidebar conversation into the composer to reference it. Sent references show a truncated, clickable @title. Archived conversations show read-only history and an unarchive action; deleted references show “Conversation not found”. Sending a reference supplies permitted recent messages to the current model and displays the actual read count and truncation state.

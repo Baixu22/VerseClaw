@@ -27,6 +27,7 @@ import type {
   ProjectPlanSnapshot,
 } from "./types.js";
 import { taskSimilarity } from "./recognition.js";
+import { normalizeTaskContextObservation, type TaskContextObservation } from './context-observation.js';
 import { nextReadyPlanChild, TASK_DELEGATION_DISPATCH_TOOLS } from './types.js';
 import { retainTaskArtifact, readRetainedTaskArtifact, type TaskArtifactReference, type TaskArtifactRetentionReceipt } from './artifact-retention.js';
 import type { TaskMaterialObservation, TaskModelCall, TaskModelUsage, TaskTraceEvent, TaskTraceSnapshot } from './trace.js';
@@ -868,7 +869,7 @@ export class TaskSystemStore {
       const familyEvents = [events, ...descendants.map(child => readEvents(child.contract.taskNodeId))].flat();
       return { task, ancestors, descendants, events, evidence: this.getTaskEvidence(taskNodeId), retention: this.retentionReceipts(taskNodeId),
         operationIds: (this.db.prepare('SELECT id FROM task_operations WHERE task_id=?').all(taskNodeId) as Array<{ id: string }>).map(row => row.id),
-        usageEvents: familyEvents.filter(event => ['model_call_started', 'model_usage', 'model_usage_conflict'].includes(event.kind)),
+        usageEvents: familyEvents.filter(event => ['model_call_started', 'model_usage', 'model_usage_conflict', 'model_context_observed'].includes(event.kind)),
         runEvents: familyEvents.filter(event => ['run_started', 'run_finished'].includes(event.kind)) };
     });
   }
@@ -2327,6 +2328,22 @@ export class TaskSystemStore {
         this.event(credential.taskNodeId, 'model_call_started', call); return call;
       });
       return call;
+    });
+  }
+  recordModelContext(credential: TaskCredential, callId: string, input: TaskContextObservation): void {
+    this.transaction(() => {
+      const call = this.read<TaskModelCall>('SELECT result AS json FROM task_requests WHERE id=?', `model-call:${callId}`);
+      if (!call || JSON.stringify(call.credential) !== JSON.stringify(credentialIdentity(credential))) throw new Error('TASK_MODEL_CALL_REQUIRED');
+      const context = normalizeTaskContextObservation(input, call);
+      const projection = { ...context, wireDigests: [] };
+      const prior = this.read<TaskContextObservation>('SELECT result AS json FROM task_requests WHERE id=?', `model-context:${callId}:projection`);
+      if (prior && JSON.stringify(prior) !== JSON.stringify(projection)) throw new Error('TASK_CONTEXT_PROJECTION_CONFLICT');
+      this.request(`model-context:${callId}:projection`, projection, () => {
+        this.event(credential.taskNodeId, 'model_context_observed', projection); return projection;
+      });
+      if (context.wireDigests.length) this.request(`model-context:${callId}:wire`, context, () => {
+        this.event(credential.taskNodeId, 'model_context_observed', context); return context;
+      });
     });
   }
   recordModelUsage(credential: TaskCredential, callId: string, usage: TaskModelUsage): boolean {

@@ -5,6 +5,7 @@ import type { ContextCandidateLineage, ContextCandidateProjection } from "./cont
 import type { TurnInjectionAccounting } from "./turn-injection-budget.js";
 import type { ContextWorkingViewBinding } from "./context-working-view-projection.js";
 import type { TaskModelUsage } from "../../../shared/task-system/trace.js";
+import type { TaskContextObservation } from "../../../shared/task-system/context-observation.js";
 
 export type ContextWorkingViewWire = {
   operationId: string;
@@ -59,6 +60,7 @@ export function buildPromptBudgetCoverage(
 }
 
 export type ContextFinalSnapshotInput = {
+  backend?: TaskContextObservation['backend'];
   turnId: string;
   sessionKey?: string;
   runId?: string;
@@ -75,6 +77,7 @@ export type ContextFinalSnapshotInput = {
 };
 
 export type ContextFinalSnapshot = {
+  backend?: TaskContextObservation['backend'];
   /** Whole-request usage, separate from estimated optional-catalog cost. */
   requestUsage?: { callId: string; receipt: TaskModelUsage };
   workingView?: ContextWorkingViewBinding;
@@ -155,6 +158,7 @@ function createSnapshot(input: ContextFinalSnapshotInput): ContextFinalSnapshot 
   });
   return {
     schema: CONTEXT_FINAL_SNAPSHOT_SCHEMA,
+    ...(input.backend ? { backend: structuredClone(input.backend) } : {}),
     ...(input.projection.messageReplacement?.workingView
       ? { workingView: structuredClone(input.projection.messageReplacement.workingView) }
       : {}),
@@ -203,6 +207,7 @@ export function recordContextFinalSnapshot(input: ContextFinalSnapshotInput): Co
       existing.providerRequestDigest !== snapshot.providerRequestDigest ||
       existing.contextCompositionDigest !== snapshot.contextCompositionDigest ||
       existing.budgetDigest !== snapshot.budgetDigest
+      || digest(existing.backend ?? null) !== digest(snapshot.backend ?? null)
     ) {
       throw new Error(
         `context final snapshot conflict for ${snapshot.runId} attempt=${snapshot.attemptIndex} modelCall=${snapshot.modelCallIndex}`,
@@ -256,6 +261,27 @@ export function recordContextRequestUsage(runId: string, attemptIndex: number, m
   if (snapshot.requestUsage && digest(snapshot.requestUsage) !== digest(value))
     throw new Error("CONTEXT_USAGE_CONFLICT");
   snapshot.requestUsage = value;
+}
+
+/** Bounded identifiers and counts only; the Task call owner supplies the durable identity. */
+export function projectTaskContextObservation(snapshot: ContextFinalSnapshot, callId: string): TaskContextObservation | undefined {
+  if (!snapshot.sessionKey) return undefined;
+  const view = snapshot.workingView;
+  return { schema: 1, callId, requestId: snapshot.snapshotId, runId: snapshot.runId, sessionKey: snapshot.sessionKey,
+    attemptIndex: snapshot.attemptIndex, modelCallIndex: snapshot.modelCallIndex,
+    projectionDigest: snapshot.providerRequestDigest, budgetDigest: snapshot.budgetDigest,
+    wireDigests: [...new Set((snapshot.workingViewWire ?? []).map(wire => wire.wireDigest))].slice(0, 8),
+    backend: snapshot.backend ?? null,
+    budget: { unit: 'characters', limit: snapshot.budget.total, requested: snapshot.budget.charsRequested,
+      applied: snapshot.budget.charsApplied, remaining: snapshot.budget.remaining },
+    workingView: view ? { operationId: view.operationId, revision: view.revision, digest: view.digest,
+      taskNodeId: view.identity.credential.taskNodeId, taskRevision: view.identity.taskRevision,
+      generation: view.identity.credential.generation, epoch: view.identity.credential.epoch,
+      pins: view.pins.slice(0, 32).map(pin => ({ itemId: pin.itemId, revision: pin.revision, digest: pin.digest })),
+      omittedPins: Math.max(0, view.pins.length - 32) } : null,
+    sources: snapshot.lineage.slice(0, 32).map(source => ({ sourceId: source.sourceId, reason: source.reason,
+      requestedChars: source.charsRequested, appliedChars: source.charsApplied })),
+    omittedSources: Math.max(0, snapshot.lineage.length - 32) };
 }
 
 export function recordContextWorkingViewWire(

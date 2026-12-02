@@ -222,6 +222,9 @@ test("V1: query actual execution and retain acceptance after deleting its source
         runId: accepted.runs[0].runId,
         scope: { workspaceId: project.workspaceId, sessionKey: project.sessionKey },
       });
+      expect(record.context).toMatchObject({ schema: 1, callId: record.call.callId,
+        runId: record.call.runId, sessionKey: project.sessionKey, attemptIndex: record.call.attemptIndex ?? 0 });
+      expect(record.context?.budget.unit).toBe('characters');
     }
     expect(new Set(accepted.costs.records.map((record) => record.call.callId)).size).toBe(
       modelRequests.length,
@@ -244,6 +247,11 @@ test("V1: query actual execution and retain acceptance after deleting its source
       await panel.locator("summary").first().press("Enter");
       await expect(panel.getByTestId("task-trace-status")).toHaveText(labels.trace.states.current);
       await expect(panel.getByTestId("task-trace-cost")).toContainText(labels.trace.unknown);
+      const contextDetails = panel.getByTestId('task-trace-context');
+      await contextDetails.locator('summary').first().focus();
+      await contextDetails.locator('summary').first().press('Enter');
+      await expect(contextDetails.getByTestId('task-trace-context-call')).toHaveCount(modelRequests.length);
+      await expect(contextDetails).toContainText(labels.trace.context.wireUnknown);
       for (const width of [1280, 960]) {
         const viewport = await pinWindowContentSize(app, { width, height: 900 });
         const browserWindow = await app.browserWindow(page);
