@@ -427,6 +427,8 @@
     "sections": {
       "answer": "Answer",
       "sources": "Sources used",
+      "conflicts": "Conflicting evidence",
+      "rejections": "Sources not used",
       "unknowns": "Unknowns / missing sources",
       "nextAction": "Suggested next action",
       "retrieval": "Retrieval inspector"

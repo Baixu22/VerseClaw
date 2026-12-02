@@ -1191,7 +1191,7 @@ test.describe('Knowledge Hub MVP', () => {
     await expect(page.getByTestId('knowledge-active-source-set')).toContainText(set.title);
     await page.getByTestId('knowledge-librarian-question').fill('Which signature?');
     await page.getByTestId('knowledge-librarian-ask').click();
-    await expect(page.getByTestId('knowledge-librarian-answer-section')).toContainText('Use the signed build.');
+    await expect(page.getByTestId('knowledge-librarian-answer-section').last()).toContainText('Use the signed build.');
     const calls = await electronApp.evaluate(() => (globalThis as unknown as { __verseClawE2eHostCalls: Array<{ module: string; action: string; payload?: unknown }> }).__verseClawE2eHostCalls);
     expect(calls.find(call => call.action === 'answerFromSourceSet')?.payload).toMatchObject({ sourceSetId: set.id });
     expect(calls.find(call => call.action === 'createDraft')?.payload).toMatchObject({ body: 'Specify the release signature.', sourceRefs: [{ sourceRef }] });
@@ -1326,6 +1326,7 @@ test.describe('Knowledge Hub MVP', () => {
 
     await electronApp.evaluate((_, id) => (globalThis as unknown as { withdrawScopePage: (id: string) => void }).withdrawScopePage(id), current.id);
     await open.click();
+    await chooseScope('page');
     await expectScope('page');
     await ask(pageCase.query);
     await expect(page.getByTestId('knowledge-librarian-error')).toContainText('Reopen it or choose another reading scope');

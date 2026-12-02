@@ -368,6 +368,8 @@
     "sections": {
       "answer": "回答",
       "sources": "使用したソース",
+      "conflicts": "情報源の矛盾",
+      "rejections": "使用されなかったソース",
       "unknowns": "不明点 / 不足ソース",
       "nextAction": "推奨される次のアクション",
       "retrieval": "検索インスペクター"

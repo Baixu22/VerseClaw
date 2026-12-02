@@ -368,6 +368,8 @@
     "sections": {
       "answer": "回答",
       "sources": "使用的来源",
+      "conflicts": "来源冲突",
+      "rejections": "未采用的来源",
       "unknowns": "未知 / 缺失来源",
       "nextAction": "建议下一步",
       "retrieval": "检索检查器"

@@ -82,6 +82,7 @@ export function startKnowledgeQuestion({
         suggestions: result.suggestedNextActions, nextActions: result.suggestedNextActions,
         groundingStatus: result.groundingStatus, answerMode: result.answerMode ?? mode,
         claims: result.claims, factTable: result.factTable,
+        rejections: result.rejections, conflictSet: result.conflictSet,
         retrieval: { query: question, corpus: result.retrievalDiagnostics.corpus, roleTag: 'knowledge-librarian',
           resultCount: result.retrievalDiagnostics.resultCount, selectedSources: sources },
       };

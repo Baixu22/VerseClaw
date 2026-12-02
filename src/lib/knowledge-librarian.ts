@@ -45,6 +45,8 @@ export type KnowledgeLibrarianGroundedAnswer = {
   confidence?: number;
   answerMode?: KnowledgeAnswerMode;
   claims?: AnswerClaimV1[];
+  rejections?: NonNullable<KnowledgeAnswerFromSourceSetResult['rejections']>;
+  conflictSet?: NonNullable<KnowledgeAnswerFromSourceSetResult['conflictSet']>;
   groundingStatus: KnowledgeLibrarianGroundingStatus;
   retrieval: KnowledgeLibrarianRetrievalInspector;
 };
@@ -144,6 +146,9 @@ export function groundedAnswerMarkdown(answer: KnowledgeLibrarianGroundedAnswer)
     : '- No source matched this answer.';
   const unknownLines = answer.unknowns.map((entry) => `- ${entry}`).join('\n');
   const actionLines = answer.nextActions.map((entry) => `- ${entry}`).join('\n');
+  const conflictLines = (answer.conflictSet ?? []).map((conflict) =>
+    `- ${conflict.description}${conflict.stances?.length ? ` ${conflict.stances.join(' / ')}` : ''}`);
+  const rejectionLines = (answer.rejections ?? []).map((rejection) => `- ${rejection.refId}: ${rejection.visibleReason}`);
   return [
     `# Librarian answer: ${answer.question}`,
     '',
@@ -154,6 +159,8 @@ export function groundedAnswerMarkdown(answer: KnowledgeLibrarianGroundedAnswer)
     '## Sources used',
     '',
     sourceLines,
+    ...(conflictLines.length ? ['', '## Conflicting evidence', '', ...conflictLines] : []),
+    ...(rejectionLines.length ? ['', '## Sources not used', '', ...rejectionLines] : []),
     '',
     '## Unknowns / missing sources',
     '',
@@ -183,6 +190,8 @@ export function createDraftPayloadFromGroundedAnswer(answer: KnowledgeLibrarianG
       driven_by: 'agent', actor: 'knowledge-librarian',
       groundingStatus: answer.groundingStatus,
       retrieval: answer.retrieval,
+      ...(answer.conflictSet ? { conflictSet: answer.conflictSet } : {}),
+      ...(answer.rejections ? { sourceRejections: answer.rejections.map(({ refId, visibleReason }) => ({ refId, visibleReason })) } : {}),
     },
   };
 }

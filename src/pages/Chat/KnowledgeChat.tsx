@@ -501,6 +501,8 @@ function KnowledgeChatThread({ context, workspaceId, checkpointKey, picker, embe
                   sectionLabels={{
                     answer: t('librarian.sections.answer'),
                     sources: t('librarian.sections.sources'),
+                    conflicts: t('librarian.sections.conflicts'),
+                    rejections: t('librarian.sections.rejections'),
                     unknowns: t('librarian.sections.unknowns'),
                     nextAction: t('librarian.sections.nextAction'),
                     retrieval: t(embedded ? 'librarian.bot.details' : 'librarian.sections.retrieval'),
