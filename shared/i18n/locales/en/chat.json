@@ -1864,6 +1864,7 @@
     "resumeDisabled": "This session can no longer be resumed here.",
     "startingTooltip": "Starting… Click to cancel the pending send or pause the current run.",
     "queueTooltip": "Queue — send after the current run finishes",
+    "guideTooltip": "Guide — send immediately to steer the current run",
     "gatewayConnected": "connected",
     "gatewayStatus": "gateway {{state}} | port: {{port}} {{pid}}",
     "contextStatusTitle": "Context and token status",

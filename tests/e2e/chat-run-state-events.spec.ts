@@ -391,6 +391,9 @@ test.describe('Verse Claw chat run state events', () => {
               },
             },
           },
+          [stableStringify(['sessions', 'patchRuntimeModel', null])]: {
+            success: true,
+          },
           [stableStringify(['chat', 'sendWithMedia', null])]: {
             success: true,
             result: { runId: 'run-e2e' },
@@ -433,7 +436,26 @@ test.describe('Verse Claw chat run state events', () => {
       await expect(sendButton).toHaveAttribute('aria-label', /Stop|停止/);
 
       const input = page.getByTestId('chat-composer-input');
+      // 1. Default running-send mode is 'guide': sends immediately without entering pending queue.
+      await input.fill('Guide the active run right now');
+      await expect(sendButton).toHaveAttribute('data-running-send-mode', 'guide');
+      await sendButton.click();
+      await expect(page.getByTestId('chat-pending-queue')).toHaveCount(0);
+      await expect(page.getByText('Guide the active run right now')).toBeVisible();
+      await expect(sendButton).toHaveAttribute('aria-label', /Stop|停止/);
+
+      // 2. User switches Settings -> Send while running -> Queue.
+      await page.evaluate(() => { window.location.hash = '#/settings/general'; });
+      const guideOption = page.getByTestId('settings-chat-running-send-guide');
+      const queueOption = page.getByTestId('settings-chat-running-send-queue');
+      await expect(guideOption).toHaveAttribute('aria-pressed', 'true');
+      await queueOption.click();
+      await expect(queueOption).toHaveAttribute('aria-pressed', 'true');
+      await page.evaluate(() => { window.location.hash = '#/'; });
+      await expect(page.getByTestId('chat-composer-input')).toBeVisible();
+
       await input.fill('Follow up after the active run');
+      await expect(sendButton).toHaveAttribute('data-running-send-mode', 'queue');
       await sendButton.click();
       const pendingQueue = page.getByTestId('chat-pending-queue');
       await expect(pendingQueue).toContainText('Follow up after the active run');
@@ -908,6 +930,18 @@ test.describe('Verse Claw chat run state events', () => {
       });
 
       const page = await getStableWindow(app);
+      await page.evaluate(async () => {
+        const raw = localStorage.getItem('verse-claw-settings');
+        const parsed = raw ? JSON.parse(raw) : { state: {}, version: 0 };
+        parsed.state = { ...(parsed.state ?? {}), chatRunningSendMode: 'queue' };
+        localStorage.setItem('verse-claw-settings', JSON.stringify(parsed));
+        await window.verseClaw?.hostInvoke?.({
+          id: 'e2e-set-running-send-mode',
+          module: 'settings',
+          action: 'set',
+          payload: { key: 'chatRunningSendMode', value: 'queue' },
+        });
+      });
       await page.reload();
       const send = page.getByTestId('chat-composer-send');
       await expect(send).toHaveAttribute('aria-label', /Stop/);

@@ -4,6 +4,7 @@ import { syncLaunchAtStartupSettingFromStore } from '../main/launch-at-startup';
 import { createMenu } from '../main/menu';
 import { applyProxySettings } from '../main/proxy';
 import { syncProxyConfigToOpenClaw } from '../utils/openclaw-proxy';
+import { normalizeChatRunningSendMode, syncRunningSendModeToOpenClaw } from '../utils/openclaw-running-send';
 import {
   type AppSettings,
   getAllSettings,
@@ -86,6 +87,10 @@ function patchTouchesRoleMemory(patch: Partial<AppSettings>): boolean {
   return Object.prototype.hasOwnProperty.call(patch, 'roleMemoryEnabled');
 }
 
+function patchTouchesRunningSendMode(patch: Partial<AppSettings>): boolean {
+  return Object.prototype.hasOwnProperty.call(patch, 'chatRunningSendMode');
+}
+
 async function handleProxySettingsChange(gatewayManager: GatewayManager): Promise<void> {
   const settings = await getAllSettings();
   await syncProxyConfigToOpenClaw(settings, { preserveExistingWhenDisabled: false });
@@ -120,6 +125,10 @@ async function runSettingsSideEffects(
   if (patchTouchesLanguage(patch)) {
     await createMenu(typeof patch.language === 'string' ? patch.language : undefined);
   }
+  if (patchTouchesRunningSendMode(patch)) {
+    const settings = await getAllSettings();
+    await syncRunningSendModeToOpenClaw(settings);
+  }
 }
 
 export function createSettingsApi(gatewayManager: GatewayManager): CompleteHostServiceRegistry['settings'] {
@@ -132,12 +141,18 @@ export function createSettingsApi(gatewayManager: GatewayManager): CompleteHostS
     set: async (payload) => {
       const body = payload as SetPayload | undefined;
       const key = await requireSettingKey(body);
-      await setSetting(key as never, body?.value as never);
-      await runSettingsSideEffects(gatewayManager, { [key]: body?.value } as Partial<AppSettings>);
+      const normalizedValue = key === 'chatRunningSendMode'
+        ? normalizeChatRunningSendMode(body?.value)
+        : body?.value;
+      await setSetting(key as never, normalizedValue as never);
+      await runSettingsSideEffects(gatewayManager, { [key]: normalizedValue } as Partial<AppSettings>);
       return { success: true };
     },
     setMany: async (payload) => {
       const patch = await requireSettingsPatch(payload);
+      if (patchTouchesRunningSendMode(patch)) {
+        patch.chatRunningSendMode = normalizeChatRunningSendMode(patch.chatRunningSendMode);
+      }
       const entries = Object.entries(patch) as Array<[keyof AppSettings, AppSettings[keyof AppSettings]]>;
       for (const [key, value] of entries) {
         await setSetting(key, value as never);
@@ -150,6 +165,7 @@ export function createSettingsApi(gatewayManager: GatewayManager): CompleteHostS
       const settings = await getAllSettings();
       await setTelemetryEnabled(settings.telemetryEnabled === true);
       await handleProxySettingsChange(gatewayManager);
+      await syncRunningSendModeToOpenClaw(settings);
       await syncLaunchAtStartupSettingFromStore();
       await createMenu(settings.language);
       return { success: true, settings };

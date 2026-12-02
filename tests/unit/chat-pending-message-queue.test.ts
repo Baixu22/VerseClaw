@@ -349,4 +349,43 @@ describe('chat pending message queue', () => {
     const payload = JSON.parse(hostApiFetchMock.mock.calls[0][1].body);
     expect(payload.message).toBe('switch direction now');
   });
+
+  it('sends guide messages immediately during an active run while preserving live streaming state', async () => {
+    const { useChatStore } = await import('@/stores/chat');
+    hostApiFetchMock.mockResolvedValue({
+      success: true,
+      result: { runId: 'run-1', steered: true, queued: true, mode: 'guide' },
+    });
+    useChatStore.setState({
+      messages: [{ id: 'u-1', role: 'user', content: 'initial request', timestamp: 100 }],
+      sending: true,
+      activeRunId: 'run-1',
+      streamingText: 'Streaming partial answer…',
+      streamingMessage: { role: 'assistant', content: 'Streaming partial answer…' },
+      streamingTools: [{ id: 'tool-1', name: 'bash', status: 'running', updatedAt: Date.now() }],
+      currentSessionKey: 'agent:main:main',
+      currentAgentId: 'main',
+      pendingMessages: [],
+    });
+
+    await useChatStore.getState().sendMessage('please also check edge cases', {
+      targetAgentId: 'main',
+      inputMode: 'guide',
+    });
+
+    const state = useChatStore.getState();
+    expect(state.pendingMessages).toHaveLength(0);
+    expect(state.messages.map((m) => m.content)).toEqual([
+      'initial request',
+      'please also check edge cases',
+    ]);
+    expect(state.sending).toBe(true);
+    expect(state.activeRunId).toBe('run-1');
+    expect(state.streamingText).toBe('Streaming partial answer…');
+    expect(state.streamingTools).toHaveLength(1);
+    expect(hostApiFetchMock).toHaveBeenCalledTimes(1);
+    const payload = JSON.parse(hostApiFetchMock.mock.calls[0][1].body);
+    expect(payload.inputMode).toBe('guide');
+    expect(payload.message).toBe('please also check edge cases');
+  });
 });

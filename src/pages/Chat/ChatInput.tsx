@@ -241,15 +241,13 @@ const RUN_START_AFFORDANCE_MS = 620;
 
 type DeliveryShortcut = 'enter' | 'mod-shift-enter';
 
-function formatDeliveryShortcut(shortcut: DeliveryShortcut, isMac: boolean): string {
-  const mod = isMac ? '⌘' : 'Ctrl';
-  if (shortcut === 'enter') return 'Enter';
-  return `${mod} ⇧ ↵`;
+function formatDeliveryShortcut(_shortcut: DeliveryShortcut, _isMac: boolean): string {
+  return 'Enter';
 }
 
 function getComposerSendStateMeta(
   state: ComposerSendState,
-  options: { queueable: boolean; resumable: boolean },
+  options: { queueable: boolean; resumable: boolean; runningSendMode: 'guide' | 'queue' },
 ): ComposerSendStateMeta {
   switch (state) {
     case 'ready':
@@ -278,14 +276,18 @@ function getComposerSendStateMeta(
       };
     case 'running-with-draft':
       // Stop has its own button in this state, so the primary stays a send
-      // affordance and is only disabled while the draft cannot go out yet
-      // (attachments still uploading or failed).
+      // affordance reflecting the user's configured running-send mode (`guide`
+      // default vs `queue`).
       return {
         icon: ArrowUp,
         iconClassName: 'h-5 w-5',
         disabled: !options.queueable,
-        labelKey: 'composer.intervention.queue',
-        tooltipKey: 'composer.queueTooltip',
+        labelKey: options.runningSendMode === 'queue'
+          ? 'composer.intervention.queue'
+          : 'composer.intervention.guide',
+        tooltipKey: options.runningSendMode === 'queue'
+          ? 'composer.queueTooltip'
+          : 'composer.guideTooltip',
       };
     case 'paused':
       return options.resumable
@@ -1005,7 +1007,7 @@ function readFileAsBase64(file: globalThis.File): Promise<string> {
 
 export function ChatInput({
   onSend,
-  onInterruptSend,
+  onInterruptSend: _onInterruptSend,
   onKnowledgeMention,
   disabled = false,
   sending = false,
@@ -1125,6 +1127,8 @@ export function ChatInput({
   const agents = useAgentsStore((s) => s.agents);
   const lastChatModelRef = useSettingsStore((s) => s.lastChatModelRef);
   const chatContextDisplayEnabled = useSettingsStore((s) => s.chatContextDisplayEnabled);
+  const rawRunningSendMode = useSettingsStore((s) => s.chatRunningSendMode);
+  const chatRunningSendMode: 'guide' | 'queue' = rawRunningSendMode === 'queue' ? 'queue' : 'guide';
   const rememberChatModel = useSettingsStore((s) => s.rememberChatModel);
   const defaultModelRef = useAgentsStore((s) => s.defaultModelRef);
   const providerAccounts = useProviderStore((s) => s.accounts);
@@ -2425,6 +2429,7 @@ export function ChatInput({
   const sendButtonMeta = getComposerSendStateMeta(composerSendState, {
     queueable: canSendDuringRun,
     resumable: !paused || Boolean(onResumeSession),
+    runningSendMode: chatRunningSendMode,
   });
   const SendButtonIcon = sendButtonMeta.icon ?? ArrowUp;
   const isMacPlatform = window.electron?.platform === 'darwin';
@@ -2607,13 +2612,14 @@ export function ChatInput({
   }, [activeTaskNodeId, captureHeroComposerPosition, onSend, effectiveModelRef, recordKnowledgeReferences, routeKnowledgeForMessage, updateInput]);
 
   /**
-   * Sends the draft while a run is active using the two-intent model:
-   * - Default (`queue`): non-disruptive follow-up (gateway `queue` in /loop
+   * Sends the draft while a run is active using the user's explicit
+   * `chatRunningSendMode` setting rather than gesture-based shortcut splitting:
+   * - `'guide'` (default): send immediately as dialogue and steer the active run
+   *   (`inputMode: 'guide'`) across both ordinary Chat and `/loop` sessions.
+   * - `'queue'`: hold as a non-disruptive follow-up (gateway `queue` in `/loop`
    *   sessions; local pending queue in ordinary Chat).
-   * - Explicit (`interrupt`): stop active run and send immediately (gateway
-   *   `interrupt` in /loop; abort + send via `onInterruptSend` in ordinary Chat).
    */
-  const handleRunningSend = useCallback(async (mode: 'queue' | 'interrupt' = 'queue') => {
+  const handleRunningSend = useCallback(async () => {
     if (tryKnowledgeMention()) return;
     if (!sending) return;
     const readyAttachments = attachments.filter(a => a.status === 'ready');
@@ -2622,51 +2628,10 @@ export function ChatInput({
     if ((!textToSend && readyAttachments.length === 0) || !allReady || hasFailedAttachments || capabilityExecuting) return;
 
     const sendKnowledgeScope: WorkspaceKnowledgeScope = knowledgeScope === 'none' && knowledgeReferencesToSend.length > 0 ? 'wiki' : knowledgeScope;
+    const inputMode: LongTaskInputMode | undefined = chatRunningSendMode === 'guide'
+      ? 'guide'
+      : (longTaskModesAvailable ? 'queue' : undefined);
 
-    if (mode === 'interrupt' && !longTaskModesAvailable) {
-      const safeAttachments = readyAttachments.length > 0 ? readyAttachments : undefined;
-      if (onInterruptSend) {
-        if (sendDispatchRef.current) return;
-        sendDispatchRef.current = true;
-        try {
-          const sent = await onInterruptSend(textToSend, {
-            attachments: safeAttachments,
-            targetAgentId,
-            knowledgeScope: sendKnowledgeScope,
-            knowledgeMode,
-            knowledgeReferences: knowledgeReferencesToSend.length > 0 ? knowledgeReferencesToSend : undefined,
-            activeTaskNodeId,
-            ...(effectiveModelRef && !targetAgentId ? { modelRefOverride: effectiveModelRef, persistModelSelection: true } : {}),
-          });
-          if (sent) {
-            captureHeroComposerPosition();
-            updateInput('');
-            setAttachments([]);
-            setSelectedKnowledgeRefs([]);
-            setSuggestedKnowledgeRefs([]);
-            if (textareaRef.current) textareaRef.current.style.height = 'auto';
-            recordKnowledgeReferences(knowledgeReferencesToSend);
-            setTargetAgentId(null);
-            setKnowledgePickerOpen(false);
-          }
-        } finally {
-          sendDispatchRef.current = false;
-        }
-        return;
-      }
-      await onPauseSession?.();
-      await completeSend(
-        textToSend,
-        safeAttachments,
-        targetAgentId,
-        sendKnowledgeScope,
-        knowledgeMode,
-        knowledgeReferencesToSend,
-      );
-      return;
-    }
-
-    const inputMode: LongTaskInputMode | undefined = longTaskModesAvailable ? mode : undefined;
     await completeSend(
       textToSend,
       readyAttachments.length > 0 ? readyAttachments : undefined,
@@ -2677,27 +2642,21 @@ export function ChatInput({
       inputMode,
     );
   }, [
-    activeTaskNodeId,
     allReady,
     attachments,
     capabilityExecuting,
-    captureHeroComposerPosition,
+    chatRunningSendMode,
     completeSend,
-    effectiveModelRef,
     tryKnowledgeMention,
     hasFailedAttachments,
     input,
     knowledgeMode,
     knowledgeScope,
     longTaskModesAvailable,
-    onInterruptSend,
-    onPauseSession,
-    recordKnowledgeReferences,
     selectedKnowledgeRefs,
     sending,
     t,
     targetAgentId,
-    updateInput,
   ]);
 
   const executeSlashCommand = useCallback(async (command: SlashCommand, args: string) => {
@@ -3282,9 +3241,8 @@ export function ChatInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
-      // While a run is active, Mod+Shift+Enter interrupts and sends immediately;
-      // Enter (or Mod+Enter) queues a non-disruptive follow-up. Shift+Enter
-      // stays a newline so drafting multi-line follow-ups never aborts a run.
+      // While a run is active, Enter and Mod+Enter follow the user's configured
+      // running-send mode (`guide` or `queue`); Shift+Enter stays a newline.
       if (sending && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
         const nativeEvent = e.nativeEvent as KeyboardEvent;
         if (isComposingRef.current || nativeEvent.isComposing || nativeEvent.keyCode === 229) {
@@ -3292,7 +3250,7 @@ export function ChatInput({
         }
         e.preventDefault();
         if (!canSendDuringRun) return;
-        void handleRunningSend(e.shiftKey ? 'interrupt' : 'queue');
+        void handleRunningSend();
         return;
       }
 
@@ -4426,6 +4384,7 @@ export function ChatInput({
                 disabled={sendButtonMeta.disabled}
                 data-testid="chat-composer-send"
                 data-send-state={composerSendState}
+                data-running-send-mode={composerSendState === 'running-with-draft' ? chatRunningSendMode : undefined}
                 className="composer-send-button"
                 aria-label={t(sendButtonMeta.labelKey)}
               >
@@ -4436,13 +4395,7 @@ export function ChatInput({
               <TooltipContent side="top" collisionPadding={8}>
                 {t(sendButtonMeta.tooltipKey)}
                 {composerSendState === 'running-with-draft' && (
-                  <>
-                    <span className="ml-1.5 opacity-60">{formatDeliveryShortcut('enter', isMacPlatform)}</span>
-                    <span className="block text-muted-foreground">
-                      {t('composer.intervention.interrupt')}
-                      <span className="ml-1.5 opacity-75">{formatDeliveryShortcut('mod-shift-enter', isMacPlatform)}</span>
-                    </span>
-                  </>
+                  <span className="ml-1.5 opacity-60">{formatDeliveryShortcut('enter', isMacPlatform)}</span>
                 )}
               </TooltipContent>
             </Tooltip>

@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { changeLanguageWithResources } from '@/i18n';
 import { hostApi } from '@/lib/host-api';
+import type { ChatRunningSendMode } from '@shared/host-api/contract';
 import { OPENCLAW_GATEWAY_PORT } from '@shared/gateway-endpoint';
 import { resolveSupportedLanguage } from '@shared/language';
 import type { WorkProviderConfig, WorkProviderId } from '@shared/types/work-provider';
@@ -16,6 +17,7 @@ import {
 
 type Theme = 'light' | 'dark' | 'system';
 export type UiDepthMode = 'basic' | 'advanced';
+export type { ChatRunningSendMode };
 export type SessionActivityAutoExpand = 'active' | 'attention' | 'never';
 export type SessionActivityRetentionMinutes = 0 | 5 | 15;
 
@@ -59,6 +61,7 @@ interface SettingsState {
   runActivityKeepExpandedOnComplete: boolean;
   uiDepthMode: UiDepthMode;
   chatContextDisplayEnabled: boolean;
+  chatRunningSendMode: ChatRunningSendMode;
   lastChatModelRef: string | null;
   workProviders: WorkProviderConfig;
   sessionActivityPanelEnabled: boolean;
@@ -99,6 +102,7 @@ interface SettingsState {
   setRunActivityKeepExpandedOnComplete: (value: boolean) => void;
   setUiDepthMode: (value: UiDepthMode) => void;
   setChatContextDisplayEnabled: (value: boolean) => void;
+  setChatRunningSendMode: (value: ChatRunningSendMode) => void;
   rememberChatModel: (modelRef: string) => void;
   setWorkProviderEnabled: (providerId: WorkProviderId, enabled: boolean) => void;
   setSessionActivityPanelEnabled: (value: boolean) => void;
@@ -137,6 +141,7 @@ const defaultSettings = {
   runActivityKeepExpandedOnComplete: false,
   uiDepthMode: 'basic' as UiDepthMode,
   chatContextDisplayEnabled: true,
+  chatRunningSendMode: 'guide' as ChatRunningSendMode,
   lastChatModelRef: null as string | null,
   workProviders: {} as WorkProviderConfig,
   sessionActivityPanelEnabled: true,
@@ -173,6 +178,9 @@ export const useSettingsStore = create<SettingsState>()(
             ...(resolvedLanguage ? { language: resolvedLanguage } : {}),
             ...(typeof settings.sidebarWidth === 'number'
               ? { sidebarWidth: clampSidebarWidth(settings.sidebarWidth) }
+              : {}),
+            ...(settings.chatRunningSendMode === 'queue' || settings.chatRunningSendMode === 'guide'
+              ? { chatRunningSendMode: settings.chatRunningSendMode }
               : {}),
           }));
           if (resolvedLanguage) {
@@ -247,6 +255,11 @@ export const useSettingsStore = create<SettingsState>()(
       setChatContextDisplayEnabled: (chatContextDisplayEnabled) => {
         set({ chatContextDisplayEnabled });
         void hostApi.settings.set('chatContextDisplayEnabled', chatContextDisplayEnabled).catch(() => { });
+      },
+      setChatRunningSendMode: (value) => {
+        const chatRunningSendMode: ChatRunningSendMode = value === 'queue' ? 'queue' : 'guide';
+        set({ chatRunningSendMode });
+        void hostApi.settings.set('chatRunningSendMode', chatRunningSendMode).catch(() => { });
       },
       rememberChatModel: (lastChatModelRef) => set({ lastChatModelRef }),
       setWorkProviderEnabled: (providerId, enabled) => {

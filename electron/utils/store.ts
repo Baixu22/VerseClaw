@@ -159,6 +159,7 @@ export interface AppSettings {
   workProviders: WorkProviderConfig;
   sessionActivityPanelEnabled: boolean;
   chatContextDisplayEnabled: boolean;
+  chatRunningSendMode: 'guide' | 'queue';
   sessionActivityAutoExpand: 'active' | 'attention' | 'never';
   sessionActivityShowGit: boolean;
   sessionActivityShowCommands: boolean;
@@ -236,6 +237,7 @@ function createDefaultSettings(): AppSettings {
     workProviders: {},
     sessionActivityPanelEnabled: true,
     chatContextDisplayEnabled: true,
+    chatRunningSendMode: 'guide',
     sessionActivityAutoExpand: 'active',
     sessionActivityShowGit: true,
     sessionActivityShowCommands: true,

@@ -40,6 +40,7 @@ import { cleanupDanglingWeChatPluginState, listConfiguredChannelsFromConfig, rea
 import { sanitizeOpenClawConfig, batchSyncConfigFields } from '../utils/openclaw-auth';
 import { buildProxyEnv, resolveProxySettings } from '../utils/proxy';
 import { syncProxyConfigToOpenClaw } from '../utils/openclaw-proxy';
+import { syncRunningSendModeToOpenClaw } from '../utils/openclaw-running-send';
 import { syncSkillsToRuntimeConfig } from '../utils/skill-config';
 import { logger } from '../utils/logger';
 import { applyDcsProdFlagsToGatewayEnv } from '../utils/dcs-prod-flags-env';
@@ -441,6 +442,14 @@ export async function syncGatewayConfigBeforeLaunch(
   await measureAsync(timingsMs, 'proxySyncMs', async () => {
     await syncProxyConfigToOpenClaw(appSettings, { preserveExistingWhenDisabled: true });
   });
+
+  try {
+    await measureAsync(timingsMs, 'runningSendModeSyncMs', async () => {
+      await syncRunningSendModeToOpenClaw(appSettings);
+    });
+  } catch (err) {
+    logger.warn('Failed to sync running send mode to openclaw.json:', err);
+  }
 
   try {
     await measureAsync(timingsMs, 'sanitizeMs', sanitizeOpenClawConfig);

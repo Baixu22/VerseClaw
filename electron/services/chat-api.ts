@@ -712,8 +712,22 @@ export function createChatApi({ gatewayManager, selectSessionTask }: {
           labelPrefix: 'Session server',
         });
         logger.info(`[chat:sendWithMedia] RPC result: ${JSON.stringify(result)}`);
-        const response = isRecord(result) && typeof result.runId === 'string'
-          ? { runId: result.runId }
+        const responseMode = isRecord(result) && typeof result.mode === 'string'
+          && (LONG_TASK_INPUT_MODES as readonly string[]).includes(result.mode)
+          ? (result.mode as (typeof LONG_TASK_INPUT_MODES)[number])
+          : undefined;
+        const response = isRecord(result) && (
+          typeof result.runId === 'string'
+          || typeof result.steered === 'boolean'
+          || typeof result.queued === 'boolean'
+          || responseMode !== undefined
+        )
+          ? {
+              ...(typeof result.runId === 'string' ? { runId: result.runId } : {}),
+              ...(typeof result.steered === 'boolean' ? { steered: result.steered } : {}),
+              ...(typeof result.queued === 'boolean' ? { queued: result.queued } : {}),
+              ...(responseMode ? { mode: responseMode } : {}),
+            }
           : undefined;
         const knowledgeDenials = isRecord(result) && Array.isArray(result.knowledgeDenials)
           ? result.knowledgeDenials

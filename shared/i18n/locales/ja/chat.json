@@ -1850,6 +1850,7 @@
     "resumeDisabled": "このセッションはここでは再開できません。",
     "startingTooltip": "起動中…クリックで送信をキャンセルするか、現在の実行を一時停止します。",
     "queueTooltip": "キュー：現在の実行が終わったら送信",
+    "guideTooltip": "ガイド：即時送信して現在の実行を誘導",
     "gatewayConnected": "接続済み",
     "gatewayStatus": "ゲートウェイ {{state}} | ポート: {{port}} {{pid}}",
     "contextMenu": {

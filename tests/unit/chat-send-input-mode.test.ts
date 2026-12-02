@@ -163,7 +163,44 @@ describe('chat.send inputMode gate', () => {
     } finally { load.mockImplementation(previous); }
   });
 
-  it('rejects explicit inputMode without an active /loop Task Ledger root', async () => {
+  it('admits explicit guide inputMode in ordinary Chat without a /loop Task Ledger root', async () => {
+    const respond = vi.fn();
+    const context = makeContext();
+    context.chatAbortControllers.set(RUN_ID, makeAbortEntry(SESSION_KEY));
+    const { resolveActiveEmbeddedRunSessionId, queueEmbeddedAgentMessageWithOutcomeAsync } =
+      await import('../../openclaw_runtime/src/agents/embedded-agent-runner/runs.js');
+    vi.mocked(resolveActiveEmbeddedRunSessionId).mockReturnValue('session-ordinary-1');
+    vi.mocked(queueEmbeddedAgentMessageWithOutcomeAsync).mockResolvedValue({
+      queued: true,
+    } as never);
+
+    await callChatSend(context, respond, {
+      sessionKey: SESSION_KEY,
+      message: 'steer ordinary chat run',
+      idempotencyKey: 'guide-ordinary-1',
+      inputMode: 'guide',
+    });
+
+    expect(queueEmbeddedAgentMessageWithOutcomeAsync).toHaveBeenCalledWith(
+      'session-ordinary-1',
+      'steer ordinary chat run',
+      { steeringMode: 'all', debounceMs: 0 },
+    );
+    expect(respond).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({
+        ok: true,
+        steered: true,
+        mode: 'guide',
+        queued: true,
+      }),
+      undefined,
+    );
+    expect(listLongTaskCheckpoints(SESSION_KEY)).toHaveLength(0);
+    expect(listLongTaskInterventions(SESSION_KEY)).toHaveLength(0);
+  });
+
+  it('rejects explicit interrupt inputMode without an active /loop Task Ledger root', async () => {
     const respond = vi.fn();
     const context = makeContext();
     context.chatAbortControllers.set(RUN_ID, makeAbortEntry(SESSION_KEY));

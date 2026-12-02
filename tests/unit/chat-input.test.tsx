@@ -85,6 +85,7 @@ const { agentsState, chatState, gatewayState, providersState, mcpState, artifact
   },
   settingsState: {
     uiDepthMode: 'basic' as 'basic' | 'advanced',
+    chatRunningSendMode: 'guide' as 'guide' | 'queue',
     lastChatModelRef: null as string | null,
     rememberChatModel: vi.fn(),
   },
@@ -844,6 +845,7 @@ function openKnowledgeMenuFromActions() {
 describe('ChatInput draft persistence', () => {
   beforeEach(() => {
     settingsState.uiDepthMode = 'basic';
+    settingsState.chatRunningSendMode = 'guide';
     agentsState.agents = [];
     chatState.currentAgentId = 'main';
     gatewayState.status = { state: 'running', port: 18789 };
@@ -1907,6 +1909,7 @@ describe('ChatInput capability action preflight', () => {
 
 describe('ChatInput slash session lifecycle commands', () => {
   beforeEach(() => {
+    settingsState.chatRunningSendMode = 'guide';
     chatState.currentAgentId = 'main';
     chatState.currentSessionKey = 'agent:main:main';
     chatState.sessions = [];
@@ -2074,20 +2077,43 @@ describe('ChatInput slash session lifecycle commands', () => {
     });
   });
 
-  it('keeps long-task modes out of ordinary Chat and queues the running draft locally', async () => {
+  it('steers the active run immediately by default in ordinary Chat and switches to local queue when configured', async () => {
     const onSend = vi.fn();
-    renderChatInput(onSend, {
+    const view = renderChatInput(onSend, {
       sending: true,
-      draftValue: 'follow up after this run',
-      // Readable status without a /loop root: chat.send rejects every explicit inputMode.
+      draftValue: 'steer this active ordinary run',
       longTaskControlStatus: ORDINARY_CHAT_STATUS,
     });
 
     expect(screen.queryByTestId('chat-intervention-menu-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('chat-intervention-controls')).not.toBeInTheDocument();
     expect(screen.getByTestId('chat-composer-stop')).toBeInTheDocument();
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('data-running-send-mode', 'guide');
 
     fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true });
+
+    await waitFor(() => {
+      expect(onSend).toHaveBeenCalledWith(
+        'steer this active ordinary run',
+        expect.objectContaining({ knowledgeScope: 'none', inputMode: 'guide' }),
+      );
+    });
+
+    settingsState.chatRunningSendMode = 'queue';
+    onSend.mockClear();
+    view.rerender(
+      <TooltipProvider>
+        <ChatInput
+          onSend={onSend}
+          sending
+          draftValue="follow up after this run"
+          longTaskControlStatus={ORDINARY_CHAT_STATUS}
+        />
+      </TooltipProvider>,
+    );
+
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('data-running-send-mode', 'queue');
+    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter' });
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith('follow up after this run', expect.objectContaining({ knowledgeScope: 'none' }));
@@ -2096,12 +2122,12 @@ describe('ChatInput slash session lifecycle commands', () => {
     expect(sonnerToast.success).not.toHaveBeenCalledWith('composer.queueQueued');
   });
 
-  it('uses onInterruptSend on Mod+Shift+Enter without rendering a duplicate interrupt button in ordinary Chat', async () => {
+  it('unifies Mod+Shift+Enter with the configured running-send mode instead of splitting shortcuts', async () => {
     const onSend = vi.fn();
     const onInterruptSend = vi.fn(async () => true);
     renderChatInput(onSend, {
       sending: true,
-      draftValue: 'the goal changed: ship only the core path',
+      draftValue: 'focus on core path during this run',
       longTaskControlStatus: ORDINARY_CHAT_STATUS,
       onInterruptSend,
     });
@@ -2112,12 +2138,12 @@ describe('ChatInput slash session lifecycle commands', () => {
     fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true, shiftKey: true });
 
     await waitFor(() => {
-      expect(onInterruptSend).toHaveBeenCalledWith(
-        'the goal changed: ship only the core path',
-        expect.objectContaining({ knowledgeScope: 'none' }),
+      expect(onSend).toHaveBeenCalledWith(
+        'focus on core path during this run',
+        expect.objectContaining({ knowledgeScope: 'none', inputMode: 'guide' }),
       );
     });
-    expect(onSend).not.toHaveBeenCalled();
+    expect(onInterruptSend).not.toHaveBeenCalled();
   });
 
   it('edits from the queue row and keeps only immediate-send and remove controls', async () => {
@@ -2195,6 +2221,7 @@ describe('ChatInput slash session lifecycle commands', () => {
 
 describe('ChatInput read-only context status', () => {
   beforeEach(() => {
+    settingsState.chatRunningSendMode = 'guide';
     agentsState.agents = [];
     chatState.currentAgentId = 'main';
     gatewayState.status = { state: 'running', port: 18789 };
@@ -2264,18 +2291,18 @@ describe('ChatInput read-only context status', () => {
     expect(screen.getByTestId('chat-context-indicator')).toBeInTheDocument();
   });
 
-  it('offers Stop and Queue directly while a draft is pending with no duplicate toolbar interrupt button', async () => {
+  it('offers Stop and Guide by default while a draft is pending, and switches to Queue when configured', async () => {
     const onSend = vi.fn();
     const onPauseSession = vi.fn();
     const view = renderChatInput(onSend, {
       sending: true,
-      draftValue: 'please keep the current validation evidence queued',
+      draftValue: 'please guide the current validation run',
       onPauseSession,
       longTaskControlStatus: LOOP_SESSION_STATUS,
     });
 
     expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('data-send-state', 'running-with-draft');
-    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', 'Queue');
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', 'Guide');
     expect(screen.queryByTestId('chat-intervention-controls')).not.toBeInTheDocument();
     expect(screen.queryByTestId('chat-intervention-menu-trigger')).not.toBeInTheDocument();
     expect(screen.queryByTestId('chat-intervention-guide')).not.toBeInTheDocument();
@@ -2289,34 +2316,36 @@ describe('ChatInput read-only context status', () => {
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith(
-        'please keep the current validation evidence queued',
-        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest' }),
+        'please guide the current validation run',
+        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest', inputMode: 'guide' }),
       );
-      expect(onSend.mock.calls[0][1].inputMode).toBe('queue');
     });
 
+    settingsState.chatRunningSendMode = 'queue';
+    onSend.mockClear();
     view.rerender(
       <TooltipProvider>
         <ChatInput
           onSend={onSend}
           sending
-          draftValue="stop the active run now"
+          draftValue="please keep the current validation evidence queued"
           onPauseSession={onPauseSession}
           longTaskControlStatus={LOOP_SESSION_STATUS}
         />
       </TooltipProvider>,
     );
-    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true, shiftKey: true });
+    expect(screen.getByTestId('chat-composer-send')).toHaveAttribute('aria-label', 'Queue');
+    fireEvent.click(screen.getByTestId('chat-composer-send'));
 
     await waitFor(() => {
       expect(onSend).toHaveBeenCalledWith(
-        'stop the active run now',
-        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest', inputMode: 'interrupt' }),
+        'please keep the current validation evidence queued',
+        expect.objectContaining({ targetAgentId: null, knowledgeScope: 'none', knowledgeMode: 'suggest', inputMode: 'queue' }),
       );
     });
   });
 
-  it('binds Enter and Mod+Enter to queue and Mod+Shift+Enter to interrupt, leaving Shift+Enter a newline', async () => {
+  it('binds Enter and Mod+Enter to the configured running-send mode while leaving Shift+Enter a newline', async () => {
     const onSend = vi.fn();
     const view = renderChatInput(onSend, {
       sending: true,
@@ -2331,21 +2360,23 @@ describe('ChatInput read-only context status', () => {
 
     fireEvent.keyDown(textbox, { key: 'Enter', ctrlKey: true });
     await waitFor(() => {
-      expect(onSend).toHaveBeenLastCalledWith('first line', expect.objectContaining({ inputMode: 'queue' }));
+      expect(onSend).toHaveBeenLastCalledWith('first line', expect.objectContaining({ inputMode: 'guide' }));
     });
 
+    settingsState.chatRunningSendMode = 'queue';
     view.rerender(
       <TooltipProvider>
-        <ChatInput onSend={onSend} sending draftValue="drop that, do this instead" longTaskControlStatus={LOOP_SESSION_STATUS} />
+        <ChatInput onSend={onSend} sending draftValue="queue this next" longTaskControlStatus={LOOP_SESSION_STATUS} />
       </TooltipProvider>,
     );
-    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter', ctrlKey: true, shiftKey: true });
+    fireEvent.keyDown(screen.getByTestId('chat-composer-input'), { key: 'Enter' });
     await waitFor(() => {
-      expect(onSend).toHaveBeenLastCalledWith('drop that, do this instead', expect.objectContaining({ inputMode: 'interrupt' }));
+      expect(onSend).toHaveBeenLastCalledWith('queue this next', expect.objectContaining({ inputMode: 'queue' }));
     });
   });
 
-  it('queues the draft immediately when the running primary control is clicked', async () => {
+  it('dispatches the draft immediately when the running primary control is clicked', async () => {
+    settingsState.chatRunningSendMode = 'queue';
     const onSend = vi.fn();
     renderChatInput(onSend, {
       sending: true,
@@ -2360,7 +2391,7 @@ describe('ChatInput read-only context status', () => {
     // No double-click disambiguation window: the send is dispatched synchronously.
     expect(onSend).toHaveBeenCalledWith(
       'queue this follow-up after the run',
-        expect.not.objectContaining({ inputMode: expect.anything() }),
+      expect.not.objectContaining({ inputMode: expect.anything() }),
     );
   });
 
@@ -3408,6 +3439,7 @@ describe('ChatInput agent targeting', () => {
 
 describe('RAG-11 composer cancellation', () => {
   beforeEach(() => {
+    settingsState.chatRunningSendMode = 'guide';
     setProviderReady();
     chatState.currentSessionKey = 'agent:main:main';
     hostApiFetchMock.mockReset();
@@ -3465,7 +3497,8 @@ describe('RAG-11 composer cancellation', () => {
     expect(screen.getByTestId('chat-composer-input')).toHaveValue('Project deployment knowledge for this source');
   });
 
-  it('queues ordinary follow-ups when long-task interventions are unavailable', async () => {
+  it('queues ordinary follow-ups when running-send mode is set to queue and long-task interventions are unavailable', async () => {
+    settingsState.chatRunningSendMode = 'queue';
     const send = vi.fn();
     renderChatInput(send, { sending: true, draftValue: 'Ordinary queued knowledge follow-up', longTaskControlStatus: { available: false, queueCount: 0, warnings: [] } });
     expect(screen.getByTestId('chat-composer-send')).toBeEnabled();
@@ -3504,7 +3537,8 @@ describe('RAG-11 composer cancellation', () => {
     } finally { enabled.mockRestore(); hook.mockRestore(); }
   });
 
-  it.each(['plain', 'queue', 'interrupt'] as const)('routes Auto-read before a running %s send', async mode => {
+  it.each(['guide', 'plain-queue', 'loop-queue'] as const)('routes Auto-read before a running %s send', async mode => {
+    settingsState.chatRunningSendMode = mode === 'guide' ? 'guide' : 'queue';
     let finish!: (value: unknown) => void;
     const reference = { id: 'current-source', title: 'Project deployment', lookup: 'deploy.md', corpus: 'wiki' };
     hostApiFetchMock.mockImplementation(url => url === '/api/knowledge/route-context'
@@ -3512,20 +3546,23 @@ describe('RAG-11 composer cancellation', () => {
     const send = vi.fn();
     renderChatInput(send, { sending: true, knowledgeScope: 'wiki', knowledgeMode: 'auto-read',
       draftValue: 'Use the current deployment knowledge for this follow-up',
-      longTaskControlStatus: mode === 'plain' ? { available: false, queueCount: 0, warnings: [] } : LOOP_SESSION_STATUS });
+      longTaskControlStatus: mode === 'plain-queue' ? { available: false, queueCount: 0, warnings: [] } : LOOP_SESSION_STATUS });
     const input = screen.getByTestId('chat-composer-input');
-    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: mode === 'interrupt', shiftKey: mode === 'interrupt' });
+    fireEvent.keyDown(input, { key: 'Enter' });
     await waitFor(() => expect(screen.getByTestId('chat-knowledge-cancel')).toBeVisible());
-    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: mode === 'interrupt', shiftKey: mode === 'interrupt' });
+    fireEvent.keyDown(input, { key: 'Enter' });
     expect(hostApiFetchMock.mock.calls.filter(call => call[0] === '/api/knowledge/route-context')).toHaveLength(1);
     expect(send).not.toHaveBeenCalled();
     await act(async () => finish({ success: true, decision: 'auto_attach', candidates: [reference] }));
     expect(send).toHaveBeenCalledTimes(1);
     expect(send.mock.calls[0][1]).toMatchObject({ knowledgeMode: 'auto-read', knowledgeReferences: [reference] });
-    expect(send.mock.calls[0][1].inputMode).toBe(mode === 'plain' ? undefined : mode);
+    expect(send.mock.calls[0][1].inputMode).toBe(
+      mode === 'guide' ? 'guide' : mode === 'loop-queue' ? 'queue' : undefined,
+    );
   });
 
-  it('uses the long-task queue only when a checkpoint names the owned root', async () => {
+  it('uses the long-task queue only when queue mode is selected and a checkpoint names the owned root', async () => {
+    settingsState.chatRunningSendMode = 'queue';
     const send = vi.fn();
     const checkpoint = { taskLedgerRootId: 'owned-loop' } as NonNullable<ComponentProps<typeof ChatInput>['longTaskControlStatus']>['latestCheckpoint'];
     renderChatInput(send, { sending: true, draftValue: 'Owned loop follow-up',

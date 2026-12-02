@@ -140,7 +140,13 @@
     },
     "contextDisplay": {
       "title": "显示上下文用量",
-      "description": "在聊天输入框旁显示上下文标签，悬停或聚焦可查看组成详情。"
+      "description": "对话出现内容后，在输入框旁显示上下文圆环。"
+    },
+    "runningSendMode": {
+      "title": "运行中发送方式",
+      "description": "选择会话运行期间发送消息时的行为：直接发出并引导当前运行，或加入待发队列等待当前运行结束。",
+      "guide": "直接引导",
+      "queue": "排队待发"
     }
   },
   "aiProviders": {

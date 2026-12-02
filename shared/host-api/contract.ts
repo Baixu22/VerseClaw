@@ -485,6 +485,8 @@ export type SystemNotificationResult = HostSuccess & {
   delivered: boolean;
   reason?: string;
 };
+export type ChatRunningSendMode = 'guide' | 'queue';
+
 export type SettingsSnapshot = Partial<{
   theme: 'light' | 'dark' | 'system';
   language: string;
@@ -523,6 +525,7 @@ export type SettingsSnapshot = Partial<{
   workProviders: WorkProviderConfig;
   sessionActivityPanelEnabled: boolean;
   chatContextDisplayEnabled: boolean;
+  chatRunningSendMode: ChatRunningSendMode;
   sessionActivityAutoExpand: 'active' | 'attention' | 'never';
   sessionActivityShowGit: boolean;
   sessionActivityShowCommands: boolean;
@@ -3663,7 +3666,12 @@ export type ChatSendWithMediaPayload = {
   runtimeIntensity?: RuntimeIntensityPreference;
 };
 export type ChatSendWithMediaResult = HostSuccess & {
-  result?: { runId?: string };
+  result?: {
+    runId?: string;
+    steered?: boolean;
+    queued?: boolean;
+    mode?: ChatInputMode;
+  };
   denial?: {
     code: 'TOKEN_BUDGET_EXCEEDED' | 'COST_BUDGET_EXCEEDED';
     limit: number;

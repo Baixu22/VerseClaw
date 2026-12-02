@@ -1850,6 +1850,7 @@
     "resumeDisabled": "此会话当前无法在这里继续。",
     "startingTooltip": "正在启动…点击可取消本次发送，或暂停当前运行。",
     "queueTooltip": "排队：当前运行结束后发送",
+    "guideTooltip": "引导：立即发出并引导当前运行",
     "gatewayConnected": "已连接",
     "gatewayStatus": "gateway {{state}} | port: {{port}} {{pid}}",
     "contextMenu": {

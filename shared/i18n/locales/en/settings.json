@@ -140,7 +140,13 @@
     },
     "contextDisplay": {
       "title": "Show context usage",
-      "description": "Display a context tag beside the chat input, with composition details on hover or focus."
+      "description": "Show the context ring after the conversation starts."
+    },
+    "runningSendMode": {
+      "title": "Send while running",
+      "description": "Choose whether messages sent during an active run steer the current run immediately or wait in the pending queue.",
+      "guide": "Guide now",
+      "queue": "Queue"
     }
   },
   "aiProviders": {

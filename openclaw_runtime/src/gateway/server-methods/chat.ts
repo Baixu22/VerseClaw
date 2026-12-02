@@ -3575,7 +3575,7 @@ export const chatHandlers: GatewayRequestHandlers = {
         highRisk: false,
         clawGraphNodeActive: hasActiveClawGraphNodeForSession(sessionKey),
       });
-      if (!taskLedgerRootId && explicitInputMode) {
+      if (!taskLedgerRootId && explicitInputMode && explicitInputMode !== "guide") {
         respond(
           false,
           {
@@ -3743,11 +3743,13 @@ export const chatHandlers: GatewayRequestHandlers = {
           undefined,
         );
         return;
-      } else if (taskLedgerRootId) {
+      } else if (taskLedgerRootId || explicitInputMode === "guide") {
         // guide: inject non-disruptive steering into the active run via the
         // real embedded-agent queue (same path as the /steer command). This
         // appends to the agent's steering queue and is read by the LLM loop
-        // without aborting the current run.
+        // without aborting the current run. Ordinary Chat steers directly
+        // without writing /loop checkpoints; /loop sessions also record
+        // checkpoint and intervention evidence.
         const { resolveActiveEmbeddedRunSessionId, queueEmbeddedAgentMessageWithOutcomeAsync } =
           await import("../../agents/embedded-agent-runner/runs.js");
         const activeSessionId = resolveActiveEmbeddedRunSessionId(sessionKey);
@@ -3767,49 +3769,63 @@ export const chatHandlers: GatewayRequestHandlers = {
               { steeringMode: "all", debounceMs: 0 },
             );
             if (outcome.queued) {
-              const checkpoint = recordLongTaskCheckpoint({
-                idempotencyKey: `chat:${clientRunId}:guide:checkpoint`,
-                sessionKey,
-                agentId: selectedAgent.agentId,
-                workspaceId,
-                taskLedgerRootId,
-                runId: activeEntryForSession.runId,
-                trigger: interventionPolicy.resumeTrigger ?? "guide",
-                activeTask: "User guidance injected into the active run.",
-                nextAction: "Continue the active run with the user guidance as steering evidence.",
-                evidenceRefs: [{ type: "session", ref: sessionKey }],
-                metadata: { inputMode: action.mode },
-              });
-              recordLongTaskInterventionEvent({
-                idempotencyKey: `chat:${clientRunId}:guide:event`,
-                sessionKey,
-                agentId: selectedAgent.agentId,
-                workspaceId,
-                taskLedgerRootId,
-                runId: activeEntryForSession.runId,
-                checkpointId: checkpoint.id,
-                mode: "guide",
-                trigger: interventionPolicy.resumeTrigger ?? "guide",
-                status: "steered",
-                payload: { message: inboundMessage },
-              });
-              respond(true, { ok: true, steered: true, mode: "guide", queued: true }, undefined);
+              if (taskLedgerRootId) {
+                const checkpoint = recordLongTaskCheckpoint({
+                  idempotencyKey: `chat:${clientRunId}:guide:checkpoint`,
+                  sessionKey,
+                  agentId: selectedAgent.agentId,
+                  workspaceId,
+                  taskLedgerRootId,
+                  runId: activeEntryForSession.runId,
+                  trigger: interventionPolicy.resumeTrigger ?? "guide",
+                  activeTask: "User guidance injected into the active run.",
+                  nextAction: "Continue the active run with the user guidance as steering evidence.",
+                  evidenceRefs: [{ type: "session", ref: sessionKey }],
+                  metadata: { inputMode: action.mode },
+                });
+                recordLongTaskInterventionEvent({
+                  idempotencyKey: `chat:${clientRunId}:guide:event`,
+                  sessionKey,
+                  agentId: selectedAgent.agentId,
+                  workspaceId,
+                  taskLedgerRootId,
+                  runId: activeEntryForSession.runId,
+                  checkpointId: checkpoint.id,
+                  mode: "guide",
+                  trigger: interventionPolicy.resumeTrigger ?? "guide",
+                  status: "steered",
+                  payload: { message: inboundMessage },
+                });
+              }
+              respond(
+                true,
+                {
+                  ok: true,
+                  steered: true,
+                  mode: "guide",
+                  queued: true,
+                  runId: activeEntryForSession.runId,
+                },
+                undefined,
+              );
               return;
             }
             // Steering rejected (e.g. run ended between detection and injection):
             // fall through to start a fresh run so the message is not lost.
-            recordLongTaskInterventionEvent({
-              idempotencyKey: `chat:${clientRunId}:guide:fallback`,
-              sessionKey,
-              agentId: selectedAgent.agentId,
-              workspaceId,
-              taskLedgerRootId,
-              runId: activeEntryForSession.runId,
-              mode: "guide",
-              trigger: interventionPolicy.resumeTrigger ?? "guide",
-              status: "fallback",
-              payload: { reason: outcome.reason ?? "steering_rejected", message: inboundMessage },
-            });
+            if (taskLedgerRootId) {
+              recordLongTaskInterventionEvent({
+                idempotencyKey: `chat:${clientRunId}:guide:fallback`,
+                sessionKey,
+                agentId: selectedAgent.agentId,
+                workspaceId,
+                taskLedgerRootId,
+                runId: activeEntryForSession.runId,
+                mode: "guide",
+                trigger: interventionPolicy.resumeTrigger ?? "guide",
+                status: "fallback",
+                payload: { reason: outcome.reason ?? "steering_rejected", message: inboundMessage },
+              });
+            }
           } catch {
             // Best-effort steering; fall through to normal send on failure.
           } finally {

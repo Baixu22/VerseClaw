@@ -4579,9 +4579,12 @@ export const useChatStore = create<ChatState>((set, get, api) => {
     }
 
     const currentSessionKey = targetSessionKey;
+    const isInRunGuide = get().sending && inputMode === 'guide' && currentSessionKey === get().currentSessionKey;
     const previousModelRef = get().sessions.find((session) => session.key === currentSessionKey)?.modelRefOverride;
     const saveModelSelection = Boolean(opts?.persistModelSelection && modelRefOverride && modelRefOverride !== previousModelRef);
-    const sendGeneration = ++_sendGenerationCounter;
+    const sendGeneration = isInRunGuide
+      ? (_activeSendGenerationBySession.get(currentSessionKey) ?? ++_sendGenerationCounter)
+      : ++_sendGenerationCounter;
     _activeSendGenerationBySession.set(currentSessionKey, sendGeneration);
 
     // Add user message optimistically (with local file metadata for UI display)
@@ -4616,10 +4619,14 @@ export const useChatStore = create<ChatState>((set, get, api) => {
       sending: true,
       error: null,
       runError: null,
-      streamingText: '',
-      streamingMessage: null,
-      streamingTools: [],
-      pendingFinal: false,
+      ...(isInRunGuide
+        ? {}
+        : {
+            streamingText: '',
+            streamingMessage: null,
+            streamingTools: [],
+            pendingFinal: false,
+          }),
       lastUserMessageAt: nowMs,
     }));
     armTurnTimeoutTimer(get, set);
@@ -4730,6 +4737,16 @@ export const useChatStore = create<ChatState>((set, get, api) => {
 
     const applySendFailure = (errorMsg: string) => {
       const latest = get();
+      if (isInRunGuide) {
+        forgetPendingOptimisticUserMessage(currentSessionKey, userMsg.id);
+        if (latest.currentSessionKey === currentSessionKey) {
+          set((state) => ({
+            messages: state.messages.filter((message) => message.id !== userMsg.id),
+            error: errorMsg,
+          }));
+        }
+        return;
+      }
       const sendStillCurrent = _activeSendGenerationBySession.get(currentSessionKey) === sendGeneration;
       const canApplyToCurrentSession = latest.currentSessionKey === currentSessionKey
         && latest.lastUserMessageAt === nowMs;
@@ -4845,9 +4862,19 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         const denial = result.denial;
         if (denial) {
           settlePendingDelivery('failed');
+          forgetPendingOptimisticUserMessage(currentSessionKey, userMsg.id);
+          if (isInRunGuide) {
+            set((state) => ({
+              messages: state.messages.filter((message) => message.id !== userMsg.id),
+              error: i18n.t(`chat:resourceLimits.${denial.code}`, {
+                used: denial.used,
+                limit: denial.limit,
+              }),
+            }));
+            return;
+          }
           clearTurnTimeoutTimer();
           clearSendGenerationIfCurrent();
-          forgetPendingOptimisticUserMessage(currentSessionKey, userMsg.id);
           set((state) => ({
             messages: state.messages.filter((message) => message.id !== userMsg.id),
             sending: false,
@@ -4868,6 +4895,28 @@ export const useChatStore = create<ChatState>((set, get, api) => {
         } else {
           settlePendingDelivery('failed');
           applySendFailure(errorMsg);
+        }
+      } else if (isInRunGuide && result.result?.steered === true) {
+        settlePendingDelivery('accepted');
+        const steeredRunId = result.result.runId ?? get().activeRunId ?? undefined;
+        const boundUser = {
+          ...userMsg,
+          ...(steeredRunId ? { _knowledgeRunId: steeredRunId } : {}),
+          ...(result.knowledgeReferences ? { _knowledgeRefs: result.knowledgeReferences } : {}),
+        };
+        for (const entry of _pendingOptimisticUserMessages.get(currentSessionKey) ?? []) {
+          if (entry.message.id === userMsg.id) entry.message = boundUser;
+        }
+        const cachedHistory = getCachedSessionHistory(currentSessionKey);
+        if (cachedHistory) {
+          cacheSessionHistory(
+            currentSessionKey,
+            preserveKnowledgeUsage([boundUser], cachedHistory.messages),
+            cachedHistory.thinkingLevel,
+          );
+        }
+        if (get().currentSessionKey === currentSessionKey) {
+          set((state) => ({ messages: preserveKnowledgeUsage([boundUser], state.messages) }));
         }
       } else if (result.result?.runId) {
         settlePendingDelivery('accepted');
