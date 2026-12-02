@@ -452,15 +452,103 @@
 
 /* Visible, actionable queue bar inside the composer shell. */
 .composer-pending-queue {
-  margin-bottom: 6px;
-  padding: 4px 2px 6px;
-  border-bottom: 1px solid var(--color-border);
+  margin: -4px -4px 10px;
+  padding: 5px;
+  border: 1px solid color-mix(in oklab, var(--color-chat-foreground) 6.5%, transparent);
+  border-radius: calc(var(--radius-chat-composer) - 8px);
+  background: color-mix(in oklab, var(--color-chat-tray) 58%, var(--ccs-surface));
+  box-shadow: inset 0 1px 1.5px rgb(0 0 0 / 0.025);
+  animation: composer-queue-well-in 160ms var(--ease-enter);
+}
+.dark .composer-pending-queue {
+  border-color: color-mix(in oklab, var(--color-chat-foreground) 6%, transparent);
+  background: color-mix(in oklab, var(--color-chat-status-well) 64%, var(--ccs-surface));
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.18);
+}
+.codex-composer-host--hero .composer-pending-queue {
+  margin: -6px -6px 10px;
 }
 .composer-pending-queue__header {
   display: flex;
   align-items: center;
+  gap: 10px;
+  min-height: 22px;
+  padding: 2px 6px 3px 8px;
+}
+.composer-pending-queue__header-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--color-chat-secondary);
+  opacity: 0.85;
+}
+.composer-pending-queue__heading {
+  display: inline-flex;
+  align-items: center;
   gap: 6px;
-  padding: 0 2px 3px;
+  min-width: 0;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-chat-secondary);
+}
+.composer-pending-queue__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-pending-queue__count {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 17px;
+  height: 16px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-chat-foreground) 8%, transparent);
+  color: var(--color-chat-foreground);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.composer-pending-queue__toggle {
+  margin-inline-start: auto;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 20px;
+  padding: 0 7px 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-chat-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.composer-pending-queue__toggle:hover {
+  background: color-mix(in oklab, var(--color-chat-foreground) 7%, transparent);
+  color: var(--color-chat-foreground);
+}
+.composer-pending-queue__toggle:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: -1px;
+}
+.composer-pending-queue__toggle-chevron {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  opacity: 0.72;
+  transition: transform 180ms var(--ease-enter), opacity 140ms ease;
+}
+.composer-pending-queue__toggle[data-expanded='true'] .composer-pending-queue__toggle-chevron {
+  transform: rotate(180deg);
+  opacity: 1;
 }
 .composer-pending-queue__list {
   display: flex;
@@ -479,8 +567,57 @@
   border-radius: 7px;
   transition: background-color 120ms ease;
 }
-.composer-pending-queue__item:hover {
-  background: var(--color-background-row-hover);
+.composer-pending-queue__item:hover,
+.composer-pending-queue__item:focus-within {
+  background: var(--ccs-surface);
+  border-color: color-mix(in oklab, var(--color-chat-foreground) 7%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+}
+.dark .composer-pending-queue__item:hover,
+.dark .composer-pending-queue__item:focus-within {
+  background: color-mix(in oklab, var(--ccs-surface) 92%, white 8%);
+  border-color: color-mix(in oklab, var(--color-chat-foreground) 8%, transparent);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.composer-pending-queue__item[data-status='failed'] {
+  background: color-mix(in oklab, var(--color-chat-error) 6%, transparent);
+  border-color: color-mix(in oklab, var(--color-chat-error) 18%, transparent);
+}
+.composer-pending-queue__item[data-status='unknown'] {
+  background: color-mix(in oklab, var(--color-chat-paused) 6%, transparent);
+  border-color: color-mix(in oklab, var(--color-chat-paused) 18%, transparent);
+}
+.composer-pending-queue__index {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--color-chat-foreground) 6.5%, transparent);
+  color: var(--color-chat-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.composer-pending-queue__item:is(:hover, :focus-within) .composer-pending-queue__index {
+  background: color-mix(in oklab, var(--color-chat-foreground) 9.5%, transparent);
+  color: var(--color-chat-foreground);
+}
+.composer-pending-queue__item[data-status='sending'] .composer-pending-queue__index {
+  background: color-mix(in oklab, var(--color-chat-running) 14%, transparent);
+  color: var(--color-chat-running);
+}
+.composer-pending-queue__item[data-status='failed'] .composer-pending-queue__index {
+  background: color-mix(in oklab, var(--color-chat-error) 14%, transparent);
+  color: var(--color-chat-error);
+}
+.composer-pending-queue__item[data-status='unknown'] .composer-pending-queue__index {
+  background: color-mix(in oklab, var(--color-chat-paused) 14%, transparent);
+  color: var(--color-chat-paused);
 }
 .composer-pending-queue__text {
   display: flex;
@@ -492,12 +629,45 @@
   padding: 0;
   border: 0;
   background: transparent;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-chat-foreground);
+  text-align: left;
+}
+.composer-pending-queue__preview {
+  min-width: 0;
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--color-text-foreground);
-  text-align: left;
+}
+.composer-pending-queue__attachment-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--color-chat-foreground) 7%, transparent);
+  color: var(--color-chat-secondary);
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.composer-pending-queue__edit-hint {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  color: var(--color-chat-secondary);
+  opacity: 0;
+  transform: translateX(-2px);
+  transition: opacity 140ms ease, transform 140ms var(--ease-out);
+}
+.composer-pending-queue__item:hover .composer-pending-queue__edit:not(:disabled) .composer-pending-queue__edit-hint,
+.composer-pending-queue__edit:focus-visible .composer-pending-queue__edit-hint {
+  opacity: 0.72;
+  transform: translateX(0);
 }
 .composer-pending-queue__edit {
   cursor: pointer;
@@ -509,6 +679,30 @@
 .composer-pending-queue__edit:focus-visible {
   outline: 2px solid var(--color-border-focus);
   outline-offset: -2px;
+}
+.composer-pending-queue__status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.composer-pending-queue__status[data-status='sending'] {
+  background: color-mix(in oklab, var(--color-chat-running) 12%, transparent);
+  color: var(--color-chat-running);
+}
+.composer-pending-queue__status[data-status='failed'] {
+  background: color-mix(in oklab, var(--color-chat-error) 12%, transparent);
+  color: var(--color-chat-error);
+}
+.composer-pending-queue__status[data-status='unknown'] {
+  background: color-mix(in oklab, var(--color-chat-paused) 13%, transparent);
+  color: var(--color-chat-paused);
 }
 .composer-pending-queue__actions {
   display: inline-flex;
@@ -528,9 +722,28 @@
   cursor: pointer;
   transition: background-color 120ms ease, color 120ms ease;
 }
-.composer-pending-queue__btn:hover:not(:disabled) {
-  background: var(--color-chat-menu-hover);
-  color: var(--color-text-foreground);
+.composer-pending-queue__item:is(:hover, :focus-within) .composer-pending-queue__btn:not(:disabled),
+.composer-pending-queue__item:is([data-status='failed'], [data-status='unknown']) .composer-pending-queue__btn:not(:disabled) {
+  color: var(--color-icon-secondary);
+}
+.composer-pending-queue__btn--retry {
+  background: color-mix(in oklab, var(--color-chat-foreground) 7%, transparent);
+  color: var(--color-chat-foreground);
+}
+.composer-pending-queue__btn--retry:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--color-chat-foreground) 13%, transparent);
+  color: var(--color-chat-foreground);
+}
+.composer-pending-queue__btn--interrupt:hover:not(:disabled) {
+  background: var(--appearance-ink, var(--color-chat-primary));
+  color: var(--appearance-on-ink, var(--color-chat-primary-text));
+}
+.composer-pending-queue__btn--remove:hover:not(:disabled) {
+  background: color-mix(in oklab, var(--color-chat-foreground) 9%, transparent);
+  color: var(--color-chat-foreground);
+}
+.composer-pending-queue__btn:active:not(:disabled) {
+  transform: scale(0.94);
 }
 .composer-pending-queue__btn:focus-visible {
   outline: 2px solid var(--color-border-focus);
@@ -539,6 +752,28 @@
 .composer-pending-queue__btn:disabled {
   cursor: default;
   opacity: 0.45;
+}
+@media (pointer: coarse) {
+  .composer-pending-queue__btn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--color-icon-secondary);
+  }
+}
+@keyframes composer-queue-well-in {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .composer-pending-queue { animation: none; }
+  .composer-pending-queue__item,
+  .composer-pending-queue__index,
+  .composer-pending-queue__edit-hint,
+  .composer-pending-queue__toggle,
+  .composer-pending-queue__toggle-chevron,
+  .composer-pending-queue__btn { transition: none; }
 }
 
 @keyframes composer-run-control-in {

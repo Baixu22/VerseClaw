@@ -1823,6 +1823,7 @@
     "queueQueued": "キューに追加 — 現在のタスク完了後に自動送信されます",
     "queueCount": "{{count}} 件のメッセージがキューにあります",
     "queueBar": {
+      "label": "キュー",
       "title": "キュー ({{count}})",
       "edit": "キュー内のメッセージを編集",
       "remove": "キューから削除",

@@ -2132,17 +2132,28 @@ describe('ChatInput slash session lifecycle commands', () => {
     const view = renderChatInput(vi.fn(), { sending: true });
 
     const queue = screen.getByTestId('chat-pending-queue');
-    expect(within(queue).getAllByTestId('chat-pending-queue-item')).toHaveLength(2);
+    expect(within(queue).getByTestId('chat-pending-messages-count')).toHaveTextContent('3');
+    const initialRows = within(queue).getAllByTestId('chat-pending-queue-item');
+    expect(initialRows).toHaveLength(2);
+    expect(initialRows[0]).toHaveAttribute('data-status', 'queued');
+    expect(initialRows[0]?.querySelector('.composer-pending-queue__index')).toHaveTextContent('1');
+    expect(initialRows[1]?.querySelector('.composer-pending-queue__index')).toHaveTextContent('2');
+    expect(within(initialRows[0]!).getByRole('status')).toHaveClass('sr-only');
     expect(within(queue).getByText('First queued follow-up')).toBeVisible();
     expect(within(queue).getByText('Second queued follow-up')).toBeVisible();
     expect(within(queue).queryByText('Third queued follow-up')).toBeNull();
     expect(within(queue).getAllByTestId('chat-pending-queue-edit')).toHaveLength(2);
     expect(within(queue).getAllByTestId('chat-pending-queue-interrupt')).toHaveLength(2);
     expect(within(queue).getAllByTestId('chat-pending-queue-remove')).toHaveLength(2);
-    expect(within(queue).getAllByTestId('chat-pending-queue-item')[0]!.querySelectorAll('button')).toHaveLength(3);
+    expect(initialRows[0]!.querySelectorAll('button')).toHaveLength(3);
 
-    fireEvent.click(screen.getByTestId('chat-pending-queue-toggle'));
-    expect(within(queue).getAllByTestId('chat-pending-queue-item')).toHaveLength(3);
+    const toggleButton = screen.getByTestId('chat-pending-queue-toggle');
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(toggleButton);
+    expect(toggleButton).toHaveAttribute('aria-expanded', 'true');
+    const expandedRows = within(queue).getAllByTestId('chat-pending-queue-item');
+    expect(expandedRows).toHaveLength(3);
+    expect(expandedRows[2]?.querySelector('.composer-pending-queue__index')).toHaveTextContent('3');
 
     // Clicking the queued message loads it into the composer and removes it from the queue.
     fireEvent.click(within(queue).getAllByTestId('chat-pending-queue-edit')[0]!);

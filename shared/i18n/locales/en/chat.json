@@ -1840,6 +1840,7 @@
     "queueQueued": "Queued — will be sent automatically after the current task completes",
     "queueCount": "{{count}} message(s) queued",
     "queueBar": {
+      "label": "Queued",
       "title": "Queued ({{count}})",
       "edit": "Edit queued message",
       "remove": "Remove queued message",

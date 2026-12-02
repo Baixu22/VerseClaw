@@ -16,6 +16,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   Archive,
   ArrowUp,
+  ArrowUpToLine,
   BookOpen,
   Check,
   ChevronDown,
@@ -39,7 +40,6 @@ import {
   Play,
   Shield,
   ShieldCheck,
-  SkipForward,
   Sparkles,
   Square,
   Target,
@@ -3566,39 +3566,50 @@ export function ChatInput({
               aria-label={t('composer.queueBar.title', { count: pendingMessages.length })}
             >
               <div className="composer-pending-queue__header">
-                <ListEnd className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                <ListEnd className="composer-pending-queue__header-icon" strokeWidth={1.85} aria-hidden="true" />
                 <span
-                  className="text-xs font-medium text-muted-foreground"
+                  className="composer-pending-queue__heading"
                   data-testid="chat-pending-messages-count"
                   role="status"
                 >
-                  {t('composer.queueBar.title', { count: pendingMessages.length })}
+                  <span className="composer-pending-queue__label">{t('composer.queueBar.label')}</span>
+                  <span className="composer-pending-queue__count">{pendingMessages.length}</span>
                 </span>
                 {pendingMessages.length > 2 && (
                   <button
                     type="button"
-                    className="ml-auto rounded px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-black/5 hover:text-foreground dark:hover:bg-white/10"
+                    className="composer-pending-queue__toggle"
                     data-testid="chat-pending-queue-toggle"
+                    data-expanded={queueExpanded ? 'true' : undefined}
+                    aria-expanded={queueExpanded}
                     onClick={() => setQueueExpanded((prev) => !prev)}
                   >
-                    {queueExpanded
-                      ? t('composer.queueBar.showLess')
-                      : t('composer.queueBar.showMore', { count: pendingMessages.length - 2 })}
+                    <span>
+                      {queueExpanded
+                        ? t('composer.queueBar.showLess')
+                        : t('composer.queueBar.showMore', { count: pendingMessages.length - 2 })}
+                    </span>
+                    <ChevronDown className="composer-pending-queue__toggle-chevron" aria-hidden="true" />
                   </button>
                 )}
               </div>
               <ul className="composer-pending-queue__list">
-                {(queueExpanded ? pendingMessages : pendingMessages.slice(0, 2)).map((item) => {
+                {(queueExpanded ? pendingMessages : pendingMessages.slice(0, 2)).map((item, index) => {
                   const attachmentCount = item.opts?.attachments?.length ?? 0;
                   const previewText = item.text || t('composer.queueBar.attachmentOnly', { count: attachmentCount });
                   const status = item.status ?? 'queued';
                   const isBusy = interruptingPendingId === item.id || status === 'sending';
+                  const statusLabel = t(`composer.queueBar.status${status[0]!.toUpperCase()}${status.slice(1)}`);
                   return (
                     <li
                       key={item.id}
                       className="composer-pending-queue__item"
                       data-testid="chat-pending-queue-item"
+                      data-status={status}
                     >
+                      <span className="composer-pending-queue__index" aria-hidden="true">
+                        {index + 1}
+                      </span>
                       <button
                         type="button"
                         className="composer-pending-queue__text composer-pending-queue__edit"
@@ -3608,24 +3619,41 @@ export function ChatInput({
                         disabled={isBusy || Boolean(interruptingPendingId)}
                         onClick={() => handleEditPendingMessage(item)}
                       >
-                        {previewText}
+                        <span className="composer-pending-queue__preview">{previewText}</span>
+                        {Boolean(item.text) && attachmentCount > 0 && (
+                          <span className="composer-pending-queue__attachment-pill" aria-hidden="true">
+                            <Paperclip className="h-2.5 w-2.5" />
+                            <span>{attachmentCount}</span>
+                          </span>
+                        )}
+                        <PencilLine className="composer-pending-queue__edit-hint" aria-hidden="true" />
                       </button>
-                      <span className="text-[10px] leading-4 text-muted-foreground" role="status">
-                        {t(`composer.queueBar.status${status[0]!.toUpperCase()}${status.slice(1)}`)}
-                      </span>
+                      {status === 'queued' ? (
+                        <span className="sr-only" role="status">
+                          {statusLabel}
+                        </span>
+                      ) : (
+                        <span
+                          className="composer-pending-queue__status"
+                          data-status={status}
+                          role="status"
+                        >
+                          {statusLabel}
+                        </span>
+                      )}
                       <div className="composer-pending-queue__actions">
                         {status === 'failed' || status === 'unknown' ? (
                           <Tooltip>
                             <TooltipTrigger asChild>
                               <button
                                 type="button"
-                                className="composer-pending-queue__btn"
+                                className="composer-pending-queue__btn composer-pending-queue__btn--retry"
                                 data-testid="chat-pending-queue-retry"
                                 aria-label={t('composer.queueBar.retry')}
                                 disabled={Boolean(interruptingPendingId)}
                                 onClick={() => retryPendingMessage(item.id)}
                               >
-                                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                                <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
                               </button>
                             </TooltipTrigger>
                             <TooltipContent side="top">
@@ -3639,7 +3667,7 @@ export function ChatInput({
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="composer-pending-queue__btn"
+                              className="composer-pending-queue__btn composer-pending-queue__btn--interrupt"
                               data-testid="chat-pending-queue-interrupt"
                               aria-label={t('composer.queueBar.sendNow')}
                               disabled={isBusy || Boolean(interruptingPendingId)}
@@ -3647,7 +3675,7 @@ export function ChatInput({
                             >
                               {isBusy
                                 ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                                : <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />}
+                                : <ArrowUpToLine className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />}
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top">{t('composer.queueBar.sendNow')}</TooltipContent>
@@ -3656,13 +3684,13 @@ export function ChatInput({
                           <TooltipTrigger asChild>
                             <button
                               type="button"
-                              className="composer-pending-queue__btn"
+                              className="composer-pending-queue__btn composer-pending-queue__btn--remove"
                               data-testid="chat-pending-queue-remove"
                               aria-label={t('composer.queueBar.remove')}
                               disabled={isBusy || Boolean(interruptingPendingId)}
                               onClick={() => removePendingMessage(item.id)}
                             >
-                              <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              <X className="h-3.5 w-3.5" strokeWidth={1.85} aria-hidden="true" />
                             </button>
                           </TooltipTrigger>
                           <TooltipContent side="top">{t('composer.queueBar.remove')}</TooltipContent>

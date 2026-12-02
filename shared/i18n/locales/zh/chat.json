@@ -1823,6 +1823,7 @@
     "queueQueued": "已排队，将在当前任务完成后自动发送",
     "queueCount": "{{count}} 条消息已排队",
     "queueBar": {
+      "label": "待发队列",
       "title": "待发队列 ({{count}})",
       "edit": "编辑排队消息",
       "remove": "移除排队消息",
