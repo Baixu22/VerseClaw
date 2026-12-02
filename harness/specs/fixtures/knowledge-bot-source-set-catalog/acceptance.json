@@ -1,0 +1,630 @@
+{
+  "schema": "KnowledgeSourceSetAcceptance/v1",
+  "driven_by": "agent",
+  "actor": "codex/01a234a9-a0bc-7681-a1d9-13105a9b9e2f/TF-0992",
+  "node": "TF-0992",
+  "sourceBase": "4252c5f40b9775d00e2143c7f8c76b5d4ea6c4f9",
+  "candidateTree": "6c8212654ed0c80e780e66a290ef05f67d21459f",
+  "sourceDigest": "a67e9207b5d0774bb850751e97f6de3db0cdd4dff6f511e5759960fca41c373f",
+  "sourceFiles": 27,
+  "platform": "Windows",
+  "electron": "40.8.4",
+  "executions": {
+    "build": {
+      "exitCode": 0,
+      "seconds": 112.69,
+      "receiptSha256": "b4301578df490c89e79884a9c640bd029de1654bcbaac4005bd6854764004d0d"
+    },
+    "e2e": {
+      "exitCode": 0,
+      "seconds": 217.18,
+      "receiptSha256": "35fa5d6e6aa5d96411218836bba61e2252429fe244f2c29a69428da201012c91"
+    },
+    "unit": {
+      "exitCode": 0,
+      "seconds": 177.11,
+      "receiptSha256": "fa9dfc3f204a9be5a2e723ce4fdf83718da617f6db5f6b50f15e8306faf92ef5"
+    },
+    "type-node": {
+      "exitCode": 0,
+      "seconds": 30.55,
+      "receiptSha256": "b071246c8962167d6d66ee342e910d15fc6d9cef268f2181b0091ce5bf60f05a"
+    },
+    "type-web": {
+      "exitCode": 0,
+      "seconds": 17.61,
+      "receiptSha256": "73a6bbf16a7e8661b902f73b6cd86455f716fa8b3ff0db6a95a28127e2cd2294"
+    },
+    "harness-ci": {
+      "exitCode": 1,
+      "seconds": 74.93,
+      "receiptSha256": "cf6decd1959704948248936cc368e2c59be44068ebf8a7bbc6bc50743cac23a1"
+    }
+  },
+  "electronSuite": {
+    "passed": 13,
+    "failed": 0,
+    "skipped": 0,
+    "flaky": 0,
+    "cleanup": "passed",
+    "sourceGuard": true,
+    "reportSha256": "821fb7c8181facf6bea42b52f6c82e628089120731b1b4f9759f27a25db49651"
+  },
+  "locales": {
+    "en": {
+      "revision": "3",
+      "targetMemberIds": [
+        "manuals/upgrade.md",
+        "manuals/install.md"
+      ],
+      "keyReplay": true,
+      "indexEntries": 3,
+      "removedSourceDigest": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+      "receiptSha256": "6b4c7a41b6710993cca419038f4161b72c2502beb4ff8ea740d2860ac3c7b62c",
+      "screenshots": {
+        "conflict": {
+          "sha256": "76c4699d7ecfc61896d7956f625ce901ac35dc4737be92bc24827ec5575110fa",
+          "width": 1922,
+          "height": 1202
+        },
+        "resolved": {
+          "sha256": "6268d7bab08485bcd84c6edc5c84c2b7e425fa8daf0d83428a77864dd3af4169",
+          "width": 1922,
+          "height": 1202
+        }
+      }
+    },
+    "zh": {
+      "revision": "3",
+      "targetMemberIds": [
+        "manuals/upgrade.md",
+        "manuals/install.md"
+      ],
+      "keyReplay": true,
+      "indexEntries": 3,
+      "removedSourceDigest": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+      "receiptSha256": "1d93fe4b62ee06f34eeac2470a61297b8b8f063af5996c484dd1be928cfa7bb3",
+      "screenshots": {
+        "conflict": {
+          "sha256": "72c8696eadfff1a9e10abca709065a5d9057ae868282ff8aef3b83d6eedc9cca",
+          "width": 1922,
+          "height": 1202
+        },
+        "resolved": {
+          "sha256": "ef32bbc118a4a31a889f53d6cfc3d5b9aaf00430d14917dcc9e9407556cdb03d",
+          "width": 1922,
+          "height": 1202
+        }
+      }
+    },
+    "ja": {
+      "revision": "3",
+      "targetMemberIds": [
+        "manuals/upgrade.md",
+        "manuals/install.md"
+      ],
+      "keyReplay": true,
+      "indexEntries": 3,
+      "removedSourceDigest": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+      "receiptSha256": "ddb1d7aca7abac4b78a7e2a80fdd1afb65a800f4c257837f7c7f89e2d96c932d",
+      "screenshots": {
+        "conflict": {
+          "sha256": "b47b7f339a6066c50ba771d9d5f9f05560a5d76f373884b5b4c1659fe981eb84",
+          "width": 1922,
+          "height": 1202
+        },
+        "resolved": {
+          "sha256": "a4f83e8d599fa8da5a1986adfd3f1cf3b86b25e894a2fb2aced581a08c220d21",
+          "width": 1922,
+          "height": 1202
+        }
+      }
+    },
+    "ru": {
+      "revision": "3",
+      "targetMemberIds": [
+        "manuals/upgrade.md",
+        "manuals/install.md"
+      ],
+      "keyReplay": true,
+      "indexEntries": 3,
+      "removedSourceDigest": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+      "receiptSha256": "0d1778d2abae18ae85790c38ef110dc1beb35084bea91ec4dd82f768cafb7b3b",
+      "screenshots": {
+        "conflict": {
+          "sha256": "5e2532980e964c0d259250d16e3bf480c5b5e598cd791ee02c555ba00fffdf18",
+          "width": 1922,
+          "height": 1202
+        },
+        "resolved": {
+          "sha256": "d988ec152b69bfa7c138ee352d676a5c6d43f4a62858e0603c13e890a5987702",
+          "width": 1922,
+          "height": 1202
+        }
+      }
+    }
+  },
+  "unit": {
+    "passed": 118,
+    "failed": 0,
+    "skipped": 0,
+    "reportSha256": "19505a9e8db92a0202f0117cca32932283d6c26eec6a6f337446fcbe20481f52",
+    "ownerEvidence": {
+      "concurrency": "76ce1a9b3e5f13552788f80ad9ca5bed8c876515727cac839053cfda0346ecc9",
+      "corrupt-index": "ad0b1d5e6c591476d15cc401a713a5767581339843869280820dbf8896cd326a",
+      "disclosure-boundary": "74efac287a0a9e9a3b9ec7423d7e08adb82f235a38552b26b640a3c9c98db8f8",
+      "historical-order-denied": "3c7d60b5cafd8e45fd3591d8f464bed9d74ed2d12b566c22d8ca1f5ebc9fa3e1",
+      "idempotency": "5dddd1299f352a0ac407730f88a00952b953030a9a3344699e43a9871cc03d87",
+      "list-admission": "88be014a45057787ab9585e0e9fcf631f03a22b57af9c1743c2fb1b53b996a09",
+      "locked-authority": "0370ede25ebeed191ca9b434b2e7bd81929ec2b106d9549ab183839294fc24a7",
+      "missing-index-stale-update": "f8b06f6dce656be1c1c487450afcca9debbb7892defbb99617ef797d0fa4a8b1",
+      "missing-index": "7b94af6f4e03744c640e17458d986a5bac44a72a9013fefa4041951086b56596",
+      "owner-read-denials": "4d0a42f771a408ae23366ebbfcdb9f0d3a099955e90e3f515d6034f6ee5da97b",
+      "reference-retention": "5d33df6fd581c5c011a00259696a001adb76921db49cbcf960e49779ae5fb59f"
+    },
+    "delegationEvidence": {
+      "draft.create": "825bb80011aaf8a4721b694d24848d2036f98c25ea220aa45c2f493cb7766058",
+      "draft.review": "7ec10da11af18b6e22bfa850af83cb5f43c1fc4aec341d86b0be397e94c5ca2f",
+      "draft.update": "027bf4adedf94cc74a36ea63183cf39ac85e2c10605f7dae6d7d548645587e23",
+      "final-expiry-proposal.apply": "f1b8f6500ae03c2481e406d69eff740c7e2b5aec47dde2a3ef13ec586aada279",
+      "final-expiry-proposal.create": "52b819dabcf13b740f81d1bef85338d9a38ea89682981024e14c31114304eba0",
+      "final-expiry-source-set.create": "8327525a14944765f2d93a8e9009a5ca3a12d90402cd981f8a4c2e8c9ba0fdb0",
+      "grant-principal-required": "b6ef3130fa81a18458cf7b669b31cbe432584150ceca748914b9f0e620aadeb7",
+      "independent-effect-owners": "8b1892cd78a270787ad155fc69e77fb236f9ba5eb569ec1f0072863e3365f39e",
+      "legacy-principal-required": "3b3e5b9ff27052422d1f478dba25a875ac2be2f541ddfe270acf3c66ab060908",
+      "proposal.apply": "b6fa1f2961ab4a6ffe1ccc523759f1e16d102e9183a75650faa37e789a73bdb0",
+      "proposal.create": "a45f90919eff7506f54cc4d207d1f060033b8c5949a4fd6ab8eb4503cb84dfad",
+      "source-set.create": "4ace81df8acba28c627b96543ec04fc05b087a6396110c6e2578c00c3816f2b0",
+      "source-set.delete": "7288c82f9467884484f3a81122630a314370a95af7ed24de958e23329f4a2588",
+      "source-set.update": "7aa156f0cdf709ea0fa7dd7a87ea02a29bd2e68075ad81daf71f0427a96bd3bd"
+    }
+  },
+  "otherGates": {
+    "harness-validate": 0,
+    "harness-dry-run": 0,
+    "contract": 0,
+    "i18n": 0,
+    "comms-replay": 0,
+    "comms-compare": 0,
+    "eslint": 0,
+    "effects": 0,
+    "types-api": 0,
+    "types-page": 0,
+    "types-electron": 0
+  },
+  "effectTests": 3,
+  "lintWarnings": 3,
+  "repoCi": {
+    "exitCode": 1,
+    "duplicateGroups": 19,
+    "affectedFiles": 72,
+    "candidateOverlap": 0,
+    "afterDuplicateCheck": {
+      "docs:policy:validate": 0,
+      "catalogs:check": 1,
+      "agent-dev:audit": 1,
+      "repo:evidence:check": 0,
+      "repo:test-coverage:check": 0
+    },
+    "baselineFindings": {
+      "catalogs:check": [
+        "/generated/catalogs/tools.md"
+      ],
+      "agent-dev:audit": [
+        "evidence-stale:deep-test",
+        "evidence-stale:deep-test-history",
+        "evidence-stale:quality",
+        "evidence-stale:workbench",
+        "latest-decision-blocked",
+        "performance-limit:contract",
+        "performance-limit:playwright-agent-dev",
+        "performance-limit:typecheck"
+      ]
+    },
+    "baselineEvidenceSha256": {
+      "baseline-controls.json": "f1697553a31d53c6422f89cb294a226184f5d20ee2c09271704156c66b759530",
+      "ci-baseline-r10-1/duplicates.json": "326c02bf20543e7d07dc6f5f802c54f9e61f9a00680c38fb26f0b7339e004560",
+      "ci-baseline-r10-1/remaining.json": "e093c4f6e056c4662dc90fd0de3f18b92b85f82a43f2f59b4a330dc7f78f5d91"
+    }
+  },
+  "verifiedAt": "2026-12-02T05:34:57.747369+00:00",
+  "candidate": {
+    "commit": "bda723647458840c53c4dcd2706e3e1f8bd409d2",
+    "tree": "6c8212654ed0c80e780e66a290ef05f67d21459f",
+    "dirty": false,
+    "files": [
+      {
+        "path": "README.ja-JP.md",
+        "sha256": "11fbc3b5252d494f1af87ff9bc8fa7cc96ac1a724de5a0bcaa08e0e3c50901e2",
+        "gitBlob": "56d3e091f626e3183f6d59ee4d41a9c46d8515b9"
+      },
+      {
+        "path": "README.md",
+        "sha256": "5909cb059f1ffcc63ad4a2c012f37aa50bc52a852b299f1a3b6b7a3bb1507780",
+        "gitBlob": "a37b77c926956898e2db92e5512bf43816a60134"
+      },
+      {
+        "path": "README.ru-RU.md",
+        "sha256": "5f5f0428ebc25fecd22f2af8cf1ca3d10629b2543057ef7be2245b11a612373b",
+        "gitBlob": "47eff887350388210296bfe2e5c868bf6823cec7"
+      },
+      {
+        "path": "README.zh-CN.md",
+        "sha256": "271481bd2692fcb28dc008202ac18a6814e486e7eed67b89e762c0ac29dce8eb",
+        "gitBlob": "c22c0e91ddd3bcd321aef6608f9bc705ade82a10"
+      },
+      {
+        "path": "docs/modules/knowledge-base.md",
+        "sha256": "86e73c0528c8cd2d5cf930e008bd33514bd2386a298ecd1f59eda69f96d204b4",
+        "gitBlob": "d7aac2606ec6cd1484e305bc93688da52d449f21"
+      },
+      {
+        "path": "electron/services/knowledge-api.ts",
+        "sha256": "d0ab23b296097b73519ec406d5c849e72528198a30053b7752a912862a9d6bd8",
+        "gitBlob": "b8c4eaef3cc0b847b8bced0a927abda7bf9d0f20"
+      },
+      {
+        "path": "electron/services/knowledge-catalog.ts",
+        "sha256": "e2173294ce658de49021a826a7057f8365a295792d02eec257c9c9e2b575d22f",
+        "gitBlob": "facafafa58b3987ce1acbe9381eca5381a63749b"
+      },
+      {
+        "path": "electron/services/knowledge-delegations.ts",
+        "sha256": "b063f0e7c8a27b123fb0a10dc282df6144602c98811a597b6f401e95f5f20000",
+        "gitBlob": "7e7ce7b85e432f3ced735ed52955046e218eb341"
+      },
+      {
+        "path": "electron/services/knowledge-source-set-catalog.ts",
+        "sha256": "29aed2f83e108aee72f37c7f19ca2e6b1a983976a37cb852825c0b7a059438ba",
+        "gitBlob": "175bf1f15a99b6addf5e0e35ace2e50bf963f33c"
+      },
+      {
+        "path": "electron/services/knowledge-write-lock.ts",
+        "sha256": "4f585236b3e3fc71c610e2aa202cc0bccfd05cca3a0f7fbf1843efab583528e9",
+        "gitBlob": "04ce704d6a8e64f7e9291fdb83b8cfc822d470c5"
+      },
+      {
+        "path": "harness/specs/tasks/knowledge-bot-delegated-authority.md",
+        "sha256": "da87d7f3066118896fd8d418af9ad1dfcb913727f98afa511c42b4d9f3d3b2c5",
+        "gitBlob": "2e7d255ef6d4e04207d8ae389a19fc46a6e9368d"
+      },
+      {
+        "path": "harness/specs/tasks/knowledge-bot-source-set-catalog.md",
+        "sha256": "065349b26c9f97be567f37eb53fefd699a230672f019547d93037a9da9e0883e",
+        "gitBlob": "9a2ab8369579d00b6fc57a6fb72be4cff7a2de63"
+      },
+      {
+        "path": "harness/specs/tasks/observability-run-reading.md",
+        "sha256": "ffb7cd3066c010230f707d4b523885e27a7d574fa79aa649886a35e61ef1651b",
+        "gitBlob": "4f94458d47ae17d45fdba92b2c8457a1686a0ef1"
+      },
+      {
+        "path": "shared/host-api/contract.ts",
+        "sha256": "dcc1f070befcebd98dc3cb1f82a4bfbf320be9431673b5dd15416fac972899f9",
+        "gitBlob": "abbd4b58218f53bdfdc161b2c12b8e5f1b2d1a62"
+      },
+      {
+        "path": "shared/i18n/locales/en/knowledge.json",
+        "sha256": "9dbb84a18d0e9648cfde156ec0213a6caa4cc28fe72184411bbea37beb29707c",
+        "gitBlob": "8ac544663998f6030c7c8b682876907ef22af89b"
+      },
+      {
+        "path": "shared/i18n/locales/ja/knowledge.json",
+        "sha256": "a535795ee96a75220c9153461d057fc897115d49f8bbf3f6b7b46ddf6a035ddb",
+        "gitBlob": "51d924a75a3aff856291ac05704cff2986a8c54e"
+      },
+      {
+        "path": "shared/i18n/locales/ru/knowledge.json",
+        "sha256": "3794d1752dfb94546eb4ee8cc51aa7b8d610b26c6e8d0da380da4b6132218779",
+        "gitBlob": "79845edd117c14c9d112e8593f7d4b4b3d749207"
+      },
+      {
+        "path": "shared/i18n/locales/zh/knowledge.json",
+        "sha256": "148595ce32159f78d0da41231d7ddc885e382960de7df5aa00086de99136a12c",
+        "gitBlob": "6a2f0bd94f5b58aafd1c7c53574ab977c65b341e"
+      },
+      {
+        "path": "src/lib/host-api.ts",
+        "sha256": "c3a718a3cfa43295c9edcc58808c6bef54bd89bff82dbbf851e77d7f6fc3c173",
+        "gitBlob": "d2c30ded7291fcb194a02757a727cb8e3596ccd8"
+      },
+      {
+        "path": "src/lib/host-api/knowledge/library.ts",
+        "sha256": "dd6f8072acccc6838a22101125a3440ed91a98ebe486bc930e2ccf578f74a00d",
+        "gitBlob": "7bc14fd3bc6770380bde1f18025175cd3ce7ea3c"
+      },
+      {
+        "path": "src/lib/host-api/knowledge/source-set.ts",
+        "sha256": "b5e71d2275b2c17cfd2daa163112cdbc9e9ebb2c073e5eeb5258cc785f91eb99",
+        "gitBlob": "7750c16bec14ff4be536d16768c60caae8d9f604"
+      },
+      {
+        "path": "src/pages/Knowledge/KnowledgeSourceSetStudio.tsx",
+        "sha256": "f8a5f5b29853526ccea9e9dc98df21633bec0671836318437c1cfa63103725f8",
+        "gitBlob": "794c5f71bb3b1ea9fd596250d9e1177086a44136"
+      },
+      {
+        "path": "src/pages/Knowledge/index.tsx",
+        "sha256": "5dac0f9a1e216bc8b61ed14d8b08ec72075727f929bbc5336005bbe31c7b219f",
+        "gitBlob": "4dc857523b2007a8a72073a9770af0827d23c5c3"
+      },
+      {
+        "path": "tests/e2e/knowledge-hub.spec.ts",
+        "sha256": "68ad04c1be0745371aff082a4c8f5a057c80ddfb9f92ce60f2d59894bc80f79b",
+        "gitBlob": "d3538e595a89180c044eede41ae17c1e8b000559"
+      },
+      {
+        "path": "tests/unit/knowledge-api.test.ts",
+        "sha256": "2789e4fcfe4cd7c95a7b136d58152e80f2034d4874a4523d05ad0ab23ef98aa4",
+        "gitBlob": "8ef5052b482bc4b40c95bb513f527de79a0dee7d"
+      },
+      {
+        "path": "tests/unit/knowledge-page.test.tsx",
+        "sha256": "1ba7212ebac043d3cd04b24fcdc3c303b5db59232079930336e8429294a87da1",
+        "gitBlob": "3170efc1d7fd23704265b3d73b43046352c23007"
+      },
+      {
+        "path": "tsconfig.web.json",
+        "sha256": "ba129859950a629e7e652918a2bcf140c3bfbc5e9ae9884a5085fe241ed36044",
+        "gitBlob": "512ed1d2d2ae5cd552d749732b3151bf243927d3"
+      }
+    ]
+  },
+  "verdict": "PASS",
+  "reviewedRunState": "27 staged paths on the recorded source base",
+  "independentReview": {
+    "actor": "/root/k08_final_acceptance",
+    "subagentSessionId": "01a23540-4c8c-7970-bc1d-fe12c0feb749",
+    "route": "ccs-ai/gpt-6.1-sol",
+    "parentThreadId": "01a234a9-a0bc-7681-a1d9-13105a9b9e2f",
+    "verdict": "PASS",
+    "criteria": [
+      "AC1",
+      "AC2",
+      "AC3",
+      "AC4",
+      "AC5",
+      "AC6",
+      "AC7",
+      "AC8"
+    ],
+    "file": "independent-review.md",
+    "originalSha256": "537f3a9c64752b7efe97805d198f76bf6b6c441294f37686e7a8670a77f7f87c",
+    "retainedSha256": "0de53b5e77f039899b47820442b8b11ead841f7d194775dba90f502de0843bde",
+    "retainedFormatting": "LF with trailing whitespace trimmed"
+  },
+  "executionEnvironment": {
+    "platform": "Windows",
+    "electron": "40.8.4",
+    "dependencies": "Reused installed workspace dependencies",
+    "owner": "Production Knowledge API and file-backed Source Set persistence",
+    "gateway": "Fixture-backed manual documents"
+  },
+  "previousElectronRuns": [
+    {
+      "revision": "r8",
+      "passed": 5,
+      "failed": 8,
+      "reportSha256": "e994412d7d982195b6b55c86ea9b6d92badf78589d65f120940697828b104e52"
+    },
+    {
+      "revision": "r9",
+      "passed": 11,
+      "failed": 2,
+      "reportSha256": "81b6c6f2a4533061610846bb35f72614d9b27ee0fede6e59722c18c24f9165ca"
+    }
+  ],
+  "rawEvidence": {
+    "root": "D:/ClawX-acceptance/k08-01a234a9",
+    "sourceManifest": "candidate-r10.json",
+    "reviewedRun": "verified-r10.json",
+    "independentReport": "final-independent-review.md",
+    "reviewedRaw": [
+      "build-r10-1",
+      "unit-r10-1",
+      "e2e-r10-1",
+      "type-node-r10-1",
+      "type-web-r10-1",
+      "static-r10-1",
+      "harness-ci-r10-1",
+      "ci-baseline-r10-1",
+      "baseline-controls.json"
+    ],
+    "cleanRun": "clean-r10-1/run.json",
+    "runners": {
+      "run-gate.py": "4d1bf0caa2082063a39b5dc1f6f4a43f5946235c35b9e7e3e52f39c7297ff769",
+      "verify-formal.py": "54ee3017c3be2e80c35b1b1d4af3f8f178e6ce66b1358185b937f9fb01687834",
+      "run-clean-r10.py": "6f06a53212fb9d76c2adf3638d7000342d238b1305541f2ed86c610ad5574d44"
+    }
+  },
+  "cleanCommitReplay": {
+    "commit": "bda723647458840c53c4dcd2706e3e1f8bd409d2",
+    "tree": "6c8212654ed0c80e780e66a290ef05f67d21459f",
+    "dirty": false,
+    "startedAt": "2026-12-02T05:46:30.511146+00:00",
+    "finishedAt": "2026-12-02T05:51:34.302599+00:00",
+    "commands": {
+      "build": {
+        "exitCode": 0,
+        "sha256": "4d982940e742a9c75c96a14eb7cc1702808b697d05006128d07dd67bb50d15a9"
+      },
+      "e2e": {
+        "exitCode": 0,
+        "sha256": "174b76a310ea50e6ad59d1cf4b629d05756a9d06fcd561a4af4b2d80bc240137"
+      },
+      "unit": {
+        "exitCode": 0,
+        "sha256": "6b411fcac17c4f43b9d58505d13f029254ece055504e705f1897a73a9ec15ef0"
+      },
+      "harness-validate": {
+        "exitCode": 0,
+        "sha256": "dcd753351130059af0e4b6a79b0e3f6061113276f55f3c1963f7e5c1664bad68"
+      },
+      "harness-dry-run": {
+        "exitCode": 0,
+        "sha256": "c35b246b7ff8ece911448d0d185deeb4b59bc5ea59f6fe3ebfebb68dcba16077"
+      },
+      "contract": {
+        "exitCode": 0,
+        "sha256": "1da8e86468137f802419573013ae77adf92a595f8e982ff4c80fb8c78c35cc52"
+      },
+      "i18n": {
+        "exitCode": 0,
+        "sha256": "f334befc6ed01128f3c0b03b685520679080d18d5b539033cff69b02d92b95fe"
+      },
+      "comms-replay": {
+        "exitCode": 0,
+        "sha256": "c7a72e5681fe8b3375ca712fba9c02f1cab352c20d24807f13719c18a3477fbb"
+      },
+      "comms-compare": {
+        "exitCode": 0,
+        "sha256": "ae32f365892a8382e25077fdc9a38cc7d9d6780e4a4a87afb6d2641f1f920445"
+      }
+    },
+    "rawRunSha256": "c62610fd270b350008788f6c7d88a4ad375aaa048375c2b698f81b9c9a398efb",
+    "playwrightReportSha256": "cb443ee93bd8de4418b65153407b65e73722814671700b3a5e0b502956a397e0",
+    "unitReportSha256": "1d05ac36c984e3904f71af49a7404a1226744db5239b0953b450581f5998807a",
+    "electronPassed": 13,
+    "electronSkipped": 0,
+    "electronFlaky": 0,
+    "unitPassed": 118,
+    "cleanup": "passed",
+    "sourceChanged": false,
+    "locales": {
+      "en": {
+        "receiptSha256": "8f37c2d61652f7267c522f188a16b056feccd02c47fb83df87acd91d890901ea",
+        "setId": "ks_9c1ac13333fe8919b5b4412e5c8bfa98",
+        "saveStatus": "created",
+        "createRetryStatus": "replayed",
+        "keyMismatch": "idempotency_mismatch",
+        "conflict": "revision_conflict",
+        "expected": "1",
+        "current": "2",
+        "updateKey": "ksop_ff439ad0-2005-4f20-a489-da4345b71e6f",
+        "retryKey": "ksop_ff439ad0-2005-4f20-a489-da4345b71e6f",
+        "retryStatus": "replayed",
+        "persistedRevision": "3",
+        "persistedCollections": 1,
+        "memberIds": [
+          "manuals/upgrade.md",
+          "manuals/install.md"
+        ],
+        "persistedReceipts": 3,
+        "removedSource": {
+          "id": "manuals/rollback.md",
+          "readableAfterRemoval": true,
+          "digestBefore": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestAfter": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestPreserved": true
+        }
+      },
+      "zh": {
+        "receiptSha256": "a62aa9db4bfd34b6b8a1f6e5d5cc3b5bf9fa719ffc87931c9cf5345ae629c413",
+        "setId": "ks_dbdb14e069150095cbb212563f7977e7",
+        "saveStatus": "created",
+        "createRetryStatus": "replayed",
+        "keyMismatch": "idempotency_mismatch",
+        "conflict": "revision_conflict",
+        "expected": "1",
+        "current": "2",
+        "updateKey": "ksop_f743236c-969f-4b42-a21c-561ebee4ed9e",
+        "retryKey": "ksop_f743236c-969f-4b42-a21c-561ebee4ed9e",
+        "retryStatus": "replayed",
+        "persistedRevision": "3",
+        "persistedCollections": 1,
+        "memberIds": [
+          "manuals/upgrade.md",
+          "manuals/install.md"
+        ],
+        "persistedReceipts": 3,
+        "removedSource": {
+          "id": "manuals/rollback.md",
+          "readableAfterRemoval": true,
+          "digestBefore": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestAfter": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestPreserved": true
+        }
+      },
+      "ja": {
+        "receiptSha256": "9fe0f6d9140a24c5942583da20a93817516abe342ab5167fee5624f80e2729d5",
+        "setId": "ks_8d4961f114e9e79248023967b1325aac",
+        "saveStatus": "created",
+        "createRetryStatus": "replayed",
+        "keyMismatch": "idempotency_mismatch",
+        "conflict": "revision_conflict",
+        "expected": "1",
+        "current": "2",
+        "updateKey": "ksop_0fede2b9-1819-4c63-a98d-94b79058093d",
+        "retryKey": "ksop_0fede2b9-1819-4c63-a98d-94b79058093d",
+        "retryStatus": "replayed",
+        "persistedRevision": "3",
+        "persistedCollections": 1,
+        "memberIds": [
+          "manuals/upgrade.md",
+          "manuals/install.md"
+        ],
+        "persistedReceipts": 3,
+        "removedSource": {
+          "id": "manuals/rollback.md",
+          "readableAfterRemoval": true,
+          "digestBefore": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestAfter": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestPreserved": true
+        }
+      },
+      "ru": {
+        "receiptSha256": "a010fbcdf86e189069cc51dc38fe50f9acaae41c8ca752b1abc271c7d7b9e10f",
+        "setId": "ks_1c2c3880b772c1f1ae6fc23d3f884d25",
+        "saveStatus": "created",
+        "createRetryStatus": "replayed",
+        "keyMismatch": "idempotency_mismatch",
+        "conflict": "revision_conflict",
+        "expected": "1",
+        "current": "2",
+        "updateKey": "ksop_7444a4d9-2881-4b93-81b5-b0baf6627f08",
+        "retryKey": "ksop_7444a4d9-2881-4b93-81b5-b0baf6627f08",
+        "retryStatus": "replayed",
+        "persistedRevision": "3",
+        "persistedCollections": 1,
+        "memberIds": [
+          "manuals/upgrade.md",
+          "manuals/install.md"
+        ],
+        "persistedReceipts": 3,
+        "removedSource": {
+          "id": "manuals/rollback.md",
+          "readableAfterRemoval": true,
+          "digestBefore": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestAfter": "sha256:79f33c5c9ebc02fe350da231147313318cc653a3053d37e737320a65d1b4ae46",
+          "digestPreserved": true
+        }
+      }
+    }
+  },
+  "reproduce": [
+    "pnpm run build:vite",
+    "pnpm exec playwright test tests/e2e/knowledge-hub.spec.ts --workers=1 --retries=0",
+    "pnpm exec vitest run tests/unit/knowledge-api.test.ts tests/unit/knowledge-page.test.tsx --maxWorkers=1 --no-file-parallelism",
+    "pnpm exec vitest run tests/unit/permission-effect-wiring.test.ts",
+    "pnpm run typecheck:node",
+    "pnpm run typecheck:web",
+    "pnpm harness validate --spec harness/specs/tasks/knowledge-bot-source-set-catalog.md",
+    "pnpm harness run --spec harness/specs/tasks/knowledge-bot-source-set-catalog.md --dry-run",
+    "pnpm run contract:check",
+    "pnpm run i18n:lint",
+    "pnpm run comms:replay",
+    "pnpm run comms:compare",
+    "pnpm run harness:ci"
+  ],
+  "evidencePackaging": {
+    "artifactRetention": {
+      "exitCode": 1,
+      "baseExitCode": 1,
+      "identicalFindings": 100,
+      "scope": "Previously tracked ignored files under harness/specs/fixtures/autonomy-context-system/",
+      "k08Overlap": 0,
+      "baseReportSha256": "7edb2f2438c15594db0b31765b21e2eb39625765164b8869abffcee63a9c70aa",
+      "candidateReportSha256": "69259b8e0318f8612cb3f6987a7d2dba25b70560bdd0508974be447368174acf"
+    }
+  }
+}
