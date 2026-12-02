@@ -219,7 +219,28 @@
     "addResult": "Add to Source Set",
     "saved": "Source Set saved",
     "answerBoundary": "Answers prioritize selected sources; durable writes still require draft review and explicit confirmation.",
-    "semanticToggle": "Use semantic retrieval"
+    "semanticToggle": "Use semantic retrieval",
+    "moveUp": "Move source up",
+    "moveDown": "Move source down",
+    "removeRef": "Remove reference",
+    "revisionLabel": "v{{revision}}",
+    "previewHeading": "Pending catalog changes",
+    "previewAdded": "+{{count}} added",
+    "previewRemoved": "-{{count}} removed",
+    "previewReordered": "Reordered",
+    "previewTitleChanged": "Title updated",
+    "receiptCreated": "Created v{{revision}}",
+    "receiptUpdated": "Updated to v{{revision}}",
+    "receiptReplayed": "Replayed v{{revision}}",
+    "receiptDigest": "Digest {{digest}}",
+    "conflictRevisionTitle": "Concurrent update detected (expected v{{expected}}, current v{{current}})",
+    "conflictIdempotencyTitle": "Idempotency key conflict with existing saved content",
+    "conflictAdded": "Your changes add: {{items}}",
+    "conflictRemoved": "Your changes remove: {{items}}",
+    "conflictTitleChanged": "Title changed from \"{{previous}}\" to \"{{next}}\"",
+    "conflictReordered": "Member order changed from {{previous}} to {{next}}",
+    "conflictAdopt": "Load v{{current}}",
+    "conflictResubmit": "Resubmit onto v{{current}}"
   },
   "studio": {
     "title": "Studio Assistant",
@@ -860,6 +881,38 @@
         "review_only": "Open review"
       },
       "handoffReason": "Review requested for {{kind}}."
+    },
+    "delegations": {
+      "title": "Delegated Knowledge actions",
+      "required": "Delegation required",
+      "optional": "Delegation optional",
+      "explicitOnly": "Explicit Host action",
+      "activeCount": "{{count}} active delegation(s)",
+      "workspaceRequired": "Select a workspace before applying a reviewed change.",
+      "sideEffectsLabel": "Side effects",
+      "actions": {
+        "source-set.create": "Create source set",
+        "source-set.update": "Update source set",
+        "source-set.delete": "Delete source set",
+        "draft.create": "Create draft",
+        "draft.update": "Edit draft",
+        "draft.review": "Review draft",
+        "proposal.create": "Create proposal",
+        "proposal.apply": "Apply proposal",
+        "inbox.promote": "Promote Inbox item"
+      },
+      "sideEffects": {
+        "source-set-record": "Source Set record is stored or removed",
+        "draft-record": "Draft record is created or updated",
+        "proposal-record": "Proposal record is created or updated",
+        "inbox-state": "Inbox item is marked promoted",
+        "draft-provenance": "Draft provenance is written",
+        "wiki-effect": "Formal Wiki operation is applied",
+        "wiki-provenance": "Wiki page provenance is updated",
+        "operation-journal": "Operation journal is written",
+        "receipt-result": "Apply receipt is returned",
+        "audit-event": "Governance audit event is written"
+      }
     }
   },
   "dialogs": {

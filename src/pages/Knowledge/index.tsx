@@ -49,6 +49,10 @@ import {
   type KnowledgeSekbBatchDistillSuggestResult,
   type KnowledgeSekbShadowEvaluationExportResult,
   type KnowledgeSourceSet,
+  type KnowledgeDelegation,
+  type KnowledgeDelegationToolEffect,
+  type KnowledgeSourceSetConflict,
+  type KnowledgeSourceSetSaveReceipt,
   type KnowledgeStatusResult,
   type KnowledgeStewardConfigGetResult,
   type KnowledgeStewardReviewResult,
@@ -383,6 +387,10 @@ export function Knowledge() {
   const [sourceSetTitle, setSourceSetTitle] = useState('');
   const [semanticSourceSetEnabled, setSemanticSourceSetEnabled] = useState(false);
   const [currentSourceSetId, setCurrentSourceSetId] = useState<string | null>(null);
+  const [selectedSourceSetBase, setSelectedSourceSetBase] = useState<KnowledgeSourceSet | null>(null);
+  const [sourceSetReceipt, setSourceSetReceipt] = useState<KnowledgeSourceSetSaveReceipt | null>(null);
+  const [sourceSetConflict, setSourceSetConflict] = useState<KnowledgeSourceSetConflict | null>(null);
+  const sourceSetSaveKeyRef = useRef<{ signature: string; key: string } | null>(null);
 
   const [workbenchTab, setWorkbenchTab] = useState<WorkbenchTab>('library');
   const [reviewQueueFilter, setReviewQueueFilter] = useState<KnowledgeReviewFilter>('all');
@@ -406,6 +414,15 @@ export function Knowledge() {
       editorType, editorMode, query, sourceRefs: currentSourceRefs, sourceSetId: currentSourceSetId, sourceSetTitle, searchResult, selectedRow, selectedPage });
     setAssistantPresent(true);
     setAssistantOpen(true);
+  }
+  function selectSourceSet(set: KnowledgeSourceSet) {
+    setCurrentSourceSetId(set.id);
+    setSelectedSourceSetBase(set);
+    setCurrentSourceRefs(set.sourceRefs);
+    setSourceSetTitle(set.title);
+    setSourceSetConflict(null);
+    setSourceSetReceipt(null);
+    sourceSetSaveKeyRef.current = null;
   }
   const closeAssistant = useCallback(() => {
     setAssistantOpen(false);
@@ -449,6 +466,8 @@ export function Knowledge() {
   const [governanceDangling, setGovernanceDangling] = useState(0);
   const [governanceQualityMetrics, setGovernanceQualityMetrics] = useState<KnowledgeQualityMetrics | null>(null);
   const [governanceLastChecked, setGovernanceLastChecked] = useState<string | null>(null);
+  const [delegations, setDelegations] = useState<KnowledgeDelegation[]>([]);
+  const [delegationToolEffects, setDelegationToolEffects] = useState<KnowledgeDelegationToolEffect[]>([]);
   const [, setDismissedIssueIds] = useState<Set<string>>(() => new Set());
   const [runtimeLessons, setRuntimeLessons] = useState<KnowledgeRuntimeLessonsReportResult | null>(null);
   const [runtimeLessonsLoading, setRuntimeLessonsLoading] = useState(false);
@@ -584,21 +603,34 @@ export function Knowledge() {
     void refreshStatus();
   }, [refreshStatus]);
 
+  const governanceRefreshSerial = useRef(0);
   const refreshGovernance = useCallback(async () => {
-    const [inboxResult, draftResult, proposalResult, bundleResult, sourceSetResult, receiptResult] = await Promise.all([
+    const serial = ++governanceRefreshSerial.current;
+    const [inboxResult, draftResult, proposalResult, bundleResult, sourceSetResult, receiptResult, delegationResult, toolEffectResult] = await Promise.all([
       hostApi.knowledge.listInboxItems({ status: 'pending', limit: 100 }),
       hostApi.knowledge.listDrafts({ status: 'all', limit: 100 }),
       hostApi.knowledge.listProposals({ status: 'all', limit: 100 }),
       hostApi.knowledge.listReviewBundles({ status: 'all', limit: 100 }),
-      hostApi.knowledge.listSourceSets(),
+      hostApi.knowledge.listSourceSets().catch((err) => ({
+        success: false, sourceSets: [], error: errorMessageFrom(err),
+      })),
       hostApi.knowledge.listGovernanceReceipts(),
+      hostApi.knowledge.listDelegations(sourceWorkspace?.id ? { workspaceId: sourceWorkspace.id } : undefined),
+      hostApi.knowledge.delegationToolEffects(),
     ]);
+    if (serial !== governanceRefreshSerial.current) return;
     if (inboxResult.success) setInboxItems(inboxResult.items);
     if (draftResult.success) setDrafts(draftResult.drafts);
     if (proposalResult.success) setProposals(proposalResult.proposals);
     if (bundleResult.success) setReviewBundles(bundleResult.bundles);
-    if (sourceSetResult.success) setSourceSets(sourceSetResult.sourceSets);
+    if (sourceSetResult.success) setSourceSets(sourceSetResult.sourceSets.filter(set => !set.metadata?.workspaceId || set.metadata.workspaceId === sourceWorkspace?.id));
+    else {
+      setSourceSets([]);
+      if (sourceSetResult.error) setError(sourceSetResult.error);
+    }
     if (receiptResult.success) setReceiptHistory(receiptResult.receipts);
+    if (delegationResult.success) setDelegations(delegationResult.delegations);
+    if (toolEffectResult.success) setDelegationToolEffects(toolEffectResult.toolEffects);
     setReviewQueueLoaded(true);
     try {
       const snapshot = await hostApi.dcsProdFlags.getFlags();
@@ -607,13 +639,15 @@ export function Knowledge() {
     } catch {
       setKeReviewQueueEnabled(null);
     }
-  }, []);
+  }, [sourceWorkspace?.id, sourceWorkspace?.activeSessionKey]);
 
   useEffect(() => {
+    setSourceSets([]);
     void refreshGovernance().catch((err) => {
       setError(errorMessageFrom(err));
       setReviewQueueLoaded(true);
     });
+    return () => { governanceRefreshSerial.current += 1; };
   }, [refreshGovernance]);
 
   const refreshRuntimeLessons = useCallback(async () => {
@@ -1075,30 +1109,85 @@ export function Knowledge() {
       return Array.from(next.values());
     });
     if (!sourceSetTitle.trim()) setSourceSetTitle(t('sourceSet.defaultTitle'));
-    setCurrentSourceSetId(null);
+    setSourceSetConflict(null);
   }, [sourceSetTitle, t]);
+
+  const moveSourceInCurrentSet = useCallback((index: number, direction: -1 | 1) => {
+    setCurrentSourceRefs((current) => {
+      const target = index + direction;
+      if (index < 0 || index >= current.length || target < 0 || target >= current.length) return current;
+      const next = [...current];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return next;
+    });
+    setSourceSetConflict(null);
+  }, []);
+
+  const removeSourceFromCurrentSet = useCallback((id: string) => {
+    setCurrentSourceRefs((current) => current.filter((item) => item.id !== id));
+    setSourceSetConflict(null);
+  }, []);
 
   const clearCurrentSourceSet = useCallback(() => {
     setCurrentSourceRefs([]);
     setSourceSetTitle('');
     setCurrentSourceSetId(null);
+    setSelectedSourceSetBase(null);
+    setSourceSetReceipt(null);
+    setSourceSetConflict(null);
+    sourceSetSaveKeyRef.current = null;
   }, []);
 
-  const saveCurrentSourceSet = useCallback(async () => {
+  const saveCurrentSourceSet = useCallback(async (overrideRevision?: string) => {
     if (currentSourceRefs.length === 0) return;
     setRunning('sourceSetSave');
     setError(null);
     try {
-      const result = await hostApi.knowledge.saveSourceSet({
-        ...(currentSourceSetId ? { id: currentSourceSetId } : {}),
-        title: sourceSetTitle.trim() || t('sourceSet.defaultTitle'),
+      const trimmedTitle = sourceSetTitle.trim() || t('sourceSet.defaultTitle');
+      const expectedRevision = overrideRevision ?? (currentSourceSetId ? selectedSourceSetBase?.revision : undefined);
+      const workspaceId = selectedSourceSetBase?.workspaceId ?? sourceWorkspace?.id;
+      const signature = JSON.stringify({
+        id: currentSourceSetId ?? null,
+        expectedRevision: expectedRevision ?? null,
+        workspaceId: workspaceId ?? null,
+        title: trimmedTitle,
         sourceRefs: currentSourceRefs,
       });
+      let idempotencyKey = sourceSetSaveKeyRef.current?.signature === signature
+        ? sourceSetSaveKeyRef.current.key
+        : '';
+      if (!idempotencyKey) {
+        idempotencyKey = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+          ? `ksop_${crypto.randomUUID()}`
+          : `ksop_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+        sourceSetSaveKeyRef.current = { signature, key: idempotencyKey };
+      }
+      const result = await hostApi.knowledge.saveSourceSet({
+        ...(currentSourceSetId ? { id: currentSourceSetId } : {}),
+        title: trimmedTitle,
+        sourceRefs: currentSourceRefs,
+        ...(expectedRevision ? { expectedRevision } : {}),
+        idempotencyKey,
+        ...(workspaceId ? { metadata: { workspaceId } } : {}),
+      });
+      if (!result.success && result.conflict) {
+        setSourceSetConflict(result.conflict);
+        if (result.conflict.currentSourceSet) {
+          const latest = result.conflict.currentSourceSet;
+          setSourceSets((current) => [latest, ...current.filter((item) => item.id !== latest.id)]);
+        }
+        sourceSetSaveKeyRef.current = null;
+        return;
+      }
       if (!result.success || !result.sourceSet) throw new Error(result.error || t('errors.action'));
       setCurrentSourceSetId(result.sourceSet.id);
+      setSelectedSourceSetBase(result.sourceSet);
       setSourceSetTitle(result.sourceSet.title);
       setCurrentSourceRefs(result.sourceSet.sourceRefs);
       setSourceSets((current) => [result.sourceSet!, ...current.filter((item) => item.id !== result.sourceSet!.id)]);
+      setSourceSetReceipt(result.receipt ?? null);
+      setSourceSetConflict(null);
       toast.success(t('sourceSet.saved'));
     } catch (err) {
       const message = errorMessageFrom(err);
@@ -1107,7 +1196,20 @@ export function Knowledge() {
     } finally {
       setRunning(null);
     }
-  }, [currentSourceRefs, currentSourceSetId, sourceSetTitle, t]);
+  }, [currentSourceRefs, currentSourceSetId, selectedSourceSetBase?.revision, selectedSourceSetBase?.workspaceId, sourceSetTitle, sourceWorkspace?.id, t]);
+
+  const adoptConflictSourceSet = useCallback(() => {
+    if (!sourceSetConflict?.currentSourceSet) return;
+    selectSourceSet(sourceSetConflict.currentSourceSet);
+  }, [sourceSetConflict]);
+
+  const resubmitConflictSourceSet = useCallback(() => {
+    if (!sourceSetConflict?.currentRevision) return;
+    if (sourceSetConflict.currentSourceSet) {
+      setSelectedSourceSetBase(sourceSetConflict.currentSourceSet);
+    }
+    void saveCurrentSourceSet(sourceSetConflict.currentRevision);
+  }, [saveCurrentSourceSet, sourceSetConflict]);
 
   const createStudioArtifact = useCallback(async (artifactType: KnowledgeArtifactType, label: string) => {
     if (currentSourceRefs.length === 0) return;
@@ -1523,16 +1625,45 @@ export function Knowledge() {
 
   const reviewAndApply = useCallback(async () => {
     if (!selectedBundle || !selectedDraft || !selectedProposal || selectedProposal.draftId !== selectedDraft.id) return;
+    const workspaceId = selectedDraft.workspaceId;
+    const principalId = 'operator';
+    if (!workspaceId) {
+      setError(t('governance.delegations.workspaceRequired'));
+      return;
+    }
     setRunning('applyReviewedChange');
     setError(null);
     try {
       const reviewResult = await hostApi.knowledge.reviewDraft({ id: selectedDraft.id, action: 'approve', stewardNotes: selectedDraft.stewardNotes });
       if (!reviewResult.success) throw new Error(reviewResult.error || t('errors.action'));
+      const grantResult = await hostApi.knowledge.createDelegation({
+        workspaceId,
+        principalId,
+        objectId: `proposal:${selectedBundle.proposalId}`,
+        action: 'proposal.apply',
+        expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      });
+      if (!grantResult.success || !grantResult.delegation) throw new Error(grantResult.error || t('errors.action'));
       // KS-01: single ReviewBundle selection; Host re-reads the bundle and
       // validates digest/revision/workspace/status before the wiki effect.
-      const applyResult = await hostApi.knowledge.applyReviewedChange({ reviewBundleId: selectedBundle.id });
-      setLastApplyResult(applyResult);
-      if (!applyResult.success) throw new Error(applyResult.error || t('errors.action'));
+      let applyResult: Awaited<ReturnType<typeof hostApi.knowledge.applyReviewedChange>> | undefined;
+      let applyFailed = false;
+      let applyError: unknown;
+      try {
+        applyResult = await hostApi.knowledge.applyReviewedChange({
+          reviewBundleId: selectedBundle.id,
+          delegationId: grantResult.delegation.id,
+          principalId,
+        });
+      } catch (error) {
+        applyFailed = true;
+        applyError = error;
+      }
+      const revokeResult = await hostApi.knowledge.revokeDelegation({ workspaceId, id: grantResult.delegation.id });
+      if (applyResult) setLastApplyResult(applyResult);
+      if (applyFailed) throw applyError;
+      if (!revokeResult.success) throw new Error(revokeResult.error || t('errors.action'));
+      if (!applyResult?.success) throw new Error(applyResult?.error || t('errors.action'));
       setLifecyclePreview(applyResult.receipt ? JSON.stringify(applyResult.receipt, null, 2) : lifecyclePreview);
       toast.success(t('toasts.applyReviewedChange'));
       await refreshGovernance();
@@ -2865,6 +2996,34 @@ export function Knowledge() {
 
             {workbenchTab === 'governance' && (
               <KnowledgeGovernance>
+                <section className="space-y-3 rounded-xl border border-border/60 p-4" data-testid="knowledge-delegation-matrix">
+                  <div className="text-sm font-semibold">{t('governance.delegations.title')}</div>
+                  <div className="grid gap-2 md:grid-cols-2">
+                    {delegationToolEffects.map((entry) => (
+                      <div key={entry.action} className="rounded-lg bg-surface-input p-3 text-xs" data-testid={`knowledge-delegation-action-${entry.action}`}>
+                        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+                          <span className="font-semibold">{t(`governance.delegations.actions.${entry.action}`)}</span>
+                          <span className="break-all text-muted-foreground">{entry.hostRoute}</span>
+                        </div>
+                        <p className="mt-1 text-muted-foreground">
+                          {entry.requiresDelegation
+                            ? t('governance.delegations.required')
+                            : entry.delegatable
+                              ? t('governance.delegations.optional')
+                              : t('governance.delegations.explicitOnly')}
+                        </p>
+                        <div className="mt-1 text-muted-foreground">
+                          {t('governance.delegations.sideEffectsLabel')}: {entry.sideEffects
+                            .map((sideEffect) => t(`governance.delegations.sideEffects.${sideEffect}`))
+                            .join(' · ')}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="text-xs text-muted-foreground" data-testid="knowledge-delegation-count">
+                    {t('governance.delegations.activeCount', { count: delegations.length })}
+                  </div>
+                </section>
                 <div className="flex min-h-10 flex-wrap items-center justify-between gap-3">
                   <h2 className="font-serif text-xl font-normal tracking-tight text-foreground">{t('governance.title')}</h2>
                   <div className="flex flex-wrap items-center gap-2">
@@ -3458,13 +3617,16 @@ export function Knowledge() {
                   onSourceSetTitleChange={setSourceSetTitle}
                   currentSourceRefs={currentSourceRefs}
                   sourceSets={sourceSets}
-                  onSelectSourceSet={(sourceSet) => {
-                    setCurrentSourceSetId(sourceSet.id);
-                    setSourceSetTitle(sourceSet.title);
-                    setCurrentSourceRefs(sourceSet.sourceRefs);
-                  }}
+                  selectedSourceSet={selectedSourceSetBase}
+                  onSelectSourceSet={selectSourceSet}
+                  onMoveSourceRef={moveSourceInCurrentSet}
+                  onRemoveSourceRef={removeSourceFromCurrentSet}
                   onClearCurrentSourceSet={clearCurrentSourceSet}
                   onSaveCurrentSourceSet={() => void saveCurrentSourceSet()}
+                  lastReceipt={sourceSetReceipt}
+                  saveConflict={sourceSetConflict}
+                  onAdoptConflictSourceSet={adoptConflictSourceSet}
+                  onResubmitConflictSourceSet={resubmitConflictSourceSet}
                   semanticEnabled={semanticSourceSetEnabled}
                   onSemanticEnabledChange={setSemanticSourceSetEnabled}
                   busy={busy}
