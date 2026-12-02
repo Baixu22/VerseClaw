@@ -1,27 +1,57 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readLinkPreview } from '../../electron/services/link-preview';
 
-const { fetchPublic, pinHostname, destroy, decodeImage, resizeImage } = vi.hoisted(() => ({
+const { fetchPublic, pinHostname, destroy, proxyDestroy, proxyUris, decodeImage, resizeImage } = vi.hoisted(() => ({
   fetchPublic: vi.fn(),
   pinHostname: vi.fn(),
   destroy: vi.fn(),
+  proxyDestroy: vi.fn(),
+  proxyUris: [] as string[],
   decodeImage: vi.fn(),
   resizeImage: vi.fn(),
 }));
 
 vi.mock('../../openclaw_runtime/src/infra/net/ssrf', () => ({ resolvePinnedHostname: pinHostname }));
-vi.mock('undici', () => ({ fetch: fetchPublic, Agent: class { destroy = destroy; } }));
+vi.mock('undici', () => ({
+  fetch: fetchPublic,
+  Agent: class {
+    destroy = destroy;
+  },
+  ProxyAgent: class {
+    destroy = proxyDestroy;
+    constructor(opts: { uri: string }) {
+      proxyUris.push(opts.uri);
+    }
+  },
+}));
 vi.mock('electron', () => ({ nativeImage: { createFromBuffer: decodeImage } }));
 
 function response(body: string, type: string) {
   return new Response(body, { headers: { 'content-type': type } });
 }
 
+const savedProxyEnv: Record<string, string | undefined> = {};
+const proxyKeys = ['HTTPS_PROXY', 'https_proxy', 'HTTP_PROXY', 'http_proxy', 'ALL_PROXY', 'all_proxy', 'NO_PROXY', 'no_proxy'];
+
 beforeEach(() => {
   vi.clearAllMocks();
+  fetchPublic.mockReset();
+  pinHostname.mockReset();
+  proxyUris.length = 0;
+  for (const key of proxyKeys) {
+    savedProxyEnv[key] = process.env[key];
+    delete process.env[key];
+  }
   pinHostname.mockResolvedValue({ lookup: vi.fn() });
   decodeImage.mockReturnValue({ isEmpty: () => false, getSize: () => ({ width: 640, height: 320 }), resize: resizeImage });
   resizeImage.mockReturnValue({ toDataURL: () => 'data:image/png;base64,AAAA' });
+});
+
+afterEach(() => {
+  for (const key of proxyKeys) {
+    if (savedProxyEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = savedProxyEnv[key];
+  }
 });
 
 describe('link metadata in Main', () => {
@@ -56,6 +86,63 @@ describe('link metadata in Main', () => {
     expect(fetchPublic.mock.calls.map(([url]) => url.href)).toEqual([
       'https://brand.example.org/favicon.ico', 'https://brand.example.org/', 'https://brand.example.org/brand/logo.png',
     ]);
+  });
+
+  it('sanitizes and rasterizes declared SVG favicons to bounded PNG data URLs', async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" onload="alert(1)"><script>alert(1)</script><circle cx="16" cy="16" r="14" fill="#3c790a"/></svg>';
+    fetchPublic.mockResolvedValueOnce(new Response(null, { status: 404 }))
+      .mockResolvedValueOnce(response('<head><link rel="icon" type="image/svg+xml" href="/logo.svg"></head>', 'text/html'))
+      .mockResolvedValueOnce(response(svg, 'image/svg+xml'));
+    const result = await readLinkPreview({ url: 'https://svg-icon.example.org/spec', mode: 'favicon' });
+    expect(result?.favicon).toMatch(/^data:image\/png;base64,/);
+  });
+
+  it('admits signed og:image subresource URLs while still blocking private subresource targets', async () => {
+    const signedPage = response(
+      '<head><meta property="og:title" content="loading.js"><meta property="og:image" content="https://nextjs.org/api/og?title=loading.js&amp;sig=82fbdb0d114a20f6"></head>',
+      'text/html',
+    );
+    fetchPublic.mockResolvedValueOnce(signedPage).mockResolvedValueOnce(response('raster', 'image/png'));
+    expect(await readLinkPreview({ url: 'https://nextjs.org/docs/loading' })).toEqual({
+      title: 'loading.js',
+      description: undefined,
+      thumbnail: 'data:image/png;base64,AAAA',
+    });
+
+    const privateImgPage = response(
+      '<head><meta property="og:title" content="Safe title"><meta property="og:image" content="http://127.0.0.1/secret.png"></head>',
+      'text/html',
+    );
+    fetchPublic.mockResolvedValueOnce(privateImgPage);
+    expect(await readLinkPreview({ url: 'https://private-sub.example.org/doc' })).toEqual({
+      title: 'Safe title',
+      description: undefined,
+      thumbnail: undefined,
+    });
+    expect(fetchPublic).toHaveBeenCalledTimes(3);
+  });
+
+  it('queues bursts of more than 8 distinct origins instead of dropping favicons', async () => {
+    fetchPublic.mockImplementation(async () => response('raster', 'image/png'));
+    const results = await Promise.all(
+      Array.from({ length: 12 }, (_, idx) =>
+        readLinkPreview({ url: `https://site-${idx}.example.org/page`, mode: 'favicon' }),
+      ),
+    );
+    expect(results.every(item => item?.favicon === 'data:image/png;base64,AAAA')).toBe(true);
+  });
+
+  it('routes through ProxyAgent when HTTPS_PROXY is set while still honoring SsrFBlockedError', async () => {
+    process.env.HTTPS_PROXY = 'http://127.0.0.1:7897';
+    fetchPublic.mockResolvedValueOnce(response('raster', 'image/png'));
+    const ok = await readLinkPreview({ url: 'https://proxied-ok.example.org/', mode: 'favicon' });
+    expect(ok).toEqual({ favicon: 'data:image/png;base64,AAAA' });
+    expect(proxyUris).toEqual(['http://127.0.0.1:7897']);
+    expect(proxyDestroy).toHaveBeenCalledOnce();
+
+    const blocked = Object.assign(new Error('private IP'), { name: 'SsrFBlockedError' });
+    pinHostname.mockRejectedValueOnce(blocked);
+    expect(await readLinkPreview({ url: 'https://rebind-attack.example.org/', mode: 'favicon' })).toBeNull();
   });
 
   it('uses the final page URL for a relative cover and preserves metadata when the image is unavailable', async () => {

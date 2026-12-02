@@ -13,3 +13,14 @@ export function linkPreviewRequestUrl(input: unknown): URL | null {
   url.hash = '';
   return url;
 }
+
+/** Public subresource admission (<meta property="og:image">, <link rel="icon">) declared by an admitted public page. */
+export function linkPreviewSubresourceUrl(input: unknown): URL | null {
+  if (typeof input !== 'string' || input.length > 2048) return null;
+  const navigation = evaluateExternalNavigationUrl(input);
+  if (!navigation.ok || classifyBrowserAddress(navigation.href) !== 'public') return null;
+  const url = new URL(navigation.href);
+  if (url.port || !/[.:]/.test(url.hostname)) return null;
+  url.hash = '';
+  return url;
+}

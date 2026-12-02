@@ -429,7 +429,9 @@
     "openSession": "会話「{{name}}」を開く",
     "codeBlock": "コード",
     "copyCode": "コードをコピー",
-    "copiedCode": "コピー済み"
+    "copiedCode": "コピー済み",
+    "sourceCount": "{{count}} 件のソース",
+    "sourcesHeading": "出典"
   },
   "messageActions": {
     "forkMissingBoundary": "このメッセージの会話記録の境界がありません。会話を更新してから分岐してください。",
@@ -3104,7 +3106,8 @@
       "open": "ブラウザーで開く",
       "copy": "リンクをコピー",
       "copied": "リンクをコピーしました",
-      "preview": "サイドパネルでプレビュー"
+      "preview": "サイドパネルでプレビュー",
+      "localEndpoint": "ローカルサービス"
     },
     "unknown": {
       "title": "未対応のリソース",

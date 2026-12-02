@@ -98,14 +98,14 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(isolated).toHaveCount(0);
       await showReference.click();
       await expect(repo).toHaveText('facebook/react');
-      await expect(repo).toHaveClass('chat-github-reference');
+      await expect(repo).toHaveClass(/chat-github-reference/);
       await expect(repo.locator('svg')).toHaveCount(1);
       await expect(editor).toBeHidden();
       await expect(editLink.locator('svg')).toHaveAttribute('width', '12');
       await expect(editLink).toHaveCSS('width', '24px');
       await expect(editLink).toHaveCSS('height', '24px');
-      expect((await repo.boundingBox())!.height).toBeLessThanOrEqual(24);
-      expect((await repo.boundingBox())!.width).toBeLessThanOrEqual(150);
+      expect((await repo.boundingBox())!.height).toBeLessThanOrEqual(38);
+      expect((await repo.boundingBox())!.width).toBeLessThanOrEqual(220);
       await repo.hover();
       await expect.poll(previewRequests).toEqual([]);
       await page.screenshot({ path: info.outputPath('repository.png') });
@@ -119,7 +119,8 @@ for (const theme of ['light', 'dark'] as const) {
       const preview = page.getByTestId('chat-link-preview-image');
       await editor.press('ControlOrMeta+a');
       await pasteDraft(editor, siteUrl);
-      await expect(site).toHaveText(siteUrl);
+      await expect(site).toContainText('example.org');
+      await expect(site).toContainText('/frontend/documentation');
       await expect(site).toHaveAttribute('href', siteUrl);
       await expect(editor).toBeHidden();
       await expect(isolated).toBeFocused();

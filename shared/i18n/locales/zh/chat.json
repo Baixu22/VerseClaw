@@ -429,7 +429,9 @@
     "openSession": "打开会话「{{name}}」",
     "codeBlock": "代码",
     "copyCode": "复制代码",
-    "copiedCode": "已复制"
+    "copiedCode": "已复制",
+    "sourceCount": "{{count}} 个来源",
+    "sourcesHeading": "来源"
   },
   "messageActions": {
     "forkMissingBoundary": "此消息缺少记录边界，请刷新会话后再分支。",
@@ -3104,7 +3106,8 @@
       "open": "在浏览器中打开",
       "copy": "复制链接",
       "copied": "链接已复制",
-      "preview": "在侧栏预览"
+      "preview": "在侧栏预览",
+      "localEndpoint": "本地服务"
     },
     "unknown": {
       "title": "不支持的资源",

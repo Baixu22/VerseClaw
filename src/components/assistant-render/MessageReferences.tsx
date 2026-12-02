@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import {
   Archive,
+  ArrowUpRight,
   Blocks,
   BookOpen,
   Bot,
@@ -26,8 +27,9 @@ import {
   type ResidentEntityCatalog,
 } from '@/lib/composer-references';
 import { useResolvedSessionReference } from '@/lib/session-reference-client';
+import { cn } from '@/lib/utils';
 import { isSessionReferenceId, SESSION_KEY_PATTERN, type SessionReferenceInput, type SessionReferenceReceipt } from '@shared/types/session-reference';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { LinkHoverCard } from './WebsiteLink';
 
 type Reference = { key: string; label: string; generation?: string };
 const emptyIndex = new Map<string, Reference | null>();
@@ -125,33 +127,107 @@ export function MessageReferenceProvider({ sessions, labels, open, catalog, open
   return <ReferenceContext.Provider value={value}>{children}</ReferenceContext.Provider>;
 }
 
-export function SessionReference({ id }: { id: string }) {
+export function SessionReference({
+  id,
+  presentation = 'inline',
+  hoverCard = true,
+}: {
+  id: string;
+  presentation?: 'inline' | 'message-capsule';
+  hoverCard?: boolean;
+}) {
   const { index, open, revision } = useContext(ReferenceContext);
   const pins = useContext(PinnedReferences);
   const { t } = useTranslation('chat');
-  const local = index.get(id);
-  const pin = pins.find(ref => ref.reference === id || ref.sessionKey === id || ref.expectedSessionGeneration === id || ref.sessionGeneration === id);
-  const input = { reference: pin?.reference ?? local?.key ?? id,
-    expectedSessionGeneration: pin?.expectedSessionGeneration ?? pin?.sessionGeneration ?? local?.generation };
-  const resolved = useResolvedSessionReference(input, revision, local ? { ...input, status: 'active', sessionKey: local.key,
-    sessionGeneration: local.generation, title: local.label } : undefined);
-  if (!open || (resolved?.status === 'missing' && !pin && !local && !SESSION_KEY_PATTERN.test(id))) return <>{id}</>;
+  const cleanId = id.replace(/^@?session:/i, '');
+  const local = index.get(cleanId);
+  const pin = pins.find(ref => ref.reference === cleanId || ref.sessionKey === cleanId || ref.expectedSessionGeneration === cleanId || ref.sessionGeneration === cleanId);
+  const input = {
+    reference: pin?.reference ?? local?.key ?? cleanId,
+    expectedSessionGeneration: pin?.expectedSessionGeneration ?? pin?.sessionGeneration ?? local?.generation,
+  };
+  const resolved = useResolvedSessionReference(input, revision, local ? {
+    ...input,
+    status: 'active',
+    sessionKey: local.key,
+    sessionGeneration: local.generation,
+    title: local.label,
+  } : undefined);
+  if (!open || (resolved?.status === 'missing' && !pin && !local && !SESSION_KEY_PATTERN.test(cleanId))) return <>{id}</>;
   const status = resolved?.status;
-  const name = maskChatSecrets(status === 'active' || status === 'archived' || (status === 'unavailable' && local) ? resolved?.title || local?.label || t('sessionReference.untitled')
-    : status ? t(`sessionReference.${status}`) : id);
+  const name = maskChatSecrets(
+    status === 'active' || status === 'archived' || (status === 'unavailable' && local)
+      ? resolved?.title || local?.label || t('sessionReference.untitled')
+      : status
+        ? t(`sessionReference.${status}`)
+        : cleanId,
+  );
   const Icon = status === 'archived' ? Archive : status === 'missing' ? CircleSlash : MessageCircleMore;
   const target = resolved?.sessionKey ?? input.reference;
-  const title = name === id ? name : `${name}\n${maskChatSecrets(id)}`;
-  return <Tooltip><TooltipTrigger asChild><button type="button" className="chat-session-reference" data-state={status ?? 'loading'}
-    title={title}
-    aria-label={t('markdown.openSession', { name })} onClick={() => open(target, {
-      reference: target, expectedSessionGeneration: input.expectedSessionGeneration ?? resolved?.sessionGeneration,
-    })}>
-    <b className="chat-session-reference__at" aria-hidden="true">@</b>
-    <Icon className="chat-session-reference__icon" aria-hidden="true" size={14} strokeWidth={1.9} />
-    <span className="chat-session-reference__label">{name}</span>
-    {status === 'archived' && <small>{t('sessionReference.archived')}</small>}
-  </button></TooltipTrigger><TooltipContent className="max-w-xs break-all"><p>{name}</p><p className="font-mono text-xs">{maskChatSecrets(id)}</p></TooltipContent></Tooltip>;
+  const maskedId = maskChatSecrets(cleanId);
+  const title = name === cleanId ? name : `${name}\n${maskedId}`;
+  const isCapsule = presentation === 'message-capsule';
+  const sessionKindLabel = t('composer.draftKinds.session', { defaultValue: 'Session' });
+  const handleOpen = () => open(target, {
+    reference: target,
+    expectedSessionGeneration: input.expectedSessionGeneration ?? resolved?.sessionGeneration,
+  });
+
+  const button = (
+    <button
+      type="button"
+      className={cn('chat-session-reference', isCapsule && 'chat-session-reference--capsule')}
+      data-state={status ?? 'loading'}
+      title={title}
+      aria-label={t('markdown.openSession', { name })}
+      onClick={handleOpen}
+    >
+      {isCapsule ? (
+        <>
+          <span className="chat-website-icon" aria-hidden="true">
+            <Icon aria-hidden="true" size={16} />
+          </span>
+          <span className="chat-website-link-text">
+            <span className="chat-website-link-label">{name}</span>
+            <span className="chat-website-link-detail">{sessionKindLabel}</span>
+          </span>
+          <ArrowUpRight aria-hidden="true" className="chat-website-link-go" />
+        </>
+      ) : (
+        <>
+          <b className="chat-session-reference__at" aria-hidden="true">@</b>
+          <Icon className="chat-session-reference__icon" aria-hidden="true" size={14} strokeWidth={1.9} />
+          <span className="chat-session-reference__label">{name}</span>
+          {status === 'archived' && <small>{t('sessionReference.archived')}</small>}
+        </>
+      )}
+    </button>
+  );
+
+  if (!hoverCard) return button;
+
+  const statusText = status === 'archived'
+    ? t('sessionReference.archived')
+    : status === 'missing'
+      ? t('sessionReference.missing')
+      : undefined;
+
+  return (
+    <LinkHoverCard
+      ariaLabel={t('markdown.openSession', { name })}
+      siteIcon={<span className="chat-website-icon" aria-hidden="true"><MessagesSquare size={14} /></span>}
+      siteLabel={sessionKindLabel}
+      fallbackTitle={name}
+      statusNode={statusText ? <span>{statusText}</span> : undefined}
+      footerUrl={maskedId}
+      fullUrlTitle={maskedId}
+      copyValue={maskedId}
+      onPrimaryOpen={handleOpen}
+      primaryOpenLabel={t('markdown.openSession', { name })}
+    >
+      {button}
+    </LinkHoverCard>
+  );
 }
 
 export function SessionReferenceReads({ references }: { references?: SessionReferenceReceipt[] }) {
@@ -176,9 +252,11 @@ export function useDraftSessions() {
 export function ResidentReferenceChip({
   reference,
   onActivate,
+  presentation = 'inline',
 }: {
   reference: DraftReference;
   onActivate?: (reference: DraftReference) => void;
+  presentation?: 'inline' | 'message-capsule';
 }) {
   const { t } = useTranslation('chat');
   const Icon = RESIDENT_REFERENCE_ICONS[reference.kind as keyof typeof RESIDENT_REFERENCE_ICONS] ?? Compass;
@@ -187,19 +265,38 @@ export function ResidentReferenceChip({
   const tooltip = [kindLabel, displayLabel, reference.sublabel && reference.sublabel !== displayLabel ? reference.sublabel : undefined]
     .filter(Boolean)
     .join(' · ');
-  const content = (
+  const isCapsule = presentation === 'message-capsule';
+
+  const content = isCapsule ? (
     <>
-      <Icon aria-hidden="true" size={13} />
-      <span>{displayLabel}</span>
+      <span className="chat-website-icon" aria-hidden="true">
+        <Icon aria-hidden="true" size={16} />
+      </span>
+      <span className="chat-website-link-text">
+        <span className="chat-website-link-label">{displayLabel}</span>
+        <span className="chat-website-link-detail">{kindLabel}</span>
+      </span>
+      {reference.statusTone && (
+        <i className="chat-resident-status-dot" data-tone={reference.statusTone} aria-hidden="true" />
+      )}
+      <ArrowUpRight aria-hidden="true" className="chat-website-link-go" />
+    </>
+  ) : (
+    <>
+      <Icon aria-hidden="true" size={14} />
+      <span className="chat-resident-reference__label">{displayLabel}</span>
       {reference.statusTone && (
         <i className="chat-resident-status-dot" data-tone={reference.statusTone} aria-hidden="true" />
       )}
     </>
   );
+
+  const classes = cn('chat-resident-reference', isCapsule && 'chat-resident-reference--capsule');
+
   if (!onActivate) {
     return (
       <span
-        className="chat-resident-reference"
+        className={classes}
         data-testid="chat-resident-reference"
         data-kind={reference.kind}
         title={tooltip}
@@ -211,7 +308,7 @@ export function ResidentReferenceChip({
   return (
     <button
       type="button"
-      className="chat-resident-reference"
+      className={classes}
       data-testid="chat-resident-reference"
       data-kind={reference.kind}
       title={tooltip}
@@ -223,15 +320,21 @@ export function ResidentReferenceChip({
   );
 }
 
-export function ResidentReference({ token }: { token: string }) {
+export function ResidentReference({
+  token,
+  presentation = 'inline',
+}: {
+  token: string;
+  presentation?: 'inline' | 'message-capsule';
+}) {
   const { catalog, openResident } = useContext(ReferenceContext);
   const resolved = resolveResidentTokenReference(token, catalog);
   if (!resolved) return <>{token}</>;
-  return <ResidentReferenceChip reference={resolved} onActivate={openResident} />;
+  return <ResidentReferenceChip reference={resolved} onActivate={openResident} presentation={presentation} />;
 }
 
 const PROSE_REFERENCE_PATTERN =
-  /(?<![\w./:\\@-])\/(?:settings(?:\/[a-z-]+)?|knowledge|cron|inbox|task-ledger|observability|clawgraph|image-generation|system|code-review|browser)(?![\w./\\-])|(?<![\w./\\-])(?:@(?:知识库(?:助手|机器人|bot)?)(?=$|[\s.,;:!?，。；：！？）】》])|(?:@?(?:task|mcp|cron|channel|source-set)|@(?:agent|wiki|memory|set|panel|route)):[^\s<>"'`()[\]，。；、！？：）】》]+|#TF-\d{2,6}\b|@(?:kb|knowledge(?:-?bot)?|diff|review)\b|#[\w-]+|@[\w.-]+|[\w-]+(?:[.:/@#][\w-]+)*)/gi;
+  /(?<![\w./:\\@-])\/(?:settings(?:\/[a-z-]+)?|knowledge|cron|inbox|task-ledger|observability|clawgraph|image-generation|system|code-review|browser)(?![\w./\\-])|(?<![\w./\\-])(?:@(?:知识库(?:助手|机器人|bot)?)(?=$|[\s.,;:!?，。；：！？）】》])|(?:@?(?:session|task|mcp|cron|channel|source-set)|@(?:agent|wiki|memory|set|panel|route)):[^\s<>"'`()[\]，。；、！？：）】》]+|#TF-\d{2,6}\b|@(?:kb|knowledge(?:-?bot)?|diff|review)\b|#[\w-]+|@[\w.-]+|[\w-]+(?:[.:/@#][\w-]+)*)/gi;
 
 // Transform prose after Markdown parsing so link targets, literal code and math keep their meaning.
 function referenceNodes(
@@ -245,9 +348,11 @@ function referenceNodes(
     const id = match[0];
     const cleaned = id.replace(/[.,;:!?。，；：！？）】》]+$/, '');
     if (!cleaned) continue;
+    const explicitSessionId = /^@?session:([^\s]+)$/i.exec(cleaned)?.[1];
+    const sessionLookup = explicitSessionId ?? cleaned;
     let element: Element;
-    if (index.get(cleaned) || (!index.has(cleaned) && isSessionReferenceId(cleaned))) {
-      element = { type: 'element', tagName: 'button', properties: { dataSessionRef: cleaned }, children: [] };
+    if (index.get(sessionLookup) || (!index.has(sessionLookup) && (Boolean(explicitSessionId) || isSessionReferenceId(sessionLookup)))) {
+      element = { type: 'element', tagName: 'button', properties: { dataSessionRef: sessionLookup }, children: [] };
     } else if (resolveResidentTokenReference(cleaned, catalog)) {
       element = { type: 'element', tagName: 'button', properties: { dataResidentRef: cleaned }, children: [] };
     } else {
@@ -296,8 +401,10 @@ export function useMessageReferences() {
         } else if (child.type === 'element' && child.tagName === 'code') {
           const literal = child.children[0];
           if (child.children.length === 1 && literal?.type === 'text') {
-            if (index.get(literal.value) || (!index.has(literal.value) && isSessionReferenceId(literal.value))) {
-              parent.children[i] = { type: 'element', tagName: 'button', properties: { dataSessionRef: literal.value }, children: [literal] };
+            const explicitSessionId = /^@?session:([^\s]+)$/i.exec(literal.value)?.[1];
+            const sessionLookup = explicitSessionId ?? literal.value;
+            if (index.get(sessionLookup) || (!index.has(sessionLookup) && (Boolean(explicitSessionId) || isSessionReferenceId(sessionLookup)))) {
+              parent.children[i] = { type: 'element', tagName: 'button', properties: { dataSessionRef: sessionLookup }, children: [literal] };
             } else if (resolveResidentTokenReference(literal.value, catalog)) {
               parent.children[i] = { type: 'element', tagName: 'button', properties: { dataResidentRef: literal.value }, children: [literal] };
             }

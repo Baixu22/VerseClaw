@@ -112,6 +112,11 @@ async function expectAllResources(page: Page): Promise<void> {
   const link = page.getByTestId('chat-resource-website-link').filter({ hasText: 'Project docs' });
   await expect(link.getByRole('link', { name: 'Project docs' })).toHaveAttribute('href', `https://${REMOTE_HOST}/docs`);
   await expect(page.getByRole('link', { name: 'inline link' })).toHaveCount(1);
+  await expect(page.getByTestId('chat-reference-source-grid').getByTestId('chat-reference-source-card')).toHaveCount(3);
+  await expect(page.getByTestId('chat-link-source-summary')).toBeVisible();
+  const onlyUrl = `https://${REMOTE_HOST}/only-url`;
+  const onlyUrlMessage = page.getByTestId('chat-user-message-bubble').filter({ has: page.getByRole('link', { name: onlyUrl }) });
+  await expect(onlyUrlMessage).toHaveClass(/chat-user-message-card--link-only/);
   await expect(page.locator('main iframe[src*="example.invalid"], iframe[src*="example.invalid"]')).toHaveCount(0);
 
   const flow = page.getByTestId('chat-resource-unknown').filter({ hasText: 'Flow diagram' });
@@ -150,6 +155,10 @@ test.describe('Conversation resources', () => {
         },
         hostApi: {
           [stableStringify(['media', 'linkPreview', null])]: null,
+          [stableStringify(['media', 'linkPreview', { url: `https://${REMOTE_HOST}/inline` }])]: {
+            title: 'Inline link preview',
+            description: 'A readable summary for the linked page.',
+          },
           [stableStringify(['/api/gateway/status', 'GET'])]: {
             ok: true,
             data: { status: 200, ok: true, json: { state: 'running', port: 18789, pid: 12345 } },
@@ -180,6 +189,43 @@ test.describe('Conversation resources', () => {
       });
 
       await expectAllResources(page);
+
+      const inlineLink = page.getByRole('link', { name: 'inline link' });
+      await inlineLink.scrollIntoViewIfNeeded();
+      await inlineLink.hover();
+      const linkPreview = page.getByTestId('chat-link-preview-card');
+      await expect(linkPreview).toBeVisible();
+      await expect(linkPreview).toContainText('Inline link preview');
+      await expect(linkPreview).toContainText('A readable summary for the linked page.');
+      await expect(linkPreview.getByText('Inline link preview')).toBeVisible();
+      await expect(linkPreview.getByText('A readable summary for the linked page.')).toBeVisible();
+      const sourceSummary = page.getByTestId('chat-link-source-summary-trigger');
+      await sourceSummary.scrollIntoViewIfNeeded();
+      await sourceSummary.click();
+      await expect(page.getByTestId('chat-link-source-summary-panel').getByTestId('chat-link-source-row')).toHaveCount(6);
+      await page.keyboard.press('Escape');
+      await expect(page.getByTestId('chat-link-source-summary-panel')).toHaveCount(0);
+
+      const shortLink = page.getByRole('link', { name: 'https://react.dev/reference/react/startTransition' });
+      await page.setViewportSize({ width: 375, height: 667 });
+      for (const theme of ['light', 'dark'] as const) {
+        await page.evaluate((nextTheme) => {
+          document.documentElement.classList.remove('light', 'dark');
+          document.documentElement.classList.add(nextTheme);
+        }, theme);
+        await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+        const grid = page.getByTestId('chat-reference-source-grid');
+        await expect(grid.getByTestId('chat-reference-source-card')).toHaveCount(3);
+        await expect.poll(() => grid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
+        await shortLink.scrollIntoViewIfNeeded();
+        await shortLink.hover();
+        const bounds = await linkPreview.boundingBox();
+        expect(bounds!.width).toBeLessThanOrEqual(300);
+        expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(375);
+        await page.mouse.move(0, 0);
+        await expect(linkPreview).toBeHidden();
+      }
+      await page.setViewportSize({ width: 1280, height: 1100 });
 
       // A missing file reports it; once the file exists, Retry reaches the player.
       const late = audioCard(page, 'later.wav');

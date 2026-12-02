@@ -429,7 +429,9 @@
     "openSession": "Open conversation {{name}}",
     "codeBlock": "Code",
     "copyCode": "Copy code",
-    "copiedCode": "Copied"
+    "copiedCode": "Copied",
+    "sourceCount": "{{count}} sources",
+    "sourcesHeading": "Sources"
   },
   "messageActions": {
     "forkMissingBoundary": "This message has no transcript boundary. Refresh the conversation before forking.",
@@ -3104,7 +3106,8 @@
       "open": "Open in browser",
       "copy": "Copy link",
       "copied": "Link copied",
-      "preview": "Preview in side panel"
+      "preview": "Preview in side panel",
+      "localEndpoint": "Local service"
     },
     "unknown": {
       "title": "Unsupported resource",

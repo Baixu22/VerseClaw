@@ -359,5 +359,18 @@ export function buildResourceHistory(paths: ResourcePaths): Array<Record<string,
       },
       { type: 'canvas', preview: { title: 'Live dashboard', url: `https://${REMOTE_HOST}/board?token=SECRET-TOKEN` } },
     ], 71),
+    assistant(text([
+      'Compare [React](https://react.dev/reference/react/startTransition), [Next.js](https://nextjs.org/docs/app), and [web.dev](https://web.dev/articles/streams).',
+      '',
+      '- [React docs](https://react.dev/reference/react/startTransition)',
+      '- https://developer.mozilla.org/en-US/docs/Web/API/Streams_API?utm_source=chatgpt.com',
+      '- [Streams Standard](https://streams.spec.whatwg.org/)',
+      '',
+      'Mixed links',
+      '',
+      '- Keep this paragraph with [one link](https://example.com/inline).',
+      '- Keep this plain item.',
+    ].join('\n')), 72),
+    user(`https://${REMOTE_HOST}/only-url`, 73),
   ];
 }

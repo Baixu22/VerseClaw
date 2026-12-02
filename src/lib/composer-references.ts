@@ -139,7 +139,7 @@ export function isResidentReferenceKind(kind: DraftReferenceKind): boolean {
 const markdown = unified().use(remarkParse).freeze();
 
 const tokens =
-  /(?:https?:\/\/|(?<![\w./\\@-])www\.|github\.com\/|git@github\.com:)[^\s<>"'`()[\]，。；、！？：）】》]+|(?<![\w./:\\@-])\/(?:settings(?:\/[a-z-]+)?|knowledge|cron|inbox|task-ledger|observability|clawgraph|image-generation|system|code-review|browser)(?![\w./\\-])|(?<![\w./\\-])(?:CVE-\d{4}-\d{4,7}\b|arXiv:\d{4}\.\d{4,5}(?:v\d+)?\b|[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+|@(?:知识库(?:助手|机器人|bot)?)(?=$|[\s.,;:!?，。；：！？）】》])|(?:@?(?:task|mcp|cron|channel|source-set)|@(?:agent|wiki|memory|set|panel|route)):[^\s<>"'`()[\]，。；、！？：）】》]+|#TF-\d{2,6}\b|\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?|localhost:\d{1,5}(?:\/[^\s<>"'`()[\]，。；、！？：）】》]*)?|\d{2,5}\s*[x×]\s*\d{2,5}(?:\s*px)?(?![\w.])|#[\da-f]{3,8}(?![\w-])|#[\w-]+|(?:docker|crate|cargo|npm|pypi|github|repo):[^\s<>"'`()[\]，。；、！？：）】》]+|[A-Z]{2,10}-[1-9]\d{0,6}\b|(?:\.\/)?[\w@-]+(?:(?:==|[./\\:@#])[\w@-]+)*)/gi;
+  /(?:https?:\/\/|(?<![\w./\\@-])www\.|github\.com\/|git@github\.com:)[^\s<>"'`()[\]，。；、！？：）】》]+|(?<![\w./:\\@-])\/(?:settings(?:\/[a-z-]+)?|knowledge|cron|inbox|task-ledger|observability|clawgraph|image-generation|system|code-review|browser)(?![\w./\\-])|(?<![\w./\\-])(?:CVE-\d{4}-\d{4,7}\b|arXiv:\d{4}\.\d{4,5}(?:v\d+)?\b|[\w.+-]+@[a-z\d-]+(?:\.[a-z\d-]+)+|@(?:知识库(?:助手|机器人|bot)?)(?=$|[\s.,;:!?，。；：！？）】》])|(?:@?(?:session|task|mcp|cron|channel|source-set)|@(?:agent|wiki|memory|set|panel|route)):[^\s<>"'`()[\]，。；、！？：）】》]+|#TF-\d{2,6}\b|\d{1,3}(?:\.\d{1,3}){3}(?::\d{1,5})?|localhost:\d{1,5}(?:\/[^\s<>"'`()[\]，。；、！？：）】》]*)?|\d{2,5}\s*[x×]\s*\d{2,5}(?:\s*px)?(?![\w.])|#[\da-f]{3,8}(?![\w-])|#[\w-]+|(?:docker|crate|cargo|npm|pypi|github|repo):[^\s<>"'`()[\]，。；、！？：）】》]+|[A-Z]{2,10}-[1-9]\d{0,6}\b|(?:\.\/)?[\w@-]+(?:(?:==|[./\\:@#])[\w@-]+)*)/gi;
 
 const fileName =
   /(?:\.(?:[cm]?[jt]sx?|py|rs|go|java|kt|swift|c|cpp|h|hpp|cs|rb|php|css|scss|less|vue|svelte|astro|json|jsonl|ya?ml|toml|ini|env|md|mdx|txt|html?|xml|sql|graphql|proto|sh|bash|zsh|ps1|bat|svg|png|jpe?g|webp|gif|ico|pdf|csv|xlsx?|docx?|pptx?|wasm|lock)|^(?:Dockerfile|Makefile|LICENSE|README|Procfile|Gemfile|Rakefile|CMakeLists\.txt))$/i;
@@ -589,16 +589,21 @@ function tokenReference(
   standalone: boolean,
   catalog?: ResidentEntityCatalog,
 ): DraftReference | undefined {
-  const session = sessions.get(token);
-  if (!sessions.has(token) && isSessionReferenceId(token)) return { kind: 'session', target: token, label: token, detail: token };
+  const cleanedSessionToken = trimTrailingPunctuation(token);
+  const explicitSessionId = /^@?session:([^\s]+)$/i.exec(cleanedSessionToken)?.[1];
+  const sessionLookup = explicitSessionId ?? cleanedSessionToken;
+  const session = sessions.get(sessionLookup);
+  if (!sessions.has(sessionLookup) && (Boolean(explicitSessionId) || isSessionReferenceId(sessionLookup))) {
+    return { kind: 'session', target: sessionLookup, label: sessionLookup, detail: sessionLookup };
+  }
   if (session) {
     return {
       kind: 'session',
       target: session.key,
       label: session.label,
-      detail: token,
+      detail: sessionLookup,
       badge: 'Session',
-      sublabel: token,
+      sublabel: sessionLookup,
       resident: true,
     };
   }

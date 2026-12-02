@@ -158,6 +158,8 @@ Type `@` to find knowledge source sets, local agents, Task Ledger nodes, MCP ser
 
 Paste a repository or URL on its own to show its reference in the composer. Websites display their link text with a site icon. Hover or focus the link for half a second to see its 16:9 preview when available. Select **Edit link** to return to the original text. A typed link offers **Show reference**. References inside a sentence are available from the References list. Pasting a recognized conversation ID or key on its own displays a one-line title that opens the conversation. Use the pencil button to edit the original identifier.
 
+In conversation messages, a bare URL shows a quiet domain capsule, while a standalone URL shows its host and path. Link-only lists become source cards, and replies with at least three unique external URLs include a collapsible source list. Hover or keyboard-focus a conversation URL for 500 ms to open a 300 px preview card with available page details and actions. The composer keeps its existing 208 px image preview.
+
 ## Current maturity boundaries
 
 | Label | Meaning |

@@ -674,43 +674,91 @@
   gap: 8px;
 }
 .composer-standalone-link { outline: none; }
-.composer-standalone-link:focus-visible > .composer-reference-line {
+.composer-standalone-link:focus-visible > :is(.composer-address-capsule, .composer-session-reference, .composer-resident-reference) {
   outline: 2px solid var(--color-border-focus);
   outline-offset: 2px;
-  border-radius: 6px;
 }
-.composer-reference-line {
+.composer-address-capsule {
+  box-sizing: border-box;
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  width: fit-content;
   max-width: 100%;
-  margin-block-end: 4px;
-  font-size: 15px;
-  line-height: 24px;
-  vertical-align: top;
+  min-width: 0;
+  height: 36px;
+  margin-block-end: 6px;
+  padding: 0 6px 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-chat-foreground) 6%, var(--color-chat-composer));
+  color: var(--color-chat-foreground);
+  transition: background-color 140ms ease-out;
 }
-.composer-reference-line .chat-website-icon { inset-block-start: calc((24px - .95em) / 2); }
+.composer-address-capsule:hover {
+  background: color-mix(in srgb, var(--color-chat-foreground) 10%, var(--color-chat-composer));
+}
+.composer-address-capsule :is(.chat-website-link--composer, .chat-github-reference--composer) {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1 1 auto;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-chat-foreground);
+  font-size: 13.5px;
+  font-weight: 450;
+  line-height: 20px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.composer-address-capsule :is(.chat-website-link--composer, .chat-github-reference--composer) .chat-website-icon {
+  position: static;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--color-chat-composer);
+  color: var(--color-chat-secondary);
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--color-chat-foreground) 12%, transparent);
+}
+.composer-address-capsule :is(.chat-website-link--composer, .chat-github-reference--composer) .chat-website-icon > :is(img, svg) {
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+}
 .composer-reference-action {
   display: grid;
   flex: none;
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
   color: var(--color-chat-secondary);
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
 }
-.composer-reference-action:hover { background: var(--color-chat-menu-hover); color: var(--color-chat-foreground); }
+.composer-reference-action:hover {
+  background: color-mix(in srgb, var(--color-chat-foreground) 10%, transparent);
+  color: var(--color-chat-foreground);
+}
 .composer-reference-action:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
 .composer-session-reference {
   display: inline-flex;
   align-items: center;
   vertical-align: top;
   gap: 4px;
-  max-width: min(100%, 300px);
+  max-width: min(100%, 320px);
   margin-block-end: 4px;
   padding: 0;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: transparent;
 }
 .composer-session-reference .chat-session-reference {
@@ -724,90 +772,108 @@
 .composer-resident-reference {
   display: inline-flex;
   align-items: center;
-  max-width: min(100%, 280px);
+  gap: 4px;
+  max-width: min(100%, 300px);
   margin-block-end: 4px;
-  padding: 1px 2px;
-  border: 1px solid color-mix(in srgb, var(--appearance-ink, var(--color-chat-running)) 28%, var(--color-chat-composer-border));
-  border-radius: 6px;
-  background: var(--color-chat-menu);
+  padding: 2px 4px 2px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-chat-foreground) 6%, var(--color-chat-composer));
 }
 .composer-resident-reference .chat-resident-reference {
   border: 0;
   background: transparent;
 }
+
+/* Composer draft reference tray (.cmp-tray): uniform single-line grayscale pills. */
 .draft-reference-list {
-  display: grid;
-  column-gap: 20px;
-  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 0 3px;
   margin: 0;
   list-style: none;
 }
 .draft-reference-list li {
   min-width: 0;
-  border-bottom: 1px solid var(--color-chat-tray-border);
+  max-width: 100%;
+  border: 0;
 }
-.draft-reference-entry { display: flex; align-items: center; gap: 3px; }
-.draft-reference-entry .draft-reference-row { flex: 1; }
-.draft-reference-entry > :is(.chat-website-link, .chat-github-reference) { margin: 3px 5px; }
-@container draft-preview (min-width: 38rem) {
-  .draft-reference-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-.draft-reference-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-width: 0;
-  min-height: 36px;
-  padding: 4px 5px;
-  border-radius: 6px;
-  text-align: start;
-  transition: background-color 140ms ease;
-}
-button.draft-reference-row:hover { background: var(--color-chat-tray-hover); }
-.draft-reference-row[data-kind='session'] { min-height: 28px; gap: 5px; padding-block: 2px; }
-.draft-reference-row[data-kind='session'] .draft-reference-mark { flex-basis: 16px; width: 16px; height: 16px; }
-.draft-reference-mark {
-  display: grid;
-  flex: 0 0 20px;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  color: var(--color-chat-secondary);
-}
-.draft-reference-text {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-}
-.draft-reference-title, .draft-reference-detail, .draft-reference-kind {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.draft-reference-title-line {
+.draft-reference-entry {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   min-width: 0;
   max-width: 100%;
 }
-.draft-reference-title { font-size: 13px; line-height: 17px; font-weight: 550; }
-.draft-reference-detail, .draft-reference-kind, .draft-reference-action { color: var(--color-chat-secondary); }
-.draft-reference-detail, .draft-reference-kind { font-size: 11.5px; line-height: 15px; }
-.draft-reference-kind { max-width: 36%; }
-.draft-reference-action { flex: none; }
-button.draft-reference-row:is(:hover, :focus-visible) .draft-reference-action { color: var(--color-chat-foreground); }
-.draft-reference-row[data-copied='true'] .draft-reference-action { color: var(--color-chat-complete); }
+.draft-reference-entry > :is(.chat-website-link--composer-pill, .chat-github-reference),
+.draft-reference-row {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 25px;
+  min-height: 25px;
+  min-width: 0;
+  max-width: min(100%, 30ch);
+  margin: 0;
+  padding: 0 10px 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-chat-foreground) 6%, transparent);
+  color: var(--color-chat-secondary);
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1;
+  text-align: start;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, color 140ms ease-out;
+}
+span.draft-reference-row { cursor: default; }
+.draft-reference-entry > :is(.chat-website-link--composer-pill, .chat-github-reference):is(:hover, :focus-visible),
+button.draft-reference-row:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--color-chat-foreground) 11%, transparent);
+  color: var(--color-chat-foreground);
+  text-decoration: none;
+}
+.draft-reference-entry > .chat-website-link--composer-pill .chat-website-icon,
+.draft-reference-entry > .chat-github-reference > svg,
+.draft-reference-mark {
+  display: inline-grid;
+  flex: 0 0 14px;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+}
+.draft-reference-mark .chat-website-icon { width: 14px; height: 14px; }
+.draft-reference-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 450;
+  line-height: 1.2;
+}
+.draft-reference-sub {
+  flex: none;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  opacity: .82;
+}
+.draft-reference-row[data-copied='true'] .draft-reference-mark { color: var(--color-chat-complete); }
 .draft-color-swatch, .draft-size-sample {
   display: block;
   border: 1px solid color-mix(in srgb, var(--color-chat-foreground) 25%, transparent);
   border-radius: 2px;
 }
-.draft-color-swatch { width: 14px; height: 14px; border-radius: 4px; }
+.draft-color-swatch { width: 12px; height: 12px; border-radius: 50%; }
 .draft-size-sample { border-color: currentColor; }
-.draft-more { margin-block: 2px; }
+.draft-more { margin-block: 4px 2px; }
 @media (prefers-reduced-motion: reduce) {
   .composer-draft-preview * { transition: none; }
 }

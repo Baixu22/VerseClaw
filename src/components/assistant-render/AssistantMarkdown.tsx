@@ -18,10 +18,13 @@ import { WebsiteLink } from './WebsiteLink';
 import { ConversationImage } from './resources/ConversationImage';
 import { WebsiteLinkCard } from './resources/ResourceCards';
 import { ResidentReference, SessionReference, useMessageReferences } from './MessageReferences';
+import { appendWebsiteSourceSummary, type WebsiteSource } from './website-source-summary-plugin';
+import { WebsiteSourceSummary } from './WebsiteSourceSummary';
 import { maskChatSecrets } from '@/lib/chat-display-text';
 import { sanitizeResourceUrl } from '@/pages/Chat/conversation-resources';
 import { hostApi } from '@/lib/host-api';
 import { parseGitHubUrl } from '@/lib/github-link';
+import { classifyUrlPresentation } from '@/lib/url-presentation';
 
 function normalizeLatexDelimiters(input: string): string {
   if (!input || (input.indexOf('\\(') === -1 && input.indexOf('\\[') === -1)) {
@@ -80,35 +83,99 @@ function plainTextOf(node: ReactNode): string {
 }
 
 // Standalone links can also be opened in the workspace browser.
-function standaloneWebsiteLink(children: ReactNode): { href: string; title?: string } | null {
+function standaloneWebsiteLink(children: ReactNode): { href: string; title?: string; rawText: string } | null {
   const nodes = Children.toArray(children).filter((node) => !(typeof node === 'string' && !node.trim()));
   const only = nodes[0];
   if (nodes.length !== 1 || !isValidElement(only)) return null;
   const { href, children: linkChildren } = only.props as { href?: unknown; children?: ReactNode };
   if (typeof href !== 'string' || !/^https?:\/\//i.test(href)) return null;
-  const text = plainTextOf(linkChildren).trim();
-  return { href, title: text && text !== href ? text : undefined };
+  const rawText = plainTextOf(linkChildren).trim();
+  const info = classifyUrlPresentation(href, rawText);
+  return { href, title: info.hasProseLabel ? rawText : undefined, rawText };
 }
 
 // Streaming links stay in source form until the paragraph is complete.
-const SidePreviewContext = createContext<boolean | null>(null);
+const SidePreviewContext = createContext<{
+  allowSidePreview: boolean;
+  standaloneLink: boolean;
+  messageCapsule: boolean;
+} | null>(null);
 
 const markdownComponents: MarkdownTextPrimitiveProps['components'] = {
   p: function MarkdownParagraph({ children, node: _node, ...props }) {
-    const allowSidePreview = useContext(SidePreviewContext);
-    const link = allowSidePreview ? standaloneWebsiteLink(children) : null;
-    return <p {...props}>
-      {link && parseGitHubUrl(link.href)?.type !== 'repo'
-        ? <WebsiteLinkCard url={link.href} title={link.title} allowSidePreview inline />
-        : children}
-    </p>;
+    const linkContext = useContext(SidePreviewContext);
+    const link = linkContext ? standaloneWebsiteLink(children) : null;
+    if (link && linkContext) {
+      const github = parseGitHubUrl(link.href);
+      const isBareRepo = github?.type === 'repo' && !link.title;
+      if (linkContext.messageCapsule) {
+        return (
+          <p {...props}>
+            {isBareRepo ? (
+              <GitHubCard url={link.href} presentation="address" allowSidePreview={linkContext.allowSidePreview} hoverCard />
+            ) : (
+              <WebsiteLink url={link.href} presentation="address" allowSidePreview={linkContext.allowSidePreview}>
+                {link.title}
+              </WebsiteLink>
+            )}
+          </p>
+        );
+      }
+      if (linkContext.allowSidePreview) {
+        return (
+          <p {...props}>
+            <WebsiteLinkCard url={link.href} title={link.title} allowSidePreview={linkContext.allowSidePreview} inline />
+          </p>
+        );
+      }
+      if (!isBareRepo) {
+        return (
+          <p {...props}>
+            <WebsiteLink url={link.href} presentation="address" allowSidePreview={false}>
+              {link.title}
+            </WebsiteLink>
+          </p>
+        );
+      }
+    }
+    return <p {...props}>{children}</p>;
+  },
+  ul: function MarkdownUnorderedList({ children, node, ...props }) {
+    const linkContext = useContext(SidePreviewContext);
+    const sourceGrid = node?.properties.dataReferenceSourceGrid;
+    if (typeof sourceGrid === 'string') {
+      try {
+        const sources = JSON.parse(sourceGrid) as WebsiteSource[];
+        if (Array.isArray(sources) && sources.every(source => typeof source.url === 'string')) {
+          return <ul {...props} className={cn(props.className, 'chat-reference-grid')} data-testid="chat-reference-source-grid">
+            {sources.map((source, index) => <li key={`${source.url}-${index}`}>
+              <WebsiteLinkCard
+                url={source.url}
+                title={source.title}
+                allowSidePreview={linkContext?.allowSidePreview ?? false}
+                reference
+              />
+            </li>)}
+          </ul>;
+        }
+      } catch {
+        // Keep the original list if its source metadata is malformed.
+      }
+    }
+    return <ul {...props}>{children}</ul>;
   },
   a: function MarkdownLink({ href, children, node: _node, ...props }) {
-    const allowReferences = useContext(SidePreviewContext) !== null;
+    const linkContext = useContext(SidePreviewContext);
+    const allowReferences = linkContext !== null;
     if (!href) return <span>{children}</span>;
     if (allowReferences && /^https?:\/\//i.test(href)) {
-      if (parseGitHubUrl(href)?.type === 'repo') return <GitHubCard url={href} />;
-      return <WebsiteLink url={href}>{children}</WebsiteLink>;
+      const rawText = plainTextOf(children).trim();
+      const info = classifyUrlPresentation(href, rawText);
+      if (parseGitHubUrl(href)?.type === 'repo' && !info.hasProseLabel) {
+        return <GitHubCard url={href} allowSidePreview={linkContext.allowSidePreview} hoverCard />;
+      }
+      return <WebsiteLink url={href} allowSidePreview={linkContext.allowSidePreview}
+        presentation={linkContext.standaloneLink ? 'address' : 'inline'}>{children}</WebsiteLink>;
     }
     if (maskChatSecrets(href) !== href) {
       const { openUrl } = sanitizeResourceUrl(href);
@@ -116,11 +183,25 @@ const markdownComponents: MarkdownTextPrimitiveProps['components'] = {
     }
     return <a href={href} target="_blank" rel="noopener noreferrer" {...props}>{children}</a>;
   },
-  button({ node, children }) {
+  button: function MarkdownButton({ node, children }) {
+    const linkContext = useContext(SidePreviewContext);
     const id = node?.properties.dataSessionRef;
-    if (typeof id === 'string') return <SessionReference id={id} />;
+    if (typeof id === 'string') {
+      return <SessionReference id={id} presentation={linkContext?.messageCapsule ? 'message-capsule' : 'inline'} />;
+    }
     const residentToken = node?.properties.dataResidentRef;
-    if (typeof residentToken === 'string') return <ResidentReference token={residentToken} />;
+    if (typeof residentToken === 'string') {
+      return <ResidentReference token={residentToken} presentation={linkContext?.messageCapsule ? 'message-capsule' : 'inline'} />;
+    }
+    const sourceSummary = node?.properties.dataReferenceSummary;
+    if (typeof sourceSummary === 'string') {
+      try {
+        const sources = JSON.parse(sourceSummary) as WebsiteSource[];
+        return Array.isArray(sources) ? <WebsiteSourceSummary sources={sources} /> : null;
+      } catch {
+        return null;
+      }
+    }
     return <>{children}</>;
   },
   pre({ children, className, node: _node, ...props }) {
@@ -196,21 +277,34 @@ export const AssistantMarkdown = memo(function AssistantMarkdown({
   isStreaming,
   allowSidePreview = false,
   foldLongText = true,
+  showSourceSummary = true,
+  messageCapsule = false,
 }: {
   text: string;
   isStreaming: boolean;
   allowSidePreview?: boolean;
   foldLongText?: boolean;
+  showSourceSummary?: boolean;
+  messageCapsule?: boolean;
 }) {
   const { t } = useTranslation('chat');
   const id = useId();
   const [expanded, setExpanded] = useState(false);
   const preview = useMemo(() => isStreaming || !foldLongText ? null : collapsedPreview(text), [text, isStreaming, foldLongText]);
   const references = useMessageReferences();
-  const plugins = useMemo(() => isStreaming ? [...rehypePlugins, markWritingEnd] : [...rehypePlugins, references], [references, isStreaming]);
+  const plugins = useMemo(() => {
+    if (isStreaming) return [...rehypePlugins, markWritingEnd];
+    return showSourceSummary
+      ? [...rehypePlugins, references, appendWebsiteSourceSummary]
+      : [...rehypePlugins, references];
+  }, [references, isStreaming, showSourceSummary]);
   const excerpt = expanded ? null : preview;
+  const linkContext = useMemo(
+    () => (isStreaming ? null : { allowSidePreview, standaloneLink: /^https?:\/\/\S+$/i.test(text.trim()), messageCapsule }),
+    [allowSidePreview, isStreaming, messageCapsule, text],
+  );
   return (
-    <SidePreviewContext.Provider value={isStreaming ? null : allowSidePreview}>
+    <SidePreviewContext.Provider value={linkContext}>
       <div id={id} className="w-full min-w-0 max-w-full">
         {excerpt && !excerpt.markdown ? (
           <p className="chat-long-message-preview reading-text">{maskChatSecrets(excerpt.text)}</p>

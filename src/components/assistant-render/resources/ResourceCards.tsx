@@ -33,7 +33,7 @@ function IconAction({
       type="button"
       variant="ghost"
       size="icon"
-      className="h-7 w-7 shrink-0 text-muted-foreground"
+      className="chat-website-resource-action-btn h-7 w-7 shrink-0 rounded-full text-muted-foreground"
       title={label}
       aria-label={label}
       onClick={onClick}
@@ -50,6 +50,7 @@ export function WebsiteLinkCard({
   description,
   allowSidePreview = false,
   inline = false,
+  reference = false,
 }: {
   url: string;
   title?: string;
@@ -57,6 +58,7 @@ export function WebsiteLinkCard({
   /** Only where the workspace panel is on screen. It loads nothing until the user acts there. */
   allowSidePreview?: boolean;
   inline?: boolean;
+  reference?: boolean;
 }) {
   const { t } = useTranslation('chat');
   const { copiedId, copy } = useCopyToClipboard();
@@ -66,16 +68,29 @@ export function WebsiteLinkCard({
   if (!displayUrl) {
     return <span className="break-words text-sm text-muted-foreground">{maskChatSecrets(title ?? url)}</span>;
   }
-  if (openUrl && parseGitHubUrl(openUrl)?.type === 'repo') return <GitHubCard url={openUrl} />;
+  if (reference) {
+    return <WebsiteLink url={url} testId="chat-reference-source-card" presentation="reference" allowSidePreview={allowSidePreview}>{title}</WebsiteLink>;
+  }
+
+  const githubRepo = openUrl && !title && parseGitHubUrl(openUrl)?.type === 'repo';
 
   return (
     <span className={cn('chat-website-resource', inline && 'chat-website-resource-inline')} data-testid="chat-resource-website-link">
       <span className="chat-website-resource-text">
-        <WebsiteLink url={url} testId="chat-resource-open-external">{title}</WebsiteLink>
-        {!inline && title && <span className="chat-website-resource-detail">{displayUrl}</span>}
+        {githubRepo ? (
+          <GitHubCard url={openUrl} presentation="address" allowSidePreview={allowSidePreview} hoverCard />
+        ) : (
+          <WebsiteLink url={url} testId="chat-resource-open-external" presentation="address" allowSidePreview={allowSidePreview}>{title}</WebsiteLink>
+        )}
         {description && <span className="chat-website-resource-detail">{maskChatSecrets(description)}</span>}
       </span>
       <span className="chat-website-resource-actions">
+        <IconAction
+          label={copiedId === 'link' ? t('resources.link.copied') : t('resources.link.copy')}
+          onClick={() => void copy(displayUrl, 'link')}
+        >
+          {copiedId === 'link' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+        </IconAction>
         {openUrl && allowSidePreview && (
           <IconAction
             label={t('resources.link.preview')}
@@ -85,9 +100,6 @@ export function WebsiteLinkCard({
             <PanelRight className="h-3.5 w-3.5" />
           </IconAction>
         )}
-        <IconAction label={t('resources.link.copy')} onClick={() => void copy(displayUrl, 'link')}>
-          {copiedId === 'link' ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-        </IconAction>
       </span>
     </span>
   );

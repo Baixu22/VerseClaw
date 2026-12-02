@@ -539,7 +539,8 @@ describe('website links', () => {
       await act(async () => vi.advanceTimersByTimeAsync(500));
       await act(async () => settle({ thumbnail: 'data:image/png;base64,BBBB' }));
       expect(screen.getByTestId('chat-link-preview-image')).toHaveAttribute('src', 'data:image/png;base64,AAAA');
-      expect(currentLink()).toHaveTextContent('https://example.org/b');
+      expect(currentLink()).toHaveAttribute('aria-label', 'https://example.org/b');
+      expect(currentLink()).toHaveTextContent('example.org/b');
     } finally {
       vi.useRealTimers();
     }
@@ -550,10 +551,26 @@ describe('website links', () => {
     const card = screen.getByTestId('chat-resource-website-link');
     expect(card).toHaveTextContent('The docs');
     expect(card).toHaveTextContent('example.com');
-    expect(card).toHaveTextContent('https://www.example.com/docs?page=2');
+    expect(screen.getByTestId('chat-resource-open-external')).toHaveAttribute('title', 'The docs\nhttps://www.example.com/docs?page=2');
 
     fireEvent.click(screen.getByTestId('chat-resource-open-external'));
     expect(openExternal).toHaveBeenCalledWith('https://www.example.com/docs?page=2');
+  });
+
+  it('shows the page title and summary in the delayed conversation preview', async () => {
+    vi.useFakeTimers();
+    try {
+      linkPreview.mockResolvedValueOnce({ title: 'Guide title', description: 'A short page summary.' });
+      renderInApp(<AssistantMarkdown text="https://example.org/guide" isStreaming={false} />);
+      fireEvent.focus(screen.getByRole('link', { name: 'https://example.org/guide' }));
+      await act(async () => vi.advanceTimersByTimeAsync(500));
+
+      expect(screen.getByTestId('chat-link-preview-card')).toHaveTextContent('Guide title');
+      expect(screen.getByTestId('chat-link-preview-card')).toHaveTextContent('A short page summary.');
+      expect(linkPreview).toHaveBeenCalledWith('https://example.org/guide');
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('never embeds the site', () => {
@@ -591,14 +608,142 @@ describe('website links', () => {
 
   it('keeps the full address of a bare URL', () => {
     renderInApp(<AssistantMarkdown text="https://example.com/guide" isStreaming={false} />);
-    expect(screen.getByRole('link', { name: 'https://example.com/guide' })).toHaveClass('chat-website-link');
+    const link = screen.getByRole('link', { name: 'https://example.com/guide' });
+    expect(link).toHaveClass('chat-website-link', 'chat-website-link--source');
+    expect(link).toHaveTextContent('example.com');
+    expect(link).toHaveTextContent('/guide');
   });
 
   it('stays an inline link inside a sentence', () => {
     renderInApp(<AssistantMarkdown text="See [the guide](https://example.com/guide) first." isStreaming={false} />);
     const link = screen.getByRole('link', { name: 'the guide' });
     expect(link).toHaveAttribute('href', 'https://example.com/guide');
+    expect(link).not.toHaveClass('chat-website-link--source');
     expect(link.parentElement).toHaveTextContent('See the guide first.');
+  });
+
+  it('uses the message surface for a user turn containing only a URL', () => {
+    renderInApp(<ChatMessage message={{ role: 'user', content: 'https://example.com/guide' }} />);
+    expect(screen.getByTestId('chat-user-message-bubble')).toHaveClass('chat-user-message-card--link-only');
+    expect(screen.getByRole('link', { name: 'https://example.com/guide' })).toHaveClass('chat-website-link--source');
+  });
+
+  it('renders URL-only reference lists as source cards and keeps mixed lists intact', () => {
+    renderInApp(<AssistantMarkdown text={[
+      '- [React docs](https://react.dev/reference/react/startTransition)',
+      '- https://developer.mozilla.org/en-US/docs/Web/API/Streams_API?utm_source=chatgpt.com',
+      '- [Streams Standard](https://streams.spec.whatwg.org/)',
+      '',
+      'Mixed list:',
+      '',
+      '- A mixed item with [one link](https://example.com/inline)',
+      '- Plain text',
+    ].join('\n')} isStreaming={false} />);
+
+    const grid = screen.getByTestId('chat-reference-source-grid');
+    expect(grid.querySelectorAll('[data-testid="chat-reference-source-card"]')).toHaveLength(3);
+    expect(grid).toHaveTextContent('react.dev');
+    expect(grid).toHaveTextContent('developer.mozilla.org');
+    expect(grid).toHaveTextContent('Streams Standard');
+    expect(grid).not.toHaveTextContent('utm_source');
+    expect(screen.getByText('Plain text').closest('ul')).not.toHaveClass('chat-reference-source-grid');
+  });
+
+  it('opens a first-seen source summary and closes it with Escape or an outside click', () => {
+    renderInApp(<AssistantMarkdown text={[
+      'See [React](https://react.dev/reference/react/startTransition), [Next](https://nextjs.org/docs/app), and [Streams](https://streams.spec.whatwg.org/).',
+      '',
+      'React again: [React](https://react.dev/reference/react/startTransition).',
+    ].join('\n')} isStreaming={false} />);
+
+    const trigger = screen.getByRole('button', { name: '3 sources' });
+    fireEvent.click(trigger);
+    const panel = screen.getByTestId('chat-link-source-summary-panel');
+    expect(panel.querySelectorAll('[data-testid="chat-link-source-row"]')).toHaveLength(3);
+    expect(linkPreview).not.toHaveBeenCalled();
+    expect(panel.querySelectorAll('[href]')[0]).toHaveAttribute('href', 'https://react.dev/reference/react/startTransition');
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByTestId('chat-link-source-summary-panel')).toBeNull();
+    expect(trigger).toHaveFocus();
+
+    fireEvent.click(trigger);
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByTestId('chat-link-source-summary-panel')).toBeNull();
+  });
+
+  it('keeps tracking parameters out of displayed URLs and copies the original address', async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator), { clipboard: { writeText } }));
+    const url = 'https://example.org/guide?utm_source=chatgpt.com&mode=full';
+    try {
+      linkPreview.mockResolvedValue({ title: 'Guide', description: 'A short guide.' });
+      renderInApp(<AssistantMarkdown text={url} isStreaming={false} />);
+      const link = screen.getByRole('link', { name: 'https://example.org/guide?mode=full' });
+      expect(link).toHaveTextContent('/guide?mode=full');
+      expect(link).not.toHaveTextContent('utm_source');
+      fireEvent.focus(link);
+      await act(async () => vi.advanceTimersByTimeAsync(500));
+      expect(screen.getByTestId('chat-link-preview-card').querySelector('.chat-website-preview-url'))
+        .toHaveTextContent('example.org/guide?mode=full');
+      fireEvent.click(screen.getByTestId('chat-link-preview-copy'));
+      await act(async () => Promise.resolve());
+      expect(writeText).toHaveBeenCalledWith(url);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('formats structured GitHub PR/issue/commit links, arXiv, CVE, and local endpoints across inline and reference contexts', () => {
+    renderInApp(<AssistantMarkdown text={[
+      'Inline fixes in facebook/react#28000, vercel/next.js@a1b2c3d, arXiv:2310.06825, CVE-2024-3094, and http://localhost:5173/health.',
+      '',
+      '- https://github.com/facebook/react/pull/27453',
+      '- https://example.org/very/long/path/reading/column?query=alpha&filter=beta#section-3',
+      '- [Streams Standard](https://streams.spec.whatwg.org/)',
+    ].join('\n')} isStreaming={false} />);
+
+    const issuePill = screen.getByRole('link', { name: 'https://github.com/facebook/react/issues/28000' });
+    expect(issuePill).toHaveClass('chat-website-link--source');
+    expect(issuePill).toHaveTextContent('facebook/react#28000');
+
+    const commitPill = screen.getByRole('link', { name: 'https://github.com/vercel/next.js/commit/a1b2c3d' });
+    expect(commitPill).toHaveClass('chat-website-link--source');
+    expect(commitPill.querySelector('.is-mono')).toHaveTextContent('a1b2c3d');
+
+    const localPill = screen.getByRole('link', { name: 'http://localhost:5173/health' });
+    expect(localPill).toHaveClass('chat-website-link--source');
+    expect(localPill).toHaveTextContent('localhost:5173');
+
+    const grid = screen.getByTestId('chat-reference-source-grid');
+    expect(grid).toHaveTextContent('GitHub · Pull Request');
+    expect(grid).toHaveTextContent('facebook/react #27453');
+    expect(grid).toHaveTextContent('reading / column');
+    expect(grid).not.toHaveTextContent('query=alpha');
+
+    fireEvent.click(screen.getByTestId('chat-link-source-summary-trigger'));
+    const panel = screen.getByTestId('chat-link-source-summary-panel');
+    expect(panel.querySelector('.chat-link-source-summary-header')).toHaveTextContent('Sources');
+    const rows = panel.querySelectorAll('[data-testid="chat-link-source-row"]');
+    for (const row of rows) {
+      expect(row).not.toHaveClass('chat-website-link--source');
+    }
+  });
+
+  it('resolves explicit @session: tokens and renders single-session user turns as message capsules', () => {
+    const open = vi.fn();
+    const sessions = [{ key: 'agent:main:deep-case', sessionId: 'gen-deep', label: 'Deep case review' }];
+    renderInApp(<MessageReferenceProvider sessions={sessions} labels={{}} open={open}>
+      <ChatMessage message={{ role: 'user', content: '@session:agent:main:deep-case' }} />
+    </MessageReferenceProvider>);
+
+    const bubble = screen.getByTestId('chat-user-message-bubble');
+    expect(bubble).toHaveClass('chat-user-message-card--link-only');
+    const sessionBtn = screen.getByRole('button', { name: /Deep case review/ });
+    expect(sessionBtn).toHaveClass('chat-session-reference--capsule');
+    expect(bubble).not.toHaveTextContent('@session:');
+    fireEvent.click(sessionBtn);
+    expect(open).toHaveBeenCalled();
   });
 
   it('renders GitHub repositories as local pills inside prose', () => {

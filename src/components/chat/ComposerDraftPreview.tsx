@@ -49,7 +49,7 @@ function draftContent(text: string, render: boolean): { format: keyof typeof for
   return { format: richBlock.test(text) || richInline.test(text) ? 'markdown' : 'text', source: text };
 }
 
-const initialReferenceLimit = 6;
+const initialReferenceLimit = 8;
 type ReferenceView = 'closed' | 'open' | 'all';
 type LinkReference = DraftReference & { kind: 'repo' | 'website' | 'docs' };
 type DraftView = 'source' | 'rich' | 'link';
@@ -64,10 +64,16 @@ function isStandaloneResident(reference: DraftReference | undefined, rawText: st
   return true;
 }
 
-function DraftLink({ reference }: { reference: LinkReference }) {
+function DraftStandaloneLink({ reference }: { reference: LinkReference }) {
+  return reference.kind === 'repo'
+    ? <GitHubCard url={reference.target} presentation="composer" />
+    : <WebsiteLink url={reference.target} presentation="composer" />;
+}
+
+function DraftPillLink({ reference }: { reference: LinkReference }) {
   return reference.kind === 'repo'
     ? <GitHubCard url={reference.target} />
-    : <WebsiteLink url={reference.target} />;
+    : <WebsiteLink url={reference.target} presentation="composer-pill" referenceKind={reference.kind} />;
 }
 
 export function ComposerDraftPreview({
@@ -179,12 +185,12 @@ export function ComposerDraftPreview({
             ? 'composer-session-reference'
             : isResidentReferenceKind(standalone.kind)
               ? 'composer-resident-reference'
-              : 'composer-reference-line'
+              : 'composer-address-capsule'
         }>
           {isPreviewLink(standalone)
-            ? <DraftLink reference={standalone} />
+            ? <DraftStandaloneLink reference={standalone} />
             : standalone.kind === 'session'
-              ? <SessionReference id={standalone.detail ?? standalone.target} />
+              ? <SessionReference id={standalone.detail ?? standalone.target} hoverCard={false} />
               : <ResidentReferenceChip reference={standalone} onActivate={activeResidentHandler} />}
           {editAction}
         </div>
@@ -210,6 +216,7 @@ export function ComposerDraftPreview({
                 text={source}
                 isStreaming={false}
                 foldLongText={false}
+                showSourceSummary={false}
               />
             )}
           </div>
@@ -260,7 +267,7 @@ export function ComposerDraftPreview({
 
         {hasReferences && (
           <div id={id} hidden={!expanded}>
-            {expanded && <>
+            {expanded && (
               <div className="composer-draft-references">
                 <ul className="draft-reference-list" aria-label={t('composer.draftReferences')}>
                   {visibleReferences.map(reference => (
@@ -270,20 +277,15 @@ export function ComposerDraftPreview({
                       key={reference.kind + ':' + reference.target + ':' + reference.label}
                     >
                       {isPreviewLink(reference)
-                        ? <>
-                          <DraftLink reference={reference} />
-                          <span className="draft-reference-kind" aria-hidden="true">
-                            {reference.kind === 'repo'
-                              ? t('githubCard.type.repo')
-                              : t('composer.draftKinds.' + reference.kind)}
-                          </span>
-                        </>
-                        : <DraftReferenceRow
-                          reference={reference}
-                          openSession={sessions.open}
-                          openFile={onOpenFile}
-                          openResident={activeResidentHandler}
-                        />}
+                        ? <DraftPillLink reference={reference} />
+                        : (
+                          <DraftReferenceRow
+                            reference={reference}
+                            openSession={sessions.open}
+                            openFile={onOpenFile}
+                            openResident={activeResidentHandler}
+                          />
+                        )}
                     </li>
                   ))}
                 </ul>
@@ -298,7 +300,7 @@ export function ComposerDraftPreview({
                   </button>
                 )}
               </div>
-            </>}
+            )}
           </div>
         )}
       </section>
