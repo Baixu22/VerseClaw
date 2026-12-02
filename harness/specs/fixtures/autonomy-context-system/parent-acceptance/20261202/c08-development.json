@@ -1,0 +1,65 @@
+{
+  "node": "TF-1014",
+  "parent": "TF-0964",
+  "driven_by": "agent",
+  "actor": "01a234aa-232d-7b53-b7d5-8de9b7fdce86",
+  "reviewMethod": "primary agent code acceptance",
+  "developmentVerdict": "PASS",
+  "candidate": "6a3cc981ecd0cbd171dfe9f1ef1aa0063b9f132c",
+  "baseMain": "ba7e92d38da9cde20fc18bdae98ab313f304e4b7",
+  "files": {
+    "openclaw_runtime/src/agents/session-collaboration-material-prompt.ts": "5668c8e99f077904ab396d3da2b230b77cd751dcc65c48f92d7c30fde0dffe98",
+    "openclaw_runtime/src/agents/tools/session-collaboration-query.ts": "3d26cac0317521e35c5f9221392703fb7f9521c308226ab756e5e65e7240f29b",
+    "tests/unit/autonomy-context-shared-material.test.ts": "ddd0ec892bc5c742e3af53edd8c6973647813f9d31ea77faa3bcaebf97501386",
+    "tests/e2e/session-collaboration-material-reuse.spec.ts": "7fcec43cb3b8434672587dfb6844683e381dbb2a5fd29cfa601bb11dbc1a1c46",
+    "harness/specs/tasks/autonomy-context-c08.md": "92f2b680d6c234d745c47dbdcb7e2de9fbcb0aed0975e494e6fc90296dda066f",
+    "docs/modules/context-and-memory.md": "8e5d396f99bf9db4ee7c4e68737a04224f6d2c842495800c20926728876991f8",
+    "docs/modules/multi-agent-and-tasks.md": "12648eb1a51d8bf1389163d7c6931ccea27c29878fcc52ba54ca53f608fa652d",
+    "README.ja-JP.md": "9b92d5031b91b2c1a584d4276ecd393f10a6a8f1fde094c3299b25a7adcb2a68",
+    "README.md": "f03de639fef05cf6593649f590eb6acae5462125672c72c850b679b39f612558",
+    "README.zh-CN.md": "0b0dbd221384470eecc88c2f68188c951f4d107796b5c5048a81d97ba9d738c2"
+  },
+  "checks": [
+    {
+      "name": "context",
+      "exitCode": 0
+    },
+    {
+      "name": "unit",
+      "exitCode": 0,
+      "passed": 48,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "validate",
+      "exitCode": 0
+    },
+    {
+      "name": "harness-dry",
+      "exitCode": 0
+    },
+    {
+      "name": "contract",
+      "exitCode": 0
+    },
+    {
+      "name": "comms-replay",
+      "exitCode": 0
+    },
+    {
+      "name": "comms-compare",
+      "exitCode": 0
+    }
+  ],
+  "commsMetrics": 44,
+  "unitTests": 48,
+  "testReportSha256": "46ee706c77ebe98fc0c24ef2ed1ecbeb7a4efd0e5b07dd4717468fc3207bf0f9",
+  "electronGate": "deferred to parent runtime acceptance",
+  "review": [
+    "发送前按原 owner 回读 scope、generation 与完整引用，模型只收到允许的材料。",
+    "冲突、撤销和过期保留状态及预算内可用引用，隐藏失效正文。",
+    "重复投递、同 ID 异引用、跨域和旧 generation 均经定向回归核对。",
+    "实际发送块有余量时保留冲突来源，预算不足时保留省略数量。"
+  ]
+}
