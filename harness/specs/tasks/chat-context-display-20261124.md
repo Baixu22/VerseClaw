@@ -7,7 +7,7 @@ scenarios:
   - windows-ui-v2
 taskType: runtime-bridge
 diffBase: 1f87f31d5d7064e97b53eed03d1f12862ff43fc3
-intent: 复用 Lobe UI TokenTag，为聊天输入框提供上下文用量、悬停组成详情和持久化显示开关。
+intent: 在有实际对话内容后显示上下文用量环；悬停展示文字用量，双击或键盘操作打开完整组成详情，并保留持久化显示开关。
 requiredRules:
   - backend-communication-boundary
   - i18n-locale-coverage
@@ -19,13 +19,19 @@ requiredProfiles:
   - comms
 touchedAreas:
   - src/components/chat/ChatContextIndicator.tsx
+  - src/components/chat/useContextRingPopover.ts
   - src/components/chat/ChatContextPressure.tsx
   - src/pages/Chat/ChatInput.tsx
   - src/pages/Chat/index.tsx
+  - src/lib/mock-host-bridge.ts
   - src/pages/Settings/index.tsx
   - src/stores/settings.ts
   - src/lib/host-api.ts
   - src/styles/codex-composer-shell.css
+  - tests/e2e/chat-context-display.spec.ts
+  - shared/i18n/locales/*/chat.json
+  - harness/specs/rules/ui-motion-material-system.md
+  - harness/specs/tasks/chat-context-display-20261124.md
   - electron/services/usage-api.ts
   - electron/utils/session-context.ts
   - electron/utils/store.ts
@@ -48,8 +54,8 @@ touchedAreas:
   - harness/specs/scenarios/windows-ui-v2.md
   - harness/specs/rules/ui-motion-material-system.md
 expectedUserBehavior:
-  - 输入框仅显示无填充的线条圆环；已用量和模型容量在悬停详情显示，高用量状态可辨认，未知读数显示明确的待测状态。
-  - 悬停或键盘聚焦展示上下文组成；点击可保持详情，Escape 和外部点击关闭。
+  - 有可见历史消息或流式内容后才显示无填充的线条圆环；空会话与未发送草稿中隐藏。高用量状态可辨认，未知读数显示明确的待测状态。
+  - 悬停或键盘聚焦只显示文本用量提示；双击圆环或按 Enter 以 Dock 式动效展开完整结构，双击圆环、Escape 或点击外部关闭。
   - 标题、用量与关闭入口保持可见；文件、技能、工具和记忆来源在独立区域滚动。
   - 详情采用紧凑分项表格、来源颜色和所记录字符的占比条；详细来源动作可展开全部来源组。
   - 详情按运行时报告显示系统指令、项目文件、技能、工具定义及当前请求；展开来源可检查名称、字符数和截断状态。

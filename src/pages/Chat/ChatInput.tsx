@@ -172,6 +172,7 @@ interface ChatInputProps {
   onPauseSession?: () => void | Promise<void>;
   onResumeSession?: () => void | Promise<void>;
   workspace?: WorkspaceProfile | null;
+  hasConversationContent?: boolean;
   contextRange?: WorkspaceContextRange | null;
   liveUsage?: LiveTokenUsage | null;
   /**
@@ -1060,6 +1061,7 @@ export function ChatInput({
   paused = false,
   onPauseSession,
   onResumeSession,
+  hasConversationContent = false,
   contextRange,
   liveUsage,
   hero = false,
@@ -4856,7 +4858,7 @@ export function ChatInput({
             </div>
 
             <div className="codex-composer-control-group ml-auto flex min-w-0 shrink-0 items-center gap-1">
-            {chatContextDisplayEnabled !== false && (
+            {hasConversationContent && chatContextDisplayEnabled !== false && (
               <ChatContextIndicator
                 key={`${currentSessionKey}:${currentSession?.sessionId ?? ''}`}
                 sessionKey={currentSessionKey}

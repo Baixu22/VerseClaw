@@ -774,6 +774,27 @@ const transcript: Array<Record<string, unknown>> = seedRequested() ? seedTranscr
 
 const ACTIVE_SESSION_KEY = 'agent:main:main';
 
+const mockContextComposition = (sessionId: string, modelRef: string) => ({
+  sessionId,
+  generatedAt: NOW,
+  source: 'run' as const,
+  modelRef,
+  systemPromptChars: 6_000,
+  instructionsChars: 1_500,
+  currentTurnChars: 100,
+  runtimeContextChars: 200,
+  workspaceFiles: {
+    chars: 3_000,
+    totalEntries: 2,
+    entries: [
+      { name: 'AGENTS.md', path: 'D:/project/AGENTS.md', chars: 2_500, rawChars: 4_000, status: 'truncated' as const },
+      { name: 'SOUL.md', path: 'D:/project/SOUL.md', chars: 500, rawChars: 500, status: 'included' as const },
+    ],
+  },
+  skills: { chars: 1_000, totalEntries: 1, entries: [{ name: 'search', chars: 1_000, status: 'included' as const }] },
+  tools: { chars: 2_000, totalEntries: 1, entries: [{ name: 'exec', chars: 2_000, status: 'included' as const }] },
+});
+
 /**
  * History per session key.
  *
@@ -1381,14 +1402,23 @@ const FIXTURES: Record<string, (req: HostRequest) => unknown> = {
       status: 'final',
     },
   }),
-  'usage.contextRange': (req) => ({
-    range: {
-      sessionKey: (req.payload as { sessionKey?: string } | undefined)?.sessionKey ?? ACTIVE_SESSION_KEY,
-      maxTokens: 200_000,
-      usedTokens: 46_200,
-      status: 'bestEffort',
-    },
-  }),
+  'usage.contextRange': (req) => {
+    const payload = req.payload as { sessionKey?: string; expectedSessionId?: string; modelRef?: string } | undefined;
+    const sessionId = payload?.expectedSessionId ?? 'mock-context-generation';
+    const modelRef = payload?.modelRef ?? 'test/model';
+    return {
+      range: {
+        sessionKey: payload?.sessionKey ?? ACTIVE_SESSION_KEY,
+        sessionId,
+        modelRef,
+        maxTokens: 128_000,
+        usedTokens: 40_000,
+        usageSource: 'runtime',
+        status: 'bestEffort',
+        composition: mockContextComposition(sessionId, modelRef),
+      },
+    };
+  },
 
   /* The session status rail reads these three. Without them the rail renders
    * its "not a repository" / "no terminal" arms and the whole column is

@@ -1,7 +1,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { closeElectronApp, expect, getAgentDevHostCalls, getStableWindow, installIpcMocks, test } from './fixtures/electron';
+import { closeElectronApp, expect, getAgentDevHostCalls, getStableWindow, installIpcMocks, pinWindowContentSize, test } from './fixtures/electron';
 import { hostInvoke } from './fixtures/fp-p1-harness';
+import type { Page } from '@playwright/test';
 import type { WorkspaceSnapshot } from '../../shared/types/workspace';
 
 const keyA = 'agent:main:main';
@@ -19,7 +20,7 @@ const composition = (sessionId = generationA, fileName = 'AGENTS.md') => ({
   tools: { chars: 2000, totalEntries: 1, entries: [{ name: 'exec', chars: 2000, status: 'included' }] },
 });
 
-function mocks(options: { used?: number | null; report?: boolean; language?: string; theme?: string } = {}) {
+function mocks(options: { used?: number | null; report?: boolean; empty?: boolean; language?: string; theme?: string } = {}) {
   const used = options.used === undefined ? 40000 : options.used;
   const range = { sessionKey: keyA, sessionId: generationA, modelRef: 'test/model', usedTokens: used, maxTokens: 128000, usageSource: used == null ? 'unavailable' : 'runtime', status: 'bestEffort', retainedMessageCount: 12, composition: options.report === false ? null : composition() };
   const compaction = { success: true, available: true, canCompact: true, inProgress: false, usedTokens: used, maxTokens: 128000, truncatedMessageCount: 0, pressure: 'low', warnings: [] };
@@ -35,52 +36,163 @@ function mocks(options: { used?: number | null; report?: boolean; language?: str
   return {
     gatewayStatus: { state: 'running', gatewayReady: true, port: 18789, pid: 12345 },
     gatewayRpcByMethod: {
-      'sessions.list': { sessions: [{ key: keyA, sessionId: generationA, displayName: 'Context A', updatedAt: generatedAt, messageCount: 1 }, { key: keyB, sessionId: generationB, displayName: 'Context B', updatedAt: generatedAt, messageCount: 1, lastMessagePreview: 'Previous conversation' }] },
-      'chat.history': { messages: [] },
+      'sessions.list': { sessions: [{ key: keyA, sessionId: generationA, displayName: 'Context A', updatedAt: generatedAt, messageCount: options.empty ? 0 : 2 }, { key: keyB, sessionId: generationB, displayName: 'Context B', updatedAt: generatedAt, messageCount: 2, lastMessagePreview: 'Previous conversation' }] },
+      'chat.history': { messages: options.empty ? [] : [
+        { role: 'user', content: 'Inspect the context window', timestamp: generatedAt - 1000 },
+        { role: 'assistant', content: 'The context report is ready.', timestamp: generatedAt },
+      ] },
       '*': {},
     },
     hostApi,
   };
 }
 
+async function openConversation(page: Page) {
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expect(page.getByText('The context report is ready.', { exact: true })).toBeVisible({ timeout: 45000 });
+}
+
+test('reverses the context report into the same visible ring', async ({ launchElectronApp }) => {
+  const app = await launchElectronApp({ skipSetup: true });
+  try {
+    await installIpcMocks(app, mocks());
+    const page = await getStableWindow(app);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await openConversation(page);
+    const ring = page.getByTestId('chat-context-indicator');
+    const sample = await ring.evaluate(async (button: HTMLButtonElement) => {
+      const frame = () => new Promise<void>(done => requestAnimationFrame(() => done()));
+      const box = (element: Element) => {
+        const { x, y, width, height } = element.getBoundingClientRect();
+        return [x, y, width, height];
+      };
+      const doubleClick = () => {
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+        button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 2 }));
+        button.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, detail: 2 }));
+      };
+      doubleClick();
+      await frame();
+      const panel = document.getElementById(button.getAttribute('aria-controls')!)!;
+      const player = panel.getAnimations().find(animation => animation.id === 'context-ring-morph');
+      if (!player) throw new Error('Missing context ring animation');
+      player.pause();
+      await player.ready;
+      player.currentTime = 0;
+      const origin = box(button.querySelector('svg')!);
+      const start = box(panel);
+      player.currentTime = Number(player.effect!.getTiming().duration) / 2;
+      doubleClick();
+      const reverseRate = player.playbackRate;
+      player.pause();
+      await player.ready;
+      const beforeReopen = box(panel);
+      doubleClick();
+      const reopened = box(panel);
+      const forwardRate = player.playbackRate;
+      await frame();
+      doubleClick();
+      player.pause();
+      await player.ready;
+      player.currentTime = 0;
+      const end = box(panel);
+      const inert = panel.inert;
+      player.finish();
+      return { origin, start, end, beforeReopen, reopened, reverseRate, forwardRate, inert };
+    });
+    for (const [index, value] of sample.origin.entries()) {
+      expect(sample.start[index]).toBeCloseTo(value, 0);
+      expect(sample.end[index]).toBeCloseTo(value, 0);
+      expect(sample.reopened[index]).toBeCloseTo(sample.beforeReopen[index], 0);
+    }
+    expect(sample.reverseRate).toBeLessThan(0);
+    expect(sample.forwardRate).toBeGreaterThan(0);
+    expect(sample.inert).toBe(true);
+    await expect(page.getByTestId('chat-context-details')).toHaveCount(0);
+  } finally { await closeElectronApp(app); }
+});
+
 // Agent-driven fixtures exercise the actual Electron UI and typed host facade.
+test('reveals context on the first sent message and clears the open report in a new chat', async ({ launchElectronApp }, info) => {
+  const app = await launchElectronApp({ skipSetup: true });
+  try {
+    const config = mocks({ empty: true });
+    config.hostApi['["providers","accounts",null]'] = [{ id: 'probe', vendorId: 'anthropic', label: 'Test', authMode: 'api_key', model: 'claude-sonnet-4', enabled: true, isDefault: true }];
+    config.hostApi['["providers","accountKeyInfo",null]'] = [{ accountId: 'probe', hasKey: true }];
+    config.hostApi['["providers","getDefaultAccount",null]'] = { accountId: 'probe' };
+    config.hostApi['["chat","sendWithMedia",null]'] = { success: true, result: { runId: 'context-first-send', sessionKey: keyA } };
+    await installIpcMocks(app, config);
+    const page = await getStableWindow(app);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const input = page.getByTestId('chat-composer-input');
+    const ring = page.getByTestId('chat-context-indicator');
+    await expect(input).toBeVisible();
+    await expect(ring).toHaveCount(0);
+    await input.fill('Inspect this conversation');
+    await expect(ring).toHaveCount(0);
+    await page.screenshot({ path: info.outputPath('empty-draft.png') });
+    await page.getByTestId('chat-composer-send').click();
+    await expect(ring).toBeVisible();
+    await ring.click();
+    await expect(page.getByTestId('chat-context-details')).toHaveCount(0);
+    await ring.dblclick();
+    await expect(page.getByTestId('chat-context-details')).toBeVisible();
+    await page.getByTestId('sidebar-new-chat').click();
+    await expect(input).toHaveValue('');
+    await expect(ring).toHaveCount(0);
+    await expect(page.getByTestId('chat-context-details')).toHaveCount(0);
+  } finally { await closeElectronApp(app); }
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`shows the TokenTag and source details with keyboard and narrow layouts (${theme})`, async ({ launchElectronApp }, testInfo) => {
-    const app = await launchElectronApp({ skipSetup: true, visualMode: true, theme });
+    const app = await launchElectronApp({ skipSetup: true, visualMode: true, theme, deviceScaleFactor: 1 });
     try {
       await installIpcMocks(app, mocks());
       const page = await getStableWindow(app);
-      await page.reload({ waitUntil: 'domcontentloaded' });
-      await page.setViewportSize({ width: 1280, height: 800 });
+      await openConversation(page);
+      await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setMinimumSize(320, 600));
+      await pinWindowContentSize(app, { width: 1280, height: 800 });
       const tag = page.getByTestId('chat-context-indicator');
       await expect(tag).toHaveAttribute('aria-label', 'Context: 40,000 of 128,000 tokens');
       await expect(tag).toHaveText('');
       await expect(tag).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
-      await expect(tag).toHaveCSS('width', '28px');
-      await expect(tag).toHaveCSS('height', '28px');
-      await expect(tag).toHaveCSS('border-radius', '9px');
+      await expect(tag).toHaveCSS('width', '30px');
       await expect(tag.locator('svg')).toHaveCount(1);
       await expect(tag.locator('.ant-progress-circle-path').first()).toHaveCSS('stroke', await tag.evaluate(element => getComputedStyle(element).color));
       await expect(tag).toHaveAttribute('data-status', 'normal');
       expect((await getAgentDevHostCalls(page) as Array<{ module: string; action: string }>).filter(call => call.module === 'memory' && call.action === 'injectionReceipts')).toHaveLength(0);
       await tag.hover();
       const details = page.getByTestId('chat-context-details');
+      const tooltip = page.getByTestId('chat-context-tooltip');
+      await expect(tooltip).toContainText('40,000 of 128,000 tokens');
+      await expect(tag).toHaveAttribute('aria-expanded', 'false');
+      await expect(details).toHaveCount(0);
+      await page.screenshot({ path: testInfo.outputPath(`context-tooltip-${theme}.png`) });
+      await tag.click();
+      await expect(details).toHaveCount(0);
+      await tag.dblclick();
       await expect(details).toBeVisible();
-      await expect(details).toHaveCSS('border-radius', '14px');
-      await expect(details).toHaveCSS('border-top-width', '1px');
-      await expect(details).toHaveCSS('background-image', 'none');
-      const shadow = await details.evaluate((element) => getComputedStyle(element).boxShadow);
-      expect(shadow).not.toContain('inset');
-      expect(shadow.split(/,(?![^()]*\))/)).toHaveLength(2);
-      await expect(details.locator('h3').first()).toHaveCSS('font-weight', '400');
+      await expect(tooltip).toBeHidden();
       await expect(details.getByTestId('chat-context-usage')).toHaveText('40,000 / 128,000 tokens');
+      await expect(details.locator('.chat-context-percent > span[aria-hidden="true"]')).toHaveText('31% used');
+      await expect(details).toHaveCSS('width', '384px');
+      await expect(details).toHaveCSS('height', '560px');
+      await expect(details).toHaveCSS('max-height', '560px');
+      await expect(details).toContainText('Usage from the latest runtime context.');
+      await expect(details).toContainText('Last runtime report');
       await expect(details.getByTestId('chat-context-composition-bar').locator('span')).toHaveCount(6);
       await expect(details.getByTestId('chat-context-composition-bar')).toHaveCSS('height', '2px');
-      await expect(details).toContainText('Share of recorded characters');
-      await details.locator('summary').filter({ hasText: 'Project files' }).click();
+      await expect(details.getByRole('img', { name: 'Share of recorded characters' })).toBeVisible();
+      await expect(details).toContainText('Source');
+      await expect(details).toContainText('Characters');
+      await expect(details).toContainText('Share');
+      await expect(details.getByTestId('chat-context-source-group').filter({ hasText: 'Project files' })).toHaveAttribute('open', '');
       await expect(details.getByText('AGENTS.md', { exact: true })).toBeVisible();
       await expect(details.getByText('AGENTS.md', { exact: true })).toBeInViewport();
       await expect(details).toContainText('Trimmed to fit the context');
+      await expect(details.getByText('working-memory')).toHaveCount(0);
+      await details.locator('summary').filter({ hasText: 'Memory injection receipts' }).click();
       await expect(details).toContainText('working-memory');
       const sourceScroll = details.getByTestId('chat-context-source-scroll');
       await sourceScroll.evaluate(element => { element.scrollTop = element.scrollHeight; });
@@ -94,18 +206,22 @@ for (const theme of ['light', 'dark'] as const) {
       await expect(tag).toBeFocused();
 
       await tag.press('Enter');
-      await expect(details).toContainText('Details stay open');
+      await expect(tag).toHaveAttribute('aria-expanded', 'true');
       await expect(details.getByRole('button', { name: 'Close context details' })).toBeFocused();
       await page.keyboard.press('Tab');
-      const toolSummary = details.locator('summary').filter({ hasText: 'Tool definitions' });
-      await expect(toolSummary).toBeFocused();
+      await expect(details.getByTestId('chat-context-detailed-breakdown')).toBeFocused();
+      await page.keyboard.press('Tab');
+      const firstSource = details.locator('summary').filter({ hasText: 'Project files' });
+      await expect(firstSource).toBeFocused();
       await page.keyboard.press('Enter');
-      await expect(details.getByText('exec', { exact: true })).toBeVisible();
+      await expect(details.getByText('AGENTS.md', { exact: true })).toBeHidden();
+      await page.keyboard.press('Enter');
+      await expect(details.getByText('AGENTS.md', { exact: true })).toBeVisible();
       await details.getByTestId('chat-context-detailed-breakdown').click();
       expect(await details.getByTestId('chat-context-source-group').evaluateAll(groups => groups.every(group => (group as HTMLDetailsElement).open))).toBe(true);
       await page.getByTestId('chat-composer-input').click({ position: { x: 8, y: 8 } });
       await expect(details).not.toBeVisible();
-      await page.setViewportSize({ width: 375, height: 667 });
+      await pinWindowContentSize(app, { width: 375, height: 667 });
       await page.emulateMedia({ reducedMotion: 'reduce' });
       expect(await page.evaluate(() => window.innerWidth)).toBe(375);
       await expect(tag).toBeVisible();
@@ -113,9 +229,10 @@ for (const theme of ['light', 'dark'] as const) {
       expect(tagBounds).not.toBeNull();
       expect(tagBounds!.x).toBeGreaterThanOrEqual(7);
       expect(tagBounds!.x + tagBounds!.width).toBeLessThanOrEqual(368);
-      await tag.click();
+      await tag.dblclick();
       await expect(details).toBeVisible();
       await expect(tag).toHaveText('');
+      expect(await details.evaluate(panel => panel.getAnimations().some(a => a.id === 'context-ring-morph' && a.playState === 'running'))).toBe(false);
       const bounds = await details.boundingBox();
       expect(bounds).not.toBeNull();
       expect(bounds!.x).toBeGreaterThanOrEqual(7);
@@ -133,16 +250,16 @@ test('keeps an unknown reading distinct from cumulative billing and signals high
   try {
     await installIpcMocks(app, mocks({ used: null, report: false }));
     const page = await getStableWindow(app);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openConversation(page);
     const tag = page.getByTestId('chat-context-indicator');
     await expect(tag).toHaveAttribute('data-status', 'unknown');
-    await tag.click();
-    await expect(page.getByTestId('chat-context-usage')).toHaveText('— / 128,000 tokens');
-    await expect(page.getByTestId('chat-context-composition-pending')).toBeVisible();
+    await tag.dblclick();
+    await expect(page.getByTestId('chat-context-usage')).toHaveText('Not measured');
+    await expect(page.getByText('Capacity: 128,000 tokens')).toBeVisible();
     await installIpcMocks(app, mocks({ used: 120000 }));
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openConversation(page);
     await expect(tag).toHaveAttribute('data-status', 'overload');
-    await tag.click();
+    await tag.dblclick();
     const alertColor = await page.evaluate(() => {
       const reference = document.createElement('span');
       reference.className = 'text-red-700 dark:text-red-400';
@@ -179,12 +296,11 @@ test('reads the owning session report through the real Main context service', as
     config.hostApi['["sessions","compactionStatus",null]'] = { success: true, available: false, canCompact: false, inProgress: false, pressure: 'unknown', truncatedMessageCount: 0, warnings: [] };
     await installIpcMocks(app, config);
     const page = await getStableWindow(app);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openConversation(page);
     const tag = page.getByTestId('chat-context-indicator');
     await expect(tag).toHaveAttribute('aria-label', 'Context: 4,096 of 8,192 tokens');
-    await tag.click();
+    await tag.dblclick();
     const details = page.getByTestId('chat-context-details');
-    await details.locator('summary').filter({ hasText: 'Project files' }).click();
     await expect(details.getByText('LOCAL-AGENTS.md', { exact: true })).toBeVisible();
     await expect(details.getByTestId('chat-context-usage')).toHaveText('4,096 / 8,192 tokens');
     await writeFile(testInfo.outputPath('persisted-context-host.json'), JSON.stringify({ driven_by: 'agent', actor: 'playwright-runner', contextService: 'real-Main', electronVersion: await app.evaluate(() => process.versions.electron), usedTokens: 4096, maxTokens: 8192, transcriptBillingTokens: 200100, sourceFile: 'LOCAL-AGENTS.md' }));
@@ -196,7 +312,7 @@ test('persists the display switch to the host store and restores it after an app
   try {
     await installIpcMocks(app, mocks());
     let page = await getStableWindow(app);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openConversation(page);
     await expect(page.getByTestId('chat-context-indicator')).toBeVisible();
     await page.evaluate(() => { location.hash = '#/settings/general'; });
     const toggle = page.getByTestId('settings-chat-context-display');
@@ -212,7 +328,7 @@ test('persists the display switch to the host store and restores it after an app
     app = await launchElectronApp({ skipSetup: true, skipSeed: true });
     await installIpcMocks(app, mocks());
     page = await getStableWindow(app);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openConversation(page);
     await expect(page.getByTestId('chat-composer-input')).toBeVisible();
     await expect(page.getByTestId('chat-context-indicator')).toHaveCount(0);
     await page.evaluate(() => { location.hash = '#/settings/general'; });
@@ -234,22 +350,21 @@ test('replaces source details when switching conversations', async ({ launchElec
     expect(owner).toBeDefined();
     const workspace = { ...owner, sessionStates: { ...owner.sessionStates, [keyA]: {}, [keyB]: {} } };
     config.hostApi['["workspaces","list",null]'] = { profiles: [workspace], activeWorkspaceId: workspace.id, activeWorkspace: workspace };
-    config.hostApi[JSON.stringify(['usage', 'contextRange', { expectedSessionId: generationB, messageCount: 0, modelRef: null, sessionKey: keyB, usedTokens: null }])] = {
+    config.hostApi[JSON.stringify(['usage', 'contextRange', { expectedSessionId: generationB, messageCount: 2, modelRef: null, sessionKey: keyB, usedTokens: null }])] = {
       success: true, range: { sessionKey: keyB, sessionId: generationB, usedTokens: 1000, maxTokens: 128000, usageSource: 'runtime', status: 'bestEffort', composition: composition(generationB, 'PROJECT-B.md') },
     };
     config.hostApi[JSON.stringify(['sessions', 'compactionStatus', { agentId: 'main', sessionKey: keyB }])] = { success: true, available: false, canCompact: false, inProgress: false, pressure: 'unknown', warnings: [] };
     await installIpcMocks(app, config);
     const page = await getStableWindow(app);
-    await page.reload({ waitUntil: 'domcontentloaded' });
+    await openConversation(page);
     const tag = page.getByTestId('chat-context-indicator');
-    await tag.click();
+    await tag.dblclick();
     await expect(page.getByTestId('chat-context-details')).toContainText('Project files');
     await page.getByTestId(`sidebar-session-${keyB}`).click();
     await expect(page.getByTestId('chat-context-details')).toHaveCount(0);
     await expect(tag).toHaveAttribute('aria-label', 'Context: 1,000 of 128,000 tokens');
-    await tag.click();
+    await tag.dblclick();
     const details = page.getByTestId('chat-context-details');
-    await details.locator('summary').filter({ hasText: 'Project files' }).click();
     await expect(details.getByText('PROJECT-B.md', { exact: true })).toBeVisible();
     await expect(details.getByText('AGENTS.md', { exact: true })).toHaveCount(0);
     await expect(details.getByText('working-memory', { exact: true })).toHaveCount(0);
@@ -260,21 +375,21 @@ test('renders the context details and setting in all four locales', async ({ lau
   const app = await launchElectronApp({ skipSetup: true, visualMode: true, theme: 'dark' });
   try {
     const page = await getStableWindow(app);
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await pinWindowContentSize(app, { width: 1280, height: 800 });
     for (const [language, title, setting] of [
       ['en', 'Context window', 'Show context usage'], ['zh', '上下文窗口', '显示上下文用量'],
       ['ja', 'コンテキストウィンドウ', 'コンテキスト使用量を表示'], ['ru', 'Окно контекста', 'Показывать использование контекста'],
     ]) {
       await installIpcMocks(app, mocks({ language, theme: 'dark' }));
       await page.evaluate(() => { location.hash = '#/'; });
-      await page.reload({ waitUntil: 'domcontentloaded' });
+      await openConversation(page);
       const tag = page.getByTestId('chat-context-indicator');
       await expect(tag).toBeVisible();
-      await tag.click();
+      await tag.dblclick();
       const details = page.getByRole('dialog', { name: title, exact: true });
       await expect(details).toBeVisible();
       if (language === 'zh') {
-        await details.locator('summary').filter({ hasText: '项目文件' }).click();
+        await details.screenshot({ path: testInfo.outputPath('context-summary-zh-dark.png') });
         await expect(details.getByText('AGENTS.md', { exact: true })).toBeVisible();
         await page.screenshot({ path: testInfo.outputPath('context-details-zh-dark.png') });
       }

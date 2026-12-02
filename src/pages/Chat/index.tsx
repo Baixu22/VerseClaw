@@ -4104,6 +4104,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
         onPauseSession={handlePauseComposerSession}
         onResumeSession={handleResumeComposerSession}
         workspace={activeWorkspace}
+        hasConversationContent={visibleMessageRows.length > 0 || (inputRunActive && streamState.hasAnyStreamContent)}
         contextRange={contextRange}
         liveUsage={liveUsage}
         hero={isEmpty}
