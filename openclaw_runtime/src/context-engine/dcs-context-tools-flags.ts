@@ -1,8 +1,7 @@
 /**
  * C1-1 / C0-4 / TASK-P0-02: single source of truth for DCS FactStore view tools.
  *
- * Default is OFF/shadow — view tools stay out of the default catalog until
- * C1 graduation + product approval (or explicit Settings/env opt-in).
+ * With no override the view factory evaluates dependencies for each turn.
  * Block tools (context_read/search/write) remain dep-gated only (W5 contract).
  *
  * Env (truthy: 1|on|true|yes):
@@ -18,17 +17,14 @@
  * Historical note: `runtime.coding.factViews.enabled` defaulted true but had zero
  * production callers (TASK-P0-02 removed that gate). Do not reintroduce it.
  */
-import { isTruthyEnvValue } from "../infra/env.js";
+import { resolveContextViewToolIntent } from "../../../shared/dcs/context-view-tools.js";
 
 export type ContextToolSchemaMode = "summary" | "full";
 
 export function isDcsContextViewToolsEnabled(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  return (
-    isTruthyEnvValue(env.OPENCLAW_DCS_CONTEXT_VIEW_TOOLS) ||
-    isTruthyEnvValue(env.OPENCLAW_DCS_CONTEXT_TOOLS)
-  );
+  return resolveContextViewToolIntent(env).mode === "on";
 }
 
 /**

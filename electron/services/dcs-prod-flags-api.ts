@@ -17,6 +17,8 @@ import {
   type DcsProdFlagEntry,
 } from '../../shared/dcs/prod-flags-catalog';
 import { getCurrentGatewayGeneration } from '../gateway/generation';
+import { contextViewToolSettingMode, resolveViewToolsLaunchIntent } from '../utils/dcs-prod-flags-env';
+import { resolveContextViewToolIntent } from '../../shared/dcs/context-view-tools';
 import { collectRuntimeFlagAck, resolveDcsFlagAckTuning } from './dcs-flag-ack';
 import {
   asBooleanFlag,
@@ -161,8 +163,11 @@ function buildRow(
   }
 
   const fromStore = storeEnabled(settings, spec);
-  let enabled = fromStore;
-  let status: DcsProdFlagApplyStatus = 'applied';
+  const viewToolsIntent = spec.id === 'context-view-tools'
+    ? { ...resolveViewToolsLaunchIntent(process.env, settings), settingMode: contextViewToolSettingMode(settings) }
+    : undefined;
+  let enabled = viewToolsIntent ? viewToolsIntent.mode === 'on' : fromStore;
+  let status: DcsProdFlagApplyStatus = viewToolsIntent ? 'saved' : 'applied';
   let message: string | undefined;
 
   if (spec.controlKind === 'config') {
@@ -190,6 +195,7 @@ function buildRow(
   return {
     id: entry.id,
     writable: true,
+    ...(viewToolsIntent ? { viewToolsIntent } : {}),
     enabled,
     defaultEnabled: spec.defaultEnabled,
     status,
@@ -243,9 +249,7 @@ function buildDcsProdObservability(
     schema: 'dcs-prod-observability/v1',
     killSwitchEngaged: envTruthy(process.env.VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH),
     killSwitchEnv: 'VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH',
-    viewToolsEnvEngaged:
-      envTruthy(process.env.OPENCLAW_DCS_CONTEXT_VIEW_TOOLS) ||
-      envTruthy(process.env.OPENCLAW_DCS_CONTEXT_TOOLS),
+    viewToolsEnvEngaged: resolveContextViewToolIntent(process.env).mode === 'on',
     enabledWritableFlagIds,
     metricKeys: {
       writeSide: [...DCS_PROD_METRIC_EXPORT.writeSide],
@@ -305,22 +309,10 @@ export async function setDcsProdFlag(
   }
 
   try {
-    await setSetting(spec.storeKey as keyof AppSettings, enabled as never);
+    await setSetting(spec.storeKey as keyof AppSettings, enabled);
 
     if (spec.controlKind === 'config') {
       await writeConfigEnabled(spec, enabled);
-    }
-
-    // Also mirror process.env for the Electron main process (diagnostics only).
-    // Gateway children pick env up via applyDcsProdFlagsToGatewayEnv on next launch.
-    if (spec.controlKind === 'env') {
-      if (enabled) {
-        process.env[spec.targetKey] = '1';
-        if (spec.envAlias) process.env[spec.envAlias] = '1';
-      } else {
-        delete process.env[spec.targetKey];
-        if (spec.envAlias) delete process.env[spec.envAlias];
-      }
     }
 
     // FP-P0-04: the write only reaches `saved`. Everything past that has to be
@@ -518,17 +510,8 @@ async function setComboFlags(params: ComboFlagSetParams): Promise<WorkspaceConte
   const { ids, specs, enabled, restartGateway, gatewayManager, logTag } = params;
   try {
     for (const spec of specs) {
-      await setSetting(spec.storeKey as keyof AppSettings, enabled as never);
+      await setSetting(spec.storeKey as keyof AppSettings, enabled);
       if (spec.controlKind === 'config') await writeConfigEnabled(spec, enabled);
-      if (spec.controlKind === 'env') {
-        if (enabled) {
-          process.env[spec.targetKey] = '1';
-          if (spec.envAlias) process.env[spec.envAlias] = '1';
-        } else {
-          delete process.env[spec.targetKey];
-          if (spec.envAlias) delete process.env[spec.envAlias];
-        }
-      }
     }
 
     let restartedGateway = false;

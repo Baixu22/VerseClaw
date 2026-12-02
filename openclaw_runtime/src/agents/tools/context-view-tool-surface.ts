@@ -8,7 +8,7 @@
 import { createHash } from "node:crypto";
 import { CONTEXT_TOOL_SUMMARY_BY_NAME } from "../../context-engine/coding-tool-navigation.js";
 import type { WorkspaceFactService } from "../../context-engine/factstore/workspace-fact-service.js";
-import { parseBooleanValue } from "../../utils/boolean.js";
+import { resolveContextViewToolIntent, type ContextViewToolIntent } from "../../../../shared/dcs/context-view-tools.js";
 
 // The descriptor owns the names; the factory consumes and re-exports them.
 // Reading availability must not load the executable tool factory in reverse.
@@ -81,6 +81,7 @@ export type ContextViewToolSurfaceMode =
 
 export type ContextViewToolSurfaceState = {
   schemaVersion: typeof CONTEXT_VIEW_TOOL_SURFACE_SCHEMA;
+  intent: ContextViewToolIntent;
   mode: ContextViewToolSurfaceMode;
   enabled: boolean;
   activeToolNames: readonly ContextViewToolName[];
@@ -100,20 +101,10 @@ export type ContextViewToolSurfaceOptions = {
   unavailableReason?: string;
 };
 
-function explicitViewToolsSwitch(env: NodeJS.ProcessEnv, explicit?: boolean): boolean | undefined {
-  if (typeof explicit === "boolean") {
-    return explicit;
-  }
-  const raw = env.OPENCLAW_DCS_CONTEXT_VIEW_TOOLS ?? env.OPENCLAW_DCS_CONTEXT_TOOLS;
-  if (raw === undefined) {
-    return undefined;
-  }
-  return parseBooleanValue(raw) ?? false;
-}
-
-function healthyState(): ContextViewToolSurfaceState {
+function healthyState(intent: ContextViewToolIntent): ContextViewToolSurfaceState {
   return {
     schemaVersion: CONTEXT_VIEW_TOOL_SURFACE_SCHEMA,
+    intent,
     mode: "healthy",
     enabled: true,
     activeToolNames: [...CONTEXT_VIEW_TOOL_NAMES],
@@ -125,12 +116,14 @@ function healthyState(): ContextViewToolSurfaceState {
 }
 
 function unavailableState(
+  intent: ContextViewToolIntent,
   mode: Exclude<ContextViewToolSurfaceMode, "healthy">,
   reason: string,
   recoverable = true,
 ): ContextViewToolSurfaceState {
   return {
     schemaVersion: CONTEXT_VIEW_TOOL_SURFACE_SCHEMA,
+    intent,
     mode,
     enabled: false,
     activeToolNames: [],
@@ -145,15 +138,25 @@ export function resolveContextViewToolSurfaceState(
   options: ContextViewToolSurfaceOptions = {},
 ): ContextViewToolSurfaceState {
   const env = options.env ?? process.env;
-  const explicit = explicitViewToolsSwitch(env, options.viewToolsEnabled);
-  if (explicit === false) {
+  const intent = resolveContextViewToolIntent(env, options.viewToolsEnabled);
+  if (intent.mode === "off") {
     return unavailableState(
+      intent,
       "explicitly-disabled",
       "The context view tools were explicitly disabled by rollback configuration.",
     );
   }
+  if (options.contextStoreHealthy === false) {
+    return unavailableState(
+      intent,
+      "context-store-unavailable",
+      options.unavailableReason ??
+        "The context store could not be opened for this turn, so the four read-only context view tools are unavailable until it recovers.",
+    );
+  }
   if (!options.factService) {
     return unavailableState(
+      intent,
       "missing-dependency",
       options.unavailableReason ??
         "The workspace FactService is unavailable, so the four read-only context view tools are not registered.",
@@ -161,25 +164,20 @@ export function resolveContextViewToolSurfaceState(
   }
   if (options.workspaceHealthy === false) {
     return unavailableState(
+      intent,
       "missing-dependency",
       options.unavailableReason ??
         "The workspace health check did not pass, so the four read-only context view tools are not registered.",
     );
   }
-  if (options.contextStoreHealthy === false) {
-    return unavailableState(
-      "context-store-unavailable",
-      options.unavailableReason ??
-        "The context store could not be opened for this turn, so the four read-only context view tools are unavailable until it recovers.",
-    );
-  }
   if (options.permissionAllowed === false) {
     return unavailableState(
+      intent,
       "permission-denied",
       options.unavailableReason ??
         "The current permission/tool policy does not allow the read-only context view tools.",
       false,
     );
   }
-  return healthyState();
+  return healthyState(intent);
 }

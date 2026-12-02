@@ -138,6 +138,8 @@ export interface AppSettings {
    * write ~/.openclaw/openclaw.json and rely on config-sync whole-key runtime.
    */
   dcsContextViewToolsEnabled: boolean;
+  /** Older profiles saved false even when the user had never set an override. */
+  dcsContextViewToolsExplicit?: boolean;
   dcsWorkingMemoryEnabled: boolean;
   dcsToolRegistryEnabled: boolean;
   dcsStaleWriteGuardEnabled: boolean;
@@ -289,6 +291,10 @@ export async function setSetting<K extends keyof AppSettings>(
   value: AppSettings[K]
 ): Promise<void> {
   const store = await getSettingsStore();
+  if (key === 'dcsContextViewToolsEnabled' && typeof value === 'boolean') {
+    store.set({ dcsContextViewToolsEnabled: value, dcsContextViewToolsExplicit: true });
+    return;
+  }
   if (key === 'gatewayToken' && typeof value === 'string') {
     store.set(key, (await sealGatewayToken(value)) as AppSettings[K]);
     return;
@@ -326,6 +332,9 @@ export async function exportSettings(): Promise<string> {
 export async function importSettings(json: string): Promise<void> {
   try {
     const settings = JSON.parse(json);
+    if (typeof settings.dcsContextViewToolsEnabled === 'boolean' && settings.dcsContextViewToolsExplicit === undefined) {
+      settings.dcsContextViewToolsExplicit = false;
+    }
     const store = await getSettingsStore();
     store.set(omitLegacySettings(settings));
   } catch {

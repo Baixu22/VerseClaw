@@ -754,14 +754,15 @@
         "read-only": "只读说明"
       },
       "viewToolsDiscover": {
-        "disabledTitle": "Fact 视图工具当前不在 agent 工具表中",
-        "disabledBody": "默认关闭：{{tools}}。开启后，下一轮 coding 会话可进入工具表（需 workspace FactService）。",
-        "enabledTitle": "Fact 视图工具已启用（opt-in）",
-        "enabledBody": "工具表可包含：{{tools}}。Gateway 生效后的新 agent 回合，在 FactService 可用时可见。",
+        "autoTitle": "自动发现",
+        "disabledTitle": "启动配置已关闭 Fact 视图工具",
+        "disabledBody": "Gateway 下次启动时会排除 {{tools}}。",
+        "enabledTitle": "启动配置已启用 Fact 视图工具",
+        "enabledBody": "工作区存储可用且工具策略允许时，新回合可使用 {{tools}}。",
         "enableCta": "启用视图工具",
         "focusSwitch": "定位开关",
         "afterEnableHint": "已启用视图工具。Gateway 应用后，请开启新的 agent 回合以在工具表中使用。",
-        "detailDisabled": "启用前这些工具不会出现在默认工具表：{{tools}}。",
+        "detailDisabled": "配置生效后，Gateway 将排除 {{tools}}。",
         "detailEnabled": "本机已开启视图工具。仍需具备 FactService 的 coding 工作区。"
       },
       "layerRole": "DCS — 开发者诊断 — 高级 BlockStore 控制。工作区上下文（最近操作 + 工具目录）是 Settings > General 中默认启用的普通用户配置；底层开关与实验门仍仅用于诊断。",

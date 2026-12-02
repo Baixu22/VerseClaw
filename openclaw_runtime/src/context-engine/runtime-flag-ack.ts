@@ -34,7 +34,7 @@ import {
 } from "./coding-runtime-flags.js";
 import { DEFAULT_CONTEXT_BLOCK_FEATURE_FLAGS } from "./assembler.js";
 import { isContextEnhancementKillSwitchEngaged } from "./enhancement-kill-switch.js";
-import { isDcsContextViewToolsEnabled } from "./dcs-context-tools-flags.js";
+import { resolveContextViewToolIntent } from "../../../shared/dcs/context-view-tools.js";
 import { resolveVtokenAssemblyConfig } from "./chat-turn-vtoken-injection.js";
 import { resolveKeRetrievalShadowEnabled } from "../runtime-core/ke-retrieval-shadow.js";
 import { dcsObservability } from "./dcs-observability.js";
@@ -292,16 +292,17 @@ export function resolveEffectiveRuntimeFlagsWithSources(
   }
 
   const vtoken = resolveVtokenAssemblyConfig(cfg).enabled;
-  const viewTools = isDcsContextViewToolsEnabled(env);
+  const intent = resolveContextViewToolIntent(env);
+  const viewTools = intent.mode === "auto" ? "auto" : intent.mode === "on";
   attribution["runtime.vtoken.assembly.enabled"] = isCodingLeafConfigured(
     cfg,
     "runtime.vtoken.assembly.enabled",
   )
     ? { value: vtoken, origin: "config", key: "runtime.vtoken.assembly.enabled" }
     : { value: vtoken, origin: "default" };
-  attribution["dcs.contextViewTools.enabled"] = viewTools
-    ? { value: viewTools, origin: "env", key: DCS_CONTEXT_VIEW_TOOLS_ENV }
-    : { value: viewTools, origin: "default" };
+  attribution["dcs.contextViewTools.enabled"] = intent.source === "default"
+    ? { value: viewTools, origin: "default" }
+    : { value: viewTools, origin: "env", key: intent.source };
   attribution["runtime.contextEnhancement.killSwitch"] = killed
     ? {
         value: true,
@@ -324,7 +325,6 @@ export function resolveEffectiveRuntimeFlagsWithSources(
   };
 }
 
-const DCS_CONTEXT_VIEW_TOOLS_ENV = "OPENCLAW_DCS_CONTEXT_VIEW_TOOLS";
 const CONTEXT_ENHANCEMENT_KILL_ENV = "VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH";
 
 function envTruthyLocal(raw: string | undefined): boolean {
@@ -374,7 +374,6 @@ const TURN_EFFECT_FLAGS = [
   "runtime.contextBlock.working_memory.enabled",
   "runtime.contextBlock.tool_registry.enabled",
   "runtime.vtoken.assembly.enabled",
-  "dcs.contextViewTools.enabled",
 ] as const;
 
 function buildTurnEffectProbe(
@@ -467,12 +466,13 @@ export function buildRuntimeFlagAck(params: {
       continue;
     }
     const effective = effectiveFlags[id] === true;
-    if (effective !== requested) {
+    if (effectiveFlags[id] === "auto" || effective !== requested) {
       rejectedFlags.push({
         id: requestedId,
         requested,
         effective,
-        reason: killSwitchEngaged ? "kill-switch" : "not-adopted-by-runtime",
+        reason: effectiveFlags[id] === "auto" ? "automatic-mode" :
+          killSwitchEngaged && id !== "dcs.contextViewTools.enabled" ? "kill-switch" : "not-adopted-by-runtime",
       });
     }
   }

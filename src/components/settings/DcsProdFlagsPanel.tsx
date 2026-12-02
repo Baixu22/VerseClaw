@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils';
 import { hostApi } from '@/lib/host-api';
 import { toUserMessage } from '@/lib/error-message';
 import { COMPONENT_DISPOSITION_ENTRIES } from '@shared/dcs/component-disposition-catalog';
+import type { ContextViewToolMode } from '@shared/dcs/context-view-tools';
 import {
   DCS_PROD_FLAGS,
   type DcsProdFlagEntry,
@@ -235,7 +236,7 @@ function FlagRow({
       <p className="mt-1 text-meta text-muted-foreground">
         {t('developer.dcsProdFlags.defaultLabel')}: {retired ? t('developer.dcsProdFlags.retired.label') : entry.defaultDisplay}
         {state?.writable && !retired
-          ? ` · ${state.enabled ? t('developer.dcsProdFlags.on') : t('developer.dcsProdFlags.off')}`
+          ? ` · ${state.viewToolsIntent?.mode === 'auto' ? t('developer.dcsProdFlags.viewToolsDiscover.autoTitle') : t(state.enabled ? 'developer.dcsProdFlags.on' : 'developer.dcsProdFlags.off')}`
           : ''}
       </p>
     </button>
@@ -243,28 +244,28 @@ function FlagRow({
 }
 
 function ViewToolsDiscoverBanner({
-  enabled,
+  mode,
   busy,
   onEnable,
   onFocusFlag,
 }: {
-  enabled: boolean | null;
+  mode: ContextViewToolMode | undefined;
   busy: boolean;
   onEnable: () => void;
   onFocusFlag: () => void;
 }) {
   const { t } = useTranslation('settings');
-  if (enabled === null) return null;
+  if (!mode) return null;
 
-  if (enabled) {
+  if (mode !== 'off') {
     return (
       <div
         className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 px-3 py-2.5 dark:border-emerald-500/30"
         data-testid="settings-dcs-view-tools-discover-banner"
-        data-state="enabled"
+        data-state={mode === 'auto' ? 'auto' : 'enabled'}
       >
         <p className="text-sm font-medium text-foreground">
-          {t('developer.dcsProdFlags.viewToolsDiscover.enabledTitle')}
+          {t(mode === 'auto' ? 'developer.dcsProdFlags.viewToolsDiscover.autoTitle' : 'developer.dcsProdFlags.viewToolsDiscover.enabledTitle')}
         </p>
         <p className="mt-1 text-meta text-muted-foreground">
           {t('developer.dcsProdFlags.viewToolsDiscover.enabledBody', {
@@ -534,7 +535,8 @@ export function DcsProdFlagsPanel() {
     : undefined;
   const showMemoryBoundary = MEMORY_FLAG_IDS.some((id) => id === selected?.id);
   const viewToolsState = stateById.get(VIEW_TOOLS_FLAG_ID);
-  const viewToolsEnabled = viewToolsState ? viewToolsState.enabled : null;
+  const viewToolsMode = viewToolsState?.viewToolsIntent?.mode ??
+    (viewToolsState ? (viewToolsState.enabled ? 'on' : 'off') : undefined);
   const observability: DcsProdObservabilitySnapshot | undefined = snapshot?.observability;
 
   const loadFlags = useCallback(async () => {
@@ -591,7 +593,7 @@ export function DcsProdFlagsPanel() {
               : t('developer.dcsProdFlags.disabledToast', { id }),
           );
         }
-        if (id === VIEW_TOOLS_FLAG_ID && enabled) {
+        if (id === VIEW_TOOLS_FLAG_ID && enabled && result.status === 'applied') {
           toast.message(t('developer.dcsProdFlags.viewToolsDiscover.afterEnableHint'));
         }
         await loadFlags();
@@ -657,7 +659,7 @@ export function DcsProdFlagsPanel() {
           </div>
 
           <ViewToolsDiscoverBanner
-            enabled={viewToolsEnabled}
+            mode={viewToolsMode}
             busy={busyId === VIEW_TOOLS_FLAG_ID || loading}
             onEnable={() => void onToggle(VIEW_TOOLS_FLAG_ID, true)}
             onFocusFlag={focusViewToolsFlag}
@@ -779,11 +781,12 @@ export function DcsProdFlagsPanel() {
                     className="text-meta text-muted-foreground"
                     data-testid="settings-dcs-view-tools-detail-hint"
                   >
-                    {selectedState?.enabled
-                      ? t('developer.dcsProdFlags.viewToolsDiscover.detailEnabled')
-                      : t('developer.dcsProdFlags.viewToolsDiscover.detailDisabled', {
-                          tools: VIEW_TOOL_NAMES.join(', '),
-                        })}
+                    {t(viewToolsMode === 'off'
+                      ? 'developer.dcsProdFlags.viewToolsDiscover.detailDisabled'
+                      : 'developer.dcsProdFlags.viewToolsDiscover.enabledBody', { tools: VIEW_TOOL_NAMES.join(', ') })}
+                    {selectedState?.viewToolsIntent?.source.startsWith('OPENCLAW_') && (
+                      <> · <code>{selectedState.viewToolsIntent.source}</code></>
+                    )}
                   </p>
                 ) : null}
 
@@ -802,7 +805,8 @@ export function DcsProdFlagsPanel() {
                       </p>
                     </div>
                     <Switch
-                      checked={selectedState.enabled}
+                      aria-label={selected.key}
+                      checked={selectedState.viewToolsIntent ? selectedState.viewToolsIntent.settingMode !== 'off' : selectedState.enabled}
                       disabled={busyId === selected.id || loading || Boolean(selectedUnavailableReason)}
                       onCheckedChange={(checked) => void onToggle(selected.id, checked)}
                       data-testid={`settings-dcs-prod-flag-switch-${selected.id}`}

@@ -188,6 +188,7 @@ export function buildSystemPromptReport(params: {
   injectedFiles: EmbeddedContextFile[];
   skillsPrompt: string;
   tools: AgentTool[];
+  contextViewSurface?: SessionSystemPromptReport["tools"]["contextViewRegistration"];
   currentTurn?: SessionSystemPromptReport["currentTurn"];
   runtimeIntensity?: Parameters<typeof buildRuntimeIntensityReport>[0];
 }): SessionSystemPromptReport {
@@ -230,6 +231,14 @@ export function buildSystemPromptReport(params: {
       entries: skillsEntries,
     },
     tools: {
+      ...(params.contextViewSurface ? {
+        contextViewRegistration: {
+          intent: params.contextViewSurface.intent,
+          mode: params.contextViewSurface.mode,
+          activeToolNames: params.contextViewSurface.activeToolNames,
+          reason: params.contextViewSurface.reason,
+        },
+      } : {}),
       listChars: toolsListChars,
       schemaChars: toolsSchemaChars,
       definitionChars: toolsListChars + toolsSchemaChars,

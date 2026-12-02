@@ -1,49 +1,41 @@
-/**
- * Pure env merge for DCS Settings-controlled flags (no GatewayManager import).
- * Used by config-sync prelaunch to avoid circular deps.
- */
-import type { AppSettings } from '../utils/store';
 import {
-  asBooleanFlag,
-  DCS_WRITABLE_FLAG_SPECS,
-  type DcsWritableFlagSpec,
-} from '../../shared/dcs/prod-flags-control';
+  resolveContextViewToolIntent,
+  VIEW_TOOLS_ALIAS,
+  VIEW_TOOLS_ENV,
+  type ContextViewToolIntent,
+  type ContextViewToolMode,
+} from '../../shared/dcs/context-view-tools';
+import type { AppSettings } from './store';
 
-function storeEnabled(settings: AppSettings, spec: DcsWritableFlagSpec): boolean {
-  const key = spec.storeKey as keyof AppSettings;
-  const value = settings[key];
-  return asBooleanFlag(value, spec.defaultEnabled);
+type LaunchEnv = Record<string, string | undefined>;
+type ViewToolSettings = Pick<AppSettings, 'dcsContextViewToolsEnabled' | 'dcsContextViewToolsExplicit'>;
+
+export function contextViewToolSettingMode(settings: ViewToolSettings): ContextViewToolMode {
+  if (settings.dcsContextViewToolsEnabled) return 'on';
+  return settings.dcsContextViewToolsExplicit ? 'off' : 'auto';
 }
 
-/**
- * Merge UI-controlled DCS env flags into gateway forkEnv.
- * Explicit process.env kill (0/false/off) always wins.
- */
-export function applyDcsProdFlagsToGatewayEnv(
-  env: Record<string, string | undefined>,
-  settings: AppSettings,
-): Record<string, string | undefined> {
+export function resolveViewToolsLaunchIntent(
+  env: LaunchEnv,
+  settings: ViewToolSettings,
+): ContextViewToolIntent {
+  const inherited = resolveContextViewToolIntent(env);
+  const mode = contextViewToolSettingMode(settings);
+  return inherited.mode === 'off' || mode === 'auto' ? inherited : { mode, source: 'override' };
+}
+
+/** Keep inherited rollback settings effective across Gateway restarts. */
+export function applyDcsProdFlagsToGatewayEnv(env: LaunchEnv, settings: AppSettings): LaunchEnv {
   const next = { ...env };
-
-  for (const spec of DCS_WRITABLE_FLAG_SPECS) {
-    if (spec.controlKind !== 'env') continue;
-    const enabled = storeEnabled(settings, spec);
-    const existing = (next[spec.targetKey] ?? process.env[spec.targetKey] ?? '')
-      .trim()
-      .toLowerCase();
-    if (existing === '0' || existing === 'false' || existing === 'no' || existing === 'off') {
-      next[spec.targetKey] = '0';
-      if (spec.envAlias) next[spec.envAlias] = '0';
-      continue;
-    }
-    if (enabled) {
-      next[spec.targetKey] = '1';
-      if (spec.envAlias) next[spec.envAlias] = '1';
-    } else {
-      delete next[spec.targetKey];
-      if (spec.envAlias) delete next[spec.envAlias];
-    }
+  for (const key of [VIEW_TOOLS_ENV, VIEW_TOOLS_ALIAS]) {
+    const value = env[key] ?? process.env[key];
+    if (value !== undefined) next[key] = value;
   }
-
+  const intent = resolveViewToolsLaunchIntent(next, settings);
+  if (intent.source === 'override') {
+    const value = intent.mode === 'on' ? '1' : '0';
+    next[VIEW_TOOLS_ENV] = value;
+    next[VIEW_TOOLS_ALIAS] = value;
+  }
   return next;
 }

@@ -73,6 +73,7 @@ import { createMemoryQueryTool } from "../runtime-core/memory-query-tool.js";
 import { createMemorySelfEditTools } from "../runtime-core/memory-self-edit-adapter.js";
 import type { BlockStoreApi, ContextBlockSink } from "../context-engine/block.js";
 import { createDcsContextAgentTools } from "./tools/context-agent-tools.js";
+import type { ContextViewToolSurfaceState } from "./tools/context-view-tool-surface.js";
 import type { ContextWorkingViewRuntime } from "./embedded-agent-runner/context-working-view-runtime.js";
 import type { WorkspaceFactService } from "../context-engine/factstore/workspace-fact-service.js";
 import {
@@ -622,6 +623,7 @@ export function createOpenClawCodingTools(options?: {
    * When omitted, the four view tools are absent (dep-gate, same as Block tools).
    */
   factService?: WorkspaceFactService;
+  contextViewSurfaceState?: ContextViewToolSurfaceState;
   /** Optional ContextPack budget for context_understand (W0-4). */
   dcsFactBudgetChars?: number;
   /** C0-2 override for parse-on-touch after successful reads / parse-on-write. */
@@ -1120,6 +1122,7 @@ export function createOpenClawCodingTools(options?: {
     workspaceRoot: codingRoot,
     blockStore: options?.dcsBlockStore,
     contextBlockSink: options?.dcsContextBlockSink,
+    contextViewSurfaceState: options?.contextViewSurfaceState,
     role: options?.dcsContextRole,
     factService: options?.factService,
     budgetChars: options?.dcsFactBudgetChars,

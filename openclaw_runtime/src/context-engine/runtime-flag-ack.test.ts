@@ -60,7 +60,7 @@ describe("FP-P0-04 runtime flag ack", () => {
     expect(flags["runtime.contextBlock.tool_registry.enabled"]).toBe(true);
     expect(flags["runtime.contextBlock.compass.enabled"]).toBe(false);
     expect(flags["runtime.vtoken.assembly.enabled"]).toBe(false);
-    expect(flags["dcs.contextViewTools.enabled"]).toBe(false);
+    expect(flags["dcs.contextViewTools.enabled"]).toBe("auto");
     expect(flags["runtime.coding.sekb.retrievalShadow"]).toBe(false);
   });
 
