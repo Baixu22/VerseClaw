@@ -1,0 +1,77 @@
+{
+  "node": "TF-0957",
+  "driven_by": "agent",
+  "actor": "01a234aa-232d-7b53-b7d5-8de9b7fdce86",
+  "reviewMethod": "primary agent reads each completed leaf and its original acceptance artifacts",
+  "verdict": "PASS",
+  "scope": "阶段合同要求四个实施叶各自通过验收并有磁盘原件。各回执绑定其原候选。",
+  "nodes": [
+    "TF-0958",
+    "TF-0959",
+    "TF-0960",
+    "TF-0961"
+  ],
+  "manifests": {
+    "integration/20261127": {
+      "candidate": "819ac7cddb898e0a0d1e2d801c6d2332bcdc14be",
+      "artifacts": 21,
+      "manifest": "harness/specs/fixtures/autonomy-context-system/integration/20261127/manifest.json",
+      "manifestDigest": "588765420803b6268c5018686cfeeabf6a64667fe53f33365f7dffcc1cb7af7d"
+    },
+    "maintenance/v1": {
+      "candidate": "698c2c647ba3a52db1007cf1406500b54f88491e",
+      "artifacts": 6,
+      "manifest": "harness/specs/fixtures/autonomy-context-system/maintenance/v1/maintenance-manifest.json",
+      "manifestDigest": "d07eab5ebdf4f5f526782fcec2fa7948ef67f14aee59e70be4293520b3bd377c"
+    },
+    "recovery/readback-core/v1": {
+      "candidate": "b157c50f50b6b8fecbec6773151a60d89a528f75",
+      "artifacts": 5,
+      "manifest": "harness/specs/fixtures/autonomy-context-system/recovery/readback-core/v1/manifest.json",
+      "manifestDigest": "02368de213077631bbebb522f97d2dde558190bf48d802b7145308de75cbdd56"
+    }
+  },
+  "C03C05Integration": {
+    "rootPassed": 187,
+    "runtimePassed": 53,
+    "platformSkipped": 1,
+    "skipReason": "POSIX file modes are not applicable to Windows",
+    "electronPassed": 1
+  },
+  "C04Tests": 94,
+  "C06": {
+    "sourceCommit": "8e3f074534fe5e5c3c0b22bb32a5ab2c1ca82532",
+    "evidenceCommit": "3ffdeb0b97b656d3ba26008669c74d8695ccfb7b",
+    "evidencePath": "harness/specs/fixtures/autonomy-context-system/model-call/20261130-final",
+    "historicalRuntimeHTTPReadbacks": 18,
+    "focusedTests": {
+      "application": {
+        "passed": 140,
+        "failed": 0,
+        "skipped": 1,
+        "skippedCases": [
+          {
+            "file": "C:/Users/27933/.codex/worktrees/autonomy-context-c06/ClawX/tests/unit/autonomy-context-update.test.ts",
+            "name": "C03 existing-owner atomic context edits creates private archive directories and files on POSIX",
+            "status": "skipped"
+          }
+        ]
+      },
+      "runtime": {
+        "testFiles": 4,
+        "passed": 60,
+        "failed": 0
+      },
+      "tf0493Contract": {
+        "testFiles": 1,
+        "passed": 6,
+        "failed": 0
+      },
+      "tf0950ToolMutation": {
+        "testFiles": 1,
+        "passed": 15,
+        "failed": 0
+      }
+    }
+  }
+}
