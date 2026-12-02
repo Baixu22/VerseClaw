@@ -84,6 +84,9 @@
         "label": "PR #{{number}}",
         "open": "Open",
         "draft": "Draft",
+        "closed": "Closed",
+        "merged": "Merged",
+        "unknown": "Status unknown",
         "openAction": "Open pull request #{{number}}: {{title}}"
       }
     },
@@ -1358,6 +1361,15 @@
         "draftHelp": "Create the pull request as a draft.",
         "prRefs": "{{head}} -> {{base}}"
       },
+      "issues": {
+        "title": "Open issues",
+        "loading": "Loading issues…",
+        "loadFailed": "Could not load issues",
+        "empty": "No open issues",
+        "open": "Open",
+        "closed": "Closed",
+        "openIssue": "Open issue #{{number}}: {{title}}"
+      },
       "toast": {
         "blocked": "Approval required",
         "failed": "Git operation failed",
@@ -2503,6 +2515,7 @@
       "mainCheckout": "Main checkout",
       "linkedWorktree": "Linked worktree",
       "reviewChanges": "Review changes",
+      "branchContext": "Branch {{branch}}",
       "filesChanged": "{{count}} files changed",
       "filesChanged_one": "{{count}} file changed"
     },
@@ -2594,6 +2607,9 @@
     "markUnread": "Mark as unread",
     "pinnedSession": "Pinned conversation",
     "unreadSession": "Unread conversation",
+    "pullRequestLabel": "PR #{{number}} · {{state}}",
+    "pullRequestNumber": "PR #{{number}}",
+    "pullRequestState": { "draft": "Draft", "open": "Open", "closed": "Closed", "merged": "Merged", "unknown": "Status unknown" },
     "searchSessions": "Search conversations",
     "addProject": "Add project",
     "viewBy": "View by",

@@ -167,6 +167,7 @@ export interface AppSettings {
   /** System-level completion, error and approval reminders; independent of in-app toasts. */
   desktopNotificationsEnabled: boolean;
   sessionActivityRetentionMinutes: 0 | 5 | 15;
+  worktreeAutoCleanupAfterDays: 0 | 7 | 14 | 30 | 60;
   promptCacheRiskLedger: PromptCacheRiskEvent[];
   sessionDelegationAdmissions?: StoredSessionDelegationAdmission[];
   // Privacy / sensitive capture (P7-003)
@@ -244,6 +245,7 @@ function createDefaultSettings(): AppSettings {
     sessionRecoveryNotificationsEnabled: true,
     desktopNotificationsEnabled: true,
     sessionActivityRetentionMinutes: 5,
+    worktreeAutoCleanupAfterDays: 0,
     promptCacheRiskLedger: [],
     sensitiveCapturePolicy: DEFAULT_SENSITIVE_CAPTURE_POLICY,
   };
@@ -254,7 +256,23 @@ function omitLegacySettings(settings: Record<string, unknown>): AppSettings {
   for (const key of LEGACY_SETTING_KEYS) {
     delete sanitized[key];
   }
+  delete sanitized.worktreeCleanupEligibilityState;
   return sanitized as unknown as AppSettings;
+}
+
+export async function getWorktreeCleanupEligibilityState(): Promise<import('@shared/session-storage-cleanup').WorktreeCleanupObservationState> {
+  const store = await getSettingsStore();
+  const value = store.get('worktreeCleanupEligibilityState');
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? value as import('@shared/session-storage-cleanup').WorktreeCleanupObservationState
+    : {};
+}
+
+export async function setWorktreeCleanupEligibilityState(
+  value: import('@shared/session-storage-cleanup').WorktreeCleanupObservationState,
+): Promise<void> {
+  const store = await getSettingsStore();
+  store.set('worktreeCleanupEligibilityState', value);
 }
 
 /**

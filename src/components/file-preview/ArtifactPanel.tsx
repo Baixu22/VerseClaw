@@ -45,7 +45,7 @@ import { FilePreviewBody } from './FilePreviewBody';
 import { LAUNCHER_TAB_KINDS, NEW_TAB_MENU_KINDS, PANEL_TAB_META } from './panel-tab-meta';
 import type { WorkArtifact } from '@shared/types/work-artifact';
 import type { WorkspaceArtifactPanelState } from '@shared/types/workspace';
-import type { GitRepositoryStatus } from '@shared/types/git';
+import type { GitRepositoryStatus, GithubPrSummary } from '@shared/types/git';
 
 export interface ArtifactPanelProps {
   artifacts?: WorkArtifact[];
@@ -63,12 +63,13 @@ export interface ArtifactPanelProps {
   refreshSignal?: number;
   sessionState?: WorkspaceArtifactPanelState;
   onSessionStateChange?: (patch: WorkspaceArtifactPanelState) => void;
+  onPullRequestObserved?: (pullRequest: GithubPrSummary, branch?: string) => void;
   onOpenWorkspaceWebView?: () => void;
   onAppendComposerDraft?: (text: string) => void;
   workspaceRoot?: string | null;
 }
 
-export function ArtifactPanel({ agent, runStartedAt, refreshSignal, sessionState, onSessionStateChange, onOpenWorkspaceWebView, onAppendComposerDraft, artifacts = [], selectedArtifactId, onArtifactSelect, onArtifactValidate, artifactGenerating, workspaceRoot }: ArtifactPanelProps) {
+export function ArtifactPanel({ agent, runStartedAt, refreshSignal, sessionState, onSessionStateChange, onPullRequestObserved, onOpenWorkspaceWebView, onAppendComposerDraft, artifacts = [], selectedArtifactId, onArtifactSelect, onArtifactValidate, artifactGenerating, workspaceRoot }: ArtifactPanelProps) {
   const { t } = useTranslation('chat');
   const isMac = window.electron?.platform === 'darwin';
   const tabs = useArtifactPanel((s) => s.tabs);
@@ -292,6 +293,7 @@ export function ArtifactPanel({ agent, runStartedAt, refreshSignal, sessionState
               refreshSignal={refreshSignal}
               sessionState={sessionState}
               onSessionStateChange={onSessionStateChange}
+              onPullRequestObserved={onPullRequestObserved}
               onOpenWorkspaceWebView={onOpenWorkspaceWebView}
               onAppendComposerDraft={onAppendComposerDraft}
               selectedPath={selectedPath}
@@ -321,7 +323,7 @@ export function ArtifactPanel({ agent, runStartedAt, refreshSignal, sessionState
 }
 
 interface PanelContentProps extends Pick<ArtifactPanelProps,
-  'agent' | 'runStartedAt' | 'refreshSignal' | 'sessionState' | 'onSessionStateChange'
+  'agent' | 'runStartedAt' | 'refreshSignal' | 'sessionState' | 'onSessionStateChange' | 'onPullRequestObserved'
   | 'onOpenWorkspaceWebView' | 'onAppendComposerDraft' | 'artifacts' | 'selectedArtifactId'
   | 'onArtifactSelect' | 'onArtifactValidate' | 'artifactGenerating' | 'workspaceRoot'> {
   kind: PanelTabKind;
@@ -340,6 +342,7 @@ function PanelContent({
   refreshSignal,
   sessionState,
   onSessionStateChange,
+  onPullRequestObserved,
   onOpenWorkspaceWebView,
   onAppendComposerDraft,
   selectedPath,
@@ -354,7 +357,11 @@ function PanelContent({
   switch (kind) {
     case 'review':
       return (
-        <WorkspaceReviewPanel sessionState={sessionState} onSessionStateChange={onSessionStateChange} />
+        <WorkspaceReviewPanel
+          sessionState={sessionState}
+          onSessionStateChange={onSessionStateChange}
+          onPullRequestObserved={onPullRequestObserved}
+        />
       );
     case 'terminal':
       return <WorkspaceTerminalPanel />;

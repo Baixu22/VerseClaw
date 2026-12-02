@@ -4,6 +4,7 @@ import { RemoteForgePanel } from '@/pages/CodeReview/RemoteForgePanel';
 import { cn } from '@/lib/utils';
 import { useArtifactPanel } from '@/stores/artifact-panel';
 import type { WorkspaceArtifactPanelState, WorkspaceReviewView } from '@shared/types/workspace';
+import type { GithubPrSummary } from '@shared/types/git';
 import { WorkspaceGitPanel } from './WorkspaceGitPanel';
 import { FilePreviewBody } from './FilePreviewBody';
 
@@ -12,9 +13,11 @@ const REVIEW_VIEWS: readonly WorkspaceReviewView[] = ['changes', 'ai-review', 'p
 export function WorkspaceReviewPanel({
   sessionState,
   onSessionStateChange,
+  onPullRequestObserved,
 }: {
   sessionState?: WorkspaceArtifactPanelState;
   onSessionStateChange?: (patch: WorkspaceArtifactPanelState) => void;
+  onPullRequestObserved?: (pullRequest: GithubPrSummary, branch?: string) => void;
 }) {
   const { t } = useTranslation('chat');
   const view = useArtifactPanel((state) => state.reviewView);
@@ -30,8 +33,8 @@ export function WorkspaceReviewPanel({
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="workspace-review-panel">
-      <div className="flex h-9 shrink-0 items-center border-b border-border/60 px-2">
-        <div className="inline-flex h-7 items-center rounded-md bg-black/[0.035] p-0.5 dark:bg-white/[0.055]" role="tablist" aria-label={t('workspace.review.views.label')}>
+      <div className="flex h-9 shrink-0 items-center border-b border-border/60 px-3">
+        <div className="inline-flex h-6 items-center gap-0.5 rounded-md bg-black/[0.04] p-0.5 dark:bg-white/[0.06]" role="tablist" aria-label={t('workspace.review.views.label')}>
           {REVIEW_VIEWS.map((entry) => (
             <button
               key={entry}
@@ -40,8 +43,8 @@ export function WorkspaceReviewPanel({
               aria-selected={view === entry}
               data-testid={`workspace-review-view-${entry}`}
               className={cn(
-                'h-6 rounded px-2 text-xs text-muted-foreground transition-colors duration-150 motion-reduce:transition-none',
-                view === entry && 'bg-background text-foreground shadow-[0_0_0_1px_hsl(var(--border)/0.55)]',
+                'h-5 rounded-[5px] px-2.5 text-2xs font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground motion-reduce:transition-none',
+                view === entry && 'bg-background text-foreground shadow-[0_0_0_0.5px_hsl(var(--border)/0.8),0_1px_2px_rgb(0_0_0/0.04)] dark:bg-white/[0.1]',
               )}
               onClick={() => selectView(entry)}
             >
@@ -58,6 +61,7 @@ export function WorkspaceReviewPanel({
             <WorkspaceGitPanel
               selectedPath={sessionState?.gitSelectedPath ?? intentSelectedPath}
               diffMode={sessionState?.gitDiffMode ?? 'unstaged'}
+              onPullRequestObserved={onPullRequestObserved}
               onSelectedPathChange={(gitSelectedPath) => {
                 setIntentSelectedPath(gitSelectedPath);
                 onSessionStateChange?.({ gitSelectedPath });

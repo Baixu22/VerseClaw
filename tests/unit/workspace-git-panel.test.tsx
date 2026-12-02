@@ -11,6 +11,7 @@ const hostApiMock = vi.hoisted(() => ({
     stashList: vi.fn(),
     githubAuthStatus: vi.fn(),
     githubRepo: vi.fn(),
+    issueList: vi.fn(),
     capabilities: vi.fn(),
     prList: vi.fn(),
     fileDiff: vi.fn(),
@@ -152,6 +153,12 @@ vi.mock('react-i18next', () => ({
         'workspace.git.stash.includeUntrackedHelp': 'Also save new files that are not tracked yet.',
         'workspace.git.github.title': 'GitHub PRs',
         'workspace.git.github.noPrs': 'No open pull requests',
+        'workspace.git.issues.title': 'Issues',
+        'workspace.git.issues.loading': 'Loading issues',
+        'workspace.git.issues.loadFailed': 'Issues could not be loaded',
+        'workspace.git.issues.empty': 'No open issues',
+        'workspace.git.issues.open': 'Open',
+        'workspace.git.issues.closed': 'Closed',
         'workspace.git.github.titlePlaceholder': 'PR title',
         'workspace.git.github.bodyPlaceholder': 'PR body',
         'workspace.git.github.baseLabel': 'Base branch',
@@ -271,6 +278,9 @@ describe('WorkspaceGitPanel', () => {
       gh: { available: true, version: 'gh version 2.56.0' },
     });
     hostApiMock.git.prList.mockResolvedValue({ pullRequests: [] });
+    hostApiMock.git.issueList.mockResolvedValue({ success: true, issues: [
+      { number: 17, title: 'Keep worktree review linked to its session', state: 'OPEN', url: 'https://github.com/octo/demo/issues/17', labels: ['enhancement'] },
+    ] });
     hostApiMock.git.fileDiff.mockResolvedValue({
       path: 'src/demo.ts',
       mode: 'unstaged',
@@ -325,7 +335,8 @@ describe('WorkspaceGitPanel', () => {
       activeWorkspace: { id: 'demo-feature-a', name: 'demo-feature-a', rootPath: '/workspace/demo-feature-a' },
     });
 
-    render(<WorkspaceGitPanel />);
+    const onPullRequestObserved = vi.fn();
+    render(<WorkspaceGitPanel onPullRequestObserved={onPullRequestObserved} />);
 
     await waitFor(() => {
       expect(hostApiMock.git.status).toHaveBeenCalledTimes(1);
@@ -335,6 +346,7 @@ describe('WorkspaceGitPanel', () => {
       expect(hostApiMock.git.githubAuthStatus).toHaveBeenCalledTimes(1);
       expect(hostApiMock.git.githubRepo).toHaveBeenCalledTimes(1);
       expect(hostApiMock.git.prList).toHaveBeenCalledWith({ state: 'open', limit: 8 });
+      expect(hostApiMock.git.issueList).toHaveBeenCalledWith({ state: 'open', limit: 8 });
     });
 
     expect((await screen.findAllByText('feature/git-panel')).length).toBeGreaterThan(0);
@@ -345,6 +357,11 @@ describe('WorkspaceGitPanel', () => {
     expect(screen.getByText('Locked')).toBeInTheDocument();
     expect(screen.getByText('Prunable')).toBeInTheDocument();
     expect(screen.getByTestId('workspace-git-tool-tabs')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'PR' }));
+    const issueList = screen.getByTestId('workspace-git-issues');
+    fireEvent.click(within(issueList).getByText('Issues'));
+    expect(await within(issueList).findByTestId('workspace-git-issue')).toHaveAttribute('href', 'https://github.com/octo/demo/issues/17');
 
     fireEvent.click(screen.getByRole('button', { name: 'Commit' }));
     expect(screen.getByTestId('ai-commit-card')).toBeInTheDocument();
@@ -414,6 +431,16 @@ describe('WorkspaceGitPanel', () => {
       target: { value: 'Ready for review' },
     });
     fireEvent.click(screen.getByLabelText('Draft PR'));
+    hostApiMock.git.prCreate.mockResolvedValueOnce({
+      success: true,
+      pullRequest: {
+        number: 13,
+        title: 'Ship Git panel',
+        state: 'OPEN',
+        headRefName: 'feature/git-panel',
+        url: 'https://github.com/octo/demo/pull/13',
+      },
+    });
     fireEvent.click(screen.getByRole('button', { name: 'Create PR' }));
     await waitFor(() => {
       expect(hostApiMock.git.prCreate).toHaveBeenCalledWith({
@@ -423,6 +450,7 @@ describe('WorkspaceGitPanel', () => {
         head: 'feature/git-panel',
         draft: true,
       });
+      expect(onPullRequestObserved).toHaveBeenCalledWith(expect.objectContaining({ number: 13 }), 'feature/git-panel');
     });
 
     fireEvent.click(screen.getByRole('button', { name: 'Worktree' }));
