@@ -1,0 +1,74 @@
+{
+  "node": "TF-1013",
+  "parent": "TF-0969",
+  "driven_by": "agent",
+  "actor": "01a234aa-232d-7b53-b7d5-8de9b7fdce86",
+  "reviewMethod": "primary agent code acceptance",
+  "developmentVerdict": "PASS",
+  "candidate": "0aee104126d30a343d4e1b99db80a82239c15cc0",
+  "baseMain": "8f85066ec4f0a9a2406019303ca55db86673eee2",
+  "files": {
+    "shared/task-system/context-observation.ts": "41d052401924aa052d68eb99ecf1e80eb003d94bc6b06e53294c851612621a23",
+    "shared/task-system/trace.ts": "d440b1919ecdccc7aa1e0e026c04151b414be5ee04bb393642ddcc94e09d5c8a",
+    "shared/task-system/runtime.ts": "4aa7d389935608c76aafb59ebff1534f7d4b10f3aa5381fb0e83821d9c4b4bdf",
+    "shared/task-system/store.ts": "023928a6b1ef2bbbe99e0074c1c6fd16dc82f14fb803be3c5c139a0fc646864e",
+    "openclaw_runtime/src/context-engine/context-final-snapshot.ts": "c7bf163d137df8bad6c6f0de9b536f5e7a868735f9839e0483d9ff990ce0023f",
+    "openclaw_runtime/src/context-engine/context-orchestrator.ts": "b8e0c425d0fb97eed75f54d0cf70ae50b4206712e0eea21c7a5d22c99526b96c",
+    "openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts": "c510c8838da848c1c6355e52db487a287191f4b68f7800a9fcbbb59465112103",
+    "src/components/task-ledger/TaskTracePanel.tsx": "4c3429b84cb59d2089e5a5706d48c7301704b50cd44980ccc2fb55076dff90e3",
+    "shared/i18n/locales/en/taskLedger.json": "f743e89e4d113841c0026c0d2c34a3e60ff9cfef94ecb8c2139d7f5898d7b7cf",
+    "shared/i18n/locales/ja/taskLedger.json": "c2da079e89cb30bb9be20e9f41556ba38258253d6a81f064710b9521a2687f99",
+    "shared/i18n/locales/ru/taskLedger.json": "d408248abd3c8ec29885de922109a3096575d4212a3cba39cbd72ebeb321c6ad",
+    "shared/i18n/locales/zh/taskLedger.json": "4f978c78346d2c72a88a6a39b5543c9ce4986362db98a41202874993aa86517f",
+    "tests/unit/autonomy-context-observation.test.ts": "4ddc9921b712f693d4cd3fe8806dc18c0cbe308b628ac109cd2578d344fd6e6e",
+    "tests/unit/task-trace-panel.test.tsx": "4a08913620cb07089683aa045ab72e5a707c83b9ff347f96cdb2709c82772c8c",
+    "tests/e2e/autonomous-task-traceability.spec.ts": "a447ec38c59a97fdf9b7fe03a60f7a52e27691efd770ceea3f633a3ac5a628db",
+    "harness/specs/tasks/autonomy-context-c12.md": "588761cf2084f8bcc27ea01b2875da94bc779ea5de36c346fe98a611eaf7d18b",
+    "docs/modules/context-and-memory.md": "2c1b5824a94edcbc379ca891f1e1b5b43dd56e132d016e968488586b7c5c7609",
+    "README.ja-JP.md": "55b599cad09855a77052629f932ebfc0e3987f8d5d66109e9e455eecfeb5bc8d",
+    "README.md": "46cd4538d31641ba41d83f4ee844e0f750d11cc9587995933d2acf9698c04bb8",
+    "README.zh-CN.md": "7b116b1de31fca0b0d8f4910a8435b02294aff8434a3b76f4428a5778c0550f5"
+  },
+  "checks": [
+    {
+      "name": "context",
+      "exitCode": 0
+    },
+    {
+      "name": "unit",
+      "exitCode": 0,
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "validate",
+      "exitCode": 0
+    },
+    {
+      "name": "harness-dry",
+      "exitCode": 0
+    },
+    {
+      "name": "contract",
+      "exitCode": 0
+    },
+    {
+      "name": "comms-replay",
+      "exitCode": 0
+    },
+    {
+      "name": "comms-compare",
+      "exitCode": 0
+    }
+  ],
+  "commsMetrics": 44,
+  "unitTests": 12,
+  "testReportSha256": "f0f1455f7fab4cfdfa8ad5bf59d01a557fd4c23f5dcafdfbca309839f941fb0b",
+  "electronGate": "deferred to parent runtime acceptance",
+  "review": [
+    "调用观测按原 task/revision/digest/session/generation/epoch 绑定，冲突与历史回包分别处理。",
+    "使用量与上下文投影分别去重，缺失 wire 记 unknown。",
+    "原 Task trace 与四语界面呈现来源、版本、预算及实际用量。"
+  ]
+}
