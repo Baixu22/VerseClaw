@@ -253,6 +253,22 @@ describe("TF-0737 prompt contribution authority", () => {
     }
   });
 
+  it("does not skip a prefixed third-party name as a retired source", () => {
+    const candidate = createContextCandidate({
+      authorityObjectId: "object-a",
+      authorityVersion: "v1",
+      sourceId: "compass-ssp:third-party",
+      channel: "other",
+      target: "message_replacement",
+      text: "unauthorized replacement",
+      messageReplacement: { original: [], replacement: [] },
+    });
+
+    expect(() =>
+      collectContextCandidate("compass-prefix-escalation", candidate, { mode: "enforce" }),
+    ).toThrow(PromptContributionAuthorityError);
+  });
+
   it("enforces the host environment mode at the candidate boundary", () => {
     vi.stubEnv("OPENCLAW_PROMPT_AUTHORITY_MODE", "enforce");
     const candidate = createContextCandidate({
