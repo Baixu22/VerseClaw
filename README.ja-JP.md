@@ -339,6 +339,8 @@ VerseBrowser: インストール・開発・ビルド時に組み込みモジュ
 
 ## 開発と検証
 
+並行開発のエージェントは[共有実行キュー](scripts/resource-queue/README.md)でリソースを申請し、メモリ上限と実行証跡を検証します。Task Forest の照会には最新の実行状態と、証跡より古い要約の表示が含まれます。
+
 | Command | Purpose |
 |---|---|
 | `pnpm dev` | Resource/runtime を準備し Electron 開発起動 |

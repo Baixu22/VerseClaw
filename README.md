@@ -338,6 +338,8 @@ VerseBrowser: install/dev/build compile the embedded module automatically. The 8
 
 ## Development and validation
 
+Concurrent local agents use the [shared execution queue](scripts/resource-queue/README.md) for resource admission, memory limits and verified receipts. Task Forest queries expose current execution facts and flag summaries that predate those receipts.
+
 Common commands:
 
 | Command | Purpose |

@@ -1,5 +1,9 @@
 # AGENTS.md
 
+## 开发资源与会话执行事实
+
+重型命令统一通过 `D:/ClawX/scripts/resource-queue/resource_queue.py submit` 或既有 `enqueue` 提交；调度器自动执行 TF 内存准入与回收。任务认领绑定真实 session 和工作树，候选树另附精确提交绑定。会话接续与汇报先读取 `task_forest.py work --workspace D:/ClawX --session-id <id>`；使用返回的 cursor 等待变化，不再编写预算轮询脚本或把聊天消息作为资源释放凭据。`show/list/todo` 的 `execution` 是运行事实，过期开发摘要会被标记。完整协议与安装步骤见 `scripts/resource-queue/README.md`。
+
 ## Human-in-the-loop policy（仓库所有者长期声明，2026-09-27）
 
 **本节是仓库所有者的长期声明，优先级高于本文件其余部分，以及 `harness/specs/**` 与 task-forest 中任何"需要真人"的口径。**
