@@ -3194,6 +3194,26 @@
       "waiting": "{{count}} 个等待处理",
       "error": "{{count}} 个失败",
       "running": "{{count}} 个运行中"
+    },
+    "status": {
+      "waiting": "等待处理",
+      "error": "需要关注",
+      "running": "运行中"
+    },
+    "openChildCard": "跳转到子会话 {{session}}（{{detail}}）",
+    "forkedHere": "由此分叉",
+    "spawnedChild": "派发子会话 {{session}}",
+    "proposal": {
+      "eyebrow": "建议开启子会话",
+      "promptLabel": "首轮任务说明",
+      "launch": {
+        "handoff": "开启新子会话",
+        "fork": "从此处分叉子会话",
+        "spawn": "打开子代理派发"
+      },
+      "dismiss": "暂不需要",
+      "dismissedNote": "已忽略此次子会话建议",
+      "restore": "重新查看"
     }
   },
   "projectEntry": {
@@ -3337,6 +3357,7 @@
   },
   "sessionInterMessage": {
     "title": "会话间消息",
+    "fromSessionBadge": "来自其他会话",
     "detailsLabel": "查看会话间消息详情",
     "trustNote": "按会话间数据处理，不等同于你的指令。",
     "messageId": "消息 ID：{{id}}",

@@ -1,4 +1,4 @@
-import { Activity, ChevronRight, GitBranch, Link as LinkIcon, Wrench, XCircle } from 'lucide-react';
+import { Activity, ArrowUpRight, ChevronRight, GitBranch, Link as LinkIcon, Wrench, XCircle } from 'lucide-react';
 import { MessageSquare } from '@/components/icons/codex-icons';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,12 +6,16 @@ import { OrbStatus } from '@/components/assistant-ui/orb-status';
 import { Shimmer } from '@/components/ai-elements/shimmer';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useDraftSessions } from '@/components/assistant-render/MessageReferences';
+import { ChatSessionJumpCard } from '@/components/chat/ChatSessionCards';
+import { useChatStore } from '@/stores/chat';
 import type { TaskStep } from './task-visualization';
 import { CallChip, inferCallChipIcon } from '@/components/tool-ui/shared/call-chip';
 import { RunTerminalSurfaces } from '@/components/tool-ui/RunTerminalSurfaces';
 import type { RunTerminalSurface } from '@/components/tool-ui/run-surfaces';
 import {
   extractSessionSendReceipt,
+  extractSessionSpawnChild,
   readSessionsSendInputBody,
   resolveSessionsSendTarget,
   toolActivityIconId,
@@ -119,8 +123,20 @@ function StepDetailRow({
     : step.status === 'running'
       ? 'running' as const
       : 'done' as const;
+  const { openSession } = useDraftSessions();
   const sendReceipt = isTool ? extractSessionSendReceipt(step, result) : null;
-  const sendTarget = resolveSessionsSendTarget({ ...step, inputDetail: inputDetail ?? step.inputDetail }, sendReceipt) ?? '@session';
+  const spawnChild = isTool && !sendReceipt ? extractSessionSpawnChild(step, result) : null;
+  const linkedSessionKey = sendReceipt?.targetSessionKey ?? spawnChild?.childSessionKey;
+  const linkedSessionTitle = useChatStore((state) => {
+    if (!linkedSessionKey) return undefined;
+    const labeled = state.sessionLabels[linkedSessionKey];
+    if (labeled) return labeled;
+    const match = state.sessions.find((session) => session.key === linkedSessionKey);
+    return match?.label ?? match?.displayName ?? match?.derivedTitle;
+  });
+  const sendTarget = linkedSessionTitle
+    ? (linkedSessionTitle.startsWith('@') ? linkedSessionTitle : `@${linkedSessionTitle}`)
+    : (resolveSessionsSendTarget({ ...step, inputDetail: inputDetail ?? step.inputDetail }, sendReceipt) ?? '@session');
   const sendReceiptLabel = sendReceipt ? t(`sessionInterMessage.delivery.${sendReceipt.phase}`) : '';
   const sendEventTitle = sendReceipt
     ? (sendReceipt.purpose
@@ -215,7 +231,7 @@ function StepDetailRow({
         <div className="group/execution-step tool-activity-step" data-testid="chat-sessions-send-event"
           data-delivery-phase={sendReceipt.phase}
           data-purpose={sendReceipt.purpose ?? 'unknown'}>
-          <div className="tool-activity-step-line">
+          <div className="tool-activity-step-line flex flex-wrap items-center gap-1.5">
             <button type="button" className="tool-activity-step-toggle tool-activity-strip-toggle"
               data-testid="chat-sessions-send-event-toggle" onClick={toggleExpanded}
               aria-expanded={hasDetail ? expanded : undefined}
@@ -228,8 +244,51 @@ function StepDetailRow({
                 className="tool-activity-call-chip"
                 trailing={hasDetail ? <ChevronRight className={cn('tool-activity-chevron', expanded && 'rotate-90')} /> : undefined} />
             </button>
+            {openSession && sendReceipt.targetSessionKey && (
+              <button
+                type="button"
+                onClick={() => openSession(sendReceipt.targetSessionKey!)}
+                data-testid="chat-sessions-send-target-jump"
+                title={sendReceipt.targetSessionKey}
+                className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border/75 bg-surface-input px-2 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-black/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/10"
+              >
+                <span className="max-w-36 truncate">{sendTarget}</span>
+                <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+              </button>
+            )}
           </div>
           {sendDetail}
+        </div>
+      );
+    }
+    if (spawnChild) {
+      const childLabel = linkedSessionTitle || spawnChild.label || spawnChild.childSessionKey;
+      const childDetail = [spawnChild.role, spawnChild.task].filter(Boolean).join(' · ') || undefined;
+      return (
+        <div className="group/execution-step tool-activity-step" data-testid="chat-sessions-spawn-event" data-child-session={spawnChild.childSessionKey}>
+          <div className="tool-activity-step-line flex flex-wrap items-center gap-2">
+            {openSession ? (
+              <ChatSessionJumpCard
+                item={{
+                  key: spawnChild.childSessionKey,
+                  label: childLabel,
+                  kind: 'spawn',
+                  detail: childDetail,
+                  status: spawnChild.status,
+                }}
+                onOpen={openSession}
+                testId="chat-sessions-spawn-card"
+                compact
+              />
+            ) : (
+              <span
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border/75 bg-surface-input px-2.5 py-1 text-xs text-foreground"
+                data-testid="chat-sessions-spawn-card"
+              >
+                <span>{t('sessionFamily.spawnedChild', { session: childLabel })}</span>
+              </span>
+            )}
+          </div>
         </div>
       );
     }

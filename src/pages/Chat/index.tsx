@@ -11,6 +11,12 @@ import { createChatContentCache } from '@/stores/chat/content-cache';
 import { useMessageViewport } from '@/hooks/use-message-viewport';
 import { classifyDerivation, type SessionDerivation } from '@shared/types/session-derivation';
 import { SessionFamilyNavigation } from '@/components/chat/SessionFamilyNavigation';
+import type {
+  ChatChildSessionCardItem,
+  ChildSessionCardHandlers,
+  ChildSessionLaunchRequest,
+} from '@/components/chat/ChatSessionCards';
+import { matchReferencedChildSessions } from '@/components/chat/session-derivation-matching';
 import { MessageReferenceProvider } from '@/components/assistant-render/MessageReferences';
 import { useResidentReferenceCatalog } from '@/hooks/use-resident-reference-catalog';
 import { sessionReferenceUrl } from '@/lib/session-reference-client';
@@ -2538,7 +2544,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
     void handleCompactRange(messageId, boundary);
   }, [handleCompactRange]);
 
-  const handlePrepareHandoff = useCallback(async () => {
+  const handlePrepareHandoff = useCallback(async (suggestedPrompt?: string) => {
     if (!isCurrentControlScope()) return;
     if (!controlGeneration) { toast.error(t('operationGenerationUnavailable')); return; }
     if (handoffDisabled || handoffBusy) return;
@@ -2566,7 +2572,8 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
         return;
       }
       setHandoffResult(result);
-      setHandoffDraft(result.draft);
+      const customPrompt = typeof suggestedPrompt === 'string' ? suggestedPrompt.trim() : '';
+      setHandoffDraft(customPrompt ? `${customPrompt}\n\n${result.draft}` : result.draft);
       handoffIntentIdRef.current = crypto.randomUUID();
       setHandoffDialogOpen(true);
     } catch (error) {
@@ -3619,12 +3626,149 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
     }
   }, [userRunCards, currentSessionKey]);
 
+  const { canvasChildSessions, knownSessionCardsByKey, childrenByForkLeafId } = useMemo(() => {
+    const byKey = new Map(sessions.map((entry) => [entry.key, entry]));
+    const latestRunBySession = new Map<string, ChatRuntimeRunState>();
+    for (const run of Object.values(runtimeRuns)) {
+      if (!run?.sessionKey) continue;
+      const existing = latestRunBySession.get(run.sessionKey);
+      if (!existing || (run.startedAt ?? 0) >= (existing.startedAt ?? 0)) {
+        latestRunBySession.set(run.sessionKey, run);
+      }
+    }
+    const resolveChildStatus = (entry: ChatSession): 'waiting' | 'error' | 'running' | undefined => {
+      const latestRun = latestRunBySession.get(entry.key);
+      const runStatus = latestRun?.status?.toLowerCase();
+      const sessionStatus = entry.status?.toLowerCase();
+      if (latestRun?.status === 'running') {
+        const lastApproval = [...latestRun.events].reverse().find((event) => event.type === 'approval.updated');
+        if (lastApproval && lastApproval.type === 'approval.updated') {
+          const text = `${lastApproval.status ?? ''} ${lastApproval.phase ?? ''}`.toLowerCase();
+          if (/\b(wait|waiting|pending|approval|input|confirm)\b/.test(text)) return 'waiting';
+        }
+      }
+      if (['waiting', 'waiting_approval', 'awaiting_input', 'awaiting-input', 'needs_input', 'needs-input', 'pending_approval', 'pending-approval'].includes(sessionStatus ?? '')
+        || ['waiting', 'waiting_approval', 'awaiting_input', 'pending_approval'].includes(runStatus ?? '')) {
+        return 'waiting';
+      }
+      if (['failed', 'error', 'killed', 'timeout'].includes(runStatus ?? '')
+        || ['failed', 'error', 'killed', 'timeout'].includes(sessionStatus ?? '')) {
+        return 'error';
+      }
+      if (runStatus === 'running' || sessionStatus === 'running' || entry.hasActiveRun === true) {
+        return 'running';
+      }
+      return undefined;
+    };
+    const isDescendantOfCurrent = (entry: ChatSession): boolean => {
+      const seen = new Set<string>([entry.key]);
+      let cursor: ChatSession | undefined = entry;
+      for (let hop = 0; hop < 8 && cursor; hop += 1) {
+        const parentKey = classifyDerivation(cursor).parentSessionKey;
+        if (!parentKey) return false;
+        if (parentKey === currentSessionKey) return true;
+        if (seen.has(parentKey)) return false;
+        seen.add(parentKey);
+        cursor = byKey.get(parentKey);
+      }
+      return false;
+    };
+
+    const childCards: ChatChildSessionCardItem[] = [];
+    const knownCards = new Map<string, ChatChildSessionCardItem>();
+    const byForkLeaf = new Map<string, ChatChildSessionCardItem[]>();
+    for (const entry of sessions) {
+      if (entry.key === currentSessionKey) continue;
+      const relation = classifyDerivation(entry);
+      const label = getSessionDisplayName(entry.key, sessions, sessionLabels);
+      const spawnMeta = entry as ChatSession & { spawnRole?: string; spawnTask?: string };
+      const detail = spawnMeta.spawnRole?.trim()
+        || spawnMeta.spawnTask?.trim()
+        || (relation.parentSessionKey && relation.parentSessionKey !== currentSessionKey
+          ? t('sessionFamily.sourceFrom', { session: `@${getSessionDisplayName(relation.parentSessionKey, sessions, sessionLabels)}` })
+          : undefined);
+      const card: ChatChildSessionCardItem = {
+        key: entry.key,
+        label,
+        kind: relation.kind,
+        detail,
+        status: resolveChildStatus(entry),
+      };
+      knownCards.set(entry.key, card);
+      if (!isDescendantOfCurrent(entry)) continue;
+      childCards.push(card);
+      if (relation.parentSessionKey === currentSessionKey && entry.forkedFromLeafId) {
+        const list = byForkLeaf.get(entry.forkedFromLeafId) ?? [];
+        list.push(card);
+        byForkLeaf.set(entry.forkedFromLeafId, list);
+      }
+    }
+    return {
+      canvasChildSessions: childCards,
+      knownSessionCardsByKey: knownCards,
+      childrenByForkLeafId: byForkLeaf,
+    };
+  }, [currentSessionKey, runtimeRuns, sessionLabels, sessions, t]);
+
+  const handleOpenSubagentDispatch = useCallback(() => {
+    setSessionActivityOpenOverrides((current) => ({ ...current, [currentSessionKey]: false }));
+    openWorkspacePanel({ panel: 'subagent', sessionKey: currentSessionKey });
+  }, [currentSessionKey, openWorkspacePanel]);
+
+  const handleLaunchChildSessionProposal = useCallback((request: ChildSessionLaunchRequest) => {
+    if (request.mode === 'fork') {
+      if (forkDisabled || forkBusy) return;
+      const draft = request.prompt?.trim();
+      if (draft) {
+        setQuestionFork({
+          sourceSessionKey: currentSessionKey,
+          generation: currentSession.sessionId,
+          messageId: request.entryId ?? '',
+          draft,
+        });
+      } else {
+        void handleForkSession(request.entryId ? { fromLeafId: request.entryId } : undefined);
+      }
+      return;
+    }
+    if (request.mode === 'spawn') {
+      handleOpenSubagentDispatch();
+      return;
+    }
+    void handlePrepareHandoff(request.prompt);
+  }, [currentSession.sessionId, currentSessionKey, forkBusy, forkDisabled, handleForkSession, handleOpenSubagentDispatch, handlePrepareHandoff]);
+
+  const childSessionHandlers = useMemo<ChildSessionCardHandlers>(() => ({
+    existingSessionsByKey: knownSessionCardsByKey,
+    onOpenSession: (key) => { void openFamilySession(key); },
+    onLaunchChildSession: handleLaunchChildSessionProposal,
+    handoffDisabled,
+    handoffDisabledReason,
+    handoffBusy,
+    forkDisabled,
+    forkDisabledReason,
+    forkBusy,
+    canSpawn: Boolean(activeWorkspace?.id),
+  }), [
+    activeWorkspace?.id,
+    forkBusy,
+    forkDisabled,
+    forkDisabledReason,
+    handleLaunchChildSessionProposal,
+    handoffBusy,
+    handoffDisabled,
+    handoffDisabledReason,
+    knownSessionCardsByKey,
+    openFamilySession,
+  ]);
+
   return (
     <TooltipProvider>
     <MessageReferenceProvider
       sessions={sessions}
       labels={sessionLabels}
       open={(key, reference) => { void openReferencedSession(key, reference).catch(() => toast.error(t('sessionReference.unavailable'))); }}
+      openSession={(key) => { void openFamilySession(key); }}
       catalog={residentReferences.catalog}
       openResident={residentReferences.openResident}
     >
@@ -3915,6 +4059,28 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
                     style={{ height: messageViewport.total, overflowAnchor: 'none' }}>
                   {messageViewport.rows.map((row, position) => {
                     if (row.hidden) return null;
+                    const rowEntryId = getTranscriptEntryId(row.message);
+                    const rowText = row.textOverride ?? extractText(row.message);
+                    const rowMentionedCards = (() => {
+                      const seen = new Set<string>();
+                      const items: ChatChildSessionCardItem[] = [];
+                      const addCard = (card: ChatChildSessionCardItem) => {
+                        if (seen.has(card.key)) return;
+                        seen.add(card.key);
+                        items.push(card);
+                      };
+                      if (rowEntryId) {
+                        for (const forked of childrenByForkLeafId.get(rowEntryId) ?? []) {
+                          addCard({ ...forked, detail: forked.detail ? `${t('sessionFamily.forkedHere')} · ${forked.detail}` : t('sessionFamily.forkedHere') });
+                        }
+                      }
+                      if (row.message.role === 'assistant' && rowText.trim()) {
+                        for (const child of matchReferencedChildSessions(rowText, canvasChildSessions)) {
+                          addCard(child);
+                        }
+                      }
+                      return items;
+                    })();
                     return (
                     <div
                       key={row.key}
@@ -3959,6 +4125,9 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
                         requestUserEdit={row.index === requestedEditIndex ? consumeCollaborationControl : undefined}
                         onForkFromMessage={handleForkFromMessage}
                         onCompactRange={handleCompactMessageRange}
+                        relatedSessionCards={rowMentionedCards.length > 0 ? rowMentionedCards : undefined}
+                        onOpenSession={(key) => { void openFamilySession(key); }}
+                        childSessionHandlers={childSessionHandlers}
                       />
                       {row.runCards.map((card) => {
                         const runKey = card.runKey;
@@ -4154,6 +4323,7 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
                       canSubmitInteractionResponse={false}
                       onSubmitInteractionResponse={handleSubmitInteractionResponse}
                       onDraftInteractionResponse={handleAppendComposerDraft}
+                      childSessionHandlers={childSessionHandlers}
                     />
                   )}
 
@@ -4342,7 +4512,10 @@ export function Chat({ projectWorkspaceId }: { projectWorkspaceId?: string } = {
               if (!questionFork || questionFork.sourceSessionKey !== currentSessionKey || questionFork.generation !== currentSession.sessionId) {
                 toast.error(t('questionFork.sourceChanged')); return;
               }
-              void handleForkSession({ fromLeafId: questionFork.messageId, questionDraft: questionFork.draft });
+              void handleForkSession({
+                ...(questionFork.messageId ? { fromLeafId: questionFork.messageId } : {}),
+                questionDraft: questionFork.draft,
+              });
             }}>{t('questionFork.create')}</Button>
           </div>
         </DialogContent>

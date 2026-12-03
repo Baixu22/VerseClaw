@@ -1,12 +1,15 @@
 import { useId, type ReactNode } from 'react';
 import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react';
-import { Archive, Bot, BrainCircuit, Camera, ChevronDown, Database, Download, FileCode2, FileCog, FilePenLine, FilePlus2, FileText, FileType2, FlaskConical, FolderOpen, GitBranch, GitCommitHorizontal, GitCompareArrows, GitMerge, Globe, Hammer, Image, ImagePlus, ListTodo, Mouse, MousePointerClick, Network, Package, Presentation, Search, Table2, Terminal, Trash2, Upload, Wrench } from 'lucide-react';
+import { Archive, ArrowUpRight, Bot, BrainCircuit, Camera, ChevronDown, Database, Download, FileCode2, FileCog, FilePenLine, FilePlus2, FileText, FileType2, FlaskConical, FolderOpen, GitBranch, GitCommitHorizontal, GitCompareArrows, GitMerge, Globe, Hammer, Image, ImagePlus, ListTodo, Mouse, MousePointerClick, Network, Package, Presentation, Search, Table2, Terminal, Trash2, Upload, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Shimmer } from '@/components/ai-elements/shimmer';
 import { ExecutionGraphCard } from '@/pages/Chat/ExecutionGraphCard';
+import { useDraftSessions } from '@/components/assistant-render/MessageReferences';
+import { useChatStore } from '@/stores/chat';
 import { cn } from '@/lib/utils';
 import {
   extractSessionSendReceipt,
+  extractSessionSpawnChild,
   resolveSessionsSendTarget,
   type ToolActivityGroupModel,
   type ToolActivityKind,
@@ -50,6 +53,7 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
   const failedTarget = group.failedEntry?.target ?? group.failedEntry?.name;
   const target = active ? current?.target ?? current?.name : undefined;
   const failureLabel = failedTarget ? t('toolActivity.failedTarget', { target: failedTarget }) : undefined;
+  const { openSession } = useDraftSessions();
   const toolSteps = group.steps.filter((step) => step.kind === 'tool');
   const soleSendStep = !active && toolSteps.length === 1 && group.terminals.length === 0
     && toolSteps[0].label.trim().toLowerCase() === 'sessions_send'
@@ -59,22 +63,54 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
     ? group.steps.find((step) => step.id === `tool-result-${soleSendStep.id}`)
     : undefined;
   const soleSendReceipt = soleSendStep ? extractSessionSendReceipt(soleSendStep, soleSendResult) : null;
+  const soleSpawnStep = !active && toolSteps.length === 1 && group.terminals.length === 0
+    && toolSteps[0].label.trim().toLowerCase() === 'sessions_spawn'
+    ? toolSteps[0]
+    : undefined;
+  const soleSpawnResult = soleSpawnStep
+    ? group.steps.find((step) => step.id === `tool-result-${soleSpawnStep.id}`)
+    : undefined;
+  const soleSpawnChild = soleSpawnStep ? extractSessionSpawnChild(soleSpawnStep, soleSpawnResult) : null;
+  const linkedSessionKey = soleSendReceipt?.targetSessionKey ?? soleSpawnChild?.childSessionKey;
+  const linkedSessionTitle = useChatStore((state) => {
+    if (!linkedSessionKey) return undefined;
+    const labeled = state.sessionLabels[linkedSessionKey];
+    if (labeled) return labeled;
+    const match = state.sessions.find((session) => session.key === linkedSessionKey);
+    return match?.label ?? match?.displayName ?? match?.derivedTitle;
+  });
   const soleSendTarget = soleSendStep && soleSendReceipt
-    ? resolveSessionsSendTarget(soleSendStep, soleSendReceipt) ?? '@session'
+    ? (linkedSessionTitle
+      ? (linkedSessionTitle.startsWith('@') ? linkedSessionTitle : `@${linkedSessionTitle}`)
+      : (resolveSessionsSendTarget(soleSendStep, soleSendReceipt) ?? '@session'))
     : undefined;
   const soleSendHeadline = soleSendReceipt && soleSendTarget
     ? (soleSendReceipt.purpose
       ? t(`sessionInterMessage.sentPurpose.${soleSendReceipt.purpose}`, { target: soleSendTarget })
       : t('sessionInterMessage.sentTo', { target: soleSendTarget }))
     : undefined;
-  const soleSendStatus = soleSendReceipt ? t(`sessionInterMessage.delivery.${soleSendReceipt.phase}`) : undefined;
-  const label = soleSendHeadline
-    ? soleSendHeadline
-    : group.status === 'error' ? failureLabel ?? t('toolActivity.failed', { action: group.pendingResult ? t('toolActivity.pendingResult') : completed })
-      : group.status === 'aborted' ? t('toolActivity.stopped') : group.pendingResult ? t('toolActivity.pendingResult') : action;
+  const soleSpawnLabel = soleSpawnChild
+    ? (linkedSessionTitle || soleSpawnChild.label || soleSpawnChild.childSessionKey)
+    : undefined;
+  const soleSpawnHeadline = soleSpawnChild && soleSpawnLabel
+    ? t('sessionFamily.spawnedChild', { session: soleSpawnLabel })
+    : undefined;
+  const soleSendStatus = soleSendReceipt
+    ? t(`sessionInterMessage.delivery.${soleSendReceipt.phase}`)
+    : soleSpawnChild?.status === 'accepted'
+      ? t('sessionInterMessage.delivery.accepted')
+      : soleSpawnChild?.status
+        ? t(`sessionFamily.status.${soleSpawnChild.status}`)
+        : undefined;
+  const label = soleSendHeadline ?? soleSpawnHeadline
+    ?? (group.status === 'error' ? failureLabel ?? t('toolActivity.failed', { action: group.pendingResult ? t('toolActivity.pendingResult') : completed })
+      : group.status === 'aborted' ? t('toolActivity.stopped') : group.pendingResult ? t('toolActivity.pendingResult') : action);
   const summaryText = target ? `${label} ${target}` : label;
   const summaryEntry = active ? current : group.failedEntry ?? group.entries[0];
   const isSendFailed = soleSendReceipt?.phase === 'rejected' || soleSendReceipt?.phase === 'expired';
+  const jumpButtonLabel = soleSpawnChild
+    ? (soleSpawnLabel ?? soleSpawnChild.childSessionKey)
+    : soleSendTarget;
 
   return (
     <section
@@ -85,7 +121,9 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
       data-expanded={expanded ? 'true' : 'false'}
       data-running={isRunning ? 'true' : 'false'}
       data-sessions-send-phase={soleSendReceipt?.phase}
+      data-sessions-spawn-child={soleSpawnChild?.childSessionKey}
     >
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
       <button
         type="button"
         className={cn('tool-activity-toggle', (group.status === 'error' || isSendFailed) && 'text-destructive')}
@@ -98,7 +136,7 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
         <ToolActivityIcon
           key={isRunning && !expanded ? current?.id : 'idle'}
           kind={summaryEntry?.kind ?? 'other'}
-          iconId={soleSendReceipt ? 'network' : summaryEntry?.iconId}
+          iconId={soleSendReceipt ? 'network' : soleSpawnChild ? 'agent' : summaryEntry?.iconId}
           animated={isRunning && !expanded}
         />
         <span className="tool-activity-label" data-testid="chat-tool-activity-label">
@@ -108,7 +146,10 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
         </span>
         {soleSendStatus && (
           <span
-            className={cn('ml-auto shrink-0 text-xs tabular-nums', isSendFailed ? 'text-destructive' : 'text-muted-foreground')}
+            className={cn(
+              'ml-1 shrink-0 rounded-md border border-border/60 bg-surface-input px-1.5 py-0.5 text-[11px] leading-4 tabular-nums',
+              isSendFailed ? 'border-destructive/30 text-destructive' : 'text-muted-foreground',
+            )}
             data-testid="chat-tool-activity-send-status"
           >
             {soleSendStatus}
@@ -119,6 +160,19 @@ export function ToolActivityGroup({ group, expanded, onExpandedChange, expandedS
         )}
         <ChevronDown strokeWidth={1.5} className={cn('tool-activity-chevron', expanded && 'is-expanded')} />
       </button>
+      {openSession && linkedSessionKey && jumpButtonLabel && (
+        <button
+          type="button"
+          onClick={() => openSession(linkedSessionKey)}
+          data-testid="chat-tool-activity-open-session"
+          title={linkedSessionKey}
+          className="inline-flex h-6 shrink-0 items-center gap-1 rounded-md border border-border/75 bg-surface-input px-2 text-xs text-muted-foreground transition-colors hover:border-border hover:bg-black/5 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-white/10"
+        >
+          <span className="max-w-36 truncate">{jumpButtonLabel}</span>
+          <ArrowUpRight className="size-3 shrink-0" aria-hidden="true" />
+        </button>
+      )}
+      </div>
       <AnimatePresence initial={false}>
       {expanded && (
         <AnimatedToolDetails

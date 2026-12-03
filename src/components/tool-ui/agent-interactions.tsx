@@ -25,6 +25,12 @@ import { ProgressTracker } from './progress-tracker';
 import { Terminal } from './terminal';
 import { WeatherWidget } from './weather-widget/runtime';
 import { WebSearch, type WebSearchSource, type WebSearchStatus } from '@/components/rareui/WebSearch';
+import {
+  ChatChildSessionProposalCard,
+  ChatSessionJumpCard,
+  type ChildSessionCardHandlers,
+  type ChildSessionLaunchMode,
+} from '@/components/chat/ChatSessionCards';
 import type {
   ForecastDay,
   PrecipitationLevel,
@@ -387,6 +393,17 @@ type ProgressTrackerInteraction = {
   };
 };
 
+export type ChildSessionInteraction = {
+  type: 'child-session';
+  id: string;
+  mode: ChildSessionLaunchMode;
+  title: string;
+  description?: string;
+  prompt?: string;
+  sessionKey?: string;
+  confirmLabel?: string;
+};
+
 export type ToolUiInteraction =
   | PlanInteraction
   | OptionListInteraction
@@ -413,7 +430,8 @@ export type ToolUiInteraction =
   | ApprovalCardInteraction
   | TerminalInteraction
   | CodeDiffInteraction
-  | ProgressTrackerInteraction;
+  | ProgressTrackerInteraction
+  | ChildSessionInteraction;
 
 type ToolUseLike = {
   id?: string;
@@ -430,6 +448,7 @@ type AgentInteractionRendererProps = {
   onDraftResponse?: (text: string) => void;
   onOpenFilePath?: (path: string) => void;
   onActiveHeaderChange?: (header: { id: string; title: string; badge?: string | null }) => void;
+  childSessionHandlers?: ChildSessionCardHandlers;
 };
 
 export function getComposerInteractionTitle(interaction: ToolUiInteraction | undefined): string | null {
@@ -565,6 +584,17 @@ function normalizeInteractionType(value: unknown, payload: Record<string, unknow
   if (normalized === 'progress-tracker' || normalized === 'run-progress') return 'progress-tracker';
   if (normalized === 'web-search' || normalized === 'websearch' || normalized === 'web_search') return 'web-search';
   if (normalized === 'tavily-search' || normalized === 'search-results' || normalized === 'web-search-results') return 'web-search';
+  if (
+    normalized === 'child-session'
+    || normalized === 'sub-session'
+    || normalized === 'subsession'
+    || normalized === 'new-child-session'
+    || normalized === 'session-handoff'
+    || normalized === 'session-fork'
+    || normalized === 'session-spawn'
+    || normalized === 'session-card'
+    || normalized === 'session-link'
+  ) return 'child-session';
   // Shape-based fallbacks
   if (Array.isArray(payload.suites) || (isRecord(payload.summary) && Array.isArray(payload.tests))) return 'test-results';
   if (typeof payload.stack === 'string' || typeof payload.trace === 'string') return 'stack-trace';
@@ -1648,6 +1678,42 @@ function parseProgressTracker(
   };
 }
 
+function normalizeChildSessionMode(value: unknown, rawType: unknown): ChildSessionLaunchMode {
+  const normalized = normalizeType(value);
+  if (normalized === 'fork' || normalized === 'branch') return 'fork';
+  if (normalized === 'spawn' || normalized === 'worker' || normalized === 'subagent' || normalized === 'agent') return 'spawn';
+  if (normalized === 'handoff' || normalized === 'delegate') return 'handoff';
+  const typeHint = normalizeType(rawType);
+  if (typeHint === 'session-fork') return 'fork';
+  if (typeHint === 'session-spawn') return 'spawn';
+  return 'handoff';
+}
+
+function parseChildSession(payload: Record<string, unknown>, fallbackId: string): ChildSessionInteraction | null {
+  const sessionKey = asString(payload.sessionKey)
+    ?? asString(payload.session_key)
+    ?? asString(payload.targetSessionKey)
+    ?? asString(payload.childSessionKey);
+  const title = asString(payload.title)
+    ?? asString(payload.label)
+    ?? asString(payload.name)
+    ?? asString(payload.topic)
+    ?? sessionKey;
+  if (!title) return null;
+  const rawType = payload.type ?? payload.kind ?? payload.component ?? payload.name;
+  const mode = normalizeChildSessionMode(payload.mode ?? payload.relation ?? payload.action ?? payload.derivationKind, rawType);
+  return {
+    type: 'child-session',
+    id: asString(payload.id) ?? fallbackId,
+    mode,
+    title,
+    description: asString(payload.description) ?? asString(payload.summary) ?? asString(payload.reason) ?? asString(payload.detail),
+    prompt: asString(payload.prompt) ?? asString(payload.brief) ?? asString(payload.task) ?? asString(payload.initialPrompt) ?? asString(payload.message),
+    sessionKey,
+    confirmLabel: asString(payload.confirmLabel) ?? asString(payload.buttonLabel) ?? asString(payload.cta) ?? asString(payload.actionLabel),
+  };
+}
+
 export function parseToolUiInteraction(candidate: unknown, fallbackId = 'tool-ui'): ToolUiInteraction | null {
   const payload = unwrapCandidate(candidate);
   if (!payload) return null;
@@ -1678,6 +1744,7 @@ export function parseToolUiInteraction(candidate: unknown, fallbackId = 'tool-ui
   if (type === 'terminal') return parseTerminal(payload, fallbackId);
   if (type === 'code-diff') return parseCodeDiff(payload, fallbackId);
   if (type === 'progress-tracker') return parseProgressTracker(payload, fallbackId);
+  if (type === 'child-session') return parseChildSession(payload, fallbackId);
   return null;
 }
 
@@ -3517,6 +3584,7 @@ export function AgentInteractionRenderer({
   onDraftResponse,
   onOpenFilePath,
   onActiveHeaderChange,
+  childSessionHandlers,
 }: AgentInteractionRendererProps) {
   const { t } = useTranslation('chat');
   const [processOpened, setProcessOpened] = useState(false);
@@ -3728,6 +3796,49 @@ export function AgentInteractionRenderer({
                 <ProgressTracker {...interaction} />
               </div>
             );
+          case 'child-session': {
+            if (interaction.sessionKey) {
+              const existing = childSessionHandlers?.existingSessionsByKey?.get(interaction.sessionKey);
+              const item = existing ?? {
+                key: interaction.sessionKey,
+                label: interaction.title,
+                kind: interaction.mode,
+              };
+              return (
+                <div
+                  key={key}
+                  data-testid="chat-tool-ui-child-session"
+                  data-child-session-action="open"
+                  data-session-key={interaction.sessionKey}
+                >
+                  <ChatSessionJumpCard
+                    item={item}
+                    description={interaction.description}
+                    onOpen={childSessionHandlers?.onOpenSession}
+                    testId={`chat-tool-ui-child-session-card-${interaction.sessionKey}`}
+                  />
+                </div>
+              );
+            }
+            return (
+              <div
+                key={key}
+                data-testid="chat-tool-ui-child-session"
+                data-child-session-action="propose"
+                data-mode={interaction.mode}
+              >
+                <ChatChildSessionProposalCard
+                  id={interaction.id}
+                  mode={interaction.mode}
+                  title={interaction.title}
+                  description={interaction.description}
+                  prompt={interaction.prompt}
+                  confirmLabel={interaction.confirmLabel}
+                  handlers={childSessionHandlers}
+                />
+              </div>
+            );
+          }
           default:
             return null;
         }

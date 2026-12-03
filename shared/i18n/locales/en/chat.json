@@ -3194,6 +3194,26 @@
       "waiting": "{{count}} waiting",
       "error": "{{count}} failed",
       "running": "{{count}} running"
+    },
+    "status": {
+      "waiting": "Waiting for input",
+      "error": "Needs attention",
+      "running": "Running"
+    },
+    "openChildCard": "Open session {{session}} ({{detail}})",
+    "forkedHere": "Forked here",
+    "spawnedChild": "Spawned child session {{session}}",
+    "proposal": {
+      "eyebrow": "Suggested child session",
+      "promptLabel": "Opening prompt",
+      "launch": {
+        "handoff": "Start child session",
+        "fork": "Fork into child session",
+        "spawn": "Open subagent worker"
+      },
+      "dismiss": "Not now",
+      "dismissedNote": "Child session suggestion dismissed",
+      "restore": "Show"
     }
   },
   "projectEntry": {
@@ -3337,6 +3357,7 @@
   },
   "sessionInterMessage": {
     "title": "Inter-session message",
+    "fromSessionBadge": "From session",
     "detailsLabel": "Show inter-session message details",
     "trustNote": "Treated as inter-session data, not your own instruction.",
     "messageId": "Message ID: {{id}}",

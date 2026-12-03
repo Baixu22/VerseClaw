@@ -37,6 +37,7 @@ const ReferenceContext = createContext<{
   index: typeof emptyIndex;
   revision: string;
   open?: (key: string, reference?: SessionReferenceInput) => void;
+  openSession?: (key: string) => void;
   rememberSession: (id: string, reference: Reference) => void;
   catalog?: ResidentEntityCatalog;
   openResident?: (reference: DraftReference) => void;
@@ -81,10 +82,11 @@ export function MessageReferenceScope({ references = [], children }: { reference
   return <PinnedReferences.Provider value={references}>{children}</PinnedReferences.Provider>;
 }
 
-export function MessageReferenceProvider({ sessions, labels, open, catalog, openResident, children }: {
+export function MessageReferenceProvider({ sessions, labels, open, openSession, catalog, openResident, children }: {
   sessions: ChatSession[];
   labels: Record<string, string>;
   open: (key: string, reference?: SessionReferenceInput) => void;
+  openSession?: (key: string) => void;
   catalog?: ResidentEntityCatalog;
   openResident?: (reference: DraftReference) => void;
   children: ReactNode;
@@ -93,8 +95,10 @@ export function MessageReferenceProvider({ sessions, labels, open, catalog, open
   const sessionIndex = useMemo(() => {
     const entries = new Map<string, Reference | null>();
     for (const session of sessions) {
-      const ref = { key: session.key, generation: session.sessionId, label: maskChatSecrets(labels[session.key] || session.label || session.derivedTitle || session.displayName || session.key) };
-      for (const id of new Set([session.key, session.sessionId])) {
+      const label = maskChatSecrets(labels[session.key] || session.label || session.derivedTitle || session.displayName || session.key);
+      const ref = { key: session.key, generation: session.sessionId, label };
+      const mentionToken = label && !/\s/.test(label) ? `@${label}` : undefined;
+      for (const id of new Set([session.key, session.sessionId, mentionToken])) {
         if (id) entries.set(id, entries.has(id) ? null : ref);
       }
     }
@@ -121,8 +125,8 @@ export function MessageReferenceProvider({ sessions, labels, open, catalog, open
     [...droppedReferences.keys()],
   ]);
   const value = useMemo(
-    () => ({ index, open, revision, rememberSession, catalog, openResident }),
-    [catalog, index, open, openResident, rememberSession, revision],
+    () => ({ index, open, openSession, revision, rememberSession, catalog, openResident }),
+    [catalog, index, open, openResident, openSession, rememberSession, revision],
   );
   return <ReferenceContext.Provider value={value}>{children}</ReferenceContext.Provider>;
 }

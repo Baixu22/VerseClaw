@@ -370,3 +370,81 @@ export function readSessionsSendInputBody(step: TaskStep): string | undefined {
     return undefined;
   }
 }
+
+export type SessionSpawnChildInfo = {
+  childSessionKey: string;
+  label?: string;
+  role?: string;
+  task?: string;
+  status?: 'accepted' | 'waiting' | 'error' | 'running';
+};
+
+export function extractSessionSpawnChild(step: TaskStep, result?: TaskStep): SessionSpawnChildInfo | null {
+  if (step.label.trim().toLowerCase() !== 'sessions_spawn') return null;
+  const findSpawn = (value: unknown, depth = 0): SessionSpawnChildInfo | null => {
+    if (depth > 5 || !value) return null;
+    if (typeof value === 'string') {
+      if (!value.includes('childSessionKey')) return null;
+      try {
+        return findSpawn(JSON.parse(value), depth + 1);
+      } catch {
+        return null;
+      }
+    }
+    if (typeof value !== 'object') return null;
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = findSpawn(item, depth + 1);
+        if (found) return found;
+      }
+      return null;
+    }
+    const record = value as Record<string, unknown>;
+    if (typeof record.childSessionKey === 'string' && record.childSessionKey.trim()) {
+      const rawStatus = typeof record.status === 'string' ? record.status.trim().toLowerCase() : '';
+      const rawRunState = typeof record.runState === 'string' ? record.runState.trim().toLowerCase() : '';
+      const combined = `${rawStatus} ${rawRunState}`.trim();
+      const status: SessionSpawnChildInfo['status'] = /\b(fail|failed|error|reject|rejected|timeout|forbidden|denied)\b/.test(combined)
+        ? 'error'
+        : /\b(wait|waiting|pending|approval|awaiting_input)\b/.test(combined)
+          ? 'waiting'
+          : /\b(running|in_progress|in-progress|active)\b/.test(rawRunState || rawStatus)
+            ? 'running'
+            : /\b(accepted|queued|submitted|scheduled)\b/.test(combined)
+              ? 'accepted'
+              : undefined;
+      return {
+        childSessionKey: record.childSessionKey.trim(),
+        ...(typeof record.label === 'string' && record.label.trim() ? { label: record.label.trim() } : {}),
+        ...(typeof record.role === 'string' && record.role.trim() ? { role: record.role.trim() } : {}),
+        ...(typeof record.task === 'string' && record.task.trim() ? { task: record.task.trim() } : {}),
+        ...(status ? { status } : {}),
+      };
+    }
+    for (const nested of Object.values(record)) {
+      const found = findSpawn(nested, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  };
+  let found: SessionSpawnChildInfo | null = null;
+  for (const value of [result?.detail, result?.outputDetail, step.outputDetail]) {
+    if (typeof value !== 'string') continue;
+    try {
+      found = findSpawn(JSON.parse(value));
+      if (found) break;
+    } catch { /* Non-JSON or rejected spawn calls retain generic tool row. */ }
+  }
+  if (!found) return null;
+  try {
+    const input = JSON.parse(step.inputDetail ?? '{}') as Record<string, unknown>;
+    return {
+      ...found,
+      label: found.label ?? (typeof input.label === 'string' && input.label.trim() ? input.label.trim() : undefined),
+      role: found.role ?? (typeof input.role === 'string' && input.role.trim() ? input.role.trim() : undefined),
+      task: found.task ?? (typeof input.task === 'string' && input.task.trim() ? input.task.trim() : undefined),
+    };
+  } catch {
+    return found;
+  }
+}
