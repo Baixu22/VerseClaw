@@ -9,6 +9,7 @@ import { KnowledgePropertyList } from './components/KnowledgePropertyList';
 import { SHEET_ROW_BUTTON_CLASS, SHEET_SECTION_CLASS, SHEET_SECTION_TITLE_CLASS } from './components/knowledge-sheet-styles';
 import { getLookup, getTitle } from './knowledge-view-utils';
 import { KnowledgeSourceSetStudio } from './KnowledgeSourceSetStudio';
+import { KnowledgeMaterialStudio } from './KnowledgeMaterialStudio';
 import { okfConceptTitle } from './knowledge-model';
 import { useKnowledgeWorkspace } from './use-knowledge-workspace';
 
@@ -28,7 +29,8 @@ export function KnowledgeUtilityPanel() {
     adoptConflictSourceSet, resubmitConflictSourceSet, okfPath, okfValidation, selectedOkfConceptIds,
     sourceCounts, warnings, okfConcepts, selectedOkfCount, okfCanImport, okfAllSelected,
     relatedRows, toggleOkfConcept, toggleAllOkfConcepts, importOkfBundle, clearCurrentSourceSet,
-    saveCurrentSourceSet, createStudioArtifact, openResult, busy,
+    saveCurrentSourceSet, createStudioArtifact, openResult, busy, sourceWorkspace, inboxItems, drafts, delegations,
+    refreshGovernance, openReviewItem,
   } = useKnowledgeWorkspace();
   const typeDistribution = Object.entries(okfValidation?.typeDistribution ?? {});
 
@@ -200,6 +202,20 @@ export function KnowledgeUtilityPanel() {
               running={running}
               onCreateArtifact={(artifactType, label) => void createStudioArtifact(artifactType, label)}
             />
+            {sourceWorkspace?.id && (
+              <KnowledgeMaterialStudio
+                key={sourceWorkspace.id}
+                workspaceId={sourceWorkspace.id}
+                captures={inboxItems}
+                drafts={drafts}
+                delegations={delegations}
+                onSaved={refreshGovernance}
+                onOpen={(kind, id) => {
+                  setUtilityPanel(null);
+                  openReviewItem({ kind, id, draftId: kind === 'draft' ? id : undefined });
+                }}
+              />
+            )}
             {relatedRows.length > 0 ? (
               <section className={SHEET_SECTION_CLASS}>
                 <h3 className={SHEET_SECTION_TITLE_CLASS}>{t('librarian.related')}</h3>

@@ -114,77 +114,117 @@ export class GovernanceStore {
   }
 
   saveCandidate(record: GovernanceCandidateRecord): void {
+    runOpenClawStateWriteTransaction((database) => this.#saveCandidate(database, record), this.#database);
+  }
+
+  #saveCandidate(database: OpenClawStateDatabase, record: GovernanceCandidateRecord): void {
     const candidate = normalizeCandidate(record);
-    runOpenClawStateWriteTransaction((database) => {
-      database.db.prepare(`
-        INSERT INTO knowledge_candidates (
-          id, record_kind, kind, type, status, title, body,
-          source_ids_json, source_refs_json, tags_json, workspace_id, agent_id,
-          role_tags_json, created_by, warnings_json, metadata_json, capture_key,
-          revision, content_digest, steward_notes, confidence, promoted_draft_id, promoted_proposal_id,
-          created_at, updated_at, reviewed_at, applied_at, promoted_at, dismissed_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET
-          record_kind = excluded.record_kind, kind = excluded.kind,
-          type = excluded.type, status = excluded.status, title = excluded.title,
-          body = excluded.body, source_ids_json = excluded.source_ids_json,
-          source_refs_json = excluded.source_refs_json, tags_json = excluded.tags_json,
-          workspace_id = excluded.workspace_id, agent_id = excluded.agent_id,
-          role_tags_json = excluded.role_tags_json, created_by = excluded.created_by,
-          warnings_json = excluded.warnings_json, metadata_json = excluded.metadata_json,
-          capture_key = excluded.capture_key, revision = excluded.revision,
-          content_digest = excluded.content_digest,
-          promoted_draft_id = excluded.promoted_draft_id,
-          promoted_proposal_id = excluded.promoted_proposal_id,
-          created_at = excluded.created_at, updated_at = excluded.updated_at,
-          reviewed_at = excluded.reviewed_at, applied_at = excluded.applied_at,
-          promoted_at = excluded.promoted_at, dismissed_at = excluded.dismissed_at
-      `).run(
-        candidate.id, candidate.recordKind, candidate.kind, candidate.type,
-        candidate.status, candidate.title, candidate.body,
-        JSON.stringify(candidate.sourceIds), JSON.stringify(candidate.sourceRefs),
-        JSON.stringify(candidate.tags), candidate.workspaceId ?? null, candidate.agentId ?? null,
-        JSON.stringify(candidate.roleTags ?? []), candidate.createdBy,
-        JSON.stringify(candidate.warnings ?? []), JSON.stringify(candidate.metadata ?? {}),
-        candidate.captureKey ?? null, candidate.revision ?? 1, candidate.contentDigest ?? "",
-        candidate.stewardNotes ?? null, candidate.confidence ?? null,
-        candidate.promotedDraftId ?? null, candidate.promotedProposalId ?? null,
-        candidate.createdAt, candidate.updatedAt, candidate.reviewedAt ?? null,
-        candidate.appliedAt ?? null, candidate.promotedAt ?? null, candidate.dismissedAt ?? null,
-      );
-    }, this.#database);
+    database.db.prepare(`
+      INSERT INTO knowledge_candidates (
+        id, record_kind, kind, type, status, title, body,
+        source_ids_json, source_refs_json, tags_json, workspace_id, agent_id,
+        role_tags_json, created_by, warnings_json, metadata_json, capture_key,
+        revision, content_digest, steward_notes, confidence, promoted_draft_id, promoted_proposal_id,
+        created_at, updated_at, reviewed_at, applied_at, promoted_at, dismissed_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        record_kind = excluded.record_kind, kind = excluded.kind,
+        type = excluded.type, status = excluded.status, title = excluded.title,
+        body = excluded.body, source_ids_json = excluded.source_ids_json,
+        source_refs_json = excluded.source_refs_json, tags_json = excluded.tags_json,
+        workspace_id = excluded.workspace_id, agent_id = excluded.agent_id,
+        role_tags_json = excluded.role_tags_json, created_by = excluded.created_by,
+        warnings_json = excluded.warnings_json, metadata_json = excluded.metadata_json,
+        capture_key = excluded.capture_key, revision = excluded.revision,
+        content_digest = excluded.content_digest,
+        promoted_draft_id = excluded.promoted_draft_id,
+        promoted_proposal_id = excluded.promoted_proposal_id,
+        created_at = excluded.created_at, updated_at = excluded.updated_at,
+        reviewed_at = excluded.reviewed_at, applied_at = excluded.applied_at,
+        promoted_at = excluded.promoted_at, dismissed_at = excluded.dismissed_at
+    `).run(
+      candidate.id, candidate.recordKind, candidate.kind, candidate.type,
+      candidate.status, candidate.title, candidate.body,
+      JSON.stringify(candidate.sourceIds), JSON.stringify(candidate.sourceRefs),
+      JSON.stringify(candidate.tags), candidate.workspaceId ?? null, candidate.agentId ?? null,
+      JSON.stringify(candidate.roleTags ?? []), candidate.createdBy,
+      JSON.stringify(candidate.warnings ?? []), JSON.stringify(candidate.metadata ?? {}),
+      candidate.captureKey ?? null, candidate.revision ?? 1, candidate.contentDigest ?? "",
+      candidate.stewardNotes ?? null, candidate.confidence ?? null,
+      candidate.promotedDraftId ?? null, candidate.promotedProposalId ?? null,
+      candidate.createdAt, candidate.updatedAt, candidate.reviewedAt ?? null,
+      candidate.appliedAt ?? null, candidate.promotedAt ?? null, candidate.dismissedAt ?? null,
+    );
   }
 
   saveProposal(record: GovernanceProposalRecord): void {
+    runOpenClawStateWriteTransaction((database) => this.#saveProposal(database, record), this.#database);
+  }
+
+  #saveProposal(database: OpenClawStateDatabase, record: GovernanceProposalRecord): void {
     const proposal = normalizeProposal(record);
+    database.db.prepare(`
+      INSERT INTO knowledge_governance_proposals (
+        id, operation, status, target_page_ids_json, draft_id, diff, reason,
+        sources_json, requires_user_confirmation, workspace_id, revision,
+        content_digest, reviewed_digest, expected_revision, idempotency_key,
+        created_at, updated_at, applied_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(id) DO UPDATE SET
+        operation = excluded.operation, status = excluded.status,
+        target_page_ids_json = excluded.target_page_ids_json, draft_id = excluded.draft_id,
+        diff = excluded.diff, reason = excluded.reason, sources_json = excluded.sources_json,
+        requires_user_confirmation = excluded.requires_user_confirmation,
+        workspace_id = excluded.workspace_id, revision = excluded.revision,
+        content_digest = excluded.content_digest, reviewed_digest = excluded.reviewed_digest,
+        expected_revision = excluded.expected_revision, idempotency_key = excluded.idempotency_key,
+        created_at = excluded.created_at, updated_at = excluded.updated_at,
+        applied_at = excluded.applied_at
+    `).run(
+      proposal.id, proposal.operation, proposal.status,
+      JSON.stringify(proposal.targetPageIds ?? []), proposal.draftId ?? null,
+      proposal.diff ?? null, proposal.reason, JSON.stringify(proposal.sources),
+      proposal.requiresUserConfirmation ? 1 : 0, proposal.workspaceId ?? null,
+      proposal.revision ?? 1, proposal.contentDigest ?? null,
+      proposal.reviewedDigest ?? null, proposal.expectedRevision ?? null,
+      proposal.idempotencyKey ?? null, proposal.createdAt, proposal.updatedAt,
+      proposal.appliedAt ?? null,
+    );
+  }
+
+  saveMaterialCandidate(candidate: GovernanceCandidateRecord, operationId: string, expectedRevision?: number) {
+    return runOpenClawStateWriteTransaction((database) => {
+      const journal = database.db.prepare('SELECT payload_json FROM knowledge_governance_events WHERE id = ?').get(operationId) as { payload_json: string } | undefined;
+      if (journal) {
+        const saved = JSON.parse(journal.payload_json) as { id: string; revision: number };
+        if (saved.id !== candidate.id) throw Error('Material receipt does not match its target');
+        return { ...saved, replayed: true };
+      }
+      const existing = database.db.prepare('SELECT revision, workspace_id, record_kind, status FROM knowledge_candidates WHERE id = ?')
+        .get(candidate.id) as { revision: number; workspace_id: string; record_kind: string; status: string } | undefined;
+      if (expectedRevision !== undefined
+        ? !existing || existing.record_kind !== 'draft' || existing.workspace_id !== candidate.workspaceId
+          || existing.revision !== expectedRevision || existing.status === 'applied'
+        : existing) throw Error('The draft changed. Preview the current version before saving.');
+      this.#saveCandidate(database, candidate);
+      const receipt = { id: candidate.id, revision: candidate.revision ?? 1 };
+      database.db.prepare('INSERT INTO knowledge_governance_events (id, stream, event_type, payload_json, created_at) VALUES (?, ?, ?, ?, ?)')
+        .run(operationId, 'knowledge-governance', 'selected_material_saved', JSON.stringify(receipt), candidate.updatedAt);
+      return { ...receipt, replayed: false };
+    }, this.#database);
+  }
+
+  promoteInbox(inbox: GovernanceCandidateRecord, draft: GovernanceCandidateRecord, proposal: GovernanceProposalRecord, previousUpdate: string): void {
     runOpenClawStateWriteTransaction((database) => {
-      database.db.prepare(`
-        INSERT INTO knowledge_governance_proposals (
-          id, operation, status, target_page_ids_json, draft_id, diff, reason,
-          sources_json, requires_user_confirmation, workspace_id, revision,
-          content_digest, reviewed_digest, expected_revision, idempotency_key,
-          created_at, updated_at, applied_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(id) DO UPDATE SET
-          operation = excluded.operation, status = excluded.status,
-          target_page_ids_json = excluded.target_page_ids_json, draft_id = excluded.draft_id,
-          diff = excluded.diff, reason = excluded.reason, sources_json = excluded.sources_json,
-          requires_user_confirmation = excluded.requires_user_confirmation,
-          workspace_id = excluded.workspace_id, revision = excluded.revision,
-          content_digest = excluded.content_digest, reviewed_digest = excluded.reviewed_digest,
-          expected_revision = excluded.expected_revision, idempotency_key = excluded.idempotency_key,
-          created_at = excluded.created_at, updated_at = excluded.updated_at,
-          applied_at = excluded.applied_at
-      `).run(
-        proposal.id, proposal.operation, proposal.status,
-        JSON.stringify(proposal.targetPageIds ?? []), proposal.draftId ?? null,
-        proposal.diff ?? null, proposal.reason, JSON.stringify(proposal.sources),
-        proposal.requiresUserConfirmation ? 1 : 0, proposal.workspaceId ?? null,
-        proposal.revision ?? 1, proposal.contentDigest ?? null,
-        proposal.reviewedDigest ?? null, proposal.expectedRevision ?? null,
-        proposal.idempotencyKey ?? null, proposal.createdAt, proposal.updatedAt,
-        proposal.appliedAt ?? null,
-      );
+      const current = database.db.prepare('SELECT status, updated_at FROM knowledge_candidates WHERE id = ? AND record_kind = ?')
+        .get(inbox.id, 'inbox') as { status: string; updated_at: string } | undefined;
+      if (current?.status !== 'pending' || current.updated_at !== previousUpdate) throw Error('The Inbox item changed. Retry the promotion.');
+      database.db.prepare('INSERT INTO knowledge_governance_events (id, stream, event_type, payload_json, created_at) VALUES (?, ?, ?, ?, ?)')
+        .run('promote_' + inbox.id, 'knowledge-governance', 'inbox_promoted',
+          JSON.stringify({ inboxId: inbox.id, draftId: draft.id, proposalId: proposal.id }), inbox.updatedAt);
+      this.#saveCandidate(database, draft);
+      this.#saveProposal(database, proposal);
+      this.#saveCandidate(database, inbox);
     }, this.#database);
   }
 

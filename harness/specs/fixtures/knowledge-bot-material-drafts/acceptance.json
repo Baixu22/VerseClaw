@@ -1,0 +1,446 @@
+{
+  "node": "TF-0993",
+  "driven_by": "agent",
+  "actor": "codex/01a234a9-a0bc-7681-a1d9-13105a9b9e2f",
+  "candidate": {
+    "node": "TF-0993",
+    "actor": "codex/01a234a9-a0bc-7681-a1d9-13105a9b9e2f",
+    "driven_by": "agent",
+    "base": "8f85066ec4f0a9a2406019303ca55db86673eee2",
+    "worktree": "D:\\ClawX-work\\tf0992-main-r8-01a234a9",
+    "branch": "codex/tf0993-traceable-material-drafts",
+    "commit": "dfb32d2ad4fff597aba5cc8fc4ebb5d0198fdfc5",
+    "tree": "b8aec4ce7cc17b6045b96522cdeddd6b123084dc",
+    "dirty": false,
+    "files": [
+      {
+        "path": "README.ja-JP.md",
+        "sha256": "a049f3f5c43f388e85c52f0f926cc3c1210078bf4ab6f0088a64fb9d6cc6082d",
+        "blob": "0e8e19c29a6292da8830866d6a8984bc0e8647bd"
+      },
+      {
+        "path": "README.md",
+        "sha256": "140cc2e54a8e14fac6ff1d02fbbdb3f985a33a2f24913facdcdb11b0196cafae",
+        "blob": "6ba1afb93447256f98bdf62f7010ac3df5209bab"
+      },
+      {
+        "path": "README.ru-RU.md",
+        "sha256": "3b5b94654ef335d8fad4826772b5b29f2cc222445b5af036e8cc40c05ef3135a",
+        "blob": "a1ddb42677cb87b1f2b238c7b6ba680ba66475a7"
+      },
+      {
+        "path": "README.zh-CN.md",
+        "sha256": "a9fbbad958690b5dbe8177221e7a7d93cc39bc255e5c344fdaa397a73b000753",
+        "blob": "53d455485d77f22adcedf0ec7af9044b7a8e8fa1"
+      },
+      {
+        "path": "docs/modules/knowledge-base.md",
+        "sha256": "786415234c328dd1c3498d40ea1de1f1a5e2791a973888fd65b378f2ced384a1",
+        "blob": "e940800481a272ed60a19b7a34e174e163c1fadc"
+      },
+      {
+        "path": "electron/services/knowledge-api.ts",
+        "sha256": "02fbf845fa6220dd46fef27b225fbd2c881e1a7feeed769b68ef0addd4be53a5",
+        "blob": "ca4de7ede91aefe72e41b83128a62f251fd96713"
+      },
+      {
+        "path": "electron/services/knowledge-catalog.ts",
+        "sha256": "f36cdc0551ce67d0276d8bf015175632e9696ef4133ed0fd086a7e93deb868b1",
+        "blob": "f8e926323c6d452e134f7c345a97c65a5c99fcbb"
+      },
+      {
+        "path": "electron/services/knowledge-materials.ts",
+        "sha256": "fef7449211a084a7dffc897d8128c243bb8383f074802874b54ef5830f2aafd3",
+        "blob": "e0d59a73dca2ec5a77be8e9776346d18692af187"
+      },
+      {
+        "path": "harness/specs/tasks/knowledge-bot-material-drafts.md",
+        "sha256": "42c1da621a349a3fec37fbbabf8f43026a9d2b56fd630b6c313f6539e2b824e7",
+        "blob": "1c8cae2d36fb3e99a6c0a4563efbc208a6c94508"
+      },
+      {
+        "path": "openclaw_runtime/src/knowledge/governance-store.ts",
+        "sha256": "14a47f6d325a2212e089c3e62e1b3b724b556cb391738ee5a56161eba5ac8930",
+        "blob": "09f89cb8d1e99cc29ab0b8503ca803c63c30618b"
+      },
+      {
+        "path": "shared/host-api/contract.ts",
+        "sha256": "83633087cccd8125aeb852428208841f5d8688875a35780dd8b84d93e76228ba",
+        "blob": "a228bae53fdd9d741bd5a727d97c44a473f24fbd"
+      },
+      {
+        "path": "shared/i18n/locales/en/knowledge.json",
+        "sha256": "1ebad7d9a5ebc21db8a60c6485aefb5299375539af42a7f8df9cf7d6473b0aa2",
+        "blob": "ca9afb4b27fc4f6d705adc7907cb06a14d031652"
+      },
+      {
+        "path": "shared/i18n/locales/ja/knowledge.json",
+        "sha256": "2f332c7b1bd440d83a5620184ab8c95cf6245b8cd0da0e6a289d22fd1fc70c21",
+        "blob": "d781e2eec3d824b6480810c8b17a75a9aea96f70"
+      },
+      {
+        "path": "shared/i18n/locales/ru/knowledge.json",
+        "sha256": "944b4a09cc2911ebf7d7d29bb01caf993a129d051d3e53eca0c713fe86d655ed",
+        "blob": "d037786b40b093e0294a358dc061f5926d764fc7"
+      },
+      {
+        "path": "shared/i18n/locales/zh/knowledge.json",
+        "sha256": "de253a518be4ba2dcbd3ced374e3652be7c85d719b3a3113b108207476bc289e",
+        "blob": "b17df406607777883ad3977e452be3369a17eba7"
+      },
+      {
+        "path": "shared/knowledge/answer.ts",
+        "sha256": "b7af409cc0a3cce9618bdf503b851c17c10faf4313c7661001558256687cded0",
+        "blob": "3119e9b5838b796211f9eaa6604350cc365d6aad"
+      },
+      {
+        "path": "src/lib/host-api/knowledge/source-set.ts",
+        "sha256": "7fbfb2f14c77b786e32c5b7055de41599b7a1134f3de86563a6bac506dcd5b16",
+        "blob": "8b4d00945d8d683156fd35d98e9288c21d3cbf9e"
+      },
+      {
+        "path": "src/lib/knowledge-librarian.ts",
+        "sha256": "01177db8e45598b2bf33c1ae04d68fede4d6ed56445e2ecf2bbde17a0baf7815",
+        "blob": "248bef68dc3d1688f105b8fe6745aa2a096d0579"
+      },
+      {
+        "path": "src/pages/Chat/KnowledgeChat.tsx",
+        "sha256": "f2dbaff09c9b77ee70ba9df0023d98d4fed47d05251dcaf8762bebce7ba001d6",
+        "blob": "999ca67d90fd60cd4587eaceee77b00984c61545"
+      },
+      {
+        "path": "src/pages/Knowledge/KnowledgeMaterialStudio.tsx",
+        "sha256": "72deb7cff571570e23814040d3b8663bc9c4863a82ec48f22376b80f636ab781",
+        "blob": "e9ae8d23022570c51140dd4406256f935cd759f4"
+      },
+      {
+        "path": "src/pages/Knowledge/index.tsx",
+        "sha256": "03ef9e068f71ce495ab753d73b9232f18eae0f4c23c59f68e1493ec4cd816767",
+        "blob": "9fea21cf371267b9af54e81ef7a2b18d82040712"
+      },
+      {
+        "path": "src/pages/Knowledge/knowledge-bot-run.ts",
+        "sha256": "6b0ed7fa99b3b5452a965537a100deb5280b2682d9619630b28af7706c3f60af",
+        "blob": "c960854d920952e3819c92420b8da49143feed68"
+      },
+      {
+        "path": "tests/e2e/knowledge-hub.spec.ts",
+        "sha256": "820ad6fb1f427f34c24197fda48c2b836f597054cd8e0249c511548c9dd7abe6",
+        "blob": "ad2ff830819ef16ac83c055e5e5a3bcb5d9952b3"
+      },
+      {
+        "path": "tests/unit/knowledge-api.test.ts",
+        "sha256": "ddeaf36295fcbf7931ad5ce39bbeee4fb1d0ff76ddd54e321316b1c59725b915",
+        "blob": "c14d135e5ad1f66e51d8d06b5c90b3ce73749abc"
+      }
+    ],
+    "createdAt": "2026-12-02T07:52:41.437379+00:00",
+    "previousCandidate": "8757d9aa7494c5a1803eeaab73043f44c8d2299d",
+    "incrementalPaths": [
+      "tests/e2e/knowledge-hub.spec.ts",
+      "tests/unit/knowledge-api.test.ts"
+    ]
+  },
+  "executions": {
+    "static": {
+      "receipt": "static-r2\\receipt.json",
+      "sha256": "503c0117c362a85b092af3834c1c6659c8b01ab7aead9d9146e7565ae61b299d",
+      "commands": [
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "harness/src/cli.mjs",
+          "validate",
+          "--spec",
+          "harness/specs/tasks/knowledge-bot-material-drafts.md"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "harness/src/cli.mjs",
+          "run",
+          "--spec",
+          "harness/specs/tasks/knowledge-bot-material-drafts.md",
+          "--dry-run"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/contract-check.mjs"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/i18n-lint.mjs"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/comms/replay.mjs"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "scripts/comms/compare.mjs"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "--max-old-space-size=768",
+          "node_modules/eslint/bin/eslint.js",
+          "electron/services/knowledge-api.ts",
+          "electron/services/knowledge-catalog.ts",
+          "electron/services/knowledge-materials.ts",
+          "openclaw_runtime/src/knowledge/governance-store.ts",
+          "shared/host-api/contract.ts",
+          "shared/knowledge/answer.ts",
+          "src/lib/host-api/knowledge/source-set.ts",
+          "src/lib/knowledge-librarian.ts",
+          "src/pages/Chat/KnowledgeChat.tsx",
+          "src/pages/Knowledge/KnowledgeMaterialStudio.tsx",
+          "src/pages/Knowledge/index.tsx",
+          "src/pages/Knowledge/knowledge-bot-run.ts",
+          "tests/e2e/knowledge-hub.spec.ts",
+          "tests/unit/knowledge-api.test.ts",
+          "--format",
+          "json"
+        ]
+      ],
+      "seconds": 22.97
+    },
+    "types": {
+      "receipt": "types-r2\\receipt.json",
+      "sha256": "3d74afb0db2fb6f909019405a35d1f3a5b27bbb1cea5818acceaf046d606ead6",
+      "commands": [
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "C:/Users/27933/AppData/Local/pnpm/.tools/pnpm/11.2.2/node_modules/pnpm/bin/pnpm.mjs",
+          "run",
+          "typecheck:node"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "C:/Users/27933/AppData/Local/pnpm/.tools/pnpm/11.2.2/node_modules/pnpm/bin/pnpm.mjs",
+          "run",
+          "typecheck:web"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "C:/Users/27933/AppData/Local/pnpm/.tools/pnpm/11.2.2/node_modules/pnpm/bin/pnpm.mjs",
+          "exec",
+          "tsgo",
+          "--noEmit",
+          "-p",
+          "D:\\ClawX-work\\tf0992-main-r8-01a234a9\\.tmp\\k08-types-final\\tsconfig.api.json",
+          "--composite",
+          "false"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "C:/Users/27933/AppData/Local/pnpm/.tools/pnpm/11.2.2/node_modules/pnpm/bin/pnpm.mjs",
+          "exec",
+          "tsgo",
+          "--noEmit",
+          "-p",
+          "D:\\ClawX-work\\tf0992-main-r8-01a234a9\\.tmp\\k08-types-final\\tsconfig.page.json",
+          "--composite",
+          "false"
+        ],
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "C:/Users/27933/AppData/Local/pnpm/.tools/pnpm/11.2.2/node_modules/pnpm/bin/pnpm.mjs",
+          "exec",
+          "tsgo",
+          "--noEmit",
+          "-p",
+          "D:\\ClawX-work\\tf0992-main-r8-01a234a9\\.tmp\\k08-types-final\\tsconfig.electron.json",
+          "--composite",
+          "false"
+        ]
+      ],
+      "seconds": 30.35
+    },
+    "unit": {
+      "receipt": "unit-r2\\receipt.json",
+      "sha256": "5a1567301a289190b6ecebc07d477ee07d88329a722b61517b58a2d48bc3c2d3",
+      "commands": [
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "--max-old-space-size=896",
+          "node_modules/vitest/vitest.mjs",
+          "run",
+          "tests/unit/knowledge-api.test.ts",
+          "tests/unit/knowledge-page.test.tsx",
+          "tests/unit/knowledge-chat.test.tsx",
+          "tests/unit/knowledge-librarian.test.ts",
+          "tests/unit/permission-effect-wiring.test.ts",
+          "--no-file-parallelism",
+          "--maxWorkers=1",
+          "--reporter=json",
+          "--outputFile=D:\\ClawX-acceptance\\k09-01a234a9\\unit-r2\\vitest.json"
+        ]
+      ],
+      "seconds": 49.16
+    },
+    "e2e": {
+      "receipt": "e2e-r2\\receipt.json",
+      "sha256": "9a00c8fb8978d7fd6e0bc47a6f557dedba2e1242a029d397dbd60a7a02444161",
+      "commands": [
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "node_modules/@playwright/test/cli.js",
+          "test",
+          "tests/e2e/knowledge-hub.spec.ts",
+          "--workers=1",
+          "--retries=0",
+          "--reporter=line,json",
+          "--output=D:\\ClawX-acceptance\\k09-01a234a9\\e2e-r2\\results"
+        ]
+      ],
+      "seconds": 283.92
+    },
+    "build": {
+      "receipt": "build-r1/receipt.json",
+      "commit": "8757d9aa7494c5a1803eeaab73043f44c8d2299d",
+      "tree": "ff4765804e97531f64be00d831c400bbbd7aec89",
+      "sha256": "583bdd3af28dd4385656cdc4f6b76a436d3942f6fc91cbf0058261a518e03a2b",
+      "commands": [
+        [
+          "C:/Program Files/nodejs/node.exe",
+          "C:/Users/27933/AppData/Local/pnpm/.tools/pnpm/11.2.2/node_modules/pnpm/bin/pnpm.mjs",
+          "run",
+          "build:vite"
+        ]
+      ],
+      "seconds": 219.64,
+      "mode": "built r1; r2 changes only two tests"
+    }
+  },
+  "buildReuse": {
+    "node": "TF-0993",
+    "driven_by": "agent",
+    "actor": "codex/01a234a9-a0bc-7681-a1d9-13105a9b9e2f",
+    "mode": "verified reuse of previously executed build",
+    "testCommit": "dfb32d2ad4fff597aba5cc8fc4ebb5d0198fdfc5",
+    "testTree": "b8aec4ce7cc17b6045b96522cdeddd6b123084dc",
+    "builtCommit": "8757d9aa7494c5a1803eeaab73043f44c8d2299d",
+    "builtTree": "ff4765804e97531f64be00d831c400bbbd7aec89",
+    "buildReceipt": "build-r1/receipt.json",
+    "buildReceiptSha256": "583bdd3af28dd4385656cdc4f6b76a436d3942f6fc91cbf0058261a518e03a2b",
+    "diffPaths": [
+      "tests/e2e/knowledge-hub.spec.ts",
+      "tests/unit/knowledge-api.test.ts"
+    ],
+    "reusedOutputs": {
+      "dist-electron/main/index.js": "e5d3ccfe95a0b62805ad35ca0fda3cf8f4f44681672edba85e1b4f4d2de52580",
+      "dist-electron/preload/index.js": "b650ef100ce0a436b223434f32e1b8b0bc6df7bc8b482752880d2028c4d78849",
+      "dist/.vite/manifest.json": "16431bcb169a021d2c188340ad7b4ae61ebbdf7078953a6a9f71669d33eec53e",
+      "dist/assets/index-B6upp2AL.js": "292624891672cfefa626cd4b16fd33bf34cc01c1e287a5f9be4f79f55d29a28d",
+      "dist/assets/index-dKQR-u8C.css": "3ffa231fd351a3a8877b924058407f4ffea07d91ee8b4bbd7ea8051f4e7aebd0",
+      "dist/assets/logo-D4iwvlOw.png": "ab98bc6f5cceccd27e6bf6ce78e13c129924e31cc9966c77987ae3b3041f8bc7",
+      "dist/assets/react-vendor-C1Ex29tx.js": "bb5aed976e3b0076f6d4b7ef24f06d492ea26985b7b5c28f9c87bea3e82e0959",
+      "dist/assets/vite-runtime-DMGCcr4D.js": "a77bdccc8ed9e896a15f2d06c163afce380b645b06d07a67ba6ac26ce4d722d1",
+      "dist/boot-theme.js": "2ba1e4e66b13401cb8801e48db6dc87f0650972b60c3319cb920c785f61359e4",
+      "dist/index.html": "bb5d87e95777a7e4e71130bdb47d37f5d184f3dcbf60df37ee8ead6fc19639d2"
+    },
+    "verifiedAt": "2026-12-02T09:36:31.835279+00:00"
+  },
+  "unit": {
+    "knowledge-api.test.ts": 104,
+    "knowledge-chat.test.tsx": 8,
+    "knowledge-librarian.test.ts": 2,
+    "knowledge-page.test.tsx": 17,
+    "permission-effect-wiring.test.ts": 3
+  },
+  "ownerReceipts": {
+    "attachment.json": "549f259d5a6dedecfd2573d60752415fc98d1ceabef602dda39cd482755a3095",
+    "capture.json": "68cdfc9f687e5cbd780c794ff1e1424bde89a1f2ed5a4546b34eb59baccd19e1",
+    "field-table.json": "19aebd9210f9b554bd2c201cb840d82a2520af7d9794d737540160e7fc213a5e"
+  },
+  "missingGrantProbe": {
+    "receipt": "grant-probe-receipt.json",
+    "sha256": "6da3f4f4bc5707ad174cccccdd9859cf0e50ea0bf45994d243107a109beef22a",
+    "candidate": "8757d9aa7494c5a1803eeaab73043f44c8d2299d",
+    "result": {
+      "success": false,
+      "error": "delegation denied: delegation_not_found"
+    }
+  },
+  "electron": {
+    "passed": 14,
+    "skipped": 0,
+    "retries": 0,
+    "platform": "Windows",
+    "version": "40.8.4",
+    "productionOwner": "SQLite GovernanceStore through the typed Electron Host API",
+    "gateway": "sessions.describe test fixture",
+    "before": {
+      "inbox": 0,
+      "drafts": 0,
+      "proposals": 0
+    },
+    "after": {
+      "inbox": 0,
+      "drafts": 1,
+      "proposals": 0
+    },
+    "trace": [
+      {
+        "success": true,
+        "kind": "draft",
+        "id": "kd_kmat_aefd22c681bda363641133257ffdc19bfe178927a52653b9d25dda5a42daf735",
+        "revision": 1,
+        "replayed": false
+      },
+      {
+        "success": true,
+        "kind": "draft",
+        "id": "kd_kmat_aefd22c681bda363641133257ffdc19bfe178927a52653b9d25dda5a42daf735",
+        "revision": 1,
+        "replayed": true
+      }
+    ],
+    "sourceVersion": "sha256:7ea9a34db8f1a778e0aa8b8e4f09356a533e5941981e879c5b7146b4f5f72bad",
+    "read": {
+      "read": 1,
+      "total": 1,
+      "truncated": 0
+    },
+    "receiptSha256": "99776c0f03f9d09c3a57c3652f18d944afbe1a902953cc6ff56ee3651e73550d",
+    "screenshotSha256": "e4783a8cecaf1beb45be4bef25d9ad6fcbf058bcde6692c8ede20a994eeeda97",
+    "cleanup": "passed",
+    "sourceChanged": false
+  },
+  "originalCandidateSource": {
+    "workspace": "D:\\ClawX-work\\tf0992-main-r8-01a234a9",
+    "reusedInstalledDependencies": true,
+    "rawEvidenceDirectory": "D:\\ClawX-acceptance\\k09-01a234a9"
+  },
+  "lintWarnings": 3,
+  "verdict": "PASS",
+  "reviewer": {
+    "actor": "/root/k09_independent",
+    "provider": "ccs-ai",
+    "model": "gpt-6.1-sol",
+    "driven_by": "agent",
+    "originalReportSha256": "21e1f6ad5742322f2249c5c5960fc7604f8a92cd21fe15596221061283833353",
+    "retainedReportSha256": "dc5307ad5d8bfb5dc46de23f001432392417718efbe15eba09174a89e8d0afd8"
+  },
+  "previousRun": {
+    "commit": "8757d9aa7494c5a1803eeaab73043f44c8d2299d",
+    "passed": 13,
+    "failed": [
+      "enables wiki knowledge from the chat composer scope picker"
+    ],
+    "reportSha256": "c47db0e1d3d539cb1e0ca217c793efd12c11a9f46c3fb38206b6113a31503ce7"
+  },
+  "proof": {
+    "previewWrites": 0,
+    "missingDelegation": {
+      "success": false,
+      "error": "delegation denied: delegation_not_found"
+    },
+    "revokedDelegation": {
+      "success": false,
+      "error": "delegation denied: delegation_revoked"
+    },
+    "afterPromotion": {
+      "inbox": 1,
+      "drafts": 1,
+      "proposals": 1
+    }
+  }
+}

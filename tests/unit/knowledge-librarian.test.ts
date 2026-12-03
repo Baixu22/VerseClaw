@@ -101,4 +101,30 @@ describe('knowledge librarian grounded answers', () => {
     expect(inbox.warnings).toEqual(['No source citation was available when this candidate was created.']);
     expect((inbox.metadata?.errorExperience as { applicability: { confidence?: number } }).applicability.confidence).toBeUndefined();
   });
+
+  it('preserves known conflicts and rejected-source reasons in saved drafts', () => {
+    const answer = {
+      ...buildGroundedLibrarianAnswer({
+        question: 'Which signing key is current?',
+        sources: [],
+        resultCount: 0,
+        messages,
+      }),
+      conflictSet: [{ kind: 'claim' as const, key: 'release-key', description: 'The manuals specify different keys.',
+        stances: ['key A', 'key B'], citations: [] }],
+      rejections: [{ refId: 'old-manual', owner: 'workspace', subjectId: 'old-manual', reason: 'stale',
+        visibleReason: 'The previous version has expired.' }],
+    };
+
+    const markdown = groundedAnswerMarkdown(answer);
+    expect(markdown).toContain('## Conflicting evidence');
+    expect(markdown).toContain('key A / key B');
+    expect(markdown).toContain('old-manual: The previous version has expired.');
+
+    const draft = createDraftPayloadFromGroundedAnswer(answer);
+    expect(draft.metadata).toMatchObject({
+      conflictSet: answer.conflictSet,
+      sourceRejections: [{ refId: 'old-manual', visibleReason: 'The previous version has expired.' }],
+    });
+  });
 });

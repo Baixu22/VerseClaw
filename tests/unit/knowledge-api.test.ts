@@ -244,6 +244,112 @@ describe('knowledge host API', () => {
     rmSync(root, { recursive: true, force: true });
   });
 
+  describe('K09 selected material receipts', () => {
+    function evidence(name: string, rows: Record<string, unknown>) {
+      const dir = process.env.KNOWLEDGE_MATERIAL_EVIDENCE_DIR;
+      if (dir) {
+        mkdirSync(dir, { recursive: true });
+        writeFileSync(join(dir, name + '.json'), JSON.stringify({ driven_by: 'agent', actor: 'knowledge-material-test', ...rows }, null, 2));
+      }
+    }
+
+    it('previews a single attachment, replays its save and recovers both promotion objects', async () => {
+      const { api, workspaceId, rpc } = await createCatalogApiFixture();
+      const request = { workspaceId, format: 'inbox' as const, selection: { kind: 'attachment' as const, name: 'instructions.md', text: 'Back up first.\nVerify the copy.\n' } };
+      const before = await api.previewSelectedMaterial(request);
+      expect(before).toMatchObject({ success: true, preview: { body: request.selection.text, coverage: { read: 1, total: 1 } } });
+      expect((await api.listInboxItems({ status: 'all' })).items).toHaveLength(0);
+      expect((await api.listDrafts()).drafts).toHaveLength(0);
+      expect((await api.listProposals()).proposals).toHaveLength(0);
+      const payload = { ...request, previewDigest: before.preview!.digest };
+      const [save, retry] = await Promise.all([api.saveSelectedMaterial(payload), api.saveSelectedMaterial(payload)]);
+      expect(save).toMatchObject({ success: true, replayed: false, kind: 'inbox' });
+      expect(retry).toMatchObject({ success: true, id: save.id, replayed: true });
+      expect((await api.saveSelectedMaterial({ ...payload, selection: { ...request.selection, text: 'Changed' } })).success).toBe(false);
+      const [item] = (await api.listInboxItems({ status: 'all' })).items;
+      expect(item).toMatchObject({ id: save.id, workspaceId, metadata: { material: { original: request.selection.text, sourceVersion: before.preview!.sourceVersion } } });
+      const promote = await api.promoteInboxItemToDraft({ id: item.id });
+      const recovered = await api.promoteInboxItemToDraft({ id: item.id });
+      expect(promote).toMatchObject({ success: true, item: { status: 'promoted' }, draft: { body: request.selection.text } });
+      expect(recovered).toMatchObject({ success: true, draft: { id: promote.draft!.id }, proposal: { id: promote.proposal!.id, draftId: promote.draft!.id, status: 'proposed' } });
+      const counts = { inbox: (await api.listInboxItems({ status: 'all' })).items.length, drafts: (await api.listDrafts()).drafts.length, proposals: (await api.listProposals()).proposals.length };
+      expect(counts).toEqual({ inbox: 1, drafts: 1, proposals: 1 });
+      expect(rpc.mock.calls.every(([method]) => method === 'sessions.describe')).toBe(true);
+      evidence('attachment', { before, save, retry, promote, recovered, counts });
+    });
+
+    it('pins a capture and requires a current object grant and base revision for a draft edit', async () => {
+      const { api, workspaceId } = await createCatalogApiFixture();
+      const captured = (await api.createInboxItem({ title: 'Runbook', body: 'Pause.\nResume.', workspaceId })).item!;
+      const request = { workspaceId, format: 'checklist' as const, selection: { kind: 'capture' as const, id: captured.id, updatedAt: captured.updatedAt } };
+      const preview = await api.previewSelectedMaterial(request);
+      expect(preview).toMatchObject({ success: true, preview: { body: '- [ ] Pause.\n- [ ] Resume.', sourceId: captured.id } });
+      const saved = await api.saveSelectedMaterial({ ...request, previewDigest: preview.preview!.digest });
+      expect(saved).toMatchObject({ success: true, revision: 1 });
+      const userDraft = (await api.createDraft({ title: 'Operator notes', body: 'Original manual edit', createdBy: 'user', workspaceId })).draft!;
+      const target = { draftId: userDraft.id, revision: 1, principalId: 'librarian', delegationId: 'missing' };
+      const missingPreview = await api.previewSelectedMaterial({ ...request, target });
+      expect(missingPreview).toMatchObject({ success: false, error: expect.stringContaining('delegation_not_found') });
+      const denied = await api.saveSelectedMaterial({ ...request, target, previewDigest: preview.preview!.digest });
+      expect(denied.success).toBe(false);
+      expect((await api.getDraft({ id: userDraft.id })).draft?.body).toBe('Original manual edit');
+      const grant = await api.createDelegation({ action: 'draft.update', objectId: 'draft:' + userDraft.id, workspaceId,
+        principalId: target.principalId, expiresAt: new Date(Date.now() + 60000).toISOString() });
+      expect(grant.success).toBe(true);
+      const edit = { ...request, target: { ...target, delegationId: grant.delegation!.id } };
+      const pre = await api.previewSelectedMaterial(edit);
+      expect(pre.success).toBe(true);
+      const write = { ...edit, previewDigest: pre.preview!.digest };
+      const modified = await api.saveSelectedMaterial(write);
+      expect(modified).toMatchObject({ success: true, id: userDraft.id, revision: 2 });
+      expect(await api.saveSelectedMaterial(write)).toMatchObject({ success: true, id: userDraft.id, replayed: true });
+      const persisted = (await api.getDraft({ id: userDraft.id })).draft;
+      expect(persisted).toMatchObject({ createdBy: 'user', revision: 2, metadata: { material: { baseRevision: 1, actor: 'librarian' } } });
+      const stale = await api.previewSelectedMaterial(edit);
+      expect(stale.success).toBe(false);
+      expect((await api.revokeDelegation({ workspaceId, id: grant.delegation!.id })).success).toBe(true);
+      const revoked = await api.saveSelectedMaterial(write);
+      expect(revoked.success).toBe(false);
+      expect((await api.previewSelectedMaterial({ ...request, workspaceId: 'another-workspace' })).success).toBe(false);
+      await api.updateInboxItem({ id: captured.id, body: 'New capture revision' });
+      expect((await api.saveSelectedMaterial({ ...request, previewDigest: preview.preview!.digest })).success).toBe(false);
+      evidence('capture', { missingPreview, captured, preview, saved, denied, modified, persisted, stale, revoked });
+    });
+
+    it('rechecks every field-table source pin and quote on preview, save and replay', async () => {
+      const { api, workspaceId, denied } = await createCatalogApiFixture();
+      const id = 'manuals/restart.md';
+      const text = '# ' + id + '\n';
+      const snapshot = catalogOwnerSnapshot(id, text, '1', { readIdentity: { workspaceId, sessionId: 'k08-owner' } });
+      const quote = text.trim();
+      const citation = { schema: 'Citation/v2' as const, sourceId: id, quote, sourceRef: snapshot.source,
+        sourceDigest: snapshot.source.sourceDigest, chunkDigest: snapshot.contentDigest, quoteDigest: digestOwnerReadContent(quote) };
+      const table: import('@shared/knowledge/answer').FactTableV1 = { schema: 'FactTable/v1', requestedFields: ['Title'], previewOnly: true,
+        coverage: { enumeratedCount: 2, readCount: 1, truncatedCount: 0, skippedCount: 1, complete: false },
+        metrics: { requestedFieldCount: 1, coveredFieldCount: 1, supportedFieldCount: 1, traceableCellCount: 1, fieldCoverage: 1, traceability: 1 },
+        cells: [{ schema: 'FactTableCell/v1', field: 'Title', subject: 'Manual', status: 'present', rawValue: id, normalizedValue: id,
+          citations: [citation], evidenceStatus: { schema: 'EvidenceStatus/v2', exactQuote: 'verified', sourcePin: 'verified', semanticSupport: 'unverified' } }] };
+      const request = { workspaceId, format: 'faq' as const, selection: { kind: 'field-table' as const, name: 'Fields', table } };
+      const preview = await api.previewSelectedMaterial(request);
+      expect(preview).toMatchObject({ success: true, preview: { sourceRefs: [expect.objectContaining({ id, revision: '1' })], coverage: { read: 1, total: 2 } } });
+      const write = { ...request, previewDigest: preview.preview!.digest };
+      const save = await api.saveSelectedMaterial(write);
+      expect(save).toMatchObject({ success: true, kind: 'draft' });
+      const persisted = (await api.getDraft({ id: save.id! })).draft;
+      expect(persisted?.metadata?.material).toMatchObject({ original: table });
+      denied.add(id);
+      expect((await api.saveSelectedMaterial(write)).success).toBe(false);
+      expect((await api.getDraft({ id: save.id! })).success).toBe(false);
+      expect((await api.listDrafts()).drafts).toHaveLength(0);
+      denied.clear();
+      const bad = structuredClone(request);
+      bad.selection.table.cells[0].citations[0].quote = 'Not in the original.';
+      expect((await api.previewSelectedMaterial(bad)).success).toBe(false);
+      expect((await api.listDrafts()).drafts).toHaveLength(1);
+      evidence('field-table', { table, preview, save, persisted });
+    });
+  });
+
   it('wraps wiki.status and reports Gateway failures', async () => {
     const gatewayManager = {
       rpc: vi.fn()

@@ -1,4 +1,29 @@
 {
+  "material": {
+    "fieldTable": "項目表",
+    "heading": "選択した資料",
+    "file": "テキストファイルまたは項目表を1件選択",
+    "capture": "収集済みの項目を使用",
+    "choose": "収集項目を選択",
+    "format": "保存形式",
+    "inbox": "受信箱の候補",
+    "faq": "よくある質問",
+    "checklist": "チェックリスト",
+    "decision-memo": "意思決定メモ",
+    "troubleshooting-recipe": "トラブルシューティング",
+    "destination": "改訂する下書き",
+    "newDraft": "新しい下書き",
+    "preview": "プレビュー",
+    "save": "保存",
+    "coverage": "読取 {{read}} / {{total}}、切り詰め {{truncated}} 件",
+    "saved": "{{id}} を保存 · v{{revision}}",
+    "replayed": "{{id}} を再取得 · v{{revision}}",
+    "fileSize": "2 MiB 以下のファイルを選択してください。",
+    "fileText": "空でない UTF-8 テキストを選択してください。",
+    "grantChanged": "下書きの編集権限が変わりました。選び直してください。",
+    "open": "保存した項目を開く",
+    "original": "元の資料"
+  },
   "mention": {
     "name": "ナレッジアシスタント",
     "token": "@knowledge",
@@ -343,6 +368,8 @@
     "sections": {
       "answer": "回答",
       "sources": "使用したソース",
+      "conflicts": "情報源の矛盾",
+      "rejections": "使用されなかったソース",
       "unknowns": "不明点 / 不足ソース",
       "nextAction": "推奨される次のアクション",
       "retrieval": "検索インスペクター"

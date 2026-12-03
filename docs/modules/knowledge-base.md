@@ -2,6 +2,10 @@
 
 > 面向问题：知识库现在只是 Wiki 搜索，还是完整治理面？Agent 能不能直接改知识？Source Set、Runtime Lessons、SEKB、OKF、Watched Directories 和 Knowledge Bot 分别做什么？
 
+### 选定材料
+
+在知识库的「来源」中，选择一份 UTF-8 文本附件（最大 2 MiB）、一条 Inbox 采集记录，或一个已导出的 `FactTable/v1` JSON 字段表。预览展示正文、来源版本与覆盖范围。点击保存后生成候选或草稿；修订已有草稿需要匹配原版本和有效的编辑委托。回执可打开产物，重试返回原有身份。提升候选时，草稿和审阅提案在同一事务中创建。
+
 ## 1. 产品定位
 
 Verse Claw 的 Knowledge 是本地 Markdown/wiki-first 的受治理项目知识控制面，不是 Obsidian/NotebookLM clone，也不是无条件自动写回的 RAG 平台。
@@ -252,6 +256,8 @@ Host API：
 4. 返回带 owner、canonical subject、revision、读取内容摘要和读取范围的引用，披露拒绝原因、已提供的结构化冲突和截断；
 5. Librarian 请求 `synthesis=true` 后通过 Gateway model-only 路径综合证据；每项回答必须绑定来源 ID 和原文子串，无效引用拒绝并降级为摘录；
 6. 只有存在已准入来源时才创建 Studio draft；草稿只绑定已准入引用，保留读取证据，持久应用仍走已有审阅与 apply。
+
+Librarian 回答界面展示结构化冲突与被拒来源的可见原因。保存回答为 Draft 时，正文和 metadata 会保留冲突、拒绝详情及已准入来源谱系。
 
 所有来源被拒绝或 embedding 失败时，不把原始来源回填成证据。未提供 owner
 新鲜度的来源标为未知；旧 Wiki 响应未显式给出状态时保留 active-vault 兼容行为，

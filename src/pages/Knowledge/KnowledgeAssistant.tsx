@@ -49,6 +49,8 @@ export function KnowledgeAssistantMessage({
   sectionLabels: {
     answer: string;
     sources: string;
+    conflicts: string;
+    rejections: string;
     unknowns: string;
     nextAction: string;
     retrieval: string;
@@ -118,6 +120,22 @@ export function KnowledgeAssistantMessage({
                   ? <blockquote className="whitespace-pre-wrap break-words border-l-2 border-border pl-3">{groundedAnswer.temporaryExcerpt.text}</blockquote>
                   : <AssistantMarkdown text={localTemplate ? localBody! : groundedAnswer.answer} isStreaming={false} />}
               </div>
+              {groundedAnswer.conflictSet?.length ? <section className="space-y-1 text-xs" data-testid="knowledge-answer-conflict">
+                <h3 className="font-medium text-foreground/80">{sectionLabels.conflicts}</h3>
+                <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                  {groundedAnswer.conflictSet.map((conflict, index) => <li key={`${conflict.key}:${index}`}>
+                    {conflict.description}{conflict.stances?.length ? ` ${conflict.stances.join(' / ')}` : ''}
+                  </li>)}
+                </ul>
+              </section> : null}
+              {groundedAnswer.rejections?.length ? <section className="space-y-1 text-xs" data-testid="knowledge-answer-rejection">
+                <h3 className="font-medium text-foreground/80">{sectionLabels.rejections}</h3>
+                <ul className="list-disc space-y-0.5 pl-4 text-muted-foreground">
+                  {groundedAnswer.rejections.map((rejection) => <li key={rejection.refId}>
+                    {rejection.refId}: {rejection.visibleReason}
+                  </li>)}
+                </ul>
+              </section> : null}
               {groundedAnswer.claims?.length ? <div className="flex flex-wrap gap-2 text-tiny text-muted-foreground" data-testid="knowledge-claim-status">
                 {groundedAnswer.claims.map((claim, index) => <span key={index}>
                   {index + 1}. {t(`librarian.claimKind.${claim.kind}`)}

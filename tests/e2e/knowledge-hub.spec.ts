@@ -1,5 +1,5 @@
 import { completeSetup, expect, installIpcMocks, test } from './fixtures/electron';
-import type { ElectronApplication } from '@playwright/test';
+import type { ElectronApplication, Page } from '@playwright/test';
 import type { KnowledgeSourceSetResult } from '../../shared/host-api/contract';
 import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -24,6 +24,12 @@ function stableStringify(value: unknown): string {
 
 function typed(module: string, action: string, payload: unknown = null): string {
   return stableStringify([module, action, payload]);
+}
+
+async function openKnowledgeLibraryDrawer(page: Page): Promise<void> {
+  const toggle = page.getByTestId('knowledge-sidebar-toggle');
+  if (await toggle.getAttribute('aria-expanded') === 'false') await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
 }
 
 const readyProviderAccount = {
@@ -210,6 +216,97 @@ async function installKnowledgeGovernanceRecorder(app: ElectronApplication): Pro
 }
 
 test.describe('Knowledge Hub MVP', () => {
+
+  test('previews one selected attachment and reopens the persisted draft after a lost save reply', async ({ electronApp, page }, testInfo) => {
+    const body = 'Stop the service.\nBack up the configuration.\n';
+    const selectedFile = testInfo.outputPath('materials', 'steps.md');
+    await mkdir(testInfo.outputPath('materials'), { recursive: true });
+    await writeFile(selectedFile, body);
+    await writeFile(testInfo.outputPath('materials', 'unselected.md'), 'Sibling material must stay outside the draft.');
+    await installIpcMocks(electronApp, {
+      gatewayStatus: { state: 'running', port: 18789, gatewayReady: true },
+      hostApi: { ...readyProviderHostApi, [typed('knowledge', 'status')]: { success: true, status: { vaultExists: true, warnings: [] } } },
+    });
+    await electronApp.evaluate(async ({ ipcMain }, root) => {
+      const req = process.mainModule!.require.bind(process.mainModule);
+      const path = req('node:path') as typeof import('node:path');
+      const local = (req('node:module') as typeof import('node:module')).createRequire(path.join(root, 'openclaw_runtime/package.json'));
+      process.env.TSX_TSCONFIG_PATH = path.join(root, 'tsconfig.node.json');
+      local('tsx/cjs');
+      const { createKnowledgeApi } = local('../electron/services/knowledge-api.ts') as typeof import('../../electron/services/knowledge-api');
+      const { createHostInvokeDispatcher } = local('../electron/main/ipc/host-invoke.ts') as typeof import('../../electron/main/ipc/host-invoke');
+      const { getActiveWorkspaceProfile } = local('../electron/services/workspaces-api.ts') as typeof import('../../electron/services/workspaces-api');
+      const workspace = await getActiveWorkspaceProfile();
+      if (!workspace) throw Error('Missing fixture workspace');
+      (req('node:fs') as typeof import('node:fs')).mkdirSync(workspace.rootPath, { recursive: true });
+      const calls: string[] = [];
+      const api = createKnowledgeApi({ gatewayManager: { rpc: async (method: string, params: { key?: string }) => {
+        calls.push(method);
+        if (method === 'sessions.describe') return { session: { key: params.key, sessionId: 'k09-electron', status: 'active' } };
+        throw Error('Unexpected fixture RPC ' + method);
+      } } as never });
+      const dispatch = createHostInvokeDispatcher({ knowledge: api }, { requireSender: true });
+      const trace: unknown[] = [];
+      Object.assign(globalThis, { __k09Read: async () => ({
+        drafts: (await api.listDrafts()).drafts, inbox: (await api.listInboxItems({ status: 'all' })).items,
+        proposals: (await api.listProposals()).proposals, calls, trace,
+      }) });
+      type Request = { module: string; action: string; payload: unknown };
+      const handlers = (ipcMain as unknown as { _invokeHandlers: Map<string, (e: unknown, r: Request) => Promise<unknown>> })._invokeHandlers;
+      const previous = handlers.get('host:invoke')!;
+      let loseFirst = true;
+      ipcMain.removeHandler('host:invoke');
+      ipcMain.handle('host:invoke', async (event, request: Request) => {
+        if (request.module !== 'knowledge' || !['previewSelectedMaterial','saveSelectedMaterial','listDrafts','listInboxItems','listProposals'].includes(request.action)) return previous(event, request);
+        const response = await dispatch(request as never, event as Parameters<typeof dispatch>[1]);
+        if (request.action === 'saveSelectedMaterial' && response.ok) {
+          trace.push(response.data);
+          if (loseFirst && (response.data as { success?: boolean }).success) {
+            loseFirst = false;
+            throw Error('K09 interrupted reply');
+          }
+        }
+        return response;
+      });
+    }, process.cwd());
+    const readDisk = () => electronApp.evaluate(() => (globalThis as unknown as {
+      __k09Read: () => Promise<{ drafts: import('../../shared/host-api/contract').KnowledgeDraft[]; inbox: unknown[]; proposals: unknown[]; calls: string[]; trace: unknown[] }>;
+    }).__k09Read());
+    await page.reload();
+    await completeSetup(page);
+    await page.getByTestId('sidebar-nav-knowledge').click();
+    await page.getByTestId('knowledge-source-tools').click();
+    const initial = await readDisk();
+    await page.getByTestId('material-file').setInputFiles(selectedFile);
+    await page.getByTestId('material-format').selectOption('checklist');
+    await page.getByTestId('material-preview').click();
+    await expect(page.getByTestId('material-body')).toHaveText('- [ ] Stop the service.\n- [ ] Back up the configuration.');
+    const preview = await readDisk();
+    expect(preview.drafts).toEqual(initial.drafts);
+    expect(preview.inbox).toEqual(initial.inbox);
+    expect(preview.proposals).toEqual(initial.proposals);
+    await page.getByTestId('material-save').click();
+    await expect(page.getByTestId('knowledge-material-studio').getByRole('alert')).toBeVisible();
+    const afterWrite = await readDisk();
+    expect(afterWrite.drafts).toHaveLength(initial.drafts.length + 1);
+    const draft = afterWrite.drafts.find(item => item.title === 'steps.md')!;
+    await page.getByTestId('material-save').click();
+    await expect(page.getByTestId('material-receipt')).toContainText(draft.id);
+    const replay = await readDisk();
+    expect(replay.drafts).toEqual(afterWrite.drafts);
+    expect(replay.trace).toEqual([expect.objectContaining({ id: draft.id, replayed: false }), expect.objectContaining({ id: draft.id, replayed: true })]);
+    expect(replay.proposals).toEqual(initial.proposals);
+    await page.getByTestId('material-open').click();
+    await page.getByTestId('material-original').locator('summary').click();
+    await expect(page.getByTestId('material-original').locator('pre')).toHaveText(body);
+    expect(JSON.stringify(draft)).not.toContain('Sibling material');
+    expect(replay.calls).not.toContain('wiki.ingest');
+    const record = JSON.stringify({ driven_by: 'agent', actor: 'playwright-k09', initial, preview, afterWrite, replay }, null, 2);
+    await testInfo.attach('selected-material-owner', { body: record, contentType: 'application/json' });
+    await testInfo.attach('selected-material-original', { body: await page.screenshot(), contentType: 'image/png' });
+  });
+
+
   test('initializes, imports, searches, inspects, and applies an editable draft', async ({ electronApp, page }, testInfo) => {
     const runtimeSuggestionToConfirm = {
       cluster_summary: 'Keep knowledge changes reviewable.',
@@ -1044,7 +1141,7 @@ test.describe('Knowledge Hub MVP', () => {
     expect(knowledgeActions).not.toContain('applyReviewedChange');
   });
 
-  test('opens the same release source set from Library and Chat, checks a claim and submits a pinned correction', async ({ electronApp, page }) => {
+  test('opens the selected release source set in the assistant and submits a pinned correction', async ({ electronApp, page }) => {
     const path = 'notes/release.md';
     const sourceRef = { schema: 'SourceRef/v2', authorityId: 'memory-wiki', namespaceId: 'project', domain: 'wiki',
       subjectId: path, revision: '7', sourceDigest: 'sha256:release', policyEpoch: '1',
@@ -1076,36 +1173,38 @@ test.describe('Knowledge Hub MVP', () => {
     await page.getByTestId('knowledge-hub-vault-open').click();
     await page.getByTestId('knowledge-library-set').click();
     await page.getByTestId(`knowledge-library-set-option-${set.id}`).click();
+    await openKnowledgeLibraryDrawer(page);
     await page.getByTestId('knowledge-library-ask-set').click();
     await expect(page.getByTestId('knowledge-active-source-set')).toContainText(set.title);
     await page.getByTestId('knowledge-librarian-question').fill('How do we roll back?');
     await page.getByTestId('knowledge-librarian-ask').click();
-    await page.getByTestId('knowledge-claim-citation').click();
+    await page.getByTestId('knowledge-librarian-source').click();
     await expect(page.getByTestId('knowledge-markdown-preview')).toContainText(source.excerpt);
     await page.getByTestId('knowledge-citation-revision').locator('summary').click();
     await page.getByTestId('knowledge-citation-revision').getByRole('textbox').fill('Specify the release signature.');
     await page.getByTestId('knowledge-submit-revision').click();
     await expect(page.getByTestId('knowledge-review')).toBeVisible();
-    await go('/');
-    await page.getByTestId('chat-composer-input').fill('Which signature?');
-    await page.getByTestId('chat-knowledge-scope-button').click();
-    await page.getByTestId('chat-source-set-picker').click();
-    await page.getByTestId('chat-source-set-choice').click();
-    await expect(page.getByTestId('knowledge-librarian-question')).toHaveValue('Which signature?');
-    await expect(page.getByTestId('knowledge-librarian-answer-section')).toContainText('Use the signed build.');
+    await page.getByTestId('knowledge-tab-library').click();
+    await page.getByTestId('knowledge-tab-library').click();
+    await expect(page.getByTestId('knowledge-hub-catalog')).toBeVisible();
+    await page.getByTestId(`knowledge-hub-card-${set.id}`).getByTestId('knowledge-hub-card-ask').click();
+    await expect(page.getByTestId('knowledge-active-source-set')).toContainText(set.title);
+    await page.getByTestId('knowledge-librarian-question').fill('Which signature?');
+    await page.getByTestId('knowledge-librarian-ask').click();
+    await expect(page.getByTestId('knowledge-librarian-answer-section').last()).toContainText('Use the signed build.');
     const calls = await electronApp.evaluate(() => (globalThis as unknown as { __verseClawE2eHostCalls: Array<{ module: string; action: string; payload?: unknown }> }).__verseClawE2eHostCalls);
+    expect(calls.find(call => call.action === 'answerFromSourceSet')?.payload).toMatchObject({ sourceSetId: set.id });
     expect(calls.find(call => call.action === 'createDraft')?.payload).toMatchObject({ body: 'Specify the release signature.', sourceRefs: [{ sourceRef }] });
     expect(calls.some(call => call.action === 'applyReviewedChange')).toBe(false);
   });
 
-  test('binds the four reading targets from Library and regular Chat to the chosen material', async ({ electronApp, page }, testInfo) => {
+  test('binds four reading targets in the Library assistant and opens Chat replies as questions', async ({ electronApp, page }, testInfo) => {
     test.setTimeout(120_000);
     const pageCase = corpus.cases.find(item => item.id === 'page-en')!;
     const selectionCase = corpus.cases.find(item => item.id === 'selection-zh')!;
     const current = corpus.sources.find(row => row.id === pageCase.page)!;
     const other = corpus.sources.find(row => row.id === pageCase.search[0])!;
-    const chatPassage = 'Only the selected sentence.';
-    const reply = 'Background. ' + chatPassage + ' More context.';
+    const reply = 'Background. Only the selected sentence. More context.';
     const history = [{ role: 'assistant', id: 'scoped-reply', content: reply, timestamp: Date.now() }];
     await installIpcMocks(electronApp, { gatewayStatus: { state: 'running', port: 18789, gatewayReady: true },
       gatewayRpcByMethod: { 'chat.history': { messages: history, hasMore: false } },
@@ -1221,8 +1320,21 @@ test.describe('Knowledge Hub MVP', () => {
     await expectScope('page');
     await ask(pageCase.query);
     await expect(answer).toContainText('Retry count: 0');
-    await expect(page.getByTestId('knowledge-claim-citation')).toBeVisible();
+    await expect(page.getByTestId('knowledge-librarian-sources-section')).toContainText(current.title);
+    await expect(page.getByTestId('knowledge-librarian-source').first()).toBeVisible();
     await close.click();
+
+    await electronApp.evaluate((_, id) => (globalThis as unknown as { withdrawScopePage: (id: string) => void }).withdrawScopePage(id), current.id);
+    await open.click();
+    await chooseScope('page');
+    await expectScope('page');
+    const answerCountBeforeRevokedRequest = await page.getByTestId('knowledge-librarian-answer-section').count();
+    await ask(pageCase.query);
+    await expect(page.getByTestId('knowledge-librarian-error')).toContainText('Reopen it or choose another reading scope');
+    await expect(page.getByTestId('knowledge-librarian-answer-section')).toHaveCount(answerCountBeforeRevokedRequest);
+    await close.click();
+
+    await openKnowledgeLibraryDrawer(page);
     await page.getByTestId('knowledge-library-ask-set').click();
     await expectScope('source-set');
     await ask(pageCase.query);
@@ -1232,50 +1344,26 @@ test.describe('Knowledge Hub MVP', () => {
     await ask(pageCase.query);
     await expect(answer).toContainText('Retry count: 3');
     await close.click();
+
     await page.evaluate(() => { window.location.hash = '/'; });
-    const message = page.locator('[data-knowledge-message="assistant"]').filter({ hasText: chatPassage }).first();
-    await message.hover();
-    await message.locator('.codex-markdown').getByText(reply, { exact: true }).evaluate((body, selected) => {
-      const node = body.firstChild!;
-      const start = node.textContent!.indexOf(selected);
-      const range = document.createRange();
-      range.setStart(node, start);
-      range.setEnd(node, start + selected.length);
-      window.getSelection()!.removeAllRanges();
-      window.getSelection()!.addRange(range);
-    }, chatPassage);
-    await message.getByTestId('chat-ask-knowledge-about-reply').click();
-    await expectScope('selection');
-    await ask('Quote the selected text');
-    await expect(answer).toHaveText(new RegExp(chatPassage));
-    await page.screenshot({ path: testInfo.outputPath('selected-chat-passage.png') });
+    const replyMessage = page.getByText(reply, { exact: true });
+    await expect(replyMessage).toBeVisible();
+    await replyMessage.hover();
+    await page.getByTestId('chat-ask-knowledge-about-reply').click();
+    await expect(page.getByTestId('knowledge-chat-page')).toBeVisible();
+    const chatQuestion = page.getByTestId('knowledge-librarian-question');
+    await expect(chatQuestion).toBeVisible();
+    expect(await chatQuestion.inputValue()).toContain(reply);
     await page.getByTestId('knowledge-chat-library').click();
-    await page.getByTestId('knowledge-search-input').fill(current.title);
-    await page.getByTestId('knowledge-search-submit').click();
-    await rows.filter({ hasText: current.id }).click();
-    const preview = page.getByTestId('knowledge-markdown-preview');
-    await expect(preview).toContainText('Retry count: 0');
-    await electronApp.evaluate((_, id) => (globalThis as unknown as { withdrawScopePage: (id: string) => void }).withdrawScopePage(id), current.id);
-    await preview.locator('.codex-markdown p, p').first().evaluate(el => {
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const selection = window.getSelection()!;
-      selection.removeAllRanges();
-      selection.addRange(range);
-    });
-    await open.click();
-    await expectScope('selection');
-    await ask(pageCase.query);
-    await expect(page.getByTestId('knowledge-librarian-error')).toContainText('Reopen it or choose another reading scope');
-    await expect(answer).toHaveCount(0);
+
     const receipts = await electronApp.evaluate(() => (globalThis as unknown as { knowledgeScopeReceipts: ScopeReceipt[] }).knowledgeScopeReceipts);
-    expect(receipts.map(r => r.input.target?.kind)).toEqual(['selection', 'page', 'source-set', 'project', 'selection', 'selection']);
+    expect(receipts.map(r => r.input.target?.kind)).toEqual(['selection', 'page', 'page', 'source-set', 'project']);
     expect(receipts[0].input.target).toEqual({ kind: 'selection', text: passage });
-    expect(receipts[4].input.target).toEqual({ kind: 'selection', text: chatPassage });
-    expect(receipts.map(r => [...new Set(r.reads)])).toEqual([[], [current.id], [other.id], [other.id], [], [current.id]]);
-    expect(receipts.map(r => r.methods.includes('wiki.retrieve'))).toEqual([false, false, false, true, false, false]);
-    expect(receipts[5].methods).not.toContain('agent');
-    expect(receipts[5].error).toMatch(/selected document is unavailable/i);
+    // The revoked-page attempt is recorded even though its denied response supplies no answer evidence.
+    expect(receipts.map(r => [...new Set(r.reads)])).toEqual([[], [current.id], [current.id], [other.id], [other.id]]);
+    expect(receipts.map(r => r.methods.includes('wiki.retrieve'))).toEqual([false, false, false, false, true]);
+    expect(receipts[2].methods).not.toContain('agent');
+    expect(receipts[2].error).toMatch(/selected document is unavailable/i);
     const path = testInfo.outputPath('scope-receipts.json');
     await writeFile(path, JSON.stringify({ driven_by: 'agent', actor: 'playwright', gateway: 'FixtureGateway', receipts }, null, 2));
     await testInfo.attach('scope-receipts', { path, contentType: 'application/json' });
@@ -1305,6 +1393,11 @@ test.describe('Knowledge Hub MVP', () => {
     await page.reload();
     await completeSetup(page);
     await page.evaluate(() => { window.location.hash = '/knowledge'; });
+    await page.getByTestId('knowledge-tab-review-queue').click();
+    await page.getByTestId('knowledge-tab-library').click();
+    await page.getByTestId('knowledge-tab-library').click();
+    await page.getByTestId('knowledge-hub-vault-open').click();
+    await openKnowledgeLibraryDrawer(page);
     const updates = page.getByTestId('knowledge-source-updates');
     await updates.locator('summary').click();
     await updates.getByRole('button', { name: /Rollback manual/ }).click();
@@ -1316,7 +1409,7 @@ test.describe('Knowledge Hub MVP', () => {
     await page.getByTestId('knowledge-librarian-ask').click();
     await expect(page.getByTestId('knowledge-answer-conflict')).toContainText('key A / key B');
     await expect(page.getByTestId('knowledge-answer-rejection')).toContainText('previous version has expired');
-    await expect(page.getByTestId('knowledge-claim-citation')).toHaveCount(0);
+    await expect(page.getByTestId('knowledge-librarian-source')).toHaveCount(0);
   });
 
   test('enables wiki knowledge from the chat composer scope picker', async ({ electronApp, page }) => {
