@@ -444,8 +444,8 @@ function buildContextBlockFactory(params: {
         // later calls skip it (same exactly-once rule as the assembler channels).
         const hasProjectionSource = hasContextBlockProjection(params.projectionFlags);
         const store = hasProjectionSource ? getBlockStore() : undefined;
-        // DCS Stage 4: pass the production contextBlockSink so compass/role-memory
-        // knowledge Block writes are real when inputs are supplied (v3 task 3).
+        // Role Memory knowledge Block writes use the production sink when the
+        // current run supplies one.
         const assembler = new Assembler(
           store || params.contextBlockSink
             ? {
