@@ -18,7 +18,6 @@ const MEMORY_PLUGINS = [
 describe('RC-07 memory/context slot convergence', () => {
   it('classifies the non-plugin memory mechanisms into non-owner roles', () => {
     const role = (id: string) => RC07_MEMORY_MECHANISMS.find((m) => m.id === id);
-    expect(role('vtoken-packer')).toMatchObject({ role: 'benchmark-arm', mayWriteMemory: false, flagOffZeroQueryWrite: true });
     expect(role('agent-map')).toMatchObject({ role: 'candidate-producer', mayWriteMemory: false, flagOffZeroQueryWrite: true });
     expect(role('sekb-governance')).toMatchObject({ role: 'review-proposal', mayWriteMemory: false, autoWriteback: false });
     expect(role('working-context')).toMatchObject({ role: 'projection', mayWriteMemory: false });
@@ -28,7 +27,7 @@ describe('RC-07 memory/context slot convergence', () => {
     expect(assertSingleMemorySlotOwner({ memorySlotId: 'memory-core' }).ok).toBe(true);
     expect(assertSingleMemorySlotOwner({ memorySlotId: 'memory-lancedb' }).ok).toBe(true);
     expect(assertSingleMemorySlotOwner({ memorySlotId: null }).ok).toBe(true);
-    for (const id of ['vtoken-packer', 'agent-map', 'sekb-governance', 'working-context']) {
+    for (const id of ['agent-map', 'sekb-governance', 'working-context']) {
       const result = assertSingleMemorySlotOwner({ memorySlotId: id });
       expect(result.ok).toBe(false);
       expect(result.errors[0]).toContain('must select a store owner');

@@ -95,7 +95,7 @@ Skill 配置直接写入运行时配置，受管技能可在详情中卸载。Ag
 
 Verse Claw 是基于嵌入式 OpenClaw Runtime 的 Electron 桌面应用。它把会话、项目工作区、编码工具、知识审核、记忆、多智能体编排、消息渠道、计划任务和运行时诊断集中在同一个本地桌面产品里。
 
-这个仓库不只是 Renderer 外壳，还包含 React UI、Electron Main Host、类型化跨进程契约、vendored OpenClaw Runtime、VerseBrowser、VerseShell 执行基础、已退役但仍保留的 VToken 源码、可执行 Harness 规格，以及构建/证据/发布流水线。
+这个仓库不只是 Renderer 外壳，还包含 React UI、Electron Main Host、类型化跨进程契约、vendored OpenClaw Runtime、VerseBrowser、VerseShell 执行基础、VToken 退役记录、可执行 Harness 规格，以及构建/证据/发布流水线。
 
 > **当前状态：**`0.4.9-alpha.0`，controlled preview。Windows x64 本地工作流是主要验收目标；macOS/Linux 有构建目标，但平台级运行时验证是另一件事。组件毕业或 agent-driven 证据都不代表公开发布、GA、liveReady 或 productApproved。
 
@@ -299,7 +299,7 @@ flowchart LR
 - `electron/`：Main services、IPC 安全、Gateway supervision、preload 与桌面工具。
 - `shared/`：Host API/events、领域类型、四语文案、authority/default manifest。
 - `openclaw_runtime/`：vendored runtime、Gateway、agents、tools、channels、packages、extensions。
-- `packages/` 与 `resources/`：VerseBrowser、VToken、VerseShell、skills、plugins 与原生资源。
+- `packages/` 与 `resources/`：VerseBrowser、VerseShell、skills、plugins 与原生资源。TF-0496 后，VToken 的 Python sidecar 已从产品源码和安装资源中移除。
 - `harness/`、`tests/`、`scripts/`：可执行规则、测试、自动化与证据工具。
 
 进一步阅读：[架构导读](docs/architecture-overview.md)、[仓库布局](docs/dev/repository-layout.md)。

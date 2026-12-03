@@ -67,6 +67,7 @@ export type ContextCandidateLineageReason =
   | "budget-drop"
   | "flag-off"
   | "kill-switch"
+  | "retired"
   | "stale-history"
   | "skip-channel";
 
@@ -215,7 +216,7 @@ export function recordContextCandidateSkip(
     target: ContextCandidateTarget;
     reason: Extract<
       ContextCandidateLineageReason,
-      "empty" | "flag-off" | "kill-switch" | "skip-channel"
+      "empty" | "flag-off" | "kill-switch" | "retired" | "skip-channel"
     >;
   },
 ): ContextCandidateLineage {

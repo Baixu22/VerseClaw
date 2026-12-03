@@ -35,11 +35,8 @@ import {
   MEMORY_PILOT_TOKEN_CHAR_WIDTH,
 } from "./chat-turn-memory-injection.js";
 import {
-  computeVtokenExtraSystemPrompt,
   resolveVtokenAssemblyConfig,
-  type VtokenMarkdownSource,
 } from "./chat-turn-vtoken-injection.js";
-import type { VtokenRpcClient } from "./vtoken-rpc-client.js";
 import { dcsObservability } from "./dcs-observability.js";
 import {
   beginContextCandidateCollection,
@@ -191,23 +188,21 @@ export type ContextOrchestratorInput = {
   taskId?: string;
   requestId?: string;
   workspaceDir?: string;
-  /** Task / user prompt hint for VToken assemble. */
-  taskHint?: string;
   /**
    * #183: the caller's persona-derived role name for role-memory lookup. Omit
    * when the agent has no persona role; the provider resolver then applies its
    * documented "main" fallback (the orchestrator never invents one).
    */
   roleName?: string;
-  markdownSources?: VtokenMarkdownSource[];
+  /** Legacy VToken inputs remain accepted for compatibility and are ignored. */
+  taskHint?: string;
+  markdownSources?: Array<{ sourcePath: string; text: string }>;
   toolSchemas?: Array<Record<string, unknown>>;
   memoryEntries?: Array<Record<string, unknown>>;
-  /** FP-P1-182: paths the system prompt already renders in full. */
   alreadyRenderedSourcePaths?: readonly string[];
-  /** FP-P1-182: tool names the system prompt already renders in `## Tooling`. */
   alreadyRenderedToolNames?: readonly string[];
-  /** Lazy VToken memory projection; invoked only after flag and kill-switch gates pass. */
   memoryEntriesFactory?: () => Promise<Array<Record<string, unknown>>>;
+  vtokenClient?: unknown;
   /**
    * Lazy memory provider factory. Only invoked when the memory stage is
    * requested and the inject pilot flag is enabled.
@@ -217,11 +212,9 @@ export type ContextOrchestratorInput = {
   memoryProviderIds?: readonly string[];
   /** Optional SEKB catalog arm, collected by the same deferred memory projection. */
   experienceCatalog?: ExperienceCatalogSelectionRequest & { authorityObjectId?: string };
-  /** Optional VT RPC client (tests / shared worker). */
-  vtokenClient?: VtokenRpcClient;
   /**
-   * P5 additive model capability declaration. Absent declarations leave the
-   * existing memory/vtoken flag decisions byte-for-byte unchanged.
+   * P5 additive model capability declaration. Its absence leaves the memory
+   * pilot behavior unchanged. VToken remains retired regardless of this value.
    */
   nativeContextCapabilities?: NativeContextCapabilities;
   /**
@@ -307,7 +300,7 @@ function resolveMemoryLineageSourceId(providerIds: readonly string[] | undefined
   return ids.length > 0 ? `memory-inject-pilot:${ids.join("+")}` : "memory-inject-pilot";
 }
 
-const DEFAULT_STAGES: ContextOrchestratorStage[] = ["memory", "vtoken"];
+const DEFAULT_STAGES: ContextOrchestratorStage[] = ["memory"];
 
 let lastLineage: ContextOrchestratorLineage | null = null;
 const lineageByTurn = new Map<string, ContextOrchestratorLineage>();
@@ -436,7 +429,7 @@ export function recordContextOrchestratorSourceDecision(
     sourceId: string;
     channel: TurnInjectionChannel;
     target: ContextCandidateTarget;
-    reason: "empty" | "flag-off" | "kill-switch" | "skip-channel";
+    reason: "empty" | "flag-off" | "kill-switch" | "retired" | "skip-channel";
   },
 ): ContextCandidateLineage {
   return recordContextCandidateSkip(turnId, input);
@@ -1172,95 +1165,23 @@ export async function computeContextExtraSystemPrompt(
 
     if (stagesRequested.includes("vtoken")) {
       const vtokenConfig = resolveVtokenAssemblyConfig(cfg);
-      const enabled = !nativeContext.vtokenDisabled && vtokenConfig.enabled;
       lineage.budget.vtokenBudgetTokens = vtokenConfig.budgetTokens;
-      const before = result?.length ?? 0;
-      if (!enabled) {
-        if (deferProjection) {
-          recordContextOrchestratorSourceDecision(input.turnId!, {
-            sourceId: "vtoken-assembly",
-            channel: "vtoken",
-            target: "system_prompt",
-            reason: "flag-off",
-          });
-        }
-        lineage.sources.push({
-          id: "vtoken-assembly",
-          stage: "vtoken",
-          enabled: false,
-          applied: false,
-          chars: 0,
-          reason: "flag-off",
+      if (deferProjection) {
+        recordContextOrchestratorSourceDecision(input.turnId!, {
+          sourceId: "vtoken-assembly",
+          channel: "vtoken",
+          target: "system_prompt",
+          reason: "retired",
         });
-      } else {
-        const memoryEntries =
-          input.memoryEntries ??
-          (input.memoryEntriesFactory ? await input.memoryEntriesFactory() : undefined);
-        const computed = await computeVtokenExtraSystemPrompt(
-          deferProjection ? undefined : result,
-          cfg,
-          {
-            sessionKey: input.sessionKey,
-            taskHint: input.taskHint ?? "",
-            allowanceTokens: vtokenConfig.budgetTokens,
-            workspaceDir: input.workspaceDir,
-            markdownSources: input.markdownSources,
-            toolSchemas: input.toolSchemas,
-            memoryEntries,
-            alreadyRenderedSourcePaths: input.alreadyRenderedSourcePaths,
-            alreadyRenderedToolNames: input.alreadyRenderedToolNames,
-          },
-          log,
-          input.vtokenClient,
-        );
-        if (deferProjection) {
-          const text = computed?.trim();
-          if (text) {
-            collectContextOrchestratorCandidate(input.turnId!, {
-              authorityObjectId: "vtoken-assembly",
-              authorityVersion: String(lineage.budget.vtokenBudgetTokens ?? "default"),
-              sourceId: "vtoken-assembly",
-              channel: "vtoken",
-              target: "system_prompt",
-              text,
-            });
-          } else {
-            recordContextOrchestratorSourceDecision(input.turnId!, {
-              sourceId: "vtoken-assembly",
-              channel: "vtoken",
-              target: "system_prompt",
-              reason: "empty",
-            });
-          }
-          const chars = text?.length ?? 0;
-          lineage.sources.push({
-            id: "vtoken-assembly",
-            stage: "vtoken",
-            enabled: true,
-            applied: false,
-            chars,
-            tokens: lineage.budget.vtokenBudgetTokens,
-            reason: chars > 0 ? "candidate-collected" : "empty-or-skipped",
-          });
-          result = extraSystemPrompt;
-        } else {
-          result = computed;
-          // FP-P0-05: same shared-budget charge for the VToken segment. VToken's own
-          // `budgetTokens` governs internal packing; this governs prompt growth.
-          const charged = chargeAppendedSegment(turnLedger, "vtoken", result, before);
-          result = charged.text;
-          const chars = charged.charsApplied;
-          lineage.sources.push({
-            id: "vtoken-assembly",
-            stage: "vtoken",
-            enabled: true,
-            applied: chars > 0,
-            chars,
-            tokens: lineage.budget.vtokenBudgetTokens,
-            reason: charged.reason ?? (chars > 0 ? "applied" : "empty-or-skipped"),
-          });
-        }
       }
+      lineage.sources.push({
+        id: "vtoken-assembly",
+        stage: "vtoken",
+        enabled: false,
+        applied: false,
+        chars: 0,
+        reason: "retired",
+      });
     }
 
     lineage.totalCharsAdded = Math.max(0, (result?.length ?? 0) - baseLen);

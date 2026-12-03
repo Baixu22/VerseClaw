@@ -11,6 +11,10 @@ requiredRules:
   - contract-first-boundary
 ---
 
+## Current status, 2026-12-03
+
+TF-0496 retired VToken after its measured token reduction missed the 10% materiality bar. The package, worker client, production input preparation, and installer payload have been removed. Legacy configuration still parses, but its values cannot enable runtime assembly; the host API methods remain as disabled compatibility responses. Status calls and enable requests identify the retired capability in their response. The goal and implementation details below document the historical feature.
+
 # Verse Token → ClawX Working Context assembly
 
 ## Goal
@@ -49,9 +53,13 @@ Use `packages/vtoken` as the Working Context assembly layer under existing ClawX
 > claimed a product default of ON. The default is OFF, as locked by
 > `docs/dev/default-config-matrix.md`, `vtoken-foundation-boundary`, and runtime tests.
 
-## Required tests
+## Historical test commands
 
-- pnpm vtoken:test
-- pnpm exec vitest run tests/unit/vtoken-bridge.test.ts tests/unit/vtoken-bridge-panel.test.tsx --reporter=dot
-- openclaw_runtime unit: chat-turn-vtoken-injection.test.ts
-- pnpm contract:check
+The original Python package, VToken settings panel, and `vtoken:*` scripts were removed with the feature. These commands describe the retired implementation and are not current validation steps.
+
+## Retirement regression tests
+
+- `tests/unit/vtoken-bridge.test.ts` — legacy host API reports retired/disabled state and never starts a worker.
+- `tests/unit/vtoken-tf0496-decision.test.ts` — legacy runtime configuration parses and cannot re-enable assembly; frozen A/B records remain consistent.
+- `tests/unit/vtoken-default-off-documentation.test.ts` — package, workspace, and installer references match the retired boundary.
+- `openclaw_runtime/src/context-engine/chat-turn-vtoken-injection.test.ts` — runtime assembly remains disabled.

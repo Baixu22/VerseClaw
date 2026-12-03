@@ -1152,23 +1152,6 @@ export async function prepareGatewayLaunchContext(port: number): Promise<Gateway
   const baseEnvPatched = runtimeMode === 'source' && existsSync(fsPath(sourceRuntimeBinPath))
     ? prependPathEntry(baseEnvWithBin, sourceRuntimeBinPath).env
     : baseEnvWithBin;
-  // Verse Token Working Context assembly (gateway production path).
-  // Package root points the gateway stdio worker at packages/vtoken (or packaged resources).
-  const vtokenPackageRoot = (() => {
-    try {
-      // Prefer monorepo packages/vtoken in dev; packaged resources/vtoken in production.
-      if (app?.isPackaged) {
-        const packaged = join(process.resourcesPath, 'vtoken');
-        if (existsSync(join(packaged, 'src', 'vtoken'))) return packaged;
-      }
-      const dev = join(process.cwd(), 'packages', 'vtoken');
-      if (existsSync(join(dev, 'src', 'vtoken'))) return dev;
-    } catch {
-      // ignore
-    }
-    return process.env.VERSE_VTOKEN_PACKAGE_ROOT?.trim() || '';
-  })();
-
   const forkEnvBase: Record<string, string | undefined> = {
     ...stripSystemdSupervisorEnv(baseEnvPatched),
     ...(sourceRuntimeIsolation?.env ?? {}),
@@ -1182,15 +1165,6 @@ export async function prepareGatewayLaunchContext(port: number): Promise<Gateway
     CLAWDBOT_SKIP_CHANNELS: skipChannels ? '1' : '',
     OPENCLAW_NO_RESPAWN: '1',
     ...(verseShellRuntime ? buildVerseShellRuntimeEnv(verseShellRuntime) : {}),
-    // FP-P0-01: VERSE_VTOKEN_ASSEMBLY_ENABLED is intentionally NOT set here.
-    // Product default is OFF (opt-in) per docs/dev/default-config-matrix.md; the
-    // runtime resolver reads unset as OFF, explicit truthy as canary opt-in and
-    // explicit 0/false/off as a kill that outranks config opt-in.  Whatever the
-    // operator exported in the shell is inherited verbatim through the
-    // `baseEnvPatched` spread above, so both opt-in and kill still work.
-    ...(vtokenPackageRoot
-      ? { VERSE_VTOKEN_PACKAGE_ROOT: vtokenPackageRoot }
-      : {}),
     ...(process.resourcesPath
       ? { VERSE_RESOURCES_PATH: process.resourcesPath }
       : {}),

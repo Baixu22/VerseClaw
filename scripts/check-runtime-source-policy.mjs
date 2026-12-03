@@ -41,7 +41,9 @@ export async function collectRuntimeSourcePolicyErrors() {
   if (gitignore.includes('!openclaw_runtime/extensions/codegraph/dist/')) failures.push('.gitignore must not retain removed CodeGraph tracked-output exception');
   if (!upstream.includes('CodeGraph') || !upstream.includes('2026-10-17')) failures.push('UPSTREAM.md must record the CodeGraph retirement date');
   if (!layoutDoc.includes('send-button-states-design.md')) failures.push('repository layout doc must record the moved root design file');
-  if (!layoutDoc.includes('packages/vtoken')) failures.push('repository layout doc must classify packages/vtoken');
+  if (!layoutDoc.includes('packages/vtoken') || !/vtoken[^\n]*retired/i.test(layoutDoc)) {
+    failures.push('repository layout doc must identify packages/vtoken as retired');
+  }
   return failures;
 }
 

@@ -1,5 +1,5 @@
-# packages/vtoken is intentionally a Python/uv sidecar, not a pnpm workspace package.
-# See packages/vtoken/README.md and docs/dev/repository-layout.md.
+# VToken's former Python/uv sidecar was retired and removed after TF-0496.
+# See docs/dev/vtoken-retirement-decision.md for the decision and compatibility boundary.
 packages:
   - '.'
   - 'harness'

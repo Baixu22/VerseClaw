@@ -41,7 +41,7 @@ This page describes the source tree inspected on **2026-10-20**. It groups paths
 | `electron/utils/` | Path, environment, config, logging, auth, process, Gateway, workspace and persistence utilities |
 | `shared/host-api/`, `shared/types/` | The Host API contract, deadlines, cross-process types and shared schemas |
 | `shared/i18n/` | `en`, `zh`, `ja` and `ru` locale resources and shared translation plumbing |
-| `shared/` domain modules | `agent-browser`, `agent-dev`, `channels`, `chat`, `dcs`, `host-events`, `knowledge`, `mcp`, `privacy`, `release-policy`, `remote-forge`, `resources`, `sandbox`, `security`, `verseshell` and `vtoken` contracts and helpers |
+| `shared/` domain modules | `agent-browser`, `agent-dev`, `channels`, `chat`, `dcs`, `host-events`, `knowledge`, `mcp`, `privacy`, `release-policy`, `remote-forge`, `resources`, `sandbox`, `security`, `verseshell` helpers and the `vtoken` compatibility contract |
 | Shared top-level modules | Product semantics, capability claims, reliability boundaries, instruction precedence, handoff depth and workspace-preview policy |
 | `openclaw_runtime/src/` | Agent execution, model/provider routing, tools, sessions, transcripts, context, memory, channels, scheduling, Gateway internals, media and runtime services |
 | `openclaw_runtime/extensions/` | Provider, channel, tool, browser, memory, media, QA and plugin implementations; presence does not mean an extension is enabled |
@@ -79,7 +79,6 @@ Compatibility routes redirect older entry points into their current owners: `/mo
 | Path | Current role |
 | --- | --- |
 | `packages/versebrowser/` | Private `@verse-claw/versebrowser` workspace module; builds before root dev/build and is consumed through public exports |
-| `packages/vtoken/` | Python/uv token sidecar, deliberately outside the pnpm workspace and copied by the packaging configuration |
 | `resources/verseshell-mcp/` | Separate pnpm workspace package implementing the external MCP compatibility adapter for the pinned VerseShell runtime |
 | `resources/skills/`, `resources/skill-packs/` | Preinstalled skills and skill-pack inputs bundled into the desktop product |
 | `resources/openclaw-plugins/` | ClawX-specific OpenClaw plugin sources bundled with the runtime |
@@ -88,7 +87,7 @@ Compatibility routes redirect older entry points into their current owners: `/mo
 | `resources/cli/` | POSIX and Windows OpenClaw CLI launchers and path-update helper |
 | `resources/readme/`, `resources/brand-exploration/` | README screenshots, provenance, architecture media and visual identity exploration |
 
-The root pnpm workspace contains the repository root, `harness/`, `packages/versebrowser/` and `resources/verseshell-mcp/`. `openclaw_runtime/` is a real Git tree with its own dependency workspace, not a Git submodule and not the npm `openclaw` package. `packages/vtoken/` is intentionally not a pnpm member.
+The root pnpm workspace contains the repository root, `harness/`, `packages/versebrowser/` and `resources/verseshell-mcp/`. `openclaw_runtime/` is a real Git tree with its own dependency workspace, not a Git submodule and not the npm `openclaw` package. VToken source is retained in Git history, not in the current package tree.
 
 ## Request and ownership boundaries
 
@@ -99,7 +98,7 @@ The ordinary desktop request path is **React renderer → typed host facade → 
 - `electron/main/ipc/host-invoke.ts` authorizes and dispatches requests; `electron/gateway/manager.ts` owns Gateway lifecycle and RPC.
 - `openclaw_runtime/` is built and installed independently from the root desktop workspace.
 - VerseBrowser's contract surface is larger than the capabilities implemented by a particular driver. Check the live capability snapshot and [integration limits](../../packages/README.md#versebrowser-integration-and-invocation) rather than counting methods.
-- Optional memory, DCS, VToken, browser and plugin surfaces are policy- and enablement-dependent. Source presence is not a promise that they are active by default.
+- Optional memory, DCS, browser and plugin surfaces are policy- and enablement-dependent. VToken is retired. Its legacy config and host API shapes remain disabled for compatibility.
 
 ## Local-only working state
 
@@ -140,9 +139,9 @@ Some shipped assets are build inputs generated from a pinned dependency rather t
 
 Third-party bytes that the running app must serve belong here rather than in a tracked `public/` subdirectory: the generated copy stays byte-identical to the dependency (`node scripts/sync-lobe-icons.mjs --check` fails closed on drift), while the repository records provenance instead of a second copy of the files.
 
-## Python sidecars
+## Retired Python sidecar
 
-`packages/vtoken` is a Python/uv sidecar, not a pnpm dependency. See [`packages/vtoken/README.md`](../../packages/vtoken/README.md). Its location is intentional: it is packaged with the component that launches it, while `pnpm-workspace.yaml` only enumerates JavaScript workspace packages.
+The former `packages/vtoken/` Python/uv sidecar source directory was retired and removed after TF-0496. The retirement decision and paired-run evidence are in [`vtoken-retirement-decision.md`](vtoken-retirement-decision.md). Git history retains the removed implementation.
 
 ## Vendored runtime
 

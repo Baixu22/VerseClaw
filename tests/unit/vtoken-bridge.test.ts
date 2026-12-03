@@ -1,99 +1,69 @@
-// @vitest-environment node
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  disposeVtokenBridge,
+  isVtokenBridgeEnabled,
+  resetVtokenBridgeForTests,
+  readVtokenBridgeEnabledFromEnv,
+  VTOKEN_BRIDGE_RETIRED,
+  vtokenAssemble,
+  vtokenEnsureStarted,
+  vtokenGetStatus,
+  vtokenPing,
+  vtokenSetEnabled,
+} from "../../electron/services/vtoken-bridge";
 
-const electronMock = {
-  app: {
-    isPackaged: false,
-    getPath: vi.fn().mockReturnValue('/tmp/vtoken-test'),
-    getAppPath: vi.fn().mockReturnValue(process.cwd()),
-  },
-};
+describe("retired VToken host API compatibility", () => {
+  const previousBridge = process.env.VERSE_VTOKEN_BRIDGE_ENABLED;
 
-vi.mock('electron', () => electronMock);
-
-vi.mock('../../electron/utils/logger', () => ({
-  logger: {
-    info: vi.fn(),
-    warn: vi.fn(),
-    error: vi.fn(),
-    debug: vi.fn(),
-  },
-}));
-
-vi.mock('../../electron/utils/uv-setup', () => ({
-  checkUvInstalled: vi.fn().mockResolvedValue(true),
-  isPythonReady: vi.fn().mockResolvedValue(true),
-  setupManagedPython: vi.fn().mockResolvedValue(undefined),
-}));
-
-describe('vtoken-bridge', () => {
-  const prevEnv = process.env.VERSE_VTOKEN_BRIDGE_ENABLED;
-  const prevAssembly = process.env.VERSE_VTOKEN_ASSEMBLY_ENABLED;
-
-  beforeEach(() => {
-    vi.resetModules();
-    delete process.env.VERSE_VTOKEN_BRIDGE_ENABLED;
-    delete process.env.VERSE_VTOKEN_ASSEMBLY_ENABLED;
+  afterEach(() => {
+    if (previousBridge === undefined) delete process.env.VERSE_VTOKEN_BRIDGE_ENABLED;
+    else process.env.VERSE_VTOKEN_BRIDGE_ENABLED = previousBridge;
   });
 
-  afterEach(async () => {
-    const mod = await import('../../electron/services/vtoken-bridge');
-    mod.resetVtokenBridgeForTests();
-    if (prevEnv === undefined) delete process.env.VERSE_VTOKEN_BRIDGE_ENABLED;
-    else process.env.VERSE_VTOKEN_BRIDGE_ENABLED = prevEnv;
-    if (prevAssembly === undefined) delete process.env.VERSE_VTOKEN_ASSEMBLY_ENABLED;
-    else process.env.VERSE_VTOKEN_ASSEMBLY_ENABLED = prevAssembly;
+  it("cannot be enabled from config, environment, or the legacy API", () => {
+    process.env.VERSE_VTOKEN_BRIDGE_ENABLED = "1";
+    expect(VTOKEN_BRIDGE_RETIRED).toBe(true);
+    expect(readVtokenBridgeEnabledFromEnv()).toBe(false);
+    expect(isVtokenBridgeEnabled()).toBe(false);
+    expect(vtokenSetEnabled({ enabled: true })).toEqual({
+      success: true,
+      enabled: false,
+      disabled: true,
+      error: "VToken is retired (TF-0496)",
+    });
   });
 
-  it('defaults to disabled (opt-in) and does not claim running worker', async () => {
-    const mod = await import('../../electron/services/vtoken-bridge');
-    expect(mod.isVtokenBridgeEnabled()).toBe(false);
-    const status = await mod.vtokenGetStatus();
-    expect(status.enabled).toBe(false);
-    expect(status.running).toBe(false);
-    expect(status.success).toBe(true);
+  it("returns retired status and disabled responses without starting a worker", async () => {
+    expect(await vtokenGetStatus()).toMatchObject({
+      success: true,
+      disabled: true,
+      enabled: false,
+      running: false,
+      workerPid: null,
+      opened: false,
+      error: "VToken is retired (TF-0496)",
+    });
+    expect(await vtokenEnsureStarted()).toMatchObject({
+      success: false,
+      disabled: true,
+      enabled: false,
+      running: false,
+      error: "VToken is retired (TF-0496)",
+    });
+    expect(await vtokenPing()).toMatchObject({
+      success: false,
+      disabled: true,
+      error: "VToken is retired (TF-0496)",
+    });
+    expect(await vtokenAssemble({ taskHint: "x", budgetTokens: 100 })).toMatchObject({
+      success: false,
+      disabled: true,
+      error: "VToken is retired (TF-0496)",
+    });
   });
 
-  it('ignores env canary VERSE_VTOKEN_BRIDGE_ENABLED=1 because the bridge is retired', async () => {
-    process.env.VERSE_VTOKEN_BRIDGE_ENABLED = '1';
-    const mod = await import('../../electron/services/vtoken-bridge');
-    expect(mod.VTOKEN_BRIDGE_RETIRED).toBe(true);
-    expect(mod.readVtokenBridgeEnabledFromEnv()).toBe(false);
-    expect(mod.isVtokenBridgeEnabled()).toBe(false);
-  });
-
-  it('reads kill-switch from env', async () => {
-    process.env.VERSE_VTOKEN_BRIDGE_ENABLED = '0';
-    const mod = await import('../../electron/services/vtoken-bridge');
-    expect(mod.readVtokenBridgeEnabledFromEnv()).toBe(false);
-    expect(mod.isVtokenBridgeEnabled()).toBe(false);
-  });
-
-  it('returns disabled payload without spawning when flag is off', async () => {
-    process.env.VERSE_VTOKEN_BRIDGE_ENABLED = '0';
-    const mod = await import('../../electron/services/vtoken-bridge');
-    const ping = await mod.vtokenPing();
-    expect(ping.success).toBe(false);
-    expect(ping.disabled).toBe(true);
-    const assemble = await mod.vtokenAssemble({ taskHint: 'x', budgetTokens: 100 });
-    expect(assemble.success).toBe(false);
-    expect(assemble.disabled).toBe(true);
-  });
-
-  it('refuses to enable because the bridge is retired', async () => {
-    const mod = await import('../../electron/services/vtoken-bridge');
-    expect(mod.vtokenSetEnabled({ enabled: true })).toEqual({ success: true, enabled: false });
-    expect(mod.isVtokenBridgeEnabled()).toBe(false);
-    expect(mod.vtokenSetEnabled({ enabled: false })).toEqual({ success: true, enabled: false });
-    expect(mod.isVtokenBridgeEnabled()).toBe(false);
-  });
-
-  it('resolves package root in dev layout', async () => {
-    const mod = await import('../../electron/services/vtoken-bridge');
-    const root = mod.resolveVtokenPackageRoot();
-    expect(root).toBeTruthy();
-    expect(root?.replace(/\\/g, '/')).toMatch(/packages\/vtoken$/);
-    const py = mod.resolveVtokenPythonPath();
-    expect(py?.replace(/\\/g, '/')).toMatch(/packages\/vtoken\/src$/);
+  it("keeps shutdown hooks harmless", () => {
+    expect(() => disposeVtokenBridge()).not.toThrow();
+    expect(() => resetVtokenBridgeForTests()).not.toThrow();
   });
 });

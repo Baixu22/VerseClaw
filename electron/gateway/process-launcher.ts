@@ -184,14 +184,8 @@ export function buildGatewayRuntimeEnv(
   if (!runtimeEnv.OPENCLAW_FALLBACK_SKIP_TTL_MS?.trim()) {
     runtimeEnv.OPENCLAW_FALLBACK_SKIP_TTL_MS = '60000';
   }
-  // FP-P0-01: Verse Token assembly is an opt-in product default (OFF).  The
-  // launcher must NOT synthesize a value here: the runtime resolver
-  // (`vtoken-rpc-client.ts` `isVtokenAssemblyEnvEnabled` /
-  // `isVtokenAssemblyEnvForcedOn`) treats unset as OFF, explicit truthy as
-  // canary opt-in, and explicit `0`/`false`/`off` as a kill that outranks every
-  // enable source.  Writing a default would erase the unset state and make
-  // `docs/dev/default-config-matrix.md` ("false (opt-in)") false.  Any
-  // inherited user-shell value passes through the `forkEnv` spread untouched.
+  // Retired VToken environment keys pass through with inherited variables for
+  // compatibility. The runtime accepts the old config shape but ignores it.
 
   return runtimeEnv;
 }

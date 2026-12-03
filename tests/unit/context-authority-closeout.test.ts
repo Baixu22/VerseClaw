@@ -65,10 +65,10 @@ describe('TF-0493 context authority closeout', () => {
     expect(violations).toEqual([]);
     expect(() => read('src/components/settings/VtokenBridgePanel.tsx')).toThrow();
     expect(disposition('component.vtoken-bridge')).toMatchObject({
-      disposition: 'internal',
-      visibility: 'internal',
+      disposition: 'retired',
+      visibility: 'retired',
       userEntry: null,
-      currentConsumers: ['internal diagnostics', 'vtoken package tests'],
+      currentConsumers: ['legacy host API compatibility'],
     });
   });
 
@@ -81,11 +81,10 @@ describe('TF-0493 context authority closeout', () => {
     expect(attempt).toContain('computeContextExtraSystemPrompt');
     expect(attempt).toContain('endContextOrchestratorTurn');
     expect(compact).toContain('endTurnInjectionBudget');
-    expect(read('openclaw_runtime/src/context-engine/chat-turn-vtoken-injection.ts')).toContain('client.pack({');
-    const vtokenClient = read('openclaw_runtime/src/context-engine/vtoken-rpc-client.ts');
-    expect(vtokenClient).toContain('"vt.pack"');
-    expect(vtokenClient).not.toContain('"vt.open"');
-    expect(read('openclaw_runtime/src/context-engine/chat-turn-vtoken-injection.ts')).not.toContain('vt.open');
+    expect(read('openclaw_runtime/src/context-engine/chat-turn-vtoken-injection.ts')).toContain(
+      'export const VTOKEN_RETIRED = true',
+    );
+    expect(read('electron/services/vtoken-bridge.ts')).not.toContain('spawn(');
   });
 
   it('retains per-model-call receipts across tool loop, retry, fallback, compact, fork and handoff', () => {

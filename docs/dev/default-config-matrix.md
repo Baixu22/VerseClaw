@@ -16,7 +16,7 @@ This matrix is the single source of truth for **product defaults**. A component 
 | Surface | Config / env key | Product default | How to enable (canary) | Instant kill / stop |
 |---|---|---|---|---|
 | **DCS Fact view tools** | OPENCLAW_DCS_CONTEXT_VIEW_TOOLS | **auto** (healthy prerequisites; env override off) | automatic discovery when workspace, FactService and permission are healthy | env=0 disables; missing dependency or permission denies execution |
-| **VToken assembly** | runtime.vtoken.assembly.enabled / VERSE_VTOKEN_ASSEMBLY_ENABLED | **retired** (always off) | none; VTOKEN_RETIRED keeps the production request inert | always off; rollback requires a new frozen A/B and materiality pass |
+| **VToken assembly** | runtime.vtoken.assembly.enabled / VERSE_VTOKEN_ASSEMBLY_ENABLED | **retired** (always off) | legacy config is parsed, with no production packer or injection path | always off; reconsideration requires a new predeclared real-provider comparison |
 | **VToken bridge** | VERSE_VTOKEN_BRIDGE_ENABLED / hostApi.vtoken.setEnabled | **retired** (always off) | none; no renderer toggle and no host enable path | always off; sidecar never starts |
 | **Workspace Context** | Settings > General single user profile over runtime.contextBlock.working-memory.enabled + runtime.contextBlock.tool-registry.enabled | **true** | baseline-on; one Settings toggle | toggle off or context enhancement kill switch |
 | **working-memory** | runtime.contextBlock.working_memory.enabled | **true** | internal component of Workspace Context | Workspace Context off or kill switch |
@@ -32,7 +32,7 @@ This matrix is the single source of truth for **product defaults**. A component 
 
 ## Semantics
 
-1. VToken is retired. The assembly and bridge names remain recognised for compatibility but cannot enable production packing or start the sidecar; rollback needs a new frozen protocol that clears the materiality bar.
+1. VToken is retired. Legacy assembly and bridge names remain recognised for compatibility but cannot enable production packing or start the sidecar; reconsideration requires a new predeclared real-provider comparison that clears the materiality bar.
 2. DCS Fact view tools are automatic when their workspace, FactService and permission prerequisites are healthy. The env key is a rollback/override, not a normal user enablement step.
 3. Workspace Context is one user concept over two internal context blocks. Users select it once in Settings > General; the Developer DCS panel is diagnostics, not the normal control surface. Turning it off or engaging the context-enhancement kill switch restores the pre-enhancement prompt baseline.
 4. Workspace Context is not long-term knowledge or approved memory. It carries the recent-action working window and a compact tool/resource registry within the shared turn budget; it must not become a second memory or knowledge authority.

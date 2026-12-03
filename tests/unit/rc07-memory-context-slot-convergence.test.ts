@@ -63,7 +63,7 @@ describe('RC-07 memory/context slot convergence (root acceptance)', () => {
   });
 
   it('fail-closed: the activation planner rejects a non-owner memory slot and a second context engine', () => {
-    for (const nonOwner of ['vtoken-packer', 'agent-map', 'sekb-governance', 'working-context']) {
+    for (const nonOwner of ['agent-map', 'sekb-governance', 'working-context']) {
       expect(() => plan({ slots: { memory: nonOwner } })).toThrow(/slot convergence rejected/);
     }
     expect(() => plan({ slots: { contextEngine: 'legacy-context-engine' } })).toThrow(/slot convergence rejected/);

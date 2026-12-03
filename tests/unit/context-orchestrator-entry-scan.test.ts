@@ -44,10 +44,11 @@ describe("TF-0002 context orchestrator production entry scan", () => {
     expect(src).not.toMatch(/chat-turn-vtoken-injection/);
   });
 
-  it("orchestrator is the only production composer of both stages", () => {
+  it("orchestrator is the only production composer and keeps VToken retired", () => {
     const src = read("openclaw_runtime/src/context-engine/context-orchestrator.ts");
     expect(src).toMatch(/computeMemoryExtraSystemPrompt/);
-    expect(src).toMatch(/computeVtokenExtraSystemPrompt/);
+    expect(src).toMatch(/resolveVtokenAssemblyConfig/);
+    expect(src).not.toMatch(/computeVtokenExtraSystemPrompt/);
     expect(src).toMatch(/export async function computeContextExtraSystemPrompt/);
   });
 

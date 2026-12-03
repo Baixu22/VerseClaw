@@ -2149,23 +2149,23 @@ export const FIELD_HELP: Record<string, string> = {
   "runtime.verseShellFoundation.readOnlyShadow":
     "Enable only the reviewed read-only shadow allowlist (default: false). Never grants write or exec effects.",
   "runtime.vtoken":
-    "Verse Token Working Context assembly. Packs workspace md/tools/memory sources into a budgeted ## Working Context block on agent turns (default OFF, opt-in). Does not replace md storage.",
+    "Retired VToken settings. Kept so older configuration files remain readable. Values are ignored.",
   "runtime.vtoken.assembly":
-    "Working Context assembly controls for Verse Token (default disabled; opt-in canary).",
+    "Legacy VToken fields retained for configuration compatibility. Values are ignored.",
   "runtime.vtoken.assembly.enabled":
-    "Explicit true enables VT Working Context injection (default: false). Canary env: VERSE_VTOKEN_ASSEMBLY_ENABLED=1. Kill-switch: VERSE_VTOKEN_ASSEMBLY_ENABLED=0 or runtime.contextEnhancement.killSwitch.",
+    "Legacy field. VToken was retired and cannot be enabled.",
   "runtime.contextEnhancement.killSwitch":
     "Instant fail-closed cut for memory/context enhancement paths (VToken, chat-turn memory inject, DCS context-block flags). Env: VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH=1. Default false.",
-  "runtime.vtoken.assembly.budgetTokens": "Token budget for VT assemble (default: 600).",
+  "runtime.vtoken.assembly.budgetTokens": "Legacy VToken field. Ignored.",
   "runtime.vtoken.assembly.renderMode":
-    "VT render density: compact | dense | verbose (default: compact).",
+    "Legacy VToken field. Ignored.",
   "runtime.vtoken.assembly.sessions":
-    "Session scope for VT assembly: all | main-only (default: all).",
-  "runtime.vtoken.assembly.timeoutMs": "VT RPC timeout in ms (default: 12000).",
+    "Legacy VToken field. Ignored.",
+  "runtime.vtoken.assembly.timeoutMs": "Legacy VToken field. Ignored.",
   "runtime.vtoken.assembly.maxSourceFiles":
-    "Max workspace bootstrap md files ingested per turn (default: 12).",
+    "Legacy VToken field. Ignored.",
   "runtime.vtoken.assembly.maxSourceChars":
-    "Max characters per source file when ingesting (default: 24000).",
+    "Legacy VToken field. Ignored.",
 
   "runtime.agentMap":
     "Default-off AgentMap readiness flags for explicit readonly shadow provider validation and prompt assembly experiments. These flags do not register AgentMap by default, change provider ordering, alter prompts, replace read/grep/find/ls, or grant runtime authority.",

@@ -10,8 +10,8 @@
 |---|---:|
 | default | 13 |
 | advanced | 12 |
-| internal | 24 |
-| retired | 5 |
+| internal | 23 |
+| retired | 6 |
 
 当前总数为 54。2026-10-25 的冻结验收候选曾记录 `components=53`；当前 catalog 为 54，说明新源码投影不等于旧候选验收。
 
@@ -67,7 +67,6 @@
 | `component.dcs-assembler-adapter` | DCS Assembler compatibility adapter | `baseline` → `internal` | internal ONLY / `internal` | `dcs-assembler-compat-adapter` | `TF-0493` |
 | `component.provider-request-guard` | Provider request guard | `baseline` → `internal` | internal ONLY / `internal` | `provider-request-guard` | `TF-0493` |
 | `component.context-enhancement-gate` | Context enhancement gate | `baseline` → `internal` | internal ONLY / `internal` | `context-enhancement-gate` | `TF-0493` |
-| `component.vtoken-bridge` | VToken internal host bridge | `opt-in` → `internal` | internal ONLY / `internal` | `TF-0496` | `TF-0496` |
 | `component.compass-context` | COMPASS context source | `opt-in` → `internal` | internal ONLY / `internal` | `TF-0511` | `TF-0511` |
 | `component.c6-context-ladder` | C6 context ladder source (internal API) | `opt-in` → `internal` | internal ONLY / `internal` | `TF-0493` | `TF-0493` |
 | `component.native-file-memory-retrieval` | Native file memory retrieval | `baseline` → `read-only` | internal ONLY / `internal` | `native-file-memory-retrieval` | `TF-0497` |
@@ -92,6 +91,7 @@
 | ID | Label | Current → target | Entry / visibility | Owner | Node |
 |---|---|---|---|---|---|
 | `component.vtoken-context` | VToken context source | `retired` → `retired` | retired ONLY / `retired` | `TF-0496` | `TF-0496` |
+| `component.vtoken-bridge` | VToken retired host bridge | `retired` → `retired` | retired ONLY / `retired` | `TF-0496` | `TF-0496` |
 | `feature.symbol-lease` | Symbol lease | `retired` → `retired` | retired ONLY / `retired` | `TF-0510` | `TF-0510` |
 | `feature.patch-flow` | Patch flow | `retired` → `retired` | retired ONLY / `retired` | `TF-0510` | `TF-0510` |
 | `surface.dreams` | Dreams page | `baseline` → `retired` | retired ONLY / `retired` | `renderer-ui-surface` | `TF-0500` |

@@ -141,7 +141,7 @@ CRK 是上下文资源生命周期库，不是第二个上下文投影权威。
 5. `vtoken`
 6. `memory_pilot`
 
-VToken 虽然保留兼容 channel 和源码，但当前生产装配被 `VTOKEN_RETIRED` 永久关闭；它不会因配置重新启用。
+VToken 的旧配置结构与兼容 channel 仍可读取，但 Python sidecar 和生产装配实现已移除；遗留配置不会重新启用注入。
 
 候选包含：
 

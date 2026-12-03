@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { OpenClawSchema } from '../../openclaw_runtime/src/config/zod-schema';
 import { VTOKEN_RETIRED, resolveVtokenAssemblyConfig, shouldAssembleVtokenWorkingContext } from '../../openclaw_runtime/src/context-engine/chat-turn-vtoken-injection';
 import { VTOKEN_BRIDGE_RETIRED, readVtokenBridgeEnabledFromEnv, setVtokenBridgeEnabled, isVtokenBridgeEnabled } from '../../electron/services/vtoken-bridge';
 
@@ -43,6 +44,31 @@ describe('TF-0496 deciding A/B is self-consistent', () => {
 describe('TF-0496 retirement is unconditional', () => {
   it('cannot be enabled from runtime config or environment', () => {
     expect(VTOKEN_RETIRED).toBe(true);
+    const legacyConfig = OpenClawSchema.parse({
+      runtime: {
+        vtoken: {
+          assembly: {
+            enabled: true,
+            budgetTokens: 400,
+            renderMode: 'dense',
+            sessions: 'main-only',
+            timeoutMs: 5_000,
+            maxSourceFiles: 4,
+            maxSourceChars: 12_000,
+          },
+        },
+      },
+    });
+    expect(legacyConfig.runtime?.vtoken?.assembly).toMatchObject({
+      enabled: true,
+      budgetTokens: 400,
+      renderMode: 'dense',
+      sessions: 'main-only',
+      timeoutMs: 5_000,
+      maxSourceFiles: 4,
+      maxSourceChars: 12_000,
+    });
+    expect(resolveVtokenAssemblyConfig(legacyConfig).enabled).toBe(false);
     const previous = process.env.VERSE_VTOKEN_ASSEMBLY_ENABLED;
     try {
       process.env.VERSE_VTOKEN_ASSEMBLY_ENABLED = "1";
@@ -72,7 +98,7 @@ describe('TF-0496 retirement is unconditional', () => {
   it('keeps the retirement decision on disk with a rollback record', () => {
     const doc = fs.readFileSync(path.join(process.cwd(), 'docs/dev/vtoken-retirement-decision.md'), 'utf8');
     expect(doc).toContain("retired");
-    expect(doc).toContain("Rollback");
+    expect(doc).toContain("Git history now holds the removed implementation");
     expect(doc).toContain("materiality");
     expect(doc).toContain("TF-0505");
   });

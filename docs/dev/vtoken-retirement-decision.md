@@ -38,28 +38,22 @@ Retirement (rather than an open-ended hold) was chosen because the node exists p
 dependency cost. A deadline-bounded hold remains the documented alternative if the decision is ever
 revisited.
 
-## Migration and rollback record
+## Retirement cleanup, 2026-12-02
 
-What is now inert:
+The implementation cleanup follows the measured retirement decision.
 
-- `openclaw_runtime/src/context-engine/chat-turn-vtoken-injection.ts`: `resolveVtokenAssemblyConfig`
-  always resolves `enabled: false`, `shouldAssembleVtokenWorkingContext` always returns `false`, and
-  `VTOKEN_RETIRED` records why. No runtime config or environment value can re-enable injection.
-- `electron/services/vtoken-bridge.ts`: `readVtokenBridgeEnabledFromEnv()` always returns `false` and
-  `setVtokenBridgeEnabled(true)` is refused, so the sidecar is never launched. `VERSE_VTOKEN_BRIDGE_ENABLED`
-  is kept only as a recognised-but-ignored name to avoid surprising older scripts.
+- Removed `packages/vtoken`, its Python worker client, the runtime packing implementation, the tokenizer-overlap calculation, and the `vtoken:*` developer commands.
+- Removed the Python package from `electron-builder.yml`, so packaged builds no longer carry the sidecar.
+- Removed the per-turn work that copied bootstrap files and tool names into the retired packing path.
+- Kept the `runtime.vtoken.assembly.*` schema so existing config files remain readable. The values are ignored.
+- Kept `hostApi.vtoken.*` method and response shapes as a compatibility surface. Every call returns a retired/disabled result and no process is spawned.
+- Kept the TF-0496 protocol, raw responses, run report, and verification ledger as the decision record.
 
-Rollback (if the decision is reversed):
+Git history now holds the removed implementation. Reconsidering VToken requires restoring a candidate from history and running a new predeclared real-provider comparison. The frozen `ab-run.json` must remain unchanged, and the candidate must clear the same 10% materiality bar.
 
-1. Revert the two `VTOKEN_RETIRED` / `VTOKEN_BRIDGE_RETIRED` guards; the previous opt-in gates are still
-   present in git history at commit `15bb85f8c` (parent of this change).
-2. Re-run `tests/unit/fixtures/vtoken-tf0496/run-ab.mts` under a **new** predeclared protocol; the current
-   `ab-run.json` is frozen and the runner refuses to overwrite it.
-3. A reversal must clear the same 10% materiality bar, otherwise the capability stays retired.
+## Compatibility surface
 
-## Residual surface (tracked, not silently dropped)
-
-The original TF-0496 run left a retired compatibility panel for TF-0505. The subsequent surface-cleanup node removed its user entry. The inert host API retains its compatibility shape; enabling the retired bridge remains refused.
+The original TF-0496 run left a retired compatibility panel for TF-0505. The subsequent surface-cleanup node removed its user entry. Legacy host API methods remain available as disabled stubs so existing clients keep their response contract.
 
 ## Evidence
 

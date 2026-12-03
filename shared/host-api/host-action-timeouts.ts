@@ -17,7 +17,6 @@ export const HOST_ACTION_LONG_TIMEOUT_MS = 15 * 60_000;
  * - uv.installAll / officecli.install: downloads tool binaries
  * - agentDev.workbenchEvidence: runs validation gates
  * - diagnostics.exportSupportBundle: bundles logs and reports
- * - vtoken.assemble: long-running ingestion assembly
  * - dcsProdFlags.setFlag/setPreview/setWorkspaceContext: bounded restart followed by runtime ack
  * - chat.sendWithMedia: a real agent turn may run several read/edit/exec steps
  * - gateway.rpc mission.run: one bounded Mission tick runs its Task Loop and reviewer
@@ -37,7 +36,6 @@ const HOST_ACTION_LONG_SET = new Set<string>([
   'officecli.install',
   'agentDev.workbenchEvidence',
   'diagnostics.exportSupportBundle',
-  'vtoken.assemble',
   'dcsProdFlags.setFlag',
   'dcsProdFlags.setPreview',
   'dcsProdFlags.setWorkspaceContext',

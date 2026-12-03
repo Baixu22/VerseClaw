@@ -140,7 +140,6 @@ const inventory = {
         { path: 'openclaw_runtime/src/plugins/slots.ts', role: 'slot-owner', classification: 'reuse' },
       ],
       nonOwners: [
-        { path: 'packages/vtoken/', role: 'stateless packer/benchmark arm', classification: 'freeze' },
         { path: 'openclaw_runtime/src/context-engine/agent-map-context-provider.ts', role: 'candidate producer', classification: 'converge' },
         { path: 'openclaw_runtime/src/knowledge/sekb/**', role: 'human-confirmed governance', classification: 'adapt' },
       ],

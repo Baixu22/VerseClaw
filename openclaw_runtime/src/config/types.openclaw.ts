@@ -411,29 +411,24 @@ export type RuntimeFeatureConfig = {
     killSwitch?: boolean;
   };
   /**
-   * Verse Token Working Context assembly (product default OFF — opt-in / canary).
-   * Consumes workspace markdown / tools / memory outputs as sources and
-   * appends a budgeted `## Working Context` section to extraSystemPrompt.
-   * Does not replace md/jsonl storage, BlockStore, or compaction.
-   * Enable: runtime.vtoken.assembly.enabled=true or VERSE_VTOKEN_ASSEMBLY_ENABLED=1.
-   * Kill-switch: runtime.vtoken.assembly.enabled=false,
-   * VERSE_VTOKEN_ASSEMBLY_ENABLED=0, or contextEnhancement.killSwitch.
+   * Retired VToken configuration retained for backward-compatible parsing.
+   * Values are ignored and cannot enable Working Context injection.
    */
   vtoken?: {
     assembly?: {
-      /** Explicit true enables canary; omitted defaults to disabled. */
+      /** Legacy field. Ignored because VToken is retired. */
       enabled?: boolean;
-      /** Token budget for assemble (default 600). */
+      /** Legacy field. Ignored because VToken is retired. */
       budgetTokens?: number;
-      /** Render density (default compact). */
+      /** Legacy field. Ignored because VToken is retired. */
       renderMode?: "compact" | "dense" | "verbose";
-      /** Session scope (default all). */
+      /** Legacy field. Ignored because VToken is retired. */
       sessions?: "all" | "main-only";
-      /** RPC timeout ms (default 12000). */
+      /** Legacy field. Ignored because VToken is retired. */
       timeoutMs?: number;
-      /** Max bootstrap md files per turn (default 12). */
+      /** Legacy field. Ignored because VToken is retired. */
       maxSourceFiles?: number;
-      /** Max chars per source file (default 24000). */
+      /** Legacy field. Ignored because VToken is retired. */
       maxSourceChars?: number;
     };
   };

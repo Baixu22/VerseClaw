@@ -20,10 +20,9 @@ import {
   resetTurnInjectionBudgetsForTests,
 } from "./turn-injection-budget.js";
 import { dcsObservability } from "./dcs-observability.js";
-import type { VtokenRpcClient } from "./vtoken-rpc-client.js";
 import type { RuntimeContextProvider } from "../runtime-core/index.js";
 
-function createMockVtokenClient(prompt = "packed working context"): VtokenRpcClient {
+function createMockVtokenClient(prompt = "packed working context") {
   return {
     pack: vi.fn(async () => ({
       schema: "VtokenPackResult/v1",
@@ -37,7 +36,7 @@ function createMockVtokenClient(prompt = "packed working context"): VtokenRpcCli
       dedup_count: 0,
       candidateCount: 1,
     })),
-  } as unknown as VtokenRpcClient;
+  };
 }
 
 function createMemoryProvider(
@@ -119,7 +118,7 @@ describe("computeContextExtraSystemPrompt", () => {
     expect(extraSystemPrompt).toBe("base");
     expect(lineage.totalCharsAdded).toBe(0);
     expect(lineage.sources.every((s) => !s.applied)).toBe(true);
-    expect(lineage.sources.map((s) => s.reason)).toEqual(["flag-off", "flag-off"]);
+    expect(lineage.sources.map((s) => s.reason)).toEqual(["flag-off"]);
   });
 
   it("memory-only canary injects Memory Context", async () => {
@@ -252,7 +251,7 @@ describe("computeContextExtraSystemPrompt", () => {
     expect(extraSystemPrompt).not.toContain("## Working Context");
   });
 
-  it("memory still composes while the retired vtoken stage stays silent", async () => {
+  it("default stages omit VToken while memory still composes", async () => {
     const client = createMockVtokenClient("vt packed");
     const { extraSystemPrompt, lineage } = await computeContextExtraSystemPrompt(
       "base",
@@ -275,7 +274,7 @@ describe("computeContextExtraSystemPrompt", () => {
     expect(extraSystemPrompt).not.toContain("## Working Context");
     expect(extraSystemPrompt).not.toContain("vt packed");
     expect(lineage.sources.find((s) => s.stage === "memory")?.applied).toBe(true);
-    expect(lineage.sources.find((s) => s.stage === "vtoken")?.applied).toBe(false);
+    expect(lineage.sources.some((s) => s.stage === "vtoken")).toBe(false);
   });
 
   it("kill switch cuts both stages fail-closed", async () => {
@@ -296,6 +295,7 @@ describe("computeContextExtraSystemPrompt", () => {
         memoryProviderFactory: () => [createMemoryProvider()],
         vtokenClient: client,
       },
+      { stages: ["memory", "vtoken"] },
     );
     expect(extraSystemPrompt).toBe("base");
     expect(lineage.killSwitchEngaged).toBe(true);
@@ -373,7 +373,7 @@ describe("computeContextExtraSystemPrompt", () => {
     endTurnInjectionBudget(turnId);
   });
 
-  it("does not query lazy VToken memory inputs while its flag is off", async () => {
+  it("does not query lazy VToken memory inputs after retirement", async () => {
     const turnId = "orchestrator-vtoken-off";
     const memoryEntriesFactory = vi.fn(async () => [{ id: "must-not-load" }]);
     const client = createMockVtokenClient();
@@ -394,13 +394,13 @@ describe("computeContextExtraSystemPrompt", () => {
     expect(getContextOrchestratorCollection(turnId)?.lineage).toEqual([
       expect.objectContaining({
         sourceId: "vtoken-assembly",
-        reason: "flag-off",
+        reason: "retired",
         charsApplied: 0,
       }),
     ]);
   });
 
-  it("nativeMemory=true negotiates memory and vtoken flag-off before provider queries", async () => {
+  it("nativeMemory=true gates memory while the VToken receipt stays retired", async () => {
     const turnId = "orchestrator-native-memory";
     const memoryProviderFactory = vi.fn(() => [createMemoryProvider("must-not-load")]);
     const memoryEntriesFactory = vi.fn(async () => [{ id: "must-not-load" }]);
@@ -421,10 +421,11 @@ describe("computeContextExtraSystemPrompt", () => {
         memoryEntriesFactory,
         vtokenClient: client,
       },
+      { stages: ["memory", "vtoken"] },
     );
     expect(extraSystemPrompt).toBe("base");
     expect(lineage.sources.every((source) => !source.enabled && !source.applied)).toBe(true);
-    expect(lineage.sources.map((source) => source.reason)).toEqual(["flag-off", "flag-off"]);
+    expect(lineage.sources.map((source) => source.reason)).toEqual(["flag-off", "retired"]);
     expect(lineage.nativeContext).toEqual({
       nativeMemory: true,
       nativeContextGating: false,
@@ -436,7 +437,7 @@ describe("computeContextExtraSystemPrompt", () => {
     // oxlint-disable-next-line typescript/unbound-method
     expect(client.pack).not.toHaveBeenCalled();
     const collection = getContextOrchestratorCollection(turnId);
-    expect(collection?.lineage.map((entry) => entry.reason)).toEqual(["flag-off", "flag-off"]);
+    expect(collection?.lineage.map((entry) => entry.reason)).toEqual(["flag-off", "retired"]);
     endContextOrchestratorTurn(turnId);
     endTurnInjectionBudget(turnId);
   });
@@ -459,15 +460,16 @@ describe("computeContextExtraSystemPrompt", () => {
         memoryEntriesFactory: async () => [{ id: "must-not-load" }],
         vtokenClient: createMockVtokenClient(),
       },
+      { stages: ["memory", "vtoken"] },
     );
     expect(extraSystemPrompt).toBe("base");
-    expect(lineage.sources.map((source) => source.reason)).toEqual(["flag-off", "flag-off"]);
+    expect(lineage.sources.map((source) => source.reason)).toEqual(["flag-off", "retired"]);
     expect(lineage.nativeContext?.memoryPilotDisabled).toBe(true);
     expect(lineage.nativeContext?.vtokenDisabled).toBe(true);
     const collection = getContextOrchestratorCollection(turnId);
     expect(collection?.lineage).toEqual([
       expect.objectContaining({ sourceId: "memory-inject-pilot", reason: "flag-off", disposition: "skip" }),
-      expect.objectContaining({ sourceId: "vtoken-assembly", reason: "flag-off", disposition: "skip" }),
+      expect.objectContaining({ sourceId: "vtoken-assembly", reason: "retired", disposition: "skip" }),
     ]);
     endContextOrchestratorTurn(turnId);
     endTurnInjectionBudget(turnId);
@@ -513,6 +515,7 @@ describe("computeContextExtraSystemPrompt", () => {
         deferProjection: true,
         nativeContextCapabilities: { nativeContextGating: true },
       },
+      { stages: ["memory", "vtoken"] },
     );
     collectContextCandidate(
       turnId,
@@ -537,7 +540,7 @@ describe("computeContextExtraSystemPrompt", () => {
           reason: "flag-off",
         }),
         expect.objectContaining({ sourceId: "memory-inject-pilot", reason: "flag-off" }),
-        expect.objectContaining({ sourceId: "vtoken-assembly", reason: "flag-off" }),
+        expect.objectContaining({ sourceId: "vtoken-assembly", reason: "retired" }),
       ]),
     );
     endContextOrchestratorTurn(turnId);
@@ -583,6 +586,7 @@ describe("computeContextExtraSystemPrompt", () => {
         memoryEntriesFactory,
         vtokenClient: client,
       },
+      { stages: ["memory", "vtoken"] },
     );
     expect(memoryProviderFactory).not.toHaveBeenCalled();
     expect(memoryEntriesFactory).not.toHaveBeenCalled();

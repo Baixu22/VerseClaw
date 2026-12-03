@@ -42,13 +42,6 @@ export const RC07_MEMORY_MECHANISMS: MemoryMechanism[] = [
     mayWriteMemory: true,
   },
   {
-    id: 'vtoken-packer',
-    ownerPath: 'packages/vtoken/src/vtoken/assembler.py',
-    role: 'benchmark-arm',
-    mayWriteMemory: false,
-    flagOffZeroQueryWrite: true,
-  },
-  {
     id: 'agent-map',
     ownerPath: 'openclaw_runtime/src/context-engine/agent-map-context-provider.ts',
     role: 'candidate-producer',

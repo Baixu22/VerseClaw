@@ -34,23 +34,6 @@ describe("DCS dual-injection observability (D7)", () => {
     expect(dcsObservability.snapshot().cvkSystemPromptAdditionChars).toBe(10);
   });
 
-  it("records Verse Token assembly in the existing DCS registry", () => {
-    dcsObservability.recordVtokenAssembly({
-      success: true,
-      chars: 120,
-      estimatedTokens: 32,
-      sourcesIngested: 4,
-    });
-    dcsObservability.recordVtokenAssembly({ success: false });
-    expect(dcsObservability.snapshot()).toMatchObject({
-      vtokenAssemblyCalls: 2,
-      vtokenAssemblySuccesses: 1,
-      vtokenAssemblyErrors: 1,
-      vtokenAssemblyChars: 120,
-      vtokenAssemblyEstimatedTokens: 32,
-      vtokenSourcesIngested: 4,
-    });
-  });
 });
 
 describe("DCS observability writeSoakSnapshot (D7 minimal on-disk export)", () => {

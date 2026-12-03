@@ -96,7 +96,7 @@ Skill choices persist in the runtime configuration, and managed skills can be un
 
 Verse Claw is an Electron desktop application built on an embedded OpenClaw runtime. It combines conversation, project workspaces, coding tools, knowledge review, memory, multi-agent orchestration, messaging channels, schedules and runtime diagnostics in one local desktop product.
 
-This repository is more than a renderer wrapper. It contains the React UI, Electron Main host, typed cross-process contracts, the vendored OpenClaw runtime, VerseBrowser, the VerseShell execution foundation, retired VToken source, executable Harness specifications and the build/evidence/release pipeline.
+This repository is more than a renderer wrapper. It contains the React UI, Electron Main host, typed cross-process contracts, the vendored OpenClaw runtime, VerseBrowser, the VerseShell execution foundation, VToken retirement records, executable Harness specifications and the build/evidence/release pipeline.
 
 > **Current status:** `0.4.9-alpha.0`, controlled preview. Windows x64 local workflows are the primary acceptance target. macOS/Linux have build targets, but platform-specific runtime validation is separate. Release, GA, live readiness and product approval are not implied by component graduation or agent-driven evidence.
 
@@ -300,7 +300,7 @@ Main repository layers:
 - `electron/`: Main services, IPC security, Gateway supervision, preload and desktop utilities.
 - `shared/`: Host API/events, domain types, i18n resources, authority/default manifests.
 - `openclaw_runtime/`: vendored runtime, Gateway, agents, tools, channels, packages and extensions.
-- `packages/` and `resources/`: VerseBrowser, VToken, VerseShell, skills, plugins and native assets.
+- `packages/` and `resources/`: VerseBrowser, VerseShell, skills, plugins and native assets. VToken's former Python sidecar was removed after TF-0496.
 - `harness/`, `tests/`, `scripts/`: executable policy, tests, automation and evidence tooling.
 
 See the [architecture guide](docs/architecture-overview.md) and [repository layout](docs/dev/repository-layout.md).

@@ -133,7 +133,7 @@ export const COMPONENT_DISPOSITION_ENTRIES: readonly ComponentDispositionEntry[]
   entry({
     id: 'component.context-enhancement-gate', label: 'Context enhancement gate', disposition: 'internal', owner: 'context-enhancement-gate', implementationNodeId: 'TF-0493', currentMode: 'baseline', targetDefaultMode: 'internal',
     ...internal('Fail-closed safety gate consumed by all context enhancement paths.'),
-    currentConsumers: ['DCS Assembler', 'Context Orchestrator', 'VToken/memory/CVK paths'], evidenceRefs: CONTEXT_EVIDENCE,
+    currentConsumers: ['DCS Assembler', 'Context Orchestrator', 'memory/CVK paths'], evidenceRefs: CONTEXT_EVIDENCE,
     coverage: { authorityComponentIds: ['context-enhancement-gate'], runtimeLeafPatterns: ['contextEnhancement.killSwitch'] },
   }),
   entry({
@@ -150,8 +150,8 @@ export const COMPONENT_DISPOSITION_ENTRIES: readonly ComponentDispositionEntry[]
   }),
   entry({
     id: 'component.vtoken-context', label: 'VToken context source', disposition: 'retired', owner: 'TF-0496', implementationNodeId: 'TF-0496', currentMode: 'retired', targetDefaultMode: 'retired',
-    ...retired('Retired by TF-0496 after paired provider usage showed only a 4.35% input-token reduction, below the predeclared 10% materiality bar. The production request is inert; code and the rollback record remain for inspection.'),
-    currentConsumers: ['retired VToken migration/rollback record'], evidenceRefs: [...CONTEXT_EVIDENCE, 'docs/dev/vtoken-retirement-decision.md'],
+    ...retired('Retired by TF-0496 after paired provider usage showed only a 4.35% input-token reduction, below the predeclared 10% materiality bar. Production injection and the package have been removed; only legacy config parsing remains.'),
+    currentConsumers: ['legacy VToken config schema'], evidenceRefs: [...CONTEXT_EVIDENCE, 'docs/dev/vtoken-retirement-decision.md'],
     coverage: { authorityComponentIds: ['vtoken-context-source'], runtimeLeafPatterns: ['vtoken.assembly.*'] },
     implementationState: 'retired',
     verificationArtifact: ['tests/unit/fixtures/vtoken-tf0496/ab-run.json', 'tests/unit/fixtures/vtoken-tf0496/verification.json', 'docs/dev/vtoken-retirement-decision.md'],
@@ -159,8 +159,8 @@ export const COMPONENT_DISPOSITION_ENTRIES: readonly ComponentDispositionEntry[]
   }),
   entry({
     id: 'component.vtoken-bridge', label: 'VToken retired host bridge', disposition: 'retired', owner: 'TF-0496', implementationNodeId: 'TF-0496', currentMode: 'retired', targetDefaultMode: 'retired',
-    ...retired('TF-0496 disabled the bridge and refuses enabling it; the compatibility API and package tests remain, without a runnable sidecar or renderer switch.'),
-    currentConsumers: ['retired compatibility API', 'vtoken package tests'], evidenceRefs: [...CONTEXT_EVIDENCE, 'docs/dev/vtoken-retirement-decision.md'],
+    ...retired('TF-0496 retired the bridge; the legacy host API returns disabled responses and no Python sidecar remains.'),
+    currentConsumers: ['legacy host API compatibility'], evidenceRefs: [...CONTEXT_EVIDENCE, 'docs/dev/vtoken-retirement-decision.md'],
     coverage: { authorityComponentIds: ['vtoken-bridge'] },
   }),
   entry({

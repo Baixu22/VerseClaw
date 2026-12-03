@@ -25,17 +25,13 @@ export type DcsObservabilitySnapshot = {
   workspaceScopeBound: number;
   workspaceScopeInvalidated: number;
   contextLadderActionHits: Record<string, number>;
+  /** Retired VToken counters remain zeroed in the v1 snapshot shape. */
   vtokenAssemblyCalls: number;
   vtokenAssemblySuccesses: number;
   vtokenAssemblyErrors: number;
   vtokenAssemblyChars: number;
   vtokenAssemblyEstimatedTokens: number;
   vtokenSourcesIngested: number;
-  /**
-   * #182: of the sources VToken ingested, how many were already rendered into
-   * the system prompt, plus the characters that represents. Measurement only —
-   * nothing is deduplicated on the strength of this.
-   */
   vtokenPromptOverlapSources: number;
   vtokenPromptOverlapChars: number;
   vtokenPromptOverlapToolSchemas: number;
@@ -61,7 +57,6 @@ export type DcsObservabilitySnapshot = {
    * counter a failed read is indistinguishable from "there are no items".
    */
   contextItemReadFailures: number;
-  /** #182: the most recent VToken overlap breakdown (numerators + totals). */
   lastVtokenOverlap: {
     sourceCount: number;
     overlappingSourceCount: number;
@@ -201,26 +196,6 @@ class DcsObservabilityRegistry {
       (this.#counters.contextLadderActionHits[key] ?? 0) + 1;
   }
 
-  recordVtokenAssembly(params: {
-    success: boolean;
-    chars?: number;
-    estimatedTokens?: number;
-    sourcesIngested?: number;
-  }): void {
-    this.#counters.vtokenAssemblyCalls += 1;
-    if (!params.success) {
-      this.#counters.vtokenAssemblyErrors += 1;
-      return;
-    }
-    this.#counters.vtokenAssemblySuccesses += 1;
-    this.#counters.vtokenAssemblyChars += Math.max(0, Math.floor(params.chars ?? 0));
-    this.#counters.vtokenAssemblyEstimatedTokens += Math.max(
-      0,
-      Math.floor(params.estimatedTokens ?? 0),
-    );
-    this.#counters.vtokenSourcesIngested += Math.max(0, Math.floor(params.sourcesIngested ?? 0));
-  }
-
   /**
    * Record a failed read on the context-item registry surface (query/get).
    */
@@ -246,33 +221,6 @@ class DcsObservabilityRegistry {
     this.#counters.roleSpawnMemoryInjectionCalls += 1;
     this.#counters.roleSpawnMemoryInjectionChars += Math.max(0, Math.floor(params.chars));
     this.#counters.roleSpawnMemoryInjectionCards += Math.max(0, Math.floor(params.cardCount));
-  }
-
-  /**
-   * #182: record how much of one VToken call's input the system prompt already
-   * carried. Emitted from the call site that builds VToken's inputs, so the
-   * overlap is measured on the real wiring rather than inferred.
-   */
-  recordVtokenPromptOverlap(params: {
-    sourceCount: number;
-    overlappingSourceCount: number;
-    overlappingSourceChars: number;
-    toolSchemaCount: number;
-    overlappingToolSchemaCount: number;
-  }): void {
-    const overlappingSourceCount = Math.max(0, Math.floor(params.overlappingSourceCount));
-    const overlappingSourceChars = Math.max(0, Math.floor(params.overlappingSourceChars));
-    const overlappingToolSchemaCount = Math.max(0, Math.floor(params.overlappingToolSchemaCount));
-    this.#counters.vtokenPromptOverlapSources += overlappingSourceCount;
-    this.#counters.vtokenPromptOverlapChars += overlappingSourceChars;
-    this.#counters.vtokenPromptOverlapToolSchemas += overlappingToolSchemaCount;
-    this.#counters.lastVtokenOverlap = {
-      sourceCount: Math.max(0, Math.floor(params.sourceCount)),
-      overlappingSourceCount,
-      overlappingSourceChars,
-      toolSchemaCount: Math.max(0, Math.floor(params.toolSchemaCount)),
-      overlappingToolSchemaCount,
-    };
   }
 
   recordContextOrchestrator(params: {

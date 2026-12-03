@@ -97,7 +97,7 @@ Skill 設定はランタイム設定に保存され、管理対象のスキル�
 
 Verse Claw は、組み込み OpenClaw Runtime 上に構築された Electron デスクトップアプリです。会話、プロジェクト workspace、コーディングツール、知識レビュー、メモリ、マルチ Agent 編成、メッセージチャネル、スケジュール、runtime 診断を 1 つのローカルデスクトップ製品にまとめます。
 
-このリポジトリは renderer の薄いラッパーではありません。React UI、Electron Main Host、型付きプロセス間 contract、vendored OpenClaw Runtime、VerseBrowser、VerseShell 実行基盤、退役済み VToken source、実行可能な Harness 仕様、build/evidence/release pipeline を含みます。
+このリポジトリは renderer の薄いラッパーではありません。React UI、Electron Main Host、型付きプロセス間 contract、vendored OpenClaw Runtime、VerseBrowser、VerseShell 実行基盤、VToken の退役記録、実行可能な Harness 仕様、build/evidence/release pipeline を含みます。
 
 > **現在の状態：**`0.4.9-alpha.0`、controlled preview。Windows x64 のローカル workflow が主な検証対象です。macOS/Linux には build target がありますが、platform runtime の検証は別です。component graduation や agent-driven evidence は、release、GA、liveReady、productApproved を意味しません。
 
@@ -301,7 +301,7 @@ Main layers：
 - `electron/`：Main service、IPC security、Gateway supervision、preload、desktop utility。
 - `shared/`：Host API/event、domain type、4 言語 resource、authority/default manifest。
 - `openclaw_runtime/`：vendored runtime、Gateway、agent、tool、channel、package、extension。
-- `packages/` / `resources/`：VerseBrowser、VToken、VerseShell、skill、plugin、native asset。
+- `packages/` / `resources/`：VerseBrowser、VerseShell、skill、plugin、native asset。TF-0496 に基づき、VToken の旧 Python sidecar は製品ソースと配布リソースから削除されました。
 - `harness/`、`tests/`、`scripts/`：executable rule、test、automation、evidence tooling。
 
 詳細：[architecture guide](docs/architecture-overview.md)、[repository layout](docs/dev/repository-layout.md)。

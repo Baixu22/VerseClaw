@@ -6,12 +6,12 @@ all JavaScript packages in the pnpm workspace.
 | Package | Language | Workspace membership |
 | --- | --- | --- |
 | `versebrowser` | TypeScript | Private `@verse-claw/versebrowser` workspace module; builds from source and is consumed through public exports |
-| `vtoken` | Python / uv | Deliberately outside `pnpm-workspace.yaml`; launched as a sidecar |
 | Shared JavaScript packages | TypeScript | Declared by the nearest `package.json` and `pnpm-workspace.yaml` where applicable |
 
 The repository root, `harness`, `packages/versebrowser` and
-`resources/verseshell-mcp` are JavaScript pnpm workspace packages. `packages/vtoken` is copied into the Electron application
-through `electron-builder.yml` and must not be treated as a pnpm dependency.
+`resources/verseshell-mcp` are JavaScript pnpm workspace packages. VToken's former
+Python sidecar was retired after TF-0496; its decision and retained compatibility
+contract are documented in `docs/dev/vtoken-retirement-decision.md`.
 
 ## VerseBrowser integration and invocation
 

@@ -1,10 +1,6 @@
 /**
- * Shared types for the Verse Token (vtoken) Working Context assembly bridge.
- *
- * VT is a foundation library hosted as a long-lived Python worker.
- * It does NOT replace DCS ContextBlock / BlockStore / compaction / memory stores.
- * Opt-in production assembly can inject ## Working Context on agent turns (default OFF).
- * The host-api bridge is also default OFF and remains available for diagnostics / smoke.
+ * Legacy host API types retained so older clients can still decode VToken replies.
+ * The feature is retired and every host API method returns a disabled response.
  */
 
 
@@ -127,6 +123,8 @@ export type VtokenSetEnabledPayload = { enabled: boolean };
 export type VtokenSetEnabledResult = {
   success: boolean;
   enabled: boolean;
+  disabled?: boolean;
+  error?: string;
 };
 
 export type VtokenStatusResult = {

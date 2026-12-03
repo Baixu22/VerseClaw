@@ -1,10 +1,10 @@
 ---
-lifecycleStatus: active
+lifecycleStatus: archived
 id: vtoken-prompt-overlap-cut
-title: Decide and apply the VToken prompt-overlap cut
+title: Historical VToken prompt-overlap cut, superseded by retirement
 scenario: context-runtime-kit
 taskType: context-runtime-boundary
-intent: VToken is fed the same bootstrap files (`markdownSources`) and the same `effectiveTools` (`toolSchemas`) that the system prompt already renders into `# Project Context` and `## Tooling`, so it can re-pack content the model already has. The overlap is now measurable (`context-engine/vtoken-prompt-overlap.ts` + `dcsObservability.lastVtokenOverlap`), but the decision to stop ingesting prompt-present sources has not been made, because it changes a default-off, RPC-backed feature with no observed reading yet.
+intent: Historical proposal to measure and remove VToken prompt overlap. TF-0496 later retired the feature after its real-provider token reduction missed the predeclared 10% materiality bar.
 touchedAreas:
   - openclaw_runtime/src/context-engine/context-orchestrator.compass.test.ts
   - harness/specs/tasks/vtoken-prompt-overlap-cut.md
@@ -32,6 +32,13 @@ residualPaths:
   - openclaw_runtime/src/auto-reply/reply/session-fork.runtime.test.ts
 
 ---
+
+## Current status, 2026-12-02
+
+TF-0496 retired VToken, so the proposed Option A/Option B choice is closed. The production request no longer builds VToken inputs or overlap statistics. The Python package, worker client, and packaged sidecar have been removed. Historical evidence and the retired host API compatibility shape remain available.
+
+The sections below preserve the original proposal and its evidence requirements as history. They are not active acceptance criteria.
+
 # VToken prompt-overlap cut
 
 ## Problem

@@ -195,7 +195,6 @@ describe("TF-0739 RC-03 executable coverage", () => {
     ["compass-ssp", "compass-ssp"],
     ["compass-retrieval", "compass-retrieval"],
     ["memory-inject-pilot:runtime-memory", "memory-pilot-injection"],
-    ["vtoken-assembly", "vtoken-packer"],
     ["session-start:restore", "session-start-injection"],
     ["cvk-context-engine", "cvk-system-prompt-addition"],
     ["cvk-message-replacement", "cvk-message-replacement"],

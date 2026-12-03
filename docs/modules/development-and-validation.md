@@ -10,7 +10,7 @@
 | Desktop Main | `electron/` | 窗口/托盘、IPC 授权与 dispatch、Host services、Gateway supervisor、preload |
 | Shared contract | `shared/` | Host API 类型、事件、locale、domain contracts、authority/disposition manifests |
 | Embedded runtime | `openclaw_runtime/` | OpenClaw source、runtime packages、extensions、Gateway internals |
-| Product components | `packages/`、`resources/` | VerseBrowser、VToken、VerseShell、skills/plugins/binaries/icons |
+| Product components | `packages/`、`resources/` | VerseBrowser、VerseShell、skills/plugins/binaries/icons |
 | Harness | `harness/` | rules、scenarios、task specs、fixtures、validation |
 | Tests | `tests/` | unit、integration、Electron E2E、fixtures |
 | Automation | `scripts/`、`.github/` | build、sync、validation、maturity、evidence、release、CI |
@@ -18,7 +18,7 @@
 
 `openclaw_runtime/` 是 vendored Git tree 和独立 dependency workspace，不是 Git submodule，也不是发布时临时取用的 npm `openclaw` 包。
 
-`packages/vtoken/` 是 Python/uv sidecar，故意不是 pnpm workspace member；当前生产路径已 retired。
+VToken 的 Python/uv sidecar 已于 2026-12-02 按 TF-0496 退役并从源码与安装包移除；旧配置解析和禁用态 Host API 仅作为兼容边界保留。
 
 ## 2. 前置环境
 
