@@ -163,10 +163,10 @@ Receipt / Archive journal
                   │       最终 system prompt（attempt.ts）        │
                   └──────────────────────────────────────────────┘
 来源：
-  1) COMPASS pre-reply SSP + top5   ──直插 extraSystemPromptParts──┐
+  1) COMPASS pre-reply SSP + top5   ──已退役，不再生成提示文本────┐
   2) Role-spawn 子代理注入          ──直拼 system prompt──────────┤ 绕过
   3) Context Orchestrator：memory pilot + VToken                  │ Orchestrator
-  4) DCS Assembler：compass / role-memory /
+  4) DCS Assembler：role-memory /
      working-memory / tool-registry                               │
   5) CVK addition                   ──candidate 路径（正确）──────┤
   hooks / media / model-identity /
@@ -236,10 +236,10 @@ Tool/Skill 的**执行与加载层成熟**，但**发现层有四套投影**：n
 
 #### 4.3.2 写入与注入路径
 
-- COMPASS pre-reply 在 `get-reply-run.ts` 直接构造 `extraSystemPromptParts`，注释明确“绕过 context-engine”。
+- 历史 COMPASS pre-reply 曾在 `get-reply-run.ts` 旁路构造提示文本；该 producer 已退役，兼容 builder 只记录输入长度压力。
 - Role-spawn 在 `role-spawn.ts` 直接把 Role Memory pack 拼进子代理 system prompt。
 - memory pilot 通过 `chat-turn-memory-injection.ts` 进入 Context Orchestrator。
-- DCS Assembler 通过 BlockStore 处理 compass / role-memory / working-memory / tool-registry。
+- DCS Assembler 通过 BlockStore 处理 role-memory / working-memory / tool-registry；旧 compass candidate 不再生产或投影。
 - CVK addition 通过 candidate 路径进入 Orchestrator。
 
 #### 4.3.3 模型可见的记忆工具面
@@ -339,7 +339,7 @@ Tool/Skill 的**执行与加载层成熟**，但**发现层有四套投影**：n
 
 ### P1. 最终请求边界不闭合
 
-**事实**：Orchestrator 之后仍有 direct system prompt mutation；COMPASS pre-reply 和 role-spawn 绕过 Orchestrator；RC-03 不覆盖 tools/media/transforms。
+**事实**：历史基线记录了 Orchestrator 之后的 direct system prompt mutation、COMPASS pre-reply 和 role-spawn 旁路；COMPASS producer 已退役，role-spawn 与 RC-03 对 tools/media/transforms 的覆盖仍按现行实现核对。
 
 **影响**：预算和 lineage 不等于真实请求；同一记忆可能重复注入；无法审计“最终请求为什么包含/不包含某段内容”。
 
@@ -355,7 +355,7 @@ Tool/Skill 的**执行与加载层成熟**，但**发现层有四套投影**：n
 
 ### P3. 记忆双权威、多注入路径、多工具面
 
-**事实**：Role Memory 与 Runtime Memory 都是 durable；COMPASS/role-spawn/memory-pilot/Assembler 多条注入；`memory_search/memory_get/memory_query/context_*` 多个工具面。
+**事实**：Role Memory 与 Runtime Memory 都是 durable；role-spawn、memory-pilot 与 Assembler 仍有多条注入路径；COMPASS pre-reply 已退役；`memory_search/memory_get/memory_query/context_*` 多个工具面。
 
 **影响**：Mem 无法成为可信的语义记忆层；写入冲突、重复检索、重复注入。
 
@@ -417,7 +417,7 @@ Tool/Skill 的**执行与加载层成熟**，但**发现层有四套投影**：n
 
 1. **Owner 与投影分离**：谁拥有原始数据谁负责原始数据；任何模块只能投影，不能成为第二真相源。
 2. **一个能力目录，多种投影**：V3 descriptor 是 Tool/Skill/Context-provider 的发现权威；其他视图消费它。
-3. **DCS 是上下文权威**：admission/resolve/pack/compile 只属于 DCS；Mem、VToken、CVK、COMPASS 都是候选来源。
+3. **DCS 是上下文权威**：admission/resolve/pack/compile 只属于 DCS；Mem 与 CVK 是候选来源，VToken 已退役，COMPASS 只保留旧输入兼容和诊断。
 4. **Mem 是语义记忆与检索，不是通用目录**：Mem 只拥有持久语义记忆的本地 freshness/provenance，不裁决其他来源。
 5. **Working Context 是任务账本**：task-scoped、版本化、可合并、可晋升。
 6. **Provider Guard 是最终边界**：所有进入 provider 的字节都必须登记并生成 digest。
@@ -658,7 +658,7 @@ Tool/Skill 的**执行与加载层成熟**，但**发现层有四套投影**：n
 | Injection budget（前缀截断） | `openclaw_runtime/src/context-engine/injection-budget.ts` |
 | RC-03 seal | `openclaw_runtime/src/context-engine/rc03-seal-hook.ts` |
 | 最终 prompt 组装 | `openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts` |
-| COMPASS pre-reply 旁路 | `openclaw_runtime/src/auto-reply/reply/get-reply-run.ts` |
+| Retired COMPASS compatibility builder and pressure diagnostic | `openclaw_runtime/src/runtime-core/memory-pre-reply-injection.ts` |
 | Role-spawn 旁路 | `openclaw_runtime/src/agents/role-spawn.ts` |
 | Memory pilot seam | `openclaw_runtime/src/context-engine/chat-turn-memory-injection.ts` |
 | Working memory handler | `openclaw_runtime/src/context-engine/handlers/working-memory-handler.ts` |

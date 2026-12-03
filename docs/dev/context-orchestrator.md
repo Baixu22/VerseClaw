@@ -31,7 +31,7 @@ Every covered source produces `ContextCandidate/v1` with:
 
 Final precedence is:
 
-1. `knowledge` (compass or role-memory)
+1. `knowledge` (role-memory)
 2. `working_memory`
 3. `tool_registry`
 4. `cvk_addition`
@@ -151,6 +151,6 @@ when summarized, so later model calls cannot rewrite earlier snapshots.
 
 Embedded ContextEngine `assemble().messages` replacements are collected as atomic `message_replacement` candidates in `cvk_addition`. Exact deep equality with multiplicity exempts retained history, including cloned or windowed messages; rewritten summaries and extra copies are charged by their serialized new-message length (including structural metadata). This conservative character accounting bounds structured payloads without splitting tool pairs. A rejected replacement retains the original history. Plugins receive a cloned input so mutation followed by failure cannot change the live transcript. Assembly follows orphan repair and heartbeat filtering. The existing projection preparation admits the replacement before overflow estimation; the runner materializes it once, and cached context callbacks never reapply it after replay normalization. Optional source read failures are isolated from prompt submission. Subsequent model calls retain the materialized history, current prompt and tool results; RC-03 attributes the selected producer and seals the resulting payload. This covers embedded execution only; native plugin-owned assembly needs separate verification.
 
-SSP and retrieval are no longer appended directly to the pre-reply system prompt. Preparation checks the enhancement kill switch before SSP or fact loading; execution rechecks source flags before collecting both as knowledge candidates. Immediate, queued, CLI and native harness runs carry the same serializable context input. The existing owner performs sorting, identity deduplication and budget projection; no new budget or product flag is introduced.
+COMPASS pre-reply SSP/top-5 injection and stored-block projection are retired. Legacy config keys and queued payloads remain readable but do not trigger fact reads or prompt text. Normal reply preparation records input-length pressure counts in the runtime flag acknowledgement; `OPENCLAW_COMPASS_DISABLE=1` and the context enhancement kill switch short-circuit that diagnostic preparation. DCS candidate collection owns budgets and provenance for active sources; no Compass candidate is produced or projected.
 
-Seal attribution uses the projected text, including truncation, instead of matching the original over-budget text. Memory fact receipts and post-reply efficiency only count fully projected retrieval groups; partial bytes remain visible in candidate lineage without claiming that every fact survived. Runtime source tests intercept the actual provider request and pair its digest with v1 receipts. This is scoped development evidence, not a new RC acceptance verdict.
+Seal attribution uses projected text, including truncation, rather than matching the original over-budget text. DCS lineage records the selected source and applied bytes for active candidates. Runtime source tests intercept the actual provider request and pair its digest with v1 receipts. This is scoped development evidence, not a new RC acceptance verdict.

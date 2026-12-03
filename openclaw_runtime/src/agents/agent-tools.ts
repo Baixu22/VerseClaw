@@ -1099,8 +1099,7 @@ export function createOpenClawCodingTools(options?: {
     : [];
   options?.recordToolPrepStage?.("base-coding-tools");
 
-  // COMPASS: memory_query tool 閳?agent 閸欘垯瀵岄崝銊︾叀鐠囥垽鏆遍張鐔活唶韫?(閸?persist + COMPASS 闂傘劍甯?.
-  // factory 鏉╂柨娲?null 閺冩儼鐑︽潻鍥ㄦ暈閸?(persist 閺堫亜绱戦崥顖涘灗 COMPASS disabled).
+  // memory_query registration follows runtime.memory.persist; retired COMPASS flags do not gate it.
   const memoryQueryTool = createMemoryQueryTool({ config: options?.config });
   if (memoryQueryTool) {
     base.push(memoryQueryTool);

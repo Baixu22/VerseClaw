@@ -199,7 +199,7 @@ VToken 的旧配置结构与兼容 channel 仍可读取，但 Python sidecar 和
 | CVK addition | embedded context assembly 的 bounded message replacement | 受 kill switch 和预算 |
 | VToken | 旧 token packing | **retired**，生产装配和 bridge inert |
 | Memory pilot | accepted Runtime Memory 的受限注入 | 默认 `injectPilot=false` |
-| COMPASS | DCS 内部 candidate source | internal，直接 pre-reply prompt injection 已退役 |
+| COMPASS | 旧配置与排队 payload 兼容读取 | retired，pre-reply、Assembler 写入和 Block 投影均已退役；输入长度压力写入 DCS observability |
 | C6 context ladder | 内部显式 assembler 请求 API | internal，不是普通用户 toggle |
 | DCS fact tools | context read/search/understand 工具 | disposition default；自动发现需 workspace/FactService/permission 健康，env 可回滚关闭 |
 | Native file memory | 原生文件记忆检索 | read-only 内部来源，不归 `/memory` 面板管理 |

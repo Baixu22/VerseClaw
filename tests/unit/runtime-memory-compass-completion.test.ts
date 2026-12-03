@@ -3,7 +3,7 @@
 //
 // 覆盖:
 //   1. generateStructuredSummary (第三步收尾)
-//   2. runConsolidation 带 options (structuredSummary 生成 + version++ 触发)
+//   2. runConsolidation 带 options (structuredSummary 生成 + optional hook)
 //   3. runConsolidation 向后兼容 (不带 options)
 //   4. 成本感知驱逐 v2 (computeEvictionScore 用 U_decision + trimFactsWithTrace)
 //   5. ConfigVersionTree (create / commit / rollback / getConfigAtVersion)
@@ -29,11 +29,6 @@ import {
   createMemoryRuntimeConfig,
 } from "../../openclaw_runtime/src/runtime-core/memory-runtime-config";
 import type { RecallTrace } from "../../openclaw_runtime/src/runtime-core/memory-trace";
-import {
-  createInitialSSP,
-  extractIntent,
-  saveSessionState,
-} from "../../openclaw_runtime/src/runtime-core/memory-session-state";
 
 // === Helpers ===
 
@@ -132,18 +127,18 @@ describe("generateStructuredSummary", () => {
 // === runConsolidation backward compatibility ===
 
 describe("runConsolidation backward compatibility (no options)", () => {
-  it("returns result without structuredSummaryUpdated or versionBumpTriggered", async () => {
+  it("returns result without optional observation updates or retired version-bump diagnostics", async () => {
     const store = new RuntimeMemoryStore({ maxFacts: 10, evictionPolicy: "importance" });
     const result = await runConsolidation(store, DEFAULT_CONSOLIDATION_CONFIG, Date.now());
     expect(result.structuredSummaryUpdated).toBeUndefined();
-    expect(result.versionBumpTriggered).toBeUndefined();
+    expect(result).not.toHaveProperty("versionBumpTriggered");
   });
 });
 
-// === runConsolidation with options ===
+// === runConsolidation without retired SSP compatibility ===
 
-describe("runConsolidation with COMPASS options", () => {
-  it("triggers versionBump when sessionKey provided and merges occur", async () => {
+describe("runConsolidation without retired SSP compatibility", () => {
+  it("merges facts without returning a retired version-bump diagnostic", async () => {
     const store = new RuntimeMemoryStore({ maxFacts: 100, evictionPolicy: "importance" });
     // Add near-duplicate facts that will merge
     store.appendFact(
@@ -165,17 +160,14 @@ describe("runConsolidation with COMPASS options", () => {
       }) as never,
     );
 
-    const options: ConsolidationOptions = {
-      sessionKey: "test-session",
-    };
-    const result = await runConsolidation(store, DEFAULT_CONSOLIDATION_CONFIG, Date.now(), options);
+    const result = await runConsolidation(store, DEFAULT_CONSOLIDATION_CONFIG, Date.now());
 
     // Should have merged the duplicate facts
     expect(result.mergedPairs.length).toBeGreaterThan(0);
-    expect(result.versionBumpTriggered).toBe(true);
+    expect(result).not.toHaveProperty("versionBumpTriggered");
   });
 
-  it("does not trigger versionBump when no changes", async () => {
+  it("returns no retired version-bump diagnostic when facts do not change", async () => {
     const store = new RuntimeMemoryStore({ maxFacts: 100, evictionPolicy: "importance" });
     // Add a single fact (no duplicates to merge)
     store.appendFact(
@@ -187,11 +179,8 @@ describe("runConsolidation with COMPASS options", () => {
       }) as never,
     );
 
-    const options: ConsolidationOptions = {
-      sessionKey: "test-session",
-    };
-    const result = await runConsolidation(store, DEFAULT_CONSOLIDATION_CONFIG, Date.now(), options);
-    expect(result.versionBumpTriggered).toBeUndefined();
+    const result = await runConsolidation(store, DEFAULT_CONSOLIDATION_CONFIG, Date.now());
+    expect(result).not.toHaveProperty("versionBumpTriggered");
   });
 
   it("updates structuredSummary when observationStore provided and merges occur", async () => {
@@ -478,37 +467,4 @@ describe("ConfigVersionTree", () => {
     expect(v3).toBe("1.0.2");
     expect(tree.currentVersion).toBe("1.0.2");
   });
-});
-
-// === withWriteLock deadlock regression ===
-// 回归测试: memory-session-state.ts withWriteLock 的 releaseLock!; 曾遗漏调用括号 (),
-// 导致 saveSessionState 第二次调用同一 session 时永久挂起 (deadlock).
-// 此测试确保连续两次 saveSessionState 在 2s 内返回.
-
-describe("withWriteLock deadlock regression", () => {
-  it("consecutive saveSessionState for same session does not deadlock", async () => {
-    const sessionId = `deadlock-test-${Date.now()}`;
-    const intent = extractIntent("help me deploy the rust service to production");
-    const ssp1 = createInitialSSP(sessionId, intent, 1000);
-    const ssp2: typeof ssp1 = {
-      ...ssp1,
-      version: ssp1.version + 1,
-      updatedAt: 1001,
-    };
-
-    await saveSessionState(ssp1);
-
-    // 修复前: releaseLock!; 不调用 resolve() → 第二次写入永久挂起 → 超时拒绝.
-    const result = await Promise.race([
-      saveSessionState(ssp2),
-      new Promise<never>((_, reject) =>
-        setTimeout(
-          () => reject(new Error("deadlock: saveSessionState hung > 2s")),
-          2000,
-        ),
-      ),
-    ]);
-
-    expect(result).toBeUndefined(); // saveSessionState 返回 void
-  }, 5000);
 });

@@ -243,10 +243,11 @@ export function resetRc03SealPlansForTest(): void {
   messageReplacementAttempts.clear();
 }
 
-/** Semantic system-prompt text produced outside the Context Orchestrator
- *  (COMPASS pre-reply, role-spawn memory pack). The producer records what it
- *  emitted; the seal attributes it by content in the provider-bound prompt.
- *  In-memory only, never persisted, and recorded only while the seal is on. */
+/** Semantic system-prompt text attributed to out-of-orchestrator sources.
+ *  Legacy COMPASS ids remain available for historical attribution; the
+ *  role-spawn memory pack is the active producer. The seal attributes
+ *  recorded bytes by content in the provider-bound prompt. In-memory only,
+ *  never persisted, and recorded only while the seal is on. */
 const RC03_CONTRIBUTION_LIMIT = 256;
 const systemPromptContributions = new Map<string, { producerId: string; text: string }>();
 
@@ -384,7 +385,9 @@ export function resolveCurrentRc03SealState(cfg?: unknown): {
  *  ids (e.g. `context-block:working-memory:working_memory`); the Context
  *  Orchestrator emits `memory-inject-pilot` / `vtoken-assembly`. All of them
  *  must resolve to registered producers so appliedProducerIdsFromLineage is a
- *  true statement about the real production run, not a shorthand-only mapping. */
+ *  true statement about the real production run, not a shorthand-only mapping.
+ *  COMPASS ids remain mapped only for historical attribution; retirement
+ *  prevents new COMPASS candidates from reaching this projection. */
 function producerIdForLineageSource(sourceId: string): string | undefined {
   if (sourceId.startsWith("context-block:")) {
     const [, sourceSystem, blockType] = sourceId.split(":");
@@ -504,6 +507,7 @@ function candidateReason(
     reason === "budget-drop" ||
     reason === "flag-off" ||
     reason === "kill-switch" ||
+    reason === "retired" ||
     reason === "stale-history" ||
     reason === "skip-channel"
   ) {

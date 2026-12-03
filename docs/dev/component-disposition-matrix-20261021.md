@@ -1,19 +1,19 @@
 # Component disposition matrix (TF-0491 / TF-0508)
 
-Original contract date: 2026-10-21. Current source audit: 2026-10-25.
+Original contract date: 2026-10-21. Current source audit: 2026-12-03.
 Schema: `ComponentDispositionManifest/v1`. Source: `shared/dcs/component-disposition-catalog.ts`.
 
 This table projects the existing source catalog. It does not change product defaults or authorize GA. Implementation and retirement are verified separately against their owning nodes and retained evidence.
 
-TF-0496 retired VToken after the declared provider-usage decision. TF-0499 merged SEKB engineering principles into the existing Knowledge candidate/review path. Neither remains an open experiment. C6 is an internal bounded request path; COMPASS, Routing Memo and AgentMap retain their declared internal or retired boundaries. TF-0510 owns coding safeguards and retired symbol-lease/patch-flow surfaces.
+TF-0496 retired VToken after the declared provider-usage decision. TF-0499 merged SEKB engineering principles into the existing Knowledge candidate/review path. Neither remains an open experiment. C6 is an internal bounded request path; COMPASS is retired by TF-1037, while Routing Memo and AgentMap retain their declared boundaries. TF-0510 owns coding safeguards and retired symbol-lease/patch-flow surfaces.
 
 | Disposition | Count |
 | --- | ---: |
 | default | 13 |
 | advanced | 12 |
-| internal | 23 |
+| internal | 22 |
 | experiment | 0 |
-| retired | 6 |
+| retired | 7 |
 
 Coverage is checked mechanically against the authority manifest, DCS flag catalog, runtime feature leaves, App routes, Settings sections and Settings panels. The expected invariant is one match per surface and zero unclassified items.
 
@@ -21,7 +21,7 @@ Coverage is checked mechanically against the authority manifest, DCS flag catalo
 
 - Stale-write guard and write journal remain product-visible default coding safeguards, with implementation evidence owned by `TF-0510`.
 - Symbol lease and patch flow are retired by `TF-0510`; VToken is retired by `TF-0496`, C6 is an internal API, and the SEKB candidate provider remains the only time-boxed experiment ending 2026-12-31.
-- COMPASS, Routing Memo, AgentMap and runtime shadow/governance leaves are internal diagnostics or DCS-only candidate sources owned by `TF-0511`; they are not user-visible experiments and do not change product defaults.
+- COMPASS is retired by `TF-1037`; Routing Memo, AgentMap and runtime shadow/governance leaves remain internal diagnostics or DCS-only candidate sources owned by `TF-0511`.
 - Worktree isolation is advanced, not a normal-path default.
 - Dreams and the UI v2 showcase are retired surfaces with concrete retirement nodes.
 - Memory embedding, Browser task projection, Runtime Memory storage and other backend domains are internal-only; they must not create parallel user surfaces.
@@ -42,7 +42,7 @@ Coverage is checked mechanically against the authority manifest, DCS flag catalo
 | `component.tool-registry-context` | **default** | baseline → baseline | `model tool context in ordinary Chat / task workspaces` | `tool-registry-context-source` | `TF-0494` | — | DCS Assembler<br>Context Orchestrator<br>tool registry | authority:tool-registry-context-source<br>flags:tool-registry<br>runtime:contextBlock.tool-registry.* | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/clawx-product-semantics.md<br>src/App.tsx |
 | `component.vtoken-context` | **retired** | retired → retired | retired ONLY | `TF-0496` | `TF-0496` | — | retired VToken migration/rollback record | authority:vtoken-context-source<br>runtime:vtoken.assembly.* | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/dev/default-config-matrix.md<br>docs/dev/adr/2026-10-21-d9-component-graduation-scope.md<br>docs/dev/vtoken-retirement-decision.md |
 | `component.vtoken-bridge` | **retired** | retired → retired | retired ONLY | `TF-0496` | `TF-0496` | — | retired compatibility API<br>vtoken package tests | authority:vtoken-bridge | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/dev/default-config-matrix.md<br>docs/dev/adr/2026-10-21-d9-component-graduation-scope.md<br>docs/dev/vtoken-retirement-decision.md |
-| `component.compass-context` | **internal** | opt-in → internal | internal ONLY | `TF-0511` | `TF-0511` | — | Context Orchestrator<br>DCS Assembler<br>COMPASS context block | authority:compass-context-source<br>flags:compass-context-block<br>runtime:contextBlock.compass.* | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/dev/default-config-matrix.md<br>docs/dev/adr/2026-10-21-d9-component-graduation-scope.md |
+| `component.compass-context` | **retired** | retired → retired | retired ONLY | `TF-1037` | `TF-1037` | — | legacy config and queued-payload compatibility | authority:compass-context-source<br>flags:compass-context-block<br>runtime:contextBlock.compass.* | shared/component-authority-manifest.ts<br>shared/dcs/prod-flags-catalog.ts<br>openclaw_runtime/src/context-engine/assembler.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts |
 | `component.c6-context-ladder` | **internal** | opt-in → internal | internal ONLY | `TF-0493` | `TF-0493` | — | DCS Assembler internal request API<br>context-ladder unit/live-corpus tests | authority:c6-context-ladder-source<br>flags:context-ladder | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/dev/default-config-matrix.md<br>docs/dev/adr/2026-10-21-d9-component-graduation-scope.md |
 | `component.dcs-context-tools` | **default** | opt-in → baseline | `model context_read/search/understand tools in ordinary Chat` | `dcs-fact-view-and-tools` | `TF-0495` | — | context_read<br>context_search<br>context_understand<br>tool catalog | authority:dcs-fact-view-and-tools<br>flags:context-view-tools,context-tools-alias<br>runtime:contextBlock.context-write.*,contextBlock.context-understand.* | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/dev/default-config-matrix.md<br>docs/dev/adr/2026-10-21-d9-component-graduation-scope.md<br>harness/specs/fixtures/landed-unwired-closeout/audit.json |
 | `component.role-memory` | **default** | opt-in → baseline | `/memory accepted and candidate review` | `role-memory-card-governance` | `TF-0498` | — | Memory page<br>role-memory SQLite<br>model accepted-only context | authority:role-memory-card-governance<br>flags:role-memory<br>runtime:contextBlock.role-memory.*<br>sections:agents<br>routes:/memory,/agents | shared/component-authority-manifest.ts<br>openclaw_runtime/src/config/runtime-feature-leaves.ts<br>docs/dev/default-config-matrix.md<br>docs/clawx-product-semantics.md |

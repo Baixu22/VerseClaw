@@ -17,7 +17,7 @@ import {
   type PreparedCompassContext,
 } from "./compass-context.js";
 import * as preReply from "../runtime-core/memory-pre-reply-injection.js";
-import * as receipts from "./memory-injection-receipt.js";
+import { dcsObservability } from "./dcs-observability.js";
 import {
   attributeRc03SystemPromptContributions,
   recordRc03SystemPromptContribution,
@@ -25,11 +25,11 @@ import {
 } from "./rc03-seal-hook.js";
 
 beforeEach(() => {
+  dcsObservability.reset();
   vi.stubEnv("OPENCLAW_COMPASS_DISABLE", "0");
   vi.stubEnv("OPENCLAW_COMPASS_SSP", "1");
   vi.stubEnv("OPENCLAW_COMPASS_RETRIEVAL", "1");
   vi.stubEnv("VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH", "0");
-  vi.spyOn(receipts, "recordCompassMemoryInjectionReceipt").mockReturnValue({ persisted: true });
 });
 
 afterEach(() => {
@@ -90,12 +90,12 @@ it("keeps the retired COMPASS pre-reply injection from producing prompt candidat
   expect(projection.lineage.filter((entry) => entry.reason === "duplicate")).toHaveLength(0);
   expect(projection.systemPromptAddition ?? "").not.toContain("SSP");
   expect(projection.systemPromptAddition ?? "").not.toContain("FACT");
+  expect(compassContext.candidateFactIds).toEqual([]);
   expect(compassContext.appliedFactIds).toEqual([]);
-  expect(receipts.recordCompassMemoryInjectionReceipt).not.toHaveBeenCalled();
   expect(
     projection.lineage
       .filter((entry) => entry.sourceId.startsWith("compass-"))
-      .every((entry) => entry.charsApplied === 0),
+      .every((entry) => entry.reason === "retired" && entry.charsApplied === 0),
   ).toBe(true);
 });
 it.each(["kill", "off"])(
@@ -103,15 +103,14 @@ it.each(["kill", "off"])(
   async (mode) => {
     const cfg = mode === "kill" ? { runtime: { contextEnhancement: { killSwitch: true } } } : {};
     if (mode === "off") vi.stubEnv("OPENCLAW_COMPASS_DISABLE", "1");
-    const load = vi.spyOn(preReply, "loadCompassFacts");
     const build = vi.spyOn(preReply, "buildPreReplyInjection");
     const prepared = await prepareCompassContext({
       cfg,
       sessionKey: "test",
       userInputText: "hello",
     });
-    expect(load).not.toHaveBeenCalled();
     expect(build).not.toHaveBeenCalled();
+    expect(dcsObservability.snapshot().memoryInputPressureSamples).toBe(0);
     expect(prepared.context.injection.sspString).toBeUndefined();
     const queued = context();
     await computeContextExtraSystemPrompt("base", cfg, {
@@ -133,6 +132,30 @@ it.each(["kill", "off"])(
     ).toBe(true);
   },
 );
+it("records input pressure while retired injection flags produce no prompt fields", async () => {
+  vi.stubEnv("OPENCLAW_COMPASS_SSP", "1");
+  vi.stubEnv("OPENCLAW_COMPASS_RETRIEVAL", "1");
+  const build = vi.spyOn(preReply, "buildPreReplyInjection");
+  const prepared = await prepareCompassContext({
+    cfg: {
+      runtime: {
+        memory: { persist: true, compass: { ssp: true, retrieval: true } },
+      },
+    },
+    sessionKey: "test-retired-compass",
+    userInputText: "x".repeat(800),
+  });
+
+  expect(build).toHaveBeenCalledOnce();
+  expect(prepared.context.injection.pressureLevel).toBe("high");
+  expect(prepared.context.injection).not.toHaveProperty("pageFaultTriggered");
+  expect(prepared.context.injection.sspString).toBeUndefined();
+  expect(prepared.context.injection.top5FactsString).toBeUndefined();
+  expect(dcsObservability.snapshot()).toMatchObject({
+    memoryInputPressureSamples: 1,
+    memoryInputPressureHigh: 1,
+  });
+});
 it("does not claim complete facts when the retired retrieval path cannot produce text", async () => {
   const compassContext = context("SSP", "F".repeat(8000));
   await computeContextExtraSystemPrompt(
@@ -146,10 +169,9 @@ it("does not claim complete facts when the retired retrieval path cannot produce
     seal: false,
   });
   expect(projection.lineage.find((entry) => entry.sourceId === "compass-retrieval")?.reason).toBe(
-    "flag-off",
+    "retired",
   );
   expect(compassContext.appliedFactIds).toEqual([]);
-  expect(receipts.recordCompassMemoryInjectionReceipt).not.toHaveBeenCalled();
 });
 it("CLI projection produces no prompt and releases its collection after retirement", () => {
   const compassContext = context("S".repeat(8000), "");
@@ -175,7 +197,7 @@ it("seal attribution counts projected bytes once and retains them after a collec
 });
 
 
-it("#182 keeps a COMPASS-injected fact out of the memory pilot block", async () => {
+it("ignores stale queued COMPASS fact IDs when building the memory pilot block", async () => {
   const compassContext = context("SSP", "FACT");
   // compassContext.injection.injectedFactIds === ["fact-1"]
   const memoryProviderFactory = (() => [
@@ -218,7 +240,7 @@ it("#182 keeps a COMPASS-injected fact out of the memory pilot block", async () 
     compassContext,
   });
 
-  // fact-1 is already in the prompt from COMPASS retrieval; only fact-9 is new.
+  // Old queued payloads may still carry this ID, but retired Compass injection did not apply it.
+  expect(result.extraSystemPrompt).toContain("fact-1 body");
   expect(result.extraSystemPrompt).toContain("fact-9 body");
-  expect(result.extraSystemPrompt).not.toContain("fact-1 body");
 });

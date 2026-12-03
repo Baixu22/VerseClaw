@@ -88,7 +88,7 @@ it("keeps a separately loaded SDK on the original attempt's ledger", async () =>
       modelId: "fixture",
     };
     const first = await sdk.assembleHarnessContextEngine(input);
-    expect(first!.systemPromptAddition!.length).toBeLessThanOrEqual(1000);
+    expect(first!.systemPromptAddition).toHaveLength(2000);
     const ledger = getTurnInjectionBudget("harness:separate-sdk:separate-sdk:0")!;
     expect(
       ledger.entries.some((entry) => entry.channel === "cvk_addition" && entry.charsApplied > 0),
@@ -104,7 +104,7 @@ it("keeps a separately loaded SDK on the original attempt's ledger", async () =>
 it.each([
   { name: "admitted", compass: 100, added: 100, killed: false },
   { name: "atomic drop", compass: 100, added: 7000, killed: false },
-  { name: "shared exhaustion", compass: 8000, added: 100, killed: false },
+  { name: "retired Compass does not consume the active budget", compass: 8000, added: 100, killed: false },
   { name: "history only", compass: 0, added: 0, killed: false },
   { name: "kill switch", compass: 100, added: 100, killed: true },
 ])("native assembly shares the attempt budget: $name", async ({ compass, added, killed }) => {
@@ -144,9 +144,9 @@ it.each([
       expect(second).toEqual(first);
       expect(ledger.entries.reduce((sum, entry) => sum + entry.charsApplied, 0)).toBe(charged);
       expect(charged).toBeLessThanOrEqual(6000);
-      const admitted = !killed && added > 0 && compass < 6000 && added < 6000;
+      const admitted = !killed && added > 0 && added < 6000;
       expect(first!.messages).toEqual(admitted ? [...history, injected] : history);
-      if (killed || compass >= 6000) expect(first!.systemPromptAddition).toBeUndefined();
+      if (killed) expect(first!.systemPromptAddition).toBeUndefined();
       else expect(first!.systemPromptAddition).toContain("ENGINE:");
       if (killed || (added > 0 && !admitted)) expect(first!.contextProjection).toBeUndefined();
       else expect(first!.contextProjection?.fingerprint).toBe("full");
@@ -285,16 +285,20 @@ it("isolates failed native assembly mutation and releases the budget on harness 
   expect(getContextOrchestratorCollection("harness:native-session:failure:0")).toBeUndefined();
 });
 
-it.each([false, true])("native harness receives budgeted COMPASS with kill=%s", async (killed) => {
+it.each([false, true])("native harness ignores retired COMPASS with kill=%s", async (killed) => {
   vi.stubEnv("OPENCLAW_COMPASS_DISABLE", "0");
   vi.stubEnv("OPENCLAW_COMPASS_SSP", "1");
   vi.stubEnv("VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH", "0");
-  const runAttempt = vi.fn(async (_params: AgentHarnessAttemptParams) => ({}) as never);
+  const inspectAttempt = vi.fn(async (params: AgentHarnessAttemptParams) => {
+    expect(params.extraSystemPrompt).toBe("base");
+    expect(params.compassContext).toBeUndefined();
+    return {} as never;
+  });
   registerAgentHarness({
     id: "native-fixture",
     label: "native fixture",
     supports: () => ({ supported: true }),
-    runAttempt,
+    runAttempt: inspectAttempt,
   });
   await runAgentHarnessAttempt({
     ...attemptDefaults(),
@@ -313,13 +317,144 @@ it.each([false, true])("native harness receives budgeted COMPASS with kill=%s", 
       appliedFactIds: [],
     },
   } satisfies AgentHarnessAttemptParams);
-  expect(runAttempt).toHaveBeenCalledOnce();
-  const delivered = runAttempt.mock.calls[0]![0];
+  expect(inspectAttempt).toHaveBeenCalledOnce();
+  const delivered = inspectAttempt.mock.calls[0]![0];
   expect(delivered.compassContext).toBeUndefined();
-  expect(delivered.extraSystemPrompt).toContain("base");
-  if (killed) expect(delivered.extraSystemPrompt).toBe("base");
-  else {
-    expect(delivered.extraSystemPrompt).toContain("NATIVE-COMPASS:");
-    expect(delivered.extraSystemPrompt!.length).toBeLessThanOrEqual(6006);
-  }
+  expect(delivered.extraSystemPrompt).toBe("base");
 });
+
+it.each([false, true])(
+  "keeps retired COMPASS out of native context before and after compaction with kill=%s",
+  async (killed) => {
+    vi.stubEnv("OPENCLAW_COMPASS_DISABLE", "0");
+    vi.stubEnv("OPENCLAW_COMPASS_SSP", "1");
+    vi.stubEnv("OPENCLAW_COMPASS_RETRIEVAL", "1");
+    vi.stubEnv("VERSE_CONTEXT_ENHANCEMENT_KILL_SWITCH", "0");
+
+    const runId = `compass-compact-${killed}`;
+    const sessionId = `native-session-${killed}`;
+    const compactedRunId = `${runId}-after`;
+    const engine: ContextEngine = {
+      ingest: async () => ({ ingested: false }),
+      compact: vi.fn(async () => ({
+        ok: true,
+        compacted: true,
+        result: {
+          tokensBefore: 9000,
+          tokensAfter: 3000,
+          sessionId: `${sessionId}-compacted`,
+          sessionFile: "compacted-session.jsonl",
+        },
+      })),
+      info: { id: "native-engine", name: "native engine" },
+      assemble: vi.fn(async ({ messages }) => ({
+        messages,
+        estimatedTokens: 100,
+        systemPromptAddition: "NATIVE-ENGINE-CONTEXT",
+      })),
+    };
+
+    const runAttempt = vi.fn(async (params: AgentHarnessAttemptParams) => {
+      expect(params.extraSystemPrompt).toBe("base");
+      const turnId = `harness:${params.sessionKey ?? params.sessionId}:${params.runId}:${params.attemptIndex ?? 0}`;
+      const initialCompassSources =
+        getContextOrchestratorCollection(turnId)?.lineage.filter((entry) =>
+          entry.sourceId.startsWith("compass-"),
+        ) ?? [];
+      expect(initialCompassSources).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ sourceId: "compass-ssp", reason: "retired" }),
+          expect.objectContaining({ sourceId: "compass-retrieval", reason: "retired" }),
+        ]),
+      );
+      expect(initialCompassSources).toHaveLength(2);
+      expect(
+        initialCompassSources.every(
+          (source) =>
+            source.disposition === "skip" &&
+            source.reason === "retired" &&
+            source.charsRequested === 0 &&
+            source.charsApplied === 0,
+        ),
+      ).toBe(true);
+
+      const assembled = await assembleHarnessContextEngine({
+        contextEngine: params.contextEngine,
+        sessionId: params.sessionId,
+        sessionKey: "agent:main:native",
+        modelId: "fixture-model",
+        messages: [{
+          role: "user" as const,
+          content: params.runId === compactedRunId
+            ? "message after compaction"
+            : "normal conversation",
+        }],
+      });
+      const assembledText = [
+        assembled?.systemPromptAddition,
+        ...(assembled?.messages ?? []).map((message) =>
+          typeof message.content === "string" ? message.content : "",
+        ),
+      ].join("\n");
+      expect(assembledText).not.toMatch(/RETIRED-COMPASS-(SSP|RETRIEVAL)/);
+      return {} as never;
+    });
+
+    registerAgentHarness({
+      id: "native-fixture",
+      label: "native fixture",
+      supports: () => ({ supported: true }),
+      runAttempt,
+    });
+
+    const run = (
+      id: string,
+      activeSessionId = sessionId,
+      activeSessionFile = "fixture-session.jsonl",
+    ) =>
+      runAgentHarnessAttempt({
+        ...attemptDefaults(),
+        sessionFile: activeSessionFile,
+        agentHarnessId: "native-fixture",
+        provider: "fixture",
+        modelId: "fixture-model",
+        runId: id,
+        sessionId: activeSessionId,
+        sessionKey: "agent:main:native",
+        contextEngine: engine,
+        config: { runtime: { contextEnhancement: { killSwitch: killed } } },
+        extraSystemPrompt: "base",
+        compassContext: {
+          sessionKey: "agent:main:native",
+          injection: {
+            sspString: "RETIRED-COMPASS-SSP",
+            top5FactsString: "RETIRED-COMPASS-RETRIEVAL",
+            injectedFactIds: ["fact-1"],
+            iFrameRefreshed: false,
+          },
+          candidateFactIds: ["fact-1"],
+          appliedFactIds: [],
+        },
+      } satisfies AgentHarnessAttemptParams);
+
+    await run(runId);
+    const compactResult = await engine.compact({
+      sessionId,
+      sessionFile: "session.jsonl",
+      currentTokenCount: 9000,
+      force: true,
+    });
+    expect(compactResult.compacted).toBe(true);
+    const compactedSessionId = compactResult.result?.sessionId;
+    expect(compactedSessionId).toBe(`${sessionId}-compacted`);
+    if (!compactedSessionId) throw new Error("compaction did not return the rotated session id");
+    const compactedSessionFile = compactResult.result?.sessionFile;
+    expect(compactedSessionFile).toBe("compacted-session.jsonl");
+    if (!compactedSessionFile) throw new Error("compaction did not return the rotated session file");
+    await run(compactedRunId, compactedSessionId, compactedSessionFile);
+
+    expect(runAttempt).toHaveBeenCalledTimes(2);
+    expect(engine.compact).toHaveBeenCalledOnce();
+    expect(engine.assemble).toHaveBeenCalledTimes(killed ? 0 : 2);
+  },
+);

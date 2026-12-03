@@ -386,6 +386,14 @@ const RuntimeFeatureSchema = z
         proposeFacts: z.boolean().optional(),
         persist: z.boolean().optional(),
         candidateGeneration: z.boolean().optional(),
+        // Retired COMPASS settings remain accepted for backward-compatible config loading.
+        compass: z
+          .object({
+            ssp: z.boolean().optional(),
+            retrieval: z.boolean().optional(),
+          })
+          .strict()
+          .optional(),
         // FP-P0-06: existed in types.openclaw.ts + schema.labels/help but was missing
         // from this strict schema, so writing the documented pilot config made the
         // gateway exit code=1 (same class as the contextEnhancement defect).

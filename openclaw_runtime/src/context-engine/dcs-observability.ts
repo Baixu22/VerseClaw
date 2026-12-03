@@ -68,6 +68,10 @@ export type DcsObservabilitySnapshot = {
   contextOrchestratorKillSwitchHits: number;
   contextOrchestratorErrors: number;
   contextOrchestratorCharsAdded: number;
+  memoryInputPressureSamples: number;
+  memoryInputPressureLow: number;
+  memoryInputPressureMedium: number;
+  memoryInputPressureHigh: number;
   injectionBudgetOverflows: number;
   injectionBudgetTruncations: number;
   injectionBudgetDrops: number;
@@ -139,6 +143,10 @@ const ZERO: DcsObservabilitySnapshot = {
   contextOrchestratorKillSwitchHits: 0,
   contextOrchestratorErrors: 0,
   contextOrchestratorCharsAdded: 0,
+  memoryInputPressureSamples: 0,
+  memoryInputPressureLow: 0,
+  memoryInputPressureMedium: 0,
+  memoryInputPressureHigh: 0,
   injectionBudgetOverflows: 0,
   injectionBudgetTruncations: 0,
   injectionBudgetDrops: 0,
@@ -237,6 +245,21 @@ class DcsObservabilityRegistry {
       this.#counters.contextOrchestratorErrors += 1;
     }
     this.#counters.contextOrchestratorCharsAdded += Math.max(0, Math.floor(params.charsAdded ?? 0));
+  }
+
+  recordMemoryInputPressure(level: "low" | "medium" | "high"): void {
+    this.#counters.memoryInputPressureSamples += 1;
+    switch (level) {
+      case "low":
+        this.#counters.memoryInputPressureLow += 1;
+        break;
+      case "medium":
+        this.#counters.memoryInputPressureMedium += 1;
+        break;
+      case "high":
+        this.#counters.memoryInputPressureHigh += 1;
+        break;
+    }
   }
 
   /** TASK-P2-03: overflow / truncation against shared injection budget. */

@@ -18,7 +18,8 @@ export type DcsProdFlagKind = 'env' | 'config' | 'api' | 'request' | 'info';
 
 export type DcsProdFlagExecutor =
   | { status: 'wired'; sites: readonly string[] }
-  | { status: 'pending-wiring'; reason: string };
+  | { status: 'pending-wiring'; reason: string }
+  | { status: 'retired'; reason: string };
 
 export type DcsProdFlagEntry = {
   id: string;
@@ -327,7 +328,7 @@ export const DCS_PROD_FLAGS: readonly DcsProdFlagEntry[] = [
     risk: 'shadow-only',
     enable:
       'runtime.coding.routingMemo.shadow=true OR recordRoutingMemoShadow({ enabled: true }). Dual-write only; no prompt injection cutover.',
-    rollback: 'shadow=false. Does not alter default COMPASS/role-memory/routing injection.',
+    rollback: 'shadow=false. Does not alter active role-memory or routing behavior.',
     riskNote: 'cutoverAllowed stays false until C7-H + written product approval.',
     executor: {
       status: 'wired',
@@ -437,14 +438,12 @@ export const DCS_PROD_FLAGS: readonly DcsProdFlagEntry[] = [
     defaultDisplay: 'false',
     defaultValue: false,
     risk: 'read-only',
-    enable: 'runtime.contextBlock.compass.enabled=true.',
-    rollback: 'runtime.contextBlock.compass.enabled=false (default).',
-    riskNote: 'R3-1: Assembler compass handler 接收生产检索输入；默认关闭。',
+    enable: 'Retired by TF-1037; setting the legacy runtime.contextBlock.compass.enabled leaf has no effect.',
+    rollback: 'Remove the legacy runtime.contextBlock.compass.enabled leaf; effective state stays false.',
+    riskNote: 'Old COMPASS pre-reply and stored-block prompt producers are retired; persisted Compass Blocks are not projected.',
     executor: {
-      status: 'wired',
-      sites: [
-        'openclaw_runtime/src/context-engine/assembler.ts:755',
-      ],
+      status: 'retired',
+      reason: 'TF-1037 removed COMPASS production and projection from the Assembler; the legacy flag remains readable and has no effect.',
     },
   },
   {

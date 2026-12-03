@@ -32,8 +32,8 @@ describe("DCS Assembler", () => {
   });
 
   it.each([
-    ["main", ["compass"]],
-    ["agent:alpha:main", ["compass"]],
+    ["main", []],
+    ["agent:alpha:main", []],
     ["subagent:child", ["role_memory"]],
     ["agent:alpha:subagent:child:turn:2", ["role_memory"]],
     ["acp:worker", []],
@@ -51,32 +51,27 @@ describe("DCS Assembler", () => {
       "runtime.contextBlock.working_memory.enabled": true,
       "runtime.contextBlock.tool_registry.enabled": true,
     });
-    const buildCompass = vi.fn(async () => ({ iFrameRefreshed: false }));
     const buildRoleMemory = vi.fn(() => buildContextPack({}));
-    const assembler = new Assembler({ buildCompass, buildRoleMemory });
+    const assembler = new Assembler({ buildRoleMemory });
     const existingOutput = { prompt: "unchanged" };
 
     const result = await assembler.assemble(
       { session_id: "main" },
       {
         existing_output: existingOutput,
-        compass: { userInputText: "hello" },
         role_memory: {},
       },
     );
 
     expect(result.output).toBe(existingOutput);
     expect(result.selected_handlers).toEqual([]);
-    expect(result.compass).toBeUndefined();
     expect(result.role_memory).toBeUndefined();
-    expect(buildCompass).not.toHaveBeenCalled();
     expect(buildRoleMemory).not.toHaveBeenCalled();
   });
 
-  it("同时满足 session、flag、input 时才调用对应 builder", async () => {
-    const buildCompass = vi.fn(async () => ({ iFrameRefreshed: false }));
+  it("忽略退役的 Compass flag，并将 role-memory 限定到 subagent", async () => {
     const buildRoleMemory = vi.fn(() => buildContextPack({}));
-    const assembler = new Assembler({ buildCompass, buildRoleMemory });
+    const assembler = new Assembler({ buildRoleMemory });
     const flags = {
       "runtime.contextBlock.compass.enabled": true,
       "runtime.contextBlock.role_memory.enabled": true,
@@ -87,41 +82,30 @@ describe("DCS Assembler", () => {
       { session_id: "agent:alpha:main" },
       {
         existing_output: existingOutput,
-        compass: { userInputText: "main input" },
         role_memory: {},
       },
       flags,
     );
     expect(mainResult.output).toBe(existingOutput);
-    expect(mainResult.selected_handlers).toEqual(["compass"]);
-    expect(mainResult.compass).toEqual({ iFrameRefreshed: false });
+    expect(mainResult.selected_handlers).toEqual([]);
     expect(mainResult.role_memory).toBeUndefined();
-    expect(buildCompass).toHaveBeenCalledWith({
-      sessionKey: "agent:alpha:main",
-      userInputText: "main input",
-    });
     expect(buildRoleMemory).not.toHaveBeenCalled();
 
-    buildCompass.mockClear();
     const subagentResult = await assembler.assemble(
       { session_id: "agent:alpha:subagent:child" },
       {
         existing_output: existingOutput,
-        compass: { userInputText: "ignored" },
         role_memory: { roleName: "implementer" },
       },
       flags,
     );
     expect(subagentResult.selected_handlers).toEqual(["role_memory"]);
     expect(subagentResult.role_memory).toEqual(buildContextPack({ roleName: "implementer" }));
-    expect(subagentResult.compass).toBeUndefined();
     expect(buildRoleMemory).toHaveBeenCalledWith({ roleName: "implementer" });
-    expect(buildCompass).not.toHaveBeenCalled();
   });
 
-  it("flag 开启但 input 缺失时不调用也不报错", async () => {
-    const buildCompass = vi.fn(async () => ({ iFrameRefreshed: false }));
-    const assembler = new Assembler({ buildCompass });
+  it("退役的 Compass flag 在缺少 payload 时保持无效", async () => {
+    const assembler = new Assembler();
 
     const result = await assembler.assemble(
       { session_id: "main" },
@@ -138,12 +122,10 @@ describe("DCS Assembler", () => {
       totalChars: KNOWLEDGE_INJECTION_CHAR_BUDGET,
       fallbackReason: "missing-turn-id",
     });
-    expect(buildCompass).not.toHaveBeenCalled();
   });
 
   it("#184 reports the turn ledger budget when a turnId is present", async () => {
-    const buildCompass = vi.fn(async () => ({ iFrameRefreshed: false }));
-    const assembler = new Assembler({ buildCompass });
+    const assembler = new Assembler();
     const turnId = "assembler-injection-budget-turn";
 
     try {
@@ -538,15 +520,14 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
     );
 
     expect(result.output).toBe(messages);
-    // working_memory and tool_registry flags are off, so no query should happen
-    // for knowledge either (knowledge query only fires when compass or role_memory
-    // flag is on).
+    expect(store.query).not.toHaveBeenCalled();
     expect(countKnowledgeHeadings(result.output)).toBe(0);
   });
 
-  it("compass flag on (main session): queries BlockStore and injects ## Knowledge", async () => {
+  it("retired Compass flag cannot query, inject, or write stored Compass knowledge", async () => {
     const store = storeWithCompassKnowledge();
-    const assembler = new Assembler({ workingMemoryStore: store });
+    const sink: ContextBlockSink = vi.fn(async (writes) => writes.map(() => ({ accepted: true })));
+    const assembler = new Assembler({ workingMemoryStore: store, contextBlockSink: sink });
     const messages = [{ role: "user" as const, content: "next" }];
 
     const result = await assembler.assemble(
@@ -555,19 +536,13 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
       { "runtime.contextBlock.compass.enabled": true },
     );
 
-    expect(store.query).toHaveBeenCalledWith({
-      requester_session_id: "agent:alpha:main",
-      session_id: "agent:alpha:main",
-      block_types: ["knowledge"],
-      source_systems: ["compass"],
-      limit: 1,
-    });
-    expect(countKnowledgeHeadings(result.output)).toBe(1);
-    expect(JSON.stringify(result.output)).toContain("## SSP");
-    expect(JSON.stringify(result.output)).toContain("objective: ship feature");
+    expect(result.output).toBe(messages);
+    expect(store.query).not.toHaveBeenCalled();
+    expect(sink).not.toHaveBeenCalled();
+    expect(countKnowledgeHeadings(result.output)).toBe(0);
   });
 
-  it("ANTI-3: compass flag on but subagent session — queries role-memory, not compass", async () => {
+  it("retired Compass flag also has no effect in subagent sessions", async () => {
     const store = createStoreWithBlocks([compassKnowledgeBlock, roleMemoryKnowledgeBlock]);
     const assembler = new Assembler({ workingMemoryStore: store });
     const messages = [{ role: "user" as const, content: "next" }];
@@ -578,15 +553,8 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
       { "runtime.contextBlock.compass.enabled": true },
     );
 
-    // ANTI-3: subagent sessions never query compass source_systems.
-    const queryCalls = (store.query as ReturnType<typeof vi.fn>).mock.calls;
-    for (const call of queryCalls) {
-      const params = call[0] as { source_systems?: string[]; block_types?: string[] };
-      if (params.block_types?.includes("knowledge")) {
-        expect(params.source_systems).not.toContain("compass");
-      }
-    }
-    // Compass content must never appear in subagent output.
+    expect(result.output).toBe(messages);
+    expect(store.query).not.toHaveBeenCalled();
     expect(JSON.stringify(result.output)).not.toContain("objective: ship feature");
   });
 
@@ -612,7 +580,7 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
     expect(JSON.stringify(result.output)).toContain("objective: implement feature");
   });
 
-  it("ANTI-3: role_memory flag on but main session — queries compass, not role-memory", async () => {
+  it("role_memory flag on in a main session does not query role-memory", async () => {
     const store = createStoreWithBlocks([compassKnowledgeBlock, roleMemoryKnowledgeBlock]);
     const assembler = new Assembler({ workingMemoryStore: store });
     const messages = [{ role: "user" as const, content: "next" }];
@@ -623,21 +591,13 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
       { "runtime.contextBlock.role_memory.enabled": true },
     );
 
-    // ANTI-3: main sessions never query role-memory source_systems.
-    const queryCalls = (store.query as ReturnType<typeof vi.fn>).mock.calls;
-    for (const call of queryCalls) {
-      const params = call[0] as { source_systems?: string[]; block_types?: string[] };
-      if (params.block_types?.includes("knowledge")) {
-        expect(params.source_systems).not.toContain("role-memory");
-      }
-    }
-    // Role-memory content must never appear in main output.
+    expect(result.output).toBe(messages);
+    expect(store.query).not.toHaveBeenCalled();
     expect(JSON.stringify(result.output)).not.toContain("objective: implement feature");
-    // Flag-off guard: compass flag is OFF, so compass content must not appear either.
     expect(JSON.stringify(result.output)).not.toContain("objective: ship feature");
   });
 
-  it("exactly-once: does not duplicate ## Knowledge heading", async () => {
+  it("retired Compass flag does not query when output already contains Knowledge", async () => {
     const store = storeWithCompassKnowledge();
     const assembler = new Assembler({ workingMemoryStore: store });
     const messages = [{ role: "user" as const, content: "## Knowledge\nexisting content" }];
@@ -648,6 +608,8 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
       { "runtime.contextBlock.compass.enabled": true },
     );
 
+    expect(result.output).toBe(messages);
+    expect(store.query).not.toHaveBeenCalled();
     expect(countKnowledgeHeadings(result.output)).toBe(1);
   });
 
@@ -662,28 +624,9 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
       { "runtime.contextBlock.compass.enabled": true },
     );
 
+    expect(result.output).toBe(messages);
+    expect(emptyStore.query).not.toHaveBeenCalled();
     expect(countKnowledgeHeadings(result.output)).toBe(0);
-  });
-
-  it("addendum 4: config-aware mainKey routes custom mainKey to compass", async () => {
-    const store = storeWithCompassKnowledge();
-    const assembler = new Assembler({ workingMemoryStore: store });
-    const messages = [{ role: "user" as const, content: "next" }];
-
-    const result = await assembler.assemble(
-      { session_id: "agent:alpha:primary", mainKey: "primary" },
-      { existing_output: messages },
-      { "runtime.contextBlock.compass.enabled": true },
-    );
-
-    expect(store.query).toHaveBeenCalledWith({
-      requester_session_id: "agent:alpha:primary",
-      session_id: "agent:alpha:primary",
-      block_types: ["knowledge"],
-      source_systems: ["compass"],
-      limit: 1,
-    });
-    expect(countKnowledgeHeadings(result.output)).toBe(1);
   });
 
   it("compass maps to runtime.contextBlock.compass.enabled", () => {
@@ -703,48 +646,28 @@ describe("DCS Stage 4: knowledge Assembler injection", () => {
     expect(typeof KNOWLEDGE_INJECTION_CHAR_BUDGET).toBe("number");
   });
 
-  it("compass flag on + sink: produces knowledge Block from PreReplyInjection", async () => {
-    const store = storeWithCompassKnowledge();
+  it("retired Compass flag does not write Blocks through the Assembler sink", async () => {
     const sink: ContextBlockSink = vi.fn(async (writes) => writes.map(() => ({ accepted: true })));
-    const buildCompass = vi.fn(async () => ({
-      sspString: "## SSP\nobjective: ship feature",
-      top5FactsString: "## Top 5 Facts\n- fact A",
-      iFrameRefreshed: false,
-    }));
-    const assembler = new Assembler({
-      buildCompass,
-      buildRoleMemory: () => ({}) as never,
-      workingMemoryStore: store,
-      contextBlockSink: sink,
-    });
+    const assembler = new Assembler({ contextBlockSink: sink });
     const messages = [{ role: "user" as const, content: "next" }];
 
-    await assembler.assemble(
+    const result = await assembler.assemble(
       { session_id: "agent:alpha:main" },
-      { existing_output: messages, compass: { userInputText: "hello" } },
+      { existing_output: messages },
       { "runtime.contextBlock.compass.enabled": true },
     );
 
-    expect(buildCompass).toHaveBeenCalledWith({
-      sessionKey: "agent:alpha:main",
-      userInputText: "hello",
-    });
-    expect(sink).toHaveBeenCalledTimes(1);
-    const writeArg = (sink as ReturnType<typeof vi.fn>).mock.calls[0][0] as Array<{
-      block: { block_type: string; source_system: string };
-      admission: { significance: string; write_origin: string };
-    }>;
-    expect(writeArg[0].block.block_type).toBe("knowledge");
-    expect(writeArg[0].block.source_system).toBe("compass");
+    expect(result.output).toBe(messages);
+    expect(sink).not.toHaveBeenCalled();
   });
 });
 
 describe("FP-P2-06 DCS turn-ledger attribution", () => {
-  const sessionId = "agent:alpha:main";
+  const sessionId = "agent:alpha:subagent:child";
   const knowledgeBlock: ContextBlock = {
-    block_id: `knowledge:compass:${sessionId}`,
+    block_id: `knowledge:role-memory:${sessionId}`,
     block_type: "knowledge",
-    source_system: "compass",
+    source_system: "role-memory",
     session_id: sessionId,
     presence: { always_on: false, background: true },
     entities: [],
@@ -797,7 +720,7 @@ describe("FP-P2-06 DCS turn-ledger attribution", () => {
     entity_extraction_status: "empty",
   };
   const flags = {
-    "runtime.contextBlock.compass.enabled": true,
+    "runtime.contextBlock.role_memory.enabled": true,
     "runtime.contextBlock.working_memory.enabled": true,
     "runtime.contextBlock.tool_registry.enabled": true,
   } as const;
@@ -1052,16 +975,16 @@ describe("FP-P2-06 DCS turn-ledger attribution", () => {
 
 describe("internal context-ladder assembler wiring", () => {
   const knowledgeBlock = {
-    block_id: "knowledge:main",
+    block_id: "knowledge:role-memory:subagent",
     block_type: "knowledge" as const,
-    source_system: "compass" as const,
-    session_id: "main",
+    source_system: "role-memory" as const,
+    session_id: "agent:alpha:subagent:child",
     presence: { always_on: false, background: true, heat: 0 },
     entities: [],
     valid_at: new Date("2026-10-01T00:00:00.000Z"),
     mutability: "system_managed" as const,
-    summary: "Compass knowledge",
-    full_content: "Compass knowledge",
+    summary: "Role memory knowledge",
+    full_content: "Role memory knowledge",
     compression_depth: 0 as const,
     entity_extraction_status: "empty" as const,
   };
@@ -1084,7 +1007,7 @@ describe("internal context-ladder assembler wiring", () => {
     entity_extraction_status: "empty" as const,
   };
   const ladderFlags = {
-    "runtime.contextBlock.compass.enabled": true,
+    "runtime.contextBlock.role_memory.enabled": true,
     "runtime.contextBlock.working_memory.enabled": true,
   } as const;
 
@@ -1103,7 +1026,7 @@ describe("internal context-ladder assembler wiring", () => {
     const messages = [{ role: "user" as const, content: "next" }];
 
     const result = await assembler.assemble(
-      { session_id: "main" },
+      { session_id: "agent:alpha:subagent:child" },
       { existing_output: messages },
       ladderFlags,
     );
@@ -1129,7 +1052,7 @@ describe("internal context-ladder assembler wiring", () => {
 
     const result = await assembler.assemble(
       {
-        session_id: "main",
+        session_id: "agent:alpha:subagent:child",
         contextLadder: {
           enabled: true,
           tokenBudget: 4000,
@@ -1150,8 +1073,8 @@ describe("internal context-ladder assembler wiring", () => {
     expect(JSON.stringify(result.output)).toContain("## Recent Actions");
     expect(query).toHaveBeenCalledTimes(1);
     expect(query).toHaveBeenCalledWith({
-      requester_session_id: "main",
-      session_id: "main",
+      requester_session_id: "agent:alpha:subagent:child",
+      session_id: "agent:alpha:subagent:child",
       limit: 100,
     });
   });
@@ -1177,7 +1100,7 @@ describe("internal context-ladder assembler wiring", () => {
 
     const result = await assembler.assemble(
       {
-        session_id: "main",
+        session_id: "agent:alpha:subagent:child",
         contextLadder: {
           enabled: true,
           tokenBudget: 4000,

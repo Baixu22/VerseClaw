@@ -70,6 +70,8 @@ describe("runtime.contextBlock compass config", () => {
   it("documents the new strict schema keys", () => {
     expect(FIELD_LABELS["runtime.contextBlock.compass.enabled"]).toBeTruthy();
     expect(FIELD_HELP["runtime.contextBlock.compass.enabled"]).toContain("default");
+    expect(FIELD_HELP["runtime.contextBlock.compass.enabled"]).toContain("Legacy Compass");
+    expect(FIELD_HELP["runtime.contextBlock.compass.enabled"]).toContain("no longer produces");
     expect(() =>
       OpenClawSchema.parse({
         runtime: { contextBlock: { "compass": { enabled: true, extra: true } } },

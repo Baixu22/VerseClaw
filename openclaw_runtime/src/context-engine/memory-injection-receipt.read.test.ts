@@ -1,22 +1,17 @@
-// R3-2.2 read-path coverage: recordCompassMemoryInjectionReceipt writes a
-// sanitized receipt through the approved ReceiptStore, and
-// listMemoryInjectionReceipts projects it back to the panel shape (refs, counts,
-// source, budget) — never raw content. Exercised against a real temp state DB so
-// the ReceiptStore.list({ kind: "context" }) reader and the memory:v1: filter
-// are covered end to end.
+// Read-path coverage seeds a historical sanitized receipt directly through the
+// ReceiptStore, then checks the panel projection and memory:v1: filter without
+// reviving the retired COMPASS writer.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { createHash } from "node:crypto";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  listMemoryInjectionReceipts,
-  recordCompassMemoryInjectionReceipt,
-} from "./memory-injection-receipt.js";
+import { ReceiptStore } from "../agents/receipt-store.js";
+import { listMemoryInjectionReceipts } from "./memory-injection-receipt.js";
 import { closeOpenClawStateDatabase } from "../state/openclaw-state-db.js";
 import { dcsObservability } from "./dcs-observability.js";
-import type { PreReplyInjection } from "../runtime-core/memory-pre-reply-injection.js";
 
 const tempRoots: string[] = [];
 let databasePath = "";
@@ -25,13 +20,43 @@ function dbOptions() {
   return { env: process.env, path: databasePath };
 }
 
-function injection(overrides: Partial<PreReplyInjection> = {}): PreReplyInjection {
-  return {
-    iFrameRefreshed: false,
-    injectedFactIds: ["fact-a", "fact-b"],
-    top5FactsString: "x".repeat(120),
-    ...overrides,
-  };
+function digest(value: string): string {
+  return createHash("sha256").update(value).digest("hex");
+}
+
+function seedHistoricalCompassReceipt(input: {
+  sessionKey: string;
+  selectedFactIds: readonly string[];
+  omittedFactIds?: readonly string[];
+  chars?: number;
+}) {
+  const correlationDigest = digest(
+    `${input.sessionKey}:${input.selectedFactIds.join(",")}:${input.omittedFactIds?.join(",") ?? ""}`,
+  );
+  return new ReceiptStore(dbOptions()).put({
+    idempotencyKey: `memory:v1:${correlationDigest}`,
+    kind: "context",
+    version: "1",
+    identity: {
+      runtimeMode: "source",
+      sessionKey: input.sessionKey,
+      providerId: "compass",
+      adapterId: "compass-pre-reply-retrieval",
+    },
+    callIndex: { attemptIndex: 0, modelCallIndex: 0, wireAttemptIndex: 0 },
+    content: {
+      logicalDigest: digest(`legacy:${correlationDigest}`),
+      correlationDigest,
+      selected: input.selectedFactIds.map((id) => `ref:memory:${id}`),
+      omitted: (input.omittedFactIds ?? []).map((id) => `ref:memory:${id}`),
+      budget: {
+        unit: "chars",
+        charsRequested: input.chars ?? 0,
+        charsApplied: input.chars ?? 0,
+      },
+      policyDigest: digest("memory-injection:compass-pre-reply-retrieval"),
+    },
+  });
 }
 
 beforeEach(() => {
@@ -53,15 +78,14 @@ afterEach(() => {
 });
 
 describe("listMemoryInjectionReceipts", () => {
-  it("projects a recorded receipt to the sanitized panel shape", () => {
-    const persisted = recordCompassMemoryInjectionReceipt({
+  it("projects a historical Compass receipt to the sanitized panel shape", () => {
+    const persisted = seedHistoricalCompassReceipt({
       sessionKey: "session-1",
-      injection: injection(),
-      // fact-c is a candidate that was NOT injected -> omitted ref.
-      candidateFacts: [{ factId: "fact-a" }, { factId: "fact-b" }, { factId: "fact-c" }],
-      database: dbOptions(),
+      selectedFactIds: ["fact-a", "fact-b"],
+      omittedFactIds: ["fact-c"],
+      chars: 120,
     });
-    expect(persisted.persisted).toBe(true);
+    expect(persisted.ok).toBe(true);
 
     const rows = listMemoryInjectionReceipts({ sessionKey: "session-1", database: dbOptions() });
     expect(rows).toHaveLength(1);
@@ -76,31 +100,21 @@ describe("listMemoryInjectionReceipts", () => {
     expect(entry.createdAt).toBeGreaterThan(0);
   });
 
-  it("returns nothing when no facts were injected (default-off round)", () => {
-    const persisted = recordCompassMemoryInjectionReceipt({
-      sessionKey: "session-2",
-      injection: injection({ injectedFactIds: [] }),
-      candidateFacts: [{ factId: "fact-a" }],
-      database: dbOptions(),
-    });
-    expect(persisted.persisted).toBe(false);
-
+  it("returns an empty list when no historical records exist", () => {
     const rows = listMemoryInjectionReceipts({ sessionKey: "session-2", database: dbOptions() });
     expect(rows).toEqual([]);
   });
 
   it("filters receipts by session key", () => {
-    recordCompassMemoryInjectionReceipt({
+    seedHistoricalCompassReceipt({
       sessionKey: "session-a",
-      injection: injection({ injectedFactIds: ["only-a"] }),
-      candidateFacts: [{ factId: "only-a" }],
-      database: dbOptions(),
+      selectedFactIds: ["only-a"],
+      chars: 1,
     });
-    recordCompassMemoryInjectionReceipt({
+    seedHistoricalCompassReceipt({
       sessionKey: "session-b",
-      injection: injection({ injectedFactIds: ["only-b"] }),
-      candidateFacts: [{ factId: "only-b" }],
-      database: dbOptions(),
+      selectedFactIds: ["only-b"],
+      chars: 1,
     });
 
     const onlyA = listMemoryInjectionReceipts({ sessionKey: "session-a", database: dbOptions() });

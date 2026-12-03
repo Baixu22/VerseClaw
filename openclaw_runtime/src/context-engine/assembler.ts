@@ -3,20 +3,12 @@ import {
   type ContextPackInput,
 } from "../memory/context-pack.js";
 import type { ContextPack } from "../memory/types.js";
-import {
-  buildPreReplyInjection,
-  type PreReplyInjection,
-} from "../runtime-core/memory-pre-reply-injection.js";
-import {
-  isMainSessionKey,
-  isSubagentSessionKey,
-} from "../sessions/session-key-utils.js";
+import { isSubagentSessionKey } from "../sessions/session-key-utils.js";
 import type { BlockStoreApi, ContextBlock, ContextBlockSink, SourceSystem } from "./block.js";
 import {
   formatKnowledgeInjection,
-  handleCompassKnowledge,
-} from "./handlers/compass-handler.js";
-import { handleRoleMemoryKnowledge } from "./handlers/role-memory-handler.js";
+  handleRoleMemoryKnowledge,
+} from "./handlers/role-memory-handler.js";
 import { formatToolRegistryInjection } from "./handlers/tool-registry-handler.js";
 import { parseWorkingMemoryActions } from "./handlers/working-memory-handler.js";
 import { dcsObservability } from "./dcs-observability.js";
@@ -50,8 +42,6 @@ export interface AssembleRequest {
   session_id: string;
   hint_entities?: string[];
   role_name?: string;
-  /** DCS v1.6.1 addendum 4: config-aware mainKey for session classification. */
-  mainKey?: string;
   /**
    * FP-P0-02: request-level runtime config so the enhancement kill switch can
    * see the *config* form (`runtime.contextEnhancement.killSwitch`), not just the
@@ -103,7 +93,7 @@ export interface AssembleRequest {
   };
 }
 
-export type LegacyHandlerId = "compass" | "role_memory";
+export type LegacyHandlerId = "role_memory";
 
 export const DEFAULT_CONTEXT_BLOCK_FEATURE_FLAGS = {
   "runtime.contextBlock.compass.enabled": false,
@@ -159,7 +149,6 @@ export function contextBlockFlagNameForSourceSystem(
 
 export interface AssemblerLegacyInputs<TExistingOutput = unknown> {
   existing_output: TExistingOutput;
-  compass?: Omit<Parameters<typeof buildPreReplyInjection>[0], "sessionKey">;
   role_memory?: ContextPackInput;
 }
 
@@ -178,7 +167,6 @@ export type AssemblerInjectionBudget = {
 export interface AssemblerResult<TExistingOutput = unknown> {
   output: TExistingOutput;
   selected_handlers: LegacyHandlerId[];
-  compass?: PreReplyInjection;
   role_memory?: ContextPack;
   injection_budget?: AssemblerInjectionBudget;
   context_ladder?: {
@@ -190,10 +178,9 @@ export interface AssemblerResult<TExistingOutput = unknown> {
 }
 
 export interface AssemblerDependencies {
-  buildCompass: typeof buildPreReplyInjection;
   buildRoleMemory: typeof buildContextPack;
   workingMemoryStore?: Pick<BlockStoreApi, "query" | "upsert">;
-  /** DCS Stage 4: sink for writing knowledge Blocks after legacy builder calls. */
+  /** DCS Stage 4: sink for writing role-memory knowledge Blocks. */
   contextBlockSink?: ContextBlockSink;
   /** Explicit context-ladder executor; injectable for fail-closed tests. */
   applyContextLadder: typeof applyContextLadder;
@@ -266,9 +253,6 @@ export function resolveAssembleKillSwitchConfig(request: AssembleRequest): unkno
 }
 
 export function selectHandlers(request: AssembleRequest): LegacyHandlerId[] {
-  if (isMainSessionKey(request.session_id, request.mainKey)) {
-    return ["compass"];
-  }
   if (isSubagentSessionKey(request.session_id)) {
     return ["role_memory"];
   }
@@ -280,7 +264,6 @@ export class Assembler {
 
   constructor(dependencies: Partial<AssemblerDependencies> = {}) {
     this.#dependencies = {
-      buildCompass: dependencies.buildCompass ?? buildPreReplyInjection,
       buildRoleMemory: dependencies.buildRoleMemory ?? buildContextPack,
       ...(dependencies.workingMemoryStore
         ? { workingMemoryStore: dependencies.workingMemoryStore }
@@ -320,8 +303,6 @@ export class Assembler {
     }
     if (deferProjection) {
       const knowledgeEnabled =
-        (eligibleHandlers.has("compass") &&
-          resolvedFlags["runtime.contextBlock.compass.enabled"]) ||
         (eligibleHandlers.has("role_memory") &&
           resolvedFlags["runtime.contextBlock.role_memory.enabled"]);
       const skipReason = killed ? "kill-switch" : "flag-off";
@@ -418,31 +399,6 @@ export class Assembler {
     }
 
     if (
-      eligibleHandlers.has("compass") &&
-      resolvedFlags["runtime.contextBlock.compass.enabled"] &&
-      inputs.compass
-    ) {
-      result.compass = await this.#dependencies.buildCompass({
-        sessionKey: request.session_id,
-        ...inputs.compass,
-      });
-      result.selected_handlers.push("compass");
-      // DCS Stage 4: produce knowledge Block from compass output.
-      const sink = this.#dependencies.contextBlockSink;
-      if (sink && result.compass) {
-        try {
-          await handleCompassKnowledge({
-            sessionId: request.session_id,
-            injection: result.compass,
-            contextBlockSink: sink,
-          });
-        } catch {
-          // Best-effort write; failure does not block assembly.
-        }
-      }
-    }
-
-    if (
       eligibleHandlers.has("role_memory") &&
       resolvedFlags["runtime.contextBlock.role_memory.enabled"] &&
       inputs.role_memory
@@ -464,14 +420,11 @@ export class Assembler {
       }
     }
 
-    // DCS Stage 4: knowledge Block injection (compass for main, role-memory for subagent).
+    // DCS Stage 4: role-memory knowledge Block injection for subagents.
     // FP-P2-06: DCS projection order is the frozen turn-ledger precedence, not
     // the historical handler order. Later channels are therefore the first to
     // degrade when this shared pool runs out.
-    if (
-      resolvedFlags["runtime.contextBlock.compass.enabled"] ||
-      resolvedFlags["runtime.contextBlock.role_memory.enabled"]
-    ) {
+    if (resolvedFlags["runtime.contextBlock.role_memory.enabled"]) {
       result.output = (await this.#appendKnowledge(
         request,
         result.output,
@@ -718,9 +671,8 @@ export class Assembler {
   /**
    * DCS Stage 4: knowledge Block injection.
    *
-   * Session-type-aware query 鈥?main sessions query compass Blocks, subagent
-   * sessions query role-memory Blocks (ANTI-3). Exactly-once guard via
-   * `## Knowledge` heading (addendum 2).
+   * Only subagent sessions query role-memory Blocks. Retired Compass Blocks
+   * are never queried. Exactly-once guard via `## Knowledge` heading (addendum 2).
    */
   async #appendKnowledge<TExistingOutput>(
     request: AssembleRequest,
@@ -757,12 +709,8 @@ export class Assembler {
       dcsObservability.recordDcsTransformContextInjection({ chars: 0, suppressed: true });
       return output;
     }
-    // ANTI-3: main -> compass only; subagent -> role-memory only.
-    // Flags must also be ON - a flag-off source must never be injected.
+    // COMPASS is retired; only role-memory remains eligible for projection.
     const sourceSystems: SourceSystem[] = [];
-    if (eligibleHandlers.has("compass") && flags["runtime.contextBlock.compass.enabled"]) {
-      sourceSystems.push("compass");
-    }
     if (eligibleHandlers.has("role_memory") && flags["runtime.contextBlock.role_memory.enabled"]) {
       sourceSystems.push("role-memory");
     }

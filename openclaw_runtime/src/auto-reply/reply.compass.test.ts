@@ -17,7 +17,7 @@ const prepared = vi.hoisted(() => ({
   appliedFactIds: [],
 }));
 vi.mock("../context-engine/compass-context.js", () => ({
-  prepareCompassContext: vi.fn(async () => ({ context: prepared, facts: [] })),
+  prepareCompassContext: vi.fn(async () => ({ context: prepared })),
 }));
 
 const mocks = createReplyRuntimeMocks();

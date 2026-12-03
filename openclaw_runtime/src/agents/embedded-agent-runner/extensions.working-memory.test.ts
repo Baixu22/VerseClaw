@@ -306,10 +306,10 @@ describe("F-01 model-call boundary: tool-produced working_memory enters the next
 
   function knowledgeBlock(): ContextBlock {
     return {
-      block_id: "knowledge:compass:main",
+      block_id: "knowledge:role-memory:agent:alpha:subagent:child",
       block_type: "knowledge" as const,
-      source_system: "compass" as const,
-      session_id: "agent:alpha:main",
+      source_system: "role-memory" as const,
+      session_id: "agent:alpha:subagent:child",
       presence: { always_on: true, background: false },
       entities: [],
       valid_at: new Date("2026-07-10T00:00:00.000Z"),
@@ -328,7 +328,7 @@ describe("F-01 model-call boundary: tool-produced working_memory enters the next
       runtime: {
         contextBlock: {
           "working-memory": { enabled: true },
-          compass: { enabled: true },
+          "role-memory": { enabled: true },
         },
       },
     };
@@ -358,7 +358,7 @@ describe("F-01 model-call boundary: tool-produced working_memory enters the next
       injectionTurnId: turnId,
       attemptIndex: 3,
       runId: "f01-run",
-      sessionKey: "agent:alpha:main",
+      sessionKey: "agent:alpha:subagent:child",
     })) {
       void factory(agent as unknown as ExtensionAPI);
     }
@@ -459,7 +459,7 @@ describe("F-01 model-call boundary: tool-produced working_memory enters the next
       runtime: {
         contextBlock: {
           "working-memory": { enabled: true },
-          compass: { enabled: true },
+          "role-memory": { enabled: true },
         },
       },
     };
@@ -474,6 +474,7 @@ describe("F-01 model-call boundary: tool-produced working_memory enters the next
 
     for (const factory of buildEmbeddedExtensionFactories({
       ...baseFactoryParams(cfg, undefined, store),
+      sessionKey: "agent:alpha:subagent:child",
       injectionTurnId: turnId,
     })) {
       void factory(agent as unknown as ExtensionAPI);

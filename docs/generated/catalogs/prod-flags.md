@@ -3,7 +3,7 @@
 <!-- GENERATED FILE — DO NOT EDIT.
 Source of truth: shared/dcs/prod-flags-catalog.ts
 Regenerate: pnpm catalogs:gen   |   Check freshness: pnpm catalogs:check
-Generated at: 2026-11-26T05:19:48.304Z
+Generated at: 2026-12-03T13:05:13.406Z
 -->
 
 Machine-readable source of truth for defaults, risk, enable, and rollback.
@@ -270,7 +270,7 @@ This file is generated — edit the source of truth instead.
 - defaultDisplay: false
 - risk: shadow-only
 - enable: runtime.coding.routingMemo.shadow=true OR recordRoutingMemoShadow({ enabled: true }). Dual-write only; no prompt injection cutover.
-- rollback: shadow=false. Does not alter default COMPASS/role-memory/routing injection.
+- rollback: shadow=false. Does not alter active role-memory or routing behavior.
 - executor: wired — `openclaw_runtime/src/agents/agent-tools.before-tool-call.ts:1349`
 
 > cutoverAllowed stays false until C7-H + written product approval.
@@ -353,11 +353,11 @@ This file is generated — edit the source of truth instead.
 - default: false
 - defaultDisplay: false
 - risk: read-only
-- enable: runtime.contextBlock.compass.enabled=true.
-- rollback: runtime.contextBlock.compass.enabled=false (default).
-- executor: wired — `openclaw_runtime/src/context-engine/assembler.ts:755`
+- enable: Retired by TF-1037; setting the legacy runtime.contextBlock.compass.enabled leaf has no effect.
+- rollback: Remove the legacy runtime.contextBlock.compass.enabled leaf; effective state stays false.
+- executor: retired — TF-1037 removed COMPASS production and projection from the Assembler; the legacy flag remains readable and has no effect.
 
-> R3-1: Assembler compass handler 接收生产检索输入；默认关闭。
+> Old COMPASS pre-reply and stored-block prompt producers are retired; persisted Compass Blocks are not projected.
 
 ## role-memory
 

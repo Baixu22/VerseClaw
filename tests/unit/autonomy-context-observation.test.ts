@@ -32,6 +32,7 @@ describe('Task context observation', () => {
       const claim = store.claim(task.contract.taskNodeId, 'agent:main:original', 'generation-1', 'claim').claim!;
       const call = store.beginModelCall(claim, { callId: 'call-1', runId: 'run-1', provider: 'local-scripted', model: 'fixture', attemptIndex: 0 });
       const context = observation(call);
+      context.sources.push({ sourceId: 'compass-ssp', reason: 'retired', requestedChars: 0, appliedChars: 0 });
       store.recordModelContext(claim, call.callId, context);
       const pending = readTaskTrace(store, { taskNodeId: task.contract.taskNodeId }, filesystemInstance);
       expect(pending.costs.records[0].context).toEqual(context);
@@ -70,5 +71,13 @@ describe('Task context observation', () => {
     expect(projected.wireDigests).toEqual([]);
     expect(projected.backend).toEqual({ kind: 'opaque', compactionOwner: 'unknown' });
     expect(JSON.stringify(projected)).not.toContain('private');
+
+    const retired = projectTaskContextObservation({
+      ...snapshot,
+      lineage: [{ sourceId: 'compass-ssp', reason: 'retired', charsRequested: 0, charsApplied: 0 }],
+    } as unknown as ContextFinalSnapshot, 'call-1')!;
+    expect(retired.sources).toEqual([
+      { sourceId: 'compass-ssp', reason: 'retired', requestedChars: 0, appliedChars: 0 },
+    ]);
   });
 });

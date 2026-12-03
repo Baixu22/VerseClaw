@@ -1,6 +1,5 @@
 import {
   collectCompassContext,
-  recordCompassProjection,
   type PreparedCompassContext,
 } from "./compass-context.js";
 /**
@@ -569,7 +568,6 @@ export function finalizeContextOrchestratorTurn(params: {
   }
   const collection = getContextCandidateCollection(params.turnId);
   const turnLineage = lineageByTurn.get(params.turnId);
-  if (collection && !wasFinalized) recordCompassProjection(collection, projected.projection);
   if (turnLineage && collection) {
     turnLineage.candidates = collection.lineage;
     turnLineage.candidateDiagnostics = collection.diagnostics;
@@ -1028,9 +1026,6 @@ export async function computeContextExtraSystemPrompt(
             taskId: input.taskId,
             goal: input.taskHint,
             ...(input.roleName ? { roleName: input.roleName } : {}),
-            // COMPASS already renders these facts on the higher-precedence knowledge
-            // channel; avoid charging or injecting them again through the memory pilot.
-            dedupeFactIds: input.compassContext?.injection.injectedFactIds,
           },
         );
         if (deferProjection) {

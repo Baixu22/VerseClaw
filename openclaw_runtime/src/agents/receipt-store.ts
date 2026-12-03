@@ -106,6 +106,7 @@ export type ReceiptCandidateReason =
   | "budget-drop"
   | "flag-off"
   | "kill-switch"
+  | "retired"
   | "stale-history"
   | "skip-channel";
 
@@ -228,6 +229,7 @@ const RECEIPT_CANDIDATE_REASONS = new Set<ReceiptCandidateReason>([
   "budget-drop",
   "flag-off",
   "kill-switch",
+  "retired",
   "stale-history",
   "skip-channel",
 ]);

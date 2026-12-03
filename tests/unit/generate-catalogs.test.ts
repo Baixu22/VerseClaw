@@ -71,7 +71,7 @@ describe('generated catalogs (R6-4)', () => {
       expect(flagsText).toContain(flag.rollback);
       expect(flagsText).toContain(flag.riskNote);
       expect(flag.executor).toBeDefined();
-      expect(['wired', 'pending-wiring']).toContain(flag.executor?.status);
+      expect(['wired', 'pending-wiring', 'retired']).toContain(flag.executor?.status);
       expect(flagsText).toContain('- executor: ');
     }
   });
@@ -79,7 +79,7 @@ describe('generated catalogs (R6-4)', () => {
   it('records an explicit executor decision for every production flag', () => {
     for (const flag of DCS_PROD_FLAGS) {
       expect(flag.executor, `flag ${flag.id}`).toBeDefined();
-      expect(['wired', 'pending-wiring']).toContain(flag.executor?.status);
+      expect(['wired', 'pending-wiring', 'retired']).toContain(flag.executor?.status);
     }
   });
 
@@ -89,6 +89,19 @@ describe('generated catalogs (R6-4)', () => {
     ]);
     expect(invalid.fresh).toBe(false);
     expect(invalid.issues.some((issue) => issue.reason.includes('executor site file missing for flag executor-negative'))).toBe(true);
+  });
+
+  it('accepts an explicitly retired executor only with a reason', async () => {
+    const valid = await validateFlagExecutors([
+      { id: 'retired-flag', executor: { status: 'retired', reason: 'No runtime consumer remains.' } },
+    ]);
+    expect(valid.fresh).toBe(true);
+
+    const invalid = await validateFlagExecutors([
+      { id: 'retired-flag', executor: { status: 'retired', reason: ' ' } },
+    ]);
+    expect(invalid.fresh).toBe(false);
+    expect(invalid.issues.some((issue) => issue.reason.includes('retired executor for flag retired-flag requires a reason'))).toBe(true);
   });
 
   it('is byte-deterministic for a pinned timestamp', async () => {

@@ -42,14 +42,12 @@ export type MemoryFeatureFlags = {
   // === COMPASS 2.0 × ClawX 融合 flags ===
 
   /**
-   * COMPASS L-1: 启用 Session State Page (256 tokens 有界状态).
-   * 默认 false. 启用后 pre-reply 会加载/更新/注入 SSP 到 extraSystemPromptParts.
+   * Legacy COMPASS SSP flag retained for config compatibility; ignored after pre-reply retirement.
    */
   enableSessionStatePage: boolean;
 
   /**
-   * COMPASS 应用层: 启用 pre-reply hybrid retrieval top-5 注入.
-   * 默认 false. 启用后 pre-reply 会调用 hybridSearchFactsWithEmbedding 取 top-5 facts.
+   * Legacy COMPASS retrieval flag retained for config compatibility; ignored after pre-reply retirement.
    */
   enablePreReplyRetrieval: boolean;
 

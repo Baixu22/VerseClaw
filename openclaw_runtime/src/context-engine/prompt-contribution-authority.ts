@@ -104,18 +104,6 @@ export const BUILTIN_PROMPT_CONTRIBUTION_DECLARATIONS = [
     reason: "Explicit pilot of the versioned Context owner working view",
   },
   {
-    source: "compass-ssp",
-    authority: ["append_instruction"],
-    scope: ["system_prompt"],
-    reason: "COMPASS session-state projection",
-  },
-  {
-    source: "compass-retrieval",
-    authority: ["append_instruction"],
-    scope: ["system_prompt"],
-    reason: "COMPASS fact retrieval projection",
-  },
-  {
     source: "memory-inject-pilot",
     authority: ["append_instruction"],
     scope: ["system_prompt"],

@@ -1,6 +1,14 @@
 import type { ContextBlock, ContextBlockSink } from "../block.js";
 import type { ContextPack } from "../../memory/types.js";
 
+/** Format an active role-memory knowledge Block for projection. */
+export function formatKnowledgeInjection(
+  block: ContextBlock | undefined,
+): string | undefined {
+  const content = block?.full_content?.trim();
+  return content ? `## Knowledge\n${content}` : undefined;
+}
+
 /**
  * DCS Stage 4 knowledge Block handler (role-memory path, subagent session).
  *

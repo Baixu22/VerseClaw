@@ -4,14 +4,14 @@
  * Verifies that buildEmbeddedExtensionFactories registers the shared context
  * projection factory for knowledge without adding another Block producer.
  *
- * The extension layer only needs to pass contextBlockSink through to the
- * Assembler so that compass/role-memory handlers can write knowledge Blocks.
+ * The extension layer passes contextBlockSink through to the Assembler for active sources.
  */
 import { describe, expect, it, vi } from "vitest";
 import type { ExtensionAPI, SessionManager } from "../sessions/index.js";
 import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import type { BlockStoreApi, ContextBlock, ContextBlockSink } from "../../context-engine/block.js";
 import type { ProviderRuntimeModel } from "../../plugins/provider-runtime-model.types.js";
+import * as memoryIntegration from "../../runtime-core/memory-runtime-integration.js";
 import {
   endTurnInjectionBudget,
   getTurnInjectionBudget,
@@ -61,7 +61,7 @@ function sinkBlockWrites(
 }
 
 describe("DCS Stage 4 knowledge extension wiring", () => {
-  it("compass flag on: registers the shared context projection factory", () => {
+  it("legacy compass flag does not register a retired projection source", () => {
     const compassCfg: OpenClawConfig = {
       runtime: { contextBlock: { compass: { enabled: true } } },
     } as OpenClawConfig;
@@ -78,7 +78,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
       baseFactoryParams({} as OpenClawConfig, sink, store),
     );
 
-    expect(factoriesWithCompass.length).toBe(factoriesWithoutCompass.length + 1);
+    expect(factoriesWithCompass.length).toBe(factoriesWithoutCompass.length);
   });
 
   it("role-memory flag on: registers the shared context projection factory", () => {
@@ -174,7 +174,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
     }
   });
 
-  it("passes compass projection and injectionTurnId into the shared ledger", async () => {
+  it("does not project a stored Compass block through the legacy flag", async () => {
     const turnId = "extension-knowledge-turn";
     const compassCfg: OpenClawConfig = {
       runtime: { contextBlock: { compass: { enabled: true } } },
@@ -217,23 +217,17 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
         { type: "context", messages: [{ role: "user", content: "next" }] },
         {},
       )) as { messages?: Array<{ content?: unknown }> };
-      const injected = result.messages?.find(
-        (message) => typeof message.content === "string" && /^## Knowledge$/m.test(message.content),
-      )?.content as string | undefined;
-      expect(injected).toBe(`## Knowledge\n${content}`);
-
-      const ledger = getTurnInjectionBudget(turnId);
-      expect(ledger).toBeDefined();
-      const accounting = summarizeTurnInjection(ledger!);
-      expect(accounting.byChannel.knowledge?.applied).toBe(injected?.length);
-      expect(accounting.byChannel.working_memory).toBeUndefined();
-      expect(accounting.byChannel.tool_registry).toBeUndefined();
+      expect(result.messages?.some((message) => message.content === `## Knowledge\n${content}`)).toBe(false);
+      expect(store.query).not.toHaveBeenCalledWith(
+        expect.objectContaining({ source_systems: expect.arrayContaining(["compass"]) }),
+      );
     } finally {
+      endContextOrchestratorTurn(turnId);
       endTurnInjectionBudget(turnId);
     }
   });
 
-  it("compass flag on + sink: retired pre-reply input cannot become knowledge content", async () => {
+  it("legacy Compass config cannot create a knowledge Block", async () => {
     const compassCfg: OpenClawConfig = {
       runtime: { contextBlock: { compass: { enabled: true } } },
     } as OpenClawConfig;
@@ -258,16 +252,52 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
     const compassWrite = sinkBlockWrites(sink).find(
       (write) => write.block.source_system === "compass",
     );
-    expect(compassWrite).toBeDefined();
-    expect(compassWrite?.block.full_content).toBeUndefined();
-    expect(compassWrite?.block.summary).toContain("context_search");
-    expect(compassWrite?.block.presence.on_demand?.expand_tool).toBe("context_search");
+    expect(compassWrite).toBeUndefined();
     expect(result.messages?.some((message) =>
       typeof message.content === "string" && message.content.includes("build the production bridge"),
     )).toBe(false);
   });
 
-  it("compass flag on + sink: no before_agent_start handler writes a knowledge Block (assembler owns production)", async () => {
+  it("does not read memory facts for the retired Compass retrieval flag", async () => {
+    const compassCfg: OpenClawConfig = {
+      runtime: {
+        contextBlock: { compass: { enabled: true } },
+        memory: { persist: true, compass: { retrieval: true } },
+      },
+    } as OpenClawConfig;
+    const sink: ContextBlockSink = vi.fn(async () => [{ accepted: true }]);
+    const store: Pick<BlockStoreApi, "query" | "upsert"> = {
+      query: vi.fn(async () => []),
+      upsert: vi.fn(async () => ({ accepted: true })),
+    };
+    vi.stubEnv("OPENCLAW_COMPASS_DISABLE", "0");
+    vi.stubEnv("OPENCLAW_COMPASS_SSP", "1");
+    vi.stubEnv("OPENCLAW_COMPASS_RETRIEVAL", "1");
+    const readFacts = vi.spyOn(memoryIntegration, "createRuntimeMemoryRuntimeIntegration");
+    try {
+      const agent = createAgentRecorder();
+      for (const factory of buildEmbeddedExtensionFactories(
+        baseFactoryParams(compassCfg, sink, store),
+      )) {
+        void factory(agent as unknown as ExtensionAPI);
+      }
+
+      await agent.handlers.context?.[0]?.(
+        { type: "context", messages: [{ role: "user", content: "next" }] },
+        {},
+      );
+
+      expect(readFacts).not.toHaveBeenCalled();
+      expect(
+        sinkBlockWrites(sink).some((write) => write.block.source_system === "compass"),
+      ).toBe(false);
+    } finally {
+      readFacts.mockRestore();
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("legacy Compass config does not write a knowledge Block during before_agent_start", async () => {
     const compassCfg: OpenClawConfig = {
       runtime: { contextBlock: { compass: { enabled: true } } },
     } as OpenClawConfig;
@@ -286,10 +316,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
     for (const handler of agent.handlers.before_agent_start ?? []) {
       await handler({ type: "before_agent_start", prompt: "test" }, {});
     }
-    // knowledge Block production happens in the assembler (via contextBlockSink),
-    // NOT in a before_agent_start handler. So the sink should not be called by
-    // the extension layer for knowledge production.
-    // (tool-registry factory may call the sink, but it's off in this test.)
+    // The retired Compass producer has no extension write hook.
     expect(sink).not.toHaveBeenCalled();
   });
 
@@ -344,10 +371,10 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
     const knowledgeText = "## Knowledge\nobjective: keep one context authority";
     const blocks: ContextBlock[] = [
       {
-        block_id: "knowledge:compass:combined",
+        block_id: "knowledge:role-memory:combined",
         block_type: "knowledge" as const,
-        source_system: "compass" as const,
-        session_id: "agent:test:main",
+        source_system: "role-memory" as const,
+        session_id: "agent:test:subagent:worker",
         presence: { always_on: false, background: true },
         entities: [],
         valid_at: validAt,
@@ -361,7 +388,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
         block_id: "working-memory:combined",
         block_type: "working_memory" as const,
         source_system: "working-memory" as const,
-        session_id: "agent:test:main",
+        session_id: "agent:test:subagent:worker",
         presence: { always_on: false, background: true },
         entities: [],
         valid_at: validAt,
@@ -391,7 +418,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
     const cfg: OpenClawConfig = {
       runtime: {
         contextBlock: {
-          compass: { enabled: true },
+          "role-memory": { enabled: true },
           "working-memory": { enabled: true },
           "tool-registry": { enabled: true },
         },
@@ -434,6 +461,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
     const agent = createAgentRecorder();
     for (const factory of buildEmbeddedExtensionFactories({
       ...baseFactoryParams(cfg, sink, store),
+      sessionKey: "agent:test:subagent:worker",
       injectionTurnId: turnId,
       toolEntries: [
         { resourceId: "read", kind: "toolset", title: "Read", purpose: "Read" },
@@ -468,8 +496,7 @@ describe("DCS Stage 4 knowledge extension wiring", () => {
       expect(projectedSystemPrompt).toBe(
         "base\n\ncvk addition\n\nvtoken addition\n\n## Knowledge\nobjective: keep one context authority\n\nmemory addition",
       );
-      // Tool-registry and compass are both real producers when their flags and
-      // inputs are present; each writes through the shared sink once.
+      // Role Memory and tool-registry each write through the shared sink once.
       expect(sink).toHaveBeenCalledTimes(2);
       expect(getContextOrchestratorCollection(turnId)?.diagnostics).toMatchObject({
         finalized: true,

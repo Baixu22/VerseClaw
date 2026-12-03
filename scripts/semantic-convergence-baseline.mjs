@@ -63,7 +63,8 @@ const requestAttemptBudget = read("openclaw_runtime/src/agents/request-attempt-b
 const memorySelfEditTools = read("openclaw_runtime/src/runtime-core/memory-self-edit-tools.ts");
 const memoryRuntimeIntegration = read("openclaw_runtime/src/runtime-core/memory-runtime-integration.ts");
 const memoryQueryTool = read("openclaw_runtime/src/runtime-core/memory-query-tool.ts");
-const memoryPreReply = read("openclaw_runtime/src/runtime-core/memory-pre-reply-injection.ts");
+const memoryRuntimeSnapshot = read("openclaw_runtime/src/runtime-core/memory-runtime-snapshot.ts");
+const agentRunnerMemory = read("openclaw_runtime/src/auto-reply/reply/agent-runner-memory.ts");
 const providerValidation = read("electron/services/providers/provider-validation.ts");
 const hookTypes = read("openclaw_runtime/src/plugins/hook-before-agent-start.types.ts");
 const attemptRunner = read("openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts");
@@ -167,8 +168,11 @@ const postOrchestratorAdditions = ["runtimeIntensitySystemPrompt", "dcsDepsResol
 
 const sealMatrix = rc03Seal.includes("unregisteredProducers") && rc03Seal.includes("registeredTransportTransformIds");
 
-const cacheInvalidationInQuery = memoryQueryTool.includes("clearCompassFactsCache");
-const cacheInvalidationInPreReply = memoryPreReply.includes("clearCompassFactsCache");
+const memoryQueryUsesSnapshotCache = memoryQueryTool.includes("loadRuntimeMemoryFactsSnapshot");
+const snapshotCacheInvalidatedOnWrite = memoryRuntimeSnapshot.includes("subscribeRuntimeMemoryChanges(() => clearRuntimeMemoryFactsCache())");
+const snapshotCacheInvalidatedAfterFlush = agentRunnerMemory.includes("clearRuntimeMemoryFactsCache");
+const memorySnapshotLifecycle =
+  memoryQueryUsesSnapshotCache && snapshotCacheInvalidatedOnWrite && snapshotCacheInvalidatedAfterFlush;
 
 const facadeConsumers = listFilesRecursive("openclaw_runtime/src", (path) => path.endsWith(".ts"))
   .filter((path) => !path.endsWith(".test.ts"))
@@ -203,7 +207,7 @@ const metrics = [
   metric("PROMPT-1", "prompt mutation fields mapped to required authority", "count(explicit PLUGIN_PROMPT_MUTATION_AUTHORITIES field mappings)", promptAuthorityCoverage, "fields", "static", "Field-map coverage only; separate behavioral tests verify producer admission in explicit enforce mode. This does not prove global default enforcement.", ["openclaw_runtime/src/plugins/hook-before-agent-start.types.ts"]),
   metric("PROMPT-2", "named post-orchestrator additions lacking explicit accounting wiring", "count(named additions without a sourceId/text entry in composePostOrchestratorPrompt)", postOrchestratorAdditions, "additions", "static", "Source wiring only, not a runtime coverage ratio. Behavioral tests and recorded budgetCoverage observations measure actual characters.", ["openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts"]),
   metric("PROMPT-3", "seal producer coverage matrix present", "sealMatrix ? 1 : 0", sealMatrix ? 1 : 0, "boolean", "static", "Seal is default-off; presence is not enforcement evidence.", ["openclaw_runtime/src/context-engine/rc03-seal-hook.ts"]),
-  metric("MEM-3", "shared memory cache invalidated on write path", "cacheInvalidationInQuery && cacheInvalidationInPreReply", cacheInvalidationInQuery && cacheInvalidationInPreReply ? 1 : 0, "boolean", "static", "No write-path invalidation found; TTL is 30s.", ["openclaw_runtime/src/runtime-core/memory-query-tool.ts", "openclaw_runtime/src/runtime-core/memory-pre-reply-injection.ts"]),
+  metric("MEM-3", "Runtime Memory snapshot cache follows reads and writes", "memorySnapshotLifecycle", memorySnapshotLifecycle ? 1 : 0, "boolean", "static", "Source inspection does not prove cross-process invalidation; stale reads remain bounded by revision checks and TTL.", ["openclaw_runtime/src/runtime-core/memory-query-tool.ts", "openclaw_runtime/src/runtime-core/memory-runtime-snapshot.ts", "openclaw_runtime/src/auto-reply/reply/agent-runner-memory.ts"]),
   metric("FACADE-1", "production consumers of Stage5 facade", "count(non-test files referencing facade)", facadeConsumers.length, "consumers", "static", "Includes golden-run by design; the node decides adopt-or-retire.", ["openclaw_runtime/src/context-engine/stage5-memory-facade.ts"]),
   metric("EMB-1", "worst-case embedding time for 100 texts", "min(REQUEST_TIMEOUT_MS * ceil(100 / MAX_BATCH_SIZE), DEFAULT_EMBEDDING_DEADLINE_MS)", embWorstCaseFor100, "ms", "static", "Assumes every batch hits its ceiling; the total operation is capped by the caller deadline. No network measurement.", ["electron/services/knowledge-embedding-provider.ts"]),
   metric("EMB-2", "embedding batches started after the total deadline", "0 if the loop checks remaining budget before every batch", knowledgeEmbedding.includes("remainingMs() <= 0") ? 0 : 1, "batches", "static", "Source-shape only; the fake-clock test exercises the 100-text/13-batch path.", ["electron/services/knowledge-embedding-provider.ts"]),

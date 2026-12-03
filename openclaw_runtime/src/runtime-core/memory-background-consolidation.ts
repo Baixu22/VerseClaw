@@ -22,7 +22,6 @@ import {
   computeObservationKey,
   type ObservationStore,
 } from "./memory-observation-store.js";
-import { triggerSSPVersionBump } from "./memory-pre-reply-injection.js";
 
 export type ConsolidationConfig = {
   /** Facts with importance below this are prune candidates. Default 0.15. */
@@ -55,25 +54,15 @@ export type ConsolidationResult = {
   durationMs: number;
   /** COMPASS 2.0 诊断: 更新了多少个 observation 的 structuredSummary */
   structuredSummaryUpdated?: number;
-  /** COMPASS 2.0 诊断: 是否触发了 SSP version++ */
-  versionBumpTriggered?: boolean;
 };
 
-/**
- * COMPASS 2.0: Consolidation 可选参数.
- *
- * - observationStore + factsById: merge 后为受影响 observation 重新生成 structuredSummary
- * - sessionKey: consolidation 末尾触发 SSP version++ (fire-and-forget)
- * - hooks: COMPASS 2.0 hook 集合, 优先级高于上述兼容字段
- */
+/** Optional observation updates and hooks for consolidation. */
 export type ConsolidationOptions = {
   /** @deprecated-migrate-to-hooks 请通过 hooks.afterPruneAndMerge 注入 */
   observationStore?: ObservationStore;
   /** @deprecated-migrate-to-hooks 请通过 hooks.afterPruneAndMerge 注入 */
   factsById?: ReadonlyMap<string, RuntimeMemoryQueryableFact>;
-  /** @deprecated-migrate-to-hooks 请通过 hooks.afterConsolidation 注入 */
-  sessionKey?: string;
-  /** COMPASS 2.0 hooks, 优先级高于上述三个兼容字段 */
+  /** Hooks take precedence over the observationStore and factsById compatibility fields. */
   hooks?: ConsolidationHooks;
 };
 
@@ -98,8 +87,7 @@ export interface ConsolidationHooks {
    */
   afterPruneAndMerge?: (affectedObservationIds: ReadonlySet<string>) => Promise<void>;
   /**
-   * Step 5 hook: 在 consolidation 产生实质变更后触发.
-   * COMPASS 用途: triggerSSPVersionBump, 强制下一轮 pre-reply I-frame 刷新.
+   * Optional post-consolidation work after facts change.
    */
   afterConsolidation?: (stats: ConsolidationStats) => Promise<void>;
 }
@@ -299,8 +287,6 @@ export async function runConsolidation(
     }
   }
 
-  // === COMPASS 2.0 Step 5: Projection Cache invariant — trigger SSP version++ ===
-  let versionBumpTriggered = false;
   const consolidationStats: ConsolidationStats = {
     prunedCount: prunedFactIds.length,
     mergedPairCount: mergedPairs.length,
@@ -309,20 +295,11 @@ export async function runConsolidation(
   };
 
   if (options?.hooks?.afterConsolidation) {
-    // Hook 模式: COMPASS 通过 hook 注入 version bump 逻辑
     try {
       await options.hooks.afterConsolidation(consolidationStats);
-      versionBumpTriggered = consolidationStats.hadChanges;
     } catch {
       // hook 失败不中断 consolidation 主流程
     }
-  } else if (options?.sessionKey && consolidationStats.hadChanges) {
-    // 兼容旧调用方式 (COMPASS 2.0 过渡期)
-    // fire-and-forget: version++ 是 best-effort 信号, 失败时 pre-reply 使用现有 version
-    void triggerSSPVersionBump(options.sessionKey).catch(() => {
-      // 错误吞咽: 不阻断 consolidation 流程
-    });
-    versionBumpTriggered = true;
   }
 
   return {
@@ -331,7 +308,6 @@ export async function runConsolidation(
     strengthenedFactIds,
     durationMs: Date.now() - startTime,
     ...(structuredSummaryUpdated > 0 ? { structuredSummaryUpdated } : {}),
-    ...(versionBumpTriggered ? { versionBumpTriggered } : {}),
   };
 }
 

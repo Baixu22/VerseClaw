@@ -2015,9 +2015,9 @@ export const FIELD_HELP: Record<string, string> = {
   "runtime.contextBlock.tool-registry.enabled":
     "Enable DCS Stage 3 tool-registry Block production on before_agent_start and ## Tools prompt injection on pre_llm_call (default: false).",
   "runtime.contextBlock.compass":
-    "Stage 4 compass knowledge context block controls for main-session knowledge Block production from buildPreReplyInjection.",
+    "Legacy Compass context-block compatibility settings; retired SSP and top-5 pre-reply producers no longer create knowledge Blocks.",
   "runtime.contextBlock.compass.enabled":
-    "Enable DCS Stage 4 compass knowledge Block production and ## Knowledge prompt injection for main sessions (default: false).",
+    "Legacy Compass compatibility flag; accepted for old configs but no longer produces a knowledge Block or ## Knowledge injection (default: false).",
   "runtime.contextBlock.role-memory":
     "Stage 4 role-memory knowledge context block controls for subagent-session knowledge Block production from buildContextPack.",
   "runtime.contextBlock.role-memory.enabled":
@@ -2103,7 +2103,7 @@ export const FIELD_HELP: Record<string, string> = {
   "runtime.traceContext.propagation":
     "Allow sanitized external trace context propagation diagnostics only (default: false). Raw traceparent, tracestate, and baggage remain untrusted and this does not enable telemetry export or runtime authority.",
   "runtime.memory":
-    "Default-off runtime memory flags for shadow diagnostics, readonly provider validation, candidate proposal checks, and explicit sanitized persistence pilots. These flags do not enable default-on memory, provider ordering cutover, fact promotion, completion gates, security policy, retry policy, tool permission authority, or runtime authority.",
+    "Default-off runtime memory flags for shadow diagnostics, readonly provider validation, candidate proposal checks, and explicit sanitized persistence pilots. Legacy runtime.memory.compass.ssp/retrieval keys remain accepted but are ignored. These flags do not enable default-on memory, provider ordering cutover, fact promotion, completion gates, security policy, retry policy, tool permission authority, or runtime authority.",
   "runtime.memory.shadow":
     "Enable sanitized runtime memory shadow diagnostics only (default: false). The TaskLoop sanitized episode persistence pilot also requires runtime.memory.persist; this flag alone does not open or write persistence and never records raw chat logs, raw trace dumps, transcripts, tool payloads, or prompt dumps.",
   "runtime.memory.provider":

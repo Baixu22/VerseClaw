@@ -15,7 +15,7 @@ export type CompilePlanCallIndex = {
 };
 
 export type CompilePlanProducerRef = {
-  /** Registered pre-seal semantic producer id (e.g. "compass-ssp", "cvk-message-replacement"). */
+  /** Registered pre-seal semantic producer id (e.g. "memory-inject-pilot", "cvk-message-replacement"). */
   producerId: string;
   /** Producer version that was active when the plan compiled. */
   producerVersion: string;

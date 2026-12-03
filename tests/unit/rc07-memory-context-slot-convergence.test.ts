@@ -112,7 +112,6 @@ describe('R3-1: dynamic Runtime Memory writer census (root acceptance)', () => {
       'runtime-memory-append-invalidate-api',
       'task-loop-episode-journal',
       'gateway-consolidation-timer',
-      'compass-pre-reply-retrieval',
     ]);
     expect(census.bypassProducers).toEqual([]);
   });
@@ -151,10 +150,10 @@ describe('R3-1: dynamic Runtime Memory writer census (root acceptance)', () => {
     expect(drifted.errors.join(' ')).toContain('parallel memory writer');
   });
 
-  it('registers the COMPASS pre-reply retrieval bypass as an explicit degradation', () => {
-    const census = buildRuntimeMemoryWriterCensus({ compassRetrievalEnabled: true });
-    expect(census.bypassProducers.map((p) => p.id)).toEqual(['compass-pre-reply-retrieval']);
-    expect(census.bypassProducers[0]?.note).toContain('bypasses the DCS context-engine');
+  it('omits the retired COMPASS pre-reply retrieval from the writer census', () => {
+    const census = buildRuntimeMemoryWriterCensus();
+    expect(census.surfaces.map((surface) => surface.id)).not.toContain('compass-pre-reply-retrieval');
+    expect(census.bypassProducers).toEqual([]);
   });
 
   it('fail-closed: the activation planner rejects an unconstrained writer and accepts the selected runtime-memory owner', () => {

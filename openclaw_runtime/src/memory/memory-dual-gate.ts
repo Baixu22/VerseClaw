@@ -1,9 +1,8 @@
 /**
- * Memory/COMPASS dual write/use gates + poison revoke (P3-003 / F-DATA-003, F-DATA-004).
+ * Role Memory dual write/use gates + poison revoke (P3-003 / F-DATA-003, F-DATA-004).
  *
  * Write and use gates are independent: enabling one never implies the other.
- * Defaults are closed (off), matching COMPASS advanced flags and the Role Memory
- * "disabled until enabled" UI copy.
+ * Defaults are closed (off), matching the Role Memory "disabled until enabled" UI copy.
  *
  * Production wiring (TF-0110 / T-P0-1, P0 governance fix):
  * - Use gate: role-memory-context-provider.ts and role-spawn.ts call
@@ -30,11 +29,6 @@ import type {
   MemoryGatekeeperDecision,
   MemoryProposal,
 } from "./types.js";
-import {
-  DEFAULT_MEMORY_RUNTIME_CONFIG,
-  type MemoryFeatureFlags,
-  type MemoryRuntimeConfig,
-} from "../runtime-core/memory-runtime-config.js";
 
 export type MemoryDualGateConfig = {
   /**
@@ -135,13 +129,7 @@ export const MEMORY_DEFAULT_OFF_UI_CLAIMS = [
 
 export function resolveMemoryDualGateConfig(
   overrides: Partial<MemoryDualGateConfig> = {},
-  runtime: MemoryRuntimeConfig = DEFAULT_MEMORY_RUNTIME_CONFIG,
 ): MemoryDualGateConfig {
-  // COMPASS advanced retrieval/use remains default-off via feature flags.
-  const compassUse =
-    runtime.featureFlags.enablePreReplyRetrieval === true ||
-    runtime.featureFlags.enableSessionStatePage === true;
-
   const envWrite = readEnvBool("OPENCLAW_MEMORY_WRITE_GATE");
   const envUse = readEnvBool("OPENCLAW_MEMORY_USE_GATE");
   const roleMemoryMasterOff = process.env.OPENCLAW_ROLE_MEMORY_ENABLED === "0";
@@ -161,10 +149,7 @@ export function resolveMemoryDualGateConfig(
 
   return {
     writeEnabled: envWrite ?? overrides.writeEnabled ?? DEFAULT_MEMORY_DUAL_GATE_CONFIG.writeEnabled,
-    useEnabled:
-      envUse ??
-      overrides.useEnabled ??
-      (compassUse ? true : DEFAULT_MEMORY_DUAL_GATE_CONFIG.useEnabled),
+    useEnabled: envUse ?? overrides.useEnabled ?? DEFAULT_MEMORY_DUAL_GATE_CONFIG.useEnabled,
     ...overrides,
   };
 }
@@ -388,21 +373,17 @@ export function evaluateMemoryCutoverGate(
 }
 
 /**
- * A3: default dual-gate off aligns with COMPASS flags default-off and UI disabled copy.
+ * Default dual-gate off aligns with Role Memory UI disabled copy.
  */
 export function assertMemoryDefaultOffConsistent(input: {
   dualGate?: MemoryDualGateConfig;
-  featureFlags?: MemoryFeatureFlags;
   uiClaims?: Partial<Record<(typeof MEMORY_DEFAULT_OFF_UI_CLAIMS)[number], string>>;
 }): { ok: true } | { ok: false; reasons: string[] } {
   const dual = input.dualGate ?? DEFAULT_MEMORY_DUAL_GATE_CONFIG;
-  const flags = input.featureFlags ?? DEFAULT_MEMORY_RUNTIME_CONFIG.featureFlags;
   const reasons: string[] = [];
 
   if (dual.writeEnabled) reasons.push("dual_gate_write_default_must_be_off");
   if (dual.useEnabled) reasons.push("dual_gate_use_default_must_be_off");
-  if (flags.enablePreReplyRetrieval) reasons.push("compass_pre_reply_default_must_be_off");
-  if (flags.enableSessionStatePage) reasons.push("compass_ssp_default_must_be_off");
 
   const ui = input.uiClaims ?? {};
   for (const key of MEMORY_DEFAULT_OFF_UI_CLAIMS) {

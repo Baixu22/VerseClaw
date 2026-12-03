@@ -382,6 +382,13 @@ export type RuntimeFeatureConfig = {
      * Queue; candidates stay queue-visible and are never auto-persisted.
      */
     candidateGeneration?: boolean;
+    /** Legacy COMPASS flags accepted only so existing runtime config remains loadable. */
+    compass?: {
+      /** Retired SSP injection flag; ignored. */
+      ssp?: boolean;
+      /** Retired pre-reply retrieval flag; ignored. */
+      retrieval?: boolean;
+    };
     /**
      * Area 4 §3.4: chat-turn memory injection pilot gate (default-off).
      * When enabled, the agent gateway queries registered memory context

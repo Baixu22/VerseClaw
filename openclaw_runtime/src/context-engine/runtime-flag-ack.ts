@@ -149,6 +149,12 @@ export type RuntimeFlagAckPayload = {
       degradationOrder: Array<{ channel: string; disposition: string }>;
     } | null;
   };
+  memoryInputPressure: {
+    samples: number;
+    low: number;
+    medium: number;
+    high: number;
+  };
   effectiveFlags: Record<string, boolean | string>;
   /**
    * FP-P1-10: why each flag has its value — `env` / `config` / `default` /
@@ -255,15 +261,18 @@ export function resolveEffectiveRuntimeFlagsWithSources(
     const defaultValue = (DEFAULT_CONTEXT_BLOCK_FEATURE_FLAGS as Record<string, boolean>)[
       key
     ];
-    const value = killed ? false : (configured ?? defaultValue);
+    const retired = name === "runtime.contextBlock.compass.enabled";
+    const value = killed || retired ? false : (configured ?? defaultValue);
     contextBlock[name] = value;
     // Kill wins over everything, and saying so is the point: an operator who
     // set `true` needs to see `kill`, not a bare `false`.
     attribution[name] = killed
       ? { value, origin: "kill", key: "runtime.contextEnhancement.killSwitch" }
-      : configured !== undefined
-        ? { value, origin: "config", key: `runtime.contextBlock.${CONTEXT_BLOCK_CONFIG_PATH[key]}.enabled` }
-        : { value, origin: "default" };
+      : retired
+        ? { value, origin: "default" }
+        : configured !== undefined
+          ? { value, origin: "config", key: `runtime.contextBlock.${CONTEXT_BLOCK_CONFIG_PATH[key]}.enabled` }
+          : { value, origin: "default" };
   }
 
   // Coding flags have one resolver per leaf; enumerate them explicitly so a new
@@ -369,7 +378,6 @@ function readContextBlockFlagConfigured(
 
 /** Surfaces that, when on, actually alter an agent turn's prompt. */
 const TURN_EFFECT_FLAGS = [
-  "runtime.contextBlock.compass.enabled",
   "runtime.contextBlock.role_memory.enabled",
   "runtime.contextBlock.working_memory.enabled",
   "runtime.contextBlock.tool_registry.enabled",
@@ -391,23 +399,34 @@ function buildTurnEffectProbe(
   };
 }
 
-/** FP-P0-05: read the live shared-budget config and counters from this child. */
-function readInjectionBudgetEvidence(): RuntimeFlagAckPayload["injectionBudget"] {
+/** Read this child's shared-budget and memory-input diagnostics. */
+function readRuntimeDiagnostics(): Pick<
+  RuntimeFlagAckPayload,
+  "injectionBudget" | "memoryInputPressure"
+> {
   const counters = dcsObservability.snapshot();
   return {
-    totalChars: getEffectiveTurnInjectionCharBudget(),
-    precedence: [...TURN_INJECTION_PRECEDENCE],
-    dropAlertRatio: getEffectiveDropAlertRatio(),
-    counters: {
-      turns: counters.turnInjectionTurns,
-      killedTurns: counters.turnInjectionKilledTurns,
-      appliedChars: counters.turnInjectionAppliedChars,
-      requestedChars: counters.turnInjectionRequestedChars,
-      droppedChars: counters.turnInjectionDroppedChars,
-      truncatedChars: counters.turnInjectionTruncatedChars,
-      dropAlerts: counters.turnInjectionDropAlerts,
+    injectionBudget: {
+      totalChars: getEffectiveTurnInjectionCharBudget(),
+      precedence: [...TURN_INJECTION_PRECEDENCE],
+      dropAlertRatio: getEffectiveDropAlertRatio(),
+      counters: {
+        turns: counters.turnInjectionTurns,
+        killedTurns: counters.turnInjectionKilledTurns,
+        appliedChars: counters.turnInjectionAppliedChars,
+        requestedChars: counters.turnInjectionRequestedChars,
+        droppedChars: counters.turnInjectionDroppedChars,
+        truncatedChars: counters.turnInjectionTruncatedChars,
+        dropAlerts: counters.turnInjectionDropAlerts,
+      },
+      lastTurn: counters.lastTurnInjection,
     },
-    lastTurn: counters.lastTurnInjection,
+    memoryInputPressure: {
+      samples: counters.memoryInputPressureSamples,
+      low: counters.memoryInputPressureLow,
+      medium: counters.memoryInputPressureMedium,
+      high: counters.memoryInputPressureHigh,
+    },
   };
 }
 
@@ -496,7 +515,7 @@ export function buildRuntimeFlagAck(params: {
     gatewayGeneration: env[RUNTIME_FLAG_ACK_GENERATION_ENV]?.trim() || "unknown",
     childPid: process.pid,
     launchEnv: readLaunchEnv(env),
-    injectionBudget: readInjectionBudgetEvidence(),
+    ...readRuntimeDiagnostics(),
     effectiveFlags,
     flagAttribution: resolved.attribution,
     configSource,

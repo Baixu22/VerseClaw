@@ -15,6 +15,7 @@ import {
   RUNTIME_FLAG_ACK_REQUIRED_FIELDS,
 } from "./runtime-flag-ack.js";
 import { CONTEXT_ENHANCEMENT_KILL_SWITCH_ENV } from "./enhancement-kill-switch.js";
+import { dcsObservability } from "./dcs-observability.js";
 
 const BASE_ENV: NodeJS.ProcessEnv = {
   [RUNTIME_FLAG_ACK_GENERATION_ENV]: "12",
@@ -62,6 +63,21 @@ describe("FP-P0-04 runtime flag ack", () => {
     expect(flags["runtime.vtoken.assembly.enabled"]).toBe(false);
     expect(flags["dcs.contextViewTools.enabled"]).toBe(false);
     expect(flags["runtime.coding.sekb.retrievalShadow"]).toBe(false);
+  });
+
+  it("keeps the retired Compass block disabled when old config enables it", () => {
+    const ack = buildRuntimeFlagAck({
+      env: BASE_ENV,
+      cfg: { runtime: { contextBlock: { compass: { enabled: true } } } } as never,
+      requestedFlags: { "runtime.contextBlock.compass.enabled": true },
+    });
+    expect(ack.effectiveFlags["runtime.contextBlock.compass.enabled"]).toBe(false);
+    expect(ack.turnEffectProbe.activeSurfaces).not.toContain("runtime.contextBlock.compass.enabled");
+    expect(ack.rejectedFlags?.[0]).toMatchObject({
+      requested: true,
+      effective: false,
+      reason: "not-adopted-by-runtime",
+    });
   });
 
   it("reports retrieval shadow provenance without treating it as turn injection", () => {
@@ -147,6 +163,20 @@ describe("FP-P0-04 runtime flag ack", () => {
       expect(typeof value).toBe("number");
       expect(value).toBeGreaterThanOrEqual(0);
     }
+  });
+
+  it("returns the observed memory input pressure distribution", () => {
+    dcsObservability.reset();
+    dcsObservability.recordMemoryInputPressure("low");
+    dcsObservability.recordMemoryInputPressure("high");
+    dcsObservability.recordMemoryInputPressure("high");
+    expect(buildRuntimeFlagAck({ env: BASE_ENV }).memoryInputPressure).toEqual({
+      samples: 3,
+      low: 1,
+      medium: 0,
+      high: 2,
+    });
+    dcsObservability.reset();
   });
 
   it("maps the host's kebab config path onto the assembler's snake flag key", () => {

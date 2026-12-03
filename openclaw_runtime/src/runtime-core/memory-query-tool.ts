@@ -1,5 +1,5 @@
 /**
- * Agent-callable `memory_query` tool (COMPASS P3 — Agent Loop 集成).
+ * Agent-callable `memory_query` tool for Runtime Memory facts.
  *
  * 让 agent 在对话中主动查询 memory, 支持随时插入.
  * agent 缺信息时可调用此工具检索 facts, 结果作为 ToolResultMessage 回到对话.
@@ -26,11 +26,10 @@ import {
 import { NO_EMBEDDING_PROVIDER } from "./memory-embedding-provider.js";
 import { runtimeMemoryFlagEnabled } from "./memory-context.js";
 import {
-  loadCompassFactsSnapshot,
+  loadRuntimeMemoryFactsSnapshot,
   observeMemoryReadFreshness,
-  resolveCompassConfig,
   type MemoryReadFreshness,
-} from "./memory-pre-reply-injection.js";
+} from "./memory-runtime-snapshot.js";
 import { createRuntimeMemoryRuntimeIntegration } from "./memory-runtime-integration.js";
 
 // === Tool Schema ===
@@ -77,7 +76,7 @@ interface MemoryQueryResult {
  * 创建 memory_query agent tool.
  *
  * @returns AnyAgentTool | null
- *   - null: runtime.memory.persist 未开启或 COMPASS disabled, 调用方跳过注册
+ *   - null: runtime.memory.persist 未开启, 调用方跳过注册
  *   - AnyAgentTool: 可用工具
  */
 export function createMemoryQueryTool(options: {
@@ -87,12 +86,6 @@ export function createMemoryQueryTool(options: {
 
   // 门控: persist 必须开启 (需要 facts 语料库)
   if (!runtimeMemoryFlagEnabled(cfg, "persist")) {
-    return null;
-  }
-
-  // 门控: COMPASS 不能被全局禁用 (OPENCLAW_COMPASS_DISABLE=1)
-  const compassConfig = resolveCompassConfig(cfg);
-  if (!compassConfig.featureFlags.enableSessionStatePage) {
     return null;
   }
 
@@ -129,7 +122,7 @@ export function createMemoryQueryTool(options: {
       );
       const subjectFilter = args.subject?.trim() || undefined;
 
-      const { facts, freshness } = loadCompassFactsSnapshot(cfg);
+      const { facts, freshness } = loadRuntimeMemoryFactsSnapshot(cfg);
       if (facts.length === 0) {
         return payloadTextResult({
           ok: false,

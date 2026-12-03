@@ -3,7 +3,7 @@ import type { SessionContextBackendClass, SessionContextCompactionOwner } from '
 
 export const CONTEXT_SELECTION_REASONS = [
   'collected', 'applied', 'duplicate', 'empty', 'budget-truncate', 'budget-drop',
-  'flag-off', 'kill-switch', 'stale-history', 'skip-channel',
+  'flag-off', 'kill-switch', 'retired', 'stale-history', 'skip-channel',
 ] as const;
 
 /** Metadata from one original request; source content and trust remain with their owners. */

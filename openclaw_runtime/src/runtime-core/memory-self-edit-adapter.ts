@@ -23,7 +23,7 @@ import type { AnyAgentTool } from "../agents/tools/common.js";
 import { payloadTextResult } from "../agents/tools/common.js";
 import { runtimeMemoryFlagEnabled } from "./memory-context.js";
 import { createRuntimeMemoryRuntimeIntegration } from "./memory-runtime-integration.js";
-import { observeMemoryReadFreshness } from "./memory-pre-reply-injection.js";
+import { observeMemoryReadFreshness } from "./memory-runtime-snapshot.js";
 import {
   executeMemorySelfEditTool,
   type MemorySelfEditToolContext,

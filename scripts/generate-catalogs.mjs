@@ -102,6 +102,11 @@ function renderFlagExecutor(executor) {
       ? 'pending-wiring — ' + executor.reason
       : 'pending-wiring (reason missing; catalogs:check will fail)';
   }
+  if (executor.status === 'retired') {
+    return executor.reason
+      ? 'retired — ' + executor.reason
+      : 'retired (reason missing; catalogs:check will fail)';
+  }
   return 'invalid executor status: ' + String(executor.status);
 }
 
@@ -162,6 +167,13 @@ export async function validateFlagExecutors(flags, repoRoot = REPO_ROOT) {
       }
       if (Array.isArray(executor.sites) && executor.sites.length > 0) {
         issues.push({ file: 'prod-flags', reason: `pending-wiring executor for flag ${flag.id} must not list sites` });
+      }
+    } else if (executor.status === 'retired') {
+      if (typeof executor.reason !== 'string' || executor.reason.trim() === '') {
+        issues.push({ file: 'prod-flags', reason: `retired executor for flag ${flag.id} requires a reason` });
+      }
+      if (Array.isArray(executor.sites) && executor.sites.length > 0) {
+        issues.push({ file: 'prod-flags', reason: `retired executor for flag ${flag.id} must not list sites` });
       }
     } else {
       issues.push({ file: 'prod-flags', reason: `executor status invalid for flag ${flag.id}: ${JSON.stringify(executor.status)}` });

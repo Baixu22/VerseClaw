@@ -5,7 +5,7 @@ import {
   buildRoleMemoryKnowledgeBlock,
   handleRoleMemoryKnowledge,
 } from "./role-memory-handler.js";
-import { formatKnowledgeInjection } from "./compass-handler.js";
+import { formatKnowledgeInjection } from "./role-memory-handler.js";
 
 describe("DCS Stage 4 role-memory-handler", () => {
   describe("buildRoleMemoryKnowledgeBlock", () => {

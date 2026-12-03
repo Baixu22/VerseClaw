@@ -123,8 +123,6 @@ import { resolveRunTypingPolicy } from "./typing-policy.js";
 import type { TypingController } from "./typing.js";
 // COMPASS 2.0: Pre-reply injection (SSP + Hybrid Retrieval).
 // 生产路径启用: SSP 默认开启 (256 tokens 有界状态), retrieval 需配合 runtime.memory.persist.
-// 环境变量 escape hatch: OPENCLAW_COMPASS_DISABLE=1 全部关闭.
-import { observePostReplyInjection } from "../../runtime-core/memory-pre-reply-injection.js";
 
 type InternalGetReplyOptions = GetReplyOptions & {
   /**
@@ -635,7 +633,7 @@ export async function runPreparedReply(
   );
   // Prepare candidates only; execution owns final arbitration and charging.
   const compassUserInputText = ctx.Body ?? ctx.RawBody ?? ctx.CommandBody ?? sessionCtx.Body ?? "";
-  const { context: compassContext, facts: compassFacts } = await prepareCompassContext({
+  const { context: compassContext } = await prepareCompassContext({
     sessionKey: runtimePolicySessionKey ?? sessionKey ?? sessionId,
     userInputText: typeof compassUserInputText === "string" ? compassUserInputText : "",
     cfg,
@@ -1498,18 +1496,6 @@ export async function runPreparedReply(
     resetTriggered: effectiveResetTriggered,
     replyThreadingOverride,
     replyOperation: providedReplyOperation,
-  });
-  // P0: post-reply injection outcome observation (fire-and-forget, 不阻塞 reply 返回).
-  // 从 compassReply 提取可见文本, 计算 injectionEfficiency, 补充 SSP decisionHistory.
-  // 降级: injectedFactIds 为空 / reply 文本为空 / facts 为空 → observePostReplyInjection 返回 null.
-  void observePostReplyInjection({
-    reply: compassReply,
-    injectedFactIds: compassContext.appliedFactIds,
-    facts: compassFacts,
-    sessionKey: runtimePolicySessionKey ?? sessionKey ?? sessionId,
-    turn: (compassContext.injection.updatedSSP?.decisionHistory.length ?? 0) + 1,
-  }).catch(() => {
-    // 降级: 观测失败不影响 reply 返回
   });
   return compassReply;
 }

@@ -54,10 +54,7 @@ import {
   CHILD_CONTEXT_READ_INSTRUCTION,
 } from "../../context-engine/handlers/task-loop-handler.js";
 import { createWorkspaceFactStoreBridge } from "../../context-engine/views/factstore-bridge.js";
-import { resolveCompassConfig } from "../../runtime-core/memory-pre-reply-injection.js";
-import type { RuntimeMemoryQueryableFact } from "../../runtime-core/memory-context.js";
 import type { RuntimeLineage } from "../../runtime-core/lineage.js";
-import { createRuntimeMemoryRuntimeIntegration } from "../../runtime-core/memory-runtime-integration.js";
 import type { TrajectoryCapture } from "../../knowledge/sekb/trajectory-capture.js";
 import type { SekbRunIdentity } from "../../knowledge/sekb/types.js";
 import type { EmbeddedSekbRuntime, SekbInstallableAgent } from "./sekb-runtime.js";
@@ -215,8 +212,8 @@ export function resolveContextBlockProjectionFlags(
   cfg: OpenClawConfig | undefined,
 ): ContextBlockFeatureFlags {
   return {
-    [contextBlockFlagNameForSourceSystem("compass")]:
-      cfg?.runtime?.contextBlock?.compass?.enabled === true,
+    // The legacy flag stays schema-compatible but must not project stored pre-reply Compass blocks.
+    [contextBlockFlagNameForSourceSystem("compass")]: false,
     [contextBlockFlagNameForSourceSystem("role-memory")]:
       cfg?.runtime?.contextBlock?.["role-memory"]?.enabled === true,
     [contextBlockFlagNameForSourceSystem("working-memory")]: isWorkingMemoryEnabled(cfg),
@@ -319,33 +316,6 @@ function buildContextBlockFactory(params: {
     const inputs: AssemblerLegacyInputs<TExistingOutput> = {
       existing_output: messages,
     };
-    if (params.projectionFlags[contextBlockFlagNameForSourceSystem("compass")]) {
-      const compassConfig = resolveCompassConfig(params.cfg);
-      const compassFacts =
-        compassConfig.featureFlags.enablePreReplyRetrieval &&
-        params.cfg?.runtime?.memory?.persist === true
-          ? (() => {
-              try {
-                const frozenFacts = createRuntimeMemoryRuntimeIntegration({ config: params.cfg })
-                  .loadStore()
-                  .store.queryFacts({ limit: 24 });
-                // The memory store intentionally returns deep-frozen snapshots.
-                // buildPreReplyInjection only reads them, so clone into mutable
-                // plain objects for the legacy assembler input contract.
-                return frozenFacts.map((fact) =>
-                  structuredClone(fact),
-                ) as RuntimeMemoryQueryableFact[];
-              } catch {
-                return undefined;
-              }
-            })()
-          : undefined;
-      inputs.compass = {
-        userInputText: params.objective?.trim() || "current task",
-        config: compassConfig,
-        ...(compassFacts ? { facts: compassFacts } : {}),
-      };
-    }
     if (
       params.projectionFlags[contextBlockFlagNameForSourceSystem("role-memory")] &&
       isSubagentSessionKey(params.sessionKey)

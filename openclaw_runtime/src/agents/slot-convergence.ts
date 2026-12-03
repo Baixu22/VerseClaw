@@ -263,8 +263,6 @@ export type RuntimeMemoryWriterCensusInput = {
   runtimeMemoryPersist?: boolean;
   /** TaskLoop shadow flag; episode journal requires shadow && persist. */
   runtimeMemoryShadow?: boolean;
-  /** COMPASS pre-reply retrieval (OPENCLAW_COMPASS_RETRIEVAL=1 + persist). */
-  compassRetrievalEnabled?: boolean;
 };
 
 export type RuntimeMemoryWriterCensus = {
@@ -280,7 +278,7 @@ export type RuntimeMemoryWriterCensus = {
 /**
  * Build the Runtime Memory writer census from the real production writer
  * surface (SQLite owner, append/invalidate API, TaskLoop episode journal,
- * Gateway consolidation timer, pre-reply retrieval) instead of a hardcoded
+ * Gateway consolidation timer) instead of a hardcoded
  * "only memory-core writes" table. Default-off yields zero parallel writers;
  * runtime.memory.persist=true surfaces the owner drift as one parallel writer.
  */
@@ -290,7 +288,6 @@ export function buildRuntimeMemoryWriterCensus(
   const memorySlotId = input.memorySlotId ?? "memory-core";
   const persist = input.runtimeMemoryPersist === true;
   const shadow = input.runtimeMemoryShadow === true;
-  const retrieval = input.compassRetrievalEnabled === true;
 
   const authorities: RuntimeMemoryAuthority[] = [
     {
@@ -342,28 +339,12 @@ export function buildRuntimeMemoryWriterCensus(
       writesWhenActive: persist,
       activation: "runtime.memory.persist=true",
     },
-    {
-      id: "compass-pre-reply-retrieval",
-      ownerPath: "openclaw_runtime/src/runtime-core/memory-pre-reply-injection.ts",
-      authority: "runtime-memory",
-      kind: "retrieval-reader",
-      writesWhenActive: false,
-      activation: "OPENCLAW_COMPASS_RETRIEVAL=1 && runtime.memory.persist=true",
-    },
   ];
 
   const writingAuthorities = authorities.filter((a) => a.mayWriteMemory).length;
   const parallelMemoryWriters = Math.max(0, writingAuthorities - 1);
 
-  const bypassProducers: RuntimeMemoryBypassProducer[] = retrieval
-    ? [
-        {
-          id: "compass-pre-reply-retrieval",
-          ownerPath: "openclaw_runtime/src/runtime-core/memory-pre-reply-injection.ts",
-          note: "bypasses the DCS context-engine: retrieved facts unshift into extraSystemPromptParts (get-reply-run.ts)",
-        },
-      ]
-    : [];
+  const bypassProducers: RuntimeMemoryBypassProducer[] = [];
 
   return {
     authorities,

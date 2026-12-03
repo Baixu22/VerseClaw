@@ -20,7 +20,6 @@ import {
   proposeMemoryCard,
   setMemoryStorePath,
 } from '../../openclaw_runtime/src/memory/memory-store';
-import { DEFAULT_MEMORY_RUNTIME_CONFIG } from '../../openclaw_runtime/src/runtime-core/memory-runtime-config';
 import type { MemoryCard, MemoryProposal } from '../../openclaw_runtime/src/memory/types';
 import enAgents from '../../shared/i18n/locales/en/agents.json';
 
@@ -62,7 +61,7 @@ function card(id: string, content: string, extra: Partial<MemoryCard> = {}): Mem
   };
 }
 
-describe('P3-003 Memory/COMPASS dual gate + poison revoke', () => {
+describe('P3-003 Role Memory dual gate + poison revoke', () => {
   it('A1: write gate and use gate are independent', () => {
     const writeOnly = { writeEnabled: true, useEnabled: false };
     const useOnly = { writeEnabled: false, useEnabled: true };
@@ -133,10 +132,8 @@ describe('P3-003 Memory/COMPASS dual gate + poison revoke', () => {
     expect(filtered.map((c) => c.id)).toEqual(['ok']);
   });
 
-  it('A3: default dual-gate and COMPASS flags are off and match UI disabled copy', () => {
+  it('A3: default dual-gates are off and match UI disabled copy', () => {
     expect(DEFAULT_MEMORY_DUAL_GATE_CONFIG).toEqual({ writeEnabled: false, useEnabled: false });
-    expect(DEFAULT_MEMORY_RUNTIME_CONFIG.featureFlags.enablePreReplyRetrieval).toBe(false);
-    expect(DEFAULT_MEMORY_RUNTIME_CONFIG.featureFlags.enableSessionStatePage).toBe(false);
 
     // agents.json nests under roles/detail differently — probe known keys via JSON stringify
     const json = JSON.stringify(enAgents);
@@ -146,7 +143,6 @@ describe('P3-003 Memory/COMPASS dual gate + poison revoke', () => {
 
     const check = assertMemoryDefaultOffConsistent({
       dualGate: DEFAULT_MEMORY_DUAL_GATE_CONFIG,
-      featureFlags: DEFAULT_MEMORY_RUNTIME_CONFIG.featureFlags,
       uiClaims: {
         memoryDisabledTitle: 'Role Memory is off',
         memoryDisabledDescription:

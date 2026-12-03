@@ -23,7 +23,7 @@ describe('R3-2: memory settings switches (opt-in cohort)', () => {
     expect(assertCatalogDefaultHonesty()).toEqual({ ok: true });
   });
 
-  it('keeps only the unconstrained persistence switch unavailable', () => {
+  it('keeps the unconstrained persistence and retired Compass switches unavailable', () => {
     for (const id of MEMORY_FLAG_IDS) {
       const spec = getWritableFlagSpec(id);
       expect(spec, id).toBeDefined();
@@ -31,10 +31,10 @@ describe('R3-2: memory settings switches (opt-in cohort)', () => {
     }
     expect(getWritableFlagSpec('runtime-memory-persist')?.unavailableReason).toBeDefined();
     expect(getWritableFlagSpec('runtime-memory-inject-pilot')?.unavailableReason).toBeUndefined();
-    expect(getWritableFlagSpec('compass-context-block')?.unavailableReason).toBeUndefined();
+    expect(getWritableFlagSpec('compass-context-block')?.unavailableReason).toMatch(/retired/i);
     expect(getWritableFlagSpec('role-memory')?.unavailableReason).toBeUndefined();
     expect(
       DCS_WRITABLE_FLAG_SPECS.filter((s) => s.unavailableReason !== undefined).map((s) => s.id),
-    ).toEqual(['runtime-memory-persist']);
+    ).toEqual(['runtime-memory-persist', 'compass-context-block']);
   });
 });

@@ -1,7 +1,7 @@
-// RC-03 pre-seal producer registrations. COMPASS SSP, ContextEngine message
-// replacement, and every DCS semantic injection are registered here BEFORE the
-// bundle seal; none may remain a direct provider-bound bypass. Post-seal
-// non-semantic transport transforms register separately.
+// RC-03 pre-seal producer registrations. Legacy COMPASS ids remain registered
+// for historical prompt attribution; current COMPASS preparation emits no
+// candidate. Active context producers register here before the bundle seal.
+// Post-seal non-semantic transport transforms register separately.
 import { isSealProducerRegistered, registerSealProducer, type SealProducerRegistration } from './seal-registry.js';
 
 export const RC03_PRE_SEAL_PRODUCERS = {
@@ -27,7 +27,7 @@ const preSealRegistrations: SealProducerRegistration[] = [
     id: RC03_PRE_SEAL_PRODUCERS.compassSsp,
     mutates: 'system_prompt',
     kind: 'semantic',
-    purpose: 'COMPASS self-sustaining-prompt (SSP) produced by buildPreReplyInjection; must run before the bundle seal.',
+    purpose: 'Retired COMPASS SSP id retained for historical/compatibility prompt attribution; current runtime preparation emits no SSP candidate.',
     version: '1',
   },
   {
@@ -97,7 +97,7 @@ const preSealRegistrations: SealProducerRegistration[] = [
     id: RC03_PRE_SEAL_PRODUCERS.compassRetrieval,
     mutates: 'system_prompt',
     kind: 'semantic',
-    purpose: 'COMPASS pre-reply hybrid-retrieval top-5 facts (get-reply-run extraSystemPromptParts); attributed by content at the seal.',
+    purpose: 'Retired COMPASS retrieval id retained for historical/compatibility prompt attribution; current runtime preparation emits no retrieval candidate.',
     version: '1',
   },
   {

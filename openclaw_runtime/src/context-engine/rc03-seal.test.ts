@@ -230,6 +230,7 @@ describe('RC-03 receipts through ReceiptStore', () => {
         { ref: 'ref:context:selected', sourceId: 'dcs-knowledge', channel: 'knowledge', disposition: 'applied' as const, reason: 'applied' as const, charsRequested: 8, charsApplied: 8 },
         { ref: 'ref:context:dropped', sourceId: 'dcs-memory', channel: 'memory_pilot', disposition: 'drop' as const, reason: 'budget-drop' as const, charsRequested: 5, charsApplied: 0 },
         { ref: 'ref:context:flag-off', sourceId: 'dcs-vtoken', channel: 'vtoken', disposition: 'skip' as const, reason: 'flag-off' as const, charsRequested: 0, charsApplied: 0 },
+        { ref: 'ref:context:retired', sourceId: 'compass-ssp', channel: 'other', disposition: 'skip' as const, reason: 'retired' as const, charsRequested: 0, charsApplied: 0 },
         { ref: 'ref:context:duplicate', sourceId: 'dcs-working-memory', channel: 'working_memory', disposition: 'duplicate' as const, reason: 'duplicate' as const, charsRequested: 0, charsApplied: 0 },
       ],
     };

@@ -8,9 +8,8 @@ import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 import * as memoryContext from "../../openclaw_runtime/src/runtime-core/memory-context";
 import * as persistenceModule from "../../openclaw_runtime/src/runtime-core/memory-persistence";
 import * as integrationModule from "../../openclaw_runtime/src/runtime-core/memory-runtime-integration";
-import * as preReply from "../../openclaw_runtime/src/runtime-core/memory-pre-reply-injection";
+import * as runtimeMemorySnapshots from "../../openclaw_runtime/src/runtime-core/memory-runtime-snapshot";
 import * as retrieval from "../../openclaw_runtime/src/runtime-core/memory-hybrid-retrieval";
-import { createMemoryRuntimeConfig } from "../../openclaw_runtime/src/runtime-core/memory-runtime-config";
 import { createMemoryQueryTool } from "../../openclaw_runtime/src/runtime-core/memory-query-tool";
 import { createMemorySelfEditTools } from "../../openclaw_runtime/src/runtime-core/memory-self-edit-adapter";
 import { closeOpenClawStateDatabaseForTest, openOpenClawStateDatabase } from "../../openclaw_runtime/src/state/openclaw-state-db";
@@ -23,9 +22,10 @@ const observations: unknown[] = [];
 afterEach(() => {
   for (const unsubscribe of subscriptions.splice(0)) unsubscribe();
   for (const db of readers.splice(0)) db.close();
-  preReply.clearCompassFactsCache();
+  runtimeMemorySnapshots.clearRuntimeMemoryFactsCache();
   closeOpenClawStateDatabaseForTest();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
   for (const directory of directories.splice(0)) rmSync(directory, { recursive: true, force: true });
 });
@@ -50,10 +50,6 @@ function fixture() {
   const flags = memoryContext.resolveRuntimeMemoryFeatureFlags(undefined);
   vi.spyOn(memoryContext, "resolveRuntimeMemoryFeatureFlags").mockReturnValue({ ...flags, persist: true });
   vi.spyOn(memoryContext, "runtimeMemoryFlagEnabled").mockImplementation((_config, flag) => flag === "persist");
-  vi.spyOn(preReply, "resolveCompassConfig").mockReturnValue({
-    ...createMemoryRuntimeConfig(),
-    featureFlags: { ...createMemoryRuntimeConfig().featureFlags, enableSessionStatePage: true },
-  });
   const directory = mkdtempSync(join(tmpdir(), "tf0743-"));
   directories.push(directory);
   const dbPath = join(directory, "memory.sqlite");
@@ -76,6 +72,19 @@ function fixture() {
   };
   return { writer, query: query!, tool, externalUpdate, dbPath };
 }
+
+describe("memory_query registration", () => {
+  it("uses persistence as its gate without consulting the retired SSP flag", () => {
+    vi.stubEnv("OPENCLAW_COMPASS_SSP", "0");
+    vi.spyOn(memoryContext, "runtimeMemoryFlagEnabled").mockImplementation(
+      (_config, flag) => flag === "persist",
+    );
+
+    expect(
+      createMemoryQueryTool({ config: { runtime: { memory: { compass: { ssp: false } } } } }),
+    ).toMatchObject({ name: "memory_query" });
+  });
+});
 
 describe("TF-0743 committed reads", () => {
   it("sees a self-edit replacement from query and recall immediately inside the TTL", async () => {
@@ -227,7 +236,7 @@ it("does not cache or claim fresh for an uncommitted outer transaction", async (
   await call(query, { query: "color" });
   expect(() => writer.runAtomic(() => {
     writer.appendFact(memoryContext.buildRuntimeMemoryTemporalFactFixture({ factId: "pending", objectSummary: "pending color", valid_at: 100, reference_time: 100, acceptedAt: 100 }));
-    expect(preReply.loadCompassFactsSnapshot({}).freshness.stale).toBe(true);
+    expect(runtimeMemorySnapshots.loadRuntimeMemoryFactsSnapshot({}).freshness.stale).toBe(true);
     throw new Error("rollback outer");
   })).toThrow("rollback outer");
   expect((await call(query, { query: "color" })).facts?.map(fact => fact.factId)).toEqual(["old"]);

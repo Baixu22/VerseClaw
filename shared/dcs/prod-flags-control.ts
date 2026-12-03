@@ -232,6 +232,7 @@ export const DCS_WRITABLE_FLAG_SPECS: readonly DcsWritableFlagSpec[] = [
     storeKey: 'dcsCompassContextBlockEnabled',
     targetKey: 'runtime.contextBlock.compass.enabled',
     defaultEnabled: false,
+    unavailableReason: 'TF-1037: the Compass producer and stored-block projection are retired; the legacy config leaf is accepted but ignored.',
   },
   {
     id: 'role-memory',

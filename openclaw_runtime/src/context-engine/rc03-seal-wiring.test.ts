@@ -92,6 +92,17 @@ describe('RC-03 production wiring (seal hook at the pre-seal convergence point)'
         text: '## Knowledge\nfact',
       }),
     );
+    collectContextCandidate(
+      turnId,
+      createContextCandidate({
+        authorityObjectId: 'legacy-compass',
+        authorityVersion: 'retired',
+        sourceId: 'compass-ssp',
+        channel: 'other',
+        target: 'system_prompt',
+        text: 'retired prompt',
+      }),
+    );
     const database = { env: process.env, path: path.join(stateDir, 'openclaw-state.db') };
     const result = finalizeContextOrchestratorTurn({
       turnId,
@@ -113,6 +124,9 @@ describe('RC-03 production wiring (seal hook at the pre-seal convergence point)'
     expect(rows[0].run_id).toBe('run-rc03');
     expect(rows[0].attempt_index).toBe(0);
     expect(rows[0].runtime_mode).toBe('source');
+    expect(JSON.parse(rows[0].candidate_decisions_json ?? '[]')).toContainEqual(
+      expect.objectContaining({ sourceId: 'compass-ssp', disposition: 'skip', reason: 'retired' }),
+    );
   });
 
   it('is killed (no seal, no receipt) when the enhancement kill switch is engaged', () => {

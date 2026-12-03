@@ -2257,11 +2257,9 @@ export const roleOrchestrationHandlers: GatewayRequestHandlers = {
     );
   },
 
-  // R3-2.2 "本轮注入了什么": read the sanitized COMPASS memory-injection
-  // receipts persisted by recordCompassMemoryInjectionReceipt through the
-  // approved ReceiptStore. This is NOT role-memory (memory.explainInjection);
-  // it is the runtime pre-reply retrieval receipt read path. The reader never
-  // throws (returns [] on any store error), so no role-memory gate applies.
+  // Read sanitized historical memory-injection receipts for the panel. The
+  // retired COMPASS pre-reply writer no longer creates new entries; this read
+  // path keeps existing records available and never throws on store errors.
   "memory.injectionReceipts": async ({ params, respond }) => {
     try {
       const { listMemoryInjectionReceipts } =
