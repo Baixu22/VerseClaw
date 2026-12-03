@@ -24,6 +24,8 @@ import {
   type TurnInjectionLedger,
 } from "./turn-injection-budget.js";
 
+const RETIRED_CONTEXT_CANDIDATE_SOURCE_IDS = new Set(["compass-ssp", "compass-retrieval"]);
+
 export const CONTEXT_CANDIDATE_SCHEMA = "ContextCandidate/v1" as const;
 
 export type ContextCandidateTarget = "system_prompt" | "message" | "message_replacement";
@@ -315,6 +317,14 @@ export function collectContextCandidate(
   const collection = beginContextCandidateCollection(turnId);
   if (collection.diagnostics.finalized) {
     throw new Error(`context candidate collection already finalized: ${turnId}`);
+  }
+  if (RETIRED_CONTEXT_CANDIDATE_SOURCE_IDS.has(candidate.sourceId)) {
+    return recordContextCandidateSkip(turnId, {
+      sourceId: candidate.sourceId,
+      channel: candidate.channel,
+      target: candidate.target,
+      reason: "retired",
+    });
   }
   // Admission precedes collection and budget charging; a rejected replacement
   // cannot enter a cached projection or masquerade as appended data.

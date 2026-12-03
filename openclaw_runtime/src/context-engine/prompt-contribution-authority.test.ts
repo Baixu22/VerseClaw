@@ -18,6 +18,7 @@ import {
   CONTEXT_CANDIDATE_AUTHORITIES,
   collectContextCandidate,
   createContextCandidate,
+  getContextCandidateCollection,
   resetContextCandidateCollectionsForTests,
 } from "./context-candidate.js";
 import {
@@ -144,11 +145,39 @@ describe("TF-0737 prompt contribution authority", () => {
     );
   });
 
+  it.each(["compass-ssp", "compass-retrieval"])(
+    "skips retired source %s before candidate admission in both prompt targets",
+    (sourceId) => {
+      for (const target of ["system_prompt", "message_replacement"] as const) {
+        const turnId = `retired-${sourceId}-${target}`;
+        const warn = vi.fn();
+        const candidate = createContextCandidate({
+          authorityObjectId: "object-a",
+          authorityVersion: "v1",
+          sourceId,
+          channel: "other",
+          target,
+          text: "retired instruction",
+          ...(target === "message_replacement"
+            ? { messageReplacement: { original: [], replacement: [] } }
+            : {}),
+        });
+
+        expect(getBuiltinPromptContributionDeclaration(sourceId)).toBeUndefined();
+        expect(collectContextCandidate(turnId, candidate, { mode: "warn", warn })).toMatchObject({
+          disposition: "skip",
+          reason: "retired",
+          charsRequested: 0,
+        });
+        expect(getContextCandidateCollection(turnId)?.candidates).toEqual([]);
+        expect(warn).not.toHaveBeenCalled();
+      }
+    },
+  );
+
   it("declares built-in context producers so enforce mode keeps the product path", () => {
     for (const [sourceId, target] of [
       ["memory-inject-pilot:runtime-memory", "system_prompt"],
-      ["compass-ssp", "system_prompt"],
-      ["compass-retrieval", "system_prompt"],
       ["cvk-context-engine", "system_prompt"],
       ["cvk-message-replacement", "message_replacement"],
       ["dcs-knowledge", "message"],
@@ -195,7 +224,6 @@ describe("TF-0737 prompt contribution authority", () => {
   it.each([
     "dcs-knowledge",
     "context-block:knowledge",
-    "compass-ssp",
     "session-start:summary",
     "memory-inject-pilot:runtime-memory",
   ])("does not derive replacement permission from a built-in source name (%s)", (sourceId) => {
