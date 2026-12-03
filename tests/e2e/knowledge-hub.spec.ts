@@ -1359,7 +1359,8 @@ test.describe('Knowledge Hub MVP', () => {
     const receipts = await electronApp.evaluate(() => (globalThis as unknown as { knowledgeScopeReceipts: ScopeReceipt[] }).knowledgeScopeReceipts);
     expect(receipts.map(r => r.input.target?.kind)).toEqual(['selection', 'page', 'page', 'source-set', 'project']);
     expect(receipts[0].input.target).toEqual({ kind: 'selection', text: passage });
-    expect(receipts.map(r => [...new Set(r.reads)])).toEqual([[], [current.id], [], [other.id], [other.id]]);
+    // The revoked-page attempt is recorded even though its denied response supplies no answer evidence.
+    expect(receipts.map(r => [...new Set(r.reads)])).toEqual([[], [current.id], [current.id], [other.id], [other.id]]);
     expect(receipts.map(r => r.methods.includes('wiki.retrieve'))).toEqual([false, false, false, false, true]);
     expect(receipts[2].methods).not.toContain('agent');
     expect(receipts[2].error).toMatch(/selected document is unavailable/i);
