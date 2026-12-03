@@ -65,7 +65,7 @@ describe("TF-0002 context orchestrator production entry scan", () => {
     const extensions = read("openclaw_runtime/src/agents/embedded-agent-runner/extensions.ts");
     expect(attempt).toMatch(/deferProjection:\s*true/);
     expect(attempt).toMatch(/collectContextOrchestratorCandidate/);
-    expect(attempt).toMatch(/memoryEntriesFactory/);
+    expect(attempt).not.toMatch(/memoryEntriesFactory/);
     expect(attempt).not.toMatch(/reserveTurnInjectionCapacity/);
     expect(attempt).not.toMatch(/chargeTurnInjection/);
     expect(extensions).toMatch(/deferProjection:\s*true/);
