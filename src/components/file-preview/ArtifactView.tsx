@@ -3,6 +3,7 @@ import { CheckCircle2, ExternalLink, Loader2, RefreshCw, XCircle } from 'lucide-
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { hostApi } from '@/lib/host-api';
+import { hostEvents } from '@/lib/host-events';
 import type { WorkArtifact, ArtifactAction } from '@shared/types/work-artifact';
 import { cn } from '@/lib/utils';
 import { FilePreviewBody } from './FilePreviewBody';
@@ -153,6 +154,12 @@ export function ArtifactView({ artifacts, selectedArtifactId, onSelect, onValida
       historyRequestId.current += 1;
     };
   }, [loadManagedArtifacts]);
+
+  useEffect(() => hostEvents.onGatewayStatus((status) => {
+    if (status.state === 'running' && status.gatewayReady !== false) {
+      void loadManagedArtifacts();
+    }
+  }), [loadManagedArtifacts]);
 
   const selectManagedArtifact = useCallback(async (artifact: ManagedArtifact) => {
     if (!workspaceRoot) return;

@@ -3,11 +3,21 @@ import type { Dispatch, SetStateAction } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ArtifactView } from '@/components/file-preview/ArtifactView';
 
-const mocks = vi.hoisted(() => ({
-  rpc: vi.fn(),
-  trackLateStateUpdates: false,
-  lateStateUpdates: 0,
-}));
+const mocks = vi.hoisted(() => {
+  const gatewayStatusHandlers = new Set<(status: { state: string; gatewayReady?: boolean }) => void>();
+  return {
+    rpc: vi.fn(),
+    trackLateStateUpdates: false,
+    lateStateUpdates: 0,
+    onGatewayStatus: vi.fn((handler: (status: { state: string; gatewayReady?: boolean }) => void) => {
+      gatewayStatusHandlers.add(handler);
+      return () => gatewayStatusHandlers.delete(handler);
+    }),
+    emitGatewayStatus: (status: { state: string; gatewayReady?: boolean }) => {
+      for (const handler of gatewayStatusHandlers) handler(status);
+    },
+  };
+});
 
 vi.mock('react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('react')>();
@@ -29,6 +39,10 @@ vi.mock('@/lib/host-api', () => ({
     gateway: { rpc: mocks.rpc },
     shell: { showItemInFolder: vi.fn() },
   },
+}));
+
+vi.mock('@/lib/host-events', () => ({
+  hostEvents: { onGatewayStatus: mocks.onGatewayStatus },
 }));
 
 vi.mock('@/components/file-preview/FilePreviewBody', () => ({
@@ -84,6 +98,7 @@ describe('ArtifactView managed artifacts', () => {
     mocks.rpc.mockReset();
     mocks.trackLateStateUpdates = false;
     mocks.lateStateUpdates = 0;
+    mocks.onGatewayStatus.mockClear();
   });
 
   it('hides the optional section when the VerseConf RPC is not registered', async () => {
@@ -100,6 +115,22 @@ describe('ArtifactView managed artifacts', () => {
     expect(screen.getByTestId('artifact-view')).toBeInTheDocument();
     expect(screen.queryByTestId('structured-artifacts-view')).not.toBeInTheDocument();
     expect(screen.queryByText('Structured artifacts are unavailable')).not.toBeInTheDocument();
+  });
+
+  it('rechecks plugin registration when the Gateway becomes ready after enablement', async () => {
+    mocks.rpc
+      .mockRejectedValueOnce(new Error('unknown method: verseconf.artifacts.list'))
+      .mockResolvedValueOnce({ artifacts: [managedArtifact('reenabled')] });
+
+    render(<ArtifactView {...props} workspaceRoot="/workspace" />);
+    await waitFor(() => expect(mocks.rpc).toHaveBeenCalledOnce());
+    expect(screen.queryByTestId('structured-artifacts-view')).not.toBeInTheDocument();
+
+    act(() => mocks.emitGatewayStatus({ state: 'running', gatewayReady: false }));
+    expect(mocks.rpc).toHaveBeenCalledOnce();
+
+    act(() => mocks.emitGatewayStatus({ state: 'running', gatewayReady: true }));
+    expect(await screen.findByRole('button', { name: 'reenabled' })).toBeInTheDocument();
   });
 
   it('keeps the error visible when the registered VerseConf RPC fails', async () => {

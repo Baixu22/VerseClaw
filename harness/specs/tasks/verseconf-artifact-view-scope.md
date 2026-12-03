@@ -17,6 +17,7 @@ touchedAreas:
 expectedUserBehavior:
   - Changing workspaces or artifact selection never displays a prior list, revision, or output path.
   - The optional structured-artifact section appears only when the Gateway registers VerseConf methods; registered-service failures remain visible and retryable.
+  - A mounted artifact view refreshes plugin availability after the Gateway becomes ready following a plugin configuration restart.
   - The real Electron Gateway supports disabled and enabled plugin configurations, while read-only artifact mutations remain permission-gated.
 requiredProfiles:
   - fast
@@ -25,6 +26,8 @@ requiredRules:
   - renderer-main-boundary
   - backend-communication-boundary
   - api-client-transport-policy
+  - host-events-fallback-policy
+  - gateway-readiness-policy
   - error-governance-boundary
   - comms-regression
   - docs-sync
@@ -36,6 +39,7 @@ acceptance:
   - List responses update the view only while their workspace request identity is current, including A-to-B-to-A switches and unmount cleanup.
   - History responses update the view only while both workspace and selected-artifact request identities remain current, including selection and workspace switches.
   - An unregistered VerseConf RPC hides the optional section; an error from a registered RPC remains visible and retryable.
+  - A disabled-to-enabled plugin restart makes the optional section available without remounting the view.
   - A real Electron window and Gateway verify the plugin disabled and enabled settings paths and their corresponding UI states; mocked RPC tests supplement this integration check.
   - No result from a previous workspace or artifact selection appears in the current view.
 docs:

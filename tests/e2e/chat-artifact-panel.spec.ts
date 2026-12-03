@@ -279,9 +279,9 @@ test.describe('Chat artifact panel', () => {
   });
 
   test('follows the real Gateway VerseConf plugin enable and disable settings', async ({ homeDir, userDataDir, launchElectronApp }) => {
-    test.setTimeout(360_000);
+    test.setTimeout(480_000);
     const workspaceDir = join(homeDir, '.openclaw', 'workspace');
-    await seedVerseConfConfig(homeDir, userDataDir, workspaceDir, true);
+    await seedVerseConfConfig(homeDir, userDataDir, workspaceDir, false);
     const app = await launchElectronApp({ skipSetup: true });
     let page: Page | undefined;
 
@@ -304,6 +304,15 @@ test.describe('Chat artifact panel', () => {
       await currentPage.getByTestId('artifact-panel-new-tab-artifact').click();
 
       const managed = currentPage.getByTestId('structured-artifacts-view');
+      await expect(managed).toHaveCount(0, { timeout: 30_000 });
+
+      await seedVerseConfConfig(homeDir, userDataDir, workspaceDir, true);
+      await hostInvoke(currentPage, 'gateway', 'restart');
+      await expect.poll(async () => {
+        const status = await hostInvoke<GatewayStatus>(currentPage, 'gateway', 'status');
+        return status.state === 'running' && status.gatewayReady === true;
+      }, { timeout: 120_000 }).toBe(true);
+
       await expect(managed).toBeVisible({ timeout: 30_000 });
       await expect(managed).toContainText('No managed artifacts in this workspace');
       await expect(managed.getByText('Structured artifacts are unavailable')).toHaveCount(0);
@@ -315,7 +324,6 @@ test.describe('Chat artifact panel', () => {
         return status.state === 'running' && status.gatewayReady === true;
       }, { timeout: 120_000 }).toBe(true);
 
-      await managed.getByRole('button', { name: 'Refresh' }).click();
       await expect(managed).toHaveCount(0, { timeout: 30_000 });
     } finally {
       if (page) await hostInvoke(page, 'gateway', 'stop').catch(() => undefined);
