@@ -20,7 +20,7 @@ import { isWebPreviewAnnotationEnabled } from '@shared/workspace-preview-policy'
 import { isHtmlContentType, injectInspectorScript } from './web-preview-inspector';
 import { isPathInsideWorkspace } from './workspace-permissions';
 import type { TerminalSessionManager } from './terminal-session-manager';
-import { assertManagedPortsBindable, reconcileManagedProcessReservations } from '../../openclaw_runtime/src/agents/verseshell/managed-process-reservation';
+import { assertManagedPortsBindable, reconcileManagedProcessReservations } from '../../openclaw_runtime/src/agents/managed-process/reservation';
 
 export type WebPreviewRuntimeSnapshot = {
   success: boolean;

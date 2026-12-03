@@ -20,7 +20,7 @@ import {
   recordPermissionAudit,
 } from './permissions-api';
 import { TerminalSessionManager } from './terminal-session-manager';
-import { assertManagedPortsBindable, normalizeManagedPorts, managedProcessReservations, reconcileManagedProcessReservations } from '../../openclaw_runtime/src/agents/verseshell/managed-process-reservation';
+import { assertManagedPortsBindable, normalizeManagedPorts, managedProcessReservations, reconcileManagedProcessReservations } from '../../openclaw_runtime/src/agents/managed-process/reservation';
 import { isTerminalResourceLeaseTimeoutError, ResourceFabricTimeoutError, withWorkspaceExecLease } from './resource-fabric';
 import { getHostDeadline } from '../utils/host-deadline-context';
 import { findSessionDeleteGateBySession, tryWithSessionDeleteGateLock } from './session-delete-gate';

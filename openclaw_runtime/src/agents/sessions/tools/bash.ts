@@ -15,7 +15,7 @@ import type { AgentTool } from "../../runtime/index.js";
 import { getBashShellConfig, getShellEnv, killProcessTree } from "../../shell-utils.js";
 import { waitForChildProcess } from "../../utils/child-process.js";
 import { normalizeWorkspaceLeaseKey, withWorkspaceResourceLease } from "../../resource-leases.js";
-import { startManagedChildProcess } from "../../verseshell/managed-process-capacity.js";
+import { startManagedChildProcess } from "../../managed-process/capacity.js";
 import type { ToolDefinition, ToolRenderResultOptions } from "../extensions/types.js";
 import type { BashOperations } from "./bash-operations.js";
 import { OutputAccumulator } from "./output-accumulator.js";

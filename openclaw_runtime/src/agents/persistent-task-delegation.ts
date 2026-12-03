@@ -3,7 +3,7 @@ import { TaskSystemStore } from "../../../shared/task-system/store.js";
 import { resolveTaskDomain } from "../../../shared/task-system/identity.js";
 import { createExecutionTaskAccess, openExecutionTaskStore, type ExecutionTaskAuthorityBasis } from "./execution-task-authority.js";
 import type { TaskWriterDelegation,TaskCredential,TaskDelegationIntent } from "../../../shared/task-system/types.js";
-import { managedProcessReservations } from './verseshell/managed-process-reservation.js';
+import { managedProcessReservations } from './managed-process/reservation.js';
 import { listRunningSessions } from './bash-process-registry.js';
 import { getProcessSupervisor } from '../process/supervisor/index.js';
 import { resolveExecutionCheckout } from './worktree-service.js';

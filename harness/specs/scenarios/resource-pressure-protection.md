@@ -6,6 +6,8 @@ ownedPaths:
   - electron/services/efficiency-orchestrator.ts
   - electron/services/resource-fabric.ts
   - electron/services/resource-tracker.ts
+  - openclaw_runtime/src/agents/managed-process/capacity.ts
+  - openclaw_runtime/src/agents/managed-process/reservation.ts
   - openclaw_runtime/src/agents/verseshell/managed-process-capacity.ts
   - openclaw_runtime/src/agents/verseshell/managed-process-reservation.ts
 requiredProfiles:

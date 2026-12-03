@@ -23,7 +23,7 @@ import { createSubsystemLogger } from "../logging/subsystem.js";
 import { getResourceEnvelopeLedger, type ResourceKind } from "../resources/resource-envelope.js";
 import { ProcessTreeSampler } from "../process/process-tree-sampler.js";
 import { resourceEnvelopeSnapshotPath, writeResourceEnvelopeSnapshot } from "../resources/resource-envelope-snapshot-store.js";
-import { managedProcessCapacityLimit } from "./verseshell/managed-process-capacity.js";
+import { managedProcessCapacityLimit } from "./managed-process/capacity.js";
 
 export type ResourceLeaseKind =
   | "workspaceExec"

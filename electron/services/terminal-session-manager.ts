@@ -14,9 +14,9 @@ import {
 } from '@shared/long-session-resource-reclamation';
 import { prependOfficeCliPathToEnv } from '../utils/officecli-path';
 import { isPathInsideWorkspace } from './workspace-permissions';
-import { admitManagedProcess, type ManagedProcessLease } from '../../openclaw_runtime/src/agents/verseshell/managed-process-capacity';
+import { admitManagedProcess, type ManagedProcessLease } from '../../openclaw_runtime/src/agents/managed-process/capacity';
 import { logger } from '../utils/logger';
-import { assertManagedPortsBindable, normalizeManagedPorts } from '../../openclaw_runtime/src/agents/verseshell/managed-process-reservation';
+import { assertManagedPortsBindable, normalizeManagedPorts } from '../../openclaw_runtime/src/agents/managed-process/reservation';
 
 export type TerminalSessionKind = 'interactive' | 'webPreviewDevServer';
 type TerminalOwnerScope = { workspaceId?: string; sessionKey?: string; expectedSessionId?: string };

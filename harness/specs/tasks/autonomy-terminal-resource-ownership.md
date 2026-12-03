@@ -17,6 +17,8 @@ requiredProfiles:
   - fast
   - comms
 touchedAreas:
+  - openclaw_runtime/src/agents/managed-process/capacity.ts
+  - openclaw_runtime/src/agents/managed-process/reservation.ts
   - openclaw_runtime/src/agents/verseshell/managed-process-capacity.ts
   - openclaw_runtime/src/agents/verseshell/managed-process-reservation.ts
   - openclaw_runtime/src/agents/verseshell/governed-process.ts

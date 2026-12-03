@@ -20,6 +20,8 @@ ownedPaths:
   - electron/utils/verseshell-runtime-request.ts
   - shared/verseshell/**
   - openclaw_runtime/src/agents/verseshell/**
+  - openclaw_runtime/src/agents/managed-process/**
+  - openclaw_runtime/src/gateway/server-methods/session-task-scope.ts
   - openclaw_runtime/src/agents/verseshell-runtime.ts
   - openclaw_runtime/src/agents/bash-tools.exec-runtime.ts
   - openclaw_runtime/src/agents/bash-tools.exec.ts
@@ -30,6 +32,7 @@ ownedPaths:
   - openclaw_runtime/test/vitest/vitest.verseshell.config.ts
   - openclaw_runtime/src/config/runtime-verseshell-foundation.test.ts
   - tests/unit/verseshell-*.test.ts
+  - tests/unit/session-task-scope-bridge.test.ts
   - tests/unit/uas-05-verseshell-process-lifecycle.test.ts
   - docs/dev/verseshell-foundation/**
   - docs/dev/unified-agent-system/**
@@ -140,3 +143,5 @@ tracked corresponding-source delta and updated immutable bundle metadata before 
 UAS-05 provides capability parity only. It does not switch the product cohort to VerseShell,
 remove the native baseline, enable any flag by default, claim OS sandboxing, start TF-0017, or
 authorize live/product/GA graduation.
+
+Host-shared process capacity and reservation helpers used by Git, Terminal, Preview, and Runtime tools live under `openclaw_runtime/src/agents/managed-process/`. The former `agents/verseshell/managed-process-*` paths remain compatibility re-exports, and the optional typed-ACI rollout does not gate host process resource management.

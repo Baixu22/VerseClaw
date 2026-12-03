@@ -15,7 +15,7 @@ import {
   withWorkspaceResourceLease,
 } from "./resource-leases.js";
 import { getResourceEnvelopeLedger, resetResourceEnvelopeLedgerForTest } from "../resources/resource-envelope.js";
-import { admitManagedProcess } from "./verseshell/managed-process-capacity.js";
+import { admitManagedProcess } from "./managed-process/capacity.js";
 
 afterEach(() => {
   resetResourceLeasesForTest();

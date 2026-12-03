@@ -15,7 +15,7 @@ import {
   managedProcessReservations,
   setManagedProcessHostPressure,
 } from "./managed-process-reservation.js";
-import * as reservationStore from "./managed-process-reservation.js";
+import * as reservationStore from "../managed-process/reservation.js";
 
 afterEach(() => {
   vi.restoreAllMocks();

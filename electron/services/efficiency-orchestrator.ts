@@ -18,7 +18,7 @@ import { getBackgroundWorkGate, resetBackgroundWorkGateForTest, type BackgroundW
 import { getAggregatedResourceEnvelopeSnapshot } from './resource-envelope';
 import { getResourceFabric } from './resource-fabric';
 import { getTimerAligner } from '../../shared/resources';
-import { setManagedProcessHostPressure, pruneManagedProcessHostPressure } from '../../openclaw_runtime/src/agents/verseshell/managed-process-reservation';
+import { setManagedProcessHostPressure, pruneManagedProcessHostPressure } from '../../openclaw_runtime/src/agents/managed-process/reservation';
 import { taskLedgerOwnIncarnation } from '../../shared/task-ledger-process';
 import { getResourceEnvelopeLedger } from '../../openclaw_runtime/src/resources/resource-envelope';
 

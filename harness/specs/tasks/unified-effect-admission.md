@@ -26,6 +26,7 @@ touchedAreas:
   - electron/gateway/process-launcher.ts
   - openclaw_runtime/src/state/execution-state-db.ts
   - openclaw_runtime/src/agents/verseshell/managed-process-reservation.ts
+  - openclaw_runtime/src/agents/managed-process/reservation.ts
   - openclaw_runtime/src/agents/session-task-scope.ts
   - openclaw_runtime/src/agents/agent-tool-definition-adapter.ts
   - openclaw_runtime/src/agents/agent-tools.before-tool-call.ts

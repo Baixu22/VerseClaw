@@ -7,7 +7,7 @@ import { executeTaskGuarded } from '../../../shared/task-system/runtime.js';
 import { openExecutionTaskStore } from './execution-task-authority.js';
 import type { createExecutionTaskGuard } from './execution-task-guard.js';
 import { createWorktreeService, resolveExecutionCheckout, reconcileTaskCheckoutWrites } from './worktree-service.js';
-import { managedProcessReservations } from './verseshell/managed-process-reservation.js';
+import { managedProcessReservations } from './managed-process/reservation.js';
 import { getSession, listRunningSessions } from './bash-process-registry.js';
 import { getProcessSupervisor } from '../process/supervisor/index.js';
 import { withSessionTaskScope } from './session-task-scope.js';

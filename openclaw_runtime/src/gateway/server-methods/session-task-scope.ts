@@ -20,7 +20,7 @@ import {
   isEmbeddedAgentExecutionActive,
 } from "../../agents/embedded-agent-runner/runs.js";
 import { listRunningSessions } from "../../agents/bash-process-registry.js";
-import { managedProcessReservations } from "../../agents/verseshell/managed-process-reservation.js";
+import { managedProcessReservations } from "../../agents/managed-process/reservation.js";
 import { getProcessSupervisor } from "../../process/supervisor/index.js";
 import { getAgentRunContext } from "../../infra/agent-events.js";
 import { replyRunRegistry } from "../../auto-reply/reply/reply-run-registry.js";

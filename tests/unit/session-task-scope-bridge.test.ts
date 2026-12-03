@@ -29,7 +29,7 @@ vi.mock('../../openclaw_runtime/src/agents/embedded-agent-runner/runs', () => ({
 }));
 vi.mock('../../openclaw_runtime/src/agents/bash-process-registry', () => ({ listRunningSessions: () => runtime.processes }));
 vi.mock('../../openclaw_runtime/src/process/supervisor/index', () => ({ getProcessSupervisor: () => ({ snapshotRunsForSession: () => runtime.supervised.filter(entry => entry.state !== 'embedded') }) }));
-vi.mock('../../openclaw_runtime/src/agents/verseshell/managed-process-reservation', () => ({ managedProcessReservations: () => runtime.reservations }));
+vi.mock('../../openclaw_runtime/src/agents/managed-process/reservation', () => ({ managedProcessReservations: () => runtime.reservations }));
 vi.mock('../../openclaw_runtime/src/agents/subagent-registry', () => { throw new Error('Mutable subagent lifecycle bootstrap is unavailable'); });
 vi.mock('../../openclaw_runtime/src/agents/subagent-registry-read', () => ({ getSubagentRunByRunId: () => null, getLatestSubagentRunByChildSessionKey: () => runtime.worker }));
 

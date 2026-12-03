@@ -104,6 +104,8 @@ touchedAreas:
   - openclaw_runtime/src/infra/bounded-concurrency.test.ts
   - openclaw_runtime/src/agents/provider-transport-fetch.ts
   - openclaw_runtime/src/agents/verseshell/managed-process-capacity.ts
+  - openclaw_runtime/src/agents/managed-process/capacity.ts
+  - openclaw_runtime/src/agents/managed-process/reservation.ts
   - openclaw_runtime/src/agents/subagent-registry.ts
   - openclaw_runtime/src/agents/subagent-registry-state.ts
   - openclaw_runtime/src/agents/subagent-registry.store.sqlite.ts

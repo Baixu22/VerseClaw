@@ -1,5 +1,5 @@
 import { mkdirSync } from "node:fs";
-import { assertManagedPortsBindable, reconcileManagedProcessReservations } from "./managed-process-reservation.js";
+import { assertManagedPortsBindable, reconcileManagedProcessReservations } from "../managed-process/reservation.js";
 import { join } from "node:path";
 import { ByteTail } from "../byte-tail.js";
 import type { JsonObject, Observation } from "../../../../shared/verseshell/types.js";
@@ -15,8 +15,8 @@ import {
   admitManagedProcess,
   resolveManagedProcessDefaultLimits,
   type ManagedProcessLease,
-} from "./managed-process-capacity.js";
-import type { ManagedProcessIdentity } from "./managed-process-reservation.js";
+} from "../managed-process/capacity.js";
+import type { ManagedProcessIdentity } from "../managed-process/reservation.js";
 import {
   resolveVerseShellCommandPlan,
   type VerseShellCommandPlan,
