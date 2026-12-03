@@ -74,6 +74,32 @@ describe("UAS-05 VerseShell process lifecycle boundary", () => {
     expect(registry).toContain('"verseshell"');
   });
 
+  it("keeps host process resources independent of optional VerseShell ACI", () => {
+    const hostCallers = [
+      { path: "electron/services/efficiency-orchestrator.ts", modules: ["reservation"] },
+      { path: "electron/services/git-api.ts", modules: ["capacity"] },
+      { path: "electron/services/terminal-api.ts", modules: ["reservation"] },
+      { path: "electron/services/terminal-session-manager.ts", modules: ["capacity", "reservation"] },
+      { path: "electron/services/web-preview-manager.ts", modules: ["reservation"] },
+      {
+        path: "openclaw_runtime/src/gateway/server-methods/session-task-scope.ts",
+        modules: ["reservation"],
+      },
+    ];
+    for (const { path, modules } of hostCallers) {
+      const source = read(path);
+      for (const module of modules) {
+        expect(source, path).toContain(`agents/managed-process/${module}`);
+      }
+      expect(source, path).not.toContain("agents/verseshell/managed-process-");
+    }
+
+    expect(read("openclaw_runtime/src/agents/verseshell/managed-process-capacity.ts"))
+      .toContain('export * from "../managed-process/capacity.js"');
+    expect(read("openclaw_runtime/src/agents/verseshell/managed-process-reservation.ts"))
+      .toContain('export * from "../managed-process/reservation.js"');
+  });
+
   it("preserves the recorded frozen product boundaries without consulting local task status", () => {
     const evidence = JSON.parse(read("artifacts/first-product-preview/TF-0009/evidence-audit.json"));
     const surrogate = read("artifacts/first-product-preview/TF-0009/agent-surrogate-report.json");
