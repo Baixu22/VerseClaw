@@ -24,6 +24,31 @@ Codex 自动代码审查、开发验收与所有子代理默认使用 provider �
 
 - 调用 spawn_agent 时显式传入 model: "ccs-ai/gpt-6.1-sol"。
 - 此设置适用于所有 agent role、任务类型和重试。
+## 会话协作中心：逐节点验收与主线合入（所有者要求，2026-12-01）
+
+适用于 `TF-0913` 及其子节点、相应 `session-collaboration-*` 规格和本主线后续工作树。本主线每次只推进一个节点，依次完成 **开发 → 自检 → 星驰子代理独立验收 → 合入主线 → Task Forest 收口**，再领取下一就绪节点。此逐节点流程取代本主线旧的“只做阶段审查”及“验收延期后继续累计节点”安排。
+
+- 开发入口：`D:/ClawX-work/session-collaboration-tf0921-20261128`，当前分支 `codex/session-collaboration-tf0921-20261128`。启动时核对实际 Git 状态和 claim，优先接续 `TF-0922/A4`；若它已完成，按权威任务图选择下一就绪节点。
+- 权威 Task Forest 固定在 `D:/ClawX`，CLI 显式传 `--workspace D:/ClawX`；领取绑定当前真实 session-id 与开发树绝对路径。本地主线集成树当前为 `D:/ClawX-work/chat-slider-mainline-20261129`，每次合入前核对该树实际检出的 `main`。
+- 每个节点完成开发与必需自检后，**必须安排独立子代理验收**。provider 固定为星驰 `ccs-ai`，model 固定为 `gpt-6.1-sol`；`spawn_agent` 显式使用 `model: "ccs-ai/gpt-6.1-sol"`、`fork_turns: "none"`。所有复验和重试使用同一路由，未经用户明确要求不得切换。
+- 委派时传递节点合同、精确候选、工作树、写集、测试与磁盘证据，以及本节规则和输出规范。子代理逐项核对 acceptance、实际源码和回执，给出有依据的 `PASS` 或未通过结论；主 agent 自检不能替代独立验收。发现问题后修复、更新候选并重新验收。
+- 独立验收 `PASS` 且必需门禁完成后，立即提交本节点最小独立变更并安全合入本地 `main`，无需再次请求常规合入确认；本节点合入完成前不积压下一节点。保留其他会话的修改；合并解决改变已验收源码时，先补针对性回归和同模型复验。
+- 回读实际 main 提交与候选对应关系，保存节点、候选、子代理身份/模型、验收报告、合入前后 SHA 和必要回归结果，再更新 Task Forest 并 `validate` / `export`。缺少指定模型验收、必需回执或主线合入证据时保持节点开放并记录具体缺口。
+
+详细规则：`harness/specs/rules/session-collaboration-center-contract.md` 的“逐节点独立验收与合入”。启动规划：`D:/ClawX/docs/dev/handoffs/development-dispatch-20261201/PLAN.md`。发布、产品锁和凭据操作继续按仓库所有者授权执行。
+
+## 知识库 Bot、G5 并发整链与自治上下文接续（2026-12-01）
+
+所有者要求这三条线逐节点执行：开发与必需自检完成后，实际安排独立星驰子代理验收（`model: "ccs-ai/gpt-6.1-sol"`、`fork_turns: "none"`）；修复复验直至 PASS，及时提交并安全合入本地 main，回读主线证据后收口，再推进下一就绪节点。各线使用自己的合同与以下专属 AGENTS.md，不互换验收指标：
+
+| 主线 | 开发工作树 / 专属指引 | 验收重点 |
+|---|---|---|
+| 知识库 Bot · TF-0980/K08 起 | `D:/ClawX-work/tf0992-source-set-catalog-20261130/AGENTS.md` | 对象委托、撤销、幂等与并发、引用保留、Steward 正式回执 |
+| G5 并发整链 · TF-0867 起 | `D:/ClawX-work/tf0867-unified-seam-acceptance-20261130/AGENTS.md` | 争抢/迁移/恢复/回收、候选与安装包身份、AC1–AC5、冻结两臂指标 |
+| 自治上下文 · TF-0952/C07 起 | `C:/Users/27933/.codex/worktrees/tf1000-tf1001-main-20261128/ClawX/AGENTS.md` | 原 owner 与语义保真、旧结果拒收、真实恢复、请求生效与收益分层 |
+
+继承本地主线的新工作树须阅读对应专属指引及规则：`knowledge-source-set-read-admission`、`autonomy-worktree-integration`、`autonomy-context-system-contract`。Task Forest 使用 `--workspace D:/ClawX`，先交接有效 claim；本地主线集成树当前为 `D:/ClawX-work/chat-slider-mainline-20261129`。每次合入核对实际 main、并行修改和候选范围；改变已验收源码时补回归与同模型复验。记录节点、验收 actor/provider/model、候选与 main 前后 SHA；保留所有者当前并行工作和既有冻结验收门槛。
+
 ## Cursor Cloud specific instructions
 
 ### Overview
