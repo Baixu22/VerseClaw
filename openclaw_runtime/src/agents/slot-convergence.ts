@@ -99,8 +99,8 @@ function declaresMemoryKind(kind: string | readonly string[] | undefined): boole
  * manifest declares the memory kind and the memory slot selects it (the
  * loader's single-selection rule); other memory-kind plugins load without the
  * writer role. The built-in runtime-memory owner writes only when selected and
- * runtime.memory.persist is on. Non-plugin mechanisms (VToken, AgentMap, SEKB,
- * Working Context) are classified in RC07_MEMORY_MECHANISMS.
+ * runtime.memory.persist is on. Non-plugin mechanisms (AgentMap, SEKB, Working
+ * Context) are classified in RC07_MEMORY_MECHANISMS.
  */
 export function buildSlotMechanismCensus(input: {
   registeredPlugins: ReadonlyArray<{ id: string; kind?: string | readonly string[] }>;

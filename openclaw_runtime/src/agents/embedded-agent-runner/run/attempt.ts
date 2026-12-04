@@ -2137,7 +2137,7 @@ export async function runEmbeddedAttempt(
     const roleMemoryProjectionApplies =
       roleMemoryProjectionEnabled && isSubagentSessionKey(params.sessionKey);
     const memoryPilotConfig = resolveMemoryInjectPilotConfig(params.config);
-    // TF-0002: single Context Orchestrator entry for memory inject + VToken.
+    // TF-0002: single Context Orchestrator entry for context contributions.
     const experienceCatalog = isRawModelRun
       ? undefined
       : await prepareEmbeddedExperienceCatalog({

@@ -411,10 +411,10 @@ const RuntimeFeatureSchema = z
       })
       .strict()
       .optional(),
-    // FP-P0-06: coding/vtoken/orchestration/resilience are read by production code
-    // (coding-runtime-flags.ts, chat-turn-vtoken-injection.ts, orchestrator.ts,
-    // mission reviewer) and documented in schema.labels/help, but were absent here —
-    // any documented opt-in under these keys previously killed the gateway on start.
+    // FP-P0-06: coding/orchestration/resilience are read by production code
+    // (coding-runtime-flags.ts, orchestrator.ts, mission reviewer) and documented
+    // in schema.labels/help. VToken remains a legacy config shape; its fields
+    // cannot enable the retired assembly path.
     coding: z
       .object({
         parseOnTouch: z.object({ enabled: z.boolean().optional() }).strict().optional(),

@@ -2644,7 +2644,7 @@ export const agentHandlers: GatewayRequestHandlers = {
           const execApprovalFollowupElevatedDefaults =
             execApprovalFollowupRuntimeHandoff?.bashElevated;
 
-          // TF-0002: Context Orchestrator (memory + VToken) runs on embedded attempt.
+          // TF-0002: Context Orchestrator runs on the embedded attempt.
           // Gateway passes base extraSystemPrompt through unchanged (flag-off parity).
           const memoryExtraSystemPrompt = request.extraSystemPrompt;
           if (expectedSessionId && resolvedSessionKey) {

@@ -212,7 +212,7 @@ export const AUTHORITY_COMPONENTS: readonly ComponentAuthorityDefinition[] = [
     id: 'vtoken-context-source',
     label: 'VToken context source',
     domains: ['context'],
-    purpose: 'Produces VToken-derived candidate fragments for DCS; it does not own prompt ordering or provider serialization.',
+    purpose: 'Retired VToken context source retained for authority history; it cannot produce context candidates.',
     ownedDataTypes: [],
     scopes: ['turn'],
     allowedReads: ['context.source-reference', 'provider.model-identity'],
@@ -228,7 +228,7 @@ export const AUTHORITY_COMPONENTS: readonly ComponentAuthorityDefinition[] = [
     id: 'vtoken-bridge',
     label: 'VToken bridge',
     domains: ['context'],
-    purpose: 'Owns VToken host bridge availability and RPC lifecycle while DCS owns any resulting context admission.',
+    purpose: 'Retired VToken host API compatibility surface; calls return disabled responses and start no worker.',
     ownedDataTypes: ['vtoken.bridge-runtime'],
     scopes: ['global', 'run'],
     allowedReads: ['runtime.config', 'runtime.env'],
@@ -714,7 +714,7 @@ export const DEFAULT_MATRIX_AUTHORITY_LINKS = {
   authorities: [
     authority({
       dataType: 'vtoken.bridge-runtime', scope: 'global', operation: 'update', authorityComponentId: 'vtoken-bridge',
-      notes: 'The VToken bridge owns only bridge runtime lifecycle; DCS owns resulting context admission.',
+      notes: 'Retired VToken bridge authority is retained for compatibility history; current host methods start no worker.',
     }),
     authority({
       dataType: 'memory.native-file-query', scope: 'workspace', operation: 'retrieve', authorityComponentId: 'native-file-memory-retrieval',
