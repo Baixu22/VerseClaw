@@ -1,11 +1,28 @@
 # 可持续开发手册（COMPASS + Harness）
 
+## 当前状态与成果接续入口
+
+本地统一台账入口为 `docs/dev/handoffs/CURRENT-STATE.md`。台账由 Task Forest、Git 工作树、队列回执和独立验收记录派生，记录观察时间；接续前重新读取这些来源。任务图和会话记录按源码保留规则存放本地。
+
+| 信息 | 权威来源 | 台账记录 |
+|---|---|---|
+| 节点目标、依赖、状态、认领 | Task Forest CLI | 节点、执行线、owner、下一动作 |
+| 实际源码与未提交内容 | Git 分支、工作树、索引 | 绝对路径、HEAD、写集摘要、恢复提交 |
+| 检查的执行结果 | 资源队列及磁盘回执 | 候选、退出码、回执路径、未结算门禁 |
+| 独立验收 | 对应节点的验收报告 | actor/provider/model、精确候选、结论 |
+| 合入与同步 | 实际 main 和远端引用 | 来源提交、main 前后 SHA、远端 SHA |
+
+接续时先核对已有候选及其门禁，再按节点合同完成剩余验收与合入。一次推进一个就绪节点，复用台账指定的开发树；需要新的隔离检出时登记用途和候选身份。合入后回读 main 和远端，更新台账及 Task Forest。代码已提交、检查已通过、已合入和已推送分别记录。
+
+整理历史工作时，将完成且通过所需验收的变更提交到所属分支并合入 main。尚需验收的写集先固定恢复提交，记录与当前候选的关系；本地恢复引用使用 `refs/preservation/<日期>/<来源>/`，不加入业务分支列表。保留原索引、合并现场、原始失败及冻结证据，按台账逐项接续。公开远端仅同步核对后的源码与持久文档。
+
+
 > **候选 Runtime 收敛主线（2026-08-02）**：涉及 Run/Workflow/Context/Memory/Tool/Effect/Telemetry 的后续开发，先读 `docs/dev/unified-agent-system/runtime-convergence/README.md`。Task Forest proposal 应用前，本控制包和旧 runtime-family 路线都不授权新实现；应用后挂在 `TF-0010` 下，一次只推进一个 ready 节点。`TF-0021` UI 迁移是独立主线，不得并行混入 Runtime 收敛。
 
 > 状态：Active
 > 生效日期：2026-07-19
 > 适用范围：ClawX / Verse Claw 成熟度推进、DCS/MEM/Context/SEKB/Browser 相关开发
-> 本地权威任务图：.agent-workbench/task-forest/ (HTML: .agent-workbench/task-forest/exports/task-forest.html)，不再随源码提交。
+> 本地权威任务图：.agent-workbench/task-forest/；精简 JSON 导出位于 exports/，不再随源码提交。
 > 源码与私有归档边界：`docs/dev/repository-artifact-retention.md`。新检出不要求具备旧任务图或交接；续接历史时从私有归档恢复，当前规范与最终证据仍跟踪。
 > 配套 skills: task-forest / session-handoff-prompt / task-clarifier / user-profile-keeper
 
@@ -79,7 +96,7 @@ Sprint 3+: TF-0006
 
 ```text
 1. docs/dev/Sustained-Development-Playbook.md
-2. task-forest todo / HTML（本地存在且状态有效时）
+2. task-forest work / todo 与本地 CURRENT-STATE.md（重新核对当前来源）
 3. docs/dev/handoffs/LATEST.md（本地存在时）
 4. read the active program STATUS; advance only its one ready node
 5. 新检出先读当前 task spec；续接历史再恢复私有归档，不把缺图当作完成或失败。
@@ -103,7 +120,8 @@ Sprint 3+: TF-0006
 | playbook | docs/dev/Sustained-Development-Playbook.md |
 | handoff | docs/dev/handoffs/LATEST.md |
 | task forest | .agent-workbench/task-forest/ |
-| HTML | .agent-workbench/task-forest/exports/task-forest.html |
+| 统一台账 | docs/dev/handoffs/CURRENT-STATE.md |
+| JSON 导出 | .agent-workbench/task-forest/exports/task-forest.graph.json 与 task-forest.todos.json |
 | harness | harness/specs/** |
 | agent entry | AGENTS.md |
 | audit evidence | artifacts/**/report.json |
@@ -119,7 +137,7 @@ Install: %USERPROFILE%\.codex\skills\
 
 | Skill | Use |
 |---|---|
-| task-forest | task DAG / progress / HTML |
+| task-forest | task DAG / progress / JSON exports |
 | session-handoff-prompt | session handoff |
 | task-clarifier | requirement alignment |
 | user-profile-keeper | local profile (no secrets) |
