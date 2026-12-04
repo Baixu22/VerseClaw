@@ -82,8 +82,8 @@ export interface AssembleRequest {
   /**
    * Internal context-ladder policy supplied by the production DCS factory.
    * Omitted keeps the low-level assembler byte-identical for legacy callers;
-   * enabled runs the ladder once over this session's blocks and uses only its
-   * active blocks for DCS injections.
+   * enabled runs the ladder over blocks owned by enabled DCS sources and uses
+   * only its active blocks for DCS injections.
    */
   contextLadder?: {
     enabled: true;
@@ -372,11 +372,27 @@ export class Assembler {
     let ladderBlocks: readonly LifecycleBlock[] | undefined;
     if (!killed && request.contextLadder?.enabled === true) {
       const store = this.#dependencies.workingMemoryStore;
-      if (store && Array.isArray(inputs.existing_output)) {
+      const ladderSources: SourceSystem[] = [];
+      if (
+        eligibleHandlers.has("role_memory") &&
+        resolvedFlags["runtime.contextBlock.role_memory.enabled"]
+      ) {
+        ladderSources.push("role-memory");
+      }
+      if (resolvedFlags["runtime.contextBlock.working_memory.enabled"]) {
+        ladderSources.push("working-memory");
+      }
+      if (resolvedFlags["runtime.contextBlock.tool_registry.enabled"]) {
+        ladderSources.push("cvk");
+      }
+      // Limit the ladder to sources that can project in this turn. This keeps
+      // retired or disabled Blocks out of both pressure selection and its query cap.
+      if (store && ladderSources.length > 0 && Array.isArray(inputs.existing_output)) {
         try {
           const blocks = await store.query({
             requester_session_id: request.session_id,
             session_id: request.session_id,
+            source_systems: ladderSources,
             limit: 100,
           });
           const ladder = this.#dependencies.applyContextLadder({

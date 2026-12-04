@@ -91,6 +91,7 @@ acceptance:
   - Every turn has one shared budget ledger and every actual model call has one immutable final request/receipt snapshot.
   - Tool loop, retry, provider fallback, compact, fork and handoff remain inside that lineage without false duplicate-assembly reports.
   - C6 has an explicit internal API disposition or retirement; no permanent user-level opt-in remains.
+  - C6 selects Blocks only from enabled DCS sources; retired Compass and disabled-source Blocks cannot consume its query limit or displace active context.
   - VToken has no renderer bridge switch or independent product panel and production packing is stateless.
   - Off/on prompt parity, candidate lineage and rollback remain fail-closed under the enhancement kill switch.
   - The final provider request is checked against the sealed context bundle and its correlated wire receipt by the existing owner.

@@ -1009,6 +1009,7 @@ describe("internal context-ladder assembler wiring", () => {
   const ladderFlags = {
     "runtime.contextBlock.role_memory.enabled": true,
     "runtime.contextBlock.working_memory.enabled": true,
+    "runtime.contextBlock.tool_registry.enabled": false,
   } as const;
 
   it("keeps the ordinary two-channel path when contextLadder is omitted", async () => {
@@ -1075,6 +1076,58 @@ describe("internal context-ladder assembler wiring", () => {
     expect(query).toHaveBeenCalledWith({
       requester_session_id: "agent:alpha:subagent:child",
       session_id: "agent:alpha:subagent:child",
+      source_systems: ["role-memory", "working-memory"],
+      limit: 100,
+    });
+  });
+
+  it("keeps active Role Memory out of the retired Compass ladder history", async () => {
+    const compassBlock = {
+      ...knowledgeBlock,
+      block_id: "knowledge:compass:subagent",
+      source_system: "compass" as const,
+      valid_at: new Date("2026-10-02T00:00:00.000Z"),
+      presence: { always_on: false, background: true, heat: 100 },
+      full_content: "Retired Compass knowledge",
+    };
+    const activeRoleMemoryBlock = {
+      ...knowledgeBlock,
+      presence: { always_on: false, background: true, heat: 100 },
+    };
+    const query = vi.fn(async (params: {
+      block_types?: readonly string[];
+      source_systems?: readonly string[];
+    }) =>
+      [compassBlock, activeRoleMemoryBlock].filter(
+        (block) => !params.source_systems || params.source_systems.includes(block.source_system),
+      ),
+    );
+    const assembler = new Assembler({ workingMemoryStore: { query, upsert: vi.fn() } });
+
+    const result = await assembler.assemble(
+      {
+        session_id: "agent:alpha:subagent:child",
+        contextLadder: {
+          enabled: true,
+          tokenBudget: 2_000,
+          mode: "emergency",
+          heatThreshold: 1,
+        },
+      },
+      { existing_output: [{ role: "user" as const, content: "next" }] },
+      {
+        "runtime.contextBlock.role_memory.enabled": true,
+        "runtime.contextBlock.working_memory.enabled": false,
+        "runtime.contextBlock.tool_registry.enabled": false,
+      },
+    );
+
+    expect(JSON.stringify(result.output)).toContain("Role memory knowledge");
+    expect(JSON.stringify(result.output)).not.toContain("Retired Compass knowledge");
+    expect(query).toHaveBeenCalledWith({
+      requester_session_id: "agent:alpha:subagent:child",
+      session_id: "agent:alpha:subagent:child",
+      source_systems: ["role-memory"],
       limit: 100,
     });
   });

@@ -153,4 +153,6 @@ Embedded ContextEngine `assemble().messages` replacements are collected as atomi
 
 COMPASS pre-reply SSP/top-5 injection and stored-block projection are retired. Legacy config keys and queued payloads remain readable but do not trigger fact reads or prompt text. Normal reply preparation records input-length pressure counts in the runtime flag acknowledgement; `OPENCLAW_COMPASS_DISABLE=1` and the context enhancement kill switch short-circuit that diagnostic preparation. DCS candidate collection owns budgets and provenance for active sources; no Compass candidate is produced or projected.
 
+The internal C6 ladder queries only the source systems enabled for the current DCS turn (`role-memory`, `working-memory`, and `cvk`). Retired Compass and disabled-source Blocks do not enter pressure selection or consume its query limit.
+
 Seal attribution uses projected text, including truncation, rather than matching the original over-budget text. DCS lineage records the selected source and applied bytes for active candidates. Runtime source tests intercept the actual provider request and pair its digest with v1 receipts. This is scoped development evidence, not a new RC acceptance verdict.
