@@ -72,7 +72,6 @@ import type {
 import {
   runRc03SealHook,
   resolveCurrentRc03SealState,
-  recordRc03SystemPromptContribution,
   clearRc03SealPlan,
   type Rc03SealHookResult,
 } from "./rc03-seal-hook.js";
@@ -512,13 +511,6 @@ export function finalizeContextOrchestratorTurn(params: {
       (params.systemPrompt?.endsWith(`\n\n${systemAddition}`) ? 2 : 0);
     recordPostOrchestratorContribution(ledger,
       `projection-joining:${params.attemptIndex ?? 0}:${params.modelCallIndex ?? 0}`, joiningChars);
-  }
-  // The first projection precedes the model-call seal. Register the charged
-  // text, so a later reopened collection still attributes the actual prompt.
-  for (const contribution of projected.projection.systemPromptContributions ?? []) {
-    if (contribution.sourceId === "compass-ssp" || contribution.sourceId === "compass-retrieval") {
-      recordRc03SystemPromptContribution(contribution.sourceId, contribution.text, params.cfg);
-    }
   }
   // RC-03 production wiring: at the pre-seal semantic producer convergence
   // point, run the seal hook when the RC-03 flag is on (explicit override or
