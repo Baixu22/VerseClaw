@@ -85,7 +85,7 @@ acceptance:
 docs:
   required: true
   files:
-    - packages/vtoken/README.HOST.md
+    - docs/dev/vtoken-retirement-decision.md
     - docs/dev/unified-agent-system/DEVELOPMENT-LOG.zh-CN.md
     - docs/dev/unified-agent-system/DEVELOPMENT-STRATEGY.zh-CN.md
     - docs/dev/unified-agent-system/CAPABILITY-INTEGRATION-AUDIT-AND-ROADMAP.zh-CN.md
