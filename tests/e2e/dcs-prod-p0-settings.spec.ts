@@ -92,11 +92,12 @@ test.describe('DCS production P0 packaging surface', () => {
     await expect(page.getByTestId('settings-dcs-prod-flag-context-view-tools')).toBeVisible();
     await expect(page.getByTestId('settings-dcs-prod-flags-refresh')).toBeVisible();
 
-    // Writable control plane: view tools row exposes a switch (default off).
+    // Automatic discovery can be turned off for the next Gateway launch.
     await page.getByTestId('settings-dcs-prod-flag-context-view-tools').click();
     const viewSwitch = page.getByTestId('settings-dcs-prod-flag-switch-context-view-tools');
     await expect(viewSwitch).toBeVisible();
-    await expect(viewSwitch).toHaveAttribute('data-state', 'unchecked');
+    await expect(viewSwitch).toHaveAttribute('data-state', 'checked');
+    await expect(page.getByTestId('settings-dcs-view-tools-discover-banner')).toHaveAttribute('data-state', 'auto');
 
     await page.getByTestId('settings-dcs-prod-flag-stale-write-guard').click();
     await expect(page.getByTestId('settings-dcs-prod-flags-detail')).toContainText('staleWriteGuard');
@@ -149,7 +150,9 @@ test.describe('DCS production P0 packaging surface', () => {
     await page.getByTestId('settings-dcs-prod-flag-context-view-tools').click();
     const viewSwitch = page.getByTestId('settings-dcs-prod-flag-switch-context-view-tools');
     await expect(viewSwitch).toBeVisible();
-    await expect(viewSwitch).toHaveAttribute('data-state', 'unchecked');
+    await expect(viewSwitch).toHaveAttribute('data-state', 'checked');
+    await ensureSwitchState(viewSwitch, false);
+    await expect(page.getByTestId('settings-dcs-view-tools-discover-banner')).toHaveAttribute('data-state', 'disabled');
 
     await ensureSwitchState(viewSwitch, true);
     await expect
@@ -219,6 +222,9 @@ test.describe('DCS production P0 packaging surface', () => {
 
     const banner = page.getByTestId('settings-dcs-view-tools-discover-banner');
     await expect(banner).toBeVisible();
+    await expect(banner).toHaveAttribute('data-state', 'auto');
+    await page.getByTestId('settings-dcs-prod-flag-context-view-tools').click();
+    await ensureSwitchState(page.getByTestId('settings-dcs-prod-flag-switch-context-view-tools'), false);
     await expect(banner).toHaveAttribute('data-state', 'disabled');
     await expect(page.getByTestId('settings-dcs-view-tools-discover-enable')).toBeVisible();
 

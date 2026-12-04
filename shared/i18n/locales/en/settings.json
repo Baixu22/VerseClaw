@@ -760,14 +760,15 @@
         "read-only": "read-only"
       },
       "viewToolsDiscover": {
-        "disabledTitle": "Fact view tools are hidden from the agent catalog",
-        "disabledBody": "Off by default: {{tools}}. Enable to add them for the next coding session (requires workspace FactService).",
-        "enabledTitle": "Fact view tools are enabled (opt-in)",
-        "enabledBody": "Catalog may include: {{tools}}. New agent turns after gateway apply will see them when FactService is available.",
+        "autoTitle": "Automatic discovery",
+        "disabledTitle": "Fact view tools are disabled in the launch configuration",
+        "disabledBody": "The next Gateway launch will exclude {{tools}}.",
+        "enabledTitle": "Fact view tools are enabled in the launch configuration",
+        "enabledBody": "New turns can use {{tools}} when the workspace store is available and tool policy permits them.",
         "enableCta": "Enable view tools",
         "focusSwitch": "Show switch",
         "afterEnableHint": "View tools enabled. Start a new agent turn after gateway apply to use them in the catalog.",
-        "detailDisabled": "These tools stay out of the default tool list until enabled: {{tools}}.",
+        "detailDisabled": "The Gateway will exclude {{tools}} after applying this setting.",
         "detailEnabled": "View tools are on for this install. They still require a coding workspace with FactService."
       },
       "layerRole": "DCS — developer diagnostics — advanced BlockStore controls. Workspace Context (recent actions + tool catalog) is the normal baseline user profile in Settings > General; low-level flags and experiment gates remain diagnostics.",

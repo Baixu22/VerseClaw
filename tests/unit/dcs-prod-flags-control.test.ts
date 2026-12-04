@@ -110,12 +110,12 @@ describe('dcs prod flags control plane', () => {
     expect(env.FOO).toBe('1');
   });
 
-  it('applyDcsProdFlagsToGatewayEnv leaves view tools unset when disabled', () => {
+  it('preserves an inherited primary switch for legacy profiles with no desktop override', () => {
     const env = applyDcsProdFlagsToGatewayEnv(
       { OPENCLAW_DCS_CONTEXT_VIEW_TOOLS: '1' },
       baseSettings({ dcsContextViewToolsEnabled: false }),
     );
-    expect(env.OPENCLAW_DCS_CONTEXT_VIEW_TOOLS).toBeUndefined();
+    expect(env.OPENCLAW_DCS_CONTEXT_VIEW_TOOLS).toBe('1');
   });
 
   it('explicit env kill wins over settings enable', () => {

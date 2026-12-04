@@ -249,6 +249,7 @@ import { emitAgentEvent } from "../../../infra/agent-events.js";
 import { ensureSystemPromptCacheBoundary } from "../../system-prompt-cache-boundary.js";
 import { buildSystemPromptParams } from "../../system-prompt-params.js";
 import { buildSystemPromptReport } from "../../system-prompt-report.js";
+import { resolveContextViewToolSurfaceState } from "../../tools/context-view-tool-surface.js";
 import {
   appendModelIdentitySystemPrompt,
   buildModelIdentityPromptLine,
@@ -1415,6 +1416,12 @@ export async function runEmbeddedAttempt(
       toolConstructionPlan.constructTools ||
       toolSearchControlsEnabledForRun ||
       codeModeControlsEnabledForRun;
+    const contextViewSurface = shouldConstructTools
+      ? resolveContextViewToolSurfaceState({
+          factService: dcsExtensionDeps?.factService,
+          contextStoreHealthy: dcsDepsResolution.failureCode !== "block_store_open_failed",
+        })
+      : undefined;
     let manualCompactionRequest: ManualCompactionRequest | undefined;
     let toolSearchCatalogExecutor: ToolSearchCatalogToolExecutor | undefined;
     toolSearchCatalogRef =
@@ -1462,6 +1469,7 @@ export async function runEmbeddedAttempt(
             sessionId: params.sessionId,
             runId: params.runId,
             dcsBlockStore: dcsExtensionDeps?.workingMemoryStore,
+            contextViewSurfaceState: contextViewSurface,
             contextWorkingView: workingViewRuntime,
             dcsContextBlockSink: dcsExtensionDeps?.contextBlockSink,
             dcsContextRole: params.config?.runtime?.contextBlock?.["context-write"]?.role,
@@ -2333,6 +2341,7 @@ export async function runEmbeddedAttempt(
       injectedFiles: contextFiles,
       skillsPrompt,
       tools: effectiveTools,
+      contextViewSurface,
       runtimeIntensity: {
         policy: runtimeIntensityPolicy,
         promptMode: effectivePromptMode,

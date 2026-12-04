@@ -7,6 +7,7 @@ import {
   type DcsProdFlagEntry,
   type DcsProdFlagKind,
 } from './prod-flags-catalog';
+import type { ContextViewToolIntent, ContextViewToolMode } from './context-view-tools';
 
 export type DcsProdFlagApplyStatus =
   | 'applied'
@@ -314,6 +315,8 @@ export function asBooleanFlag(value: unknown, fallback = false): boolean {
 }
 
 export type DcsProdFlagStateRow = {
+  /** Launch configuration. Each turn reports its registered tools separately. */
+  viewToolsIntent?: ContextViewToolIntent & { settingMode: ContextViewToolMode };
   id: string;
   writable: boolean;
   enabled: boolean;

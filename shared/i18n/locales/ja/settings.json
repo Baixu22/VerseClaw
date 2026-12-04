@@ -760,14 +760,15 @@
         "flagRejected": "ランタイムが要求されたすべてのフラグを採用しませんでした。詳細を開いて、対象と理由を確認してください。"
       },
       "viewToolsDiscover": {
-        "disabledTitle": "Fact ビューツールはエージェントカタログで非表示です",
-        "disabledBody": "既定では無効です: {{tools}}。次のコーディングセッションのカタログに追加するには有効化してください（workspace FactService が必要です）。",
-        "enabledTitle": "Fact ビューツールは有効です（オプトイン）",
-        "enabledBody": "カタログに {{tools}} が含まれる場合があります。Gateway への適用後に開始した新しいエージェントターンでは、FactService が利用可能な場合に表示されます。",
+        "autoTitle": "自動検出",
+        "disabledTitle": "起動設定で Fact ビューツールが無効です",
+        "disabledBody": "次回の Gateway 起動時に {{tools}} は除外されます。",
+        "enabledTitle": "起動設定で Fact ビューツールが有効です",
+        "enabledBody": "ワークスペースのストレージが利用可能で、ツールポリシーが許可する場合、新しいターンで {{tools}} を使用できます。",
         "enableCta": "ビューツールを有効化",
         "focusSwitch": "スイッチを表示",
         "afterEnableHint": "ビューツールを有効化しました。Gateway への適用後に新しいエージェントターンを開始すると、カタログから利用できます。",
-        "detailDisabled": "有効化するまで、次のツールは既定のツール一覧に含まれません: {{tools}}。",
+        "detailDisabled": "設定の適用後、Gateway は {{tools}} を除外します。",
         "detailEnabled": "このインストールではビューツールが有効です。利用には FactService を備えたコーディング workspace が引き続き必要です。"
       },
       "layerRole": "DCS — 開発者向け診断 — 高度な BlockStore 制御。ワークスペースコンテキスト（最近の操作 + ツールカタログ）は Settings > General の通常の既定オン プロファイルです。低レベル フラグと実験ゲートは診断専用です。",

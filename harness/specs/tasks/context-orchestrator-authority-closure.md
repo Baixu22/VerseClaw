@@ -9,6 +9,23 @@ dependsOnTasks:
   - TF-0492
 diffBase: cae93eaf3
 ownedPaths:
+  - electron/services/dcs-prod-flags-api.ts
+  - electron/utils/dcs-prod-flags-env.ts
+  - electron/utils/store.ts
+  - openclaw_runtime/src/agents/agent-tools.ts
+  - openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts
+  - openclaw_runtime/src/agents/system-prompt-report.ts
+  - openclaw_runtime/src/agents/tools/context-view-tool-surface.ts
+  - openclaw_runtime/src/config/sessions/types.ts
+  - openclaw_runtime/src/context-engine/dcs-context-tools-flags.ts
+  - openclaw_runtime/src/context-engine/runtime-flag-ack.test.ts
+  - openclaw_runtime/src/context-engine/runtime-flag-ack.ts
+  - shared/dcs/prod-flags-control.ts
+  - src/components/settings/DcsProdFlagsPanel.tsx
+  - tests/e2e/dcs-prod-p0-settings.spec.ts
+  - tests/unit/context-view-tool-surface.test.ts
+  - tests/unit/dcs-prod-flags-control.test.ts
+  - shared/dcs/context-view-tools.ts
   - harness/specs/tasks/context-orchestrator-authority-closure.md
   - docs/clawx-product-semantics.md
   - docs/dev/context-orchestrator.md
@@ -33,6 +50,23 @@ ownedPaths:
   - tests/unit/first-product-claims.test.ts
   - harness/specs/fixtures/context-orchestrator-authority/**
 touchedAreas:
+  - electron/services/dcs-prod-flags-api.ts
+  - electron/utils/dcs-prod-flags-env.ts
+  - electron/utils/store.ts
+  - openclaw_runtime/src/agents/agent-tools.ts
+  - openclaw_runtime/src/agents/embedded-agent-runner/run/attempt.ts
+  - openclaw_runtime/src/agents/system-prompt-report.ts
+  - openclaw_runtime/src/agents/tools/context-view-tool-surface.ts
+  - openclaw_runtime/src/config/sessions/types.ts
+  - openclaw_runtime/src/context-engine/dcs-context-tools-flags.ts
+  - openclaw_runtime/src/context-engine/runtime-flag-ack.test.ts
+  - openclaw_runtime/src/context-engine/runtime-flag-ack.ts
+  - shared/dcs/prod-flags-control.ts
+  - src/components/settings/DcsProdFlagsPanel.tsx
+  - tests/e2e/dcs-prod-p0-settings.spec.ts
+  - tests/unit/context-view-tool-surface.test.ts
+  - tests/unit/dcs-prod-flags-control.test.ts
+  - shared/dcs/context-view-tools.ts
   - harness/specs/tasks/context-orchestrator-authority-closure.md
   - docs/dev/context-orchestrator.md
   - docs/dev/component-disposition-matrix-20261021.md
@@ -85,6 +119,8 @@ requiredTests:
   - pnpm run comms:compare
   - pnpm harness validate --spec harness/specs/tasks/context-orchestrator-authority-closure.md
   - git diff --check
+  - pnpm exec vitest run tests/unit/context-view-tool-surface.test.ts tests/unit/dcs-prod-flags-control.test.ts tests/unit/dcs-flag-ack.test.ts --maxWorkers=1
+  - pnpm run test:e2e:run tests/e2e/context-view-tool-surface.spec.ts tests/e2e/dcs-prod-p0-settings.spec.ts
 plannedTests:
   - tests/unit/context-authority-closeout.test.ts
 acceptance:
@@ -110,3 +146,7 @@ TF-0493 closes the remaining component-graduation boundary around the existing C
 VToken remains an internal pack strategy with its existing stateless production request and host bridge diagnostics. The renderer must not expose a separate bridge toggle or product panel. C6 remains an internal assembler request API rather than a permanent product opt-in.
 
 Per-model-call sealing, receipt correlation and the tool-loop/retry/fallback/compact/fork/handoff matrix are owned by the existing RC-03 seal and production-entry tests. This task reads those results alongside the context authority scans and component catalogs.
+
+## Context view tool availability (TF-1026)
+
+The desktop and Gateway report the launch mode. The embedded session report records the factory's dependency checks and registered names. The tool policy and provider transport determine the tools sent with each request. Exercise primary and alias values, automatic discovery, rollback, missing dependencies, store failure and permission denial. Compare the session receipt with the request received by a loopback provider in `tests/unit/context-view-tool-surface.test.ts` and exercise the persisted desktop control in `tests/e2e/dcs-prod-p0-settings.spec.ts`.

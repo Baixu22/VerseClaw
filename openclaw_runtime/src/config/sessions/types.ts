@@ -1,5 +1,6 @@
 // Session store types define durable per-session metadata and merge/usage helpers.
 import crypto from "node:crypto";
+import type { ContextViewToolSurfaceState } from "../../agents/tools/context-view-tool-surface.js";
 import type { RecoveryOwnerAdmission } from "../../../../shared/recovery-authority/contract.js";
 import type {
   AcpSessionRuntimeOptions,
@@ -814,6 +815,8 @@ export type SessionSystemPromptReport = {
   };
   tools: {
     listChars: number;
+    /** Factory result before the tool policy and per-request tool selection. */
+    contextViewRegistration?: Pick<ContextViewToolSurfaceState, "intent" | "mode" | "activeToolNames" | "reason">;
     schemaChars: number;
     /** listChars + schemaChars: full outbound tool-definition footprint. */
     definitionChars: number;
