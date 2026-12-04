@@ -3,7 +3,7 @@
 <!-- GENERATED FILE — DO NOT EDIT.
 Source of truth: openclaw_runtime/src/agents/tool-catalog.ts
 Regenerate: pnpm catalogs:gen   |   Check freshness: pnpm catalogs:check
-Generated at: 2026-11-22T20:56:45.246Z
+Generated at: 2026-12-03T13:05:13.406Z
 -->
 
 Built-in core tool sections with their profiles. This file is generated —
@@ -59,6 +59,7 @@ edit the source of truth instead, then run pnpm catalogs:gen.
 - `task_control` — Persist goals, claim tasks and resume durable task work — profiles: `coding`
 - `sessions_compact` — Compact the current session after this turn — profiles: `coding`, `messaging`
 - `sessions_list` — List visible sessions; filters/previews. — profiles: `coding`, `messaging`
+- `sessions_watch` — Wait for a scoped session owner event without calling its model — profiles: `coding`, `messaging`
 - `sessions_history` — Read sanitized session history. — profiles: `coding`, `messaging`
 - `sessions_send` — Message session or configured agent. — profiles: `coding`, `messaging`
 - `task_loop` — Run a bounded self-checking task loop. — profiles: `coding`
