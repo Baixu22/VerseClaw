@@ -1080,15 +1080,25 @@ export function buildComponentAuthorityProfile(
   }
   const entries = COMPONENT_AUTHORITY_MANIFEST.components.map((member) => {
     const effective = effectiveByComponent.get(member.id);
+    const retired = member.defaultMode === 'retired';
+    const effectiveAvailability = retired
+      ? 'retired'
+      : (effective?.availability ?? member.defaultMode);
+    const effectiveSource = retired
+      ? member.runtimeAvailabilitySource
+      : (effective?.source ?? member.runtimeAvailabilitySource);
+    const effectiveReason = retired && effective && effective.availability !== 'retired'
+      ? 'Static retired mode overrides effective availability.'
+      : effective?.reason;
     return {
       componentId: member.id,
       label: member.label,
       domains: member.domains,
       authorizationRole: member.authorizationRole,
       defaultMode: member.defaultMode,
-      effectiveAvailability: effective?.availability ?? member.defaultMode,
-      effectiveSource: effective?.source ?? member.runtimeAvailabilitySource,
-      ...(effective?.reason ? { effectiveReason: effective.reason } : {}),
+      effectiveAvailability,
+      effectiveSource,
+      ...(effectiveReason ? { effectiveReason } : {}),
       ownedDataTypes: member.ownedDataTypes,
       forbiddenActions: member.forbiddenActions,
     } satisfies ComponentAuthorityProfileEntry;

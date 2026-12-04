@@ -238,14 +238,25 @@ describe('component authority manifest', () => {
     expect(profile.entries).toHaveLength(AUTHORITY_COMPONENTS.length);
     expect(profile.modelSafeSummary).toHaveLength(AUTHORITY_COMPONENTS.length);
 
-    const effective = buildComponentAuthorityProfile(AUTHORITY_COMPONENTS.map((member) => ({
-      componentId: member.id,
-      availability: 'disabled' as const,
-      source: 'unit-test:effective-state',
-      reason: 'not enabled for this test turn',
-    })));
-    expect(effective.entries.every((entry) => entry.effectiveAvailability === 'disabled')).toBe(true);
-    expect(effective.entries.every((entry) => entry.effectiveSource === 'unit-test:effective-state')).toBe(true);
+    const effective = buildComponentAuthorityProfile(AUTHORITY_COMPONENTS.map((member) => {
+      const availability = member.defaultMode === 'retired' ? 'baseline' as const : 'disabled' as const;
+      return {
+        componentId: member.id,
+        availability,
+        source: 'unit-test:effective-state',
+        reason: 'not enabled for this test turn',
+      };
+    }));
+    for (const entry of effective.entries) {
+      if (entry.defaultMode === 'retired') {
+        expect(entry.effectiveAvailability, entry.componentId).toBe('retired');
+        expect(entry.effectiveSource, entry.componentId).not.toBe('unit-test:effective-state');
+        expect(entry.effectiveReason, entry.componentId).toBe('Static retired mode overrides effective availability.');
+      } else {
+        expect(entry.effectiveAvailability, entry.componentId).toBe('disabled');
+        expect(entry.effectiveSource, entry.componentId).toBe('unit-test:effective-state');
+      }
+    }
 
     expect(() => buildComponentAuthorityProfile([{
       componentId: 'not-a-component',

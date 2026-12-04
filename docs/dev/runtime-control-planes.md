@@ -63,7 +63,7 @@ The product-level memory domain/lifecycle matrix is [Memory control plane](memor
 | observability | Observability recorder; Routing Memo observation | Trace/receipt/log recording cannot grant execution or approval; Routing Memo remains shadow until scorecard-backed active authority exists |
 | ui-transport | Host API transport owner; renderer surface | Renderer uses typed host-api only and cannot call Gateway or read/write memory/knowledge directly |
 
-The manifest is static architecture evidence, not a runtime feature flag. It does not change a product default, enable a component or replace the authoritative implementation source. `buildComponentAuthorityProfile()` combines the static defaults with caller-supplied effective availability and produces a `ComponentAuthorityProfile/v1` summary suitable for a later model capability profile; TF-0489 does not wire that profile into live model behavior.
+The manifest is static architecture evidence, not a runtime feature flag. It does not change a product default, enable a component or replace the authoritative implementation source. `buildComponentAuthorityProfile()` combines static defaults with caller-supplied effective availability, while static `retired` entries remain retired regardless of overrides. It produces a `ComponentAuthorityProfile/v1` summary suitable for a later model capability profile; TF-0489 does not wire that profile into live model behavior.
 ## One-turn lifecycle
 
 ```mermaid
